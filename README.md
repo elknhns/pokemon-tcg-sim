@@ -1,36 +1,93 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Pokémon TCG Simulator
 
-## Getting Started
+A web-based Pokémon Trading Card Game simulator with the rules engine built in
+(one Energy per turn, max 5 Bench, prize cards, Weakness/Resistance, special
+conditions, evolution timing, retreat, and all three win conditions).
 
-First, run the development server:
+Targets the **2025 Standard format — Regulation G + H** (Scarlet & Violet base
+through Shrouded Fable). v1 ships with pre-built decks; booster packs and user
+collections are planned.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Tech stack
+
+| Layer | Choice |
+|---|---|
+| Framework | Next.js 16 (App Router) + React 19 |
+| Language | TypeScript |
+| Game phase logic | XState v5 state machine |
+| UI interaction state | Zustand |
+| Styling / UI | Tailwind CSS v4 + shadcn/ui (base-ui) |
+| Card data | pokemontcg.io API (snapshotted to JSON) |
+| Tests | Vitest + fast-check (property-based) |
+
+> **Node:** requires Node ≥ 20.9 (Next 16). An `.nvmrc` pins 20.20.0 — run `nvm use`.
+
+## Architecture
+
+```
+src/
+  engine/        Pure TypeScript rules engine (no React) — fully unit/property tested
+    types.ts       Domain types (CardDef, GameState, InPlayPokemon, …)
+    rng.ts         Seeded PRNG (deterministic shuffles / coin flips)
+    rules/         Pure rule modules: energy, attack, conditions, evolution, retreat, win
+    actions.ts     State transitions (draw, attach, evolve, retreat, attack, end turn)
+    setup.ts       Deal, mulligans, starting Pokémon, prizes
+    machine.ts     XState v5 machine wrapping the engine
+    selectors.ts   "What can the active player legally do" — used by UI + machine guards
+  data/
+    cards.generated.json   Snapshot of G+H cards (produced by the seed script)
+    cardDb.ts / decks.ts / buildDeck.ts   Card lookup + pre-built decklists
+  components/game/   Board, Hand, Controls, CardView, PokemonInPlay, GameClient
+  store/uiStore.ts   Ephemeral UI selection state (Zustand)
+app/
+  page.tsx       Deck selection (Server Component)
+  play/page.tsx  Resolves decks server-side, renders the game client
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The engine is the source of truth and is intentionally framework-free, so the
+same code can later run authoritatively on a server for multiplayer.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Getting started
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+nvm use                 # Node 20.20.0
+npm install
+npm run dev             # http://localhost:3000
+```
 
-## Learn More
+## Card data
 
-To learn more about Next.js, take a look at the following resources:
+Card definitions are snapshotted to `src/data/cards.generated.json` and committed,
+so builds are hermetic (no API dependency at build or runtime). To refresh:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+# optional: export POKEMONTCG_API_KEY=... for higher rate limits
+npm run seed:cards
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Tests
 
-## Deploy on Vercel
+```bash
+npm test                # Vitest: engine unit tests + property-based invariants
+npm run test:watch
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Deploying to Vercel
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Push to a Git repo and import it into Vercel — the Next.js preset is detected
+   automatically (build `next build`, no extra config).
+2. Node version comes from `engines.node` (≥ 20.9) in `package.json`.
+3. No runtime environment variables are required (card data is bundled).
+   `POKEMONTCG_API_KEY` is only used locally when re-running the seed script.
+
+## Status & roadmap
+
+- ✅ Rules engine, turn machine, two pre-built decks, playable hot-seat UI.
+- ⏭️ Per-card ability/attack effects (registry), interactive setup & promotion,
+  drag-and-drop polish, AI opponent, accounts + collections + booster packs
+  (Supabase), online multiplayer.
+
+> **v1 simplifications:** Trainer card *effects* are not yet implemented (the
+> once-per-turn Supporter rule and discard are). Knock-out promotion
+> auto-selects the first Benched Pokémon. Both are isolated behind the engine
+> API and slated for the card-effect registry phase.
