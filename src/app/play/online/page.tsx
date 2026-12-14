@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { OnlineRoom } from "@/components/game/OnlineRoom";
-import type { DeckSummary } from "@/components/DeckSelect";
-import { PREBUILT_DECKS } from "@/data/decks";
+import { OnlineRoom } from "@/legacy/components/game/OnlineRoom";
+import type { DeckSummary } from "@/legacy/components/DeckSelect";
+import { PREBUILT_DECKS } from "@/legacy/data/decks";
 
 function first(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;

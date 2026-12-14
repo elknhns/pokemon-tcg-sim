@@ -1,6 +1,6 @@
-import { DeckSelect, type DeckSummary } from "@/components/DeckSelect";
-import { OnlineLobby } from "@/components/OnlineLobby";
-import { PREBUILT_DECKS } from "@/data/decks";
+import { DeckSelect, type DeckSummary } from "@/legacy/components/DeckSelect";
+import { OnlineLobby } from "@/legacy/components/OnlineLobby";
+import { PREBUILT_DECKS } from "@/legacy/data/decks";
 
 export default function HomePage() {
   const decks: DeckSummary[] = PREBUILT_DECKS.map((d) => ({

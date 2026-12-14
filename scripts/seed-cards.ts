@@ -19,7 +19,7 @@ import type {
   EnergyType,
   PokemonStage,
   TrainerType,
-} from "../src/engine/types";
+} from "../src/legacy/engine/types";
 
 // Scarlet & Violet sets that carry Regulation mark G or H, plus basic energies.
 const SET_IDS = [
@@ -195,7 +195,7 @@ async function main() {
     }
   }
 
-  const outDir = path.resolve(process.cwd(), "src/data");
+  const outDir = path.resolve(process.cwd(), "src/legacy/data");
   await mkdir(outDir, { recursive: true });
   const outPath = path.join(outDir, "cards.generated.json");
   await writeFile(outPath, JSON.stringify(all, null, 0));
