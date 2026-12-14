@@ -1,0 +1,1653 @@
+{
+  "air-balloon": {
+    "key": "air-balloon",
+    "tcgdexId": "me01-166",
+    "nameEn": "Air Balloon",
+    "nameId": "Balon",
+    "regulationMark": "I",
+    "category": "Trainer",
+    "trainerType": "Tool",
+    "aceSpec": false,
+    "effect": "The Retreat Cost of the Pokémon this card is attached to is {C}{C} less."
+  },
+  "black-belts-training": {
+    "key": "black-belts-training",
+    "tcgdexId": "me02.5-255",
+    "nameEn": "Black Belt's Training",
+    "nameId": "Gemblengan Ahli Karate",
+    "regulationMark": "H",
+    "category": "Trainer",
+    "trainerType": "Supporter",
+    "aceSpec": false,
+    "effect": "During this turn, attacks used by your Pokémon do 40 more damage to your opponent's Active Pokémon ex (before applying Weakness and Resistance)."
+  },
+  "bosss-orders": {
+    "key": "bosss-orders",
+    "tcgdexId": "me01-114",
+    "nameEn": "Boss's Orders",
+    "nameId": "Perintah Bos",
+    "regulationMark": "I",
+    "category": "Trainer",
+    "trainerType": "Supporter",
+    "aceSpec": false,
+    "effect": "Switch in 1 of your opponent's Benched Pokémon to the Active Spot."
+  },
+  "buddy-buddy-poffin": {
+    "key": "buddy-buddy-poffin",
+    "tcgdexId": "me01-167",
+    "nameEn": "Buddy-Buddy Poffin",
+    "nameId": "Poffin Bersahabat",
+    "regulationMark": "H",
+    "category": "Trainer",
+    "trainerType": "Item",
+    "aceSpec": false,
+    "effect": "Search your deck for up to 2 Basic Pokémon with 70 HP or less and put them onto your Bench. Then, shuffle your deck."
+  },
+  "carvanha": {
+    "key": "carvanha",
+    "tcgdexId": "me02-060",
+    "nameEn": "Carvanha",
+    "nameId": "Carvanha",
+    "regulationMark": "I",
+    "category": "Pokemon",
+    "hp": 70,
+    "types": [
+      "Darkness"
+    ],
+    "stage": "Basic",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+      {
+        "name": "Reckless Charge",
+        "cost": [
+          "Darkness"
+        ],
+        "damage": "30",
+        "effect": "This Pokémon also does 10 damage to itself."
+      }
+    ],
+    "weaknesses": [
+      {
+        "type": "Grass",
+        "value": "×2"
+      }
+    ],
+    "resistances": [],
+    "retreat": 1
+  },
+  "charmander": {
+    "key": "charmander",
+    "tcgdexId": "me02-011",
+    "nameEn": "Charmander",
+    "nameId": "Charmander",
+    "regulationMark": "I",
+    "category": "Pokemon",
+    "hp": 80,
+    "types": [
+      "Fire"
+    ],
+    "stage": "Basic",
+    "mega": false,
+    "abilities": [
+      {
+        "type": "Ability",
+        "name": "Agile",
+        "effect": "If this Pokémon has no Energy attached, it has no Retreat Cost."
+      }
+    ],
+    "attacks": [
+      {
+        "name": "Live Coal",
+        "cost": [
+          "Fire"
+        ],
+        "damage": "20"
+      }
+    ],
+    "weaknesses": [
+      {
+        "type": "Water",
+        "value": "×2"
+      }
+    ],
+    "resistances": [],
+    "retreat": 2
+  },
+  "charmeleon": {
+    "key": "charmeleon",
+    "tcgdexId": "me02-012",
+    "nameEn": "Charmeleon",
+    "nameId": "Charmeleon",
+    "regulationMark": "I",
+    "category": "Pokemon",
+    "hp": 110,
+    "types": [
+      "Fire"
+    ],
+    "stage": "Stage1",
+    "evolveFrom": "Charmander",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+      {
+        "name": "Steady Firebreathing",
+        "cost": [
+          "Fire"
+        ],
+        "damage": "40"
+      }
+    ],
+    "weaknesses": [
+      {
+        "type": "Water",
+        "value": "×2"
+      }
+    ],
+    "resistances": [],
+    "retreat": 2
+  },
+  "darkness-energy": {
+    "key": "darkness-energy",
+    "tcgdexId": "mee-007",
+    "nameEn": "Darkness Energy",
+    "nameId": "Energi Dasar Kegelapan",
+    "category": "Energy",
+    "energyType": "Basic",
+    "provides": "Darkness"
+  },
+  "dawn": {
+    "key": "dawn",
+    "tcgdexId": "me02-087",
+    "nameEn": "Dawn",
+    "nameId": "Dawn",
+    "regulationMark": "I",
+    "category": "Trainer",
+    "trainerType": "Supporter",
+    "aceSpec": false,
+    "effect": "Search your deck for a Basic Pokémon, a Stage 1 Pokémon, and a Stage 2 Pokémon, reveal them, and put them into your hand. Then, shuffle your deck."
+  },
+  "dragonair": {
+    "key": "dragonair",
+    "tcgdexId": "me02.5-151",
+    "nameEn": "Dragonair",
+    "nameId": "Dragonair",
+    "regulationMark": "I",
+    "category": "Pokemon",
+    "hp": 100,
+    "types": [
+      "Dragon"
+    ],
+    "stage": "Stage1",
+    "evolveFrom": "Dratini",
+    "mega": false,
+    "abilities": [
+      {
+        "type": "Ability",
+        "name": "Evolutionary Guidance",
+        "effect": "Once during your turn, if this Pokémon has any Energy attached, you may use this Ability. Search your deck for an Evolution Pokémon, reveal it, and put it into your hand. Then, shuffle your deck."
+      }
+    ],
+    "attacks": [
+      {
+        "name": "Tail Snap",
+        "cost": [
+          "Water",
+          "Lightning"
+        ],
+        "damage": "60"
+      }
+    ],
+    "weaknesses": [],
+    "resistances": [],
+    "retreat": 2
+  },
+  "dratini": {
+    "key": "dratini",
+    "tcgdexId": "me02.5-150",
+    "nameEn": "Dratini",
+    "nameId": "Dratini",
+    "regulationMark": "I",
+    "category": "Pokemon",
+    "hp": 80,
+    "types": [
+      "Dragon"
+    ],
+    "stage": "Basic",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+      {
+        "name": "Headbutt",
+        "cost": [
+          "Water",
+          "Lightning"
+        ],
+        "damage": "30"
+      }
+    ],
+    "weaknesses": [],
+    "resistances": [],
+    "retreat": 2
+  },
+  "eelektrik": {
+    "key": "eelektrik",
+    "tcgdexId": "me02.5-060",
+    "nameEn": "Eelektrik",
+    "nameId": "Eelektrik",
+    "regulationMark": "I",
+    "category": "Pokemon",
+    "hp": 90,
+    "types": [
+      "Lightning"
+    ],
+    "stage": "Stage1",
+    "evolveFrom": "Tynamo",
+    "mega": false,
+    "abilities": [
+      {
+        "type": "Ability",
+        "name": "Dynamotor",
+        "effect": "Once during your turn, you may attach a Basic {L} Energy card from your discard pile to 1 of your Benched Pokémon."
+      }
+    ],
+    "attacks": [
+      {
+        "name": "Electric Ball",
+        "cost": [
+          "Lightning",
+          "Lightning",
+          "Colorless"
+        ],
+        "damage": "50"
+      }
+    ],
+    "weaknesses": [
+      {
+        "type": "Fighting",
+        "value": "×2"
+      }
+    ],
+    "resistances": [],
+    "retreat": 2
+  },
+  "emolga": {
+    "key": "emolga",
+    "tcgdexId": "me04-030",
+    "nameEn": "Emolga",
+    "nameId": "Emolga",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 70,
+    "types": [
+      "Lightning"
+    ],
+    "stage": "Basic",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+      {
+        "name": "Minor Errand-Running",
+        "cost": [
+          "Colorless"
+        ],
+        "damage": "",
+        "effect": "Search your deck for up to 2 Basic Energy cards, reveal them, and put them into your hand. Then, shuffle your deck."
+      },
+      {
+        "name": "Sky Return",
+        "cost": [
+          "Lightning"
+        ],
+        "damage": "30",
+        "effect": "Put this Pokémon and all attached cards into your hand."
+      }
+    ],
+    "weaknesses": [
+      {
+        "type": "Fighting",
+        "value": "×2"
+      }
+    ],
+    "resistances": [],
+    "retreat": 1
+  },
+  "energy-recycler": {
+    "key": "energy-recycler",
+    "tcgdexId": "me03-108",
+    "nameEn": "Energy Recycler",
+    "nameId": "Energi Recycle",
+    "regulationMark": "I",
+    "category": "Trainer",
+    "trainerType": "Item",
+    "aceSpec": false,
+    "effect": "Shuffle up to 5 Basic Energy cards from your discard pile into your deck."
+  },
+  "energy-retrieval": {
+    "key": "energy-retrieval",
+    "tcgdexId": "me04-108",
+    "nameEn": "Energy Retrieval",
+    "nameId": "Pemulihan Energi",
+    "regulationMark": "I",
+    "category": "Trainer",
+    "trainerType": "Item",
+    "aceSpec": false,
+    "effect": "Put up to 2 Basic Energy cards from your discard pile into your hand."
+  },
+  "fezandipiti-ex": {
+    "key": "fezandipiti-ex",
+    "tcgdexId": "me02.5-142",
+    "nameEn": "Fezandipiti ex",
+    "nameId": "Fezandipiti ex",
+    "regulationMark": "H",
+    "category": "Pokemon",
+    "hp": 210,
+    "types": [
+      "Darkness"
+    ],
+    "stage": "Basic",
+    "suffix": "ex",
+    "mega": false,
+    "abilities": [
+      {
+        "type": "Ability",
+        "name": "Flip the Script",
+        "effect": "Once during your turn, if any of your Pokémon were Knocked Out during your opponent's last turn, you may draw 3 cards. You can't use more than 1 Flip the Script Ability each turn."
+      }
+    ],
+    "attacks": [
+      {
+        "name": "Cruel Arrow",
+        "cost": [
+          "Colorless",
+          "Colorless",
+          "Colorless"
+        ],
+        "damage": "",
+        "effect": "This attack does 100 damage to 1 of your opponent's Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)"
+      }
+    ],
+    "weaknesses": [
+      {
+        "type": "Fighting",
+        "value": "×2"
+      }
+    ],
+    "resistances": [],
+    "retreat": 1
+  },
+  "fire-energy": {
+    "key": "fire-energy",
+    "tcgdexId": "mee-002",
+    "nameEn": "Fire Energy",
+    "nameId": "Energi Dasar Api",
+    "category": "Energy",
+    "energyType": "Basic",
+    "provides": "Fire"
+  },
+  "firebreather": {
+    "key": "firebreather",
+    "tcgdexId": "me02-089",
+    "nameEn": "Firebreather",
+    "nameId": "Lelaki Peniup Api",
+    "regulationMark": "I",
+    "category": "Trainer",
+    "trainerType": "Supporter",
+    "aceSpec": false,
+    "effect": "Search your deck for up to 7 Basic {R} Energy cards, reveal them, and put them into your hand. Then, shuffle your deck."
+  },
+  "frillish": {
+    "key": "frillish",
+    "tcgdexId": "sv10.5w-044",
+    "nameEn": "Frillish",
+    "nameId": "Frillish",
+    "regulationMark": "I",
+    "category": "Pokemon",
+    "hp": 80,
+    "types": [
+      "Psychic"
+    ],
+    "stage": "Basic",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+      {
+        "name": "Oceanic Gloom",
+        "cost": [
+          "Psychic"
+        ],
+        "damage": "20",
+        "effect": "During your opponent's next turn, they can't play any Item cards from their hand."
+      }
+    ],
+    "weaknesses": [],
+    "resistances": [],
+    "retreat": 3
+  },
+  "heatmor": {
+    "key": "heatmor",
+    "tcgdexId": "sv10.5w-019",
+    "nameEn": "Heatmor",
+    "nameId": "Heatmor",
+    "regulationMark": "I",
+    "category": "Pokemon",
+    "hp": 120,
+    "types": [
+      "Fire"
+    ],
+    "stage": "Basic",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+      {
+        "name": "Licking Catch",
+        "cost": [
+          "Fire"
+        ],
+        "damage": "",
+        "effect": "Search your deck for up to 3 in any combination of {R} Pokémon and Basic {R} Energy cards, reveal them, and put them into your hand. Then, shuffle your deck."
+      },
+      {
+        "name": "Fire Claws",
+        "cost": [
+          "Fire",
+          "Fire"
+        ],
+        "damage": "60"
+      }
+    ],
+    "weaknesses": [],
+    "resistances": [],
+    "retreat": 2
+  },
+  "heros-cape": {
+    "key": "heros-cape",
+    "tcgdexId": "sv05-152",
+    "nameEn": "Hero's Cape",
+    "nameId": "Hero Mantle",
+    "regulationMark": "H",
+    "category": "Trainer",
+    "trainerType": "Tool",
+    "aceSpec": true,
+    "effect": "The Pokémon this card is attached to gets +100 HP."
+  },
+  "hilda": {
+    "key": "hilda",
+    "tcgdexId": "sv10.5w-084",
+    "nameEn": "Hilda",
+    "nameId": "Hilda",
+    "regulationMark": "I",
+    "category": "Trainer",
+    "trainerType": "Supporter",
+    "aceSpec": false,
+    "effect": "Search your deck for an Evolution Pokémon and an Energy card, reveal them, and put them into your hand. Then, shuffle your deck."
+  },
+  "iriss-fighting-spirit": {
+    "key": "iriss-fighting-spirit",
+    "tcgdexId": "me02.5-190",
+    "nameEn": "Iris's Fighting Spirit",
+    "nameId": "Semangat Tarung Iris",
+    "regulationMark": "I",
+    "category": "Trainer",
+    "trainerType": "Supporter",
+    "aceSpec": false,
+    "effect": "You can use this card only if you discard another card from your hand.\n\nDraw cards until you have 6 cards in your hand."
+  },
+  "jellicent-ex": {
+    "key": "jellicent-ex",
+    "tcgdexId": "sv10.5w-045",
+    "nameEn": "Jellicent ex",
+    "nameId": "Jellicent ex",
+    "regulationMark": "I",
+    "category": "Pokemon",
+    "hp": 270,
+    "types": [
+      "Psychic"
+    ],
+    "stage": "Stage1",
+    "evolveFrom": "Frillish",
+    "suffix": "ex",
+    "mega": false,
+    "abilities": [
+      {
+        "type": "Ability",
+        "name": "Oceanic Curse",
+        "effect": "As long as this Pokémon is in the Active Spot, your opponent can't play any Item cards or Pokémon Tool cards from their hand."
+      }
+    ],
+    "attacks": [
+      {
+        "name": "Power Press",
+        "cost": [
+          "Psychic",
+          "Colorless"
+        ],
+        "damage": "80+",
+        "effect": "If this Pokémon has at least 2 extra Energy attached (in addition to this attack's cost), this attack does 80 more damage."
+      }
+    ],
+    "weaknesses": [],
+    "resistances": [],
+    "retreat": 3
+  },
+  "keldeo-ex": {
+    "key": "keldeo-ex",
+    "tcgdexId": "sv10.5w-030",
+    "nameEn": "Keldeo ex",
+    "nameId": "Keldeo ex",
+    "regulationMark": "I",
+    "category": "Pokemon",
+    "hp": 210,
+    "types": [
+      "Water"
+    ],
+    "stage": "Basic",
+    "suffix": "ex",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+      {
+        "name": "Gale Thrust",
+        "cost": [
+          "Water",
+          "Colorless"
+        ],
+        "damage": "30+",
+        "effect": "If this Pokémon moved from your Bench to the Active Spot this turn, this attack does 90 more damage."
+      },
+      {
+        "name": "Sonic Edge",
+        "cost": [
+          "Water",
+          "Colorless",
+          "Colorless"
+        ],
+        "damage": "120",
+        "effect": "This attack's damage isn't affected by any effects on your opponent's Active Pokémon."
+      }
+    ],
+    "weaknesses": [],
+    "resistances": [],
+    "retreat": 2
+  },
+  "kirlia": {
+    "key": "kirlia",
+    "tcgdexId": "me01-059",
+    "nameEn": "Kirlia",
+    "nameId": "Kirlia",
+    "regulationMark": "I",
+    "category": "Pokemon",
+    "hp": 100,
+    "types": [
+      "Psychic"
+    ],
+    "stage": "Stage1",
+    "evolveFrom": "Ralts",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+      {
+        "name": "Call Sign",
+        "cost": [
+          "Psychic"
+        ],
+        "damage": "",
+        "effect": "Search your deck for up to 3 Pokémon, reveal them, and put them into your hand. Then, shuffle your deck."
+      },
+      {
+        "name": "Psyshot",
+        "cost": [
+          "Psychic"
+        ],
+        "damage": "30"
+      }
+    ],
+    "weaknesses": [
+      {
+        "type": "Darkness",
+        "value": "×2"
+      }
+    ],
+    "resistances": [
+      {
+        "type": "Fighting",
+        "value": "-30"
+      }
+    ],
+    "retreat": 1
+  },
+  "latias-ex": {
+    "key": "latias-ex",
+    "tcgdexId": "sv08-076",
+    "nameEn": "Latias ex",
+    "nameId": "Latias ex",
+    "regulationMark": "H",
+    "category": "Pokemon",
+    "hp": 210,
+    "types": [
+      "Psychic"
+    ],
+    "stage": "Basic",
+    "suffix": "ex",
+    "mega": false,
+    "abilities": [
+      {
+        "type": "Ability",
+        "name": "Skyliner",
+        "effect": "Your Basic Pokémon in play have no Retreat Cost."
+      }
+    ],
+    "attacks": [
+      {
+        "name": "Eon Blade",
+        "cost": [
+          "Psychic",
+          "Psychic",
+          "Colorless"
+        ],
+        "damage": "200",
+        "effect": "During your next turn, this Pokémon can't attack."
+      }
+    ],
+    "weaknesses": [
+      {
+        "type": "Darkness",
+        "value": "×2"
+      }
+    ],
+    "resistances": [
+      {
+        "type": "Fighting",
+        "value": "-30"
+      }
+    ],
+    "retreat": 2
+  },
+  "lightning-energy": {
+    "key": "lightning-energy",
+    "tcgdexId": "mee-004",
+    "nameEn": "Lightning Energy",
+    "nameId": "Energi Dasar Listrik",
+    "category": "Energy",
+    "energyType": "Basic",
+    "provides": "Lightning"
+  },
+  "lillies-clefairy-ex": {
+    "key": "lillies-clefairy-ex",
+    "tcgdexId": "me02.5-076",
+    "nameEn": "Lillie's Clefairy ex",
+    "nameId": "Clefairy Lillie ex",
+    "regulationMark": "I",
+    "category": "Pokemon",
+    "hp": 190,
+    "types": [
+      "Psychic"
+    ],
+    "stage": "Basic",
+    "suffix": "ex",
+    "mega": false,
+    "abilities": [
+      {
+        "type": "Ability",
+        "name": "Fairy Zone",
+        "effect": "The Weakness of each of your opponent's {N} Pokémon in play is now {P}. (Apply Weakness as ×2.)"
+      }
+    ],
+    "attacks": [
+      {
+        "name": "Full Moon Rondo",
+        "cost": [
+          "Psychic",
+          "Colorless"
+        ],
+        "damage": "20+",
+        "effect": "This attack does 20 more damage for each Benched Pokémon (both yours and your opponent's)."
+      }
+    ],
+    "weaknesses": [
+      {
+        "type": "Metal",
+        "value": "×2"
+      }
+    ],
+    "resistances": [],
+    "retreat": 1
+  },
+  "lillies-determination": {
+    "key": "lillies-determination",
+    "tcgdexId": "me01-119",
+    "nameEn": "Lillie's Determination",
+    "nameId": "Ketetapan Hati Lillie",
+    "regulationMark": "I",
+    "category": "Trainer",
+    "trainerType": "Supporter",
+    "aceSpec": false,
+    "effect": "Shuffle your hand into your deck. Then, draw 6 cards. If you have exactly 6 Prize cards remaining, draw 8 cards instead."
+  },
+  "maximum-belt": {
+    "key": "maximum-belt",
+    "tcgdexId": "sv05-154",
+    "nameEn": "Maximum Belt",
+    "nameId": "Sabuk Maksimum",
+    "regulationMark": "H",
+    "category": "Trainer",
+    "trainerType": "Tool",
+    "aceSpec": true,
+    "effect": "Attacks used by the Pokémon this card is attached to do 50 more damage to your opponent's Active Pokémon ex (before applying Weakness and Resistance)."
+  },
+  "mega-charizard-x-ex": {
+    "key": "mega-charizard-x-ex",
+    "tcgdexId": "me02-013",
+    "nameEn": "Mega Charizard X ex",
+    "nameId": "Mega Charizard X ex",
+    "regulationMark": "I",
+    "category": "Pokemon",
+    "hp": 360,
+    "types": [
+      "Fire"
+    ],
+    "stage": "Stage2",
+    "evolveFrom": "Charmeleon",
+    "suffix": "ex",
+    "mega": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "name": "Inferno X",
+        "cost": [
+          "Fire",
+          "Fire"
+        ],
+        "damage": "90×",
+        "effect": "Discard any amount of {R} Energy from among your Pokémon, and this attack does 90 damage for each card you discarded in this way."
+      }
+    ],
+    "weaknesses": [
+      {
+        "type": "Water",
+        "value": "×2"
+      }
+    ],
+    "resistances": [],
+    "retreat": 2
+  },
+  "mega-diancie-ex": {
+    "key": "mega-diancie-ex",
+    "tcgdexId": "me02-041",
+    "nameEn": "Mega Diancie ex",
+    "nameId": "Mega Diancie ex",
+    "regulationMark": "I",
+    "category": "Pokemon",
+    "hp": 270,
+    "types": [
+      "Psychic"
+    ],
+    "stage": "Basic",
+    "suffix": "ex",
+    "mega": true,
+    "abilities": [
+      {
+        "type": "Ability",
+        "name": "Diamond Coat",
+        "effect": "This Pokémon takes 30 less damage from attacks (after applying Weakness and Resistance)."
+      }
+    ],
+    "attacks": [
+      {
+        "name": "Garland Ray",
+        "cost": [
+          "Psychic",
+          "Psychic"
+        ],
+        "damage": "120×",
+        "effect": "Discard up to 2 Energy cards from this Pokémon, and this attack does 120 damage for each card you discarded in this way."
+      }
+    ],
+    "weaknesses": [
+      {
+        "type": "Metal",
+        "value": "×2"
+      }
+    ],
+    "resistances": [],
+    "retreat": 1
+  },
+  "mega-dragonite-ex": {
+    "key": "mega-dragonite-ex",
+    "tcgdexId": "me02.5-152",
+    "nameEn": "Mega Dragonite ex",
+    "nameId": "Mega Dragonite ex",
+    "regulationMark": "I",
+    "category": "Pokemon",
+    "hp": 370,
+    "types": [
+      "Dragon"
+    ],
+    "stage": "Stage2",
+    "evolveFrom": "Dragonair",
+    "suffix": "ex",
+    "mega": true,
+    "abilities": [
+      {
+        "type": "Ability",
+        "name": "Sky Transport",
+        "effect": "Once during your turn, you may use this Ability. Switch your Active Pokémon with 1 of your Benched Pokémon."
+      }
+    ],
+    "attacks": [
+      {
+        "name": "Ryuno Glide",
+        "cost": [
+          "Water",
+          "Lightning",
+          "Lightning"
+        ],
+        "damage": "330",
+        "effect": "Discard 2 Energy from this Pokémon."
+      }
+    ],
+    "weaknesses": [],
+    "resistances": [],
+    "retreat": 2
+  },
+  "mega-gardevoir-ex": {
+    "key": "mega-gardevoir-ex",
+    "tcgdexId": "me01-060",
+    "nameEn": "Mega Gardevoir ex",
+    "nameId": "Mega Gardevoir ex",
+    "regulationMark": "I",
+    "category": "Pokemon",
+    "hp": 360,
+    "types": [
+      "Psychic"
+    ],
+    "stage": "Stage2",
+    "evolveFrom": "Kirlia",
+    "suffix": "ex",
+    "mega": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "name": "Overflowing Wishes",
+        "cost": [
+          "Psychic"
+        ],
+        "damage": "",
+        "effect": "For each of your Benched Pokémon, search your deck for a Basic {P} Energy card and attach it to that Pokémon. Then, shuffle your deck."
+      },
+      {
+        "name": "Mega Symphonia",
+        "cost": [
+          "Psychic"
+        ],
+        "damage": "50×",
+        "effect": "This attack does 50 damage for each {P} Energy attached to all of your Pokémon."
+      }
+    ],
+    "weaknesses": [
+      {
+        "type": "Darkness",
+        "value": "×2"
+      }
+    ],
+    "resistances": [
+      {
+        "type": "Fighting",
+        "value": "-30"
+      }
+    ],
+    "retreat": 2
+  },
+  "mega-kangaskhan-ex": {
+    "key": "mega-kangaskhan-ex",
+    "tcgdexId": "me01-104",
+    "nameEn": "Mega Kangaskhan ex",
+    "nameId": "Mega Kangaskhan ex",
+    "regulationMark": "I",
+    "category": "Pokemon",
+    "hp": 300,
+    "types": [
+      "Colorless"
+    ],
+    "stage": "Basic",
+    "suffix": "ex",
+    "mega": true,
+    "abilities": [
+      {
+        "type": "Ability",
+        "name": "Run Errand",
+        "effect": "Once during your turn, if this Pokémon is in the Active Spot, you may use this Ability. Draw 2 cards. You can't use more than 1 Run Errand Ability each turn."
+      }
+    ],
+    "attacks": [
+      {
+        "name": "Rapid-Fire Combo",
+        "cost": [
+          "Colorless",
+          "Colorless",
+          "Colorless"
+        ],
+        "damage": "200+",
+        "effect": "Flip a coin until you get tails. This attack does 50 more damage for each heads."
+      }
+    ],
+    "weaknesses": [
+      {
+        "type": "Fighting",
+        "value": "×2"
+      }
+    ],
+    "resistances": [],
+    "retreat": 3
+  },
+  "mega-sharpedo-ex": {
+    "key": "mega-sharpedo-ex",
+    "tcgdexId": "me02-061",
+    "nameEn": "Mega Sharpedo ex",
+    "nameId": "Mega Sharpedo ex",
+    "regulationMark": "I",
+    "category": "Pokemon",
+    "hp": 330,
+    "types": [
+      "Darkness"
+    ],
+    "stage": "Stage1",
+    "evolveFrom": "Carvanha",
+    "suffix": "ex",
+    "mega": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "name": "Greedy Fang",
+        "cost": [
+          "Darkness"
+        ],
+        "damage": "70",
+        "effect": "Draw 2 cards."
+      },
+      {
+        "name": "Hungry Jaws",
+        "cost": [
+          "Darkness",
+          "Darkness"
+        ],
+        "damage": "120+",
+        "effect": "If this Pokémon has any damage counters on it, this attack does 150 more damage."
+      }
+    ],
+    "weaknesses": [
+      {
+        "type": "Grass",
+        "value": "×2"
+      }
+    ],
+    "resistances": [],
+    "retreat": 0
+  },
+  "meowth-ex": {
+    "key": "meowth-ex",
+    "tcgdexId": "me03-062",
+    "nameEn": "Meowth ex",
+    "nameId": "Meowth ex",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 170,
+    "types": [
+      "Colorless"
+    ],
+    "stage": "Basic",
+    "suffix": "ex",
+    "mega": false,
+    "abilities": [
+      {
+        "type": "Ability",
+        "name": "Last-Ditch Catch",
+        "effect": "Once during your turn, when you play this Pokémon from your hand onto your Bench, you may use this Ability. Search your deck for a Supporter card, reveal it, and put it into your hand. Then, shuffle your deck. You can't use more than 1 Ability that has \"Last-Ditch\" in its name each turn."
+      }
+    ],
+    "attacks": [
+      {
+        "name": "Tuck Tail",
+        "cost": [
+          "Colorless",
+          "Colorless",
+          "Colorless"
+        ],
+        "damage": "60",
+        "effect": "Put this Pokémon and all attached cards into your hand."
+      }
+    ],
+    "weaknesses": [
+      {
+        "type": "Fighting",
+        "value": "×2"
+      }
+    ],
+    "resistances": [],
+    "retreat": 1
+  },
+  "munkidori": {
+    "key": "munkidori",
+    "tcgdexId": "me02.5-099",
+    "nameEn": "Munkidori",
+    "nameId": "Munkidori",
+    "regulationMark": "H",
+    "category": "Pokemon",
+    "hp": 110,
+    "types": [
+      "Psychic"
+    ],
+    "stage": "Basic",
+    "mega": false,
+    "abilities": [
+      {
+        "type": "Ability",
+        "name": "Adrena-Brain",
+        "effect": "Once during your turn, if this Pokémon has any {D} Energy attached, you may move up to 3 damage counters from 1 of your Pokémon to 1 of your opponent's Pokémon."
+      }
+    ],
+    "attacks": [
+      {
+        "name": "Mind Bend",
+        "cost": [
+          "Psychic",
+          "Colorless"
+        ],
+        "damage": "60",
+        "effect": "Your opponent's Active Pokémon is now Confused."
+      }
+    ],
+    "weaknesses": [
+      {
+        "type": "Darkness",
+        "value": "×2"
+      }
+    ],
+    "resistances": [
+      {
+        "type": "Fighting",
+        "value": "-30"
+      }
+    ],
+    "retreat": 1
+  },
+  "naveen": {
+    "key": "naveen",
+    "tcgdexId": "me03-079",
+    "nameEn": "Naveen",
+    "nameId": "Murneau",
+    "regulationMark": "J",
+    "category": "Trainer",
+    "trainerType": "Supporter",
+    "aceSpec": false,
+    "effect": "Draw cards until you have 5 cards in your hand. Before drawing cards, you may discard any number of cards from your hand. (If you can't draw any cards in this way, you can't use this card.)"
+  },
+  "night-stretcher": {
+    "key": "night-stretcher",
+    "tcgdexId": "me01-173",
+    "nameEn": "Night Stretcher",
+    "nameId": "Tandu Malam",
+    "regulationMark": "H",
+    "category": "Trainer",
+    "trainerType": "Item",
+    "aceSpec": false,
+    "effect": "Put a Pokémon or a Basic Energy card from your discard pile into your hand."
+  },
+  "oricorio-ex": {
+    "key": "oricorio-ex",
+    "tcgdexId": "me02-018",
+    "nameEn": "Oricorio ex",
+    "nameId": "Oricorio ex",
+    "regulationMark": "I",
+    "category": "Pokemon",
+    "hp": 190,
+    "types": [
+      "Fire"
+    ],
+    "stage": "Basic",
+    "suffix": "ex",
+    "mega": false,
+    "abilities": [
+      {
+        "type": "Ability",
+        "name": "Excited Turbo",
+        "effect": "As often as you like during your turn, if you have any {R} Mega Evolution Pokémon ex in play, you may use this Ability. Attach a Basic {R} Energy card from your hand to 1 of your Benched {R} Pokémon."
+      }
+    ],
+    "attacks": [
+      {
+        "name": "Fire Wing",
+        "cost": [
+          "Fire",
+          "Fire",
+          "Colorless"
+        ],
+        "damage": "110"
+      }
+    ],
+    "weaknesses": [
+      {
+        "type": "Water",
+        "value": "×2"
+      }
+    ],
+    "resistances": [],
+    "retreat": 1
+  },
+  "pecharunt-ex": {
+    "key": "pecharunt-ex",
+    "tcgdexId": "sv06.5-039",
+    "nameEn": "Pecharunt ex",
+    "nameId": "Pecharunt ex",
+    "regulationMark": "H",
+    "category": "Pokemon",
+    "hp": 190,
+    "types": [
+      "Darkness"
+    ],
+    "stage": "Basic",
+    "suffix": "ex",
+    "mega": false,
+    "abilities": [
+      {
+        "type": "Ability",
+        "name": "Subjugating Chains",
+        "effect": "Once during your turn, you may switch 1 of your Benched {D} Pokémon, except any Pecharunt ex, with your Active Pokémon. If you do, the new Active Pokémon is now Poisoned. You can't use more than 1 Subjugating Chains Ability each turn."
+      }
+    ],
+    "attacks": [
+      {
+        "name": "Irritated Outburst",
+        "cost": [
+          "Darkness",
+          "Darkness"
+        ],
+        "damage": "60×",
+        "effect": "This attack does 60 damage for each Prize card your opponent has taken."
+      }
+    ],
+    "weaknesses": [
+      {
+        "type": "Fighting",
+        "value": "×2"
+      }
+    ],
+    "resistances": [],
+    "retreat": 1
+  },
+  "poke-pad": {
+    "key": "poke-pad",
+    "tcgdexId": "me02.5-198",
+    "nameEn": "Poké Pad",
+    "nameId": "PokéPad",
+    "regulationMark": "J",
+    "category": "Trainer",
+    "trainerType": "Item",
+    "aceSpec": false,
+    "effect": "Search your deck for a Pokémon that doesn't have a Rule Box, reveal it, and put it into your hand. Then, shuffle your deck. (Pokémon ex, Pokémon V, etc. have Rule Boxes.)"
+  },
+  "precious-trolley": {
+    "key": "precious-trolley",
+    "tcgdexId": "sv08-185",
+    "nameEn": "Precious Trolley",
+    "nameId": "Troli Berharga",
+    "regulationMark": "H",
+    "category": "Trainer",
+    "trainerType": "Item",
+    "aceSpec": true,
+    "effect": "Search your deck for any number of Basic Pokémon and put them onto your Bench. Then, shuffle your deck."
+  },
+  "prime-catcher": {
+    "key": "prime-catcher",
+    "tcgdexId": "sv05-157",
+    "nameEn": "Prime Catcher",
+    "nameId": "Prime Catcher",
+    "regulationMark": "H",
+    "category": "Trainer",
+    "trainerType": "Item",
+    "aceSpec": true,
+    "effect": "Switch in 1 of your opponent's Benched Pokémon to the Active Spot. If you do, switch your Active Pokémon with 1 of your Benched Pokémon."
+  },
+  "psychic-energy": {
+    "key": "psychic-energy",
+    "tcgdexId": "mee-005",
+    "nameEn": "Psychic Energy",
+    "nameId": "Energi Dasar Psikis",
+    "category": "Energy",
+    "energyType": "Basic",
+    "provides": "Psychic"
+  },
+  "punk-helmet": {
+    "key": "punk-helmet",
+    "tcgdexId": "me02-092",
+    "nameEn": "Punk Helmet",
+    "nameId": "Helm Punk",
+    "regulationMark": "I",
+    "category": "Trainer",
+    "trainerType": "Tool",
+    "aceSpec": false,
+    "effect": "If the {D} Pokémon this card is attached to is in the Active Spot and is damaged by an attack from your opponent's Pokémon (even if this Pokémon is Knocked Out), place 4 damage counters on the Attacking Pokémon."
+  },
+  "ralts": {
+    "key": "ralts",
+    "tcgdexId": "me01-058",
+    "nameEn": "Ralts",
+    "nameId": "Ralts",
+    "regulationMark": "I",
+    "category": "Pokemon",
+    "hp": 70,
+    "types": [
+      "Psychic"
+    ],
+    "stage": "Basic",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+      {
+        "name": "Collect",
+        "cost": [
+          "Colorless"
+        ],
+        "damage": "",
+        "effect": "Draw a card."
+      },
+      {
+        "name": "Headbutt",
+        "cost": [
+          "Psychic"
+        ],
+        "damage": "10"
+      }
+    ],
+    "weaknesses": [
+      {
+        "type": "Darkness",
+        "value": "×2"
+      }
+    ],
+    "resistances": [
+      {
+        "type": "Fighting",
+        "value": "-30"
+      }
+    ],
+    "retreat": 1
+  },
+  "rare-candy": {
+    "key": "rare-candy",
+    "tcgdexId": "me01-125",
+    "nameEn": "Rare Candy",
+    "nameId": "Permen Langka",
+    "regulationMark": "I",
+    "category": "Trainer",
+    "trainerType": "Item",
+    "aceSpec": false,
+    "effect": "Choose 1 of your Basic Pokémon in play. If you have a Stage 2 card in your hand that evolves from that Pokémon, put that card onto the Basic Pokémon to evolve it, skipping the Stage 1. You can't use this card during your first turn or on a Basic Pokémon that was put into play this turn."
+  },
+  "reshiram": {
+    "key": "reshiram",
+    "tcgdexId": "me02-017",
+    "nameEn": "Reshiram",
+    "nameId": "Reshiram",
+    "regulationMark": "I",
+    "category": "Pokemon",
+    "hp": 130,
+    "types": [
+      "Fire"
+    ],
+    "stage": "Basic",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+      {
+        "name": "Combustion",
+        "cost": [
+          "Fire"
+        ],
+        "damage": "30"
+      },
+      {
+        "name": "Burning Flare",
+        "cost": [
+          "Fire",
+          "Fire",
+          "Fire",
+          "Fire"
+        ],
+        "damage": "240",
+        "effect": "This Pokémon also does 60 damage to itself."
+      }
+    ],
+    "weaknesses": [
+      {
+        "type": "Water",
+        "value": "×2"
+      }
+    ],
+    "resistances": [],
+    "retreat": 2
+  },
+  "seviper": {
+    "key": "seviper",
+    "tcgdexId": "me02-062",
+    "nameEn": "Seviper",
+    "nameId": "Seviper",
+    "regulationMark": "I",
+    "category": "Pokemon",
+    "hp": 120,
+    "types": [
+      "Darkness"
+    ],
+    "stage": "Basic",
+    "mega": false,
+    "abilities": [
+      {
+        "type": "Ability",
+        "name": "Excited Power",
+        "effect": "If you have any {D} Mega Evolution Pokémon ex in play, attacks used by this Pokémon do 120 more damage to your opponent's Active Pokémon (before applying Weakness and Resistance)."
+      }
+    ],
+    "attacks": [
+      {
+        "name": "Pitch-Black Fangs",
+        "cost": [
+          "Darkness",
+          "Darkness",
+          "Darkness"
+        ],
+        "damage": "120"
+      }
+    ],
+    "weaknesses": [
+      {
+        "type": "Fighting",
+        "value": "×2"
+      }
+    ],
+    "resistances": [],
+    "retreat": 1
+  },
+  "special-red-card": {
+    "key": "special-red-card",
+    "tcgdexId": "me04-082",
+    "nameEn": "Special Red Card",
+    "nameId": "Kartu Merah Spesial",
+    "regulationMark": "J",
+    "category": "Trainer",
+    "trainerType": "Item",
+    "aceSpec": false,
+    "effect": "You can use this card only if your opponent has 3 or fewer Prize cards remaining.\n\nYour opponent shuffles their hand and puts it on the bottom of their deck. If they put any cards on the bottom of their deck in this way, they draw 3 cards."
+  },
+  "switch": {
+    "key": "switch",
+    "tcgdexId": "me01-130",
+    "nameEn": "Switch",
+    "nameId": "Tukar Pokémon",
+    "regulationMark": "I",
+    "category": "Trainer",
+    "trainerType": "Item",
+    "aceSpec": false,
+    "effect": "Switch your Active Pokémon with 1 of your Benched Pokémon."
+  },
+  "tatsugiri": {
+    "key": "tatsugiri",
+    "tcgdexId": "sv06-131",
+    "nameEn": "Tatsugiri",
+    "nameId": "Tatsugiri",
+    "regulationMark": "H",
+    "category": "Pokemon",
+    "hp": 70,
+    "types": [
+      "Dragon"
+    ],
+    "stage": "Basic",
+    "mega": false,
+    "abilities": [
+      {
+        "type": "Ability",
+        "name": "Attract Customers",
+        "effect": "Once during your turn, if this Pokémon is in the Active Spot, you may look at the top 6 cards of your deck, reveal a Supporter card you find there, and put it into your hand. Shuffle the other cards back into your deck."
+      }
+    ],
+    "attacks": [
+      {
+        "name": "Surf",
+        "cost": [
+          "Fire",
+          "Water"
+        ],
+        "damage": "50"
+      }
+    ],
+    "weaknesses": [],
+    "resistances": [],
+    "retreat": 1
+  },
+  "telepathic-psychic-energy": {
+    "key": "telepathic-psychic-energy",
+    "tcgdexId": "me03-088",
+    "nameEn": "Telepathic Psychic Energy",
+    "nameId": "Energi Telepati",
+    "regulationMark": "J",
+    "category": "Energy",
+    "energyType": "Special",
+    "effect": "As long as this card is attached to a Pokémon, it provides {P} Energy.\nWhen you attach this card from your hand to a {P} Pokémon, search your deck for up to 2 Basic {P} Pokémon and put them onto your Bench. Then, shuffle your deck."
+  },
+  "toxel": {
+    "key": "toxel",
+    "tcgdexId": "me02-067",
+    "nameEn": "Toxel",
+    "nameId": "Toxel",
+    "regulationMark": "I",
+    "category": "Pokemon",
+    "hp": 70,
+    "types": [
+      "Darkness"
+    ],
+    "stage": "Basic",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+      {
+        "name": "Call for Family",
+        "cost": [
+          "Darkness"
+        ],
+        "damage": "",
+        "effect": "Search your deck for up to 2 Basic Pokémon and put them onto your Bench. Then, shuffle your deck."
+      },
+      {
+        "name": "Playful Kick",
+        "cost": [
+          "Darkness",
+          "Colorless"
+        ],
+        "damage": "20"
+      }
+    ],
+    "weaknesses": [
+      {
+        "type": "Fighting",
+        "value": "×2"
+      }
+    ],
+    "resistances": [],
+    "retreat": 1
+  },
+  "toxtricity": {
+    "key": "toxtricity",
+    "tcgdexId": "me02-068",
+    "nameEn": "Toxtricity",
+    "nameId": "Toxtricity",
+    "regulationMark": "I",
+    "category": "Pokemon",
+    "hp": 140,
+    "types": [
+      "Darkness"
+    ],
+    "stage": "Stage1",
+    "evolveFrom": "Toxel",
+    "mega": false,
+    "abilities": [
+      {
+        "type": "Ability",
+        "name": "Sinister Surge",
+        "effect": "Once during your turn, you may use this Ability. Search your deck for a Basic {D} Energy card and attach it to 1 of your Benched {D} Pokémon. Then, shuffle your deck. If you attached Energy to a Pokémon in this way, place 2 damage counters on that Pokémon."
+      }
+    ],
+    "attacks": [
+      {
+        "name": "Gentle Slap",
+        "cost": [
+          "Darkness",
+          "Darkness",
+          "Colorless"
+        ],
+        "damage": "100"
+      }
+    ],
+    "weaknesses": [
+      {
+        "type": "Fighting",
+        "value": "×2"
+      }
+    ],
+    "resistances": [],
+    "retreat": 2
+  },
+  "tynamo": {
+    "key": "tynamo",
+    "tcgdexId": "me02.5-059",
+    "nameEn": "Tynamo",
+    "nameId": "Tynamo",
+    "regulationMark": "I",
+    "category": "Pokemon",
+    "hp": 40,
+    "types": [
+      "Lightning"
+    ],
+    "stage": "Basic",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+      {
+        "name": "Hold Still",
+        "cost": [
+          "Colorless"
+        ],
+        "damage": "",
+        "effect": "Heal 10 damage from this Pokémon."
+      }
+    ],
+    "weaknesses": [
+      {
+        "type": "Fighting",
+        "value": "×2"
+      }
+    ],
+    "resistances": [],
+    "retreat": 0
+  },
+  "ultra-ball": {
+    "key": "ultra-ball",
+    "tcgdexId": "me01-131",
+    "nameEn": "Ultra Ball",
+    "nameId": "Bola Ultra",
+    "regulationMark": "I",
+    "category": "Trainer",
+    "trainerType": "Item",
+    "aceSpec": false,
+    "effect": "You can use this card only if you discard 2 other cards from your hand.\n\nSearch your deck for a Pokémon, reveal it, and put it into your hand. Then, shuffle your deck."
+  },
+  "victini": {
+    "key": "victini",
+    "tcgdexId": "sv10.5b-012",
+    "nameEn": "Victini",
+    "nameId": "Victini",
+    "regulationMark": "I",
+    "category": "Pokemon",
+    "hp": 80,
+    "types": [
+      "Fire"
+    ],
+    "stage": "Basic",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+      {
+        "name": "V-Force",
+        "cost": [
+          "Fire",
+          "Fire"
+        ],
+        "damage": "120",
+        "effect": "If you have 4 or fewer Benched Pokémon, this attack does nothing."
+      }
+    ],
+    "weaknesses": [],
+    "resistances": [],
+    "retreat": 1
+  },
+  "water-energy": {
+    "key": "water-energy",
+    "tcgdexId": "mee-003",
+    "nameEn": "Water Energy",
+    "nameId": "Energi Dasar Air",
+    "category": "Energy",
+    "energyType": "Basic",
+    "provides": "Water"
+  },
+  "wondrous-patch": {
+    "key": "wondrous-patch",
+    "tcgdexId": "me02-094",
+    "nameEn": "Wondrous Patch",
+    "nameId": "Wonder Patch",
+    "regulationMark": "I",
+    "category": "Trainer",
+    "trainerType": "Item",
+    "aceSpec": false,
+    "effect": "Attach a Basic {P} Energy card from your discard pile to 1 of your Benched {P} Pokémon."
+  },
+  "zeraora": {
+    "key": "zeraora",
+    "tcgdexId": "sv10-078",
+    "nameEn": "Zeraora",
+    "nameId": "Zeraora",
+    "regulationMark": "I",
+    "category": "Pokemon",
+    "hp": 100,
+    "types": [
+      "Lightning"
+    ],
+    "stage": "Basic",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+      {
+        "name": "Scratch",
+        "cost": [
+          "Colorless"
+        ],
+        "damage": "20"
+      },
+      {
+        "name": "Thunder Raid",
+        "cost": [
+          "Lightning",
+          "Lightning",
+          "Lightning"
+        ],
+        "damage": "",
+        "effect": "Discard all Energy from this Pokémon, and this attack does 210 damage to 1 of your opponent's Benched Pokémon ex. (Don't apply Weakness and Resistance for Benched Pokémon.)"
+      }
+    ],
+    "weaknesses": [
+      {
+        "type": "Fighting",
+        "value": "×2"
+      }
+    ],
+    "resistances": [],
+    "retreat": 1
+  }
+}
