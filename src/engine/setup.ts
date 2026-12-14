@@ -1,0 +1,80 @@
+/**
+ * Pre-game: who goes first → opening hands & mulligans → simultaneous
+ * Active/Bench placement → Prize cards → mulligan bonus draws → turn 1.
+ */
+
+import { isBasicPokemon } from "./catalog";
+import { assert, BENCH_SIZE, cardOf, draw, newInPlay, OPENING_HAND, PRIZE_COUNT, pushPrompt, removeFromHand, type Ctx } from "./core";
+import { shuffle } from "./rng";
+import { startTurn } from "./turn";
+import { other, type PlayerId } from "./types";
+
+export function chooseFirst(ctx: Ctx, chooser: PlayerId, goFirst: boolean): void {
+  const s = ctx.s;
+  s.first = goFirst ? chooser : other(chooser);
+  s.current = s.first;
+  ctx.ev.push({ t: "firstPlayer", player: s.first });
+}
+
+/** Deal 7 and mulligan (reveal, shuffle back, redraw) until a Basic is in hand. */
+export function dealOpeningHands(ctx: Ctx): void {
+  const s = ctx.s;
+  for (const p of [0, 1] as PlayerId[]) {
+    const pl = s.players[p];
+    for (;;) {
+      draw(ctx, p, OPENING_HAND);
+      if (pl.hand.some((u) => isBasicPokemon(cardOf(s, u)))) break;
+      ctx.ev.push({ t: "mulligan", player: p, revealed: [...pl.hand] });
+      pl.deck.push(...pl.hand.splice(0));
+      shuffle(s, pl.deck);
+      pl.mulligans++;
+      assert(pl.mulligans < 100, "Deck has no Basic Pokémon");
+    }
+  }
+  s.phase = "setup";
+}
+
+export function placeSetup(ctx: Ctx, p: PlayerId, activeUid: string, benchUids: string[]): void {
+  const s = ctx.s;
+  const pl = s.players[p];
+  assert(!pl.setupDone, "Setup already confirmed");
+  const all = [activeUid, ...benchUids];
+  assert(new Set(all).size === all.length, "Same card chosen twice");
+  assert(benchUids.length <= BENCH_SIZE, `Bench holds at most ${BENCH_SIZE}`);
+  for (const uid of all) {
+    assert(pl.hand.includes(uid), "Card is not in your hand");
+    assert(isBasicPokemon(cardOf(s, uid)), "Only Basic Pokémon can be placed during setup");
+  }
+  removeFromHand(pl, activeUid);
+  pl.active = newInPlay(s, activeUid);
+  for (const uid of benchUids) {
+    removeFromHand(pl, uid);
+    pl.bench.push(newInPlay(s, uid));
+  }
+  pl.setupDone = true;
+  ctx.ev.push({ t: "setup", player: p });
+
+  if (s.players.every((x) => x.setupDone)) {
+    for (const x of s.players) x.prizes = x.deck.splice(0, PRIZE_COUNT);
+    ctx.ev.push({ t: "prizesSet" });
+    // Each player may draw 1 card per extra mulligan their opponent took.
+    for (const q of [0, 1] as PlayerId[]) {
+      const bonus = s.players[other(q)].mulligans - s.players[q].mulligans;
+      if (bonus > 0) pushPrompt(ctx, { kind: "mulliganDraw", player: q, max: bonus });
+    }
+    s.continuation = "startGame";
+  }
+}
+
+export function mulliganDraw(ctx: Ctx, p: PlayerId, count: number, max: number): void {
+  assert(Number.isInteger(count) && count >= 0 && count <= max, `Draw between 0 and ${max}`);
+  draw(ctx, p, count);
+}
+
+export function startGame(ctx: Ctx): void {
+  const s = ctx.s;
+  s.phase = "playing";
+  s.turn = 1;
+  s.current = s.first!;
+  startTurn(ctx);
+}

@@ -1,6 +1,6 @@
 # Plan: Rebuild — Deck Taktik Evolusi Mega (online-first)
 
-Branch: `rebuild/mega-evolution` · Status: **M0 selesai (data pipeline), M1 berikutnya**
+Branch: `rebuild/mega-evolution` · Status: **M0 ✅ · M1 ✅ (engine core tanpa efek) · M2 berikutnya**
 
 ## 1. Scope
 
@@ -205,7 +205,7 @@ party/         Worker Cloudflare: GameRoom (PartyServer) → panggil server/room
   components/  board/ hand/ prompts/ lobby/
   app/         / (beranda) · /r/[code] (room: semua fase)
 ```
-Kode lama tidak dihapus di awal: dipindah ke `legacy/` lalu dibuang saat v1 jalan.
+Kode lama tidak dihapus di awal: sudah dipindah ke `src/legacy/` (import `@/legacy/...`, app lama tetap build & test lulus) lalu dibuang saat v1 jalan.
 
 ## 8. Keputusan yang perlu dikonfirmasi
 
@@ -221,7 +221,7 @@ Kode lama tidak dihapus di awal: dipindah ke `legacy/` lalu dibuang saat v1 jala
 | # | Hasil | Selesai kalau |
 |---|---|---|
 | M0 ✅ | Data pipeline: 4 decklist + aset ID + JSON (`npm run build:decks`) | test 60 kartu × 4 lulus, gambar tampil — sisa: `deckProblems()` (legalitas deck) |
-| M1 | Engine core (turn, attach, evolve, retreat, attack, KO/prize, win) tanpa efek — referensi aturan: PokeSim `CombatLogic.php` | game vanilla bisa dimainkan via test script |
+| M1 ✅ | Engine core (turn, attach, evolve, retreat, attack, KO/prize, win) tanpa efek — referensi aturan: PokeSim `CombatLogic.php`. `src/engine/` + `npm run sim` | game vanilla bisa dimainkan via test script |
 | M2 | Effect DSL + interpreter + modifier, semua kartu 4 deck — 29 kartu punya referensi di PokeSim `CardCode/` | coverage script: 100% implemented, unit test per kartu |
 | M3 | Room server + protokol + redaksi view + reconnect | 2 tab browser main sampai selesai, refresh tidak merusak game |
 | M4 | UI board responsive + DnD + prompt generik + animasi dasar | main penuh di desktop & mobile (375px) |
