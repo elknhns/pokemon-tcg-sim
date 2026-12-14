@@ -1,11 +1,15 @@
 /**
  * Attacking, damage, Knock Outs, Prize cards, Pokémon Checkup and the
- * between-turns sequence. Card effects (M2) will hook into attack() and
- * damage calculation; M1 uses printed numbers only.
+ * between-turns sequence. An attack's text runs as an effect frame (see
+ * effects/interpreter); damage goes through dealAttackDamage.
  */
 
 import type { EnergyType } from "@/data/card-data";
 import { card, energyProvides, isEnergy, printedDamage, prizeValue } from "./catalog";
+import { pushFrame } from "./effects/interpreter";
+import {
+  attackerBonus, cantAttackReason, defenderReduction, maxHp, retaliationCounters, scriptOf, weaknessesOf,
+} from "./effects/query";
 import { assert, endGame, inPlay, pushPrompt, topCard, type Ctx } from "./core";
 import { flipCoin } from "./rng";
 import { other, type GameState, type InPlay, type PlayerId } from "./types";
@@ -52,21 +56,50 @@ export function canAttack(s: GameState, p: PlayerId, index: number): string | nu
   if (active.conditions.some((c) => c === "Asleep" || c === "Paralyzed")) return "Asleep or Paralyzed Pokémon can't attack";
   const atk = topCard(s, active).attacks[index];
   if (!atk) return "No such attack";
+  const locked = cantAttackReason(s, active);
+  if (locked) return locked;
   if (!canPayCost(attachedProvides(s, active), atk.cost)) return "Not enough Energy";
   return null;
 }
 
-/** Damage to the opponent's Active, applying Weakness then Resistance. */
-export function damageAfterWR(s: GameState, attacker: InPlay, defender: InPlay, base: number) {
-  if (base <= 0) return { amount: 0, weak: false, resisted: false };
-  const types = topCard(s, attacker).types;
-  const def = topCard(s, defender);
+/**
+ * Damage from an attack. Against the opponent's Active: attacker bonuses
+ * (Tools, Abilities, Black Belt's Training) → Weakness ×2 → Resistance −30.
+ * Benched targets skip all of that. Then the defender's own reductions
+ * (Diamond Coat) unless the attack ignores effects on the defender.
+ */
+export function dealAttackDamage(
+  ctx: Ctx, p: PlayerId, attacker: InPlay, target: InPlay, base: number, ignoreDefenderEffects: boolean,
+): void {
+  const s = ctx.s;
+  if (base <= 0) return;
+  const isActive = s.players[other(p)].active === target;
   let amount = base;
-  const w = def.weaknesses.find((x) => types.includes(x.type));
-  if (w) amount *= 2;
-  const r = def.resistances.find((x) => types.includes(x.type));
-  if (r) amount -= Math.abs(parseInt(r.value, 10) || 30);
-  return { amount: Math.max(0, amount), weak: !!w, resisted: !!r };
+  let weak = false;
+  let resisted = false;
+  if (isActive) {
+    amount += attackerBonus(s, p, attacker, target);
+    const types = topCard(s, attacker).types;
+    if (weaknessesOf(s, target, p).some((t) => types.includes(t))) {
+      amount *= 2;
+      weak = true;
+    }
+    const r = topCard(s, target).resistances.find((x) => types.includes(x.type));
+    if (r) {
+      amount -= Math.abs(parseInt(r.value, 10) || 30);
+      resisted = true;
+    }
+  }
+  if (!ignoreDefenderEffects) amount -= defenderReduction(s, target);
+  amount = Math.max(0, amount);
+  if (amount <= 0) return;
+  target.damage += amount;
+  ctx.ev.push({ t: "damage", target: target.id, amount, weak, resisted });
+  const counters = isActive ? retaliationCounters(s, target) : 0;
+  if (counters > 0) {
+    attacker.damage += counters * 10;
+    ctx.ev.push({ t: "damage", target: attacker.id, amount: counters * 10, weak: false, resisted: false });
+  }
 }
 
 export function attack(ctx: Ctx, p: PlayerId, index: number): void {
@@ -74,28 +107,26 @@ export function attack(ctx: Ctx, p: PlayerId, index: number): void {
   const why = canAttack(s, p, index);
   assert(!why, why ?? "");
   const attacker = s.players[p].active!;
-  const atk = topCard(s, attacker).attacks[index];
+  const top = topCard(s, attacker);
+  const atk = top.attacks[index];
   ctx.ev.push({ t: "attack", player: p, pokemon: attacker.id, index, name: atk.name });
 
-  let fails = false;
   if (attacker.conditions.includes("Confused")) {
     const heads = flipCoin(s);
     ctx.ev.push({ t: "coin", player: p, heads, reason: "confusion" });
     if (!heads) {
-      fails = true;
       attacker.damage += 30;
       ctx.ev.push({ t: "damage", target: attacker.id, amount: 30, weak: false, resisted: false });
+      finishTurn(ctx, p);
+      return;
     }
   }
-  const defender = s.players[other(p)].active;
-  if (!fails && defender) {
-    const d = damageAfterWR(s, attacker, defender, printedDamage(atk.damage));
-    if (d.amount > 0) {
-      defender.damage += d.amount;
-      ctx.ev.push({ t: "damage", target: defender.id, ...d });
-    }
-  }
-  finishTurn(ctx, p);
+  const steps = scriptOf(top.key)?.attacks?.[index]?.steps ?? [{ op: "mainDamage", amount: printedDamage(atk.damage) }];
+  pushFrame(ctx, {
+    player: p, kind: "attack", source: attacker.stack[attacker.stack.length - 1], thisId: attacker.id,
+    steps, vars: { __attack: [String(index)] },
+  });
+  // runFrames (from drain) resolves the steps, then finishTurn.
 }
 
 /** Move every Knocked Out Pokémon to the discard pile and award Prize cards; then check win conditions. */
@@ -105,7 +136,8 @@ export function resolveKnockOuts(ctx: Ctx): void {
     const pl = s.players[p];
     for (const mon of inPlay(pl)) {
       const top = topCard(s, mon);
-      if (mon.damage < top.hp) continue;
+      if (mon.damage < maxHp(s, mon)) continue;
+      s.koTurn[p] = s.turn;
       pl.discard.push(...mon.stack, ...mon.energy, ...(mon.tool ? [mon.tool] : []));
       if (pl.active === mon) pl.active = null;
       else pl.bench = pl.bench.filter((b) => b !== mon);
@@ -188,6 +220,7 @@ export function promote(ctx: Ctx, p: PlayerId, benchIndex: number): void {
   assert(mon, "Choose a Benched Pokémon");
   pl.bench.splice(benchIndex, 1);
   pl.active = mon;
+  mon.movedToActiveTurn = ctx.s.turn;
   ctx.ev.push({ t: "promote", player: p, pokemon: mon.id });
 }
 

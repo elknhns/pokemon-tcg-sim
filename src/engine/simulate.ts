@@ -14,6 +14,8 @@ export interface SimResult {
   actions: number;
   turns: number;
   violations: string[];
+  /** How often each card text was used: Trainer keys, Ability names, attack names. */
+  used: Record<string, number>;
 }
 
 function mulberry(seed: number) {
@@ -48,6 +50,8 @@ export function playRandomGame(opts: { decks: [DeckId, DeckId]; seed: number; ma
   let { state } = createGame({ decks: opts.decks, seed: opts.seed });
   const violations: string[] = [];
   let actions = 0;
+  const used: Record<string, number> = {};
+  const count = (k: string) => (used[k] = (used[k] ?? 0) + 1);
   const max = opts.maxActions ?? 4000;
 
   while (state.phase !== "finished" && actions < max) {
@@ -64,10 +68,15 @@ export function playRandomGame(opts: { decks: [DeckId, DeckId]; seed: number; ma
     }
     state = res.state;
     actions++;
+    for (const e of res.events) {
+      if (e.t === "playTrainer") count(e.key);
+      else if (e.t === "ability") count(e.name);
+      else if (e.t === "attack") count(e.name);
+    }
     violations.push(...invariants(state).map((x) => `after #${actions} ${action.type}: ${x}`));
     if (violations.length) break;
   }
-  return { state, actions, turns: state.turn, violations };
+  return { state, actions, turns: state.turn, violations, used };
 }
 
 /** Mildly sensible random policy: develop the board, then usually attack. */
@@ -78,7 +87,7 @@ function pick(options: Action[], rnd: () => number, s: GameState, p: PlayerId): 
     return { ...a, bench: others.slice(0, Math.floor(rnd() * Math.min(5, others.length + 1))) };
   }
   const by = (t: Action["type"]) => options.filter((a) => a.type === t);
-  const develop = [...by("playBasic"), ...by("evolve"), ...by("attachEnergy")];
+  const develop = [...by("playBasic"), ...by("evolve"), ...by("attachEnergy"), ...by("playTrainer"), ...by("attachTool"), ...by("useAbility")];
   if (develop.length && rnd() < 0.8) return develop[Math.floor(rnd() * develop.length)];
   const attacks = by("attack");
   if (attacks.length && rnd() < 0.9) return attacks[Math.floor(rnd() * attacks.length)];

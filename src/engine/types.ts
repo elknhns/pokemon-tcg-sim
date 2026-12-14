@@ -5,6 +5,7 @@
  */
 
 import type { DeckId, EnergyType } from "@/data/card-data";
+import type { Step } from "./effects/types";
 
 export type PlayerId = 0 | 1;
 export const other = (p: PlayerId): PlayerId => (p === 0 ? 1 : 0);
@@ -30,6 +31,8 @@ export interface InPlay {
   /** Turn number it was put into play / last evolved; gates evolution. */
   enteredTurn: number;
   evolvedTurn: number;
+  /** Turn it last moved from the Bench to the Active Spot (Keldeo ex's Gale Thrust). */
+  movedToActiveTurn: number;
 }
 
 export interface PlayerState {
@@ -49,6 +52,35 @@ export interface TurnFlags {
   energyAttached: boolean;
   supporterPlayed: boolean;
   retreated: boolean;
+  /** Once-per-turn keys: "<pokemonId>:<ability name>" and "limit:<shared tag>". */
+  abilitiesUsed: string[];
+}
+
+/** A lasting effect created by a card, applying during turn `turn`. */
+export type ActiveEffect =
+  | { kind: "damageBoost"; player: PlayerId; turn: number; amount: number; vsEx?: boolean }
+  | { kind: "itemLock"; player: PlayerId; turn: number }
+  | { kind: "cantAttack"; player: PlayerId; turn: number; mon: string };
+
+/** One nested list of steps being executed (if-branches and forEach bodies push blocks). */
+export interface Block {
+  steps: Step[];
+  pc: number;
+  loop?: { items: string[]; i: number; as: string };
+}
+
+/** A card effect being resolved. Serializable so it can wait on a player's choice. */
+export interface Frame {
+  id: number;
+  player: PlayerId;
+  kind: "attack" | "ability" | "trainer" | "energy";
+  /** Card uid whose text is resolving. */
+  source: string;
+  /** The Pokémon that "this Pokémon" refers to. */
+  thisId: string | null;
+  blocks: Block[];
+  /** Named selections: card uids or Pokémon ids. */
+  vars: Record<string, string[]>;
 }
 
 export type Phase = "chooseFirst" | "setup" | "playing" | "finished";
@@ -59,12 +91,23 @@ export type WinReason = "prizes" | "noPokemon" | "deckOut" | "concede";
 export type Prompt =
   | { id: number; kind: "chooseFirst"; player: PlayerId }
   | { id: number; kind: "mulliganDraw"; player: PlayerId; max: number }
-  | { id: number; kind: "promote"; player: PlayerId };
+  | { id: number; kind: "promote"; player: PlayerId }
+  | {
+      id: number; kind: "effectChoose"; player: PlayerId; frame: number; label: string;
+      /** Where the options live, so the UI knows how to show them. */
+      zone: "hand" | "deck" | "discard" | "pokemon" | "energy";
+      options: string[]; min: number; max: number;
+    }
+  | { id: number; kind: "effectNumber"; player: PlayerId; frame: number; label: string; min: number; max: number }
+  | { id: number; kind: "effectConfirm"; player: PlayerId; frame: number; label: string };
 
 export type PromptChoice =
   | { kind: "chooseFirst"; goFirst: boolean }
   | { kind: "mulliganDraw"; count: number }
-  | { kind: "promote"; benchIndex: number };
+  | { kind: "promote"; benchIndex: number }
+  | { kind: "effectChoose"; picks: string[] }
+  | { kind: "effectNumber"; value: number }
+  | { kind: "effectConfirm"; yes: boolean };
 
 /** What happens once the pending stack is empty again. */
 export type Continuation = "dealAfterChoice" | "startGame" | "nextTurn" | null;
@@ -85,6 +128,12 @@ export interface GameState {
   continuation: Continuation;
   winner: PlayerId | "draw" | null;
   winReason: WinReason | null;
+  /** Card effects being resolved, innermost last. */
+  frames: Frame[];
+  /** Lasting effects (Black Belt's Training, Oceanic Gloom, Eon Blade…). */
+  effects: ActiveEffect[];
+  /** Last turn number in which each player had a Pokémon Knocked Out (-1 = never). */
+  koTurn: [number, number];
 }
 
 export type Action =
@@ -93,6 +142,9 @@ export type Action =
   | { type: "attachEnergy"; card: string; target: string }
   | { type: "evolve"; card: string; target: string }
   | { type: "retreat"; benchIndex: number; energy: string[] }
+  | { type: "playTrainer"; card: string }
+  | { type: "attachTool"; card: string; target: string }
+  | { type: "useAbility"; pokemon: string; ability: number }
   | { type: "attack"; index: number }
   | { type: "endTurn" }
   | { type: "resolvePrompt"; promptId: number; choice: PromptChoice }
@@ -117,6 +169,14 @@ export type GameEvent =
   | { t: "prizeTaken"; player: PlayerId; count: number }
   | { t: "promote"; player: PlayerId; pokemon: string }
   | { t: "turnEnd"; player: PlayerId }
+  | { t: "playTrainer"; player: PlayerId; card: string; key: string }
+  | { t: "attachTool"; player: PlayerId; card: string; target: string }
+  | { t: "ability"; player: PlayerId; pokemon: string; name: string }
+  /** Cards moved by an effect. `hidden`: only the owner may see which cards. */
+  | { t: "move"; player: PlayerId; cards: string[]; keys: string[]; from: string; to: string; hidden?: boolean }
+  | { t: "switch"; player: PlayerId; from: string; to: string }
+  | { t: "heal"; target: string; amount: number }
+  | { t: "shuffle"; player: PlayerId }
   | { t: "gameOver"; winner: PlayerId | "draw"; reason: WinReason };
 
 export type ApplyResult =

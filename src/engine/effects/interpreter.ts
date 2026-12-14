@@ -1,0 +1,430 @@
+/**
+ * Runs card effects (Step lists) against the game state. An effect lives in
+ * GameState.frames while it resolves; when a step needs a decision it pushes
+ * an effect prompt and the frame waits there. resolvePrompt writes the answer
+ * into the frame's vars and drain() resumes it. Everything is plain data, so
+ * an effect can pause across requests (or a server restart) mid-resolution.
+ */
+
+import { card, isPokemon } from "../catalog";
+import { dealAttackDamage, finishTurn, resolveKnockOuts } from "../combat";
+import { assert, draw, findInPlay, inPlay, newInPlay, pushPrompt, removeFromHand, topCard, BENCH_SIZE, type Ctx } from "../core";
+import { shuffle } from "../rng";
+import {
+  other, type Frame, type GameState, type InPlay, type PlayerId, type Prompt, type PromptChoice, type SpecialCondition,
+} from "../types";
+import {
+  evalAmount, evalCond, findAnywhere, matchCard, matchMon, monsIn, provides, rareCandyBasics, skipsFrom, whoIs, type Env,
+} from "./query";
+import type { Destination, Source, Step } from "./types";
+
+// ------------------------------------------------------------------ frames
+
+export function pushFrame(
+  ctx: Ctx,
+  f: { player: PlayerId; kind: Frame["kind"]; source: string; thisId: string | null; steps: Step[]; vars?: Frame["vars"] },
+): void {
+  ctx.s.frames.push({
+    id: ctx.s.nextPromptId++, player: f.player, kind: f.kind, source: f.source, thisId: f.thisId,
+    blocks: [{ steps: f.steps, pc: 0 }], vars: f.vars ?? {},
+  });
+}
+
+const envOf = (ctx: Ctx, f: Frame): Env => ({ s: ctx.s, self: f.player, thisId: f.thisId, frame: f, ctx });
+
+/** Execute frames until one waits for a decision or all are done. */
+export function runFrames(ctx: Ctx): void {
+  const s = ctx.s;
+  while (s.frames.length && !s.pending.length && s.phase !== "finished") {
+    const f = s.frames[s.frames.length - 1];
+    const b = f.blocks[f.blocks.length - 1];
+    if (!b) {
+      s.frames.pop();
+      frameDone(ctx, f);
+      continue;
+    }
+    if (b.pc >= b.steps.length) {
+      if (b.loop && ++b.loop.i < b.loop.items.length) {
+        f.vars[b.loop.as] = [b.loop.items[b.loop.i]];
+        b.pc = 0;
+      } else {
+        f.blocks.pop();
+      }
+      continue;
+    }
+    // Advance first: a step that waits has its answer stored by resolveEffectPrompt.
+    const step = b.steps[b.pc++];
+    exec(ctx, f, step);
+  }
+}
+
+function frameDone(ctx: Ctx, f: Frame): void {
+  if (f.kind === "attack") {
+    finishTurn(ctx, f.player);
+    return;
+  }
+  // Effects during the main phase can Knock Out Pokémon (e.g. moved damage counters).
+  resolveKnockOuts(ctx);
+  if (ctx.s.phase !== "playing") return;
+  for (const q of [other(f.player), f.player]) {
+    const pl = ctx.s.players[q];
+    if (!pl.active && pl.bench.length && !ctx.s.pending.some((x) => x.kind === "promote" && x.player === q)) {
+      pushPrompt(ctx, { kind: "promote", player: q });
+    }
+  }
+}
+
+// ---------------------------------------------------------------- prompts
+
+/** The step a frame is waiting on (the one just before its program counter). */
+function waitingStep(f: Frame): Step {
+  const b = f.blocks[f.blocks.length - 1];
+  return b.steps[b.pc - 1];
+}
+
+export function resolveEffectPrompt(ctx: Ctx, prompt: Prompt, choice: PromptChoice): void {
+  const f = ctx.s.frames[ctx.s.frames.length - 1];
+  assert(f && "frame" in prompt && f.id === prompt.frame, "That effect is no longer resolving");
+  const step = waitingStep(f);
+  if (prompt.kind === "effectChoose" && choice.kind === "effectChoose") {
+    const picks = choice.picks;
+    assert(Array.isArray(picks) && new Set(picks).size === picks.length, "Same card chosen twice");
+    assert(picks.every((x) => prompt.options.includes(x)), "That choice isn't available");
+    assert(picks.length >= prompt.min && picks.length <= prompt.max,
+      prompt.min === prompt.max ? `Choose ${prompt.min}` : `Choose ${prompt.min}–${prompt.max}`);
+    f.vars[(step as Extract<Step, { op: "choose" }>).as] = [...picks];
+  } else if (prompt.kind === "effectNumber" && choice.kind === "effectNumber") {
+    const v = choice.value;
+    assert(Number.isInteger(v) && v >= prompt.min && v <= prompt.max, `Choose a number from ${prompt.min} to ${prompt.max}`);
+    f.vars[(step as Extract<Step, { op: "chooseNumber" }>).as] = [String(v)];
+  } else if (prompt.kind === "effectConfirm" && choice.kind === "effectConfirm") {
+    if (!choice.yes) f.blocks = [];
+  } else {
+    throw new Error("unreachable: prompt kind mismatch");
+  }
+}
+
+// ---------------------------------------------------------------- sources
+
+type Zone = Extract<Prompt, { kind: "effectChoose" }>["zone"];
+
+export function optionsFor(env: Env, src: Source): { options: string[]; zone: Zone } {
+  const { s, self } = env;
+  if ("var" in src) {
+    const options = env.frame?.vars[src.var] ?? [];
+    return { options, zone: options.some((x) => findAnywhere(s, x)) ? "pokemon" : "hand" };
+  }
+  if ("zone" in src) {
+    const pl = s.players[whoIs(self, src.who)];
+    const zone = src.zone === "deckTop" ? pl.deck.slice(0, src.count ?? 1) : pl[src.zone];
+    return {
+      options: zone.filter((u) => matchCard(s, u, src.filter)),
+      zone: src.zone === "deckTop" ? "deck" : src.zone,
+    };
+  }
+  if ("pokemon" in src) {
+    return { options: monsIn(s, self, src.pokemon, env.thisId).filter((m) => matchMon(s, m, src.filter)).map((m) => m.id), zone: "pokemon" };
+  }
+  if ("attachedTo" in src) {
+    const mons = typeof src.attachedTo === "string"
+      ? monsIn(s, self, src.attachedTo, env.thisId)
+      : (env.frame?.vars[src.attachedTo.var] ?? []).map((id) => findAnywhere(s, id)).filter((m): m is InPlay => !!m);
+    const energy = mons.flatMap((m) => m.energy).filter((e) => !src.energy || provides(s, e).includes(src.energy));
+    return { options: energy, zone: "energy" };
+  }
+  if ("rareCandyBasic" in src) return { options: rareCandyBasics(s, self).map((m) => m.id), zone: "pokemon" };
+  if ("rareCandyStage2For" in src) {
+    const basic = findAnywhere(s, env.frame?.vars[src.rareCandyStage2For]?.[0] ?? "");
+    const top = basic ? topCard(s, basic) : null;
+    return {
+      options: top ? s.players[self].hand.filter((u) => skipsFrom(card(s.cards[u].key), top)) : [],
+      zone: "hand",
+    };
+  }
+  throw new Error(`Unknown source ${JSON.stringify(src)}`);
+}
+
+// ------------------------------------------------------------ card moves
+
+type Place = "hand" | "deck" | "discard" | "prizes" | "energy" | "tool";
+
+/** Take a card out of wherever it is (zones, or attached to a Pokémon). */
+function detach(s: GameState, uid: string): Place {
+  const pl = s.players[s.cards[uid].owner];
+  for (const z of ["hand", "deck", "discard", "prizes"] as const) {
+    const i = pl[z].indexOf(uid);
+    if (i >= 0) {
+      pl[z].splice(i, 1);
+      return z;
+    }
+  }
+  for (const m of inPlay(pl)) {
+    const i = m.energy.indexOf(uid);
+    if (i >= 0) {
+      m.energy.splice(i, 1);
+      return "energy";
+    }
+    if (m.tool === uid) {
+      m.tool = null;
+      return "tool";
+    }
+  }
+  throw new Error(`Card ${uid} is not in a movable zone`);
+}
+
+export function moveCards(ctx: Ctx, uids: string[], to: Destination): void {
+  const s = ctx.s;
+  if (!uids.length) return;
+  const owner = s.cards[uids[0]].owner;
+  const pl = s.players[owner];
+  let from: Place = "hand";
+  const moved: string[] = [];
+  for (const uid of uids) {
+    if (to === "bench") {
+      // Only Basic Pokémon, and only while there is room.
+      if (pl.bench.length >= BENCH_SIZE || !isPokemon(card(s.cards[uid].key))) continue;
+      from = detach(s, uid);
+      pl.bench.push(newInPlay(s, uid));
+    } else {
+      from = detach(s, uid);
+      if (to === "deck" || to === "deckBottom") pl.deck.push(uid);
+      else pl[to].push(uid);
+    }
+    moved.push(uid);
+  }
+  if (!moved.length) return;
+  ctx.ev.push({
+    t: "move", player: owner, cards: moved, keys: moved.map((u) => s.cards[u].key), from, to,
+    ...(from === "hand" && (to === "deck" || to === "deckBottom") ? { hidden: true } : {}),
+  });
+}
+
+function shuffleDeck(ctx: Ctx, p: PlayerId): void {
+  shuffle(ctx.s, ctx.s.players[p].deck);
+  ctx.ev.push({ t: "shuffle", player: p });
+}
+
+function attachCards(ctx: Ctx, uids: string[], target: InPlay): void {
+  for (const uid of uids) {
+    detach(ctx.s, uid);
+    target.energy.push(uid);
+    ctx.ev.push({ t: "attach", player: ctx.s.cards[uid].owner, card: uid, target: target.id });
+  }
+}
+
+/** Swap player p's Active with one of their Benched Pokémon. */
+export function switchIn(ctx: Ctx, p: PlayerId, benchId: string): void {
+  const s = ctx.s;
+  const pl = s.players[p];
+  const i = pl.bench.findIndex((m) => m.id === benchId);
+  if (i < 0) return;
+  const incoming = pl.bench[i];
+  const outgoing = pl.active;
+  if (outgoing) {
+    outgoing.conditions = []; // going to the Bench removes Special Conditions
+    pl.bench[i] = outgoing;
+  } else {
+    pl.bench.splice(i, 1);
+  }
+  pl.active = incoming;
+  incoming.movedToActiveTurn = s.turn;
+  ctx.ev.push({ t: "switch", player: p, from: outgoing?.id ?? "", to: incoming.id });
+}
+
+const ROTATING: SpecialCondition[] = ["Asleep", "Confused", "Paralyzed"];
+export function applyCondition(ctx: Ctx, mon: InPlay, c: SpecialCondition): void {
+  // Asleep / Confused / Paralyzed replace each other; Poisoned and Burned stack with them.
+  if (ROTATING.includes(c)) mon.conditions = mon.conditions.filter((x) => !ROTATING.includes(x));
+  if (!mon.conditions.includes(c)) mon.conditions.push(c);
+  ctx.ev.push({ t: "condition", target: mon.id, condition: c, removed: false });
+}
+
+function addCounters(ctx: Ctx, mon: InPlay, n: number): void {
+  if (n <= 0) return;
+  mon.damage += n * 10;
+  ctx.ev.push({ t: "damage", target: mon.id, amount: n * 10, weak: false, resisted: false });
+}
+
+// ------------------------------------------------------------------ steps
+
+function monVar(f: Frame, s: GameState, ref: "this" | { var: string }): InPlay | undefined {
+  const id = ref === "this" ? f.thisId : f.vars[ref.var]?.[0];
+  return id ? findAnywhere(s, id) : undefined;
+}
+
+function exec(ctx: Ctx, f: Frame, step: Step): void {
+  const s = ctx.s;
+  const env = envOf(ctx, f);
+  const p = f.player;
+  switch (step.op) {
+    case "choose": {
+      const { options, zone } = optionsFor(env, step.from);
+      const max = Math.min(evalAmount(env, step.max), options.length);
+      const min = Math.min(step.min, max);
+      if (max <= 0 || (min === max && max === options.length)) {
+        f.vars[step.as] = options.slice(0, max); // nothing to decide
+        return;
+      }
+      pushPrompt(ctx, {
+        kind: "effectChoose", player: whoIs(p, step.chooser), frame: f.id, label: step.label, zone, options, min, max,
+      });
+      return;
+    }
+    case "select":
+      f.vars[step.as] = optionsFor(env, step.from).options;
+      return;
+    case "chooseNumber": {
+      const max = evalAmount(env, step.max);
+      const min = Math.min(step.min, max);
+      if (min === max) {
+        f.vars[step.as] = [String(max)];
+        return;
+      }
+      pushPrompt(ctx, { kind: "effectNumber", player: p, frame: f.id, label: step.label, min, max });
+      return;
+    }
+    case "confirm":
+      pushPrompt(ctx, { kind: "effectConfirm", player: p, frame: f.id, label: step.label });
+      return;
+    case "move": {
+      const uids = "var" in step.cards ? (f.vars[step.cards.var] ?? []) : optionsFor(env, step.cards).options;
+      moveCards(ctx, [...uids], step.to);
+      return;
+    }
+    case "draw":
+      draw(ctx, whoIs(p, step.who), evalAmount(env, step.n));
+      return;
+    case "drawUntil": {
+      const q = whoIs(p, step.who);
+      draw(ctx, q, Math.max(0, step.n - s.players[q].hand.length));
+      return;
+    }
+    case "shuffleDeck":
+      shuffleDeck(ctx, whoIs(p, step.who));
+      return;
+    case "shuffleHandIntoDeck": {
+      const q = whoIs(p, step.who);
+      const hand = [...s.players[q].hand];
+      if (step.bottom) shuffle(s, hand); // random order, then under the deck
+      moveCards(ctx, hand, step.bottom ? "deckBottom" : "deck");
+      if (!step.bottom) shuffleDeck(ctx, q);
+      if (step.as) f.vars[step.as] = hand;
+      return;
+    }
+    case "attach": {
+      const target = monVar(f, s, step.to);
+      if (target) attachCards(ctx, [...(f.vars[step.cards.var] ?? [])], target);
+      return;
+    }
+    case "discardAllEnergy": {
+      const me = monVar(f, s, "this");
+      if (me) moveCards(ctx, [...me.energy], "discard");
+      return;
+    }
+    case "mainDamage": {
+      const attacker = monVar(f, s, "this");
+      const target = step.target ? monVar(f, s, step.target) : s.players[other(p)].active ?? undefined;
+      if (attacker && target) {
+        dealAttackDamage(ctx, p, attacker, target, evalAmount(env, step.amount), !!step.ignoreDefenderEffects);
+      }
+      return;
+    }
+    case "rawDamage": {
+      const mon = monVar(f, s, step.target);
+      const n = evalAmount(env, step.amount);
+      if (mon && n > 0) {
+        mon.damage += n;
+        ctx.ev.push({ t: "damage", target: mon.id, amount: n, weak: false, resisted: false });
+      }
+      return;
+    }
+    case "placeCounters": {
+      const mon = monVar(f, s, step.target);
+      if (mon) addCounters(ctx, mon, evalAmount(env, step.n));
+      return;
+    }
+    case "moveCounters": {
+      const from = monVar(f, s, step.from);
+      const to = monVar(f, s, step.to);
+      if (!from || !to) return;
+      const n = Math.min(evalAmount(env, step.n), from.damage / 10);
+      if (n <= 0) return;
+      from.damage -= n * 10;
+      ctx.ev.push({ t: "heal", target: from.id, amount: n * 10 });
+      addCounters(ctx, to, n);
+      return;
+    }
+    case "heal": {
+      const mon = monVar(f, s, step.target);
+      if (!mon) return;
+      const n = Math.min(step.amount, mon.damage);
+      if (n > 0) {
+        mon.damage -= n;
+        ctx.ev.push({ t: "heal", target: mon.id, amount: n });
+      }
+      return;
+    }
+    case "condition": {
+      const mon = step.target === "oppActive" ? s.players[other(p)].active ?? undefined : monVar(f, s, step.target);
+      if (mon) applyCondition(ctx, mon, step.condition);
+      return;
+    }
+    case "switchActive": {
+      const id = f.vars[step.with.var]?.[0];
+      if (id) switchIn(ctx, p, id);
+      return;
+    }
+    case "gust": {
+      const id = f.vars[step.target.var]?.[0];
+      if (id) switchIn(ctx, other(p), id);
+      return;
+    }
+    case "returnToHand": {
+      const me = monVar(f, s, step.target);
+      if (!me) return;
+      const pl = s.players[p];
+      if (pl.active === me) pl.active = null;
+      else pl.bench = pl.bench.filter((m) => m !== me);
+      const cards = [...me.stack, ...me.energy, ...(me.tool ? [me.tool] : [])];
+      pl.hand.push(...cards);
+      ctx.ev.push({ t: "move", player: p, cards, keys: cards.map((u) => s.cards[u].key), from: "inPlay", to: "hand" });
+      return;
+    }
+    case "evolveSkip": {
+      const basic = monVar(f, s, step.basic);
+      const st2 = f.vars[step.stage2.var]?.[0];
+      if (!basic || !st2 || !findInPlay(s, p, basic.id)) return;
+      removeFromHand(s.players[p], st2);
+      basic.stack.push(st2);
+      basic.evolvedTurn = s.turn;
+      basic.conditions = [];
+      ctx.ev.push({ t: "evolve", player: p, card: st2, target: basic.id });
+      return;
+    }
+    case "addEffect": {
+      const e = step.effect;
+      if (e.kind === "damageBoost") s.effects.push({ kind: "damageBoost", player: p, turn: s.turn, amount: e.amount, vsEx: e.vsEx });
+      else if (e.kind === "itemLock") s.effects.push({ kind: "itemLock", player: other(p), turn: s.turn + 1 });
+      else if (f.thisId) s.effects.push({ kind: "cantAttack", player: p, turn: s.turn + 2, mon: f.thisId });
+      return;
+    }
+    case "if": {
+      const branch = evalCond(env, step.cond) ? step.then : step.else;
+      if (branch?.length) f.blocks.push({ steps: branch, pc: 0 });
+      return;
+    }
+    case "forEach": {
+      const items = [...(f.vars[step.in.var] ?? [])];
+      if (!items.length) return;
+      f.vars[step.as] = [items[0]];
+      f.blocks.push({ steps: step.do, pc: 0, loop: { items, i: 0, as: step.as } });
+      return;
+    }
+    case "stop":
+      f.blocks = [];
+      return;
+    case "markUsed":
+      s.flags.abilitiesUsed.push(...step.keys);
+      return;
+  }
+}

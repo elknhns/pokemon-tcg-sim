@@ -7,7 +7,7 @@ import type { DeckId, PokemonData } from "@/data/card-data";
 import { card, deck, isPokemon } from "./catalog";
 import { flipCoin, shuffle } from "./rng";
 import type {
-  CardInstance, GameEvent, GameState, InPlay, PlayerId, PlayerState, Prompt, WinReason,
+  CardInstance, GameEvent, GameState, InPlay, PlayerId, PlayerState, Prompt, TurnFlags, WinReason,
 } from "./types";
 
 export interface Ctx {
@@ -50,8 +50,9 @@ export function createGame(opts: { decks: [DeckId, DeckId]; seed: number }): { s
     version: 0, rng: opts.seed >>> 0, cards: {},
     players: undefined as unknown as [PlayerState, PlayerState],
     phase: "chooseFirst", turn: 0, current: 0, first: null,
-    flags: { energyAttached: false, supporterPlayed: false, retreated: false },
+    flags: newFlags(),
     pending: [], nextPromptId: 1, continuation: null, winner: null, winReason: null,
+    frames: [], effects: [], koTurn: [-1, -1],
   };
   s.players = [buildPlayer(s, 0, opts.decks[0]), buildPlayer(s, 1, opts.decks[1])];
   const ctx: Ctx = { s, ev: [] };
@@ -62,6 +63,8 @@ export function createGame(opts: { decks: [DeckId, DeckId]; seed: number }): { s
   s.continuation = "dealAfterChoice";
   return { state: s, events: ctx.ev };
 }
+
+export const newFlags = (): TurnFlags => ({ energyAttached: false, supporterPlayed: false, retreated: false, abilitiesUsed: [] });
 
 type NewPrompt = Prompt extends infer P ? (P extends Prompt ? Omit<P, "id"> : never) : never;
 export function pushPrompt(ctx: Ctx, p: NewPrompt): void {
@@ -84,7 +87,6 @@ export function topCard(s: GameState, mon: InPlay): PokemonData {
   return c;
 }
 
-export const remainingHp = (s: GameState, mon: InPlay) => topCard(s, mon).hp - mon.damage;
 
 export function inPlay(pl: PlayerState): InPlay[] {
   return pl.active ? [pl.active, ...pl.bench] : [...pl.bench];
@@ -97,7 +99,7 @@ export function findInPlay(s: GameState, p: PlayerId, id: string): InPlay | unde
 export function newInPlay(s: GameState, uid: string): InPlay {
   return {
     id: uid, stack: [uid], energy: [], tool: null, damage: 0, conditions: [],
-    enteredTurn: s.turn, evolvedTurn: -1,
+    enteredTurn: s.turn, evolvedTurn: -1, movedToActiveTurn: -1,
   };
 }
 
@@ -113,6 +115,7 @@ export function endGame(ctx: Ctx, winner: PlayerId | "draw", reason: WinReason):
   ctx.s.winner = winner;
   ctx.s.winReason = reason;
   ctx.s.pending = [];
+  ctx.s.frames = [];
   ctx.s.continuation = null;
   ctx.ev.push({ t: "gameOver", winner, reason });
 }

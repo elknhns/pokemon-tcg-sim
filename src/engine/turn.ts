@@ -6,16 +6,20 @@
 import { isBasicPokemon, isEnergy, isPokemon } from "./catalog";
 import { finishTurn } from "./combat";
 import {
-  assert, BENCH_SIZE, cardOf, draw, endGame, findInPlay, newInPlay, removeFromHand, topCard, type Ctx,
+  assert, BENCH_SIZE, cardOf, draw, endGame, findInPlay, newFlags, newInPlay, removeFromHand, topCard, type Ctx,
 } from "./core";
-import { other, type InPlay, type PlayerId } from "./types";
+import { pushFrame } from "./effects/interpreter";
+import { abilityDefs, evalCond, itemLockReason, matchMon, retreatCost, scriptOf } from "./effects/query";
+import type { AbilityDef } from "./effects/types";
+import { other, type GameState, type InPlay, type PlayerId } from "./types";
 
 /** Turn index of the player whose turn it is: 1 on their first turn. */
 export const playerTurnNumber = (turn: number) => Math.ceil(turn / 2);
 
 export function startTurn(ctx: Ctx): void {
   const s = ctx.s;
-  s.flags = { energyAttached: false, supporterPlayed: false, retreated: false };
+  s.flags = newFlags();
+  s.effects = s.effects.filter((e) => e.turn >= s.turn);
   ctx.ev.push({ t: "turnStart", player: s.current, turn: s.turn });
   if (s.players[s.current].deck.length === 0) {
     endGame(ctx, other(s.current), "deckOut");
@@ -37,8 +41,17 @@ export function playBasic(ctx: Ctx, p: PlayerId, uid: string): void {
   assert(isBasicPokemon(cardOf(s, uid)), "Only Basic Pokémon can be put onto the Bench");
   assert(pl.bench.length < BENCH_SIZE, "Your Bench is full");
   removeFromHand(pl, uid);
-  pl.bench.push(newInPlay(s, uid));
+  const mon = newInPlay(s, uid);
+  pl.bench.push(mon);
   ctx.ev.push({ t: "playBasic", player: p, card: uid });
+  // "When you play this Pokémon from your hand onto your Bench, you may use this Ability."
+  for (const def of abilityDefs(s, mon)) {
+    if (def.kind !== "onBench" || abilityBlocked(s, p, mon, def)) continue;
+    pushFrame(ctx, {
+      player: p, kind: "ability", source: uid, thisId: mon.id,
+      steps: [{ op: "confirm", label: `Use ${def.name}?` }, { op: "markUsed", keys: usageKeys(mon, def) }, ...(def.steps ?? [])],
+    });
+  }
 }
 
 export function attachEnergy(ctx: Ctx, p: PlayerId, uid: string, targetId: string): void {
@@ -53,6 +66,10 @@ export function attachEnergy(ctx: Ctx, p: PlayerId, uid: string, targetId: strin
   target.energy.push(uid);
   s.flags.energyAttached = true;
   ctx.ev.push({ t: "attach", player: p, card: uid, target: targetId });
+  const trigger = scriptOf(s.cards[uid].key)?.energy?.onAttachFromHand;
+  if (trigger && (!trigger.if || matchMon(s, target, trigger.if))) {
+    pushFrame(ctx, { player: p, kind: "energy", source: uid, thisId: target.id, steps: trigger.steps });
+  }
 }
 
 export function canEvolve(ctx: Ctx | { s: Ctx["s"] }, p: PlayerId, uid: string, target: InPlay): boolean {
@@ -87,7 +104,7 @@ export function retreat(ctx: Ctx, p: PlayerId, benchIndex: number, energy: strin
   assert(!active.conditions.some((c) => c === "Asleep" || c === "Paralyzed"), "An Asleep or Paralyzed Pokémon can't retreat");
   const to = pl.bench[benchIndex];
   assert(to, "Choose a Benched Pokémon to switch in");
-  const cost = topCard(s, active).retreat;
+  const cost = retreatCost(s, p, active);
   assert(new Set(energy).size === energy.length, "Same Energy chosen twice");
   assert(energy.every((e) => active.energy.includes(e)), "Discard Energy attached to the retreating Pokémon");
   assert(energy.length === cost, `Retreat costs ${cost} Energy`);
@@ -97,10 +114,102 @@ export function retreat(ctx: Ctx, p: PlayerId, benchIndex: number, energy: strin
   active.conditions = []; // moving to the Bench removes Special Conditions
   pl.bench[benchIndex] = active;
   pl.active = to;
+  to.movedToActiveTurn = s.turn;
   s.flags.retreated = true;
   ctx.ev.push({ t: "retreat", player: p, from: active.id, to: to.id, discarded: energy });
 }
 
 export function endTurn(ctx: Ctx, p: PlayerId): void {
   finishTurn(ctx, p);
+}
+
+// ------------------------------------------------------------- Trainers
+
+/** Why player p can't play this Item/Supporter now, or null if they can. */
+export function trainerBlocked(s: GameState, p: PlayerId, uid: string): string | null {
+  if (!s.players[p].hand.includes(uid)) return "Card is not in your hand";
+  const c = cardOf(s, uid);
+  if (c.category !== "Trainer" || (c.trainerType !== "Item" && c.trainerType !== "Supporter")) return "That card is not an Item or Supporter";
+  if (c.trainerType === "Item") {
+    const lock = itemLockReason(s, p, false);
+    if (lock) return lock;
+  } else {
+    if (s.flags.supporterPlayed) return "You already played a Supporter this turn";
+    if (s.turn === 1) return "The player going first can't play a Supporter on their first turn";
+  }
+  const script = scriptOf(c.key)?.trainer;
+  if (!script) return `${c.nameEn} is not implemented yet`;
+  if (script.cond && !evalCond({ s, self: p, thisId: null, source: uid }, script.cond)) return `You can't use ${c.nameEn} right now`;
+  return null;
+}
+
+export function playTrainer(ctx: Ctx, p: PlayerId, uid: string): void {
+  const s = ctx.s;
+  const why = trainerBlocked(s, p, uid);
+  assert(!why, why ?? "");
+  const c = cardOf(s, uid);
+  const pl = s.players[p];
+  removeFromHand(pl, uid);
+  pl.discard.push(uid); // resolves from the discard pile side of the table; it can't affect itself
+  if (c.category === "Trainer" && c.trainerType === "Supporter") s.flags.supporterPlayed = true;
+  ctx.ev.push({ t: "playTrainer", player: p, card: uid, key: c.key });
+  pushFrame(ctx, { player: p, kind: "trainer", source: uid, thisId: null, steps: scriptOf(c.key)!.trainer!.steps });
+}
+
+export function toolBlocked(s: GameState, p: PlayerId, uid: string, target: InPlay | undefined): string | null {
+  if (!s.players[p].hand.includes(uid)) return "Card is not in your hand";
+  const c = cardOf(s, uid);
+  if (c.category !== "Trainer" || c.trainerType !== "Tool") return "That card is not a Pokémon Tool";
+  const lock = itemLockReason(s, p, true);
+  if (lock) return lock;
+  if (!target) return "Choose one of your Pokémon";
+  if (target.tool) return "That Pokémon already has a Tool attached";
+  return null;
+}
+
+export function attachTool(ctx: Ctx, p: PlayerId, uid: string, targetId: string): void {
+  const s = ctx.s;
+  const target = findInPlay(s, p, targetId);
+  const why = toolBlocked(s, p, uid, target);
+  assert(!why, why ?? "");
+  removeFromHand(s.players[p], uid);
+  target!.tool = uid;
+  ctx.ev.push({ t: "attachTool", player: p, card: uid, target: targetId });
+}
+
+// ------------------------------------------------------------- Abilities
+
+function usageKeys(mon: InPlay, def: AbilityDef): string[] {
+  const keys = def.oncePerTurn === false ? [] : [`${mon.id}:${def.name}`];
+  if (def.sharedLimit) keys.push(`limit:${def.sharedLimit}`);
+  return keys;
+}
+
+/** Once-per-turn limits and the Ability's own condition. */
+function abilityBlocked(s: GameState, p: PlayerId, mon: InPlay, def: AbilityDef): string | null {
+  if (usageKeys(mon, def).some((k) => s.flags.abilitiesUsed.includes(k))) return `${def.name} was already used this turn`;
+  if (def.cond && !evalCond({ s, self: p, thisId: mon.id }, def.cond)) return `You can't use ${def.name} right now`;
+  return null;
+}
+
+/** Why the Ability at `index` on this Pokémon can't be used now, or null. */
+export function abilityUseBlocked(s: GameState, p: PlayerId, mon: InPlay | undefined, index: number): string | null {
+  if (!mon) return "Choose one of your Pokémon";
+  const data = topCard(s, mon).abilities[index];
+  if (!data) return "No such Ability";
+  const def = abilityDefs(s, mon).find((d) => d.name === data.name);
+  if (!def) return `${data.name} is not implemented yet`;
+  if (def.kind !== "activated") return `${data.name} can't be used this way`;
+  return abilityBlocked(s, p, mon, def);
+}
+
+export function activateAbility(ctx: Ctx, p: PlayerId, monId: string, index: number): void {
+  const s = ctx.s;
+  const mon = findInPlay(s, p, monId);
+  const why = abilityUseBlocked(s, p, mon, index);
+  assert(!why, why ?? "");
+  const def = abilityDefs(s, mon!).find((d) => d.name === topCard(s, mon!).abilities[index].name)!;
+  s.flags.abilitiesUsed.push(...usageKeys(mon!, def));
+  ctx.ev.push({ t: "ability", player: p, pokemon: monId, name: def.name });
+  pushFrame(ctx, { player: p, kind: "ability", source: mon!.stack[mon!.stack.length - 1], thisId: monId, steps: def.steps ?? [] });
 }

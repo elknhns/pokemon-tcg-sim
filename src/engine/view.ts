@@ -6,7 +6,7 @@
 
 import type { DeckId } from "@/data/card-data";
 import { inPlay } from "./core";
-import { other, type GameEvent, type GameState, type InPlay, type PlayerId, type Prompt, type TurnFlags } from "./types";
+import { other, type ActiveEffect, type GameEvent, type GameState, type InPlay, type PlayerId, type Prompt, type TurnFlags } from "./types";
 
 export interface PublicPlayer {
   deckId: DeckId;
@@ -31,8 +31,10 @@ export interface PlayerView {
   current: PlayerId;
   first: PlayerId | null;
   flags: TurnFlags;
-  /** All pending decisions (so the UI can say "waiting for opponent"). */
+  /** All pending decisions (so the UI can say "waiting for opponent"). The opponent's effect options are hidden. */
   pending: Prompt[];
+  /** Lasting card effects (Item lock, damage boosts, can't-attack). */
+  effects: ActiveEffect[];
   winner: GameState["winner"];
   winReason: GameState["winReason"];
   players: [PublicPlayer, PublicPlayer];
@@ -63,14 +65,28 @@ export function viewFor(s: GameState, you: PlayerId): PlayerView {
     };
   };
 
+  // Your own effect options may be cards from your deck: reveal them to you only.
+  const pending = s.pending.map((pr) => {
+    if (pr.kind !== "effectChoose") return pr;
+    if (pr.player === you) {
+      pr.options.forEach((u) => s.cards[u] && (cards[u] = s.cards[u].key));
+      return pr;
+    }
+    return { ...pr, options: [] };
+  });
+
   return {
     you, version: s.version, phase: s.phase, turn: s.turn, current: s.current, first: s.first,
-    flags: s.flags, pending: s.pending, winner: s.winner, winReason: s.winReason,
+    flags: s.flags, pending, effects: s.effects, winner: s.winner, winReason: s.winReason,
     players: [pub(0), pub(1)], cards,
   };
 }
 
-/** Events as seen by `you`: the opponent's drawn cards become a count. */
+/** Events as seen by `you`: the opponent's drawn (or secretly moved) cards become a count. */
 export function eventsFor(events: GameEvent[], you: PlayerId): GameEvent[] {
-  return events.map((e) => (e.t === "draw" && e.player === other(you) ? { ...e, cards: e.cards.map(() => "?") } : e));
+  return events.map((e) => {
+    if (e.t === "draw" && e.player === other(you)) return { ...e, cards: e.cards.map(() => "?") };
+    if (e.t === "move" && e.hidden && e.player === other(you)) return { ...e, keys: e.keys.map(() => "?") };
+    return e;
+  });
 }

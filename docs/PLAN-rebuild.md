@@ -1,6 +1,6 @@
 # Plan: Rebuild — Deck Taktik Evolusi Mega (online-first)
 
-Branch: `rebuild/mega-evolution` · Status: **M0 ✅ · M1 ✅ (engine core tanpa efek) · M2 berikutnya**
+Branch: `rebuild/mega-evolution` · Status: **M0 ✅ · M1 ✅ · M2 ✅ (efek 64 kartu, 0 custom) · M3 berikutnya**
 
 ## 1. Scope
 
@@ -63,24 +63,42 @@ Continuous effect = **modifier** yang di-query engine, bukan kode di dalam atura
 
 ### 4.3 Contoh authoring
 
+Kartu = data JSON (`src/engine/effects/cards.ts`), bukan fungsi; cost/nama/damage tetap dari `cards.json`:
+
 ```ts
 // Mega Charizard X ex — Inferno X
-attack("Inferno X", ["Fire","Fire"], [
-  discardEnergy({ from: anyOwnPokemon, type: "Fire", amount: "any" }).as("d"),
-  damage(opponentActive, times(90, count("d"))),
-])
+"mega-charizard-x-ex": { attacks: { 0: { steps: [
+  { op: "choose", as: "d", from: { attachedTo: "myAll", energy: "Fire" }, min: 0, max: 99, label: "…" },
+  { op: "move", cards: { var: "d" }, to: "discard" },
+  { op: "mainDamage", amount: { times: [90, { count: "d" }] } },
+] } } },
 
 // Boss's Orders
-supporter([ choose(oppBench).as("t"), gust("t") ])
+"bosss-orders": { trainer: { cond: { has: { pokemon: "oppBench" } }, steps: [
+  { op: "choose", as: "t", from: { pokemon: "oppBench" }, min: 1, max: 1, label: "…" },
+  { op: "gust", target: { var: "t" } },
+] } },
 
 // Lillie's Determination
-supporter([ shuffleHandIntoDeck(), draw(ifCond(prizesRemaining(6), 8, 6)) ])
+"lillies-determination": { trainer: { steps: [
+  { op: "shuffleHandIntoDeck" },
+  { op: "draw", n: { ifThen: { prizesLeft: "self", eq: 6 }, then: 8, else: 6 } },
+] } },
 ```
 
 Escape hatch: `custom(fn)` untuk kartu yang belum bisa diekspresikan, dengan test wajib. Target v1: **0 custom** untuk 4 deck ini.
 
 ### 4.4 Coverage check
-Script `scripts/coverage.ts` mencetak tiap kartu di 4 deck → status `implemented / custom / missing`, dijalankan di CI.
+`npm run coverage:cards` (`scripts/coverage.ts`) mencetak tiap kartu → `implemented / vanilla / missing`, exit 1 kalau ada yang missing; test `coverage` di vitest menjaga hal yang sama. Status M2: **64/64** (57 scripted, 7 vanilla, 0 custom).
+
+### 4.5 Implementasi (M2)
+- `effects/types.ts` — DSL: `Filter`, `Source`, `Amount`, `Cond`, `Step`, `Modifier`, `CardScript`.
+- `effects/interpreter.ts` — `Frame` (stack blok + `pc` + `vars`) disimpan di `GameState.frames`. Step yang butuh keputusan push prompt `effectChoose | effectNumber | effectConfirm` lalu frame berhenti; `resolvePrompt` menulis jawaban ke `vars`, `drain()` melanjutkan. Karena semua data JSON, efek bisa pause di tengah dan lanjut setelah server restart. Pilihan tanpa alternatif (1 opsi wajib, atau harus ambil semua) di-resolve otomatis.
+- `effects/query.ts` — semua aturan yang bisa diubah kartu di-query dari sini: `retreatCost`, `maxHp`, `itemLockReason`, `attackerBonus` (sebelum W/R), `weaknessesOf` (Fairy Zone), `defenderReduction` (Diamond Coat, sesudah W/R), `retaliationCounters` (Punk Helmet).
+- Action baru: `playTrainer`, `attachTool`, `useAbility`. Trigger: `onBench` (Meowth ex, dengan confirm), `onAttachFromHand` (Telepathic Psychic Energy). Efek berdurasi di `GameState.effects` (`damageBoost`, `itemLock`, `cantAttack`), dibuang di awal turn setelah lewat.
+- Aturan tambahan: Supporter 1×/turn dan tidak di turn 1 pemain pertama; once-per-turn per Pokémon + `sharedLimit` ("Last-Ditch", "Run Errand", …); KO di tengah turn (mis. Adrena-Brain) langsung diproses + promote.
+- Hidden info: opsi prompt efek lawan dikosongkan di `viewFor`; kartu deck yang jadi opsi hanya di-reveal ke pemilih; `move` tangan→deck ditandai `hidden`.
+- Batasan yang disengaja: KO saat Checkup dihitung turn yang baru selesai (Flip the Script); Sonic Edge hanya mengabaikan pengurangan damage di defender.
 
 ### Referensi perilaku: TCGEngine PokeSim
 
@@ -220,9 +238,9 @@ Kode lama tidak dihapus di awal: sudah dipindah ke `src/legacy/` (import `@/lega
 
 | # | Hasil | Selesai kalau |
 |---|---|---|
-| M0 ✅ | Data pipeline: 4 decklist + aset ID + JSON (`npm run build:decks`) | test 60 kartu × 4 lulus, gambar tampil — sisa: `deckProblems()` (legalitas deck) |
+| M0 ✅ | Data pipeline: 4 decklist + aset ID + JSON (`npm run build:decks`) | test 60 kartu × 4 lulus, gambar tampil, legalitas deck (`deckProblems`) |
 | M1 ✅ | Engine core (turn, attach, evolve, retreat, attack, KO/prize, win) tanpa efek — referensi aturan: PokeSim `CombatLogic.php`. `src/engine/` + `npm run sim` | game vanilla bisa dimainkan via test script |
-| M2 | Effect DSL + interpreter + modifier, semua kartu 4 deck — 29 kartu punya referensi di PokeSim `CardCode/` | coverage script: 100% implemented, unit test per kartu |
+| M2 ✅ | Effect DSL + interpreter + modifier, semua kartu 4 deck — `src/engine/effects/`, `npm run coverage:cards` | coverage 64/64 (0 custom), 72 test kartu, `npm run sim` 1.600 game acak tanpa pelanggaran invariant |
 | M3 | Room server + protokol + redaksi view + reconnect | 2 tab browser main sampai selesai, refresh tidak merusak game |
 | M4 | UI board responsive + DnD + prompt generik + animasi dasar | main penuh di desktop & mobile (375px) |
 | M5 | Polish: log, timer, rematch, deploy | deploy publik, playtest 4 deck × 4 deck |

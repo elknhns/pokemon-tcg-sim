@@ -12,7 +12,8 @@
 import { attack, promote } from "./combat";
 import { assert, createGame, endGame, RuleError, type Ctx } from "./core";
 import { chooseFirst, dealOpeningHands, mulliganDraw, placeSetup, startGame } from "./setup";
-import { attachEnergy, endTurn, evolve, nextTurn, playBasic, retreat } from "./turn";
+import { resolveEffectPrompt, runFrames } from "./effects/interpreter";
+import { attachEnergy, attachTool, endTurn, evolve, nextTurn, playBasic, playTrainer, retreat, activateAbility } from "./turn";
 import { other, type Action, type ApplyResult, type GameState, type PlayerId } from "./types";
 
 export { createGame };
@@ -58,6 +59,8 @@ function dispatch(ctx: Ctx, p: PlayerId, a: Action): void {
         return mulliganDraw(ctx, p, (a.choice as { count: number }).count, prompt.max);
       case "promote":
         return promote(ctx, p, (a.choice as { benchIndex: number }).benchIndex);
+      default:
+        return resolveEffectPrompt(ctx, prompt, a.choice);
     }
   }
 
@@ -70,6 +73,9 @@ function dispatch(ctx: Ctx, p: PlayerId, a: Action): void {
   switch (a.type) {
     case "playBasic": return playBasic(ctx, p, a.card);
     case "attachEnergy": return attachEnergy(ctx, p, a.card, a.target);
+    case "playTrainer": return playTrainer(ctx, p, a.card);
+    case "attachTool": return attachTool(ctx, p, a.card, a.target);
+    case "useAbility": return activateAbility(ctx, p, a.pokemon, a.ability);
     case "evolve": return evolve(ctx, p, a.card, a.target);
     case "retreat": return retreat(ctx, p, a.benchIndex, a.energy);
     case "attack": return attack(ctx, p, a.index);
@@ -78,10 +84,16 @@ function dispatch(ctx: Ctx, p: PlayerId, a: Action): void {
   }
 }
 
-/** Run the scheduled step once nobody owes a decision. */
+/** Resolve card effects, then the scheduled step, until someone owes a decision. */
 function drain(ctx: Ctx): void {
   const s = ctx.s;
-  while (!s.pending.length && s.continuation && s.phase !== "finished") {
+  for (;;) {
+    if (s.pending.length || s.phase === "finished") return;
+    if (s.frames.length) {
+      runFrames(ctx);
+      continue;
+    }
+    if (!s.continuation) return;
     const next = s.continuation;
     s.continuation = null;
     if (next === "dealAfterChoice") dealOpeningHands(ctx);
