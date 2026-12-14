@@ -77,17 +77,38 @@ npm run test:watch
 1. Push to a Git repo and import it into Vercel — the Next.js preset is detected
    automatically (build `next build`, no extra config).
 2. Node version comes from `engines.node` (≥ 20.9) in `package.json`.
-3. No runtime environment variables are required (card data is bundled).
+3. Local hot-seat play needs **no** environment variables (card data is bundled).
    `POKEMONTCG_API_KEY` is only used locally when re-running the seed script.
+
+## Online play (PvP)
+
+Online multiplayer uses **Supabase Realtime** (Broadcast + Presence). It needs a
+free Supabase project — no database tables or schema, just the Realtime socket.
+
+1. Create a project at [supabase.com](https://supabase.com).
+2. Add its URL and anon key to `.env.local` (and to your Vercel env vars):
+
+   ```bash
+   NEXT_PUBLIC_SUPABASE_URL=https://YOUR-PROJECT.supabase.co
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=YOUR-ANON-KEY
+   ```
+
+3. On the home page, use the **Online (PvP)** panel: enter a name, **Generate** a
+   Room ID, and **Create Room**. Share the Room ID; the other player **Joins**
+   with the same ID. Inside the room both players choose a deck simultaneously
+   and in secret, an interactive coin flip decides who goes first, and then both
+   set up their boards at the same time (mulliganing any hand with no Basic).
+
+Without these env vars the Online panel shows as unavailable; local hot-seat
+still works. Sync model: **lockstep** — both clients run the deterministic engine
+(shared seed) and broadcast only the small game events. The pre-game handshake
+(deck choice, coin flip, who-goes-first) rides on Supabase **presence**, so it
+survives a dropped packet; each setup mulligan uses an independent per-player rng
+stream, keeping the two clients in sync no matter the order they arrive.
 
 ## Status & roadmap
 
-- ✅ Rules engine, turn machine, two pre-built decks, playable hot-seat UI.
-- ⏭️ Per-card ability/attack effects (registry), interactive setup & promotion,
-  drag-and-drop polish, AI opponent, accounts + collections + booster packs
-  (Supabase), online multiplayer.
-
-> **v1 simplifications:** Trainer card *effects* are not yet implemented (the
-> once-per-turn Supporter rule and discard are). Knock-out promotion
-> auto-selects the first Benched Pokémon. Both are isolated behind the engine
-> API and slated for the card-effect registry phase.
+- ✅ Rules engine, turn machine, two pre-built decks, card effects, interactive
+  setup/prizes/promotion, drag-and-drop, and **online PvP** (Supabase Realtime).
+- ⏭️ AI opponent, accounts + collections + booster packs, more card effects,
+  reconnection/resync hardening for online play.

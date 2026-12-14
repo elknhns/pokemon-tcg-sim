@@ -24,7 +24,7 @@ import {
   type PlayerId,
   type PokemonCardDef,
 } from "./types";
-import { createRng, shuffle, type Rng } from "./rng";
+import { createRng, mixSeed, shuffle, type Rng } from "./rng";
 
 export interface PlayerSetup {
   name: string;
@@ -136,9 +136,12 @@ export function initGame(config: GameConfig): GameState {
     phase: "setup",
     stadium: null,
     isFirstTurn: true,
+    setupMulligans: [0, 0],
     pendingChoice: null,
     effectQueue: [],
     pendingPrizes: [],
+    pendingPromotions: [],
+    pendingEnergyPlacement: null,
     turnEnding: false,
     postCheckup: false,
     winner: null,
@@ -198,30 +201,45 @@ export function commitStartingPokemon(
 }
 
 /**
- * Mulligan: reveal a no-Basic opening hand, shuffle it back, and redraw 7. The
- * opponent draws 1 bonus card (simplified timing — the real bonus is "up to"
- * and resolved after both players set up). Mutates a cloned state.
+ * Mulligan: reveal a no-Basic opening hand, shuffle it back, and redraw 7, and
+ * record the mulligan. The opponent's bonus cards are NOT drawn now — they are
+ * resolved in `startGame` once both players have set up (per the rules).
+ *
+ * The reshuffle uses a per-player stream derived from (seed, player, mulligan #)
+ * and deliberately does NOT advance the shared `rngSeed`. During online setup
+ * both players mulligan simultaneously and each client applies the two players'
+ * mulligans in whatever order they arrive; keeping each player's shuffle a pure
+ * function of its own mulligan count makes the outcome order-independent (both
+ * clients converge) and leaves the in-game RNG stream untouched.
  */
 export function mulligan(state: GameState, player: PlayerId): GameState {
   const next = structuredClone(state);
-  const rng = createRng(next.rngSeed);
   const board = next.players[player];
+  const rng = createRng(mixSeed(next.rngSeed, player + 1, next.setupMulligans[player] + 1));
   board.deck = shuffle(rng, [...board.deck, ...board.hand]);
   board.hand = [];
   drawCards(board, STARTING_HAND_SIZE);
-  const opponent = next.players[player === 0 ? 1 : 0];
-  drawCards(opponent, 1);
-  next.rngSeed = rng.seed;
+  next.setupMulligans[player] += 1;
   return next;
 }
 
-/** Place 6 prizes for both players and begin the first turn. */
+/**
+ * Both players have placed their Pokémon: grant bonus draws by the *net*
+ * mulligan difference — each player draws a card for every EXTRA mulligan the
+ * opponent took (per the Rulings Compendium). E.g. P1 mulligans once and P2
+ * twice → P1 draws 1, P2 draws 0. Then place 6 prizes and begin turn 1.
+ */
 export function startGame(state: GameState): GameState {
   const next = structuredClone(state);
   for (const board of next.players) {
     if (!board.active) {
       throw new Error(`Player ${board.id} has not placed an Active Pokémon`);
     }
+  }
+  const [m0, m1] = next.setupMulligans;
+  drawCards(next.players[0], Math.max(0, m1 - m0));
+  drawCards(next.players[1], Math.max(0, m0 - m1));
+  for (const board of next.players) {
     for (let i = 0; i < PRIZE_COUNT; i++) {
       board.prizes.push(board.deck.shift()!);
     }

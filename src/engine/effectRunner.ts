@@ -2,11 +2,9 @@
  * Bridges the card registry to the engine and drives the effect queue.
  *
  * Effects can chain: an effect may push follow-up effects onto
- * `state.effectQueue` (e.g. Rare Candy enqueues the evolved Pokémon's onEvolve
- * so Charizard ex's Infernal Reign still triggers). `pump` runs queued effects
- * until one needs player input (sets `pendingChoice`) or the queue drains.
- *
- * Effects never import the card database, keeping the client bundle small.
+ * `state.effectQueue` (e.g. Rare Candy enqueues the evolved Pokémon's onEvolve).
+ * `pump` runs queued effects until one needs player input (sets `pendingChoice`)
+ * or the queue drains. Effects never import the card database.
  */
 
 import type {
@@ -16,16 +14,21 @@ import type {
   PlayerId,
   QueuedEffect,
 } from "./types";
-import type { AttackFn, EffectFn } from "./effects";
+import type { EffectFn } from "./effects";
 import type { Rng } from "./rng";
 import { cardImpl } from "@/cards/registry";
 
-function effectFor(trigger: EffectTrigger, defId: string): EffectFn | undefined {
+function effectFor(
+  trigger: EffectTrigger,
+  defId: string,
+  attackName?: string,
+): EffectFn | undefined {
   const impl = cardImpl(defId);
   if (!impl) return undefined;
   if (trigger === "play") return impl.onPlay;
   if (trigger === "ability") return impl.ability;
-  return impl.onEvolve;
+  if (trigger === "evolve") return impl.onEvolve;
+  return attackName ? impl.attacks?.[attackName]?.effect : undefined;
 }
 
 interface StepArgs {
@@ -33,6 +36,7 @@ interface StepArgs {
   sourceUid: string;
   defId: string;
   player: PlayerId;
+  attackName?: string;
   step: number;
   selection: string[];
   payload: ChoicePayload;
@@ -40,7 +44,7 @@ interface StepArgs {
 
 /** Run one effect step. Sets state.pendingChoice, or clears it when done. */
 function runStep(state: GameState, a: StepArgs, rng: Rng): void {
-  const fn = effectFor(a.trigger, a.defId);
+  const fn = effectFor(a.trigger, a.defId, a.attackName);
   if (!fn) {
     state.pendingChoice = null;
     return;
@@ -64,6 +68,7 @@ function runStep(state: GameState, a: StepArgs, rng: Rng): void {
       sourceUid: a.sourceUid,
       player: a.player,
       trigger: a.trigger,
+      attackName: a.attackName,
       step: step + 1,
       prompt: c.prompt,
       zone: c.zone,
@@ -81,11 +86,7 @@ function runStep(state: GameState, a: StepArgs, rng: Rng): void {
 export function pump(state: GameState, rng: Rng): void {
   while (!state.pendingChoice && state.effectQueue.length > 0) {
     const q = state.effectQueue.shift()!;
-    runStep(
-      state,
-      { ...q, step: 0, selection: [], payload: {} },
-      rng,
-    );
+    runStep(state, { ...q, step: 0, selection: [], payload: {} }, rng);
   }
 }
 
@@ -107,6 +108,7 @@ export function resolvePending(state: GameState, selection: string[], rng: Rng):
       sourceUid: pending.sourceUid,
       defId: pending.sourceCardId,
       player: pending.player,
+      attackName: pending.attackName,
       step: pending.step,
       selection,
       payload: pending.payload,
@@ -125,6 +127,11 @@ export function attackBaseDamage(
   player: PlayerId,
   rng: Rng,
 ): number | null {
-  const fn: AttackFn | undefined = cardImpl(defId)?.attacks?.[attackName];
+  const fn = cardImpl(defId)?.attacks?.[attackName]?.damage;
   return fn ? fn({ state, attackerUid, player, rng }) : null;
+}
+
+/** Whether an attack has a follow-up effect that may need input. */
+export function hasAttackEffect(defId: string, attackName: string): boolean {
+  return !!cardImpl(defId)?.attacks?.[attackName]?.effect;
 }

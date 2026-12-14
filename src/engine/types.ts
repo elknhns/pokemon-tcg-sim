@@ -216,7 +216,7 @@ export type ChoiceZone = "hand" | "deck" | "in-play" | "discard";
 export type ChoicePayload = Record<string, string | number | string[]>;
 
 /** Which registered effect produced a pending choice (so it can be resumed). */
-export type EffectTrigger = "play" | "ability" | "evolve";
+export type EffectTrigger = "play" | "ability" | "evolve" | "attack";
 
 /**
  * A request for the player to choose cards, surfaced by a card effect that
@@ -228,6 +228,8 @@ export interface PendingChoice {
   sourceUid: string; // instance uid that triggered the effect
   player: PlayerId;
   trigger: EffectTrigger;
+  /** For attack-triggered effects: which attack's effect to resume. */
+  attackName?: string;
   step: number; // step to invoke when this choice resolves
   prompt: string;
   zone: ChoiceZone;
@@ -245,6 +247,8 @@ export interface QueuedEffect {
   sourceUid: string;
   defId: string;
   player: PlayerId;
+  /** For attack-triggered effects: which attack's effect to run. */
+  attackName?: string;
 }
 
 /** A player owes prize cards and must choose which face-down prizes to take. */
@@ -263,12 +267,23 @@ export interface GameState {
   stadium: { card: CardInstance; controller: PlayerId } | null;
   /** True only during the very first turn (player going first cannot attack). */
   isFirstTurn: boolean;
+  /** Mulligans taken by each player during setup (drives opponent bonus draws). */
+  setupMulligans: [number, number];
   /** Set when a card effect is waiting on player input; blocks other actions. */
   pendingChoice: PendingChoice | null;
   /** Card effects queued to run after the current one (effect chaining). */
   effectQueue: QueuedEffect[];
   /** Prize-card picks owed; the player chooses which face-down prizes to take. */
   pendingPrizes: PrizeRequest[];
+  /** Players who must promote a Benched Pokémon to their empty Active slot. */
+  pendingPromotions: PlayerId[];
+  /** Energy a player must place on their Pokémon "in any way", by dragging.
+   *  `targetUids` limits which Pokémon may receive it (e.g. Benched Lightning). */
+  pendingEnergyPlacement: {
+    player: PlayerId;
+    energyUids: string[];
+    targetUids: string[];
+  } | null;
   /** True while an attack/END_TURN is resolving and the turn will pass. */
   turnEnding: boolean;
   /** True once the between-turns checkup has run during turn resolution. */

@@ -63,14 +63,23 @@ export interface AttackContext {
   rng: Rng;
 }
 
-/** Returns the base damage to deal; may also mutate state for extra effects. */
+/** Returns the base damage to deal; may also mutate state for synchronous effects. */
 export type AttackFn = (ctx: AttackContext) => number;
+
+export interface AttackImpl {
+  /** Base damage to the defender (before Weakness/Resistance). Default: printed.
+   *  May also apply synchronous side effects (self-damage, coin flips, etc.). */
+  damage?: AttackFn;
+  /** Optional follow-up that may require player input (e.g. choose a target).
+   *  Runs after damage, via the effect queue, and can pause the turn. */
+  effect?: EffectFn;
+}
 
 export interface CardImpl {
   onPlay?: EffectFn;
   ability?: EffectFn;
   onEvolve?: EffectFn;
-  attacks?: Record<string, AttackFn>;
+  attacks?: Record<string, AttackImpl>;
   /** Gate for whether the ability may be activated right now. */
   canUseAbility?: (state: GameState, pokemonUid: string, player: PlayerId) => boolean;
   /**

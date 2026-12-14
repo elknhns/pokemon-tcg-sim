@@ -1,15 +1,13 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
+import { motion } from "motion/react";
+import { Ban } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { InPlayPokemon } from "@/engine/types";
-import {
-  attachedEnergyTypes,
-  maxHp,
-  pokemonDef,
-  remainingHp,
-} from "@/engine/helpers";
+import { maxHp, pokemonDef, remainingHp } from "@/engine/helpers";
 import { CardView } from "./CardView";
-import { EnergyPips } from "./EnergyPips";
+import { AttachedEnergyPips } from "./EnergyPips";
 
 interface PokemonInPlayProps {
   pokemon: InPlayPokemon;
@@ -33,7 +31,17 @@ export function PokemonInPlay({
   const hp = remainingHp(pokemon);
   const max = maxHp(pokemon);
   const hpPct = Math.max(0, Math.round((hp / max) * 100));
-  const energies = attachedEnergyTypes(pokemon);
+
+  // Floating "-NN" + red flash whenever this Pokémon takes new damage.
+  const [hit, setHit] = useState<{ delta: number; id: number } | null>(null);
+  const prevDamage = useRef(pokemon.damage);
+  const hitKey = useRef(0);
+  useEffect(() => {
+    if (pokemon.damage > prevDamage.current) {
+      setHit({ delta: pokemon.damage - prevDamage.current, id: ++hitKey.current });
+    }
+    prevDamage.current = pokemon.damage;
+  }, [pokemon.damage]);
 
   return (
     <div className="flex flex-col items-center gap-1">
@@ -45,6 +53,27 @@ export function PokemonInPlay({
           selected={selected}
           onClick={onClick}
         />
+        {hit && (
+          <>
+            <motion.div
+              key={`flash-${hit.id}`}
+              initial={{ opacity: 0.55 }}
+              animate={{ opacity: 0 }}
+              transition={{ duration: 0.45 }}
+              className="pointer-events-none absolute inset-0 z-10 rounded-md bg-red-500"
+            />
+            <motion.span
+              key={hit.id}
+              initial={{ opacity: 0, y: 4, scale: 0.6 }}
+              animate={{ opacity: [0, 1, 1, 0], y: [4, -10, -24, -34], scale: [0.6, 1.15, 1, 1] }}
+              transition={{ duration: 1, times: [0, 0.2, 0.7, 1] }}
+              onAnimationComplete={() => setHit(null)}
+              className="pointer-events-none absolute left-1/2 top-1 z-20 -translate-x-1/2 text-lg font-extrabold text-red-400 drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]"
+            >
+              -{hit.delta}
+            </motion.span>
+          </>
+        )}
         {/* Damage counter */}
         {pokemon.damage > 0 && (
           <span className="absolute -right-1 -top-1 rounded-full bg-red-600 px-1.5 py-0.5 text-[10px] font-bold text-white shadow">
@@ -68,15 +97,16 @@ export function PokemonInPlay({
         {/* Can't-attack status (e.g. after Photon Blaster) */}
         {pokemon.cannotAttackUntilTurnAfter !== null && (
           <span
-            title="Can't attack this turn"
-            className="absolute right-0 top-0 rounded bg-rose-700 px-1 text-[7px] font-bold uppercase text-white"
+            title="Can't attack next turn"
+            className="absolute right-0 top-0 flex items-center gap-0.5 rounded bg-rose-700 px-1 py-0.5 text-[7px] font-bold uppercase text-white"
           >
-            No ATK
+            <Ban className="h-2.5 w-2.5" strokeWidth={3} />
+            ATK
           </span>
         )}
-        {/* Attached energy as colored circles, bottom-left */}
+        {/* Attached energy as colored circles, bottom-left (animated) */}
         <div className="absolute bottom-0.5 left-0.5">
-          <EnergyPips types={energies} />
+          <AttachedEnergyPips energy={pokemon.attachedEnergy} />
         </div>
       </div>
 

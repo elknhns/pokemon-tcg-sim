@@ -16,6 +16,7 @@ import {
   endTurn,
   evolve,
   playBasicToBench,
+  placeEnergy,
   playItem,
   playSupporter,
   promoteActive,
@@ -45,6 +46,7 @@ export type GameEvent =
   | { type: "USE_ABILITY"; pokemonUid: string; abilityName: string }
   | { type: "RESOLVE_CHOICE"; selection: string[] }
   | { type: "TAKE_PRIZES"; selection: string[] }
+  | { type: "PLACE_ENERGY"; assignments: { energyUid: string; targetUid: string }[] }
   | { type: "MULLIGAN"; player: PlayerId }
   | { type: "ATTACK"; index: number }
   | { type: "END_TURN" };
@@ -103,6 +105,10 @@ export const gameMachine = setup({
     takePrizes: assign(({ context, event }) => {
       if (event.type !== "TAKE_PRIZES") return {};
       return apply(context.game, () => takePrizes(context.game, event.selection));
+    }),
+    placeEnergy: assign(({ context, event }) => {
+      if (event.type !== "PLACE_ENERGY") return {};
+      return apply(context.game, () => placeEnergy(context.game, event.assignments));
     }),
     startGame: assign(({ context }) =>
       apply(context.game, () => startTurn(startGame(context.game))),
@@ -173,6 +179,7 @@ export const gameMachine = setup({
         USE_ABILITY: { actions: "useAbility" },
         RESOLVE_CHOICE: { actions: "resolveChoice" },
         TAKE_PRIZES: { actions: "takePrizes" },
+        PLACE_ENERGY: { actions: "placeEnergy" },
         PROMOTE: { actions: "promote" },
         ATTACK: { guard: "canAttack", actions: "attack" },
         END_TURN: { guard: "canEndTurn", actions: "endTurn" },

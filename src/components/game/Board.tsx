@@ -1,6 +1,6 @@
 "use client";
 
-import type { GameState, InPlayPokemon, PlayerBoard } from "@/engine/types";
+import type { GameState, InPlayPokemon, PlayerBoard, PlayerId } from "@/engine/types";
 import { MAX_BENCH } from "@/engine/types";
 import { opponentOf } from "@/engine/helpers";
 import { PokemonInPlay } from "./PokemonInPlay";
@@ -18,6 +18,8 @@ interface Handlers {
 
 interface BoardProps extends Handlers {
   game: GameState;
+  /** Which player's side is shown at the bottom (defaults to the active player). */
+  viewer?: PlayerId;
 }
 
 // ---------------------------------------------------------------------------
@@ -192,9 +194,10 @@ function Field({ board, side, h }: { board: PlayerBoard; side: Side; h: Handlers
   );
 }
 
-export function Board({ game, ...handlers }: BoardProps) {
-  const me = game.players[game.activePlayer];
-  const opp = game.players[opponentOf(game.activePlayer)];
+export function Board({ game, viewer, ...handlers }: BoardProps) {
+  const meId = viewer ?? game.activePlayer;
+  const me = game.players[meId];
+  const opp = game.players[opponentOf(meId)];
 
   return (
     <div className="min-w-[42rem] overflow-x-auto rounded-xl bg-slate-900/60 p-4">

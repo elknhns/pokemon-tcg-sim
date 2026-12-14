@@ -3,6 +3,7 @@ import {
   commitStartingPokemon,
   handHasBasic,
   initGame,
+  mulligan,
   startGame,
   isBasicPokemon,
 } from "./setup";
@@ -12,6 +13,7 @@ import {
   endTurn,
   evolve,
   playBasicToBench,
+  promoteActive,
   startTurn,
   takePrizes,
 } from "./actions";
@@ -69,6 +71,38 @@ describe("setup", () => {
     expect(state.isFirstTurn).toBe(true);
   });
 
+  it("defers mulligan bonus draws until both players have set up", () => {
+    let state = initGame({
+      players: [
+        { name: "Ash", deck: fireDeck() },
+        { name: "Gary", deck: fireDeck() },
+      ],
+      seed: SEED,
+      firstPlayer: 0,
+      autoMulligan: false,
+    });
+    // Two forced mulligans for Player 1; the opponent's hand stays untouched.
+    state = mulligan(state, 1);
+    state = mulligan(state, 1);
+    expect(state.setupMulligans[1]).toBeGreaterThanOrEqual(2);
+    expect(state.players[0].hand.length).toBe(7);
+
+    // Ensure both opening hands are legal before placing.
+    for (const pid of [0, 1] as const) {
+      while (!state.players[pid].hand.some(isBasicPokemon)) state = mulligan(state, pid);
+    }
+    const [m0, m1] = state.setupMulligans;
+
+    for (const pid of [0, 1] as const) {
+      const basic = state.players[pid].hand.find(isBasicPokemon)!;
+      state = commitStartingPokemon(state, pid, basic.uid, []);
+    }
+    const beforeStart = state.players[0].hand.length;
+    const started = startGame(state);
+    // Net rule: Player 0 draws for Player 1's EXTRA mulligans only.
+    expect(started.players[0].hand.length).toBe(beforeStart + Math.max(0, m1 - m0));
+  });
+
   it("conserves total card count through setup", () => {
     const state = startedGame();
     for (const board of state.players) {
@@ -81,6 +115,36 @@ describe("setup", () => {
         board.bench.length;
       expect(total).toBe(60);
     }
+  });
+
+  // Online setup runs both players' mulligans simultaneously; each client may
+  // apply them in a different order. A mulligan must therefore touch only its
+  // own player and never advance the shared rng — so both clients converge.
+  it("applies mulligans order-independently and leaves the shared seed intact", () => {
+    const base = initGame({
+      players: [
+        { name: "Ash", deck: fireDeck() },
+        { name: "Gary", deck: fireDeck() },
+      ],
+      seed: SEED,
+      firstPlayer: 0,
+      autoMulligan: false,
+    });
+
+    const uids = (b: PlayerBoard) => ({
+      hand: b.hand.map((c) => c.uid),
+      deck: b.deck.map((c) => c.uid),
+    });
+
+    // P0-then-P1 vs P1-then-P0 must yield identical boards for both players.
+    const order1 = mulligan(mulligan(base, 0), 1);
+    const order2 = mulligan(mulligan(base, 1), 0);
+    expect(uids(order1.players[0])).toEqual(uids(order2.players[0]));
+    expect(uids(order1.players[1])).toEqual(uids(order2.players[1]));
+
+    // A mulligan touches only its own player, and never the shared rng stream.
+    expect(uids(mulligan(base, 0).players[1])).toEqual(uids(base.players[1]));
+    expect(order1.rngSeed).toBe(base.rngSeed);
   });
 });
 
@@ -181,9 +245,12 @@ function combatState(
     phase: "main",
     stadium: null,
     isFirstTurn: false,
+    setupMulligans: [0, 0],
     pendingChoice: null,
     effectQueue: [],
     pendingPrizes: [],
+    pendingPromotions: [],
+    pendingEnergyPlacement: null,
     turnEnding: false,
     postCheckup: false,
     winner: null,
@@ -208,9 +275,13 @@ describe("combat", () => {
     expect(afterAttack.players[0].prizesTaken).toBe(0);
 
     const prizeUid = afterAttack.players[0].prizes[0].uid;
-    const done = takePrizes(afterAttack, [prizeUid]);
-    expect(done.players[0].prizesTaken).toBe(1);
-    expect(done.players[1].active!.uid).toBe("b-bench"); // promoted
+    const afterPrize = takePrizes(afterAttack, [prizeUid]);
+    expect(afterPrize.players[0].prizesTaken).toBe(1);
+    // The KO'd player now chooses which Pokémon to promote.
+    expect(afterPrize.pendingPromotions).toEqual([1]);
+
+    const done = promoteActive(afterPrize, 1, "b-bench");
+    expect(done.players[1].active!.uid).toBe("b-bench");
     expect(done.activePlayer).toBe(1); // turn passed
   });
 

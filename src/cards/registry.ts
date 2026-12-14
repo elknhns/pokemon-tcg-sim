@@ -19,7 +19,6 @@ import {
   type CardImpl,
   type EffectContext,
   type EffectResult,
-  attachEnergyFromDeck,
   basicEnergyOfType,
   board,
   deckToBench,
@@ -32,9 +31,29 @@ import {
   isToolDef,
   shuffleDeck,
 } from "@/engine/effects";
+import {
+  ANY_POKEMON,
+  BASIC_ENERGY,
+  BASIC_POKEMON,
+  abilityGate,
+  attachStored,
+  benchNotFull,
+  card,
+  chooseBench,
+  chooseFromDiscard,
+  discardFromHand,
+  discardHand,
+  draw,
+  handSizeAtLeast,
+  reshuffle,
+  searchToBench,
+  searchToHand,
+  stopUnlessBench,
+  stopUnlessChosen,
+} from "./dsl";
 import { pokemonDef } from "@/engine/helpers";
 import { clearConditions } from "@/engine/rules/conditions";
-import { shuffle } from "@/engine/rng";
+import { flipCoin, shuffle } from "@/engine/rng";
 
 const DONE: EffectResult = { done: true };
 
@@ -57,17 +76,6 @@ function allDefsInGame(state: GameState): CardDef[] {
 }
 
 const allDeckUids = (b: { deck: { uid: string }[] }) => b.deck.map((c) => c.uid);
-
-function drawN(state: GameState, player: PlayerId, n: number): void {
-  const b = board(state, player);
-  for (let i = 0; i < n && b.deck.length > 0; i++) b.hand.push(b.deck.shift()!);
-}
-
-function discardWholeHand(state: GameState, player: PlayerId): void {
-  const b = board(state, player);
-  b.discard.push(...b.hand);
-  b.hand = [];
-}
 
 const isBasic = (d: CardDef) => d.supertype === "Pokémon" && (d as PokemonCardDef).stage === "Basic";
 
@@ -96,13 +104,10 @@ function rareCandyTargets(state: GameState, player: PlayerId): string[] {
 // Trainers
 // ---------------------------------------------------------------------------
 
-const professorsResearch: CardImpl = {
-  onPlay: ({ state, player }) => {
-    discardWholeHand(state, player);
-    drawN(state, player, 7);
-    return DONE;
-  },
-};
+// Declarative (IR): discard your hand, then draw 7.
+const professorsResearch = card({
+  onPlay: [discardHand(), draw(7)],
+});
 
 const iono: CardImpl = {
   onPlay: ({ state, rng }) => {
@@ -120,28 +125,14 @@ const iono: CardImpl = {
   },
 };
 
-const nestBall: CardImpl = {
-  canPlay: (state, player) => board(state, player).bench.length < 5,
-  onPlay: (ctx: EffectContext): EffectResult => {
-    const b = board(ctx.state, ctx.player);
-    if (ctx.step === 0) {
-      const candidates = deckUidsWhere(b, isBasic);
-      return {
-        choice: {
-          prompt: "Nest Ball: choose a Basic Pokémon for your Bench",
-          zone: "deck",
-          candidates,
-          displayCandidates: allDeckUids(b),
-          min: 0,
-          max: 1,
-        },
-      };
-    }
-    if (ctx.selection[0]) deckToBench(b, ctx.selection[0]);
-    shuffleDeck(ctx.state, ctx.player, ctx.rng);
-    return DONE;
-  },
-};
+// Declarative (IR): search the deck for a Basic, bench it, then shuffle.
+const nestBall = card({
+  canPlay: benchNotFull(),
+  onPlay: [
+    searchToBench(BASIC_POKEMON, { min: 0, max: 1 }, "Nest Ball: choose a Basic Pokémon for your Bench"),
+    reshuffle(),
+  ],
+});
 
 const buddyBuddyPoffin: CardImpl = {
   canPlay: (state, player) => board(state, player).bench.length < 5,
@@ -170,43 +161,16 @@ const buddyBuddyPoffin: CardImpl = {
   },
 };
 
-const ultraBall: CardImpl = {
-  // Needs 2 other cards in hand to discard (the Ultra Ball itself is the 3rd).
-  canPlay: (state, player) => board(state, player).hand.length >= 3,
-  onPlay: (ctx: EffectContext): EffectResult => {
-    const b = board(ctx.state, ctx.player);
-    if (ctx.step === 0) {
-      return {
-        choice: {
-          prompt: "Ultra Ball: discard 2 cards",
-          zone: "hand",
-          candidates: b.hand.map((c) => c.uid),
-          min: 2,
-          max: 2,
-        },
-      };
-    }
-    if (ctx.step === 1) {
-      for (const uid of ctx.selection) {
-        const i = b.hand.findIndex((c) => c.uid === uid);
-        if (i !== -1) b.discard.push(b.hand.splice(i, 1)[0]);
-      }
-      return {
-        choice: {
-          prompt: "Ultra Ball: choose a Pokémon for your hand",
-          zone: "deck",
-          candidates: deckUidsWhere(b, isPokemonDef),
-          displayCandidates: allDeckUids(b),
-          min: 0,
-          max: 1,
-        },
-      };
-    }
-    if (ctx.selection[0]) deckToHand(b, ctx.selection[0]);
-    shuffleDeck(ctx.state, ctx.player, ctx.rng);
-    return DONE;
-  },
-};
+// Declarative (IR): discard 2 (the Ultra Ball itself is already in the discard),
+// then search the deck for any Pokémon to hand, then shuffle.
+const ultraBall = card({
+  canPlay: handSizeAtLeast(3),
+  onPlay: [
+    discardFromHand({ min: 2, max: 2 }, "Ultra Ball: discard 2 cards"),
+    searchToHand(ANY_POKEMON, { min: 0, max: 1 }, "Ultra Ball: choose a Pokémon for your hand"),
+    reshuffle(),
+  ],
+});
 
 const arven: CardImpl = {
   onPlay: (ctx: EffectContext): EffectResult => {
@@ -314,19 +278,16 @@ const rareCandy: CardImpl = {
 };
 
 /**
- * Electric Generator — look at the top 5 cards; attach up to 2 Basic Lightning
- * Energy found there to your Benched Lightning Pokémon, one at a time (you
- * choose each target). Shuffle the rest back.
+ * Electric Generator — look at the top 5 cards; choose up to 2 Basic Lightning
+ * Energy found there, then drag them onto your Benched Lightning Pokémon in any
+ * way you like. The rest are shuffled back when the placement is confirmed.
  */
 const electricGenerator: CardImpl = {
   canPlay: (state, player) =>
     board(state, player).bench.some((p) => pokemonDef(p).types.includes("Lightning")),
   onPlay: (ctx: EffectContext): EffectResult => {
     const b = board(ctx.state, ctx.player);
-    const benchedLightning = () =>
-      b.bench.filter((p) => pokemonDef(p).types.includes("Lightning")).map((p) => p.uid);
-
-    if (!ctx.payload.phase) {
+    if (ctx.step === 0) {
       const top5 = b.deck.slice(0, 5).map((c) => c.uid);
       const candidates = deckUidsWhere(b, basicEnergyOfType("Lightning")).filter((u) =>
         top5.includes(u),
@@ -339,41 +300,23 @@ const electricGenerator: CardImpl = {
           displayCandidates: top5,
           min: 0,
           max: 2,
-          payload: { phase: "pick" },
         },
       };
     }
-    if (ctx.payload.phase === "pick") {
-      const energies = ctx.selection;
-      if (energies.length === 0 || benchedLightning().length === 0) {
-        shuffleDeck(ctx.state, ctx.player, ctx.rng);
-        return DONE;
-      }
-      return attachTarget(energies, 0);
-    }
-    // phase "attach": attach payload.energies[idx] to the chosen target.
-    const energies = ctx.payload.energies as string[];
-    const idx = ctx.payload.idx as number;
-    attachEnergyFromDeck(b, energies[idx], ctx.selection[0]);
-    const next = idx + 1;
-    if (next >= energies.length) {
+    const benched = b.bench
+      .filter((p) => pokemonDef(p).types.includes("Lightning"))
+      .map((p) => p.uid);
+    if (ctx.selection.length === 0 || benched.length === 0) {
       shuffleDeck(ctx.state, ctx.player, ctx.rng);
       return DONE;
     }
-    return attachTarget(energies, next);
-
-    function attachTarget(energies: string[], idx: number): EffectResult {
-      return {
-        choice: {
-          prompt: `Electric Generator: attach Energy ${idx + 1}/${energies.length} to a Benched Lightning Pokémon`,
-          zone: "in-play",
-          candidates: benchedLightning(),
-          min: 1,
-          max: 1,
-          payload: { phase: "attach", energies, idx },
-        },
-      };
-    }
+    // Hand off to drag-to-place; the action shuffles the deck afterwards.
+    ctx.state.pendingEnergyPlacement = {
+      player: ctx.player,
+      energyUids: ctx.selection,
+      targetUids: benched,
+    };
+    return DONE;
   },
 };
 
@@ -381,18 +324,29 @@ const electricGenerator: CardImpl = {
 // Pokémon: abilities & attacks
 // ---------------------------------------------------------------------------
 
-const squawkabillyEx: CardImpl = {
-  canUseAbility: (state, uid, player) => {
-    const p = findInPlay(board(state, player), uid);
-    if (!p || p.abilitiesUsedThisTurn.includes("Squawk and Seize")) return false;
-    return state.activePlayer === player && state.turn <= 2; // your first turn
+// Declarative (IR). Ability "Squawk and Seize": (first turn only, once) discard
+// your hand and draw 6. Attack "Motivate": attach up to 2 Basic Energy from the
+// discard to 1 Benched Pokémon — stopping early if there's no Bench/no Energy.
+const squawkabillyEx = card({
+  canUseAbility: abilityGate({ oncePerTurn: "Squawk and Seize", firstTurnOnly: true }),
+  ability: [discardHand(), draw(6)],
+  attacks: {
+    Motivate: {
+      effect: [
+        stopUnlessBench(),
+        chooseFromDiscard(
+          BASIC_ENERGY,
+          { min: 0, max: 2 },
+          "energies",
+          "Motivate: choose up to 2 Basic Energy from your discard",
+        ),
+        stopUnlessChosen("energies"),
+        chooseBench("target", "Motivate: choose a Benched Pokémon to attach to"),
+        attachStored("energies", "target"),
+      ],
+    },
   },
-  ability: ({ state, player }) => {
-    discardWholeHand(state, player);
-    drawN(state, player, 6);
-    return DONE;
-  },
-};
+});
 
 /** Miraidon ex — Tandem Unit (search 2 Basic Lightning to Bench) + Photon Blaster. */
 const miraidonEx: CardImpl = {
@@ -420,10 +374,115 @@ const miraidonEx: CardImpl = {
     return DONE;
   },
   attacks: {
-    "Photon Blaster": ({ state, player, attackerUid }) => {
-      const p = findInPlay(board(state, player), attackerUid);
-      if (p) p.cannotAttackUntilTurnAfter = state.turn;
-      return 220;
+    "Photon Blaster": {
+      damage: ({ state, player, attackerUid }) => {
+        const p = findInPlay(board(state, player), attackerUid);
+        if (p) p.cannotAttackUntilTurnAfter = state.turn;
+        return 220;
+      },
+    },
+  },
+};
+
+// ---------------------------------------------------------------------------
+// Pokémon attack effects (self-damage, coin flips, switching, accel)
+// ---------------------------------------------------------------------------
+
+/** Charmander / Charmeleon — Heat Tackle: also does damage to itself. */
+const charmander: CardImpl = {
+  attacks: {
+    "Heat Tackle": {
+      damage: ({ state, player, attackerUid }) => {
+        const p = findInPlay(board(state, player), attackerUid);
+        if (p) p.damage += 10;
+        return 30;
+      },
+    },
+  },
+};
+
+const charmeleon: CardImpl = {
+  attacks: {
+    "Heat Tackle": {
+      damage: ({ state, player, attackerUid }) => {
+        const p = findInPlay(board(state, player), attackerUid);
+        if (p) p.damage += 20;
+        return 70;
+      },
+    },
+  },
+};
+
+/** Magneton — Explosion: 90 damage, also 90 to itself. */
+const magneton: CardImpl = {
+  attacks: {
+    Explosion: {
+      damage: ({ state, player, attackerUid }) => {
+        const p = findInPlay(board(state, player), attackerUid);
+        if (p) p.damage += 90;
+        return 90;
+      },
+    },
+  },
+};
+
+/** Magnemite — Magnetic Switch: switch this Pokémon with a chosen Benched one. */
+const magnemite: CardImpl = {
+  attacks: {
+    "Magnetic Switch": {
+      effect: (ctx: EffectContext): EffectResult => {
+        const b = board(ctx.state, ctx.player);
+        if (ctx.step === 0) {
+          const candidates = b.bench.map((p) => p.uid);
+          if (candidates.length === 0 || !b.active) return DONE;
+          return {
+            choice: {
+              prompt: "Magnetic Switch: choose a Benched Pokémon to switch in",
+              zone: "in-play",
+              candidates,
+              min: 1,
+              max: 1,
+            },
+          };
+        }
+        const idx = b.bench.findIndex((p) => p.uid === ctx.selection[0]);
+        if (idx !== -1 && b.active) {
+          const incoming = b.bench.splice(idx, 1)[0];
+          clearConditions(b.active);
+          b.bench.push(b.active);
+          b.active = incoming;
+          ctx.state.log.push({
+            turn: ctx.state.turn,
+            player: ctx.player,
+            message: `Switched to ${pokemonDef(incoming).name}.`,
+          });
+        }
+        return DONE;
+      },
+    },
+  },
+};
+
+/** Pikachu ex — Dynamic Bolt: 220, flip a coin; tails discards all its Energy. */
+const pikachuEx: CardImpl = {
+  attacks: {
+    "Dynamic Bolt": {
+      damage: ({ state, player, attackerUid, rng }) => {
+        if (flipCoin(rng) === "tails") {
+          const b = board(state, player);
+          const p = findInPlay(b, attackerUid);
+          if (p && p.attachedEnergy.length > 0) {
+            b.discard.push(...p.attachedEnergy);
+            p.attachedEnergy = [];
+            state.log.push({
+              turn: state.turn,
+              player,
+              message: `${pokemonDef(p).name}'s Energy was discarded (tails).`,
+            });
+          }
+        }
+        return 220;
+      },
     },
   },
 };
@@ -460,10 +519,13 @@ const pidgeotEx: CardImpl = {
  * Basic Fire Energy and attach them to your Pokémon (decline with "Take none").
  * Burning Darkness: 180 + 30 per Prize the opponent has taken.
  */
-const charizardEx: CardImpl = {
+// Burning Darkness is declarative (scaling damage); Infernal Reign stays an
+// imperative escape hatch because it uses the drag-to-place energy mechanism,
+// which the IR doesn't model yet.
+const charizardEx = card({
   onEvolve: (ctx: EffectContext): EffectResult => {
     const b = board(ctx.state, ctx.player);
-    if (!ctx.payload.phase) {
+    if (ctx.step === 0) {
       const candidates = deckUidsWhere(b, basicEnergyOfType("Fire"));
       if (candidates.length === 0) return DONE;
       return {
@@ -474,48 +536,28 @@ const charizardEx: CardImpl = {
           displayCandidates: allDeckUids(b),
           min: 0,
           max: 3,
-          payload: { phase: "pick-energy" },
         },
       };
     }
-    if (ctx.payload.phase === "pick-energy") {
-      const energies = ctx.selection;
-      if (energies.length === 0) {
-        shuffleDeck(ctx.state, ctx.player, ctx.rng);
-        return DONE;
-      }
-      return attachTarget(energies, 0);
-    }
-    const energies = ctx.payload.energies as string[];
-    const idx = ctx.payload.idx as number;
-    attachEnergyFromDeck(b, energies[idx], ctx.selection[0]);
-    const next = idx + 1;
-    if (next >= energies.length) {
+    if (ctx.selection.length === 0) {
       shuffleDeck(ctx.state, ctx.player, ctx.rng);
       return DONE;
     }
-    return attachTarget(energies, next);
-
-    function attachTarget(energies: string[], idx: number): EffectResult {
-      return {
-        choice: {
-          prompt: `Infernal Reign: attach Fire Energy ${idx + 1}/${energies.length} to one of your Pokémon`,
-          zone: "in-play",
-          candidates: inPlayUids(b),
-          min: 1,
-          max: 1,
-          payload: { phase: "attach", energies, idx },
-        },
-      };
-    }
+    // Drag the chosen Energy onto any of your Pokémon; the action shuffles after.
+    ctx.state.pendingEnergyPlacement = {
+      player: ctx.player,
+      energyUids: ctx.selection,
+      targetUids: inPlayUids(b),
+    };
+    return DONE;
   },
   attacks: {
-    "Burning Darkness": ({ state, player }) => {
-      const opp = state.players[player === 0 ? 1 : 0];
-      return 180 + 30 * opp.prizesTaken;
+    // 180 + 30 per Prize the opponent has already taken.
+    "Burning Darkness": {
+      damage: { base: 180, plus: { per: "opponentPrizesTaken", times: 30 } },
     },
   },
-};
+});
 
 // ---------------------------------------------------------------------------
 // Registry
@@ -554,6 +596,12 @@ export const CARD_IMPL: Record<string, CardImpl> = {
   "sv3-215": charizardEx,
   "sv3-228": charizardEx,
   "sv3-223": charizardEx,
+  // Attack effects (self-damage, coin flips, switching)
+  "sv3-26": charmander,
+  "sv3-27": charmeleon,
+  "sv1-64": magneton,
+  "sv1-63": magnemite,
+  "sv2-63": pikachuEx,
 };
 
 export function cardImpl(defId: string): CardImpl | undefined {

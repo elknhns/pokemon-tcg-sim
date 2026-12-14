@@ -4,12 +4,15 @@ import { cardImpl } from "./registry";
 import {
   attack,
   evolve,
+  placeEnergy,
   playItem,
   playSupporter,
   resolveChoice,
   useAbility,
 } from "@/engine/actions";
 import { canAttack } from "@/engine/selectors";
+import { beginEffects } from "@/engine/effectRunner";
+import { createRng } from "@/engine/rng";
 import { pokemonDef } from "@/engine/helpers";
 import type { CardInstance, GameState, InPlayPokemon, PlayerBoard } from "@/engine/types";
 
@@ -61,9 +64,12 @@ function mkState(p0: Partial<PlayerBoard>, p1: Partial<PlayerBoard> = {}): GameS
     phase: "main",
     stadium: null,
     isFirstTurn: false,
+    setupMulligans: [0, 0],
     pendingChoice: null,
     effectQueue: [],
     pendingPrizes: [],
+    pendingPromotions: [],
+    pendingEnergyPlacement: null,
     turnEnding: false,
     postCheckup: false,
     winner: null,
@@ -175,6 +181,30 @@ describe("Squawkabilly ex — Squawk and Seize", () => {
     const state = { ...mkState({ hand: [], deck: [], active: inPlay(squawk) }), turn: 5 };
     expect(() => useAbility(state, squawk.uid, "Squawk and Seize")).toThrow();
   });
+
+  it("Motivate attaches chosen Basic Energy from the discard to a Benched Pokémon", () => {
+    const squawk = inPlay(inst("sv2-169"));
+    const benched = inPlay(inst(CHARMANDER));
+    const e1 = inst(LIGHTNING);
+    const e2 = inst(FIRE);
+    const state = mkState({ active: squawk, bench: [benched], discard: [e1, e2] });
+
+    // Drive the Motivate attack effect through the effect runner (IR interpreter).
+    beginEffects(
+      state,
+      [{ trigger: "attack", attackName: "Motivate", defId: "sv2-169", sourceUid: squawk.uid, player: 0 }],
+      createRng(1),
+    );
+    expect(state.pendingChoice?.zone).toBe("discard");
+
+    const pickTarget = resolveChoice(state, [e1.uid, e2.uid]);
+    expect(pickTarget.pendingChoice?.zone).toBe("in-play");
+
+    const done = resolveChoice(pickTarget, [benched.uid]);
+    expect(done.pendingChoice).toBeNull();
+    expect(done.players[0].bench[0].attachedEnergy).toHaveLength(2);
+    expect(done.players[0].discard).toHaveLength(0);
+  });
 });
 
 describe("Charizard ex", () => {
@@ -183,7 +213,7 @@ describe("Charizard ex", () => {
       { active: inPlay(inst(CHARIZARD_EX)) },
       { prizesTaken: 3 },
     );
-    const dmg = cardImpl(CHARIZARD_EX)!.attacks!["Burning Darkness"]({
+    const dmg = cardImpl(CHARIZARD_EX)!.attacks!["Burning Darkness"].damage!({
       state,
       player: 0,
       attackerUid: state.players[0].active!.uid,
@@ -208,13 +238,18 @@ describe("Charizard ex", () => {
     expect(afterEvolve.pendingChoice?.prompt).toMatch(/Infernal Reign/);
     const chosen = afterEvolve.pendingChoice!.candidates.slice(0, 2);
 
-    const pickTarget = resolveChoice(afterEvolve, chosen);
-    expect(pickTarget.pendingChoice?.zone).toBe("in-play");
-    const activeUid = pickTarget.players[0].active!.uid;
+    // Step 2: hands off to drag-to-place.
+    const placing = resolveChoice(afterEvolve, chosen);
+    expect(placing.pendingChoice).toBeNull();
+    expect(placing.pendingEnergyPlacement?.energyUids).toEqual(chosen);
+    const activeUid = placing.players[0].active!.uid;
 
-    const attach1 = resolveChoice(pickTarget, [activeUid]);
-    const done = resolveChoice(attach1, [attach1.players[0].active!.uid]);
-    expect(done.pendingChoice).toBeNull();
+    // Drag both chosen Energy onto the Active Charizard.
+    const done = placeEnergy(
+      placing,
+      chosen.map((uid) => ({ energyUid: uid, targetUid: activeUid })),
+    );
+    expect(done.pendingEnergyPlacement).toBeNull();
     expect(done.players[0].active!.attachedEnergy).toHaveLength(2);
   });
 });
@@ -265,6 +300,33 @@ describe("Rare Candy → onEvolve chaining", () => {
     expect(pokemonDef(afterEvolve.players[0].active!).name).toBe("Charizard ex");
     // The chained Infernal Reign now prompts for Fire Energy.
     expect(afterEvolve.pendingChoice?.prompt).toMatch(/Infernal Reign/);
+  });
+});
+
+describe("Attack effects", () => {
+  it("Heat Tackle also damages the attacker", () => {
+    const charmander = inPlay(inst(CHARMANDER));
+    charmander.attachedEnergy = [inst(FIRE)];
+    const state = mkState(
+      { active: charmander, bench: [inPlay(inst(CHARMANDER))], deck: [inst(FIRE)] },
+      { active: inPlay(inst(CHARIZARD_EX, 1)), deck: [inst(FIRE)] }, // 330 HP survives
+    );
+    const after = attack(state, 0); // Heat Tackle: 30 + 10 to self
+    expect(after.players[0].active!.damage).toBe(10);
+  });
+
+  it("Magnetic Switch swaps the Active with a chosen Benched Pokémon", () => {
+    const magnemite = inPlay(inst(MAGNEMITE));
+    magnemite.attachedEnergy = [inst(LIGHTNING)];
+    const benched = inPlay(inst(MAGNEMITE));
+    const state = mkState(
+      { active: magnemite, bench: [benched], deck: [inst(FIRE)] },
+      { active: inPlay(inst(CHARMANDER, 1)), deck: [inst(FIRE)] },
+    );
+    const afterAttack = attack(state, 0); // Magnetic Switch
+    expect(afterAttack.pendingChoice?.prompt).toMatch(/Magnetic Switch/);
+    const done = resolveChoice(afterAttack, [benched.uid]);
+    expect(done.players[0].active!.uid).toBe(benched.uid);
   });
 });
 

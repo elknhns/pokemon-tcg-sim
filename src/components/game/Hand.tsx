@@ -7,10 +7,8 @@ import { Draggable } from "./dnd";
 
 interface HandProps {
   cards: CardInstance[];
-  selectedUid: string | null;
   /** Whether each card is playable right now (non-playable cards are greyed). */
   isPlayable: (card: CardInstance) => boolean;
-  onCardClick: (card: CardInstance) => void;
 }
 
 function cardBadge(card: CardInstance): string {
@@ -19,12 +17,11 @@ function cardBadge(card: CardInstance): string {
   return "Energy";
 }
 
-export function Hand({ cards, selectedUid, isPlayable, onCardClick }: HandProps) {
+/** Drag a card onto the field to play it (drag-only, to avoid misclicks). */
+export function Hand({ cards, isPlayable }: HandProps) {
   return (
     <div className="flex items-end gap-2 overflow-x-auto rounded-xl bg-slate-900/60 p-3">
-      {cards.length === 0 && (
-        <span className="px-2 text-sm text-slate-500">Hand is empty</span>
-      )}
+      {cards.length === 0 && <span className="px-2 text-sm text-slate-500">Hand is empty</span>}
       <AnimatePresence initial={false} mode="popLayout">
         {cards.map((card) => {
           const playable = isPlayable(card);
@@ -38,14 +35,8 @@ export function Hand({ cards, selectedUid, isPlayable, onCardClick }: HandProps)
               transition={{ type: "spring", stiffness: 500, damping: 32 }}
               className="flex flex-col items-center gap-1"
             >
-              <Draggable id={card.uid}>
-                <CardView
-                  card={card.def}
-                  size="md"
-                  selected={selectedUid === card.uid}
-                  className={playable ? undefined : "opacity-45"}
-                  onClick={() => onCardClick(card)}
-                />
+              <Draggable id={card.uid} disabled={!playable}>
+                <CardView card={card.def} size="md" className={playable ? undefined : "opacity-45"} />
               </Draggable>
               <span
                 className={

@@ -15,6 +15,22 @@ export interface Rng {
   seed: number;
 }
 
+/**
+ * Deterministically derive a fresh seed from a base seed plus salts. Used to
+ * give each player an INDEPENDENT shuffle stream during setup mulligans, so two
+ * clients applying simultaneous mulligans in different orders still converge on
+ * the same state (each player's Nth mulligan is a pure function of the salts,
+ * never of when the opponent mulliganed). Stable across runs for the same input.
+ */
+export function mixSeed(seed: number, ...salts: number[]): number {
+  let h = seed >>> 0;
+  for (const salt of salts) {
+    h = Math.imul(h ^ (salt >>> 0), 0x9e3779b1) >>> 0;
+    h = (h ^ (h >>> 16)) >>> 0;
+  }
+  return h >>> 0;
+}
+
 /** mulberry32 — small, fast, good enough for a card game. */
 export function createRng(seed: number): Rng {
   let state = seed >>> 0;

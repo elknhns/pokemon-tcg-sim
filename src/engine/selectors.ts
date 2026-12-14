@@ -30,7 +30,13 @@ export function hasPendingChoice(game: GameState): boolean {
 
 /** The active player may take a main-phase action right now. */
 export function canAct(game: GameState): boolean {
-  return isMainPhase(game) && !hasPendingChoice(game) && game.pendingPrizes.length === 0;
+  return (
+    isMainPhase(game) &&
+    !hasPendingChoice(game) &&
+    game.pendingPrizes.length === 0 &&
+    game.pendingPromotions.length === 0 &&
+    !game.pendingEnergyPlacement
+  );
 }
 
 export function isGameOver(game: GameState): boolean {
@@ -42,7 +48,8 @@ export function canAttachEnergy(game: GameState): boolean {
 }
 
 export function canPlaySupporter(game: GameState): boolean {
-  return canAct(game) && !current(game).supporterPlayedThisTurn;
+  // The player going first may not play a Supporter on their first turn.
+  return canAct(game) && !game.isFirstTurn && !current(game).supporterPlayedThisTurn;
 }
 
 export function canRetreat(game: GameState): boolean {

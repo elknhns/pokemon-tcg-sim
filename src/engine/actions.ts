@@ -39,7 +39,8 @@ import {
 } from "./rules/conditions";
 import { damageAgainst, parseDamage } from "./rules/attack";
 import { evaluateWin, prizesWinner } from "./rules/win";
-import { attackBaseDamage, beginEffects, resolvePending } from "./effectRunner";
+import { attackBaseDamage, beginEffects, hasAttackEffect, resolvePending } from "./effectRunner";
+import { shuffleDeck } from "./effects";
 import { cardImpl } from "@/cards/registry";
 
 const clone = (s: GameState): GameState => structuredClone(s);
@@ -165,6 +166,9 @@ export function playSupporter(state: GameState, uid: string): GameState {
   if (state.pendingChoice) throw new Error("Resolve the pending choice first");
   const next = clone(state);
   const board = activeBoard(next);
+  if (next.isFirstTurn) {
+    throw new Error("The player going first cannot play a Supporter on the first turn");
+  }
   if (board.supporterPlayedThisTurn) {
     throw new Error("Already played a Supporter this turn");
   }
@@ -248,6 +252,9 @@ export function resolveChoice(state: GameState, selection: string[]): GameState 
   const next = clone(state);
   const rng = createRng(next.rngSeed);
   resolvePending(next, selection, rng);
+  // Resume the turn pipeline (no-op unless the turn is ending, e.g. an
+  // attack-triggered effect just finished).
+  continueTurnResolution(next, rng);
   next.rngSeed = rng.seed;
   return next;
 }
@@ -354,7 +361,14 @@ export function attack(state: GameState, attackIndex: number): GameState {
   }
 
   next.turnEnding = true;
-  collectKnockouts(next);
+  // Follow-up attack effects that may need input (e.g. Magnemite's switch).
+  if (!confusedFail && hasAttackEffect(def.id, atk.name)) {
+    beginEffects(
+      next,
+      [{ trigger: "attack", attackName: atk.name, sourceUid: attacker.uid, defId: def.id, player: board.id }],
+      rng,
+    );
+  }
   continueTurnResolution(next, rng);
   next.rngSeed = rng.seed;
   return next;
@@ -394,30 +408,40 @@ function collectKnockouts(state: GameState): void {
   state.pendingPrizes.sort((a, b) => (a.player === state.activePlayer ? -1 : 1));
 }
 
-/** Explicitly promote a Benched Pokémon to Active (for interactive choice). */
+/** Player interactively promotes a Benched Pokémon to their empty Active slot. */
 export function promoteActive(
   state: GameState,
   player: PlayerId,
   benchUid: string,
 ): GameState {
+  if (!state.pendingPromotions.includes(player)) {
+    throw new Error("No promotion required for this player");
+  }
   const next = clone(state);
   const board = next.players[player];
-  if (board.active) throw new Error("Active slot is not empty");
   const idx = board.bench.findIndex((p) => p.uid === benchUid);
   if (idx === -1) throw new Error("Chosen Pokémon not on the Bench");
   board.active = board.bench.splice(idx, 1)[0];
+  next.pendingPromotions = next.pendingPromotions.filter((p) => p !== player);
   log(next, player, `Promoted ${pokemonDef(board.active).name} to Active.`);
+  const rng = createRng(next.rngSeed);
+  continueTurnResolution(next, rng);
+  next.rngSeed = rng.seed;
   return next;
 }
 
-/** Promote the first Benched Pokémon for any empty Active slot. */
-function autoPromoteAll(state: GameState): void {
+/** Flag any player whose Active is empty but who has a Bench to promote from. */
+function setPromotions(state: GameState): void {
   for (const board of state.players) {
-    if (!board.active && board.bench.length > 0) {
-      board.active = board.bench.shift()!;
-      log(state, board.id, `Promoted ${pokemonDef(board.active).name} to Active.`);
+    const needs = !board.active && board.bench.length > 0;
+    const queued = state.pendingPromotions.includes(board.id);
+    if (needs && !queued) state.pendingPromotions.push(board.id);
+    else if (!needs && queued) {
+      state.pendingPromotions = state.pendingPromotions.filter((p) => p !== board.id);
     }
   }
+  // The active player chooses first.
+  state.pendingPromotions.sort((a) => (a === state.activePlayer ? -1 : 1));
 }
 
 function endGame(state: GameState, winner: PlayerId | null, reason: GameState["winReason"]): void {
@@ -425,6 +449,7 @@ function endGame(state: GameState, winner: PlayerId | null, reason: GameState["w
   state.winner = winner;
   state.winReason = reason;
   state.pendingPrizes = [];
+  state.pendingPromotions = [];
   state.turnEnding = false;
   log(
     state,
@@ -434,20 +459,25 @@ function endGame(state: GameState, winner: PlayerId | null, reason: GameState["w
 }
 
 /**
- * Drive turn resolution to the next pause point or to the next turn. Pauses when
- * a card effect (pendingChoice) or a prize pick (pendingPrizes) needs input.
+ * Drive turn resolution to the next pause point or to the next turn. Pauses for
+ * any input it needs: a card effect (pendingChoice), a prize pick
+ * (pendingPrizes), an energy placement, or a Bench promotion.
  */
 function continueTurnResolution(state: GameState, rng: Rng): void {
   if (state.phase === "game-over") return;
 
-  // Immediate win when a player has taken all their prizes.
+  collectKnockouts(state); // discard newly KO'd, queue prize awards
+
   const pw = prizesWinner(state);
   if (pw !== null) return endGame(state, pw, "prizes");
 
   if (state.pendingChoice) return; // a card effect needs input
+  if (state.pendingEnergyPlacement) return; // energy to place by dragging
   if (state.pendingPrizes.length > 0) return; // a prize pick is owed
 
-  autoPromoteAll(state);
+  setPromotions(state);
+  if (state.pendingPromotions.length > 0) return; // choose a Pokémon to promote
+
   const outcome = evaluateWin(state);
   if (outcome) return endGame(state, outcome.winner, outcome.reason);
 
@@ -456,7 +486,6 @@ function continueTurnResolution(state: GameState, rng: Rng): void {
   if (!state.postCheckup) {
     state.postCheckup = true;
     runCheckup(state, rng, state.activePlayer);
-    collectKnockouts(state);
     return continueTurnResolution(state, rng);
   }
 
@@ -521,6 +550,42 @@ export function takePrizes(state: GameState, prizeUids: string[]): GameState {
   }
   next.pendingPrizes.shift();
   const rng = createRng(next.rngSeed);
+  continueTurnResolution(next, rng);
+  next.rngSeed = rng.seed;
+  return next;
+}
+
+/**
+ * Place the energy chosen by an "attach in any way" effect (Infernal Reign,
+ * Electric Generator). `assignments` maps each chosen Energy uid to the target
+ * Pokémon the player dragged it onto. Moves them from the deck, then shuffles.
+ */
+export function placeEnergy(
+  state: GameState,
+  assignments: { energyUid: string; targetUid: string }[],
+): GameState {
+  const pep = state.pendingEnergyPlacement;
+  if (!pep) throw new Error("No energy to place");
+  if (assignments.length !== pep.energyUids.length) {
+    throw new Error("Place every chosen Energy");
+  }
+  const next = clone(state);
+  const plan = next.pendingEnergyPlacement!;
+  const board = next.players[plan.player];
+  for (const a of assignments) {
+    if (!plan.energyUids.includes(a.energyUid)) throw new Error("Invalid Energy");
+    if (!plan.targetUids.includes(a.targetUid)) throw new Error("Invalid target");
+    const i = board.deck.findIndex((c) => c.uid === a.energyUid);
+    const target = findInPlay(board, a.targetUid);
+    if (i !== -1 && target) {
+      const card = board.deck.splice(i, 1)[0];
+      target.attachedEnergy.push(card);
+      log(next, plan.player, `Attached ${card.def.name} to ${pokemonDef(target).name}.`);
+    }
+  }
+  next.pendingEnergyPlacement = null;
+  const rng = createRng(next.rngSeed);
+  shuffleDeck(next, plan.player, rng);
   continueTurnResolution(next, rng);
   next.rngSeed = rng.seed;
   return next;
