@@ -21,6 +21,8 @@ type Box = { x: number; y: number; w: number; h: number };
 type Loc = { z: "hand" } | { z: "trash"; p: PlayerId } | { z: "mon"; id: string; part: "stack" | "energy" | "tool" };
 
 const MS = 480;
+/** Card height / width. */
+const CARD_H = 88 / 63;
 const STAGGER = 70;
 /** How long a deck riffle takes (Riffle.tsx), before cards dealt from the reshuffled deck fly. */
 export const SHUFFLE_MS = 1000;
@@ -98,19 +100,23 @@ function fly(plans: Plan[]) {
     document.body.appendChild(layer);
   }
   plans.forEach((f) => {
+    // Always a card's shape: sized by width and centred on each box, never stretched to fit one.
+    const w = f.from.w, h = w * CARD_H;
+    const s = f.to.w / w;
+    const x0 = f.from.x, y0 = f.from.y + (f.from.h - h) / 2;
+    const x1 = f.to.x, y1 = f.to.y + (f.to.h - h * s) / 2;
     const el = document.createElement("div");
     const art = f.key ? cardArt(f.key) : null;
     el.className = art ? "" : "card-back";
-    el.style.cssText = `position:absolute;left:0;top:0;width:${f.from.w}px;height:${f.from.h}px;border-radius:6%;box-shadow:0 8px 18px rgba(0,0,0,.55);background-size:cover;background-position:center;will-change:transform;opacity:0`;
+    el.style.cssText = `position:absolute;left:0;top:0;width:${w}px;height:${h}px;border-radius:6%;box-shadow:0 8px 18px rgba(0,0,0,.55);background-size:cover;background-position:center;will-change:transform;opacity:0`;
     if (art) el.style.backgroundImage = `url("${art}")`;
     layer!.appendChild(el);
     if (f.hide) f.hide.style.visibility = "hidden";
-    const sx = f.to.w / f.from.w, sy = f.to.h / f.from.h;
     const a = el.animate(
       [
-        { transform: `translate(${f.from.x}px,${f.from.y}px) scale(1,1)`, opacity: 1 },
-        { transform: `translate(${(f.from.x + f.to.x) / 2}px,${Math.min(f.from.y, f.to.y) - 24}px) scale(${(1 + sx) / 2},${(1 + sy) / 2})`, opacity: 1, offset: 0.5 },
-        { transform: `translate(${f.to.x}px,${f.to.y}px) scale(${sx},${sy})`, opacity: 1 },
+        { transform: `translate(${x0}px,${y0}px) scale(1)`, opacity: 1 },
+        { transform: `translate(${(x0 + x1) / 2}px,${Math.min(y0, y1) - 24}px) scale(${(1 + s) / 2})`, opacity: 1, offset: 0.5 },
+        { transform: `translate(${x1}px,${y1}px) scale(${s})`, opacity: 1 },
       ],
       { duration: MS, delay: f.at, easing: "cubic-bezier(.3,.7,.25,1)", fill: f.wait ? "both" : "forwards" },
     );
@@ -191,8 +197,15 @@ function plan(
   // Hints from the events: where a card came from (or went to) when that zone is hidden.
   const fromHint = new Map<string, Box | undefined>();
   const toHint = new Map<string, Box | undefined>();
-  const hand = (p: PlayerId) => old.get(`hand:${p}`) ?? box(document.querySelector(`[data-hand-anchor="${p}"]`));
   const deck = (p: PlayerId) => old.get(`deck:${p}`) ?? box(document.querySelector(`[data-deck="${p}"]`));
+  // The opponent's hand is a strip along the top edge: their cards fly to (and from) one card's
+  // place in its middle, where the backs peek out, sized like those backs (the deck pile's width).
+  const hand = (p: PlayerId): Box | null => {
+    const strip = old.get(`hand:${p}`) ?? box(document.querySelector(`[data-hand-anchor="${p}"]`));
+    if (!strip) return null;
+    const w = deck(p)?.w ?? 40, h = w * CARD_H;
+    return { x: strip.x + strip.w / 2 - w / 2, y: strip.y - h / 2, w, h };
+  };
 
   // Most cards take off together (a little staggered). Some things happen in order, though:
   // a hand shuffled back into the deck goes in first, the deck is riffled, then the new hand
@@ -246,7 +259,7 @@ function plan(
         if (e.from.startsWith("deck")) fromHint.set(u, deck(e.player) ?? undefined);
         else if (e.from === "hand" && e.player === opp) fromHint.set(u, hand(opp) ?? undefined);
         if (intoDeck) toHint.set(u, box(document.querySelector(`[data-deck="${e.player}"]`)) ?? undefined);
-        else if (e.to === "hand" && e.player === opp) toHint.set(u, box(document.querySelector(`[data-hand-anchor="${opp}"]`)) ?? undefined);
+        else if (e.to === "hand" && e.player === opp) toHint.set(u, hand(opp) ?? undefined);
       });
     }
   }
