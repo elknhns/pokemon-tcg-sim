@@ -46,6 +46,7 @@ export type ServerMsg =
   /**
    * The game as you may see it. `events` are only what just happened
    * (empty on reconnect); `legal` lists actions you can take now.
+   * `history` (reconnect only): the recent events, redacted for you, with the version each one produced.
    */
-  | { t: "game"; version: number; view: PlayerView; events: GameEvent[]; legal: Action[]; seq?: number }
+  | { t: "game"; version: number; view: PlayerView; events: GameEvent[]; legal: Action[]; seq?: number; history?: { v: number; e: GameEvent }[] }
   | { t: "error"; reason: string; seq?: number };

@@ -30,8 +30,19 @@ export interface RoomState {
   phase: RoomPhase;
   seats: [Seat | null, Seat | null];
   game: GameState | null;
+  /** The game's latest events (unredacted, tagged with the version they produced), so a reconnect gets its log back. */
+  history?: { v: number; e: GameEvent }[];
   rematch: [boolean, boolean];
   lastActivity: number;
+}
+
+/** Events kept for reconnects; a full game is ~400–900, the log shows the recent ones. */
+const HISTORY_MAX = 200;
+
+function record(r: RoomState, events: GameEvent[]): void {
+  if (!r.game) return;
+  const v = r.game.version;
+  r.history = [...(r.history ?? []), ...events.map((e) => ({ v, e }))].slice(-HISTORY_MAX);
 }
 
 /** Side effects the transport supplies (time, randomness, who is online). */
@@ -81,10 +92,11 @@ export function roomView(r: RoomState, you: PlayerId | null): RoomView {
   };
 }
 
-function gameMsg(game: GameState, seat: PlayerId, events: GameEvent[], seq?: number): ServerMsg {
+function gameMsg(game: GameState, seat: PlayerId, events: GameEvent[], seq?: number, history?: RoomState["history"]): ServerMsg {
   return {
     t: "game", version: game.version, view: viewFor(game, seat), events: eventsFor(events, seat),
     legal: legalActions(game, seat), ...(seq !== undefined ? { seq } : {}),
+    ...(history ? { history: history.map(({ v, e }) => ({ v, e: eventsFor([e], seat)[0] })) } : {}),
   };
 }
 
@@ -102,7 +114,7 @@ function broadcast(r: RoomState, events?: GameEvent[], actor?: { seat: PlayerId;
 /** Everything a (re)connecting socket needs to render the room. */
 function snapshot(r: RoomState, seat: PlayerId): Outgoing[] {
   const out: Outgoing[] = [{ to: "sender", msg: { t: "room", room: roomView(r, seat) } }];
-  if (r.game) out.push({ to: "sender", msg: gameMsg(r.game, seat, []) });
+  if (r.game) out.push({ to: "sender", msg: gameMsg(r.game, seat, [], undefined, r.history ?? []) });
   return out;
 }
 
@@ -155,6 +167,7 @@ export function handleMessage(r: RoomState, seat: PlayerId | null, raw: unknown,
       if (!res.ok) return error(res.error, msg.seq);
       r.game = res.state;
       if (r.game.phase === "finished") r.phase = "finished";
+      record(r, res.events);
       return { out: broadcast(r, res.events, { seat, seq: msg.seq }), dirty: true };
     }
     case "rematch": {
@@ -163,6 +176,7 @@ export function handleMessage(r: RoomState, seat: PlayerId | null, raw: unknown,
       if (r.rematch.every(Boolean)) {
         r.phase = "lobby";
         r.game = null;
+        r.history = [];
         r.rematch = [false, false];
         for (const s of r.seats) if (s) s.ready = false;
       }
@@ -208,6 +222,8 @@ function startGame(r: RoomState, env: RoomEnv): HandleResult {
   r.game = state;
   r.phase = "playing";
   r.rematch = [false, false];
+  r.history = [];
+  record(r, events);
   return { out: broadcast(r, events), dirty: true };
 }
 
@@ -250,6 +266,7 @@ export function onAlarm(r: RoomState, now: number, anyoneConnected: boolean): Al
     if (!res.ok) continue;
     r.game = res.state;
     r.phase = "finished";
+    record(r, res.events);
     return { out: broadcast(r, res.events), dirty: true, expired: false };
   }
   return { out: [], dirty: false, expired: false };

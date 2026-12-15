@@ -119,7 +119,9 @@ describe("game", () => {
   });
 
   it("reconnect with the token returns the same seat and a full snapshot", () => {
-    const { r, tokens } = startGame();
+    const { r, tokens, send } = startGame();
+    const cf = r.game!.pending[0];
+    send(cf.player, { t: "action", seq: 1, action: { type: "resolvePrompt", promptId: cf.id, choice: { kind: "chooseFirst", goFirst: true } } });
     seatDisconnected(r, 1, t);
     const inbox: Record<string, ServerMsg[]> = {};
     const res = handleMessage(r, null, { t: "hello", name: "?", token: tokens[1] }, env());
@@ -129,6 +131,23 @@ describe("game", () => {
     const g = last(inbox["1"], "game")!;
     expect(g.version).toBe(r.game!.version);
     expect(g.events).toEqual([]);
+    // The log comes back: the game's events so far, redacted for this seat (no opponent draws).
+    expect(g.history!.length).toBe(r.history!.length);
+    expect(g.history!.some((h) => h.e.t === "firstPlayer")).toBe(true);
+    const oppDraws = g.history!.flatMap((h) => (h.e.t === "draw" && h.e.player === 0 ? h.e.cards : []));
+    expect(oppDraws.length).toBeGreaterThan(0);
+    expect(oppDraws.every((c) => c === "?")).toBe(true);
+  });
+
+  it("keeps a bounded event history and clears it on rematch", () => {
+    const { r, send } = startGame();
+    send(0, { t: "action", seq: 1, action: { type: "concede" } });
+    expect(r.history!.at(-1)!.v).toBe(r.game!.version);
+    expect(r.history!.length).toBeLessThanOrEqual(200);
+    send(0, { t: "rematch" });
+    send(1, { t: "rematch" });
+    expect(r.phase).toBe("lobby");
+    expect(r.history).toEqual([]);
   });
 
   it("a player away longer than the forfeit window loses; a quick return doesn't", () => {

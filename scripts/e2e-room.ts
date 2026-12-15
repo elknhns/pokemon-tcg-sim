@@ -113,9 +113,10 @@ async function main() {
       assert(w.t === "welcome" && w.seat === b.seat, "same seat after reconnect");
       const snap = await b.waitFor((m) => m.t === "game");
       assert(snap.t === "game" && snap.version >= before, "snapshot is current");
+      assert(snap.t === "game" && (snap.history?.length ?? 0) > 10 && snap.history!.at(-1)!.v === snap.version, "log history restored");
       latest.set(b, snap);
       reconnected = true;
-      console.log(`reconnect ok at action ${i}, version ${snap.version}`);
+      console.log(`reconnect ok at action ${i}, version ${snap.version}, ${snap.t === "game" ? snap.history?.length : 0} log events restored`);
     }
   }
   const fa = latest.get(a)!.view, fb = latest.get(b)!.view;

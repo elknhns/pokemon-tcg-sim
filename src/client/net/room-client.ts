@@ -17,6 +17,13 @@ export interface LogEntry {
   /** View right after the event's batch, and the one before it (null for the first). */
   v: PlayerView;
   prev: PlayerView | null;
+  /** Restored from the server's history after a refresh: text for the log only, never animated. */
+  replayed?: true;
+}
+
+/** History entries only know their version, so they borrow the current view (good enough for log text). */
+function replayed(history: { v: number; e: GameEvent }[], view: PlayerView): LogEntry[] {
+  return history.slice(-LOG_MAX).map(({ v, e }) => ({ e, v: { ...view, version: v }, prev: null, replayed: true }));
 }
 
 export interface RoomSnapshot {
@@ -40,6 +47,9 @@ export class RoomClient {
   private ping: ReturnType<typeof setInterval> | null = null;
   private listeners = new Set<() => void>();
   private seq = 0;
+  /** Seat confirmed (welcome) on the current socket; until then messages wait in `held`. */
+  private welcomed = false;
+  private held: ClientMsg[] = [];
   snapshot: RoomSnapshot = { status: "connecting", seat: null, room: null, game: null, log: [], error: null };
 
   constructor(readonly code: string, private host = PARTY_HOST) {}
@@ -53,7 +63,11 @@ export class RoomClient {
       this.send({ t: "hello", name: savedName(), token });
     });
     // Ignore a socket we already replaced (React StrictMode mounts twice).
-    socket.addEventListener("close", () => this.socket === socket && this.set({ status: "connecting" }));
+    socket.addEventListener("close", () => {
+      if (this.socket !== socket) return;
+      this.welcomed = false;
+      this.set({ status: "connecting" });
+    });
     socket.addEventListener("message", (e: MessageEvent) => {
       if (this.socket !== socket) return;
       if (e.data === "pong") return;
@@ -71,7 +85,13 @@ export class RoomClient {
     this.set({ status: "closed" });
   }
 
+  /**
+   * Everything but hello waits for the seat to be confirmed: PartySocket flushes
+   * its own queue *before* our open handler sends hello, so a click made while
+   * reconnecting would reach the server seatless and be dropped.
+   */
   send(msg: ClientMsg) {
+    if (msg.t !== "hello" && !this.welcomed) return void this.held.push(msg);
     this.socket?.send(JSON.stringify(msg));
   }
 
@@ -83,18 +103,20 @@ export class RoomClient {
     switch (m.t) {
       case "welcome":
         sessionStorage.setItem(tokenKey(this.code), m.token);
-        return this.set({ seat: m.seat });
+        this.welcomed = true;
+        this.set({ seat: m.seat });
+        for (const h of this.held.splice(0)) this.send(h);
+        return;
       case "room":
         // Back in the lobby (rematch): the old game is gone.
         return this.set({ room: m.room, ...(m.room.phase === "lobby" ? { game: null, log: [] } : {}) });
       case "game": {
         const cur = this.snapshot.game;
         if (cur && m.version < cur.version) return; // stale, a newer one already arrived
-        // A reconnect snapshot has no events, so the log just continues.
-        return this.set({
-          game: { version: m.version, view: m.view, legal: m.legal },
-          log: [...this.snapshot.log, ...m.events.map((e) => ({ e, v: m.view, prev: cur?.view ?? null }))].slice(-LOG_MAX),
-        });
+        // A reconnect snapshot has no events: a tab that kept its log just continues, a fresh one (refresh) takes the server's history.
+        const log = m.history && !this.snapshot.log.length ? replayed(m.history, m.view)
+          : [...this.snapshot.log, ...m.events.map((e) => ({ e, v: m.view, prev: cur?.view ?? null }))].slice(-LOG_MAX);
+        return this.set({ game: { version: m.version, view: m.view, legal: m.legal }, log });
       }
       case "error":
         return this.set({ error: { reason: m.reason, at: Date.now() } });

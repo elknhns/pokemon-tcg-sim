@@ -46,7 +46,9 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
 
   // ── Cinematics: a Knock Out or the opening mulligans play out before anything else can happen ──
   const [mountAt] = useState(version);
-  const kb = useMemo(() => koBatch(snap.log, version), [snap.log, version]);
+  // Animations only run off events that arrived live; history restored after a refresh is log text.
+  const fresh = useMemo(() => snap.log.filter((x) => !x.replayed), [snap.log]);
+  const kb = useMemo(() => koBatch(fresh, version), [fresh, version]);
   const [koDone, setKoDone] = useState(-1);
   const [koRun, setKoRun] = useState<{ at: number; step: number; flights: Flight[] }>({ at: -1, step: 0, flights: [] });
   const koLive = !!kb && kb.at > mountAt && kb.at > koDone;
@@ -65,7 +67,7 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
   const ghosts = useMemo(() => new Set(koLive ? kb.mons.map((x) => x.m.id) : []), [koLive, kb]);
   const v = useMemo(() => (koLive ? ghostView(live, kb, koStep) : live), [koLive, live, kb, koStep]);
 
-  const mb = useMemo(() => mulliganBatch(snap.log, version), [snap.log, version]);
+  const mb = useMemo(() => mulliganBatch(fresh, version), [fresh, version]);
   const [mullDone, setMullDone] = useState(-1);
   const mullLive = !!mb && mb.at > mullDone;
   const busy = koLive || mullLive;
@@ -162,11 +164,11 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
   // Damage numbers from the latest update, shown for a moment.
   const hits = useMemo(() => {
     const out = new Map<string, { id: string; amount: number }[]>();
-    snap.log.forEach(({ e, v: at }, i) => {
+    fresh.forEach(({ e, v: at }, i) => {
       if (e.t === "damage" && at.version === version && e.amount > 0) out.set(e.target, [...(out.get(e.target) ?? []), { id: `${version}-${i}`, amount: e.amount }]);
     });
     return out;
-  }, [snap.log, version]);
+  }, [fresh, version]);
   const [hitsDone, setHitsDone] = useState(-1);
   useEffect(() => {
     const t = setTimeout(() => setHitsDone(version), 1400);
@@ -177,14 +179,14 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
   // Last deck shuffle per player (version), and how long it should wait: an opponent's reveal in the same update plays first.
   const shuffles = useMemo(() => {
     const out = [{ at: -1, delay: 0 }, { at: -1, delay: 0 }];
-    for (const { e, v: after } of snap.log) {
+    for (const { e, v: after } of fresh) {
       if (e.t !== "shuffle") continue;
-      const shown = snap.log.filter((x) => x.v.version === after.version && x.e.t === "move" && x.e.reveal && x.e.player !== v.you)
+      const shown = fresh.filter((x) => x.v.version === after.version && x.e.t === "move" && x.e.reveal && x.e.player !== v.you)
         .reduce((n, x) => n + (x.e.t === "move" ? x.e.keys.length : 0), 0);
       out[e.player] = { at: after.version, delay: shown ? revealMs(shown) : 0 };
     }
     return out;
-  }, [snap.log, v.you]);
+  }, [fresh, v.you]);
 
   const detailMon = zoom?.kind === "mon" ? findMon(v, zoom.id) : null;
   const panelMon = detailMon ?? (v.phase === "playing" ? me.active : null);
@@ -342,8 +344,8 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
           pickOnBoard={(uid) => ui.set({ handPick: uid, zoom: null })}
           onClose={closeZoom} />
       )}
-      <RevealHost v={v} log={snap.log} name={oppSeat?.name || "Lawan"} />
-      <CoinTossHost v={v} log={snap.log}
+      <RevealHost v={v} log={fresh} name={oppSeat?.name || "Lawan"} />
+      <CoinTossHost v={v} log={fresh}
         names={[snap.room?.seats[0]?.name || "Pemain 1", snap.room?.seats[1]?.name || "Pemain 2"]}
         decks={[snap.room?.seats[0]?.deck ?? null, snap.room?.seats[1]?.deck ?? null]} />
       {koLive && koStep === 3 && <KoFlights key={kb.at} flights={koRun.flights} />}
