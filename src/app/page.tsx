@@ -1,5 +1,4 @@
 "use client";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useSyncExternalStore } from "react";
 import { savedName, saveName } from "@/client/net/room-client";
@@ -41,7 +40,6 @@ function HomeForm() {
         <input className="flex-1 rounded bg-slate-800 px-3 py-2 uppercase tracking-widest" value={cleanCode} onChange={(e) => setCode(e.target.value)} placeholder="KODE ROOM" />
         <button className="rounded bg-slate-700 px-4 py-2 disabled:opacity-40" disabled={cleanCode.length !== 6}>Gabung</button>
       </form>
-      <Link className="text-center text-xs text-slate-500 underline" href="/legacy">versi lama</Link>
     </main>
   );
 }

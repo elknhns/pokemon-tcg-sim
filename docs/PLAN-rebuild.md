@@ -246,7 +246,8 @@ Satu route `/r/[code]` untuk 2–8: halaman berganti komponen berdasarkan `room.
 - **Client usang**: `PROTOCOL` di `welcome`; client yang lebih lama dari server menampilkan "Versi baru tersedia" + tombol muat ulang (sebelumnya prompt jenis baru muncul kosong dan game macet).
 - Sandbox dev tambahan: `tatsugiri`, `gardevoir`, `cape`, `charizard`, `retreat`. Test 220 lulus; cek mobile 375 px untuk semua prompt baru (Hadiah, EnergyPick, Gardevoir, Tatsugiri, preview damage) ✅.
 - Catatan teknis: aturan `.board-size` biasa di `globals.css` dibuang compiler (lihat catatan M4) — nilai per breakpoint yang perlu jalan ditulis sebagai kelas arbitrary Tailwind (`[--active-w:clamp(72px,calc((100dvh_-_443px)*0.357),132px)]`, `_` = spasi).
-- Belum: Deployment Protection Vercel dimatikan pemilik → URL publik; playtest manusia 4 deck; pesan error engine (aksi ilegal) masih EN, tapi UI tidak menawarkan aksi ilegal; mundur lewat drag; bersihkan `src/legacy`; uji jaringan lambat.
+- Belum: Deployment Protection Vercel dimatikan pemilik → URL publik; playtest manusia 4 deck; pesan error engine (aksi ilegal) masih EN, tapi UI tidak menawarkan aksi ilegal; mundur lewat drag; uji jaringan lambat.
+- **`src/legacy` dihapus**: app lama (XState + Supabase), rute `/legacy`, `/play`, `/play/online`, `/api/deck`, `scripts/seed-cards.ts`, dan dependensi yang hanya dipakai di sana (`xstate`, `@xstate/react`, `@supabase/supabase-js`, `@dnd-kit/sortable`, `@dnd-kit/utilities`, `lucide-react`, `fast-check`, `@testing-library/react`). Tersisa 157 test (63 test lama ikut terhapus).
 
 ## 7. Struktur folder baru
 
@@ -261,7 +262,7 @@ party/         Worker Cloudflare: GameRoom (PartyServer) → panggil server/room
   components/  board/ hand/ prompts/ lobby/
   app/         / (beranda) · /r/[code] (room: semua fase)
 ```
-Kode lama tidak dihapus di awal: sudah dipindah ke `src/legacy/` (import `@/legacy/...`, app lama tetap build & test lulus) lalu dibuang saat v1 jalan.
+Kode lama tidak dihapus di awal: sudah dipindah ke `src/legacy/` (import `@/legacy/...`, app lama tetap build & test lulus) lalu dibuang saat v1 jalan (✅ sudah dihapus di M5).
 
 ## 8. Keputusan yang perlu dikonfirmasi
 
@@ -283,4 +284,4 @@ Kode lama tidak dihapus di awal: sudah dipindah ke `src/legacy/` (import `@/lega
 | M4 ✅ | UI board responsive + DnD + prompt generik + animasi dasar — `src/client/ui/game/` | main penuh di desktop & mobile (375px) |
 | M5 🚧 | Polish: log, rematch, teks ID, animasi, deploy (tanpa timer giliran) | deploy publik, playtest 4 deck × 4 deck (otomatis ✅, manusia belum) |
 
-Testing: Vitest unit (rules, tiap kartu), property test (fast-check: kartu tidak pernah hilang/duplikat, total 60 terjaga, view tidak bocor hidden info), integration test server (2 client simulasi).
+Testing: Vitest unit (rules, tiap kartu), pengecekan invariant di simulasi acak `npm run sim` (kartu tidak pernah hilang/duplikat, total 60 terjaga, view tidak bocor hidden info), integration test server (2 client simulasi).
