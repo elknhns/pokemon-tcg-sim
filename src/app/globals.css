@@ -133,3 +133,14 @@
     @apply font-heading tracking-tight;
   }
 }
+/* ── M4 board ───────────────────────────────────────────── */
+@utility num-outline {
+  font-family: var(--font-num), sans-serif;
+  color: #fff;
+  line-height: 1;
+  text-shadow: -1.5px -1.5px 0 #0b1020, 1.5px -1.5px 0 #0b1020, -1.5px 1.5px 0 #0b1020, 1.5px 1.5px 0 #0b1020, 0 0 6px rgb(0 0 0 / 0.7);
+}
+@utility card-back {
+  background: repeating-linear-gradient(135deg, #2c3d6b 0 6px, #27365f 6px 12px);
+  border: 1px solid #6b7fb8;
+}

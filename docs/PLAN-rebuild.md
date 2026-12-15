@@ -1,6 +1,6 @@
 # Plan: Rebuild — Deck Taktik Evolusi Mega (online-first)
 
-Branch: `rebuild/mega-evolution` · Status: **M0 ✅ · M1 ✅ · M2 ✅ (efek 64 kartu, 0 custom) · M3 ✅ (room online, belum deploy) · M4 berikutnya**
+Branch: `rebuild/mega-evolution` · Status: **M0 ✅ · M1 ✅ · M2 ✅ (efek 64 kartu, 0 custom) · M3 ✅ (room online, live di Cloudflare) · M4 ✅ (papan, belum polish lobby) · M5 berikutnya**
 
 ## 1. Scope
 
@@ -218,6 +218,15 @@ Satu route `/r/[code]` untuk 2–8: halaman berganti komponen berdasarkan `room.
 
 `<Card>` (gambar ID + fallback tile tipe/nama/HP) · `<PokemonSlot>` (kartu + badge kerusakan + pip energi + tool + kondisi) · `<Board side="me|opp">` · `<Hand>` · `<PromptHost>` (render dari `Prompt.kind`) · `<TurnBar>` · `<GameLog>` · `<CardDetail>` · `<DropZone id>` (dnd-kit `useDroppable`, aktif/menyala dari `legalActions`).
 
+### Implementasi (M4)
+
+- `src/client/ui/game/`: `GameScreen` (playmat, zona drop, setup, panel samping/bottom sheet, hasil) · `Hand` (kipas, drag) · `MonSlot` (HP + gauge, pip energi, Tool, kondisi, angka kerusakan melayang) · `DetailPanel` (kemampuan, serangan + pip biaya + kerusakan terhitung, Mundur) · `PromptHost` (semua `Prompt.kind`) · `GameLog` · `model.ts` (logika murni, dites) · `ui-store.ts` (zustand, state UI lokal).
+- Semua interaksi turun dari `legal`: kartu tangan menyala kalau ada aksi yang memakainya; saat di-drag / dipilih, hanya target sah yang menyala. Drag (dnd-kit, Pointer + Touch sensor) **dan** tap → target sama-sama jalan.
+- Animasi: `motion` `layoutId={uid}` (kartu Dasar terbang dari tangan ke Bangku/Arena), bottom sheet, angka kerusakan dari event `damage`.
+- Diuji: 2 tab, satu game penuh lewat UI (setup tap + drag, Energi drag, Trainer + 2 prompt `effectChoose`, serangan, KO, hasil, rematch); 375 px tanpa scroll horizontal; desktop 1440 dengan sidebar.
+- Catatan teknis: kelas CSS custom di `globals.css` harus `@utility` (Tailwind v4 membuang aturan kelas biasa); jangan beri `style` motion nilai `undefined` (nilai lama tertahan) — pakai `"none"`; container papan `overflow-clip` supaya fokus tombol tidak menggulir papan.
+- Belum: layar lobby/pilih deck/koin masih gaya M3 (§6.1 #2–4); mundur lewat drag Arena → Bangku (sekarang tap Mundur → ketuk Bangku); slot Stadion (engine belum punya Stadion); teks efek & label prompt masih EN; alur Mundur & Kemampuan belum diuji end-to-end di browser.
+
 ## 7. Struktur folder baru
 
 ```
@@ -250,7 +259,7 @@ Kode lama tidak dihapus di awal: sudah dipindah ke `src/legacy/` (import `@/lega
 | M1 ✅ | Engine core (turn, attach, evolve, retreat, attack, KO/prize, win) tanpa efek — referensi aturan: PokeSim `CombatLogic.php`. `src/engine/` + `npm run sim` | game vanilla bisa dimainkan via test script |
 | M2 ✅ | Effect DSL + interpreter + modifier, semua kartu 4 deck — `src/engine/effects/`, `npm run coverage:cards` | coverage 64/64 (0 custom), 72 test kartu, `npm run sim` 1.600 game acak tanpa pelanggaran invariant |
 | M3 ✅ | Room server + protokol + redaksi view + reconnect — `src/server/`, `party/`, `/r/[code]` | 2 tab browser main sampai selesai, refresh tidak merusak game |
-| M4 | UI board responsive + DnD + prompt generik + animasi dasar | main penuh di desktop & mobile (375px) |
+| M4 ✅ | UI board responsive + DnD + prompt generik + animasi dasar — `src/client/ui/game/` | main penuh di desktop & mobile (375px) |
 | M5 | Polish: log, timer, rematch, deploy | deploy publik, playtest 4 deck × 4 deck |
 
 Testing: Vitest unit (rules, tiap kartu), property test (fast-check: kartu tidak pernah hilang/duplikat, total 60 terjaga, view tidak bocor hidden info), integration test server (2 client simulasi).

@@ -1,0 +1,127 @@
+/**
+ * Pure helpers behind the M4 board: card art lookup, what a hand card can do
+ * (from the server's `legal` list), attack cost pips and a damage preview.
+ * No React here, so it's unit-tested directly.
+ */
+import type { CardData, EnergyType, PokemonData } from "@/data/card-data";
+import { card, deck, DECK_IDS, energyProvides, isEnergy } from "@/engine/catalog";
+import type { Action, ActiveEffect, InPlay, PlayerId, PlayerView } from "@/engine";
+
+// ── Art ────────────────────────────────────────────────────────────────────
+
+const ART = new Map<string, { image: string; small: string }>();
+for (const id of DECK_IDS) for (const e of deck(id).entries) if (!ART.has(e.cardKey)) ART.set(e.cardKey, { image: e.image, small: e.imageSmall });
+
+/** Official Indonesian card image for a card key, or null (render a tile). */
+export const cardArt = (key: string, big = false) => {
+  const a = ART.get(key);
+  return a ? (big ? a.image : a.small) : null;
+};
+
+export const energyIcon = (t: EnergyType) => `/icons/energy/${t.toLowerCase()}.png`;
+
+/** Tile colours when a card has no image (and pip fallback). */
+export const TYPE_COLOR: Record<EnergyType, string> = {
+  Grass: "#5DBB63", Fire: "#F26B3A", Water: "#3B9BE8", Lightning: "#F5C443", Psychic: "#B061C9",
+  Fighting: "#C0703A", Darkness: "#3D4B5C", Metal: "#9AA5B1", Dragon: "#C9A227", Colorless: "#D9D9D9",
+};
+
+export const TYPE_ID: Record<EnergyType, string> = {
+  Grass: "Rumput", Fire: "Api", Water: "Air", Lightning: "Listrik", Psychic: "Psikis",
+  Fighting: "Petarung", Darkness: "Kegelapan", Metal: "Logam", Dragon: "Naga", Colorless: "Tak berwarna",
+};
+
+// ── View access ────────────────────────────────────────────────────────────
+
+export const keyOf = (v: PlayerView, uid: string): string | null => v.cards[uid] ?? null;
+export const dataOf = (v: PlayerView, uid: string): CardData | null => {
+  const k = keyOf(v, uid);
+  return k ? card(k) : null;
+};
+export const topUid = (m: InPlay) => m.stack[m.stack.length - 1];
+export const monData = (v: PlayerView, m: InPlay) => card(v.cards[topUid(m)]) as PokemonData;
+
+/** Energy types each attached Energy card provides (one entry per card). */
+export function monProvides(v: PlayerView, m: InPlay): EnergyType[][] {
+  return m.energy.map((u) => {
+    const d = dataOf(v, u);
+    return d && isEnergy(d) ? energyProvides(d) : ["Colorless"];
+  });
+}
+
+/** One icon type per attached Energy card (special Energy shows what it provides). */
+export const energyPips = (v: PlayerView, m: InPlay): EnergyType[] => monProvides(v, m).map((p) => p[0]);
+
+// ── What can a card do? ────────────────────────────────────────────────────
+
+/** Where a drop lands: a Pokémon in play (by id), the bench, or the open "play" zone. */
+export type DropTarget = { kind: "mon"; id: string } | { kind: "bench" } | { kind: "play" };
+export const targetId = (t: DropTarget) => (t.kind === "mon" ? `mon:${t.id}` : t.kind);
+
+/** Every legal action that uses this hand card, with where it would be dropped. */
+export function playsFor(legal: Action[], uid: string): { action: Action; target: DropTarget }[] {
+  const out: { action: Action; target: DropTarget }[] = [];
+  for (const a of legal) {
+    if (a.type === "playBasic" && a.card === uid) out.push({ action: a, target: { kind: "bench" } });
+    else if (a.type === "playTrainer" && a.card === uid) out.push({ action: a, target: { kind: "play" } });
+    else if ((a.type === "attachEnergy" || a.type === "evolve" || a.type === "attachTool") && a.card === uid)
+      out.push({ action: a, target: { kind: "mon", id: a.target } });
+  }
+  return out;
+}
+
+/** The action a drop of `uid` on `target` means, if any. */
+export function actionForDrop(legal: Action[], uid: string, target: DropTarget): Action | null {
+  const t = targetId(target);
+  return playsFor(legal, uid).find((p) => targetId(p.target) === t)?.action ?? null;
+}
+
+// ── Attacks ────────────────────────────────────────────────────────────────
+
+/**
+ * Which cost symbols the attached Energy covers, in cost order. Typed symbols
+ * are matched first (each Energy card once), Colorless takes what's left.
+ */
+export function costPips(cost: EnergyType[], provides: EnergyType[][]): boolean[] {
+  const left = provides.map((p) => [...p]);
+  const used = new Set<number>();
+  const take = (ok: (types: EnergyType[]) => boolean) => {
+    const i = left.findIndex((p, j) => !used.has(j) && ok(p));
+    if (i < 0) return false;
+    used.add(i);
+    return true;
+  };
+  const res = cost.map(() => false);
+  cost.forEach((c, i) => { if (c !== "Colorless") res[i] = take((p) => p.includes(c)); });
+  cost.forEach((c, i) => { if (c === "Colorless") res[i] = take(() => true); });
+  return res;
+}
+
+/**
+ * Damage as the panel shows it: the printed number adjusted for the
+ * defender's Weakness/Resistance and active damage boosts. "90×" stays a
+ * multiplier and "20+" keeps its plus; "" means no damage.
+ */
+export function damagePreview(
+  printed: string, attacker: PokemonData, defender: PokemonData | null,
+  effects: ActiveEffect[], me: PlayerId, turn: number,
+): string {
+  if (!printed) return "";
+  const n = parseInt(printed, 10);
+  if (Number.isNaN(n)) return printed;
+  const suffix = printed.replace(/^\d+/, "");
+  if (suffix === "×") return printed;
+  let dmg = n;
+  for (const e of effects) {
+    if (e.kind === "damageBoost" && e.player === me && e.turn === turn && (!e.vsEx || defender?.suffix === "ex")) dmg += e.amount;
+  }
+  if (defender) {
+    if (defender.weaknesses.some((w) => attacker.types.includes(w.type))) dmg *= 2;
+    if (defender.resistances.some((r) => attacker.types.includes(r.type))) dmg = Math.max(0, dmg - 30);
+  }
+  return `${dmg}${suffix}`;
+}
+
+/** Remaining HP, never below 0. */
+export const hpLeft = (v: PlayerView, m: InPlay) => Math.max(0, monData(v, m).hp - m.damage);
+export const gaugeColor = (pct: number) => (pct > 50 ? "#4ADE80" : pct > 25 ? "#FACC15" : "#EF4444");
