@@ -227,8 +227,8 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
 
   return (
     <DndContext sensors={sensors} collisionDetection={collide} onDragStart={onDragStart} onDragEnd={onDragEnd} onDragCancel={() => ui.set({ dragging: null })}>
-      <div className="flex h-dvh w-full gap-4 overflow-clip bg-[#0B1020] text-[#EEF1F8] [--active-w:92px] [--bench-w:52px] [--hand-w:74px] [--pile-w:40px] [--prize-w:22px]
-        md:[--active-w:112px] md:[--bench-w:66px] md:[--hand-w:90px] md:[--pile-w:50px] md:[--prize-w:24px]
+      <div className="flex h-dvh w-full gap-4 overflow-clip bg-[#0B1020] text-[#EEF1F8] [--active-w:clamp(72px,calc((100dvh_-_443px)*0.357),132px)] [--bench-w:52px] [--hand-w:74px] [--pile-w:40px] [--prize-w:22px]
+        md:[--active-w:clamp(84px,calc((100dvh_-_482px)*0.357),150px)] md:[--bench-w:66px] md:[--hand-w:90px] md:[--pile-w:50px] md:[--prize-w:24px]
         board-size lg:px-4 lg:pt-3">
 
         <div className="relative flex min-w-0 flex-[999_1_0] flex-col">
