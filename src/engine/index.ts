@@ -17,6 +17,7 @@ import { attachEnergy, attachTool, endTurn, evolve, nextTurn, playBasic, playTra
 import { other, type Action, type ApplyResult, type GameState, type PlayerId } from "./types";
 
 export { createGame };
+export { DECK_IDS } from "./catalog";
 export { legalActions } from "./legal";
 export { viewFor, eventsFor, type PlayerView } from "./view";
 export * from "./types";

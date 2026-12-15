@@ -16,6 +16,9 @@ export function card(key: string): CardData {
   return c;
 }
 
+/** Every playable deck, in catalog order. */
+export const DECK_IDS: DeckId[] = DECKS.map((d) => d.id);
+
 export function deck(id: DeckId): DeckData {
   const d = DECKS.find((x) => x.id === id);
   if (!d) throw new Error(`Unknown deck: ${id}`);

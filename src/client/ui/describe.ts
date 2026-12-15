@@ -1,0 +1,100 @@
+/** Indonesian text for cards, actions and events in a PlayerView (M3 debug board; M4 replaces most of it with visuals). */
+import type { PokemonData } from "@/data/card-data";
+import { card } from "@/engine/catalog";
+import type { Action, GameEvent, InPlay, PlayerId, PlayerView } from "@/engine";
+
+/**
+ * A view, optionally with the one before it: an event is described after it
+ * happened, when a Knocked Out Pokémon is already gone from the field.
+ */
+export type ViewCtx = PlayerView & { prev?: PlayerView | null };
+
+const keyOf = (v: ViewCtx, uid: string) => v.cards[uid] ?? v.prev?.cards[uid];
+export const cardName = (v: ViewCtx, uid: string) => (keyOf(v, uid) ? card(keyOf(v, uid)!).nameId : "kartu tertutup");
+
+export function findMon(v: ViewCtx, id: string): InPlay | null {
+  for (const view of [v, v.prev]) {
+    for (const p of view?.players ?? []) for (const m of [p.active, ...p.bench]) if (m?.id === id) return m;
+  }
+  return null;
+}
+export const topKey = (v: ViewCtx, m: InPlay) => keyOf(v, m.stack[m.stack.length - 1])!;
+export const monData = (v: ViewCtx, m: InPlay) => card(topKey(v, m)) as PokemonData;
+export const monName = (v: ViewCtx, id: string) => {
+  const m = findMon(v, id);
+  return m ? monData(v, m).nameId : "Pokémon";
+};
+
+export function actionLabel(a: Action, v: PlayerView): string {
+  const me = v.players[v.you];
+  switch (a.type) {
+    case "setup": return `Setup: ${cardName(v, a.active)} jadi Active`;
+    case "playBasic": return `Taruh ${cardName(v, a.card)} di Bench`;
+    case "attachEnergy": return `Tempel ${cardName(v, a.card)} → ${monName(v, a.target)}`;
+    case "evolve": return `Evolusi ${monName(v, a.target)} → ${cardName(v, a.card)}`;
+    case "playTrainer": return `Mainkan ${cardName(v, a.card)}`;
+    case "attachTool": return `Pasang ${cardName(v, a.card)} → ${monName(v, a.target)}`;
+    case "useAbility": {
+      const m = findMon(v, a.pokemon);
+      return `Kemampuan ${m ? monData(v, m).abilities[a.ability]?.name : "?"} (${monName(v, a.pokemon)})`;
+    }
+    case "retreat": return `Mundur, ganti dengan ${me.bench[a.benchIndex] ? monName(v, me.bench[a.benchIndex].id) : "?"}`;
+    case "attack": {
+      const atk = me.active ? monData(v, me.active).attacks[a.index] : null;
+      return `Serang: ${atk?.name ?? "?"}${atk?.damage ? ` (${atk.damage})` : ""}`;
+    }
+    case "endTurn": return "Akhiri giliran";
+    case "concede": return "Menyerah";
+    case "resolvePrompt": {
+      const c = a.choice;
+      switch (c.kind) {
+        case "chooseFirst": return c.goFirst ? "Jalan duluan" : "Jalan kedua";
+        case "mulliganDraw": return `Ambil ${c.count} kartu`;
+        case "promote": return `Majukan ${me.bench[c.benchIndex] ? monName(v, me.bench[c.benchIndex].id) : "?"}`;
+        case "effectNumber": return String(c.value);
+        case "effectConfirm": return c.yes ? "Ya" : "Tidak";
+        case "effectChoose": return c.picks.map((u) => cardName(v, u)).join(", ") || "(tidak ada)";
+      }
+    }
+  }
+}
+
+const who = (v: PlayerView, p: PlayerId) => (p === v.you ? "Kamu" : "Lawan");
+
+export const WIN_REASON: Record<string, string> = {
+  prizes: "semua Prize diambil", noPokemon: "tidak ada Pokémon tersisa", deckOut: "deck habis", concede: "menyerah / terputus",
+};
+
+/** One line per event; null for events not worth a line. */
+export function eventText(e: GameEvent, v: ViewCtx): string | null {
+  switch (e.t) {
+    case "coin": return `${who(v, e.player)} lempar koin: ${e.heads ? "Angka" : "Gambar"} (${e.reason})`;
+    case "firstPlayer": return `${who(v, e.player)} jalan duluan`;
+    case "mulligan": return `${who(v, e.player)} mulligan`;
+    case "draw": return `${who(v, e.player)} ambil ${e.cards.length} kartu`;
+    case "setup": return `${who(v, e.player)} selesai setup`;
+    case "prizesSet": return "Prize disiapkan";
+    case "turnStart": return `— Giliran ${e.turn}: ${who(v, e.player)} —`;
+    case "playBasic": return `${who(v, e.player)} menaruh ${cardName(v, e.card)}`;
+    case "attach": return `${who(v, e.player)} menempel ${cardName(v, e.card)} ke ${monName(v, e.target)}`;
+    case "evolve": return `${who(v, e.player)} berevolusi jadi ${cardName(v, e.card)}`;
+    case "retreat": return `${who(v, e.player)} mundur ke ${monName(v, e.to)}`;
+    case "attack": return `${who(v, e.player)} menyerang: ${e.name}`;
+    case "damage": return `${monName(v, e.target)} kena ${e.amount} damage${e.weak ? " (Weakness)" : ""}${e.resisted ? " (Resistance)" : ""}`;
+    case "condition": return `${monName(v, e.target)} ${e.removed ? "pulih dari" : "jadi"} ${e.condition}`;
+    case "ko": return `${monName(v, e.pokemon)} milik ${who(v, e.player).toLowerCase()} Knock Out!`;
+    case "prizeTaken": return `${who(v, e.player)} ambil ${e.count} Prize`;
+    case "promote": return `${who(v, e.player)} memajukan ${monName(v, e.pokemon)}`;
+    case "playTrainer": return `${who(v, e.player)} memainkan ${card(e.key).nameId}`;
+    case "attachTool": return `${who(v, e.player)} memasang ${cardName(v, e.card)}`;
+    case "ability": return `${who(v, e.player)} memakai kemampuan ${e.name}`;
+    case "move": {
+      const names = e.keys.map((k) => (k === "?" ? "?" : card(k).nameId)).join(", ");
+      return `${who(v, e.player)}: ${e.cards.length} kartu ${e.from} → ${e.to}${names && !names.startsWith("?") ? ` (${names})` : ""}`;
+    }
+    case "switch": return `${who(v, e.player)} menukar ${monName(v, e.from)} ↔ ${monName(v, e.to)}`;
+    case "heal": return `${monName(v, e.target)} pulih ${e.amount} HP`;
+    case "gameOver": return e.winner === "draw" ? "Seri!" : `${who(v, e.winner)} menang (${WIN_REASON[e.reason]})`;
+    default: return null;
+  }
+}

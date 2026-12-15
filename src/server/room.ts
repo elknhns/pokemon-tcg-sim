@@ -1,0 +1,256 @@
+/**
+ * One room, transport-agnostic (plan §7: `server/room.ts`). The Durable
+ * Object only stores RoomState, tracks which seat each socket belongs to,
+ * and delivers the messages these functions return. Everything here is
+ * plain data + pure-ish functions so it runs in Vitest without Cloudflare.
+ */
+
+import type { DeckId } from "@/data/card-data";
+import { applyAction, DECK_IDS, createGame, eventsFor, legalActions, viewFor, type Action, type GameEvent, type GameState, type PlayerId } from "@/engine";
+import type { ClientMsg, RoomPhase, RoomView, ServerMsg } from "./protocol";
+
+/** A disconnected player forfeits after this long (playing only). */
+export const FORFEIT_MS = 5 * 60_000;
+/** A lobby seat whose player left can be taken by someone else after this long. */
+export const LOBBY_SEAT_TTL_MS = 2 * 60_000;
+/** An idle, empty room deletes its storage after this long. */
+export const ROOM_TTL_MS = 24 * 60 * 60_000;
+
+export interface Seat {
+  token: string;
+  name: string;
+  deck: DeckId | null;
+  ready: boolean;
+  /** When the last socket of this seat closed; null while connected. */
+  disconnectedAt: number | null;
+}
+
+export interface RoomState {
+  code: string;
+  phase: RoomPhase;
+  seats: [Seat | null, Seat | null];
+  game: GameState | null;
+  rematch: [boolean, boolean];
+  lastActivity: number;
+}
+
+/** Side effects the transport supplies (time, randomness, who is online). */
+export interface RoomEnv {
+  now: number;
+  newToken: () => string;
+  newSeed: () => number;
+}
+
+/** Where a message goes: the socket that sent the request, or every socket of a seat. */
+export type Outgoing = { to: "sender" | PlayerId; msg: ServerMsg };
+
+export interface HandleResult {
+  out: Outgoing[];
+  /** Set when a hello assigned the sender to a seat. */
+  seat?: PlayerId;
+  /** State changed: persist it. */
+  dirty: boolean;
+}
+
+export function newRoom(code: string, now: number): RoomState {
+  return { code, phase: "lobby", seats: [null, null], game: null, rematch: [false, false], lastActivity: now };
+}
+
+const SEATS: PlayerId[] = [0, 1];
+const cleanName = (n: unknown) => (typeof n === "string" ? n.trim().replace(/\s+/g, " ").slice(0, 20) : "") || "Pemain";
+
+// ------------------------------------------------------------------ views
+
+export function roomView(r: RoomState, you: PlayerId | null): RoomView {
+  const started = r.phase !== "lobby";
+  return {
+    code: r.code,
+    phase: r.phase,
+    you,
+    seats: r.seats.map((s, i) =>
+      s && {
+        name: s.name,
+        connected: s.disconnectedAt === null,
+        hasDeck: s.deck !== null,
+        ready: s.ready,
+        deck: started || i === you ? s.deck : null,
+      }) as RoomView["seats"],
+    rematch: r.rematch,
+    forfeitAt: r.seats.map((s) =>
+      r.phase === "playing" && s?.disconnectedAt != null ? s.disconnectedAt + FORFEIT_MS : null) as RoomView["forfeitAt"],
+  };
+}
+
+function gameMsg(game: GameState, seat: PlayerId, events: GameEvent[], seq?: number): ServerMsg {
+  return {
+    t: "game", version: game.version, view: viewFor(game, seat), events: eventsFor(events, seat),
+    legal: legalActions(game, seat), ...(seq !== undefined ? { seq } : {}),
+  };
+}
+
+/** Room view to every seat, plus the game view if `events` is given. */
+function broadcast(r: RoomState, events?: GameEvent[], actor?: { seat: PlayerId; seq: number }): Outgoing[] {
+  const out: Outgoing[] = [];
+  for (const p of SEATS) {
+    if (!r.seats[p]) continue;
+    out.push({ to: p, msg: { t: "room", room: roomView(r, p) } });
+    if (events && r.game) out.push({ to: p, msg: gameMsg(r.game, p, events, actor?.seat === p ? actor.seq : undefined) });
+  }
+  return out;
+}
+
+/** Everything a (re)connecting socket needs to render the room. */
+function snapshot(r: RoomState, seat: PlayerId): Outgoing[] {
+  const out: Outgoing[] = [{ to: "sender", msg: { t: "room", room: roomView(r, seat) } }];
+  if (r.game) out.push({ to: "sender", msg: gameMsg(r.game, seat, []) });
+  return out;
+}
+
+const error = (reason: string, seq?: number): HandleResult => ({
+  out: [{ to: "sender", msg: { t: "error", reason, ...(seq !== undefined ? { seq } : {}) } }],
+  dirty: false,
+});
+
+// --------------------------------------------------------------- messages
+
+/**
+ * Handle one client message. `seat` is the seat this socket already holds
+ * (null before a successful hello). Mutates `r` in place.
+ */
+export function handleMessage(r: RoomState, seat: PlayerId | null, raw: unknown, env: RoomEnv): HandleResult {
+  const msg = raw as ClientMsg;
+  if (!msg || typeof msg !== "object" || typeof msg.t !== "string") return error("Pesan tidak valid");
+  if (msg.t === "hello") return hello(r, msg, env);
+  if (seat === null) return error("Kirim hello dulu");
+  r.lastActivity = env.now;
+
+  switch (msg.t) {
+    case "pickDeck": {
+      if (r.phase !== "lobby") return error("Deck hanya bisa dipilih di lobby");
+      if (!DECK_IDS.includes(msg.deck)) return error("Deck tidak dikenal");
+      const s = r.seats[seat]!;
+      if (s.ready) return error("Batalkan siap dulu untuk ganti deck");
+      s.deck = msg.deck;
+      return { out: broadcast(r), dirty: true };
+    }
+    case "ready": {
+      if (r.phase !== "lobby") return error("Game sudah dimulai");
+      const s = r.seats[seat]!;
+      if (msg.ready && !s.deck) return error("Pilih deck dulu");
+      s.ready = !!msg.ready;
+      if (r.seats.every((x) => x?.ready)) return startGame(r, env);
+      return { out: broadcast(r), dirty: true };
+    }
+    case "action": {
+      if (r.phase !== "playing" || !r.game) return error("Tidak ada game yang berjalan", msg.seq);
+      const action = msg.action as Action;
+      if (!action || typeof action !== "object" || typeof action.type !== "string") return error("Aksi tidak valid", msg.seq);
+      let res;
+      try {
+        res = applyAction(r.game, seat, action);
+      } catch {
+        // Malformed input reached the engine; the input state is untouched (applyAction is pure).
+        return error("Aksi tidak valid", msg.seq);
+      }
+      if (!res.ok) return error(res.error, msg.seq);
+      r.game = res.state;
+      if (r.game.phase === "finished") r.phase = "finished";
+      return { out: broadcast(r, res.events, { seat, seq: msg.seq }), dirty: true };
+    }
+    case "rematch": {
+      if (r.phase !== "finished") return error("Game belum selesai");
+      r.rematch[seat] = true;
+      if (r.rematch.every(Boolean)) {
+        r.phase = "lobby";
+        r.game = null;
+        r.rematch = [false, false];
+        for (const s of r.seats) if (s) s.ready = false;
+      }
+      return { out: broadcast(r), dirty: true };
+    }
+    default:
+      return error("Pesan tidak dikenal");
+  }
+}
+
+function hello(r: RoomState, msg: Extract<ClientMsg, { t: "hello" }>, env: RoomEnv): HandleResult {
+  r.lastActivity = env.now;
+  // Reconnect: the token proves the seat.
+  const mine = SEATS.find((p) => msg.token && r.seats[p]?.token === msg.token);
+  if (mine !== undefined) {
+    const s = r.seats[mine]!;
+    s.disconnectedAt = null;
+    return {
+      seat: mine, dirty: true,
+      out: [{ to: "sender", msg: { t: "welcome", seat: mine, token: s.token } }, ...snapshot(r, mine), ...broadcast(r)],
+    };
+  }
+  // New player: an empty seat, or (lobby only) one abandoned for a while.
+  let free = SEATS.find((p) => !r.seats[p]);
+  if (free === undefined && r.phase === "lobby") {
+    free = SEATS.find((p) => {
+      const d = r.seats[p]!.disconnectedAt;
+      return d !== null && env.now - d >= LOBBY_SEAT_TTL_MS;
+    });
+  }
+  if (free === undefined) return error("Room penuh");
+  const token = env.newToken();
+  r.seats[free] = { token, name: cleanName(msg.name), deck: null, ready: false, disconnectedAt: null };
+  return {
+    seat: free, dirty: true,
+    out: [{ to: "sender", msg: { t: "welcome", seat: free, token } }, ...snapshot(r, free), ...broadcast(r)],
+  };
+}
+
+function startGame(r: RoomState, env: RoomEnv): HandleResult {
+  const decks = [r.seats[0]!.deck!, r.seats[1]!.deck!] as [DeckId, DeckId];
+  const { state, events } = createGame({ decks, seed: env.newSeed() });
+  r.game = state;
+  r.phase = "playing";
+  r.rematch = [false, false];
+  return { out: broadcast(r, events), dirty: true };
+}
+
+// --------------------------------------------------------- connections
+
+/** The last socket of a seat closed. */
+export function seatDisconnected(r: RoomState, seat: PlayerId, now: number): Outgoing[] {
+  const s = r.seats[seat];
+  if (!s) return [];
+  s.disconnectedAt = now;
+  r.lastActivity = now;
+  return broadcast(r);
+}
+
+/** When the transport should wake the room next (forfeit or cleanup), or null. */
+export function nextAlarm(r: RoomState): number | null {
+  const times: number[] = [];
+  if (r.phase === "playing") {
+    for (const s of r.seats) if (s?.disconnectedAt != null) times.push(s.disconnectedAt + FORFEIT_MS);
+  }
+  times.push(r.lastActivity + ROOM_TTL_MS);
+  return Math.min(...times);
+}
+
+export interface AlarmResult {
+  out: Outgoing[];
+  dirty: boolean;
+  /** Nobody has touched the room for ROOM_TTL_MS: delete its storage. */
+  expired: boolean;
+}
+
+/** Forfeit players who stayed away too long; expire idle rooms. */
+export function onAlarm(r: RoomState, now: number, anyoneConnected: boolean): AlarmResult {
+  if (!anyoneConnected && now - r.lastActivity >= ROOM_TTL_MS) return { out: [], dirty: false, expired: true };
+  if (r.phase !== "playing" || !r.game) return { out: [], dirty: false, expired: false };
+  for (const p of SEATS) {
+    const s = r.seats[p];
+    if (s?.disconnectedAt == null || now - s.disconnectedAt < FORFEIT_MS) continue;
+    const res = applyAction(r.game, p, { type: "concede" });
+    if (!res.ok) continue;
+    r.game = res.state;
+    r.phase = "finished";
+    return { out: broadcast(r, res.events), dirty: true, expired: false };
+  }
+  return { out: [], dirty: false, expired: false };
+}

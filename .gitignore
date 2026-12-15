@@ -42,3 +42,6 @@ next-env.d.ts
 
 # build-decks download cache
 .cache/
+
+# wrangler local state
+.wrangler/

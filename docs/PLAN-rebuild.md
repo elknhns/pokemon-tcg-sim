@@ -1,6 +1,6 @@
 # Plan: Rebuild — Deck Taktik Evolusi Mega (online-first)
 
-Branch: `rebuild/mega-evolution` · Status: **M0 ✅ · M1 ✅ · M2 ✅ (efek 64 kartu, 0 custom) · M3 berikutnya**
+Branch: `rebuild/mega-evolution` · Status: **M0 ✅ · M1 ✅ · M2 ✅ (efek 64 kartu, 0 custom) · M3 ✅ (room online, belum deploy) · M4 berikutnya**
 
 ## 1. Scope
 
@@ -125,20 +125,28 @@ Kenapa tidak lockstep (cara sekarang, Supabase broadcast + seed sama): kedua cli
 - Reconnect = kirim ulang `viewFor(state, me)`.
 - Validasi pakai `legalActions` yang sama dengan UI.
 
-### Protokol
+### Protokol (`src/server/protocol.ts`)
 ```
-C→S  join {roomCode, name, token}   pickDeck {deckId}   ready
-C→S  action {seq, action}           resolvePrompt {...}  concede
-S→C  roomState {players, decks, phase}
-S→C  view {version, view, events[]} // events untuk animasi (draw, KO, coin)
-S→C  error {seq, reason}
+C→S  hello {name, token?}   pickDeck {deck}   ready {ready}   action {seq, action}   rematch
+S→C  welcome {seat, token}  room {RoomView}   game {version, view, events[], legal[], seq?}   error {reason, seq?}
 ```
+Prompt dijawab lewat `action {type:"resolvePrompt"}`, menyerah lewat `action {type:"concede"}`. String `"ping"` dijawab `"pong"` oleh runtime (tanpa membangunkan DO).
 `version` monoton → client abaikan update basi; optimistic UI hanya untuk drag (rollback kalau error).
 
 ### Lifecycle
 lobby (kode 6 huruf) → pilih deck (rahasia sampai dua-duanya lock) → coin flip (RNG server) → setup paralel → game → hasil → rematch. Timer opsional per turn; disconnect >N menit = forfeit.
 
-### Hosting (perlu diputuskan, lihat §8)
+### Hosting: Cloudflare Durable Objects via PartyServer (lihat §8)
+
+### Implementasi (M3)
+- `src/server/room.ts`: semua logika room, murni & transport-agnostic (`handleMessage`, `seatDisconnected`, `nextAlarm`, `onAlarm`) → di-test di Vitest tanpa Cloudflare (`room.test.ts`, termasuk 1 game penuh yang dimainkan hanya dari pesan yang diterima client).
+- `party/server.ts`: DO `GameRoom` (binding `Room` → URL `/parties/room/<KODE>`), `hibernate: true`, state di-`storage.put` tiap perubahan (±9 KB), alarm untuk forfeit (5 menit terputus saat main) & hapus room idle (24 jam). Kursi per koneksi disimpan di `conn.setState` (selamat dari hibernasi). `ALLOWED_ORIGINS` opsional untuk membatasi origin.
+- Token kursi disimpan di **sessionStorage** (per tab): refresh = kursi sama, dua tab di browser yang sama = dua pemain. Nama di localStorage.
+- Client: `src/client/net/room-client.ts` (PartySocket auto-reconnect, abaikan `version` basi) + `useGameRoom` (useSyncExternalStore). UI M3 = papan teks + tombol dari `legal` (`src/client/ui/RoomScreen.tsx`), diganti di M4.
+- Terukur di `wrangler dev`: ±1,3 ms/pesan (maks 4 ms), bundle Worker 37 KB gzip. `npm run e2e:room` memainkan game penuh lewat 2 WebSocket + putus/sambung ulang.
+- Jalankan lokal: `npm run party:dev` (port 8799) + `npm run dev`; host server diatur lewat `NEXT_PUBLIC_PARTY_HOST`.
+- Butuh **Node ≥ 22.12** (wrangler); repo pakai Node 24 (`.nvmrc`).
+- Belum: deploy (perlu akun Cloudflare: `npm run party:deploy`), log game hilang saat refresh (hanya event setelah sambung ulang), label prompt efek masih bahasa Inggris (`"Choose a Pokémon"`).
 
 ## 6. UI
 
@@ -218,8 +226,8 @@ src/
   cards/       mega-charizard-x.ts, mega-gardevoir.ts, ... + shared trainers.ts / energies.ts
   data/        decklists.ts · generated/*.json
   server/      room.ts (transport-agnostic: join/action/broadcast, bisa di-test di Vitest)
-party/         Worker Cloudflare: GameRoom (PartyServer) → panggil server/room.ts · wrangler.toml
-  client/      net/useGameRoom.ts · store/
+  client/      net/ (room-client.ts, use-game-room.ts) · ui/
+party/         Worker Cloudflare: GameRoom (PartyServer) → panggil server/room.ts · wrangler.jsonc
   components/  board/ hand/ prompts/ lobby/
   app/         / (beranda) · /r/[code] (room: semua fase)
 ```
@@ -241,7 +249,7 @@ Kode lama tidak dihapus di awal: sudah dipindah ke `src/legacy/` (import `@/lega
 | M0 ✅ | Data pipeline: 4 decklist + aset ID + JSON (`npm run build:decks`) | test 60 kartu × 4 lulus, gambar tampil, legalitas deck (`deckProblems`) |
 | M1 ✅ | Engine core (turn, attach, evolve, retreat, attack, KO/prize, win) tanpa efek — referensi aturan: PokeSim `CombatLogic.php`. `src/engine/` + `npm run sim` | game vanilla bisa dimainkan via test script |
 | M2 ✅ | Effect DSL + interpreter + modifier, semua kartu 4 deck — `src/engine/effects/`, `npm run coverage:cards` | coverage 64/64 (0 custom), 72 test kartu, `npm run sim` 1.600 game acak tanpa pelanggaran invariant |
-| M3 | Room server + protokol + redaksi view + reconnect | 2 tab browser main sampai selesai, refresh tidak merusak game |
+| M3 ✅ | Room server + protokol + redaksi view + reconnect — `src/server/`, `party/`, `/r/[code]` | 2 tab browser main sampai selesai, refresh tidak merusak game |
 | M4 | UI board responsive + DnD + prompt generik + animasi dasar | main penuh di desktop & mobile (375px) |
 | M5 | Polish: log, timer, rematch, deploy | deploy publik, playtest 4 deck × 4 deck |
 

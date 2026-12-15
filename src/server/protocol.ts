@@ -1,0 +1,51 @@
+/**
+ * Wire protocol between the browser and a room (plan §5). JSON over one
+ * WebSocket per tab. The server is authoritative: clients send intents,
+ * the server answers with redacted views. GameState never leaves the server.
+ */
+
+import type { DeckId } from "@/data/card-data";
+import type { Action, GameEvent, PlayerId, PlayerView } from "@/engine";
+
+export type RoomPhase = "lobby" | "playing" | "finished";
+
+export type ClientMsg =
+  /** First message on every (re)connect. `token` reclaims a seat. */
+  | { t: "hello"; name: string; token?: string }
+  | { t: "pickDeck"; deck: DeckId }
+  /** Lock in (or unlock) the picked deck. The game starts when both seats are ready. */
+  | { t: "ready"; ready: boolean }
+  /** A game action. `seq` is echoed back in error/game messages. */
+  | { t: "action"; seq: number; action: Action }
+  /** After a finished game: both votes → back to the lobby with the same decks. */
+  | { t: "rematch" };
+
+export interface SeatView {
+  name: string;
+  connected: boolean;
+  hasDeck: boolean;
+  ready: boolean;
+  /** Your own deck always; the opponent's only once the game has started. */
+  deck: DeckId | null;
+}
+
+export interface RoomView {
+  code: string;
+  phase: RoomPhase;
+  you: PlayerId | null;
+  seats: [SeatView | null, SeatView | null];
+  rematch: [boolean, boolean];
+  /** Epoch ms after which a disconnected player forfeits, per seat (playing only). */
+  forfeitAt: [number | null, number | null];
+}
+
+export type ServerMsg =
+  /** Your seat and the secret token to reclaim it after a reconnect. */
+  | { t: "welcome"; seat: PlayerId; token: string }
+  | { t: "room"; room: RoomView }
+  /**
+   * The game as you may see it. `events` are only what just happened
+   * (empty on reconnect); `legal` lists actions you can take now.
+   */
+  | { t: "game"; version: number; view: PlayerView; events: GameEvent[]; legal: Action[]; seq?: number }
+  | { t: "error"; reason: string; seq?: number };

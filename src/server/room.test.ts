@@ -1,0 +1,179 @@
+import { describe, expect, it } from "vitest";
+import type { Action, PlayerId } from "@/engine";
+import type { ServerMsg } from "./protocol";
+import { FORFEIT_MS, handleMessage, LOBBY_SEAT_TTL_MS, newRoom, nextAlarm, onAlarm, seatDisconnected, type Outgoing, type RoomEnv, type RoomState } from "./room";
+
+let t = 1_000;
+let tok = 0;
+const env = (): RoomEnv => ({ now: t, newToken: () => `tok${tok++}`, newSeed: () => 42 });
+
+/** What each socket received. "sender" messages go to the socket that sent. */
+function deliver(out: Outgoing[], sender: PlayerId | "x", inbox: Record<string, ServerMsg[]>) {
+  for (const o of out) {
+    const k = String(o.to === "sender" ? sender : o.to);
+    (inbox[k] ??= []).push(o.msg);
+  }
+}
+const last = <T extends ServerMsg["t"]>(msgs: ServerMsg[] | undefined, type: T) =>
+  [...(msgs ?? [])].reverse().find((m) => m.t === type) as Extract<ServerMsg, { t: T }> | undefined;
+
+function twoPlayers(): { r: RoomState; inbox: Record<string, ServerMsg[]>; tokens: string[] } {
+  const r = newRoom("ABCDEF", t);
+  const inbox: Record<string, ServerMsg[]> = {};
+  const tokens: string[] = [];
+  for (const name of ["Ana", "Budi"]) {
+    const res = handleMessage(r, null, { t: "hello", name }, env());
+    deliver(res.out, res.seat!, inbox);
+    tokens.push(last(inbox[String(res.seat)], "welcome")!.token);
+  }
+  return { r, inbox, tokens };
+}
+
+function startGame() {
+  const g = twoPlayers();
+  const send = (seat: PlayerId, msg: unknown) => {
+    const res = handleMessage(g.r, seat, msg, env());
+    deliver(res.out, seat, g.inbox);
+    return res;
+  };
+  send(0, { t: "pickDeck", deck: "charizard" });
+  send(1, { t: "pickDeck", deck: "sharpedo" });
+  send(0, { t: "ready", ready: true });
+  send(1, { t: "ready", ready: true });
+  return { ...g, send };
+}
+
+describe("lobby", () => {
+  it("seats two players, rejects a third", () => {
+    const { r, inbox } = twoPlayers();
+    expect(r.seats.map((s) => s?.name)).toEqual(["Ana", "Budi"]);
+    expect(last(inbox["0"], "welcome")!.seat).toBe(0);
+    const third = handleMessage(r, null, { t: "hello", name: "Cici" }, env());
+    expect(third.out[0].msg).toMatchObject({ t: "error", reason: "Room penuh" });
+  });
+
+  it("keeps the opponent's deck secret until the game starts", () => {
+    const { r, inbox } = twoPlayers();
+    deliver(handleMessage(r, 0, { t: "pickDeck", deck: "gardevoir" }, env()).out, 0, inbox);
+    expect(last(inbox["0"], "room")!.room.seats[0]!.deck).toBe("gardevoir");
+    expect(last(inbox["1"], "room")!.room.seats[0]).toMatchObject({ deck: null, hasDeck: true });
+  });
+
+  it("can't ready without a deck, or change deck while ready", () => {
+    const { r } = twoPlayers();
+    expect(handleMessage(r, 0, { t: "ready", ready: true }, env()).out[0].msg).toMatchObject({ t: "error" });
+    handleMessage(r, 0, { t: "pickDeck", deck: "charizard" }, env());
+    handleMessage(r, 0, { t: "ready", ready: true }, env());
+    expect(handleMessage(r, 0, { t: "pickDeck", deck: "sharpedo" }, env()).out[0].msg).toMatchObject({ t: "error" });
+  });
+
+  it("lets a newcomer take a lobby seat abandoned for a while", () => {
+    const { r } = twoPlayers();
+    seatDisconnected(r, 1, t);
+    t += LOBBY_SEAT_TTL_MS - 1;
+    expect(handleMessage(r, null, { t: "hello", name: "Cici" }, env()).out[0].msg).toMatchObject({ reason: "Room penuh" });
+    t += 1;
+    const res = handleMessage(r, null, { t: "hello", name: "Cici" }, env());
+    expect(res.seat).toBe(1);
+    expect(r.seats[1]!.name).toBe("Cici");
+  });
+
+  it("rejects messages before hello and garbage", () => {
+    const r = newRoom("X", t);
+    expect(handleMessage(r, null, { t: "ready", ready: true }, env()).out[0].msg).toMatchObject({ t: "error" });
+    expect(handleMessage(r, null, "nope", env()).out[0].msg).toMatchObject({ t: "error" });
+  });
+});
+
+describe("game", () => {
+  it("starts when both are ready and sends each player only their own view", () => {
+    const { r, inbox } = startGame();
+    expect(r.phase).toBe("playing");
+    const g0 = last(inbox["0"], "game")!;
+    const g1 = last(inbox["1"], "game")!;
+    expect(g0.view.you).toBe(0);
+    expect(g1.view.you).toBe(1);
+    expect(JSON.stringify(inbox)).not.toContain('"rng"'); // GameState never leaves the room
+    expect(last(inbox["1"], "room")!.room.seats[0]!.deck).toBe("charizard");
+  });
+
+  it("applies a legal action, echoes seq to the actor, and reports errors with seq", () => {
+    const { r, inbox, send } = startGame();
+    const pr = r.game!.pending[0];
+    const legal = last(inbox[String(pr.player)], "game")!.legal.find((a) => a.type === "resolvePrompt")!;
+    send(pr.player, { t: "action", seq: 7, action: legal });
+    expect(last(inbox[String(pr.player)], "game")!.seq).toBe(7);
+    const other = (1 - pr.player) as PlayerId;
+    send(other, { t: "action", seq: 8, action: { type: "endTurn" } });
+    expect(last(inbox[String(other)], "error")).toMatchObject({ seq: 8 });
+  });
+
+  it("survives malformed actions without changing state", () => {
+    const { r, send, inbox } = startGame();
+    const before = JSON.stringify(r.game);
+    send(0, { t: "action", seq: 1, action: { type: "resolvePrompt", promptId: 1, choice: null } });
+    send(0, { t: "action", seq: 2, action: { type: "attack" } });
+    send(0, { t: "action", seq: 3, action: null });
+    expect(JSON.stringify(r.game)).toBe(before);
+    expect(inbox["0"].filter((m) => m.t === "error")).toHaveLength(3);
+  });
+
+  it("reconnect with the token returns the same seat and a full snapshot", () => {
+    const { r, tokens } = startGame();
+    seatDisconnected(r, 1, t);
+    const inbox: Record<string, ServerMsg[]> = {};
+    const res = handleMessage(r, null, { t: "hello", name: "?", token: tokens[1] }, env());
+    deliver(res.out, res.seat!, inbox);
+    expect(res.seat).toBe(1);
+    expect(r.seats[1]!.disconnectedAt).toBeNull();
+    const g = last(inbox["1"], "game")!;
+    expect(g.version).toBe(r.game!.version);
+    expect(g.events).toEqual([]);
+  });
+
+  it("a player away longer than the forfeit window loses; a quick return doesn't", () => {
+    const { r } = startGame();
+    seatDisconnected(r, 1, t);
+    expect(nextAlarm(r)).toBe(t + FORFEIT_MS);
+    expect(onAlarm(r, t + FORFEIT_MS - 1, true).dirty).toBe(false);
+    const res = onAlarm(r, t + FORFEIT_MS, true);
+    expect(res.dirty).toBe(true);
+    expect(r.phase).toBe("finished");
+    expect(r.game!.winner).toBe(0);
+    expect(r.game!.winReason).toBe("concede");
+  });
+
+  it("idle empty rooms expire", () => {
+    const r = newRoom("X", t);
+    expect(onAlarm(r, nextAlarm(r)!, false).expired).toBe(true);
+    expect(onAlarm(r, nextAlarm(r)!, true).expired).toBe(false);
+  });
+
+  it("rematch after a finished game returns to the lobby with the same decks", () => {
+    const { r, send } = startGame();
+    send(0, { t: "action", seq: 1, action: { type: "concede" } });
+    expect(r.phase).toBe("finished");
+    send(0, { t: "rematch" });
+    expect(r.phase).toBe("finished");
+    send(1, { t: "rematch" });
+    expect(r.phase).toBe("lobby");
+    expect(r.seats.map((s) => [s!.deck, s!.ready])).toEqual([["charizard", false], ["sharpedo", false]]);
+  });
+
+  it("a whole game can be played using only what the clients receive", () => {
+    const { r, inbox, send } = startGame();
+    let rnd = 7;
+    const random = () => ((rnd = (rnd * 16807) % 2147483647) / 2147483647);
+    for (let i = 0; i < 6000 && r.phase === "playing"; i++) {
+      // Whoever has a non-concede legal action in their latest game message acts.
+      const seat = ([0, 1] as PlayerId[]).find((p) => (last(inbox[String(p)], "game")?.legal ?? []).some((a) => a.type !== "concede"));
+      if (seat === undefined) throw new Error("nobody can act");
+      const legal = last(inbox[String(seat)], "game")!.legal.filter((a) => a.type !== "concede");
+      const attack = legal.filter((a) => a.type === "attack");
+      const pick: Action = attack.length && random() < 0.7 ? attack[0] : legal[Math.floor(random() * legal.length)];
+      const res = send(seat, { t: "action", seq: i, action: pick });
+      expect(res.out.some((o) => o.msg.t === "error")).toBe(false);
+    }
+    expect(r.phase).toBe("finished");
+  });
+});
