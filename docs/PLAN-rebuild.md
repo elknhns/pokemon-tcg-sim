@@ -179,7 +179,8 @@ Satu route `/r/[code]` untuk 2–8: halaman berganti komponen berdasarkan `room.
 - **< 768 px (HP portrait)**: board 1 kolom, kartu Arena ±100 px, Bangku ±56 px, tangan *fan* bertumpuk di panel bawah, prompt = bottom sheet, log = tombol di top bar (drawer). Detail kartu: tap → sheet.
 - **≥ 1024 px (desktop/tablet landscape)**: playmat grid `[hadiah | board | deck/trash]`, sidebar kanan 300–360 px = detail kartu terpilih (attack sebagai tombol) + log + Menyerah. Tangan di bawah playmat + **Zona MAIN** sebagai drop target Trainer.
 - 768–1023 px: layout mobile, kartu diperbesar (CSS `clamp()` berbasis lebar container).
-- Ukuran kartu dari satu CSS variable `--card-w` per zona; rasio selalu 63:88.
+- Ukuran kartu dari CSS variable per zona (`--active-w`, `--bench-w`, `--pile-w`, `--prize-w`, `--hand-w`); rasio selalu 63:88.
+- Kartu Arena ikut **tinggi** layar supaya papan + tangan selalu muat: HP `clamp(72px, (100dvh − 443px) × 0.357, 132px)`, tablet `clamp(84px, (100dvh − 482px) × 0.357, 150px)` (Bangku tetap dibatasi lebar: 5 kartu sejajar), desktop `clamp(104px, (100dvh − 313px) × 0.205, 190px)` dan zona lain turunan dari `--active-w`. HP/tablet ditulis sebagai kelas arbitrary Tailwind di container `GameScreen`; desktop di `globals.css` `.board-size` (`@media` lg). Diuji di 375×667, 375×812, 768×1024, 1440×1000.
 
 ### 6.3 Aturan papan (revisi 1, mengacu ke Pokémon TCG Live / Pocket)
 
@@ -236,7 +237,16 @@ Satu route `/r/[code]` untuk 2–8: halaman berganti komponen berdasarkan `room.
 - **Rematch**: diuji di browser (menyerah → dua-duanya "Main lagi" → kembali ke pilih deck, deck tetap terpilih) + unit test (history dibersihkan).
 - **Timer giliran**: diputuskan **tidak ada**; cukup forfeit 5 menit saat terputus.
 - **Playtest otomatis 4×4**: `npm run sim -- 200` = 3.200 game acak, semua selesai, 0 pelanggaran invariant. Teks yang tidak terpakai oleh simulasi hanya kemampuan pasif / Tool (tercakup test kartu) dan serangan vanilla.
-- Belum: Deployment Protection Vercel dimatikan pemilik → URL publik; playtest manusia 4 deck; pesan error engine (aksi ilegal) masih EN, tapi UI tidak menawarkan aksi ilegal.
+- **Kartu Hadiah dipilih manual**: KO membuka prompt `takePrize {player, count}` (slot tertutup, `prizeHoles` menjaga posisi slot yang sudah diambil); beberapa KO sekaligus digabung ke prompt yang sama; menang baru dicek setelah Hadiah terakhir diambil. Lawan melihat kartu Hadiah sebagai `?`.
+- **Kartu terbang antar zona** (`flights.ts`, FLIP lewat WAAPI): tangan/deck/Hadiah/Trash/Pokémon diberi anchor `data-*`; kartu asli disembunyikan sampai klonnya mendarat. Tidak dipakai untuk KO (punya animasi sendiri), Dasar dari tangan sendiri (sudah `layoutId`), dan reveal setup lawan. Kedip saat Mundur hilang: `CardFace` selalu menggambar art kecil di bawah art besar.
+- **Efek kartu**: Tatsugiri selalu menampilkan 6 kartu teratas walau tidak ada Pendukung (`effectChoose.shown`); Harapan Melimpah Mega Gardevoir menampilkan Pokémon tujuan tiap Energi (`choose.about` → kotak "Untuk Pokémon"); Buang Energi Mega Charizard X lewat `EnergyPick` (semua Pokémon + pip Energi yang bisa di-drag/ketuk ke kotak "Energi yang dibuang").
+- **Papan**: HP lebar tetap 3 digit; Arena di tengah vertikal + kartu lebih besar (§6.2); separuh papan pemain yang sedang jalan menyala (`TurnGlow`); chip buff Arena (`Buffs.tsx`: kemampuan cepat seperti Oricorio + `ActiveEffects`); thumbnail Tool = art terpotong di pojok kanan bawah Pokémon; Trash dengan angka di tengah.
+- **Setup reveal**: kartu tertutup lawan meluncur ke papan saat dia siap, lalu dibalik bersamaan setelah dua-duanya siap (`REVEAL_MS` 1,5 dtk); prompt menunggu animasi.
+- **HP maksimal & preview damage**: `PlayerView.maxHp` (termasuk Hero's Cape, mis. 370) dan `attackPreview` per serangan (dihitung engine: `previewAttacks` → `attackAmount`, sudah termasuk kelemahan/resistansi/efek; `peekAmount` memberi `200+` kalau ada bagian acak). Detail kartu mewarnai hijau bila > normal, merah bila < normal (judul "Normal N").
+- **Client usang**: `PROTOCOL` di `welcome`; client yang lebih lama dari server menampilkan "Versi baru tersedia" + tombol muat ulang (sebelumnya prompt jenis baru muncul kosong dan game macet).
+- Sandbox dev tambahan: `tatsugiri`, `gardevoir`, `cape`, `charizard`, `retreat`. Test 220 lulus; cek mobile 375 px untuk semua prompt baru (Hadiah, EnergyPick, Gardevoir, Tatsugiri, preview damage) ✅.
+- Catatan teknis: aturan `.board-size` biasa di `globals.css` dibuang compiler (lihat catatan M4) — nilai per breakpoint yang perlu jalan ditulis sebagai kelas arbitrary Tailwind (`[--active-w:clamp(72px,calc((100dvh_-_443px)*0.357),132px)]`, `_` = spasi).
+- Belum: Deployment Protection Vercel dimatikan pemilik → URL publik; playtest manusia 4 deck; pesan error engine (aksi ilegal) masih EN, tapi UI tidak menawarkan aksi ilegal; mundur lewat drag; bersihkan `src/legacy`; uji jaringan lambat.
 
 ## 7. Struktur folder baru
 
