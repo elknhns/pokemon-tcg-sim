@@ -26,7 +26,7 @@ import { MonSlot } from "./MonSlot";
 import { actionForDrop, playsFor, retreatEnergy, targetId, type DropTarget } from "./model";
 import { PromptHost } from "./PromptHost";
 import { RevealHost, revealMs } from "./RevealHost";
-import { Riffle } from "./Riffle";
+import { BoardRiffle } from "./Riffle";
 import { CoinTossHost } from "./CoinTossHost";
 import { KO_STEPS, KoFlights, cardsOf, ghostView, koBatch, koMs, measureFlights, type Flight } from "./knockout";
 import { MulliganHost, openingBatch } from "./MulliganHost";
@@ -629,7 +629,7 @@ function DeckPile({ count, shuffle, who }: { count: number; shuffle: { at: numbe
   const play = shuffle.at !== atMount && !reduce;
   return (
     <div className="card-back relative z-10 flex aspect-[63/88] items-center justify-center rounded-[5px] shadow-[2px_2px_0_#1E2A4C,4px_4px_0_#16203C]" style={{ width: "var(--pile-w)" }} aria-label={`Deck ${count} kartu`} data-deck={who}>
-      {play && <Riffle key={shuffle.at} delay={shuffle.delay / 1000} lift={1.7} />}
+      {play && <BoardRiffle key={shuffle.at} delay={shuffle.delay / 1000} lift={1.7} />}
       <span className="num-outline relative z-10 text-xl font-medium">{count}</span>
     </div>
   );

@@ -17,6 +17,8 @@ import { monData } from "./model";
 /** From the effect's start to the hit. */
 export const IMPACT_MS = 380;
 const HIT_S = 0.7;
+/** Longer than this from arrival to the first frame means the page was hidden. */
+const STALE_MS = 500;
 
 export interface AttackBatch {
   at: number;
@@ -40,6 +42,8 @@ export function attackBatch(log: LogEntry[], version: number): AttackBatch | nul
     for (let k = first - 1; k >= 0; k--) {
       const e = log[k].e;
       if (e.t === "turnEnd" || e.t === "turnStart") break;
+      // That attack already hit: this update's damage is something else's.
+      if (e.t === "damage" && e.amount > 0) break;
       if (e.t === "attack") { atk = log[k]; break; }
     }
   }
@@ -84,8 +88,14 @@ export function AttackFx({ b }: { b: AttackBatch }) {
   const reduce = useReducedMotion();
   const [geo, setGeo] = useState<{ from: Pt | null; to: Pt[] } | null>(null);
   useEffect(() => {
+    const born = performance.now();
     // Measured once the board has its new layout (a Knock Out keeps a ghost in place, so targets are still there).
-    const id = requestAnimationFrame(() => setGeo({ from: center(b.from), to: b.targets.map(center).filter((p): p is Pt => !!p) }));
+    const id = requestAnimationFrame(() => {
+      // A background tab holds frames back until it's shown again: an attack that came in
+      // while nobody was looking would then play late, over the next update. Skip it.
+      if (performance.now() - born > STALE_MS) return;
+      setGeo({ from: center(b.from), to: b.targets.map(center).filter((p): p is Pt => !!p) });
+    });
     return () => cancelAnimationFrame(id);
   }, [b]);
   if (!geo || reduce) return null;

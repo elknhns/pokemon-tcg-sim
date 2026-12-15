@@ -69,6 +69,14 @@ export const SCENARIOS: Record<string, { label: string; decks: [DeckId, DeckId];
       { active: "dratini" },
     ],
   },
+  symphonia: {
+    label: "Mega Gardevoir ex hits Mega Dragonite ex without a Knock Out (the attack's effect plays once, not again on later updates)",
+    decks: ["gardevoir", "dragonite"],
+    sides: [
+      { active: { key: "mega-gardevoir-ex", under: ["ralts", "kirlia"], energy: "PPP" }, bench: ["ralts"] },
+      { active: { key: "mega-dragonite-ex", energy: "WL" }, bench: ["dratini"], hand: ["water-energy", "lightning-energy"] },
+    ],
+  },
   cape: {
     label: "Hero's Cape: Mega Diancie ex (370 HP) survives Mega Dragonite ex's Ryuno Glide with 70 HP",
     decks: ["dragonite", "gardevoir"],
