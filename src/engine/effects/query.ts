@@ -9,7 +9,7 @@ import cardsJson from "@/data/generated/cards.json";
 import { card, energyProvides, isEnergy, isPokemon } from "../catalog";
 import { inPlay, topCard, type Ctx } from "../core";
 import { flipCoin } from "../rng";
-import { other, type Frame, type GameState, type InPlay, type PlayerId } from "../types";
+import { other, type DamagePart, type Frame, type GameState, type InPlay, type PlayerId } from "../types";
 import { SCRIPTS } from "./cards";
 import type { AbilityDef, Amount, CardSource, Cond, Filter, Modifier, PokemonScope, PokemonSource, Who } from "./types";
 
@@ -95,8 +95,17 @@ export function abilityDefs(s: GameState, mon: InPlay): AbilityDef[] {
 
 /** Modifiers from this Pokémon's Abilities and attached Tool. */
 function modsOf(s: GameState, mon: InPlay): Modifier[] {
-  const out = abilityDefs(s, mon).flatMap((a) => a.modifiers ?? []);
-  if (mon.tool) out.push(...(scriptOf(s.cards[mon.tool].key)?.tool?.modifiers ?? []));
+  return sourcedMods(s, mon).map((x) => x.m);
+}
+
+/** The same, with the card (and Ability) each one comes from. */
+function sourcedMods(s: GameState, mon: InPlay): { m: Modifier; card: string; ability?: string }[] {
+  const key = topCard(s, mon).key;
+  const out: { m: Modifier; card: string; ability?: string }[] = abilityDefs(s, mon).flatMap((a) => (a.modifiers ?? []).map((m) => ({ m, card: key, ability: a.name })));
+  if (mon.tool) {
+    const tool = s.cards[mon.tool].key;
+    out.push(...(scriptOf(tool)?.tool?.modifiers ?? []).map((m) => ({ m, card: tool })));
+  }
   return out;
 }
 
@@ -152,24 +161,26 @@ export function weaknessesOf(s: GameState, defender: InPlay, attackerOwner: Play
 }
 
 /** Extra damage the attacker's attacks do to the opponent's Active (before W/R). */
-export function attackerBonus(s: GameState, p: PlayerId, attacker: InPlay, defender: InPlay): number {
+export function attackerBonus(s: GameState, p: PlayerId, attacker: InPlay, defender: InPlay): DamagePart[] {
   const isEx = topCard(s, defender).suffix === "ex";
-  let bonus = 0;
-  for (const m of modsOf(s, attacker)) {
+  const out: DamagePart[] = [];
+  for (const { m, card, ability } of sourcedMods(s, attacker)) {
     if (m.mod !== "damageDealt") continue;
     if (m.vsEx && !isEx) continue;
     if (m.if && !evalCond({ s, self: p, thisId: attacker.id }, m.if)) continue;
-    bonus += m.amount;
+    out.push({ k: "plus", n: m.amount, card, ...(ability ? { ability } : {}) });
   }
   for (const e of s.effects) {
-    if (e.kind === "damageBoost" && e.player === p && e.turn === s.turn && (!e.vsEx || isEx)) bonus += e.amount;
+    if (e.kind === "damageBoost" && e.player === p && e.turn === s.turn && (!e.vsEx || isEx)) {
+      out.push({ k: "plus", n: e.amount, card: e.source ?? "" });
+    }
   }
-  return bonus;
+  return out;
 }
 
 /** Damage reduction on the defending Pokémon (after W/R). */
-export function defenderReduction(s: GameState, defender: InPlay): number {
-  return modsOf(s, defender).reduce((n, m) => (m.mod === "damageTaken" ? n + m.amount : n), 0);
+export function defenderReduction(s: GameState, defender: InPlay): DamagePart[] {
+  return sourcedMods(s, defender).flatMap(({ m, card, ability }) => (m.mod === "damageTaken" ? [{ k: "minus" as const, n: m.amount, card, ...(ability ? { ability } : {}) }] : []));
 }
 
 /** Counters placed on the attacker when this Pokémon is damaged in the Active Spot (Punk Helmet). */

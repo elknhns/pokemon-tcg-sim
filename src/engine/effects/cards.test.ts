@@ -382,6 +382,8 @@ describe("Pokémon", () => {
         if (heads === 0) tailsFirst++;
         const dealt = r.events.find((e) => e.t === "damage" && e.target === s.players[1].active!.id) as { amount: number };
         expect(dealt.amount).toBe(200 + 50 * heads + bonus);
+        // The log's breakdown: only sent when something changed the base amount.
+        expect((dealt as { parts?: unknown }).parts).toEqual(bonus ? [{ k: "base", n: 200 + 50 * heads }, { k: "plus", n: 50, card: "maximum-belt" }] : undefined);
       }
     }
     expect(tailsFirst).toBeGreaterThan(0);
@@ -584,7 +586,10 @@ describe("Trainers", () => {
   it("Black Belt's Training: +40 to the opponent's Active ex this turn only", () => {
     let s = board({ active: { key: "carvanha", energy: "D" }, hand: ["black-belts-training"] });
     s = play(s, "black-belts-training");
-    s = attack(s, 0);
+    const r = applyAction(s, 0, { type: "attack", index: 0 });
+    if (!r.ok) throw new Error(r.error);
+    expect(r.events).toContainEqual(expect.objectContaining({ t: "damage", amount: 70, parts: [{ k: "base", n: 30 }, { k: "plus", n: 40, card: "black-belts-training" }] }));
+    s = r.state;
     expect(oppActive(s).damage).toBe(70);
     s = board({ active: { key: "carvanha", energy: "D" }, hand: ["black-belts-training"] }, { active: "dratini" });
     s = play(s, "black-belts-training");

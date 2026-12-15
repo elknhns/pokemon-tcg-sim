@@ -12,7 +12,7 @@ import {
 } from "./effects/query";
 import { assert, endGame, inPlay, pushPrompt, topCard, type Ctx } from "./core";
 import { flipCoin } from "./rng";
-import { other, type GameState, type InPlay, type PlayerId } from "./types";
+import { other, type DamagePart, type GameState, type InPlay, type PlayerId } from "./types";
 
 /** Energy types provided by each Energy card attached to a Pokémon (one unit per card). */
 export function attachedProvides(s: GameState, mon: InPlay): EnergyType[][] {
@@ -73,10 +73,10 @@ export function dealAttackDamage(
 ): void {
   const s = ctx.s;
   if (base <= 0) return;
-  const { amount, weak, resisted } = attackAmount(s, p, attacker, target, base, ignoreDefenderEffects);
+  const { amount, weak, resisted, parts } = attackAmount(s, p, attacker, target, base, ignoreDefenderEffects);
   if (amount <= 0) return;
   target.damage += amount;
-  ctx.ev.push({ t: "damage", target: target.id, amount, weak, resisted });
+  ctx.ev.push({ t: "damage", target: target.id, amount, weak, resisted, ...(parts.length > 1 ? { parts } : {}) });
   const counters = s.players[other(p)].active === target ? retaliationCounters(s, target) : 0;
   if (counters > 0) {
     attacker.damage += counters * 10;
@@ -87,26 +87,38 @@ export function dealAttackDamage(
 /** The damage an attack doing `base` deals to `target` (pure: used by the attack and by its preview). */
 export function attackAmount(
   s: GameState, p: PlayerId, attacker: InPlay, target: InPlay, base: number, ignoreDefenderEffects: boolean,
-): { amount: number; weak: boolean; resisted: boolean } {
+): { amount: number; weak: boolean; resisted: boolean; parts: DamagePart[] } {
   const isActive = s.players[other(p)].active === target;
   let amount = base;
   let weak = false;
   let resisted = false;
+  const parts: DamagePart[] = [{ k: "base", n: base }];
   if (isActive) {
-    amount += attackerBonus(s, p, attacker, target);
+    for (const b of attackerBonus(s, p, attacker, target)) {
+      if (b.k === "plus") amount += b.n;
+      parts.push(b);
+    }
     const types = topCard(s, attacker).types;
     if (weaknessesOf(s, target, p).some((t) => types.includes(t))) {
       amount *= 2;
       weak = true;
+      parts.push({ k: "weak" });
     }
     const r = topCard(s, target).resistances.find((x) => types.includes(x.type));
     if (r) {
-      amount -= Math.abs(parseInt(r.value, 10) || 30);
+      const n = Math.abs(parseInt(r.value, 10) || 30);
+      amount -= n;
       resisted = true;
+      parts.push({ k: "resist", n });
     }
   }
-  if (!ignoreDefenderEffects) amount -= defenderReduction(s, target);
-  return { amount: Math.max(0, amount), weak, resisted };
+  if (!ignoreDefenderEffects) {
+    for (const m of defenderReduction(s, target)) {
+      if (m.k === "minus") amount -= m.n;
+      parts.push(m);
+    }
+  }
+  return { amount: Math.max(0, amount), weak, resisted, parts };
 }
 
 export interface AttackPreview {

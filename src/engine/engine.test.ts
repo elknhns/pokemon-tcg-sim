@@ -212,7 +212,7 @@ describe("combat", () => {
     const r = applyAction(s, p, { type: "attack", index: 1 });
     expect(r.ok).toBe(true);
     if (!r.ok) return;
-    expect(r.events).toContainEqual(expect.objectContaining({ t: "damage", amount: 240, weak: true }));
+    expect(r.events).toContainEqual(expect.objectContaining({ t: "damage", amount: 240, weak: true, parts: [{ k: "base", n: 120 }, { k: "weak" }] }));
     // Prizes are picked by hand: nothing moves until the attacker chooses a slot.
     expect(r.state.players[p].prizes).toHaveLength(6);
     // In order, like the physical game: Prizes first (they may end the game), then the new Active.

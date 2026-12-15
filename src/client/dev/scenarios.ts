@@ -29,6 +29,14 @@ export const SCENARIOS: Record<string, { label: string; decks: [DeckId, DeckId];
       { active: { key: "kirlia", under: ["ralts"] }, bench: ["ralts"] },
     ],
   },
+  belt: {
+    label: "Mega Kangaskhan ex + Sabuk Maksimum vs ex (damage breakdown in the log)",
+    decks: ["dragonite", "gardevoir"],
+    sides: [
+      { active: { key: "mega-kangaskhan-ex", energy: "WWW", tool: "maximum-belt" }, bench: ["dratini"] },
+      { active: { key: "mega-gardevoir-ex", under: ["ralts", "kirlia"] }, bench: ["ralts"] },
+    ],
+  },
   ko: {
     label: "Knock Out: Mega Kangaskhan ex vs Kirlia with Energy (KO → Trash → promote)",
     decks: ["dragonite", "gardevoir"],

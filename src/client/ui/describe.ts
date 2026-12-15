@@ -2,7 +2,7 @@
 import { idName, nameOf } from "./card-text";
 import type { PokemonData } from "@/data/card-data";
 import { card } from "@/engine/catalog";
-import type { Action, GameEvent, InPlay, PlayerId, PlayerView } from "@/engine";
+import type { Action, DamagePart, GameEvent, InPlay, PlayerId, PlayerView } from "@/engine";
 
 /**
  * A view, optionally with the one before it: an event is described after it
@@ -23,6 +23,20 @@ export function findMon(v: ViewCtx, id: string): InPlay | null {
 }
 export const topKey = (v: ViewCtx, m: InPlay) => keyOf(v, m.stack[m.stack.length - 1])!;
 export const monData = (v: ViewCtx, m: InPlay) => card(topKey(v, m)) as PokemonData;
+/** "200 + 50 Sabuk Maksimum ×2 Kelemahan": how an attack's damage was reached, in order. */
+export function damageParts(parts: DamagePart[]): string {
+  const src = (x: { card: string; ability?: string }) => (x.ability ? idName(x.ability) : x.card ? card(x.card).nameId : "efek kartu");
+  return parts.map((x) => {
+    switch (x.k) {
+      case "base": return `${x.n}`;
+      case "plus": return `+ ${x.n} ${src(x)}`;
+      case "weak": return "×2 Kelemahan";
+      case "resist": return `− ${x.n} Resistansi`;
+      case "minus": return `− ${x.n} ${src(x)}`;
+    }
+  }).join(" ");
+}
+
 export const monName = (v: ViewCtx, id: string) => {
   const m = findMon(v, id);
   return m ? monData(v, m).nameId : "Pokémon";
@@ -87,7 +101,7 @@ export function eventText(e: GameEvent, v: ViewCtx): string | null {
     case "evolve": return `${who(v, e.player)} berevolusi jadi ${cardName(v, e.card)}`;
     case "retreat": return `${who(v, e.player)} mundur ke ${monName(v, e.to)}`;
     case "attack": return `${who(v, e.player)} menyerang: ${idName(e.name)}`;
-    case "damage": return `${monName(v, e.target)} kena ${e.amount} damage${e.weak ? " (Weakness)" : ""}${e.resisted ? " (Resistance)" : ""}`;
+    case "damage": return `${monName(v, e.target)} kena ${e.amount} damage${e.parts ? ` (${damageParts(e.parts)})` : ""}`;
     case "condition": return `${monName(v, e.target)} ${e.removed ? "pulih dari" : "jadi"} ${e.condition}`;
     case "ko": return `${monName(v, e.pokemon)} milik ${who(v, e.player).toLowerCase()} Knock Out!`;
     case "prizeTaken": return `${who(v, e.player)} ambil ${e.count} kartu Hadiah`;

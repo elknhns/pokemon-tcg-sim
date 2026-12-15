@@ -418,7 +418,7 @@ function exec(ctx: Ctx, f: Frame, step: Step): void {
     }
     case "addEffect": {
       const e = step.effect;
-      if (e.kind === "damageBoost") s.effects.push({ kind: "damageBoost", player: p, turn: s.turn, amount: e.amount, vsEx: e.vsEx });
+      if (e.kind === "damageBoost") s.effects.push({ kind: "damageBoost", player: p, turn: s.turn, amount: e.amount, vsEx: e.vsEx, source: s.cards[f.source]?.key });
       else if (e.kind === "itemLock") s.effects.push({ kind: "itemLock", player: other(p), turn: s.turn + 1 });
       else if (f.thisId) s.effects.push({ kind: "cantAttack", player: p, turn: s.turn + 2, mon: f.thisId });
       return;

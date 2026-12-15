@@ -58,9 +58,21 @@ export interface TurnFlags {
   abilitiesUsed: string[];
 }
 
+/**
+ * Where an attack's damage came from, in order, for the log ("200 + 50 Sabuk
+ * Maksimum"). `card` is a card key and `ability` an English Ability name; the
+ * client translates both. Only sent when something changed the base amount.
+ */
+export type DamagePart =
+  | { k: "base"; n: number }
+  | { k: "plus"; n: number; card: string; ability?: string }
+  | { k: "weak" }
+  | { k: "resist"; n: number }
+  | { k: "minus"; n: number; card: string; ability?: string };
+
 /** A lasting effect created by a card, applying during turn `turn`. */
 export type ActiveEffect =
-  | { kind: "damageBoost"; player: PlayerId; turn: number; amount: number; vsEx?: boolean }
+  | { kind: "damageBoost"; player: PlayerId; turn: number; amount: number; vsEx?: boolean; source?: string /* card key */ }
   | { kind: "itemLock"; player: PlayerId; turn: number }
   | { kind: "cantAttack"; player: PlayerId; turn: number; mon: string };
 
@@ -178,7 +190,7 @@ export type GameEvent =
   | { t: "evolve"; player: PlayerId; card: string; target: string }
   | { t: "retreat"; player: PlayerId; from: string; to: string; discarded: string[] }
   | { t: "attack"; player: PlayerId; pokemon: string; index: number; name: string }
-  | { t: "damage"; target: string; amount: number; weak: boolean; resisted: boolean }
+  | { t: "damage"; target: string; amount: number; weak: boolean; resisted: boolean; parts?: DamagePart[] }
   | { t: "condition"; target: string; condition: SpecialCondition; removed: boolean }
   | { t: "ko"; player: PlayerId; pokemon: string }
   | { t: "prizeTaken"; player: PlayerId; count: number; slots?: number[]; cards?: string[] }
