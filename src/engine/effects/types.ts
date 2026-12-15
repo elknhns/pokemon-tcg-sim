@@ -110,7 +110,7 @@ export type Destination = "hand" | "deck" | "deckBottom" | "discard" | "bench";
 
 export type Step =
   /** Player picks min..max of the options; stored in vars[as]. Auto-resolves when there is no real choice. */
-  | { op: "choose"; as: string; from: Source; min: number; max: Amount; chooser?: Who; label: string }
+  | { op: "choose"; as: string; from: Source; min: number; max: Amount; chooser?: Who; label: string; /** The Pokémon this pick is for (shown with the prompt). */ about?: { var: string } }
   /** Pick a number in [min, max]; stored as vars[as] (single-element array of the number as string). */
   | { op: "chooseNumber"; as: string; min: number; max: Amount; label: string }
   /** Every option of a source, no decision (e.g. "for each of your Benched Pokémon"). */

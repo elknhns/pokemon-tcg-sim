@@ -45,6 +45,14 @@ export const SCENARIOS: Record<string, { label: string; decks: [DeckId, DeckId];
       { active: "ralts" },
     ],
   },
+  gardevoir: {
+    label: "Mega Gardevoir ex — Overflowing Wishes (each Energy pick shows its Benched Pokémon)",
+    decks: ["gardevoir", "dragonite"],
+    sides: [
+      { active: { key: "mega-gardevoir-ex", under: ["ralts", "kirlia"], energy: "P" }, bench: ["ralts", "munkidori", "kirlia"], deck: ["psychic-energy", "psychic-energy", "psychic-energy", "dawn"] },
+      { active: "dratini" },
+    ],
+  },
   mulligan: {
     label: "Game start: player 1's opening hand has no Basic Pokémon (player 2 gets bonus draws)",
     decks: ["charizard", "sharpedo"],
