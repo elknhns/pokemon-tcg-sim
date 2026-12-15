@@ -8,7 +8,8 @@
     "category": "Trainer",
     "trainerType": "Tool",
     "aceSpec": false,
-    "effect": "The Retreat Cost of the Pokémon this card is attached to is {C}{C} less."
+    "effect": "The Retreat Cost of the Pokémon this card is attached to is {C}{C} less.",
+    "effectId": "Energi yang dibutuhkan oleh Pokémon yang mengenakan kartu ini untuk Mundur berkurang 2."
   },
   "black-belts-training": {
     "key": "black-belts-training",
@@ -19,7 +20,8 @@
     "category": "Trainer",
     "trainerType": "Supporter",
     "aceSpec": false,
-    "effect": "During this turn, attacks used by your Pokémon do 40 more damage to your opponent's Active Pokémon ex (before applying Weakness and Resistance)."
+    "effect": "During this turn, attacks used by your Pokémon do 40 more damage to your opponent's Active Pokémon ex (before applying Weakness and Resistance).",
+    "effectId": "Pada giliran ini, kerusakan akibat serangan yang digunakan oleh Pokémon sendiri kepada Pokémon {ex} di Arena Bertarung lawan bertambah sejumlah 40."
   },
   "bosss-orders": {
     "key": "bosss-orders",
@@ -30,7 +32,8 @@
     "category": "Trainer",
     "trainerType": "Supporter",
     "aceSpec": false,
-    "effect": "Switch in 1 of your opponent's Benched Pokémon to the Active Spot."
+    "effect": "Switch in 1 of your opponent's Benched Pokémon to the Active Spot.",
+    "effectId": "Pilih 1 Pokémon Cadangan lawan, lalu tukar dengan Pokémon Bertarung."
   },
   "buddy-buddy-poffin": {
     "key": "buddy-buddy-poffin",
@@ -41,7 +44,8 @@
     "category": "Trainer",
     "trainerType": "Item",
     "aceSpec": false,
-    "effect": "Search your deck for up to 2 Basic Pokémon with 70 HP or less and put them onto your Bench. Then, shuffle your deck."
+    "effect": "Search your deck for up to 2 Basic Pokémon with 70 HP or less and put them onto your Bench. Then, shuffle your deck.",
+    "effectId": "Pilih paling banyak 2 lembar Pokémon Basic dengan HP 70 atau kurang dari Deck sendiri, lalu masukkan ke Cadangan. Kemudian, kocok Deck."
   },
   "carvanha": {
     "key": "carvanha",
@@ -64,7 +68,9 @@
           "Darkness"
         ],
         "damage": "30",
-        "effect": "This Pokémon also does 10 damage to itself."
+        "effect": "This Pokémon also does 10 damage to itself.",
+        "nameId": "Menyerang",
+        "effectId": "Pokémon ini juga menerima kerusakan sejumlah 10."
       }
     ],
     "weaknesses": [
@@ -93,7 +99,9 @@
       {
         "type": "Ability",
         "name": "Agile",
-        "effect": "If this Pokémon has no Energy attached, it has no Retreat Cost."
+        "effect": "If this Pokémon has no Energy attached, it has no Retreat Cost.",
+        "nameId": "Tubuh Ringan",
+        "effectId": "Jika Pokémon ini tidak mengenakan Energi, Pokémon ini menjadi tidak membutuhkan Energi untuk Mundur."
       }
     ],
     "attacks": [
@@ -102,7 +110,8 @@
         "cost": [
           "Fire"
         ],
-        "damage": "20"
+        "damage": "20",
+        "nameId": "Nyala Api"
       }
     ],
     "weaknesses": [
@@ -135,7 +144,8 @@
         "cost": [
           "Fire"
         ],
-        "damage": "40"
+        "damage": "40",
+        "nameId": "Memuntahkan Api"
       }
     ],
     "weaknesses": [
@@ -165,7 +175,8 @@
     "category": "Trainer",
     "trainerType": "Supporter",
     "aceSpec": false,
-    "effect": "Search your deck for a Basic Pokémon, a Stage 1 Pokémon, and a Stage 2 Pokémon, reveal them, and put them into your hand. Then, shuffle your deck."
+    "effect": "Search your deck for a Basic Pokémon, a Stage 1 Pokémon, and a Stage 2 Pokémon, reveal them, and put them into your hand. Then, shuffle your deck.",
+    "effectId": "Pilih Pokémon Basic, Pokémon Stage 1, dan Pokémon Stage 2 masing-masing 1 lembar dari Deck sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan. Kemudian, kocok Deck."
   },
   "dragonair": {
     "key": "dragonair",
@@ -185,7 +196,9 @@
       {
         "type": "Ability",
         "name": "Evolutionary Guidance",
-        "effect": "Once during your turn, if this Pokémon has any Energy attached, you may use this Ability. Search your deck for an Evolution Pokémon, reveal it, and put it into your hand. Then, shuffle your deck."
+        "effect": "Once during your turn, if this Pokémon has any Energy attached, you may use this Ability. Search your deck for an Evolution Pokémon, reveal it, and put it into your hand. Then, shuffle your deck.",
+        "nameId": "Tuntunan Evolusi",
+        "effectId": "Dapat digunakan 1 kali pada giliran sendiri jika Pokémon ini mengenakan Energi. Pilih 1 lembar Pokémon Evolusi dari Deck sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan. Kemudian, kocok Deck."
       }
     ],
     "attacks": [
@@ -195,7 +208,8 @@
           "Water",
           "Lightning"
         ],
-        "damage": "60"
+        "damage": "60",
+        "nameId": "Cambuk Ekor"
       }
     ],
     "weaknesses": [],
@@ -223,7 +237,8 @@
           "Water",
           "Lightning"
         ],
-        "damage": "30"
+        "damage": "30",
+        "nameId": "Tandukan Kepala"
       }
     ],
     "weaknesses": [],
@@ -248,7 +263,9 @@
       {
         "type": "Ability",
         "name": "Dynamotor",
-        "effect": "Once during your turn, you may attach a Basic {L} Energy card from your discard pile to 1 of your Benched Pokémon."
+        "effect": "Once during your turn, you may attach a Basic {L} Energy card from your discard pile to 1 of your Benched Pokémon.",
+        "nameId": "Electric Dynamo",
+        "effectId": "Dapat digunakan 1 kali pada giliran sendiri. Pilih 1 lembar Energi Dasar {Listrik} dari Trash sendiri, lalu kenakan pada Pokémon Cadangan."
       }
     ],
     "attacks": [
@@ -259,7 +276,8 @@
           "Lightning",
           "Colorless"
         ],
-        "damage": "50"
+        "damage": "50",
+        "nameId": "Lightning Ball"
       }
     ],
     "weaknesses": [
@@ -292,7 +310,9 @@
           "Colorless"
         ],
         "damage": "",
-        "effect": "Search your deck for up to 2 Basic Energy cards, reveal them, and put them into your hand. Then, shuffle your deck."
+        "effect": "Search your deck for up to 2 Basic Energy cards, reveal them, and put them into your hand. Then, shuffle your deck.",
+        "nameId": "Tugas Kecil",
+        "effectId": "Pilih paling banyak 2 lembar Energi Dasar dari Deck sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan. Kemudian, kocok Deck."
       },
       {
         "name": "Sky Return",
@@ -300,7 +320,9 @@
           "Lightning"
         ],
         "damage": "30",
-        "effect": "Put this Pokémon and all attached cards into your hand."
+        "effect": "Put this Pokémon and all attached cards into your hand.",
+        "nameId": "Sky Return",
+        "effectId": "Kembalikan Pokémon ini dan semua kartu yang dikenakannya ke Kartu Pegangan."
       }
     ],
     "weaknesses": [
@@ -321,7 +343,8 @@
     "category": "Trainer",
     "trainerType": "Item",
     "aceSpec": false,
-    "effect": "Shuffle up to 5 Basic Energy cards from your discard pile into your deck."
+    "effect": "Shuffle up to 5 Basic Energy cards from your discard pile into your deck.",
+    "effectId": "Pilih paling banyak 5 lembar Energi Dasar dari Trash sendiri, perlihatkan ke lawan, lalu kocok kembali ke Deck."
   },
   "energy-retrieval": {
     "key": "energy-retrieval",
@@ -332,7 +355,8 @@
     "category": "Trainer",
     "trainerType": "Item",
     "aceSpec": false,
-    "effect": "Put up to 2 Basic Energy cards from your discard pile into your hand."
+    "effect": "Put up to 2 Basic Energy cards from your discard pile into your hand.",
+    "effectId": "Pilih paling banyak 2 lembar Energi Dasar dari Trash sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan."
   },
   "fezandipiti-ex": {
     "key": "fezandipiti-ex",
@@ -352,7 +376,9 @@
       {
         "type": "Ability",
         "name": "Flip the Script",
-        "effect": "Once during your turn, if any of your Pokémon were Knocked Out during your opponent's last turn, you may draw 3 cards. You can't use more than 1 Flip the Script Ability each turn."
+        "effect": "Once during your turn, if any of your Pokémon were Knocked Out during your opponent's last turn, you may draw 3 cards. You can't use more than 1 Flip the Script Ability each turn.",
+        "nameId": "Kesempatan dalam Kesempitan",
+        "effectId": "Dapat digunakan 1 kali pada giliran sendiri jika pada giliran lawan sebelumnya, ada Pokémon sendiri yang KO. Ambil 3 kartu dari atas Deck sendiri. Jika pada giliran ini, Kesempatan dalam Kesempitan lainnya telah digunakan, Ability ini tidak dapat digunakan."
       }
     ],
     "attacks": [
@@ -364,7 +390,9 @@
           "Colorless"
         ],
         "damage": "",
-        "effect": "This attack does 100 damage to 1 of your opponent's Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)"
+        "effect": "This attack does 100 damage to 1 of your opponent's Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)",
+        "nameId": "Cruel Arrow",
+        "effectId": "Serangan ini memberikan kerusakan sejumlah 100 kepada 1 Pokémon lawan. [Kelemahan dan Resistansi Pokémon Cadangan tidak mempengaruhi jumlah kerusakan.]"
       }
     ],
     "weaknesses": [
@@ -394,7 +422,8 @@
     "category": "Trainer",
     "trainerType": "Supporter",
     "aceSpec": false,
-    "effect": "Search your deck for up to 7 Basic {R} Energy cards, reveal them, and put them into your hand. Then, shuffle your deck."
+    "effect": "Search your deck for up to 7 Basic {R} Energy cards, reveal them, and put them into your hand. Then, shuffle your deck.",
+    "effectId": "Pilih paling banyak 7 lembar Energi Dasar {Api} dari Deck sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan. Kemudian, kocok Deck."
   },
   "frillish": {
     "key": "frillish",
@@ -417,7 +446,9 @@
           "Psychic"
         ],
         "damage": "20",
-        "effect": "During your opponent's next turn, they can't play any Item cards from their hand."
+        "effect": "During your opponent's next turn, they can't play any Item cards from their hand.",
+        "nameId": "Bayangan Laut",
+        "effectId": "Pada giliran lawan berikutnya, lawan tidak dapat memainkan Item dari Kartu Pegangan."
       }
     ],
     "weaknesses": [],
@@ -445,7 +476,9 @@
           "Fire"
         ],
         "damage": "",
-        "effect": "Search your deck for up to 3 in any combination of {R} Pokémon and Basic {R} Energy cards, reveal them, and put them into your hand. Then, shuffle your deck."
+        "effect": "Search your deck for up to 3 in any combination of {R} Pokémon and Basic {R} Energy cards, reveal them, and put them into your hand. Then, shuffle your deck.",
+        "nameId": "Jilat-jilat Menangkap",
+        "effectId": "Pilih paling banyak total 3 lembar Pokémon {Api} dan Energi Dasar {Api} dari Deck sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan. Kemudian, kocok Deck."
       },
       {
         "name": "Fire Claws",
@@ -453,7 +486,8 @@
           "Fire",
           "Fire"
         ],
-        "damage": "60"
+        "damage": "60",
+        "nameId": "Cakar Api"
       }
     ],
     "weaknesses": [],
@@ -469,7 +503,8 @@
     "category": "Trainer",
     "trainerType": "Tool",
     "aceSpec": true,
-    "effect": "The Pokémon this card is attached to gets +100 HP."
+    "effect": "The Pokémon this card is attached to gets +100 HP.",
+    "effectId": "HP maksimal Pokémon yang mengenakan kartu ini bertambah sejumlah 100."
   },
   "hilda": {
     "key": "hilda",
@@ -480,7 +515,8 @@
     "category": "Trainer",
     "trainerType": "Supporter",
     "aceSpec": false,
-    "effect": "Search your deck for an Evolution Pokémon and an Energy card, reveal them, and put them into your hand. Then, shuffle your deck."
+    "effect": "Search your deck for an Evolution Pokémon and an Energy card, reveal them, and put them into your hand. Then, shuffle your deck.",
+    "effectId": "Pilih Pokémon Evolusi dan Energi masing-masing 1 lembar dari Deck sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan. Kemudian, kocok Deck."
   },
   "iriss-fighting-spirit": {
     "key": "iriss-fighting-spirit",
@@ -491,7 +527,8 @@
     "category": "Trainer",
     "trainerType": "Supporter",
     "aceSpec": false,
-    "effect": "You can use this card only if you discard another card from your hand.\n\nDraw cards until you have 6 cards in your hand."
+    "effect": "You can use this card only if you discard another card from your hand.\n\nDraw cards until you have 6 cards in your hand.",
+    "effectId": "Kartu ini dapat digunakan jika pemain membuang 1 lembar Kartu Pegangan sendiri ke Trash.\nAmbil kartu dari atas Deck hingga jumlah Kartu Pegangan sendiri menjadi 6 lembar."
   },
   "jellicent-ex": {
     "key": "jellicent-ex",
@@ -512,7 +549,9 @@
       {
         "type": "Ability",
         "name": "Oceanic Curse",
-        "effect": "As long as this Pokémon is in the Active Spot, your opponent can't play any Item cards or Pokémon Tool cards from their hand."
+        "effect": "As long as this Pokémon is in the Active Spot, your opponent can't play any Item cards or Pokémon Tool cards from their hand.",
+        "nameId": "Kutukan Laut",
+        "effectId": "Selama Pokémon ini ada di Arena Bertarung, lawan tidak dapat memainkan Item maupun mengenakan Pokémon Tool dari Kartu Pegangan."
       }
     ],
     "attacks": [
@@ -523,7 +562,9 @@
           "Colorless"
         ],
         "damage": "80+",
-        "effect": "If this Pokémon has at least 2 extra Energy attached (in addition to this attack's cost), this attack does 80 more damage."
+        "effect": "If this Pokémon has at least 2 extra Energy attached (in addition to this attack's cost), this attack does 80 more damage.",
+        "nameId": "Power Press",
+        "effectId": "Jika dikenakan 2 Energi lebih banyak dari Energi yang dibutuhkan untuk menggunakan serangan ini, kerusakan yang diberikan bertambah sejumlah 80."
       }
     ],
     "weaknesses": [],
@@ -553,7 +594,9 @@
           "Colorless"
         ],
         "damage": "30+",
-        "effect": "If this Pokémon moved from your Bench to the Active Spot this turn, this attack does 90 more damage."
+        "effect": "If this Pokémon moved from your Bench to the Active Spot this turn, this attack does 90 more damage.",
+        "nameId": "Tusukan Angin Ribut",
+        "effectId": "Jika pada giliran ini, Pokémon ini masuk dari Cadangan ke Arena Bertarung, kerusakan yang diberikan bertambah sejumlah 90."
       },
       {
         "name": "Sonic Edge",
@@ -563,7 +606,9 @@
           "Colorless"
         ],
         "damage": "120",
-        "effect": "This attack's damage isn't affected by any effects on your opponent's Active Pokémon."
+        "effect": "This attack's damage isn't affected by any effects on your opponent's Active Pokémon.",
+        "nameId": "Sonic Edge",
+        "effectId": "Kerusakan akibat serangan ini tidak terpengaruh oleh efek yang sedang dialami Pokémon Bertarung lawan."
       }
     ],
     "weaknesses": [],
@@ -592,14 +637,17 @@
           "Psychic"
         ],
         "damage": "",
-        "effect": "Search your deck for up to 3 Pokémon, reveal them, and put them into your hand. Then, shuffle your deck."
+        "effect": "Search your deck for up to 3 Pokémon, reveal them, and put them into your hand. Then, shuffle your deck.",
+        "nameId": "Call Sign",
+        "effectId": "Pilih paling banyak 3 lembar Pokémon dari Deck sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan. Kemudian, kocok Deck."
       },
       {
         "name": "Psyshot",
         "cost": [
           "Psychic"
         ],
-        "damage": "30"
+        "damage": "30",
+        "nameId": "Psyshot"
       }
     ],
     "weaknesses": [
@@ -634,7 +682,9 @@
       {
         "type": "Ability",
         "name": "Skyliner",
-        "effect": "Your Basic Pokémon in play have no Retreat Cost."
+        "effect": "Your Basic Pokémon in play have no Retreat Cost.",
+        "nameId": "Skyline",
+        "effectId": "Selama Pokémon ini ada di Arena, semua Pokémon Basic sendiri menjadi tidak membutuhkan Energi untuk Mundur."
       }
     ],
     "attacks": [
@@ -646,7 +696,9 @@
           "Colorless"
         ],
         "damage": "200",
-        "effect": "During your next turn, this Pokémon can't attack."
+        "effect": "During your next turn, this Pokémon can't attack.",
+        "nameId": "Pisau Eon",
+        "effectId": "Pada giliran sendiri berikutnya, Pokémon ini tidak dapat menggunakan serangan."
       }
     ],
     "weaknesses": [
@@ -690,7 +742,9 @@
       {
         "type": "Ability",
         "name": "Fairy Zone",
-        "effect": "The Weakness of each of your opponent's {N} Pokémon in play is now {P}. (Apply Weakness as ×2.)"
+        "effect": "The Weakness of each of your opponent's {N} Pokémon in play is now {P}. (Apply Weakness as ×2.)",
+        "nameId": "Fairy Zone",
+        "effectId": "Selama Pokémon ini ada di Arena, Kelemahan semua Pokémon {Naga} di Arena lawan menjadi tipe {Psychic}. [Perhitungan kerusakan dari tipe yang menjadi Kelemahan adalah 2 kali lipat.]"
       }
     ],
     "attacks": [
@@ -701,7 +755,9 @@
           "Colorless"
         ],
         "damage": "20+",
-        "effect": "This attack does 20 more damage for each Benched Pokémon (both yours and your opponent's)."
+        "effect": "This attack does 20 more damage for each Benched Pokémon (both yours and your opponent's).",
+        "nameId": "Full Moon Rondo",
+        "effectId": "Kerusakan yang diberikan bertambah sejumlah 20 untuk tiap Pokémon Cadangan kedua pemain."
       }
     ],
     "weaknesses": [
@@ -722,7 +778,8 @@
     "category": "Trainer",
     "trainerType": "Supporter",
     "aceSpec": false,
-    "effect": "Shuffle your hand into your deck. Then, draw 6 cards. If you have exactly 6 Prize cards remaining, draw 8 cards instead."
+    "effect": "Shuffle your hand into your deck. Then, draw 6 cards. If you have exactly 6 Prize cards remaining, draw 8 cards instead.",
+    "effectId": "Kocok kembali semua Kartu Pegangan sendiri ke Deck. Setelah itu, ambil 6 kartu dari atas Deck. Jika sisa Kartu Point sendiri adalah 6 lembar, jumlah kartu yang diambil menjadi 8 lembar."
   },
   "maximum-belt": {
     "key": "maximum-belt",
@@ -733,7 +790,8 @@
     "category": "Trainer",
     "trainerType": "Tool",
     "aceSpec": true,
-    "effect": "Attacks used by the Pokémon this card is attached to do 50 more damage to your opponent's Active Pokémon ex (before applying Weakness and Resistance)."
+    "effect": "Attacks used by the Pokémon this card is attached to do 50 more damage to your opponent's Active Pokémon ex (before applying Weakness and Resistance).",
+    "effectId": "Kerusakan akibat serangan yang digunakan oleh Pokémon yang mengenakan kartu ini kepada Pokémon {ex} di Arena Bertarung lawan bertambah sejumlah 50."
   },
   "mega-charizard-x-ex": {
     "key": "mega-charizard-x-ex",
@@ -759,7 +817,9 @@
           "Fire"
         ],
         "damage": "90×",
-        "effect": "Discard any amount of {R} Energy from among your Pokémon, and this attack does 90 damage for each card you discarded in this way."
+        "effect": "Discard any amount of {R} Energy from among your Pokémon, and this attack does 90 damage for each card you discarded in this way.",
+        "nameId": "Inferno X",
+        "effectId": "Buang sesukanya Energi {Api} yang dikenakan pada Pokémon di Arena sendiri ke Trash, serangan ini memberikan kerusakan sejumlah 90 untuk tiap lembarnya."
       }
     ],
     "weaknesses": [
@@ -789,7 +849,9 @@
       {
         "type": "Ability",
         "name": "Diamond Coat",
-        "effect": "This Pokémon takes 30 less damage from attacks (after applying Weakness and Resistance)."
+        "effect": "This Pokémon takes 30 less damage from attacks (after applying Weakness and Resistance).",
+        "nameId": "Diamond Coat",
+        "effectId": "Kerusakan akibat serangan yang diterima Pokémon ini berkurang sejumlah 30."
       }
     ],
     "attacks": [
@@ -800,7 +862,9 @@
           "Psychic"
         ],
         "damage": "120×",
-        "effect": "Discard up to 2 Energy cards from this Pokémon, and this attack does 120 damage for each card you discarded in this way."
+        "effect": "Discard up to 2 Energy cards from this Pokémon, and this attack does 120 damage for each card you discarded in this way.",
+        "nameId": "Garland Ray",
+        "effectId": "Buang paling banyak 2 lembar Energi yang dikenakan pada Pokémon ini ke Trash, serangan ini memberikan kerusakan sejumlah 120 untuk tiap lembarnya."
       }
     ],
     "weaknesses": [
@@ -831,7 +895,9 @@
       {
         "type": "Ability",
         "name": "Sky Transport",
-        "effect": "Once during your turn, you may use this Ability. Switch your Active Pokémon with 1 of your Benched Pokémon."
+        "effect": "Once during your turn, you may use this Ability. Switch your Active Pokémon with 1 of your Benched Pokémon.",
+        "nameId": "Sky Carry",
+        "effectId": "Dapat digunakan 1 kali pada giliran sendiri. Tukar Pokémon Bertarung sendiri dengan Pokémon Cadangan."
       }
     ],
     "attacks": [
@@ -843,7 +909,9 @@
           "Lightning"
         ],
         "damage": "330",
-        "effect": "Discard 2 Energy from this Pokémon."
+        "effect": "Discard 2 Energy from this Pokémon.",
+        "nameId": "Luncuran Naga",
+        "effectId": "Pilih 2 Energi yang dikenakan pada Pokémon ini, lalu buang ke Trash."
       }
     ],
     "weaknesses": [],
@@ -873,7 +941,9 @@
           "Psychic"
         ],
         "damage": "",
-        "effect": "For each of your Benched Pokémon, search your deck for a Basic {P} Energy card and attach it to that Pokémon. Then, shuffle your deck."
+        "effect": "For each of your Benched Pokémon, search your deck for a Basic {P} Energy card and attach it to that Pokémon. Then, shuffle your deck.",
+        "nameId": "Harapan Melimpah",
+        "effectId": "Kenakan Energi Dasar {Psychic} masing-masing 1 lembar dari Deck pada semua Pokémon Cadangan sendiri. Kemudian, kocok Deck."
       },
       {
         "name": "Mega Symphonia",
@@ -881,7 +951,9 @@
           "Psychic"
         ],
         "damage": "50×",
-        "effect": "This attack does 50 damage for each {P} Energy attached to all of your Pokémon."
+        "effect": "This attack does 50 damage for each {P} Energy attached to all of your Pokémon.",
+        "nameId": "Mega Symphonia",
+        "effectId": "Serangan ini memberikan kerusakan sejumlah 50 untuk tiap Energi {Psychic} yang dikenakan pada semua Pokémon sendiri."
       }
     ],
     "weaknesses": [
@@ -916,7 +988,9 @@
       {
         "type": "Ability",
         "name": "Run Errand",
-        "effect": "Once during your turn, if this Pokémon is in the Active Spot, you may use this Ability. Draw 2 cards. You can't use more than 1 Run Errand Ability each turn."
+        "effect": "Once during your turn, if this Pokémon is in the Active Spot, you may use this Ability. Draw 2 cards. You can't use more than 1 Run Errand Ability each turn.",
+        "nameId": "Lari Kencang Bertugas",
+        "effectId": "Dapat digunakan 1 kali pada giliran sendiri jika Pokémon ini ada di Arena Bertarung. Ambil 2 kartu dari atas Deck sendiri. Pada giliran Lari Kencang Bertugas lainnya telah digunakan, Ability ini tidak dapat digunakan."
       }
     ],
     "attacks": [
@@ -928,7 +1002,9 @@
           "Colorless"
         ],
         "damage": "200+",
-        "effect": "Flip a coin until you get tails. This attack does 50 more damage for each heads."
+        "effect": "Flip a coin until you get tails. This attack does 50 more damage for each heads.",
+        "nameId": "Machinegun Combo",
+        "effectId": "Lempar koin hingga hasilnya sisi belakang. Kerusakan yang diberikan bertambah sejumlah 50 untuk tiap lemparan dengan hasil sisi depan."
       }
     ],
     "weaknesses": [
@@ -963,7 +1039,9 @@
           "Darkness"
         ],
         "damage": "70",
-        "effect": "Draw 2 cards."
+        "effect": "Draw 2 cards.",
+        "nameId": "Taring Rakus",
+        "effectId": "Ambil 2 kartu dari atas Deck sendiri."
       },
       {
         "name": "Hungry Jaws",
@@ -972,7 +1050,9 @@
           "Darkness"
         ],
         "damage": "120+",
-        "effect": "If this Pokémon has any damage counters on it, this attack does 150 more damage."
+        "effect": "If this Pokémon has any damage counters on it, this attack does 150 more damage.",
+        "nameId": "Hungry Jaw",
+        "effectId": "Jika Pokémon ini memiliki Token Kerusakan, kerusakan yang diberikan bertambah sejumlah 150."
       }
     ],
     "weaknesses": [
@@ -1002,7 +1082,9 @@
       {
         "type": "Ability",
         "name": "Last-Ditch Catch",
-        "effect": "Once during your turn, when you play this Pokémon from your hand onto your Bench, you may use this Ability. Search your deck for a Supporter card, reveal it, and put it into your hand. Then, shuffle your deck. You can't use more than 1 Ability that has \"Last-Ditch\" in its name each turn."
+        "effect": "Once during your turn, when you play this Pokémon from your hand onto your Bench, you may use this Ability. Search your deck for a Supporter card, reveal it, and put it into your hand. Then, shuffle your deck. You can't use more than 1 Ability that has \"Last-Ditch\" in its name each turn.",
+        "nameId": "Tangkapan Pemungkas",
+        "effectId": "Dapat digunakan 1 kali pada giliran sendiri saat memasukkan kartu ini dari Kartu Pegangan ke Cadangan. Pilih 1 lembar Supporter dari Deck sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan. Kemudian, kocok Deck. Jika pada giliran ini, Ability yang pada namanya terdapat kata Pemungkas telah digunakan, Ability ini tidak dapat digunakan."
       }
     ],
     "attacks": [
@@ -1014,7 +1096,9 @@
           "Colorless"
         ],
         "damage": "60",
-        "effect": "Put this Pokémon and all attached cards into your hand."
+        "effect": "Put this Pokémon and all attached cards into your hand.",
+        "nameId": "Minggat Kabur",
+        "effectId": "Kembalikan Pokémon ini dan semua kartu yang dikenakannya ke Kartu Pegangan."
       }
     ],
     "weaknesses": [
@@ -1043,7 +1127,9 @@
       {
         "type": "Ability",
         "name": "Adrena-Brain",
-        "effect": "Once during your turn, if this Pokémon has any {D} Energy attached, you may move up to 3 damage counters from 1 of your Pokémon to 1 of your opponent's Pokémon."
+        "effect": "Once during your turn, if this Pokémon has any {D} Energy attached, you may move up to 3 damage counters from 1 of your Pokémon to 1 of your opponent's Pokémon.",
+        "nameId": "Adrenaline Brain",
+        "effectId": "Dapat digunakan 1 kali pada giliran sendiri jika Pokémon ini mengenakan Energi {Kegelapan}. Pilih paling banyak 3 Token Kerusakan yang dimiliki 1 Pokémon di Arena sendiri, lalu pindahkan ke 1 Pokémon di Arena lawan."
       }
     ],
     "attacks": [
@@ -1054,7 +1140,9 @@
           "Colorless"
         ],
         "damage": "60",
-        "effect": "Your opponent's Active Pokémon is now Confused."
+        "effect": "Your opponent's Active Pokémon is now Confused.",
+        "nameId": "Psychotrip",
+        "effectId": "Ubah kondisi Pokémon Bertarung lawan menjadi Pusing."
       }
     ],
     "weaknesses": [
@@ -1080,7 +1168,8 @@
     "category": "Trainer",
     "trainerType": "Supporter",
     "aceSpec": false,
-    "effect": "Draw cards until you have 5 cards in your hand. Before drawing cards, you may discard any number of cards from your hand. (If you can't draw any cards in this way, you can't use this card.)"
+    "effect": "Draw cards until you have 5 cards in your hand. Before drawing cards, you may discard any number of cards from your hand. (If you can't draw any cards in this way, you can't use this card.)",
+    "effectId": "Ambil kartu dari atas Deck hingga jumlah Kartu Pegangan sendiri menjadi 5 lembar. Sebelum mengambil kartu dari atas Deck, pemain dapat membuang sesukanya Kartu Pegangan sendiri ke Trash."
   },
   "night-stretcher": {
     "key": "night-stretcher",
@@ -1091,7 +1180,8 @@
     "category": "Trainer",
     "trainerType": "Item",
     "aceSpec": false,
-    "effect": "Put a Pokémon or a Basic Energy card from your discard pile into your hand."
+    "effect": "Put a Pokémon or a Basic Energy card from your discard pile into your hand.",
+    "effectId": "Pilih 1 lembar Pokémon atau Energi Dasar dari Trash sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan."
   },
   "oricorio-ex": {
     "key": "oricorio-ex",
@@ -1111,7 +1201,9 @@
       {
         "type": "Ability",
         "name": "Excited Turbo",
-        "effect": "As often as you like during your turn, if you have any {R} Mega Evolution Pokémon ex in play, you may use this Ability. Attach a Basic {R} Energy card from your hand to 1 of your Benched {R} Pokémon."
+        "effect": "As often as you like during your turn, if you have any {R} Mega Evolution Pokémon ex in play, you may use this Ability. Attach a Basic {R} Energy card from your hand to 1 of your Benched {R} Pokémon.",
+        "nameId": "Excite Turbo",
+        "effectId": "Dapat digunakan berkali-kali pada giliran sendiri jika ada Pokémon Evolusi Mega {ex} tipe {Api} di Arena sendiri. Pilih 1 lembar Energi Dasar {Api} dari Kartu Pegangan sendiri, lalu kenakan pada Pokémon {Api} di Cadangan."
       }
     ],
     "attacks": [
@@ -1122,7 +1214,8 @@
           "Fire",
           "Colorless"
         ],
-        "damage": "110"
+        "damage": "110",
+        "nameId": "Sayap Api"
       }
     ],
     "weaknesses": [
@@ -1152,7 +1245,9 @@
       {
         "type": "Ability",
         "name": "Subjugating Chains",
-        "effect": "Once during your turn, you may switch 1 of your Benched {D} Pokémon, except any Pecharunt ex, with your Active Pokémon. If you do, the new Active Pokémon is now Poisoned. You can't use more than 1 Subjugating Chains Ability each turn."
+        "effect": "Once during your turn, you may switch 1 of your Benched {D} Pokémon, except any Pecharunt ex, with your Active Pokémon. If you do, the new Active Pokémon is now Poisoned. You can't use more than 1 Subjugating Chains Ability each turn.",
+        "nameId": "Rantai Dominasi",
+        "effectId": "Dapat digunakan 1 kali pada giliran sendiri. Pilih 1 Pokémon {Kegelapan} (selain Pecharunt {ex}) di Cadangan sendiri, lalu tukar dengan Pokémon Bertarung. Setelah itu, ubah kondisi Pokémon Bertarung yang baru menjadi Racun. Jika pada giliran ini, Rantai Dominasi lainnya telah digunakan, Ability ini tidak dapat digunakan."
       }
     ],
     "attacks": [
@@ -1163,7 +1258,9 @@
           "Darkness"
         ],
         "damage": "60×",
-        "effect": "This attack does 60 damage for each Prize card your opponent has taken."
+        "effect": "This attack does 60 damage for each Prize card your opponent has taken.",
+        "nameId": "Ledakan Marah-marah",
+        "effectId": "Serangan ini memberikan kerusakan sejumlah 60 untuk tiap lembar Kartu Point yang telah diambil lawan."
       }
     ],
     "weaknesses": [
@@ -1184,7 +1281,8 @@
     "category": "Trainer",
     "trainerType": "Item",
     "aceSpec": false,
-    "effect": "Search your deck for a Pokémon that doesn't have a Rule Box, reveal it, and put it into your hand. Then, shuffle your deck. (Pokémon ex, Pokémon V, etc. have Rule Boxes.)"
+    "effect": "Search your deck for a Pokémon that doesn't have a Rule Box, reveal it, and put it into your hand. Then, shuffle your deck. (Pokémon ex, Pokémon V, etc. have Rule Boxes.)",
+    "effectId": "Pilih 1 lembar Pokémon (selain Pokémon yang memiliki Peraturan) dari Deck sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan. Kemudian, kocok Deck."
   },
   "precious-trolley": {
     "key": "precious-trolley",
@@ -1195,7 +1293,8 @@
     "category": "Trainer",
     "trainerType": "Item",
     "aceSpec": true,
-    "effect": "Search your deck for any number of Basic Pokémon and put them onto your Bench. Then, shuffle your deck."
+    "effect": "Search your deck for any number of Basic Pokémon and put them onto your Bench. Then, shuffle your deck.",
+    "effectId": "Pilih sesukanya Pokémon Basic dari Deck sendiri, lalu masukkan ke Cadangan. Kemudian, kocok Deck."
   },
   "prime-catcher": {
     "key": "prime-catcher",
@@ -1206,7 +1305,8 @@
     "category": "Trainer",
     "trainerType": "Item",
     "aceSpec": true,
-    "effect": "Switch in 1 of your opponent's Benched Pokémon to the Active Spot. If you do, switch your Active Pokémon with 1 of your Benched Pokémon."
+    "effect": "Switch in 1 of your opponent's Benched Pokémon to the Active Spot. If you do, switch your Active Pokémon with 1 of your Benched Pokémon.",
+    "effectId": "Pilih 1 Pokémon Cadangan lawan, lalu tukar dengan Pokémon Bertarung. Setelah itu, tukar Pokémon Bertarung sendiri dengan Pokémon Cadangan."
   },
   "psychic-energy": {
     "key": "psychic-energy",
@@ -1226,7 +1326,8 @@
     "category": "Trainer",
     "trainerType": "Tool",
     "aceSpec": false,
-    "effect": "If the {D} Pokémon this card is attached to is in the Active Spot and is damaged by an attack from your opponent's Pokémon (even if this Pokémon is Knocked Out), place 4 damage counters on the Attacking Pokémon."
+    "effect": "If the {D} Pokémon this card is attached to is in the Active Spot and is damaged by an attack from your opponent's Pokémon (even if this Pokémon is Knocked Out), place 4 damage counters on the Attacking Pokémon.",
+    "effectId": "Saat Pokémon {Kegelapan} yang mengenakan kartu ini ada di Arena Bertarung dan menerima kerusakan akibat serangan dari Pokémon lawan, letakkan 4 Token Kerusakan pada Pokémon yang telah menggunakan serangan."
   },
   "ralts": {
     "key": "ralts",
@@ -1249,14 +1350,17 @@
           "Colorless"
         ],
         "damage": "",
-        "effect": "Draw a card."
+        "effect": "Draw a card.",
+        "nameId": "Mengumpulkan",
+        "effectId": "Ambil 1 kartu dari atas Deck sendiri."
       },
       {
         "name": "Headbutt",
         "cost": [
           "Psychic"
         ],
-        "damage": "10"
+        "damage": "10",
+        "nameId": "Tandukan Kepala"
       }
     ],
     "weaknesses": [
@@ -1282,7 +1386,8 @@
     "category": "Trainer",
     "trainerType": "Item",
     "aceSpec": false,
-    "effect": "Choose 1 of your Basic Pokémon in play. If you have a Stage 2 card in your hand that evolves from that Pokémon, put that card onto the Basic Pokémon to evolve it, skipping the Stage 1. You can't use this card during your first turn or on a Basic Pokémon that was put into play this turn."
+    "effect": "Choose 1 of your Basic Pokémon in play. If you have a Stage 2 card in your hand that evolves from that Pokémon, put that card onto the Basic Pokémon to evolve it, skipping the Stage 1. You can't use this card during your first turn or on a Basic Pokémon that was put into play this turn.",
+    "effectId": "Pilih 1 lembar Pokémon Stage 2 dari Kartu Pegangan sendiri, lalu letakkan ke Pokémon Basic di Arena sendiri yang berevolusi menjadi Pokémon tersebut, lakukan evolusi tanpa perlu melakukan evolusi Stage 1. (Tidak dapat digunakan pada giliran pertama pemain dan pada Pokémon yang baru dimasukkan.)"
   },
   "reshiram": {
     "key": "reshiram",
@@ -1304,7 +1409,8 @@
         "cost": [
           "Fire"
         ],
-        "damage": "30"
+        "damage": "30",
+        "nameId": "Lidah Api"
       },
       {
         "name": "Burning Flare",
@@ -1315,7 +1421,9 @@
           "Fire"
         ],
         "damage": "240",
-        "effect": "This Pokémon also does 60 damage to itself."
+        "effect": "This Pokémon also does 60 damage to itself.",
+        "nameId": "Burning Flare",
+        "effectId": "Pokémon ini juga menerima kerusakan sejumlah 60."
       }
     ],
     "weaknesses": [
@@ -1344,7 +1452,9 @@
       {
         "type": "Ability",
         "name": "Excited Power",
-        "effect": "If you have any {D} Mega Evolution Pokémon ex in play, attacks used by this Pokémon do 120 more damage to your opponent's Active Pokémon (before applying Weakness and Resistance)."
+        "effect": "If you have any {D} Mega Evolution Pokémon ex in play, attacks used by this Pokémon do 120 more damage to your opponent's Active Pokémon (before applying Weakness and Resistance).",
+        "nameId": "Excite Power",
+        "effectId": "Jika ada Pokémon Evolusi Mega {ex} tipe {Kegelapan} di Arena sendiri, kerusakan akibat serangan yang digunakan oleh Pokémon ini kepada Pokémon Bertarung lawan bertambah sejumlah 120."
       }
     ],
     "attacks": [
@@ -1355,7 +1465,8 @@
           "Darkness",
           "Darkness"
         ],
-        "damage": "120"
+        "damage": "120",
+        "nameId": "Taring Hitam Kelam"
       }
     ],
     "weaknesses": [
@@ -1376,7 +1487,8 @@
     "category": "Trainer",
     "trainerType": "Item",
     "aceSpec": false,
-    "effect": "You can use this card only if your opponent has 3 or fewer Prize cards remaining.\n\nYour opponent shuffles their hand and puts it on the bottom of their deck. If they put any cards on the bottom of their deck in this way, they draw 3 cards."
+    "effect": "You can use this card only if your opponent has 3 or fewer Prize cards remaining.\n\nYour opponent shuffles their hand and puts it on the bottom of their deck. If they put any cards on the bottom of their deck in this way, they draw 3 cards.",
+    "effectId": "Kartu ini hanya dapat digunakan saat sisa Kartu Point lawan adalah 3 lembar atau kurang.\nLawan mengocok semua Kartu Pegangannya dengan sisi depan menghadap ke bawah, lalu mengembalikannya ke bawah Deck. Setelah itu, lawan mengambil 3 kartu dari atas Deck."
   },
   "switch": {
     "key": "switch",
@@ -1387,7 +1499,8 @@
     "category": "Trainer",
     "trainerType": "Item",
     "aceSpec": false,
-    "effect": "Switch your Active Pokémon with 1 of your Benched Pokémon."
+    "effect": "Switch your Active Pokémon with 1 of your Benched Pokémon.",
+    "effectId": "Tukar Pokémon Bertarung sendiri dengan Pokémon Cadangan."
   },
   "tatsugiri": {
     "key": "tatsugiri",
@@ -1406,7 +1519,9 @@
       {
         "type": "Ability",
         "name": "Attract Customers",
-        "effect": "Once during your turn, if this Pokémon is in the Active Spot, you may look at the top 6 cards of your deck, reveal a Supporter card you find there, and put it into your hand. Shuffle the other cards back into your deck."
+        "effect": "Once during your turn, if this Pokémon is in the Active Spot, you may look at the top 6 cards of your deck, reveal a Supporter card you find there, and put it into your hand. Shuffle the other cards back into your deck.",
+        "nameId": "Memanggil Pelanggan",
+        "effectId": "Dapat digunakan 1 kali pada giliran sendiri jika Pokémon ini ada di Arena Bertarung. Lihat 6 kartu dari atas Deck sendiri, pilih 1 lembar Supporter di antaranya, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan. Kocok kembali sisa kartu ke Deck."
       }
     ],
     "attacks": [
@@ -1416,7 +1531,8 @@
           "Fire",
           "Water"
         ],
-        "damage": "50"
+        "damage": "50",
+        "nameId": "Berselancar"
       }
     ],
     "weaknesses": [],
@@ -1431,7 +1547,8 @@
     "regulationMark": "J",
     "category": "Energy",
     "energyType": "Special",
-    "effect": "As long as this card is attached to a Pokémon, it provides {P} Energy.\nWhen you attach this card from your hand to a {P} Pokémon, search your deck for up to 2 Basic {P} Pokémon and put them onto your Bench. Then, shuffle your deck."
+    "effect": "As long as this card is attached to a Pokémon, it provides {P} Energy.\nWhen you attach this card from your hand to a {P} Pokémon, search your deck for up to 2 Basic {P} Pokémon and put them onto your Bench. Then, shuffle your deck.",
+    "effectId": "Kartu ini berlaku sebagai 1 Energi {Psychic} selama dikenakan pada Pokémon.\nSaat kartu ini dikenakan dari Kartu Pegangan pada Pokémon {Psychic}, pilih paling banyak 2 lembar Pokémon Basic tipe {Psychic} dari Deck sendiri, lalu masukkan ke Cadangan. Kemudian, kocok Deck."
   },
   "toxel": {
     "key": "toxel",
@@ -1454,7 +1571,9 @@
           "Darkness"
         ],
         "damage": "",
-        "effect": "Search your deck for up to 2 Basic Pokémon and put them onto your Bench. Then, shuffle your deck."
+        "effect": "Search your deck for up to 2 Basic Pokémon and put them onto your Bench. Then, shuffle your deck.",
+        "nameId": "Memanggil Teman",
+        "effectId": "Pilih paling banyak 2 lembar Pokémon Basic dari Deck sendiri, lalu masukkan ke Cadangan. Kemudian, kocok Deck."
       },
       {
         "name": "Playful Kick",
@@ -1462,7 +1581,8 @@
           "Darkness",
           "Colorless"
         ],
-        "damage": "20"
+        "damage": "20",
+        "nameId": "Tendangan Nakal"
       }
     ],
     "weaknesses": [
@@ -1492,7 +1612,9 @@
       {
         "type": "Ability",
         "name": "Sinister Surge",
-        "effect": "Once during your turn, you may use this Ability. Search your deck for a Basic {D} Energy card and attach it to 1 of your Benched {D} Pokémon. Then, shuffle your deck. If you attached Energy to a Pokémon in this way, place 2 damage counters on that Pokémon."
+        "effect": "Once during your turn, you may use this Ability. Search your deck for a Basic {D} Energy card and attach it to 1 of your Benched {D} Pokémon. Then, shuffle your deck. If you attached Energy to a Pokémon in this way, place 2 damage counters on that Pokémon.",
+        "nameId": "Bad Upper",
+        "effectId": "Dapat digunakan 1 kali pada giliran sendiri. Pilih 1 lembar Energi Dasar {Kegelapan} dari Deck sendiri, lalu kenakan pada Pokémon {Kegelapan} di Cadangan. Kemudian, kocok Deck. Setelah itu, letakkan 2 Token Kerusakan pada Pokémon yang telah dikenakan Energi tersebut."
       }
     ],
     "attacks": [
@@ -1503,7 +1625,8 @@
           "Darkness",
           "Colorless"
         ],
-        "damage": "100"
+        "damage": "100",
+        "nameId": "Menepuk"
       }
     ],
     "weaknesses": [
@@ -1536,7 +1659,9 @@
           "Colorless"
         ],
         "damage": "",
-        "effect": "Heal 10 damage from this Pokémon."
+        "effect": "Heal 10 damage from this Pokémon.",
+        "nameId": "Tidak Bergerak",
+        "effectId": "Pulihkan HP Pokémon ini sejumlah 10."
       }
     ],
     "weaknesses": [
@@ -1557,7 +1682,8 @@
     "category": "Trainer",
     "trainerType": "Item",
     "aceSpec": false,
-    "effect": "You can use this card only if you discard 2 other cards from your hand.\n\nSearch your deck for a Pokémon, reveal it, and put it into your hand. Then, shuffle your deck."
+    "effect": "You can use this card only if you discard 2 other cards from your hand.\n\nSearch your deck for a Pokémon, reveal it, and put it into your hand. Then, shuffle your deck.",
+    "effectId": "Kartu ini dapat digunakan jika pemain membuang 2 lembar Kartu Pegangan sendiri ke Trash.\nPilih 1 lembar Pokémon dari Deck sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan. Kemudian, kocok Deck."
   },
   "victini": {
     "key": "victini",
@@ -1581,7 +1707,9 @@
           "Fire"
         ],
         "damage": "120",
-        "effect": "If you have 4 or fewer Benched Pokémon, this attack does nothing."
+        "effect": "If you have 4 or fewer Benched Pokémon, this attack does nothing.",
+        "nameId": "V Force",
+        "effectId": "Jika jumlah Pokémon Cadangan sendiri 4 atau kurang, serangan ini gagal."
       }
     ],
     "weaknesses": [],
@@ -1606,7 +1734,8 @@
     "category": "Trainer",
     "trainerType": "Item",
     "aceSpec": false,
-    "effect": "Attach a Basic {P} Energy card from your discard pile to 1 of your Benched {P} Pokémon."
+    "effect": "Attach a Basic {P} Energy card from your discard pile to 1 of your Benched {P} Pokémon.",
+    "effectId": "Pilih 1 lembar Energi Dasar {Psychic} dari Trash sendiri, lalu kenakan pada Pokémon {Psychic} di Cadangan."
   },
   "zeraora": {
     "key": "zeraora",
@@ -1628,7 +1757,8 @@
         "cost": [
           "Colorless"
         ],
-        "damage": "20"
+        "damage": "20",
+        "nameId": "Mencakar"
       },
       {
         "name": "Thunder Raid",
@@ -1638,7 +1768,9 @@
           "Lightning"
         ],
         "damage": "",
-        "effect": "Discard all Energy from this Pokémon, and this attack does 210 damage to 1 of your opponent's Benched Pokémon ex. (Don't apply Weakness and Resistance for Benched Pokémon.)"
+        "effect": "Discard all Energy from this Pokémon, and this attack does 210 damage to 1 of your opponent's Benched Pokémon ex. (Don't apply Weakness and Resistance for Benched Pokémon.)",
+        "nameId": "Thunder Blitz",
+        "effectId": "Buang semua Energi yang dikenakan pada Pokémon ini ke Trash, serangan ini memberikan kerusakan sejumlah 210 kepada 1 Pokémon {ex} di Cadangan lawan. [Kelemahan dan Resistansi Pokémon Cadangan tidak mempengaruhi jumlah kerusakan.]"
       }
     ],
     "weaknesses": [

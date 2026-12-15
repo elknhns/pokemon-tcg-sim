@@ -6,6 +6,7 @@
  * running heads / tails count. Both players see it; it never blocks the board
  * and goes away on its own. Coins use the flipping player's deck coin.
  */
+import { idName } from "../card-text";
 import { motion, useReducedMotion } from "motion/react";
 import { useEffect, useMemo, useState } from "react";
 import type { LogEntry } from "@/client/net/room-client";
@@ -38,7 +39,7 @@ export function CoinTossHost({ v, log, names, decks }: { v: PlayerView; log: Log
     if (!what) {
       for (let i = last; i >= 0 && !what; i--) {
         const e = log[i].e;
-        if ((e.t === "attack" || e.t === "ability") && e.player === player) what = e.name;
+        if ((e.t === "attack" || e.t === "ability") && e.player === player) what = idName(e.name);
         if (e.t === "turnStart") break;
       }
     }

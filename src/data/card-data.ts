@@ -2,8 +2,8 @@
  * Static card data produced by scripts/build-decks.ts (M0).
  *
  * This is deliberately a *data* shape, not the engine's CardDef: mechanics
- * come verbatim from TCGdex (EN) and visuals/names from the official
- * Indonesian Deck Taktik pages. The engine (M1) compiles these into effects.
+ * come verbatim from TCGdex (EN) and visuals/names/`*Id` texts from the
+ * official Indonesian Deck Taktik pages. The engine (M1) compiles these into effects.
  */
 
 export type EnergyType =
@@ -16,12 +16,18 @@ export interface AttackData {
   /** Raw printed damage, e.g. "90×", "20+", "120", or "" when none. */
   damage: string;
   effect?: string;
+  /** Official Indonesian attack name / effect text (asia.pokemon-card.com/id). */
+  nameId?: string;
+  effectId?: string;
 }
 
 export interface AbilityData {
   name: string;
   type: string;
   effect: string;
+  /** Official Indonesian ability name / effect text. */
+  nameId?: string;
+  effectId?: string;
 }
 
 interface CardBase {
@@ -56,6 +62,8 @@ export interface TrainerData extends CardBase {
   trainerType: "Item" | "Supporter" | "Stadium" | "Tool";
   aceSpec: boolean;
   effect: string;
+  /** Official Indonesian rules text. */
+  effectId?: string;
 }
 
 export interface EnergyData extends CardBase {
@@ -64,6 +72,8 @@ export interface EnergyData extends CardBase {
   /** For basic energy: the type it provides. */
   provides?: EnergyType;
   effect?: string;
+  /** Official Indonesian rules text (special energy only). */
+  effectId?: string;
 }
 
 export type CardData = PokemonData | TrainerData | EnergyData;

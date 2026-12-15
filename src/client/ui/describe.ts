@@ -1,4 +1,5 @@
 /** Indonesian text for cards, actions and events in a PlayerView (M3 debug board; M4 replaces most of it with visuals). */
+import { idName, nameOf } from "./card-text";
 import type { PokemonData } from "@/data/card-data";
 import { card } from "@/engine/catalog";
 import type { Action, GameEvent, InPlay, PlayerId, PlayerView } from "@/engine";
@@ -11,6 +12,8 @@ export type ViewCtx = PlayerView & { prev?: PlayerView | null };
 
 const keyOf = (v: ViewCtx, uid: string) => v.cards[uid] ?? v.prev?.cards[uid];
 export const cardName = (v: ViewCtx, uid: string) => (keyOf(v, uid) ? card(keyOf(v, uid)!).nameId : "kartu tertutup");
+
+const COIN_WHY: Record<string, string> = { firstPlayer: "siapa jalan duluan", confusion: "cek Bingung", burn: "cek Terbakar", sleep: "cek Tertidur" };
 
 export function findMon(v: ViewCtx, id: string): InPlay | null {
   for (const view of [v, v.prev]) {
@@ -38,12 +41,13 @@ export function actionLabel(a: Action, v: PlayerView): string {
     case "attachTool": return `Pasang ${cardName(v, a.card)} → ${monName(v, a.target)}`;
     case "useAbility": {
       const m = findMon(v, a.pokemon);
-      return `Kemampuan ${m ? monData(v, m).abilities[a.ability]?.name : "?"} (${monName(v, a.pokemon)})`;
+      const ab = m ? monData(v, m).abilities[a.ability] : undefined;
+      return `Kemampuan ${ab ? nameOf(ab) : "?"} (${monName(v, a.pokemon)})`;
     }
     case "retreat": return `Mundur, ganti dengan ${me.bench[a.benchIndex] ? monName(v, me.bench[a.benchIndex].id) : "?"}`;
     case "attack": {
       const atk = me.active ? monData(v, me.active).attacks[a.index] : null;
-      return `Serang: ${atk?.name ?? "?"}${atk?.damage ? ` (${atk.damage})` : ""}`;
+      return `Serang: ${atk ? nameOf(atk) : "?"}${atk?.damage ? ` (${atk.damage})` : ""}`;
     }
     case "endTurn": return "Akhiri giliran";
     case "concede": return "Menyerah";
@@ -70,7 +74,7 @@ export const WIN_REASON: Record<string, string> = {
 /** One line per event; null for events not worth a line. */
 export function eventText(e: GameEvent, v: ViewCtx): string | null {
   switch (e.t) {
-    case "coin": return `${who(v, e.player)} lempar koin: ${e.heads ? "sisi depan" : "sisi belakang"} (${e.reason})`;
+    case "coin": return `${who(v, e.player)} lempar koin: ${e.heads ? "sisi depan" : "sisi belakang"}${COIN_WHY[e.reason] ? ` (${COIN_WHY[e.reason]})` : ""}`;
     case "firstPlayer": return `${who(v, e.player)} jalan duluan`;
     case "mulligan": return `${who(v, e.player)} mulligan`;
     case "draw": return `${who(v, e.player)} ambil ${e.cards.length} kartu`;
@@ -81,7 +85,7 @@ export function eventText(e: GameEvent, v: ViewCtx): string | null {
     case "attach": return `${who(v, e.player)} menempel ${cardName(v, e.card)} ke ${monName(v, e.target)}`;
     case "evolve": return `${who(v, e.player)} berevolusi jadi ${cardName(v, e.card)}`;
     case "retreat": return `${who(v, e.player)} mundur ke ${monName(v, e.to)}`;
-    case "attack": return `${who(v, e.player)} menyerang: ${e.name}`;
+    case "attack": return `${who(v, e.player)} menyerang: ${idName(e.name)}`;
     case "damage": return `${monName(v, e.target)} kena ${e.amount} damage${e.weak ? " (Weakness)" : ""}${e.resisted ? " (Resistance)" : ""}`;
     case "condition": return `${monName(v, e.target)} ${e.removed ? "pulih dari" : "jadi"} ${e.condition}`;
     case "ko": return `${monName(v, e.pokemon)} milik ${who(v, e.player).toLowerCase()} Knock Out!`;
@@ -89,7 +93,7 @@ export function eventText(e: GameEvent, v: ViewCtx): string | null {
     case "promote": return `${who(v, e.player)} memajukan ${monName(v, e.pokemon)}`;
     case "playTrainer": return `${who(v, e.player)} memainkan ${card(e.key).nameId}`;
     case "attachTool": return `${who(v, e.player)} memasang ${cardName(v, e.card)}`;
-    case "ability": return `${who(v, e.player)} memakai kemampuan ${e.name}`;
+    case "ability": return `${who(v, e.player)} memakai kemampuan ${idName(e.name)}`;
     case "move": {
       const names = e.keys.map((k) => (k === "?" ? "?" : card(k).nameId)).join(", ");
       const shown = names && !names.startsWith("?") ? ` (${names})` : "";

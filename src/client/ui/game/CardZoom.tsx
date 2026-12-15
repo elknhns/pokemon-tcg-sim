@@ -7,6 +7,7 @@
  *   anything else   → just the card
  * Backdrop tap, the close button or Esc closes it.
  */
+import { nameOf } from "../card-text";
 import { motion, useAnimate, useReducedMotion } from "motion/react";
 import { useEffect, useLayoutEffect, useState, type ReactNode } from "react";
 import type { CardData } from "@/data/card-data";
@@ -168,7 +169,7 @@ function Attached({ v, m, shown, onShow }: { v: PlayerView; m: InPlay; shown: st
 
 const abilityName = (v: PlayerView, monId: string, i: number) => {
   const m = findMon(v, monId);
-  return m ? monData(v, m).abilities[i]?.name ?? "" : "";
+  return m ? nameOf(monData(v, m).abilities[i] ?? { name: "" }) : "";
 };
 
 export function findMon(v: PlayerView, id: string): InPlay | null {

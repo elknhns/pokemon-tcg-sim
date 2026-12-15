@@ -37,6 +37,8 @@ export interface Decklist {
   page: string; // "01".."04"
   nameId: string;
   type: EnergyType;
+  /** Product code on asia.pokemon-card.com/id card search (…/list/?expansionCodes=<code>), source of ID card text. */
+  idProduct: string;
   /** Key visual file stem on the official home page (…/home/kv/<stem>_<hash>.png). */
   kv: string;
   coin: CoinConfig;
@@ -50,7 +52,7 @@ const t = (no: string, qty: number, nameId: string, en: string, tcgdex?: string)
 
 export const DECKLISTS: Decklist[] = [
   {
-    id: "charizard", page: "01", nameId: "Mega Charizard X ex", type: "Fire", kv: "megacharizard",
+    id: "charizard", page: "01", idProduct: "MATL", nameId: "Mega Charizard X ex", type: "Fire", kv: "megacharizard",
     coin: { art: "/coins/charizard.png", colors: ["#7FD3FF", "#1E6FB8"], rim: "#0B2A44", focus: { x: 0.5, y: 0.5, zoom: 2.2 } },
     entries: [
       p("001", 4, "Charmander", "Charmander", 80, ["20"]),
@@ -80,7 +82,7 @@ export const DECKLISTS: Decklist[] = [
     ],
   },
   {
-    id: "gardevoir", page: "02", nameId: "Mega Gardevoir ex", type: "Psychic", kv: "megagardevoir",
+    id: "gardevoir", page: "02", idProduct: "MATS", nameId: "Mega Gardevoir ex", type: "Psychic", kv: "megagardevoir",
     coin: { art: "/coins/gardevoir.png", colors: ["#F6C6FA", "#B04FC0"], rim: "#4A1D52", focus: { x: 0.36, y: 0.3, zoom: 2.2 } },
     entries: [
       p("001", 1, "Clefairy Lillie ex", "Lillie's Clefairy ex", 190, ["20+"]),
@@ -110,7 +112,7 @@ export const DECKLISTS: Decklist[] = [
     ],
   },
   {
-    id: "sharpedo", page: "03", nameId: "Mega Sharpedo ex", type: "Darkness", kv: "megasharpedo",
+    id: "sharpedo", page: "03", idProduct: "MATH", nameId: "Mega Sharpedo ex", type: "Darkness", kv: "megasharpedo",
     coin: { art: "/coins/sharpedo.png", colors: ["#BFB4FF", "#4E3FA8"], rim: "#221A4D", focus: { x: 0.58, y: 0.42, zoom: 1.9 } },
     entries: [
       p("001", 2, "Munkidori", "Munkidori", 110, ["60"]),
@@ -137,7 +139,7 @@ export const DECKLISTS: Decklist[] = [
     ],
   },
   {
-    id: "dragonite", page: "04", nameId: "Mega Dragonite ex", type: "Dragon", kv: "megagragonite",
+    id: "dragonite", page: "04", idProduct: "MATK", nameId: "Mega Dragonite ex", type: "Dragon", kv: "megagragonite",
     coin: { art: "/coins/dragonite.png", colors: ["#FFE6A0", "#C98F16"], rim: "#5A3D05", focus: { x: 0.29, y: 0.55, zoom: 2.0 } },
     entries: [
       p("001", 1, "Keldeo ex", "Keldeo ex", 210, ["30+", "120"]),

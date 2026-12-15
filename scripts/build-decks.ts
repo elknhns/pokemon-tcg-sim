@@ -7,6 +7,7 @@
  *   - src/data/decklists.ts (hand-authored: page order, qty, ID/EN names, fingerprints)
  *   - Official ID pages: asia.pokemon-card.com/id/archive/special/card/mat/
  *   - TCGdex EN API for mechanics
+ *   - Official ID card-search detail pages for Indonesian attack/ability/rules text (scripts/id-text.ts)
  * Outputs (committed, so the app/server build is hermetic)
  *   - src/data/generated/cards.json   Record<cardKey, CardData>
  *   - src/data/generated/decks.json   DeckData[]
@@ -25,6 +26,7 @@ import { DECKLISTS, type DecklistEntry } from "../src/data/decklists";
 import type {
   AttackData, CardData, DeckData, EnergyType, PokemonData, TrainerData, EnergyData,
 } from "../src/data/card-data";
+import { applyIdText, findIdDetail, loadIdProduct } from "./id-text";
 
 const ROOT = path.resolve(__dirname, "..");
 const SITE = "https://asia.pokemon-card.com";
@@ -173,6 +175,12 @@ function toCardData(c: TcgdexCard, e: DecklistEntry): CardData {
   return en;
 }
 
+/** All Indonesian text of a card, for cross-deck consistency checks. */
+const idTextOf = (c: CardData) =>
+  JSON.stringify(c.category === "Pokemon"
+    ? [...c.abilities, ...c.attacks].map((x) => [x.nameId, x.effectId])
+    : c.effectId);
+
 // ---------- images ----------
 
 async function writeCardImages(src: string, deckId: string, no: string) {
@@ -198,6 +206,7 @@ async function main() {
     if (page.length !== deck.entries.length) {
       errors.push(`${deck.id}: page has ${page.length} entries, decklist has ${deck.entries.length}`);
     }
+    const idDetails = await loadIdProduct(deck.idProduct, fetchText);
     const entries: DeckData["entries"] = [];
     await mapLimit(deck.entries, 3, async (e) => {
       const pc = page.find((x) => x.no === e.no);
@@ -205,9 +214,15 @@ async function main() {
       if (pc.qty !== e.qty) errors.push(`${deck.id} ${e.no} ${e.nameId}: qty ${e.qty} ≠ page ×${pc.qty}`);
       try {
         const data = toCardData(await resolveCard(e), e);
+        const idDetail = findIdDetail(idDetails, e, data);
+        if (!idDetail) errors.push(`${deck.id} ${e.no} ${e.nameId}: not in ID product ${deck.idProduct}`);
+        else errors.push(...applyIdText(data, idDetail));
         const prev = cards[data.key];
         if (prev && prev.tcgdexId !== data.tcgdexId) {
           errors.push(`key clash "${data.key}": ${prev.tcgdexId} vs ${data.tcgdexId}`);
+        }
+        if (prev && idTextOf(prev) !== idTextOf(data)) {
+          console.warn(`! ${data.key}: ID text differs between decks; keeping ${deck.id}'s`);
         }
         cards[data.key] = data;
         entries.push({ no: e.no, cardKey: data.key, qty: e.qty, ...(await writeCardImages(pc.src, deck.id, e.no)) });

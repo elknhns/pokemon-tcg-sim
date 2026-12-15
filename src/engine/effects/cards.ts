@@ -56,7 +56,7 @@ export const SCRIPTS: Record<string, CardScript> = {
     abilities: [{
       name: "Evolutionary Guidance", kind: "activated",
       cond: { thisMatches: { hasEnergy: true } },
-      steps: [...searchToHand({ category: "Pokemon", stage: "Evolution" }, 1, "Choose an Evolution Pokémon"), shuffleDeck],
+      steps: [...searchToHand({ category: "Pokemon", stage: "Evolution" }, 1, "Pilih 1 Pokémon Evolusi"), shuffleDeck],
     }],
   },
   eelektrik: {
@@ -64,15 +64,15 @@ export const SCRIPTS: Record<string, CardScript> = {
       name: "Dynamotor", kind: "activated",
       cond: { all: [{ has: { zone: "discard", filter: { basicEnergy: "Lightning" } } }, { has: { pokemon: "myBench" } }] },
       steps: [
-        { op: "choose", as: "e", from: { zone: "discard", filter: { basicEnergy: "Lightning" } }, min: 1, max: 1, label: "Choose a Basic Lightning Energy" },
-        chooseMyBench("t", "Attach it to which Benched Pokémon?"),
+        { op: "choose", as: "e", from: { zone: "discard", filter: { basicEnergy: "Lightning" } }, min: 1, max: 1, label: "Pilih 1 Energi Petir Dasar" },
+        chooseMyBench("t", "Pasang ke Pokémon di Bangku yang mana?"),
         { op: "attach", cards: { var: "e" }, to: { var: "t" } },
       ],
     }],
   },
   emolga: {
     attacks: {
-      0: { steps: [...searchToHand({ basicEnergy: true }, 2, "Choose up to 2 Basic Energy"), shuffleDeck] },
+      0: { steps: [...searchToHand({ basicEnergy: true }, 2, "Pilih hingga 2 Energi Dasar"), shuffleDeck] },
       1: { steps: [dmg(30), { op: "returnToHand", target: "this" }] },
     },
   },
@@ -85,7 +85,7 @@ export const SCRIPTS: Record<string, CardScript> = {
     attacks: {
       0: {
         steps: [
-          { op: "choose", as: "t", from: { pokemon: "oppAll" }, min: 1, max: 1, label: "Choose 1 of your opponent's Pokémon" },
+          { op: "choose", as: "t", from: { pokemon: "oppAll" }, min: 1, max: 1, label: "Pilih 1 Pokémon lawan" },
           { op: "mainDamage", amount: 100, target: { var: "t" } },
         ],
       },
@@ -98,7 +98,7 @@ export const SCRIPTS: Record<string, CardScript> = {
     attacks: {
       0: {
         steps: [
-          ...searchToHand({ anyOf: [{ category: "Pokemon", type: "Fire" }, BASIC_FIRE] }, 3, "Choose up to 3 Fire Pokémon / Basic Fire Energy"),
+          ...searchToHand({ anyOf: [{ category: "Pokemon", type: "Fire" }, BASIC_FIRE] }, 3, "Pilih hingga 3 Pokémon Api / Energi Api Dasar"),
           shuffleDeck,
         ],
       },
@@ -117,7 +117,7 @@ export const SCRIPTS: Record<string, CardScript> = {
     },
   },
   kirlia: {
-    attacks: { 0: { steps: [...searchToHand({ category: "Pokemon" }, 3, "Choose up to 3 Pokémon"), shuffleDeck] } },
+    attacks: { 0: { steps: [...searchToHand({ category: "Pokemon" }, 3, "Pilih hingga 3 Pokémon"), shuffleDeck] } },
   },
   "latias-ex": {
     abilities: [{ name: "Skyliner", kind: "passive", modifiers: [{ mod: "retreatZero", scope: "ownPokemon", filter: { stage: "Basic" } }] }],
@@ -138,7 +138,7 @@ export const SCRIPTS: Record<string, CardScript> = {
     attacks: {
       0: {
         steps: discardForDamage(
-          { op: "choose", as: "d", from: { attachedTo: "myAll", energy: "Fire" }, min: 0, max: 99, label: "Discard any amount of Fire Energy" },
+          { op: "choose", as: "d", from: { attachedTo: "myAll", energy: "Fire" }, min: 0, max: 99, label: "Buang Energi Api sebanyak yang kamu mau" },
           90,
         ),
       },
@@ -149,7 +149,7 @@ export const SCRIPTS: Record<string, CardScript> = {
     attacks: {
       0: {
         steps: discardForDamage(
-          { op: "choose", as: "d", from: { attachedTo: "this" }, min: 0, max: 2, label: "Discard up to 2 Energy" },
+          { op: "choose", as: "d", from: { attachedTo: "this" }, min: 0, max: 2, label: "Buang hingga 2 Energi" },
           120,
         ),
       },
@@ -159,13 +159,13 @@ export const SCRIPTS: Record<string, CardScript> = {
     abilities: [{
       name: "Sky Transport", kind: "activated",
       cond: { has: { pokemon: "myBench" } },
-      steps: [chooseMyBench("t", "Switch in which Benched Pokémon?"), { op: "switchActive", with: { var: "t" } }],
+      steps: [chooseMyBench("t", "Tukar dengan Pokémon di Bangku yang mana?"), { op: "switchActive", with: { var: "t" } }],
     }],
     attacks: {
       0: {
         steps: [
           dmg(330),
-          { op: "choose", as: "d", from: { attachedTo: "this" }, min: 2, max: 2, label: "Discard 2 Energy" },
+          { op: "choose", as: "d", from: { attachedTo: "this" }, min: 2, max: 2, label: "Buang 2 Energi" },
           { op: "move", cards: { var: "d" }, to: "discard" },
         ],
       },
@@ -179,7 +179,7 @@ export const SCRIPTS: Record<string, CardScript> = {
           {
             op: "forEach", in: { var: "bench" }, as: "t",
             do: [
-              { op: "choose", as: "e", from: { zone: "deck", filter: { basicEnergy: "Psychic" } }, min: 0, max: 1, label: "Choose a Basic Psychic Energy for this Pokémon" },
+              { op: "choose", as: "e", from: { zone: "deck", filter: { basicEnergy: "Psychic" } }, min: 0, max: 1, label: "Pilih 1 Energi Psikis Dasar untuk Pokémon ini" },
               { op: "attach", cards: { var: "e" }, to: { var: "t" } },
             ],
           },
@@ -206,7 +206,7 @@ export const SCRIPTS: Record<string, CardScript> = {
   "meowth-ex": {
     abilities: [{
       name: "Last-Ditch Catch", kind: "onBench", sharedLimit: "Last-Ditch",
-      steps: [...searchToHand({ trainerType: "Supporter" }, 1, "Choose a Supporter"), shuffleDeck],
+      steps: [...searchToHand({ trainerType: "Supporter" }, 1, "Pilih 1 kartu Pendukung"), shuffleDeck],
     }],
     attacks: { 0: { steps: [dmg(60), { op: "returnToHand", target: "this" }] } },
   },
@@ -215,9 +215,9 @@ export const SCRIPTS: Record<string, CardScript> = {
       name: "Adrena-Brain", kind: "activated",
       cond: { all: [{ thisMatches: { hasEnergy: "Darkness" } }, { has: { pokemon: "myAll", filter: { damaged: true } } }] },
       steps: [
-        { op: "choose", as: "from", from: { pokemon: "myAll", filter: { damaged: true } }, min: 1, max: 1, label: "Move damage counters from which of your Pokémon?" },
-        { op: "choose", as: "to", from: { pokemon: "oppAll" }, min: 1, max: 1, label: "Move them to which of your opponent's Pokémon?" },
-        { op: "chooseNumber", as: "n", min: 1, max: { min: [3, { counters: "from" }] }, label: "How many damage counters?" },
+        { op: "choose", as: "from", from: { pokemon: "myAll", filter: { damaged: true } }, min: 1, max: 1, label: "Pindahkan penanda kerusakan dari Pokémon-mu yang mana?" },
+        { op: "choose", as: "to", from: { pokemon: "oppAll" }, min: 1, max: 1, label: "Pindahkan ke Pokémon lawan yang mana?" },
+        { op: "chooseNumber", as: "n", min: 1, max: { min: [3, { counters: "from" }] }, label: "Berapa penanda kerusakan?" },
         { op: "moveCounters", from: { var: "from" }, to: { var: "to" }, n: { num: "n" } },
       ],
     }],
@@ -234,8 +234,8 @@ export const SCRIPTS: Record<string, CardScript> = {
         ],
       },
       steps: [
-        { op: "choose", as: "e", from: { zone: "hand", filter: BASIC_FIRE }, min: 1, max: 1, label: "Choose a Basic Fire Energy" },
-        chooseMyBench("t", "Attach it to which Benched Fire Pokémon?", { type: "Fire" }),
+        { op: "choose", as: "e", from: { zone: "hand", filter: BASIC_FIRE }, min: 1, max: 1, label: "Pilih 1 Energi Api Dasar" },
+        chooseMyBench("t", "Pasang ke Pokémon Api di Bangku yang mana?", { type: "Fire" }),
         { op: "attach", cards: { var: "e" }, to: { var: "t" } },
       ],
     }],
@@ -245,7 +245,7 @@ export const SCRIPTS: Record<string, CardScript> = {
       name: "Subjugating Chains", kind: "activated", sharedLimit: "Subjugating Chains",
       cond: { has: { pokemon: "myBench", filter: { type: "Darkness", notKey: "pecharunt-ex" } } },
       steps: [
-        chooseMyBench("t", "Switch in which Benched Darkness Pokémon?", { type: "Darkness", notKey: "pecharunt-ex" }),
+        chooseMyBench("t", "Tukar dengan Pokémon Kegelapan di Bangku yang mana?", { type: "Darkness", notKey: "pecharunt-ex" }),
         { op: "switchActive", with: { var: "t" } },
         { op: "condition", target: { var: "t" }, condition: "Poisoned" },
       ],
@@ -269,25 +269,25 @@ export const SCRIPTS: Record<string, CardScript> = {
       name: "Attract Customers", kind: "activated",
       cond: { all: [{ thisIs: "active" }, { deckCount: "self", gte: 1 }] },
       steps: [
-        { op: "choose", as: "s", from: { zone: "deckTop", count: 6, filter: { trainerType: "Supporter" } }, min: 0, max: 1, label: "Take a Supporter from the top 6 cards" },
+        { op: "choose", as: "s", from: { zone: "deckTop", count: 6, filter: { trainerType: "Supporter" } }, min: 0, max: 1, label: "Ambil 1 kartu Pendukung dari 6 kartu teratas" },
         { op: "move", cards: { var: "s" }, to: "hand", reveal: true },
         shuffleDeck,
       ],
     }],
   },
   toxel: {
-    attacks: { 0: { steps: searchToBench({}, 2, "Choose up to 2 Basic Pokémon") } },
+    attacks: { 0: { steps: searchToBench({}, 2, "Pilih hingga 2 Pokémon Dasar") } },
   },
   toxtricity: {
     abilities: [{
       name: "Sinister Surge", kind: "activated",
       cond: { has: { pokemon: "myBench", filter: { type: "Darkness" } } },
       steps: [
-        { op: "choose", as: "e", from: { zone: "deck", filter: { basicEnergy: "Darkness" } }, min: 0, max: 1, label: "Choose a Basic Darkness Energy" },
+        { op: "choose", as: "e", from: { zone: "deck", filter: { basicEnergy: "Darkness" } }, min: 0, max: 1, label: "Pilih 1 Energi Kegelapan Dasar" },
         {
           op: "if", cond: { varNotEmpty: "e" },
           then: [
-            chooseMyBench("t", "Attach it to which Benched Darkness Pokémon?", { type: "Darkness" }),
+            chooseMyBench("t", "Pasang ke Pokémon Kegelapan di Bangku yang mana?", { type: "Darkness" }),
             { op: "attach", cards: { var: "e" }, to: { var: "t" } },
             { op: "placeCounters", target: { var: "t" }, n: 2 },
           ],
@@ -307,7 +307,7 @@ export const SCRIPTS: Record<string, CardScript> = {
       1: {
         steps: [
           { op: "discardAllEnergy", from: "this" },
-          { op: "choose", as: "t", from: { pokemon: "oppBench", filter: { ex: true } }, min: 1, max: 1, label: "Choose 1 of your opponent's Benched Pokémon ex" },
+          { op: "choose", as: "t", from: { pokemon: "oppBench", filter: { ex: true } }, min: 1, max: 1, label: "Pilih 1 Pokémon ex di Bangku lawan" },
           { op: "mainDamage", amount: 210, target: { var: "t" } },
         ],
       },
@@ -322,20 +322,20 @@ export const SCRIPTS: Record<string, CardScript> = {
     trainer: {
       cond: { has: { pokemon: "oppBench" } },
       steps: [
-        { op: "choose", as: "t", from: { pokemon: "oppBench" }, min: 1, max: 1, label: "Switch in which of your opponent's Benched Pokémon?" },
+        { op: "choose", as: "t", from: { pokemon: "oppBench" }, min: 1, max: 1, label: "Tukar dengan Pokémon di Bangku lawan yang mana?" },
         { op: "gust", target: { var: "t" } },
       ],
     },
   },
   "buddy-buddy-poffin": {
-    trainer: { cond: { benchCount: "self", lte: 4 }, steps: searchToBench({ maxHp: 70 }, 2, "Choose up to 2 Basic Pokémon with 70 HP or less") },
+    trainer: { cond: { benchCount: "self", lte: 4 }, steps: searchToBench({ maxHp: 70 }, 2, "Pilih hingga 2 Pokémon Dasar dengan HP 70 atau kurang") },
   },
   dawn: {
     trainer: {
       steps: [
-        ...searchToHand({ category: "Pokemon", stage: "Basic" }, 1, "Choose a Basic Pokémon", "b"),
-        ...searchToHand({ category: "Pokemon", stage: "Stage1" }, 1, "Choose a Stage 1 Pokémon", "s1"),
-        ...searchToHand({ category: "Pokemon", stage: "Stage2" }, 1, "Choose a Stage 2 Pokémon", "s2"),
+        ...searchToHand({ category: "Pokemon", stage: "Basic" }, 1, "Pilih 1 Pokémon Dasar", "b"),
+        ...searchToHand({ category: "Pokemon", stage: "Stage1" }, 1, "Pilih 1 Pokémon Tahap 1", "s1"),
+        ...searchToHand({ category: "Pokemon", stage: "Stage2" }, 1, "Pilih 1 Pokémon Tahap 2", "s2"),
         shuffleDeck,
       ],
     },
@@ -344,7 +344,7 @@ export const SCRIPTS: Record<string, CardScript> = {
     trainer: {
       cond: { has: { zone: "discard", filter: { basicEnergy: true } } },
       steps: [
-        { op: "choose", as: "e", from: { zone: "discard", filter: { basicEnergy: true } }, min: 1, max: 5, label: "Choose up to 5 Basic Energy" },
+        { op: "choose", as: "e", from: { zone: "discard", filter: { basicEnergy: true } }, min: 1, max: 5, label: "Pilih hingga 5 Energi Dasar" },
         { op: "move", cards: { var: "e" }, to: "deck" },
         shuffleDeck,
       ],
@@ -354,19 +354,19 @@ export const SCRIPTS: Record<string, CardScript> = {
     trainer: {
       cond: { has: { zone: "discard", filter: { basicEnergy: true } } },
       steps: [
-        { op: "choose", as: "e", from: { zone: "discard", filter: { basicEnergy: true } }, min: 1, max: 2, label: "Choose up to 2 Basic Energy" },
+        { op: "choose", as: "e", from: { zone: "discard", filter: { basicEnergy: true } }, min: 1, max: 2, label: "Pilih hingga 2 Energi Dasar" },
         { op: "move", cards: { var: "e" }, to: "hand" },
       ],
     },
   },
   firebreather: {
-    trainer: { steps: [...searchToHand(BASIC_FIRE, 7, "Choose up to 7 Basic Fire Energy"), shuffleDeck] },
+    trainer: { steps: [...searchToHand(BASIC_FIRE, 7, "Pilih hingga 7 Energi Api Dasar"), shuffleDeck] },
   },
   hilda: {
     trainer: {
       steps: [
-        ...searchToHand({ category: "Pokemon", stage: "Evolution" }, 1, "Choose an Evolution Pokémon", "p"),
-        ...searchToHand({ category: "Energy" }, 1, "Choose an Energy card", "e"),
+        ...searchToHand({ category: "Pokemon", stage: "Evolution" }, 1, "Pilih 1 Pokémon Evolusi", "p"),
+        ...searchToHand({ category: "Energy" }, 1, "Pilih 1 kartu Energi", "e"),
         shuffleDeck,
       ],
     },
@@ -375,7 +375,7 @@ export const SCRIPTS: Record<string, CardScript> = {
     trainer: {
       cond: { handCount: "self", gte: 1 },
       steps: [
-        { op: "choose", as: "d", from: { zone: "hand" }, min: 1, max: 1, label: "Discard a card from your hand" },
+        { op: "choose", as: "d", from: { zone: "hand" }, min: 1, max: 1, label: "Buang 1 kartu dari tanganmu" },
         { op: "move", cards: { var: "d" }, to: "discard" },
         { op: "drawUntil", n: 6 },
       ],
@@ -393,7 +393,7 @@ export const SCRIPTS: Record<string, CardScript> = {
     trainer: {
       cond: { deckCount: "self", gte: 1 },
       steps: [
-        { op: "choose", as: "d", from: { zone: "hand" }, min: 0, max: 99, label: "Discard any number of cards (optional)" },
+        { op: "choose", as: "d", from: { zone: "hand" }, min: 0, max: 99, label: "Buang kartu sebanyak yang kamu mau (boleh tidak)" },
         { op: "move", cards: { var: "d" }, to: "discard" },
         { op: "drawUntil", n: 5 },
       ],
@@ -403,26 +403,26 @@ export const SCRIPTS: Record<string, CardScript> = {
     trainer: {
       cond: { has: { zone: "discard", filter: { anyOf: [{ category: "Pokemon" }, { basicEnergy: true }] } } },
       steps: [
-        { op: "choose", as: "c", from: { zone: "discard", filter: { anyOf: [{ category: "Pokemon" }, { basicEnergy: true }] } }, min: 1, max: 1, label: "Choose a Pokémon or Basic Energy" },
+        { op: "choose", as: "c", from: { zone: "discard", filter: { anyOf: [{ category: "Pokemon" }, { basicEnergy: true }] } }, min: 1, max: 1, label: "Pilih 1 Pokémon atau Energi Dasar" },
         { op: "move", cards: { var: "c" }, to: "hand" },
       ],
     },
   },
   "poke-pad": {
-    trainer: { steps: [...searchToHand({ category: "Pokemon", ruleBox: false }, 1, "Choose a Pokémon without a Rule Box"), shuffleDeck] },
+    trainer: { steps: [...searchToHand({ category: "Pokemon", ruleBox: false }, 1, "Pilih 1 Pokémon tanpa Kotak Aturan"), shuffleDeck] },
   },
   "precious-trolley": {
-    trainer: { cond: { benchCount: "self", lte: 4 }, steps: searchToBench({}, 5, "Choose any number of Basic Pokémon") },
+    trainer: { cond: { benchCount: "self", lte: 4 }, steps: searchToBench({}, 5, "Pilih Pokémon Dasar sebanyak yang kamu mau") },
   },
   "prime-catcher": {
     trainer: {
       cond: { has: { pokemon: "oppBench" } },
       steps: [
-        { op: "choose", as: "t", from: { pokemon: "oppBench" }, min: 1, max: 1, label: "Switch in which of your opponent's Benched Pokémon?" },
+        { op: "choose", as: "t", from: { pokemon: "oppBench" }, min: 1, max: 1, label: "Tukar dengan Pokémon di Bangku lawan yang mana?" },
         { op: "gust", target: { var: "t" } },
         {
           op: "if", cond: { has: { pokemon: "myBench" } },
-          then: [chooseMyBench("m", "Switch in which of your Benched Pokémon?"), { op: "switchActive", with: { var: "m" } }],
+          then: [chooseMyBench("m", "Tukar dengan Pokémon di Bangkumu yang mana?"), { op: "switchActive", with: { var: "m" } }],
         },
       ],
     },
@@ -431,8 +431,8 @@ export const SCRIPTS: Record<string, CardScript> = {
     trainer: {
       cond: { canRareCandy: true },
       steps: [
-        { op: "choose", as: "b", from: { rareCandyBasic: true }, min: 1, max: 1, label: "Choose a Basic Pokémon to evolve" },
-        { op: "choose", as: "s2", from: { rareCandyStage2For: "b" }, min: 1, max: 1, label: "Choose the Stage 2 card" },
+        { op: "choose", as: "b", from: { rareCandyBasic: true }, min: 1, max: 1, label: "Pilih Pokémon Dasar yang akan berevolusi" },
+        { op: "choose", as: "s2", from: { rareCandyStage2For: "b" }, min: 1, max: 1, label: "Pilih kartu Tahap 2" },
         { op: "evolveSkip", basic: { var: "b" }, stage2: { var: "s2" } },
       ],
     },
@@ -449,16 +449,16 @@ export const SCRIPTS: Record<string, CardScript> = {
   switch: {
     trainer: {
       cond: { has: { pokemon: "myBench" } },
-      steps: [chooseMyBench("t", "Switch in which Benched Pokémon?"), { op: "switchActive", with: { var: "t" } }],
+      steps: [chooseMyBench("t", "Tukar dengan Pokémon di Bangku yang mana?"), { op: "switchActive", with: { var: "t" } }],
     },
   },
   "ultra-ball": {
     trainer: {
       cond: { handCount: "self", gte: 2 },
       steps: [
-        { op: "choose", as: "d", from: { zone: "hand" }, min: 2, max: 2, label: "Discard 2 cards from your hand" },
+        { op: "choose", as: "d", from: { zone: "hand" }, min: 2, max: 2, label: "Buang 2 kartu dari tanganmu" },
         { op: "move", cards: { var: "d" }, to: "discard" },
-        ...searchToHand({ category: "Pokemon" }, 1, "Choose a Pokémon"),
+        ...searchToHand({ category: "Pokemon" }, 1, "Pilih 1 Pokémon"),
         shuffleDeck,
       ],
     },
@@ -472,8 +472,8 @@ export const SCRIPTS: Record<string, CardScript> = {
         ],
       },
       steps: [
-        { op: "choose", as: "e", from: { zone: "discard", filter: { basicEnergy: "Psychic" } }, min: 1, max: 1, label: "Choose a Basic Psychic Energy" },
-        chooseMyBench("t", "Attach it to which Benched Psychic Pokémon?", { type: "Psychic" }),
+        { op: "choose", as: "e", from: { zone: "discard", filter: { basicEnergy: "Psychic" } }, min: 1, max: 1, label: "Pilih 1 Energi Psikis Dasar" },
+        chooseMyBench("t", "Pasang ke Pokémon Psikis di Bangku yang mana?", { type: "Psychic" }),
         { op: "attach", cards: { var: "e" }, to: { var: "t" } },
       ],
     },
@@ -490,7 +490,7 @@ export const SCRIPTS: Record<string, CardScript> = {
     energy: {
       onAttachFromHand: {
         if: { type: "Psychic" },
-        steps: searchToBench({ type: "Psychic" }, 2, "Choose up to 2 Basic Psychic Pokémon"),
+        steps: searchToBench({ type: "Psychic" }, 2, "Pilih hingga 2 Pokémon Psikis Dasar"),
       },
     },
   },

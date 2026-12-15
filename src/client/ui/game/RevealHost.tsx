@@ -4,6 +4,7 @@
  * the found cards are shown here for a second before they disappear into
  * their hand (engine `move` events with `reveal`). It never blocks the board.
  */
+import { idName } from "../card-text";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useMemo, useState } from "react";
 import type { LogEntry } from "@/client/net/room-client";
@@ -25,7 +26,7 @@ export function RevealHost({ v, log, name }: { v: PlayerView; log: LogEntry[]; n
       if ((e.t === "playTrainer" || e.t === "ability" || e.t === "attack") && e.player !== v.you) src = e;
       if (e.t === "turnStart") break;
     }
-    const via = !src ? null : src.t === "playTrainer" ? card(src.key).nameId : src.t === "ability" || src.t === "attack" ? src.name : null;
+    const via = !src ? null : src.t === "playTrainer" ? card(src.key).nameId : src.t === "ability" || src.t === "attack" ? idName(src.name) : null;
     return { at, keys, via };
   }, [log, v.you]);
   const [seen, setSeen] = useState(-1);

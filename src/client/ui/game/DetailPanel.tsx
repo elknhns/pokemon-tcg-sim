@@ -5,6 +5,7 @@
  * left and Retreat bottom right. Attacks are buttons only on your own Active
  * Pokémon; one you can't pay keeps its met cost pips lit and the rest dashed.
  */
+import { nameOf, RulesText, textOf } from "../card-text";
 import type { Action, InPlay, PlayerId, PlayerView } from "@/engine";
 import { card } from "@/engine/catalog";
 import { costPips, damagePreview, energyIcon, monData, monProvides, TYPE_ID } from "./model";
@@ -41,10 +42,10 @@ export function DetailPanel({ v, m, legal, act }: { v: PlayerView; m: InPlay; le
           <div key={ab.name} className="flex flex-col gap-1 rounded-xl border border-rose-400/40 bg-rose-950/30 px-3 py-2.5">
             <span className="flex items-center gap-2">
               <span className="rounded bg-rose-600 px-1.5 text-[10px] font-bold">Kemampuan</span>
-              <span className="flex-1 text-sm font-bold">{ab.name}</span>
+              <span className="flex-1 text-sm font-bold">{nameOf(ab)}</span>
               {a && <button type="button" className="rounded-lg bg-[#F5C443] px-3 py-1 text-xs font-bold text-slate-950" onClick={() => act(a)}>Pakai</button>}
             </span>
-            <span className="text-xs leading-snug text-slate-300">{ab.effect}</span>
+            <RulesText text={textOf(ab)} className="text-xs leading-snug text-slate-300" />
           </div>
         );
       })}
@@ -60,10 +61,10 @@ export function DetailPanel({ v, m, legal, act }: { v: PlayerView; m: InPlay; le
                 // eslint-disable-next-line @next/next/no-img-element -- small static icon
                 ? <img key={j} src={energyIcon(t)} alt={`${TYPE_ID[t]}, terpenuhi`} className="size-5" />
                 : <span key={j} role="img" aria-label={`${TYPE_ID[t]}, belum terpenuhi`} className="inline-block size-4 rounded-full border-2 border-dashed border-slate-400" />)}
-              <span className={`ml-1 flex-1 text-left text-sm font-bold ${a ? "" : "text-slate-400"}`}>{atk.name}</span>
+              <span className={`ml-1 flex-1 text-left text-sm font-bold ${a ? "" : "text-slate-400"}`}>{nameOf(atk)}</span>
               <span className={`font-[family-name:var(--font-dmg)] text-lg font-bold ${a ? "text-[#F5C443]" : "text-slate-400"}`}>{dmg}</span>
             </span>
-            {atk.effect && <span className={`text-left text-xs leading-snug ${a ? "text-slate-300" : "text-slate-400"}`}>{atk.effect}</span>}
+            {textOf(atk) && <RulesText text={textOf(atk)} className={`text-left text-xs leading-snug ${a ? "text-slate-300" : "text-slate-400"}`} />}
           </>
         );
         return a ? (
