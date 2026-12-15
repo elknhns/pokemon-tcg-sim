@@ -1,6 +1,6 @@
 # Plan: Rebuild — Deck Taktik Evolusi Mega (online-first)
 
-Branch: `rebuild/mega-evolution` · Status: **M0 ✅ · M1 ✅ · M2 ✅ (efek 64 kartu, 0 custom) · M3 ✅ (room online, live di Cloudflare) · M4 ✅ (papan, belum polish lobby) · M5 berikutnya**
+Branch: `rebuild/mega-evolution` · Status: **M0 ✅ · M1 ✅ · M2 ✅ (efek 64 kartu, 0 custom) · M3 ✅ (room online, live di Cloudflare) · M4 ✅ (papan + lobby) · M5 🚧 (polish selesai, tinggal deploy publik + playtest manusia)**
 
 ## 1. Scope
 
@@ -227,6 +227,17 @@ Satu route `/r/[code]` untuk 2–8: halaman berganti komponen berdasarkan `room.
 - Catatan teknis: kelas CSS custom di `globals.css` harus `@utility` (Tailwind v4 membuang aturan kelas biasa); jangan beri `style` motion nilai `undefined` (nilai lama tertahan) — pakai `"none"`; container papan `overflow-clip` supaya fokus tombol tidak menggulir papan.
 - Belum: layar lobby/pilih deck/koin masih gaya M3 (§6.1 #2–4); mundur lewat drag Arena → Bangku (sekarang tap Mundur → ketuk Bangku); slot Stadion (engine belum punya Stadion); teks efek & label prompt masih EN; alur Mundur & Kemampuan belum diuji end-to-end di browser.
 
+### Implementasi (M5)
+
+- **Teks kartu resmi ID**: `scripts/id-text.ts` (bagian `npm run build:decks`) mengambil nama serangan/kemampuan & teks efek dari produk deck di asia.pokemon-card.com/id (`expansionCodes` MATL/MATS/MATH/MATK, dicocokkan per nomor kartu + cek HP/jumlah & damage serangan) → `nameId`/`effectId` di `cards.json` (61/61 serangan+kemampuan, 25/25 Trainer/Energi Spesial). UI: `src/client/ui/card-text.tsx` (`nameOf`, `textOf`, `idName` untuk nama di event engine, `RulesText` menggambar `{R}`/`{Api}`/`{ex}` sebagai ikon). Label prompt efek di `cards.ts` sudah Bahasa Indonesia.
+- **Log tahan refresh**: room menyimpan ≤200 event terakhir (`RoomState.history`, bertag versi); `game` saat reconnect membawa `history` (diredaksi per kursi). Client mengisi log dari situ (`replayed: true`) — hanya untuk teks log, tidak memutar animasi.
+- **Kiriman saat reconnect**: PartySocket mengirim antrean pesannya *sebelum* `hello`, jadi klik saat koneksi tersambung ulang hilang ("Kirim hello dulu"). `RoomClient` kini menahan pesan sampai `welcome`.
+- **Animasi**: lempar koin (TCG Pocket style), KO (HP habis → cap KO → kartu terbang ke Trash, prompt menunggu), mulligan (tangan dibuka ke dua pemain → kembali ke deck → kocok → ambil), picker wheel untuk jumlah. Sandbox dev: `/dev/sandbox?s=oricorio|kangaskhan|ko|mulligan`.
+- **Rematch**: diuji di browser (menyerah → dua-duanya "Main lagi" → kembali ke pilih deck, deck tetap terpilih) + unit test (history dibersihkan).
+- **Timer giliran**: diputuskan **tidak ada**; cukup forfeit 5 menit saat terputus.
+- **Playtest otomatis 4×4**: `npm run sim -- 200` = 3.200 game acak, semua selesai, 0 pelanggaran invariant. Teks yang tidak terpakai oleh simulasi hanya kemampuan pasif / Tool (tercakup test kartu) dan serangan vanilla.
+- Belum: Deployment Protection Vercel dimatikan pemilik → URL publik; playtest manusia 4 deck; pesan error engine (aksi ilegal) masih EN, tapi UI tidak menawarkan aksi ilegal.
+
 ## 7. Struktur folder baru
 
 ```
@@ -260,6 +271,6 @@ Kode lama tidak dihapus di awal: sudah dipindah ke `src/legacy/` (import `@/lega
 | M2 ✅ | Effect DSL + interpreter + modifier, semua kartu 4 deck — `src/engine/effects/`, `npm run coverage:cards` | coverage 64/64 (0 custom), 72 test kartu, `npm run sim` 1.600 game acak tanpa pelanggaran invariant |
 | M3 ✅ | Room server + protokol + redaksi view + reconnect — `src/server/`, `party/`, `/r/[code]` | 2 tab browser main sampai selesai, refresh tidak merusak game |
 | M4 ✅ | UI board responsive + DnD + prompt generik + animasi dasar — `src/client/ui/game/` | main penuh di desktop & mobile (375px) |
-| M5 | Polish: log, timer, rematch, deploy | deploy publik, playtest 4 deck × 4 deck |
+| M5 🚧 | Polish: log, rematch, teks ID, animasi, deploy (tanpa timer giliran) | deploy publik, playtest 4 deck × 4 deck (otomatis ✅, manusia belum) |
 
 Testing: Vitest unit (rules, tiap kartu), property test (fast-check: kartu tidak pernah hilang/duplikat, total 60 terjaga, view tidak bocor hidden info), integration test server (2 client simulasi).
