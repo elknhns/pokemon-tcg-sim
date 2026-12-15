@@ -34,7 +34,8 @@ export type RoomPhase = "lobby" | "playing" | "finished";
 export type ClientMsg =
   /** First message on every (re)connect. `token` reclaims a seat. */
   | { t: "hello"; name: string; token?: string }
-  | { t: "pickDeck"; deck: DeckId }
+  /** "random": the deck is drawn when the game starts (not even you know it until then). */
+  | { t: "pickDeck"; deck: DeckId | "random" }
   /** Lock in (or unlock) the picked deck. The game starts when both seats are ready. */
   | { t: "ready"; ready: boolean }
   /** A game action. `seq` is echoed back in error/game messages. */
@@ -51,6 +52,8 @@ export interface SeatView {
   ready: boolean;
   /** Your own deck always; the opponent's only once the game has started. */
   deck: DeckId | null;
+  /** You picked a random deck (your own seat, in the lobby): `deck` is drawn at the start. */
+  random?: boolean;
 }
 
 export interface RoomView {

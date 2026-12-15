@@ -29,8 +29,10 @@ export function PromptHost({ v, pr, act }: { v: PlayerView; pr: Prompt; act: (a:
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/55 md:items-center" role="dialog" aria-modal="true" aria-label={title(pr)}>
       <motion.div initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }}
-        className="flex max-h-[85vh] w-full flex-col gap-3 overflow-y-auto rounded-t-3xl bg-[#151B2E] p-5 text-slate-100 shadow-2xl md:max-w-xl md:rounded-3xl">
-        <div className="flex items-start justify-between gap-3">
+        // Capped to the visible height (dvh: a phone's browser bars excluded). Only a long list of cards scrolls,
+        // so the button under it always stays on screen.
+        className="flex max-h-[85dvh] w-full flex-col gap-4 overflow-y-auto rounded-t-3xl bg-[#151B2E] px-6 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-slate-100 shadow-2xl md:max-w-xl md:rounded-3xl md:p-7">
+        <div className="flex shrink-0 items-start justify-between gap-3">
           <h2 className="text-base font-bold">{title(pr)}</h2>
           <button type="button" className="shrink-0 text-xs text-slate-400 underline" onClick={() => setPeek(true)}>Lihat papan</button>
         </div>
@@ -155,7 +157,7 @@ function Choose({ v, pr, resolve }: {
     <>
       {target && (
         // "For this Pokémon": its card, so the player knows which one the pick goes to.
-        <div className="flex items-center gap-3 rounded-2xl bg-[#0B1020]/60 p-2 ring-1 ring-[#7DD3FC]/50">
+        <div className="flex shrink-0 items-center gap-3 rounded-2xl bg-[#0B1020]/60 p-2 ring-1 ring-[#7DD3FC]/50">
           <CardFace cardKey={target.key} width={72} />
           <div className="flex flex-col text-sm">
             <span className="text-xs text-slate-400">Untuk Pokémon</span>
@@ -163,10 +165,11 @@ function Choose({ v, pr, resolve }: {
           </div>
         </div>
       )}
-      <p className="text-xs text-slate-400">
+      <p className="shrink-0 text-xs text-slate-400">
         {none ? "Tidak ada kartu yang bisa diambil." : <>Pilih {pr.min === pr.max ? pr.min : `${pr.min}–${pr.max}`} · terpilih {picks.length}</>}
       </p>
-      <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+      {/* The one part that scrolls (a deck search can list dozens); padded so a picked card's ring isn't cut off. */}
+      <div className="-mx-1.5 grid min-h-0 shrink grid-cols-3 gap-2.5 overflow-y-auto p-1.5 sm:grid-cols-4">
         {all.map((id) => {
           const f = face(id);
           const on = picks.includes(id);
@@ -180,7 +183,7 @@ function Choose({ v, pr, resolve }: {
           );
         })}
       </div>
-      <button type="button" disabled={!ok} className={`${big} bg-[#F5C443] text-slate-950 disabled:opacity-40`}
+      <button type="button" disabled={!ok} className="h-12 shrink-0 rounded-2xl bg-[#F5C443] text-sm font-bold text-slate-950 disabled:opacity-40"
         onClick={() => resolve({ kind: "effectChoose", picks })}>
         {none ? "OK" : picks.length === 0 && pr.min === 0 ? "Lewati" : "Selesai"}
       </button>

@@ -18,23 +18,24 @@ import type { GameEvent, PlayerId, PlayerView } from "@/engine";
 import { cardArt } from "./model";
 
 type Box = { x: number; y: number; w: number; h: number };
-type Loc = { z: "hand" } | { z: "trash"; p: PlayerId } | { z: "mon"; id: string; part: "stack" | "energy" | "tool" };
+/** "played": a Trainer shown on the field while it resolves (it's already in the discard pile in the view). */
+type Loc = { z: "hand" } | { z: "trash"; p: PlayerId } | { z: "played" } | { z: "mon"; id: string; part: "stack" | "energy" | "tool" };
 
 const MS = 480;
 /** Card height / width. */
 const CARD_H = 88 / 63;
 const STAGGER = 70;
-/** How long a deck riffle takes (Riffle.tsx), before cards dealt from the reshuffled deck fly. */
-export const SHUFFLE_MS = 1000;
+/** How long the board's deck riffle takes (BOARD_RIFFLE_S in Riffle.tsx), before cards dealt from the reshuffled deck fly. */
+export const SHUFFLE_MS = 1600;
 /** How long `n` cards take to fly, one after another. */
 export const legMs = (n: number) => (n ? MS + (n - 1) * STAGGER : 0);
-const ANCHORS = "[data-card],[data-trash],[data-mon],[data-deck],[data-prize],[data-hand-anchor]";
+const ANCHORS = "[data-card],[data-trash],[data-mon],[data-deck],[data-prize],[data-hand-anchor],[data-played]";
 
 const ownerOf = (uid: string): PlayerId => (Number(/^\D*(\d)/.exec(uid)?.[1] ?? 0) === 1 ? 1 : 0);
-const locKey = (l: Loc | undefined) => (!l ? "" : l.z === "hand" ? "hand" : l.z === "trash" ? `trash:${l.p}` : `mon:${l.id}:${l.part}`);
+const locKey = (l: Loc | undefined) => (!l ? "" : l.z === "hand" || l.z === "played" ? l.z : l.z === "trash" ? `trash:${l.p}` : `mon:${l.id}:${l.part}`);
 
 /** Where every card this player can see currently is. */
-function locate(v: PlayerView): Map<string, Loc> {
+function locate(v: PlayerView, played: string | null): Map<string, Loc> {
   const out = new Map<string, Loc>();
   for (const u of v.players[v.you].hand ?? []) out.set(u, { z: "hand" });
   v.players.forEach((pl, p) => {
@@ -46,6 +47,7 @@ function locate(v: PlayerView): Map<string, Loc> {
       if (m.tool) out.set(m.tool, { z: "mon", id: m.id, part: "tool" });
     }
   });
+  if (played && out.has(played)) out.set(played, { z: "played" });
   return out;
 }
 
@@ -57,6 +59,7 @@ function anchorKey(el: HTMLElement): string | null {
   if (d.deck) return `deck:${d.deck}`;
   if (d.prize) return `prize:${d.prize}`;
   if (d.handAnchor) return `hand:${d.handAnchor}`;
+  if (d.played) return `played:${d.played}`;
   return null;
 }
 
@@ -146,6 +149,8 @@ export interface FlightOpts {
   quiet?: boolean;
   /** A turn starts in this update: its draw waits this long (for the turn banner). */
   turnDrawAt?: number;
+  /** The Trainer card shown on the field (`data-played`), not yet in the discard pile as far as the board goes. */
+  played?: string | null;
 }
 
 /**
@@ -153,23 +158,24 @@ export interface FlightOpts {
  * @param skip cards another animation already moves (Knock Out flights)
  */
 export function useCardFlights(v: PlayerView, events: GameEvent[], skip: Set<string>, opts: FlightOpts = {}) {
-  const prev = useRef<{ v: PlayerView; locs: Map<string, Loc>; boxes: Map<string, Box> } | null>(null);
-  const { quiet = false, turnDrawAt = 0 } = opts;
+  const prev = useRef<{ v: PlayerView; played: string | null; locs: Map<string, Loc>; boxes: Map<string, Box> } | null>(null);
+  const { quiet = false, turnDrawAt = 0, played = null } = opts;
 
   useLayoutEffect(() => {
     const before = prev.current;
-    const locs = locate(v);
+    const locs = locate(v, played);
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    if (before && before.v !== v && before.v.you === v.you && !reduce && !quiet) {
+    // A new view, or the same one with the played Trainer leaving the field for the discard pile.
+    if (before && (before.v !== v || before.played !== played) && before.v.you === v.you && !reduce && !quiet) {
       // Event-only flights (hidden cards) once per server update, not again for each Knock Out ghost step.
       fly(plan(before, v, locs, before.v.version !== v.version ? events : [], skip, turnDrawAt));
     }
-    prev.current = { v, locs, boxes: measure() };
+    prev.current = { v, played, locs, boxes: measure() };
     // Motion's own layout animations (hand fanning out, bench reordering) settle after this; measure again then.
     const t = setTimeout(() => prev.current && prev.current.v === v && (prev.current.boxes = measure()), 700);
     return () => clearTimeout(t);
-  }, [v, events, skip, quiet, turnDrawAt]);
+  }, [v, events, skip, quiet, turnDrawAt, played]);
 
   useLayoutEffect(() => {
     const re = () => prev.current && (prev.current.boxes = measure());
@@ -310,6 +316,7 @@ function plan(
     if (!a) from = fromHint.get(u) ?? (ownerOf(u) === me ? deck(me) : hand(opp)) ?? undefined;
     else if (a.z === "hand") from = old.get(`card:${u}`) ?? (b?.z === "hand" ? undefined : handStrip(me));
     else if (a.z === "trash") from = old.get(`trash:${a.p}`);
+    else if (a.z === "played") from = old.get(`played:${u}`);
     else {
       const m = old.get(`mon:${a.id}`);
       from = m && part(m, a);
@@ -324,6 +331,11 @@ function plan(
       hide = document.querySelector<HTMLElement>(`[data-card="${u}"]`);
       to = handBox(hide);
     } else if (b.z === "trash") to = box(document.querySelector(`[data-trash="${b.p}"]`));
+    else if (b.z === "played") {
+      // Shown on the field once it lands there.
+      hide = document.querySelector<HTMLElement>(`[data-played="${u}"]`);
+      to = box(hide);
+    }
     else if (b.part !== "stack") {
       // An Energy pip / Tool badge: hidden until the card lands on it, so it isn't there before the card is.
       hide = document.querySelector<HTMLElement>(b.part === "energy" ? `[data-energy="${u}"]` : `[data-tool="${u}"]`);

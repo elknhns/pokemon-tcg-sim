@@ -20,6 +20,8 @@ export interface Seat {
   token: string;
   name: string;
   deck: DeckId | null;
+  /** Picked "random": `deck` is drawn when each game starts. */
+  random?: boolean;
   ready: boolean;
   /** When the last socket of this seat closed; null while connected. */
   disconnectedAt: number | null;
@@ -91,9 +93,10 @@ export function roomView(r: RoomState, you: PlayerId | null): RoomView {
       s && {
         name: s.name,
         connected: s.disconnectedAt === null,
-        hasDeck: s.deck !== null,
+        hasDeck: s.deck !== null || !!s.random,
         ready: s.ready,
         deck: started || i === you ? s.deck : null,
+        ...(i === you && !started && s.random ? { random: true } : {}),
       }) as RoomView["seats"],
     rematch: r.rematch,
     forfeitAt: r.seats.map((s) =>
@@ -149,16 +152,17 @@ export function handleMessage(r: RoomState, seat: PlayerId | null, raw: unknown,
   switch (msg.t) {
     case "pickDeck": {
       if (r.phase !== "lobby") return error("Deck hanya bisa dipilih di lobby");
-      if (!DECK_IDS.includes(msg.deck)) return error("Deck tidak dikenal");
+      if (msg.deck !== "random" && !DECK_IDS.includes(msg.deck)) return error("Deck tidak dikenal");
       const s = r.seats[seat]!;
       if (s.ready) return error("Batalkan siap dulu untuk ganti deck");
-      s.deck = msg.deck;
+      s.random = msg.deck === "random";
+      s.deck = msg.deck === "random" ? null : msg.deck;
       return { out: broadcast(r), dirty: true };
     }
     case "ready": {
       if (r.phase !== "lobby") return error("Game sudah dimulai");
       const s = r.seats[seat]!;
-      if (msg.ready && !s.deck) return error("Pilih deck dulu");
+      if (msg.ready && !s.deck && !s.random) return error("Pilih deck dulu");
       s.ready = !!msg.ready;
       if (r.seats.every((x) => x?.ready)) return startGame(r, env);
       return { out: broadcast(r), dirty: true };
@@ -188,7 +192,10 @@ export function handleMessage(r: RoomState, seat: PlayerId | null, raw: unknown,
         r.game = null;
         r.history = [];
         r.rematch = [false, false];
-        for (const s of r.seats) if (s) s.ready = false;
+        for (const s of r.seats) if (s) {
+          s.ready = false;
+          if (s.random) s.deck = null; // drawn again for the next game
+        }
       }
       return { out: broadcast(r), dirty: true };
     }
@@ -248,6 +255,7 @@ function hello(r: RoomState, msg: Extract<ClientMsg, { t: "hello" }>, env: RoomE
 }
 
 function startGame(r: RoomState, env: RoomEnv): HandleResult {
+  for (const s of r.seats) if (s?.random) s.deck = DECK_IDS[env.newSeed() % DECK_IDS.length];
   const decks = [r.seats[0]!.deck!, r.seats[1]!.deck!] as [DeckId, DeckId];
   const { state, events } = createGame({ decks, seed: env.newSeed() });
   r.game = state;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Action, PlayerId } from "@/engine";
+import { DECK_IDS, type Action, type PlayerId } from "@/engine";
 import { CHAT_MAX, type ServerMsg } from "./protocol";
 import { CHAT_GAP_MS, FORFEIT_MS, handleMessage, LOBBY_SEAT_TTL_MS, newRoom, nextAlarm, onAlarm, seatDisconnected, type Outgoing, type RoomEnv, type RoomState } from "./room";
 
@@ -227,5 +227,27 @@ describe("chat", () => {
     const res = handleMessage(r, null, { t: "hello", name: "?", token: tokens[0] }, env());
     deliver(res.out, res.seat!, inbox);
     expect(last(inbox["0"], "chat")).toMatchObject({ reset: true, lines: [{ from: 1, emote: "hi" }] });
+  });
+});
+
+describe("random deck", () => {
+  it("keeps the pick a secret from both players and draws the deck when the game starts", () => {
+    const { r, inbox, send } = (() => {
+      const g = twoPlayers();
+      const send = (seat: PlayerId, msg: unknown) => deliver(handleMessage(g.r, seat, msg, env()).out, seat, g.inbox);
+      return { ...g, send };
+    })();
+    send(0, { t: "pickDeck", deck: "random" });
+    send(1, { t: "pickDeck", deck: "sharpedo" });
+    const mine = last(inbox["0"], "room")!.room.seats[0]!;
+    expect(mine).toMatchObject({ deck: null, random: true, hasDeck: true });
+    const theirs = last(inbox["1"], "room")!.room.seats[0]!;
+    expect(theirs).toMatchObject({ deck: null, hasDeck: true });
+    expect(theirs.random).toBeUndefined();
+    send(0, { t: "ready", ready: true });
+    send(1, { t: "ready", ready: true });
+    expect(r.phase).toBe("playing");
+    expect(DECK_IDS).toContain(r.seats[0]!.deck);
+    expect(last(inbox["1"], "room")!.room.seats[0]!.deck).toBe(r.seats[0]!.deck);
   });
 });

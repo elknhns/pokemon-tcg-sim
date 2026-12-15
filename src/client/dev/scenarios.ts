@@ -141,6 +141,18 @@ export const SCENARIOS: Record<string, { label: string; decks: [DeckId, DeckId];
       { active: { key: "charmander", energy: "R" }, bench: [{ key: "charmeleon", under: ["charmander"], energy: "RR" }, { key: "oricorio-ex", tool: "maximum-belt" }] },
     ],
   },
+  search: {
+    label: "Ultra Ball into a deck full of Pokémon: a long card list (the pick box scrolls, its button stays on screen)",
+    decks: ["charizard", "gardevoir"],
+    sides: [
+      {
+        active: "oricorio-ex", hand: ["ultra-ball", "fire-energy", "fire-energy", "water-energy"],
+        deck: ["charmander", "charmeleon", "mega-charizard-x-ex", "ralts", "kirlia", "mega-gardevoir-ex", "dratini", "dragonair", "mega-dragonite-ex",
+          "carvanha", "mega-sharpedo-ex", "frillish", "jellicent-ex", "tatsugiri", "mega-kangaskhan-ex", "oricorio-ex", "fire-energy", "water-energy"],
+      },
+      { active: "carvanha" },
+    ],
+  },
   helmet: {
     label: "Jellicent ex attacks into Punk Helmet: the Helmet lights up, then Jellicent takes a plain hit",
     decks: ["gardevoir", "sharpedo"],

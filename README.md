@@ -27,7 +27,7 @@ Each deck is the official 60-card list, unmodified.
 - **Every legal move comes from the engine.** The UI never decides what's allowed: cards light up, drop targets glow and attacks enable from `legalActions()`, so the client can't offer an illegal move.
 - **Damage preview after Weakness, Resistance and effects.** The engine computes each attack's damage against the current defender before you commit: green if it beats the printed number, red if it falls short, `200+` when coin flips can add more.
 - **Chat and emotes.** Eight quick emotes and short text messages pop up as bubbles on the sender's side of the board; the room keeps the last 50 lines for reconnects, and the opponent can be muted.
-- **Tested hard.** 172 unit tests, plus a simulator that plays thousands of random games (`npm run sim -- 200` = 3,200 games across all 4×4 matchups) and checks invariants after every action: no card lost or duplicated, 60 cards per player, no hidden info leaking into views.
+- **Tested hard.** 174 unit tests, plus a simulator that plays thousands of random games (`npm run sim -- 200` = 3,200 games across all 4×4 matchups) and checks invariants after every action: no card lost or duplicated, 60 cards per player, no hidden info leaking into views.
 
 <p>
   <img src="docs/screenshots/energy-pick-desktop.jpg" alt="Inferno X prompt: every Pokémon with its Fire Energy, drag Energy into the discard tray" width="49%">
@@ -271,7 +271,7 @@ To look at a board state without playing up to it, open `/dev/sandbox?s=<scenari
 ## Testing
 
 ```bash
-npm test                    # 172 unit tests
+npm test                    # 174 unit tests
 npm run sim -- 200          # 200 random games per matchup, invariant checks
 npm run coverage:cards      # every card has an effect script (or is vanilla)
 npm run e2e:room            # two simulated clients play a room (needs party:dev)

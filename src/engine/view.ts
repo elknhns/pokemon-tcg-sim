@@ -48,6 +48,11 @@ export interface PlayerView {
   attackPreview: Record<string, (AttackPreview | null)[]>;
   /** uid → card key, only for cards this player may see. */
   cards: Record<string, string>;
+  /**
+   * Trainer cards whose effect is still resolving (waiting on a choice), oldest first. Public: they were
+   * played face up and sit in the discard pile; the board shows them on the field until they're done.
+   */
+  resolving: string[];
 }
 
 export function viewFor(s: GameState, you: PlayerId): PlayerView {
@@ -93,6 +98,7 @@ export function viewFor(s: GameState, you: PlayerId): PlayerView {
     you, version: s.version, phase: s.phase, turn: s.turn, current: s.current, first: s.first,
     flags: s.flags, pending, effects: s.effects, winner: s.winner, winReason: s.winReason,
     players: [pub(0), pub(1)], maxHp: hp, attackPreview: preview, cards,
+    resolving: s.frames.filter((f) => f.kind === "trainer").map((f) => f.source),
   };
 }
 

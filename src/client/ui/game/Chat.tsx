@@ -76,14 +76,14 @@ export function useChat(lines: ChatLine[], you: PlayerId): ChatState {
   };
 }
 
-/** The top-bar button and, under it, the panel. */
+/** The round button beside your Active Pokémon (left, clear of the middle line) and the panel it opens. */
 export function ChatButton({ chat, names, say }: { chat: ChatState; names: [string, string]; say: (m: { text: string } | { emote: EmoteId }) => void }) {
   return (
     <div className="relative">
       <button type="button" aria-label={chat.unread ? `Chat, ${chat.unread} pesan baru` : "Chat"} aria-expanded={chat.open}
         onClick={() => chat.setOpen(!chat.open)}
-        className={`relative flex size-[30px] items-center justify-center rounded-lg ${chat.open ? "bg-[#2A3350]" : "bg-[#151B2E]"}`}>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden>
+        className={`relative flex size-10 items-center justify-center rounded-full text-[#F5C443] shadow-[0_4px_12px_rgba(0,0,0,.45)] ring-1 transition-transform active:scale-95 md:size-11 ${chat.open ? "bg-[#2A3350] ring-[#F5C443]/60" : "bg-[#0B1020]/85 ring-white/15 hover:ring-[#F5C443]/50"}`}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" aria-hidden>
           <path d="M4 5h16v11H9l-5 4z" />
         </svg>
         {chat.unread > 0 && (
@@ -130,7 +130,7 @@ function Panel({ chat, names, say }: { chat: ChatState; names: [string, string];
       <div className="fixed inset-0 z-[55]" onClick={close} aria-hidden />
       <motion.div role="dialog" aria-label="Chat"
         initial={{ opacity: 0, y: -6, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -6, scale: 0.97 }} transition={{ duration: 0.15 }}
-        className="fixed top-11 right-2 z-[60] flex lg:absolute lg:top-full lg:right-0 lg:mt-2 w-[min(320px,calc(100vw-16px))] origin-top-right flex-col overflow-hidden rounded-2xl border border-[#2A3350] bg-[#151B2E] shadow-[0_12px_32px_rgba(0,0,0,.55)]">
+        className="fixed top-11 left-2 z-[60] flex w-[min(320px,calc(100vw-16px))] origin-top-left flex-col md:absolute md:top-auto md:bottom-full md:left-0 md:mb-2 md:origin-bottom-left overflow-hidden rounded-2xl border border-[#2A3350] bg-[#151B2E] shadow-[0_12px_32px_rgba(0,0,0,.55)]">
         <div className="flex items-center gap-2 border-b border-[#2A3350] px-3 py-2">
           <span className="flex-1 text-sm font-bold">Chat</span>
           <button type="button" onClick={() => chat.setMuted(!chat.muted)} aria-pressed={chat.muted}

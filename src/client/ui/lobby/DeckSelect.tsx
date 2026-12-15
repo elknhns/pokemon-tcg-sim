@@ -19,15 +19,16 @@ export function DeckSelect({ snap, client, code }: { snap: RoomSnapshot; client:
   const [viewing, setViewing] = useState<DeckMeta | null>(null);
   // Shown at once on tap, before the server confirms (a slow link takes a second);
   // the server's value wins as soon as it catches up or moves on.
-  const [wantDeck, setWantDeck] = useState<DeckId | null>(null);
+  const [wantDeck, setWantDeck] = useState<Choice | null>(null);
   const [wantReady, setWantReady] = useState<boolean | null>(null);
-  if (wantDeck !== null && wantDeck === me.deck) setWantDeck(null);
+  const picked: Choice | null = me.random ? "random" : me.deck;
+  if (wantDeck !== null && wantDeck === picked) setWantDeck(null);
   if (wantReady !== null && wantReady === me.ready) setWantReady(null);
-  const deck = wantDeck ?? me.deck;
+  const deck = wantDeck ?? picked;
   const ready = wantReady ?? me.ready;
   const locking = wantReady !== null && wantReady !== me.ready;
-  const sel = deck ? DECK_META[deck] : null;
-  const pick = (id: DeckId) => {
+  const sel = deck && deck !== "random" ? DECK_META[deck] : null;
+  const pick = (id: Choice) => {
     if (ready || id === deck) return;
     setWantDeck(id);
     client.send({ t: "pickDeck", deck: id });
@@ -69,7 +70,22 @@ export function DeckSelect({ snap, client, code }: { snap: RoomSnapshot; client:
         })}
       </div>
 
-      {sel ? (
+      <button type="button" role="radio" aria-checked={deck === "random"} disabled={ready && deck !== "random"} onClick={() => pick("random")}
+        className={`flex items-center gap-3 rounded-xl bg-[#151B2E] px-3.5 py-3 text-left transition-[box-shadow,opacity,transform] active:scale-[.99] disabled:opacity-40 ${deck === "random" ? "shadow-[0_0_0_2.5px_#F5C443]" : "shadow-[0_0_0_1px_#2A3350] hover:shadow-[0_0_0_1px_#4A5577]"}`}>
+        <Dice />
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span className="font-[family-name:var(--font-dmg)] text-[15px] font-bold">Deck acak</span>
+          <span className="text-xs text-[#A7B0C6]">Diundi saat game dimulai, kamu pun baru tahu nanti.</span>
+        </span>
+        {deck === "random" && ready && <span className="rounded-full bg-[#F5C443] px-2 py-0.5 text-[11px] font-bold text-[#1A1404]">Terkunci</span>}
+      </button>
+
+      {deck === "random" ? (
+        <section className="flex flex-col gap-2 rounded-[14px] bg-[#151B2E] p-3.5">
+          <span className="text-[15px] font-bold">Deck acak</span>
+          <p className="m-0 text-[13px] leading-normal text-[#A7B0C6]">Salah satu dari {DECK_IDS.length} deck di atas diundi saat game dimulai. Main lagi? Diundi ulang.</p>
+        </section>
+      ) : sel ? (
         <section className="flex flex-col gap-2 rounded-[14px] bg-[#151B2E] p-3.5">
           <div className="flex items-baseline justify-between gap-2">
             <span className="text-[15px] font-bold">{sel.name}</span>
@@ -101,6 +117,17 @@ export function DeckSelect({ snap, client, code }: { snap: RoomSnapshot; client:
 
       {viewing && <DeckList d={viewing} close={() => setViewing(null)} />}
     </Shell>
+  );
+}
+
+type Choice = DeckId | "random";
+
+function Dice() {
+  return (
+    <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden className="shrink-0">
+      <rect x="3" y="3" width="34" height="34" rx="9" fill="#F5C443" />
+      {[[12, 12], [28, 12], [20, 20], [12, 28], [28, 28]].map(([x, y]) => <circle key={`${x}-${y}`} cx={x} cy={y} r="3.2" fill="#1A1404" />)}
+    </svg>
   );
 }
 

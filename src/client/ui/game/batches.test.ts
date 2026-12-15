@@ -77,3 +77,22 @@ describe("attackBatch", () => {
     expect(attackBatch(log, after.version)).toBeNull();
   });
 });
+
+describe("view.resolving", () => {
+  it("shows a Trainer waiting on a choice to both players, until it's done", () => {
+    let s = buildScenario("search", 1);
+    const ball = s.players[0].hand.find((u) => s.cards[u].key === "ultra-ball")!;
+    const step = (a: Action) => { const r = applyAction(s, 0, a); if (!r.ok) throw new Error(r.error); s = r.state; };
+    step({ type: "playTrainer", card: ball });
+    for (const you of [0, 1] as PlayerId[]) {
+      const v = viewFor(s, you);
+      expect(v.resolving).toEqual([ball]);
+      expect(v.cards[ball]).toBe("ultra-ball"); // public: both can open it
+    }
+    while (s.pending.length) {
+      const pr = s.pending[0] as Extract<GameState["pending"][number], { kind: "effectChoose" }>;
+      step({ type: "resolvePrompt", promptId: pr.id, choice: { kind: "effectChoose", picks: pr.options.slice(0, pr.min) } });
+    }
+    expect(viewFor(s, 1).resolving).toEqual([]);
+  });
+});

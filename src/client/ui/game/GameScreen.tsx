@@ -40,6 +40,8 @@ import { rectOf, useUi, type Rect } from "./ui-store";
 
 /** How long the setup reveal (opponent's cards flipping face up) holds prompts back. */
 const REVEAL_MS = 1500;
+/** A Trainer that needed no choice stays on the field this long after it lands (ms), so it can be read. */
+const PLAYED_LINGER_MS = 2200;
 
 // Specific beats general: a Pokémon inside the bench zone wins over the bench, which wins over the open mat.
 const PRIORITY = (id: string) => (id.startsWith("mon:") ? 0 : id === "active" ? 1 : id === "bench" ? 2 : 3);
@@ -154,7 +156,23 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
   // Every other card that changes zone flies there (Knock Outs have their own flights; the opening deal has its own overlay).
   const koCards = useMemo(() => new Set(kb ? kb.mons.flatMap((x) => cardsOf(x.m)) : []), [kb]);
   const turnDrawAt = (revealLive ? REVEAL_MS : 0) + (koLive && kb ? koMs(kb) : 0) + turnWait + BANNER_DRAW_MS;
-  useCardFlights(v, nowEvents, koCards, { quiet: ob?.at === version, turnDrawAt });
+  // A played Trainer stays on the field while its effect resolves, so both players can open it and read what it does.
+  // One that needs no choice resolves at once: it stays a moment anyway. Then it flies to the discard pile.
+  const playedNow = useMemo(() => {
+    for (let i = nowEvents.length - 1; i >= 0; i--) { const e = nowEvents[i]; if (e.t === "playTrainer") return e.card; }
+    return null;
+  }, [nowEvents]);
+  const [lingerDone, setLingerDone] = useState(-1);
+  const lingering = !!playedNow && version > mountAt && lingerDone !== version;
+  useEffect(() => {
+    if (!lingering) return;
+    const at = version;
+    const t = setTimeout(() => setLingerDone(at), PLAYED_LINGER_MS);
+    return () => clearTimeout(t);
+  }, [lingering, version]);
+  const played = live.resolving.at(-1) ?? (lingering ? playedNow : null);
+  const playedBy: PlayerId | null = played === null ? null : live.players[0].discard.includes(played) ? 0 : 1;
+  useCardFlights(v, nowEvents, koCards, { quiet: ob?.at === version, turnDrawAt, played });
 
   const opp = (1 - v.you) as PlayerId;
   const me = v.players[v.you];
@@ -359,8 +377,7 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
         board-size lg:px-4 lg:pt-3">
 
         <div className="relative flex min-w-0 flex-[999_1_0] flex-col">
-          <TopBar code={code} snap={snap} v={v} opp={opp} name={oppSeat?.name ?? "Lawan"} myTurn={myTurn}
-            chat={<ChatButton chat={chat} names={chatNames} say={(m) => client.say(m)} />} />
+          <TopBar code={code} snap={snap} v={v} opp={opp} name={oppSeat?.name ?? "Lawan"} myTurn={myTurn} />
 
           {/* overflow-clip, not hidden: a focused hand card must not scroll the board. */}
           <div className="relative flex min-h-0 flex-1 flex-col overflow-clip bg-[#0D3B27] lg:rounded-[18px]">
@@ -389,9 +406,13 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
                 {!v.players[opp].setupDone && v.players[opp].benchCount === 0 && <span className="self-center text-xs text-emerald-200/70">Lawan sedang menyiapkan…</span>}
                 {v.players[opp].bench.length === 0 && v.players[opp].benchCount > 0 && Array.from({ length: v.players[opp].benchCount }, (_, i) => <PlacedBack key={i} i={i + 1} width="var(--bench-w)" />)}
               </BenchRow>
-              <Piles p={v.players[opp]} who={opp} v={v} shuffle={shuffles[opp]} onTrash={() => setPile(opp)} />
+              <Piles p={v.players[opp]} who={opp} v={v} shuffle={shuffles[opp]} onTrash={() => setPile(opp)} hide={played} />
 
-              <div />
+              {/* Left of the opponent's Active, low (toward the middle line): the Trainer they're playing. */}
+              <div className="flex items-end justify-center self-stretch pb-3">
+                {played && playedBy === opp && <PlayedCard key={played} uid={played} v={v} resolving={live.resolving.includes(played)}
+                  onOpen={(uid, from) => ui.set({ zoom: { kind: "card", uid, from } })} />}
+              </div>
               <div className="flex justify-center pb-2">
                 {v.players[opp].active ? slot(v.players[opp].active, false, "active")
                   // The opponent is ready but their Pokémon stay face down until you are: show them being placed.
@@ -432,14 +453,19 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
                 )}
               </div>
 
-              {/* You */}
-              <div />
+              {/* You. Chat sits left of your Active, low, keeping the middle line free (a Stadium goes there). */}
+              {/* Above it, near the middle line, the Trainer you're playing. */}
+              <div className="flex flex-col items-center justify-between gap-2 self-stretch pt-1 pb-2">
+                {played && playedBy === v.you ? <PlayedCard key={played} uid={played} v={v} resolving={live.resolving.includes(played)}
+                  onOpen={(uid, from) => ui.set({ zoom: { kind: "card", uid, from } })} /> : <span />}
+                <ChatButton chat={chat} names={chatNames} say={(m) => client.say(m)} />
+              </div>
               <div className="flex justify-center pt-1 pb-2">
                 {settingUp ? <SetupActive uid={setup.active} v={v} lit={lit.has("active")} onTap={() => ui.handPick && !setup.active ? drop(ui.handPick, "active") : setSetup({ active: null, bench: [] })} />
                   : me.active ? slot(me.active, true, "active")
                   : <div className="aspect-[63/88] rounded-[6%] border-[1.5px] border-dashed border-emerald-400/40" style={{ width: "var(--active-w)" }} />}
               </div>
-              <Piles p={me} who={v.you} v={v} shuffle={shuffles[v.you]} onTrash={() => setPile(v.you)} />
+              <Piles p={me} who={v.you} v={v} shuffle={shuffles[v.you]} onTrash={() => setPile(v.you)} hide={played} />
 
               <Prizes slots={me.prizeSlots} who={v.you} />
               <BenchZone lit={lit.has("bench")} onTap={() => ui.handPick && lit.has("bench") && drop(ui.handPick, { kind: "bench" })}>
@@ -485,7 +511,7 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
       <AnimatePresence>
         {ui.logOpen && (
           <motion.div key="log" initial={{ x: "100%" }} animate={{ x: 0 }} exit={{ x: "100%" }}
-            className="fixed inset-y-0 right-0 z-40 flex w-[85vw] max-w-sm flex-col gap-2 bg-[#151B2E] p-4 text-[#EEF1F8] shadow-2xl lg:hidden">
+            className="fixed inset-y-0 right-0 z-[49] flex w-[85vw] max-w-sm flex-col gap-2 bg-[#151B2E] p-4 text-[#EEF1F8] shadow-2xl lg:hidden">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-bold">Log</h3>
               <button type="button" className="text-sm text-slate-400" onClick={() => ui.set({ logOpen: false })}>Tutup</button>
@@ -633,35 +659,55 @@ function Prizes({ slots, who }: { slots: number[]; who: PlayerId }) {
   );
 }
 
-function Piles({ p, who, v, shuffle, onTrash }: { p: PlayerView["players"][number]; who: PlayerId; v: PlayerView; shuffle: { at: number; delay: number }; onTrash: () => void }) {
-  const top = p.discard[p.discard.length - 1];
+/** The Trainer being played, on the field until it's done: tap it for its text. Glows while it waits on a choice. */
+function PlayedCard({ uid, v, resolving, onOpen }: { uid: string; v: PlayerView; resolving: boolean; onOpen: (uid: string, from: Rect) => void }) {
+  const key = v.cards[uid] ?? null;
+  return (
+    <button type="button" data-played={uid} onClick={(e) => onOpen(uid, rectOf(e.currentTarget))}
+      aria-label={`${key ? card(key).nameId : "Kartu"} sedang dimainkan, lihat detail`} className="relative block shrink-0 rounded-[6%]">
+      <motion.span className="block rounded-[6%]"
+        animate={{ boxShadow: resolving ? ["0 0 0 2px rgba(245,196,67,.9), 0 0 6px 1px rgba(245,196,67,.35)", "0 0 0 2px rgba(245,196,67,.9), 0 0 16px 5px rgba(245,196,67,.6)"] : "0 0 0 2px rgba(245,196,67,.9), 0 0 6px 1px rgba(245,196,67,.35)" }}
+        transition={resolving ? { duration: 0.9, repeat: Infinity, repeatType: "reverse" } : { duration: 0.3 }}>
+        <CardFace cardKey={key} width="var(--bench-w)" />
+      </motion.span>
+      <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 rounded-full bg-[#F5C443] px-1.5 py-px text-[9px] font-extrabold whitespace-nowrap text-[#1A1404] shadow md:text-[10px]">
+        {resolving ? "Berlangsung" : "Dimainkan"}
+      </span>
+    </button>
+  );
+}
+
+function Piles({ p, who, v, shuffle, onTrash, hide }: { p: PlayerView["players"][number]; who: PlayerId; v: PlayerView; shuffle: { at: number; delay: number }; onTrash: () => void; hide?: string | null }) {
+  // The Trainer on the field is already in the discard pile as far as the game goes: it shows there once it flies in.
+  const discard = hide ? p.discard.filter((u) => u !== hide) : p.discard;
+  const top = discard[discard.length - 1];
   return (
     <div className="flex flex-col items-center gap-2 justify-self-center lg:flex-row lg:gap-3">
-      <DeckPile count={p.deckCount} shuffle={shuffle} who={who} />
-      <button type="button" onClick={onTrash} data-trash={who} aria-label={`Trash ${p.discard.length} kartu`}
+      <DeckPile count={p.deckCount} shuffle={shuffle} who={who} mine={who === v.you} />
+      <button type="button" onClick={onTrash} data-trash={who} aria-label={`Trash ${discard.length} kartu`}
         className="relative block aspect-[63/88] shrink-0 overflow-hidden rounded-[5px] border border-emerald-600/70 bg-[#0b1020]/35" style={{ width: "var(--pile-w)" }}>
         {/* CardFace is `relative` itself, so it sits in its own absolute box; the count is centred over it. */}
         {top && <span className="absolute inset-0 opacity-60"><CardFace cardKey={v.cards[top] ?? null} width="100%" /></span>}
-        <span className="num-outline absolute inset-0 flex items-center justify-center text-xl font-medium">{p.discard.length}</span>
+        <span className="num-outline absolute inset-0 flex items-center justify-center text-xl font-medium">{discard.length}</span>
       </button>
     </div>
   );
 }
 
 /** The deck: a card-back stack with its count; riffles when it gets shuffled (not for shuffles before this board mounted). */
-function DeckPile({ count, shuffle, who }: { count: number; shuffle: { at: number; delay: number }; who: PlayerId }) {
+function DeckPile({ count, shuffle, who, mine }: { count: number; shuffle: { at: number; delay: number }; who: PlayerId; mine: boolean }) {
   const [atMount] = useState(shuffle.at);
   const reduce = useReducedMotion();
   const play = shuffle.at !== atMount && !reduce;
   return (
     <div className="card-back relative z-10 flex aspect-[63/88] items-center justify-center rounded-[5px] shadow-[2px_2px_0_#1E2A4C,4px_4px_0_#16203C]" style={{ width: "var(--pile-w)" }} aria-label={`Deck ${count} kartu`} data-deck={who}>
-      {play && <BoardRiffle key={shuffle.at} delay={shuffle.delay / 1000} lift={1.7} />}
+      {play && <BoardRiffle key={shuffle.at} delay={shuffle.delay / 1000} mine={mine} />}
       <span className="num-outline relative z-10 text-xl font-medium">{count}</span>
     </div>
   );
 }
 
-function TopBar({ code, snap, v, opp, name, myTurn, chat }: { code: string; snap: RoomSnapshot; v: PlayerView; opp: PlayerId; name: string; myTurn: boolean; chat: ReactNode }) {
+function TopBar({ code, snap, v, opp, name, myTurn }: { code: string; snap: RoomSnapshot; v: PlayerView; opp: PlayerId; name: string; myTurn: boolean }) {
   const set = useUi((s) => s.set);
   const now = useNow();
   const forfeit = snap.room?.forfeitAt[opp];
@@ -669,7 +715,7 @@ function TopBar({ code, snap, v, opp, name, myTurn, chat }: { code: string; snap
   const status = v.phase === "finished" ? "Selesai" : oppDeciding ? "Menunggu lawan…" : v.pending.length ? "Pilihanmu"
     : v.phase === "setup" ? (v.players[v.you].setupDone ? "Menunggu lawan siap…" : "Persiapan") : myTurn ? "Giliranmu" : "Giliran lawan";
   return (
-    <div className="flex h-9 shrink-0 items-center gap-2.5 bg-[#0B1020] px-2.5 lg:h-8 lg:px-0 lg:pb-1.5">
+    <div className="relative z-[48] flex h-9 shrink-0 items-center gap-2.5 bg-[#0B1020] px-2.5 lg:h-8 lg:px-0 lg:pb-1.5">
       <span className="flex size-6 items-center justify-center rounded-full bg-[#4A3A7A] text-[11px] font-bold lg:size-7">{name.slice(0, 1).toUpperCase()}</span>
       <span className="truncate text-[13px] font-semibold lg:text-sm">{name}{snap.room?.seats[opp]?.connected === false && <span className="ml-1 text-amber-400">(terputus)</span>}</span>
       <span className="flex-1" />
@@ -680,7 +726,6 @@ function TopBar({ code, snap, v, opp, name, myTurn, chat }: { code: string; snap
         <span className="hidden sm:inline">Room {code} · </span>{v.phase === "playing" ? `Giliran ${v.turn} · ` : ""}{status}
       </span>
       <span className={`size-2 rounded-full ${snap.status === "open" ? "bg-green-400" : "animate-pulse bg-amber-400"}`} title={snap.status === "open" ? "Tersambung" : "Menyambung ulang…"} />
-      {chat}
       <button type="button" aria-label="Log pertandingan" onClick={() => set({ logOpen: true })}
         className="flex size-[30px] items-center justify-center rounded-lg bg-[#151B2E] lg:hidden">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d="M4 6h16M4 12h16M4 18h10" /></svg>
