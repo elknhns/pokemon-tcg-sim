@@ -27,8 +27,9 @@ import { PromptHost } from "./PromptHost";
 import { RevealHost, revealMs } from "./RevealHost";
 import { Riffle } from "./Riffle";
 import { CoinTossHost } from "./CoinTossHost";
-import { KO_STEPS, KoFlights, ghostView, koBatch, koMs, measureFlights, type Flight } from "./knockout";
+import { KO_STEPS, KoFlights, cardsOf, ghostView, koBatch, koMs, measureFlights, type Flight } from "./knockout";
 import { MulliganHost, mulliganBatch } from "./MulliganHost";
+import { useCardFlights } from "./flights";
 import { rectOf, useUi, type Rect } from "./ui-store";
 
 // Specific beats general: a Pokémon inside the bench zone wins over the bench, which wins over the open mat.
@@ -66,6 +67,10 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
   }, [koLive, kb]);
   const ghosts = useMemo(() => new Set(koLive ? kb.mons.map((x) => x.m.id) : []), [koLive, kb]);
   const v = useMemo(() => (koLive ? ghostView(live, kb, koStep) : live), [koLive, live, kb, koStep]);
+  // Every other card that changes zone flies there (Knock Outs have their own flights).
+  const koCards = useMemo(() => new Set(kb ? kb.mons.flatMap((x) => cardsOf(x.m)) : []), [kb]);
+  const nowEvents = useMemo(() => fresh.filter((x) => x.v.version === version).map((x) => x.e), [fresh, version]);
+  useCardFlights(v, nowEvents, koCards);
 
   const mb = useMemo(() => mulliganBatch(fresh, version), [fresh, version]);
   const [mullDone, setMullDone] = useState(-1);
@@ -218,7 +223,7 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
           {/* overflow-clip, not hidden: a focused hand card must not scroll the board. */}
           <div className="relative flex min-h-0 flex-1 flex-col overflow-clip bg-[#0D3B27] lg:rounded-[18px]">
             {/* Opponent's hand: card backs peeking from the top edge. */}
-            <div className="relative flex h-6 shrink-0 justify-center overflow-hidden md:h-7">
+            <div className="relative flex h-6 shrink-0 justify-center overflow-hidden md:h-7" data-hand-anchor={opp}>
               <div className="flex -translate-y-1/2">
                 {Array.from({ length: Math.min(v.players[opp].handCount, 12) }, (_, i) => (
                   <CardFace key={i} cardKey={null} width="var(--pile-w)" style={{ marginLeft: i ? "calc(var(--pile-w) * -0.6)" : 0 }} />
@@ -229,7 +234,7 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
 
             <Mat>
               {/* Opponent */}
-              <Prizes count={v.players[opp].prizeCount} />
+              <Prizes slots={v.players[opp].prizeSlots} who={opp} />
               <BenchRow>
                 {v.players[opp].bench.map((m) => slot(m, false, "bench"))}
                 {!v.players[opp].setupDone && v.players[opp].benchCount === 0 && <span className="self-center text-xs text-emerald-200/70">Lawan sedang menyiapkan…</span>}
@@ -281,7 +286,7 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
               </div>
               <Piles p={me} who={v.you} v={v} shuffle={shuffles[v.you]} onTrash={() => setPile(v.you)} />
 
-              <Prizes count={me.prizeCount} />
+              <Prizes slots={me.prizeSlots} who={v.you} />
               <BenchZone lit={lit.has("bench")} onTap={() => ui.handPick && lit.has("bench") && drop(ui.handPick, { kind: "bench" })}>
                 {settingUp
                   ? setup.bench.map((u) => (
@@ -409,12 +414,12 @@ function SetupActive({ uid, v, lit, onTap }: { uid: string | null; v: PlayerView
   );
 }
 
-/** Prize cards: 2×3 on phones, one row on desktop; taken ones are dashed slots. */
-function Prizes({ count }: { count: number }) {
+/** Prize cards: 2×3 on phones, one row on desktop; taken ones are dashed slots (where they were picked). */
+function Prizes({ slots, who }: { slots: number[]; who: PlayerId }) {
   return (
-    <div className="grid grid-cols-2 justify-center gap-[3px] justify-self-center lg:flex lg:gap-1" aria-label={`${count} kartu Hadiah tersisa`}>
+    <div className="grid grid-cols-2 justify-center gap-[3px] justify-self-center lg:flex lg:gap-1" aria-label={`${slots.length} kartu Hadiah tersisa`}>
       {Array.from({ length: 6 }, (_, i) => (
-        <div key={i} className={`aspect-[24/34] rounded-[3px] ${i < count ? "card-back" : "border border-dashed border-emerald-600/70"}`} style={{ width: "var(--prize-w)" }} />
+        <div key={i} data-prize={`${who}:${i}`} className={`aspect-[24/34] rounded-[3px] ${slots.includes(i) ? "card-back" : "border border-dashed border-emerald-600/70"}`} style={{ width: "var(--prize-w)" }} />
       ))}
     </div>
   );
@@ -424,23 +429,24 @@ function Piles({ p, who, v, shuffle, onTrash }: { p: PlayerView["players"][numbe
   const top = p.discard[p.discard.length - 1];
   return (
     <div className="flex flex-col items-center gap-2 justify-self-center lg:flex-row lg:gap-3">
-      <DeckPile count={p.deckCount} shuffle={shuffle} />
+      <DeckPile count={p.deckCount} shuffle={shuffle} who={who} />
       <button type="button" onClick={onTrash} data-trash={who} aria-label={`Trash ${p.discard.length} kartu`}
-        className="relative flex aspect-[63/88] items-center justify-center overflow-hidden rounded-[5px] border border-emerald-600/70 bg-[#0b1020]/35" style={{ width: "var(--pile-w)" }}>
-        {top && <CardFace cardKey={v.cards[top] ?? null} width="100%" className="absolute inset-0 opacity-60" />}
-        <span className="num-outline relative text-xl font-medium">{p.discard.length}</span>
+        className="relative block aspect-[63/88] shrink-0 overflow-hidden rounded-[5px] border border-emerald-600/70 bg-[#0b1020]/35" style={{ width: "var(--pile-w)" }}>
+        {/* CardFace is `relative` itself, so it sits in its own absolute box; the count is centred over it. */}
+        {top && <span className="absolute inset-0 opacity-60"><CardFace cardKey={v.cards[top] ?? null} width="100%" /></span>}
+        <span className="num-outline absolute inset-0 flex items-center justify-center text-xl font-medium">{p.discard.length}</span>
       </button>
     </div>
   );
 }
 
 /** The deck: a card-back stack with its count; riffles when it gets shuffled (not for shuffles before this board mounted). */
-function DeckPile({ count, shuffle }: { count: number; shuffle: { at: number; delay: number } }) {
+function DeckPile({ count, shuffle, who }: { count: number; shuffle: { at: number; delay: number }; who: PlayerId }) {
   const [atMount] = useState(shuffle.at);
   const reduce = useReducedMotion();
   const play = shuffle.at !== atMount && !reduce;
   return (
-    <div className="card-back relative flex aspect-[63/88] items-center justify-center rounded-[5px] shadow-[2px_2px_0_#1E2A4C,4px_4px_0_#16203C]" style={{ width: "var(--pile-w)" }} aria-label={`Deck ${count} kartu`}>
+    <div className="card-back relative flex aspect-[63/88] items-center justify-center rounded-[5px] shadow-[2px_2px_0_#1E2A4C,4px_4px_0_#16203C]" style={{ width: "var(--pile-w)" }} aria-label={`Deck ${count} kartu`} data-deck={who}>
       {play && <Riffle key={shuffle.at} delay={shuffle.delay / 1000} />}
       <span className="num-outline relative z-10 text-xl font-medium">{count}</span>
     </div>

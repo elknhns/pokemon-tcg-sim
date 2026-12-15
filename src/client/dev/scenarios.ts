@@ -37,6 +37,14 @@ export const SCENARIOS: Record<string, { label: string; decks: [DeckId, DeckId];
       { active: { key: "kirlia", under: ["ralts"], energy: "PP", damage: 30 }, bench: ["ralts", "ralts"] },
     ],
   },
+  tatsugiri: {
+    label: "Tatsugiri — Attract Customers with no Supporter in the top 6 (still shows the 6 cards)",
+    decks: ["dragonite", "gardevoir"],
+    sides: [
+      { active: "tatsugiri", bench: ["dratini"], deck: ["water-energy", "dratini", "water-energy", "rare-candy", "water-energy", "ultra-ball", "dawn", "hilda"] },
+      { active: "ralts" },
+    ],
+  },
   mulligan: {
     label: "Game start: player 1's opening hand has no Basic Pokémon (player 2 gets bonus draws)",
     decks: ["charizard", "sharpedo"],
@@ -98,6 +106,7 @@ export function buildScenario(name: string, seed: number): GameState {
     pl.discard = [];
     pl.deck = (side.deck ?? Array(20).fill("water-energy")).map((k) => mk(s, p, k));
     pl.prizes = Array.from({ length: 6 }, () => mk(s, p, "water-energy"));
+    pl.prizeHoles = [];
   });
   return s;
 }

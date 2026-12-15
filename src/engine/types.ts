@@ -41,6 +41,8 @@ export interface PlayerState {
   hand: string[];
   discard: string[];
   prizes: string[];
+  /** Prize slots (0-5) already taken; the remaining prizes fill the other slots in order. */
+  prizeHoles?: number[];
   active: InPlay | null;
   bench: InPlay[];
   mulligans: number;
@@ -94,11 +96,15 @@ export type Prompt =
   | { id: number; kind: "chooseFirst"; player: PlayerId }
   | { id: number; kind: "mulliganDraw"; player: PlayerId; max: number }
   | { id: number; kind: "promote"; player: PlayerId }
+  /** Pick `count` face-down Prize cards (by slot) after a Knock Out. */
+  | { id: number; kind: "takePrize"; player: PlayerId; count: number }
   | {
       id: number; kind: "effectChoose"; player: PlayerId; frame: number; label: string;
       /** Where the options live, so the UI knows how to show them. */
       zone: "hand" | "deck" | "discard" | "pokemon" | "energy";
       options: string[]; min: number; max: number;
+      /** Every card looked at (top of the deck), including ones that can't be picked. */
+      shown?: string[];
     }
   | { id: number; kind: "effectNumber"; player: PlayerId; frame: number; label: string; min: number; max: number }
   | { id: number; kind: "effectConfirm"; player: PlayerId; frame: number; label: string };
@@ -107,6 +113,7 @@ export type PromptChoice =
   | { kind: "chooseFirst"; goFirst: boolean }
   | { kind: "mulliganDraw"; count: number }
   | { kind: "promote"; benchIndex: number }
+  | { kind: "takePrize"; slots: number[] }
   | { kind: "effectChoose"; picks: string[] }
   | { kind: "effectNumber"; value: number }
   | { kind: "effectConfirm"; yes: boolean };
@@ -172,7 +179,7 @@ export type GameEvent =
   | { t: "damage"; target: string; amount: number; weak: boolean; resisted: boolean }
   | { t: "condition"; target: string; condition: SpecialCondition; removed: boolean }
   | { t: "ko"; player: PlayerId; pokemon: string }
-  | { t: "prizeTaken"; player: PlayerId; count: number }
+  | { t: "prizeTaken"; player: PlayerId; count: number; slots?: number[]; cards?: string[] }
   | { t: "promote"; player: PlayerId; pokemon: string }
   | { t: "turnEnd"; player: PlayerId }
   | { t: "playTrainer"; player: PlayerId; card: string; key: string }

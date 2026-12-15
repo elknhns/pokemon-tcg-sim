@@ -44,6 +44,7 @@ function title(pr: Prompt) {
     case "chooseFirst": return "Kamu menang lempar koin! Mau jalan duluan atau kedua?";
     case "mulliganDraw": return "Lawan melakukan mulligan. Ambil kartu tambahan?";
     case "promote": return "Pilih Pokémon dari Bangku untuk maju ke Arena";
+    case "takePrize": return pr.count > 1 ? `Knock Out! Ambil ${pr.count} kartu Hadiah` : "Knock Out! Ambil 1 kartu Hadiah";
     default: return pr.label;
   }
 }
@@ -86,7 +87,41 @@ function Body({ v, pr, resolve }: { v: PlayerView; pr: Prompt; resolve: (c: Extr
     }
     case "effectChoose":
       return <Choose v={v} pr={pr} resolve={resolve} />;
+    case "takePrize":
+      return <TakePrize slots={v.players[v.you].prizeSlots} count={pr.count} resolve={resolve} />;
   }
+}
+
+/** Six face-down Prize slots: tap `count` of them, then "Ambil". */
+function TakePrize({ slots, count, resolve }: {
+  slots: number[]; count: number;
+  resolve: (c: Extract<Action, { type: "resolvePrompt" }>["choice"]) => void;
+}) {
+  const need = Math.min(count, slots.length);
+  const [picks, setPicks] = useState<number[]>([]);
+  const toggle = (i: number) => setPicks((ps) => ps.includes(i) ? ps.filter((x) => x !== i) : need === 1 ? [i] : ps.length < need ? [...ps, i] : ps);
+  return (
+    <>
+      <p className="text-xs text-slate-400">Pilih {need} kartu tertutup · terpilih {picks.length}</p>
+      <div className="mx-auto grid grid-cols-3 gap-3">
+        {Array.from({ length: 6 }, (_, i) => {
+          const there = slots.includes(i);
+          const on = picks.includes(i);
+          if (!there) return <div key={i} className="aspect-[24/34] w-20 rounded-lg border border-dashed border-emerald-600/50" />;
+          return (
+            <motion.button key={i} type="button" aria-pressed={on} aria-label={`Hadiah ${i + 1}`} data-prize-pick={i}
+              animate={{ y: on ? -8 : 0, scale: on ? 1.06 : 1 }} whileHover={{ y: on ? -8 : -3 }}
+              onClick={() => toggle(i)}
+              className={`card-back aspect-[24/34] w-20 rounded-lg shadow-lg ${on ? "ring-3 ring-[#F5C443]" : ""}`} />
+          );
+        })}
+      </div>
+      <button type="button" disabled={picks.length !== need} className={`${big} bg-[#F5C443] text-slate-950 disabled:opacity-40`}
+        onClick={() => resolve({ kind: "takePrize", slots: picks })}>
+        Ambil
+      </button>
+    </>
+  );
 }
 
 /** Toggle min..max cards (or Pokémon); "Selesai" only once the count fits. */
@@ -104,18 +139,21 @@ function Choose({ v, pr, resolve }: {
     return { key: null, name: "?" };
   };
   const toggle = (id: string) => setPicks((ps) => ps.includes(id) ? ps.filter((x) => x !== id) : pr.max === 1 ? [id] : ps.length < pr.max ? [...ps, id] : ps);
+  const all = pr.shown ?? pr.options;
+  const none = pr.options.length === 0;
   return (
     <>
       <p className="text-xs text-slate-400">
-        Pilih {pr.min === pr.max ? pr.min : `${pr.min}–${pr.max}`} · terpilih {picks.length}
+        {none ? "Tidak ada kartu yang bisa diambil." : <>Pilih {pr.min === pr.max ? pr.min : `${pr.min}–${pr.max}`} · terpilih {picks.length}</>}
       </p>
       <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
-        {pr.options.map((id) => {
+        {all.map((id) => {
           const f = face(id);
           const on = picks.includes(id);
+          const can = pr.options.includes(id);
           return (
-            <button key={id} type="button" aria-pressed={on} onClick={() => toggle(id)}
-              className={`flex flex-col items-center gap-1 rounded-xl p-1 transition ${on ? "bg-[#F5C443]/15 ring-2 ring-[#F5C443]" : "opacity-85 hover:opacity-100"}`}>
+            <button key={id} type="button" aria-pressed={on} disabled={!can} onClick={() => toggle(id)}
+              className={`flex flex-col items-center gap-1 rounded-xl p-1 transition ${on ? "bg-[#F5C443]/15 ring-2 ring-[#F5C443]" : can ? "opacity-85 hover:opacity-100" : none ? "cursor-default" : "cursor-default opacity-40 grayscale"}`}>
               <CardFace cardKey={f.key} width="100%" />
               <span className="line-clamp-2 text-[11px] leading-tight">{f.name}{f.foe ? " (lawan)" : ""}</span>
             </button>
@@ -124,7 +162,7 @@ function Choose({ v, pr, resolve }: {
       </div>
       <button type="button" disabled={!ok} className={`${big} bg-[#F5C443] text-slate-950 disabled:opacity-40`}
         onClick={() => resolve({ kind: "effectChoose", picks })}>
-        {picks.length === 0 && pr.min === 0 ? "Lewati" : "Selesai"}
+        {none ? "OK" : picks.length === 0 && pr.min === 0 ? "Lewati" : "Selesai"}
       </button>
     </>
   );

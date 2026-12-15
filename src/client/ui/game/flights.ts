@@ -1,0 +1,227 @@
+"use client";
+/**
+ * Card flights: every card that changes zone between two board updates flies
+ * from where it was to where it is now, instead of blinking out and in.
+ *
+ * After each update the board's anchors are measured (hand cards, Pokémon,
+ * Trash, Deck, Prize slots, the opponent's hand strip). On the next update
+ * each visible card's zone is compared with the one before; a card that moved
+ * gets a short-lived clone that flies from the cached old box to the new one,
+ * and the real card stays hidden until it lands. Cards nobody may see (the
+ * opponent's draws and Prize cards) fly face down, counted from the events.
+ *
+ * It's all imperative DOM (Web Animations API) run from a layout effect, so it
+ * starts before the browser paints the new state and causes no re-renders.
+ */
+import { useLayoutEffect, useRef } from "react";
+import type { GameEvent, PlayerId, PlayerView } from "@/engine";
+import { cardArt } from "./model";
+
+type Box = { x: number; y: number; w: number; h: number };
+type Loc = { z: "hand" } | { z: "trash"; p: PlayerId } | { z: "mon"; id: string; part: "stack" | "energy" | "tool" };
+
+const MS = 480;
+const STAGGER = 70;
+const ANCHORS = "[data-card],[data-trash],[data-mon],[data-deck],[data-prize],[data-hand-anchor]";
+
+const ownerOf = (uid: string): PlayerId => (Number(/^\D*(\d)/.exec(uid)?.[1] ?? 0) === 1 ? 1 : 0);
+const locKey = (l: Loc | undefined) => (!l ? "" : l.z === "hand" ? "hand" : l.z === "trash" ? `trash:${l.p}` : `mon:${l.id}:${l.part}`);
+
+/** Where every card this player can see currently is. */
+function locate(v: PlayerView): Map<string, Loc> {
+  const out = new Map<string, Loc>();
+  for (const u of v.players[v.you].hand ?? []) out.set(u, { z: "hand" });
+  v.players.forEach((pl, p) => {
+    for (const u of pl.discard) out.set(u, { z: "trash", p: p as PlayerId });
+    for (const m of [pl.active, ...pl.bench]) {
+      if (!m) continue;
+      for (const u of m.stack) out.set(u, { z: "mon", id: m.id, part: "stack" });
+      for (const u of m.energy) out.set(u, { z: "mon", id: m.id, part: "energy" });
+      if (m.tool) out.set(m.tool, { z: "mon", id: m.id, part: "tool" });
+    }
+  });
+  return out;
+}
+
+function anchorKey(el: HTMLElement): string | null {
+  const d = el.dataset;
+  if (d.card) return `card:${d.card}`;
+  if (d.mon) return `mon:${d.mon}`;
+  if (d.trash) return `trash:${d.trash}`;
+  if (d.deck) return `deck:${d.deck}`;
+  if (d.prize) return `prize:${d.prize}`;
+  if (d.handAnchor) return `hand:${d.handAnchor}`;
+  return null;
+}
+
+function measure(): Map<string, Box> {
+  const out = new Map<string, Box>();
+  document.querySelectorAll<HTMLElement>(ANCHORS).forEach((el) => {
+    const k = anchorKey(el);
+    if (!k) return;
+    const r = el.getBoundingClientRect();
+    if (r.width && r.height) out.set(k, { x: r.left, y: r.top, w: r.width, h: r.height });
+  });
+  return out;
+}
+
+const box = (el: Element | null): Box | null => {
+  if (!el) return null;
+  const r = el.getBoundingClientRect();
+  return r.width && r.height ? { x: r.left, y: r.top, w: r.width, h: r.height } : null;
+};
+
+/** Energy lands as a pip at the bottom left of the Pokémon, a Tool at its left edge, an evolution on top of it. */
+function part(b: Box, l: Loc): Box {
+  if (l.z !== "mon" || l.part === "stack") return b;
+  const s = Math.max(16, Math.min(28, b.w * 0.24));
+  return l.part === "energy" ? { x: b.x - 4, y: b.y + b.h - s * 0.8, w: s, h: s * 1.4 } : { x: b.x - 6, y: b.y + b.h / 2 - s * 0.7, w: s, h: s * 1.4 };
+}
+
+interface Plan { from: Box; to: Box; key: string | null; hide?: HTMLElement | null }
+
+function fly(plans: Plan[]) {
+  let layer = document.getElementById("card-flights");
+  if (!layer) {
+    layer = document.createElement("div");
+    layer.id = "card-flights";
+    layer.setAttribute("aria-hidden", "true");
+    layer.style.cssText = "position:fixed;inset:0;pointer-events:none;z-index:45";
+    document.body.appendChild(layer);
+  }
+  plans.forEach((f, i) => {
+    const el = document.createElement("div");
+    const art = f.key ? cardArt(f.key) : null;
+    el.className = art ? "" : "card-back";
+    el.style.cssText = `position:absolute;left:0;top:0;width:${f.from.w}px;height:${f.from.h}px;border-radius:6%;box-shadow:0 8px 18px rgba(0,0,0,.55);background-size:cover;background-position:center;will-change:transform;opacity:0`;
+    if (art) el.style.backgroundImage = `url("${art}")`;
+    layer!.appendChild(el);
+    if (f.hide) f.hide.style.visibility = "hidden";
+    const sx = f.to.w / f.from.w, sy = f.to.h / f.from.h;
+    const a = el.animate(
+      [
+        { transform: `translate(${f.from.x}px,${f.from.y}px) scale(1,1)`, opacity: 1 },
+        { transform: `translate(${(f.from.x + f.to.x) / 2}px,${Math.min(f.from.y, f.to.y) - 24}px) scale(${(1 + sx) / 2},${(1 + sy) / 2})`, opacity: 1, offset: 0.5 },
+        { transform: `translate(${f.to.x}px,${f.to.y}px) scale(${sx},${sy})`, opacity: 1 },
+      ],
+      { duration: MS, delay: i * STAGGER, easing: "cubic-bezier(.3,.7,.25,1)", fill: "both" },
+    );
+    el.style.transformOrigin = "0 0";
+    const done = () => {
+      el.remove();
+      if (f.hide) f.hide.style.visibility = "";
+    };
+    a.onfinish = done;
+    a.oncancel = done;
+  });
+}
+
+/**
+ * @param events this update's events (to place cards that came from or went to hidden zones)
+ * @param skip cards another animation already moves (Knock Out flights)
+ */
+export function useCardFlights(v: PlayerView, events: GameEvent[], skip: Set<string>) {
+  const prev = useRef<{ v: PlayerView; locs: Map<string, Loc>; boxes: Map<string, Box> } | null>(null);
+
+  useLayoutEffect(() => {
+    const before = prev.current;
+    const locs = locate(v);
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (before && before.v !== v && before.v.you === v.you && !reduce) {
+      // Event-only flights (hidden cards) once per server update, not again for each Knock Out ghost step.
+      fly(plan(before, v, locs, before.v.version !== v.version ? events : [], skip));
+    }
+    prev.current = { v, locs, boxes: measure() };
+    // Motion's own layout animations (hand fanning out, bench reordering) settle after this; measure again then.
+    const t = setTimeout(() => prev.current && prev.current.v === v && (prev.current.boxes = measure()), 700);
+    return () => clearTimeout(t);
+  }, [v, events, skip]);
+
+  useLayoutEffect(() => {
+    const re = () => prev.current && (prev.current.boxes = measure());
+    window.addEventListener("resize", re);
+    return () => window.removeEventListener("resize", re);
+  }, []);
+}
+
+function plan(
+  before: { v: PlayerView; locs: Map<string, Loc>; boxes: Map<string, Box> },
+  v: PlayerView, locs: Map<string, Loc>, events: GameEvent[], skip: Set<string>,
+): Plan[] {
+  const me = v.you;
+  const opp = (1 - me) as PlayerId;
+  const old = before.boxes;
+  const plans: Plan[] = [];
+  const key = (u: string) => v.cards[u] ?? before.v.cards[u] ?? null;
+  const prevMons = new Set(before.v.players.flatMap((pl) => [pl.active, ...pl.bench]).filter(Boolean).map((m) => m!.id));
+
+  // Hints from the events: where a card came from (or went to) when that zone is hidden.
+  const fromHint = new Map<string, Box | undefined>();
+  const toHint = new Map<string, Box | undefined>();
+  const hand = (p: PlayerId) => old.get(`hand:${p}`) ?? box(document.querySelector(`[data-hand-anchor="${p}"]`));
+  const deck = (p: PlayerId) => old.get(`deck:${p}`) ?? box(document.querySelector(`[data-deck="${p}"]`));
+  for (const e of events) {
+    if (e.t === "prizeTaken" && e.slots) {
+      e.slots.forEach((s, i) => {
+        const from = old.get(`prize:${e.player}:${s}`);
+        const u = e.cards?.[i];
+        if (u && u !== "?") fromHint.set(u, from);
+        else if (from && e.player === opp) {
+          const to = hand(opp);
+          if (to) plans.push({ from, to, key: null });
+        }
+      });
+    }
+    if (e.t === "draw" && e.player === opp) {
+      const from = deck(opp), to = hand(opp);
+      if (from && to) for (let i = 0; i < e.cards.length; i++) plans.push({ from, to, key: null });
+    }
+    if (e.t === "move") {
+      e.cards.forEach((u) => {
+        if (e.from.startsWith("deck")) fromHint.set(u, deck(e.player) ?? undefined);
+        else if (e.from === "hand" && e.player === opp) fromHint.set(u, hand(opp) ?? undefined);
+        if (e.to.startsWith("deck")) toHint.set(u, box(document.querySelector(`[data-deck="${e.player}"]`)) ?? undefined);
+        else if (e.to === "hand" && e.player === opp) toHint.set(u, box(document.querySelector(`[data-hand-anchor="${opp}"]`)) ?? undefined);
+      });
+    }
+  }
+
+  const uids = new Set([...before.locs.keys(), ...locs.keys()]);
+  for (const u of uids) {
+    if (skip.has(u)) continue;
+    const a = before.locs.get(u), b = locs.get(u);
+    if (locKey(a) === locKey(b)) continue;
+    // Your own Basic going to the Bench already slides there (shared layoutId with the hand card).
+    if (a?.z === "hand" && b?.z === "mon" && b.id === u) continue;
+
+    // Where from (old layout).
+    let from: Box | undefined;
+    if (!a) from = fromHint.get(u) ?? (ownerOf(u) === me ? deck(me) : hand(opp)) ?? undefined;
+    else if (a.z === "hand") from = old.get(`card:${u}`);
+    else if (a.z === "trash") from = old.get(`trash:${a.p}`);
+    else {
+      const m = old.get(`mon:${a.id}`);
+      from = m && part(m, a);
+    }
+    if (!from) continue;
+
+    // Where to (new layout).
+    let to: Box | null | undefined;
+    let hide: HTMLElement | null = null;
+    if (!b) to = toHint.get(u) ?? (ownerOf(u) === me ? deck(me) : hand(opp));
+    else if (b.z === "hand") {
+      hide = document.querySelector<HTMLElement>(`[data-card="${u}"]`);
+      to = box(hide);
+    } else if (b.z === "trash") to = box(document.querySelector(`[data-trash="${b.p}"]`));
+    else {
+      const el = document.querySelector<HTMLElement>(`[data-mon="${b.id}"]`);
+      const m = box(el);
+      to = m && part(m, b);
+      if (b.part === "stack" && !prevMons.has(b.id)) hide = el; // a new Pokémon: show it once its card lands
+    }
+    if (!to) continue;
+    plans.push({ from, to, key: key(u), hide });
+  }
+  return plans;
+}

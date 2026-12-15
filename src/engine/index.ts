@@ -9,7 +9,7 @@
  * from state.rng, so server and tests replay identically.
  */
 
-import { attack, promote } from "./combat";
+import { attack, promote, takePrize } from "./combat";
 import { assert, createGame, endGame, RuleError, type Ctx } from "./core";
 import { chooseFirst, dealOpeningHands, mulliganDraw, placeSetup, startGame } from "./setup";
 import { resolveEffectPrompt, runFrames } from "./effects/interpreter";
@@ -60,6 +60,8 @@ function dispatch(ctx: Ctx, p: PlayerId, a: Action): void {
         return mulliganDraw(ctx, p, (a.choice as { count: number }).count, prompt.max);
       case "promote":
         return promote(ctx, p, (a.choice as { benchIndex: number }).benchIndex);
+      case "takePrize":
+        return takePrize(ctx, p, (a.choice as { slots: number[] }).slots, prompt.count);
       default:
         return resolveEffectPrompt(ctx, prompt, a.choice);
     }

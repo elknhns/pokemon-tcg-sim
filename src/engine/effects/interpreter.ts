@@ -108,7 +108,7 @@ export function resolveEffectPrompt(ctx: Ctx, prompt: Prompt, choice: PromptChoi
 
 type Zone = Extract<Prompt, { kind: "effectChoose" }>["zone"];
 
-export function optionsFor(env: Env, src: Source): { options: string[]; zone: Zone } {
+export function optionsFor(env: Env, src: Source): { options: string[]; zone: Zone; shown?: string[] } {
   const { s, self } = env;
   if ("var" in src) {
     const options = env.frame?.vars[src.var] ?? [];
@@ -120,6 +120,8 @@ export function optionsFor(env: Env, src: Source): { options: string[]; zone: Zo
     return {
       options: zone.filter((u) => matchCard(s, u, src.filter)),
       zone: src.zone === "deckTop" ? "deck" : src.zone,
+      // Looking at the top of the deck: the player sees every card, even the ones they can't take.
+      ...(src.zone === "deckTop" ? { shown: [...zone] } : {}),
     };
   }
   if ("pokemon" in src) {
@@ -260,7 +262,7 @@ function exec(ctx: Ctx, f: Frame, step: Step): void {
   const p = f.player;
   switch (step.op) {
     case "choose": {
-      const { options, zone } = optionsFor(env, step.from);
+      const { options, zone, shown } = optionsFor(env, step.from);
       const max = Math.min(evalAmount(env, step.max), options.length);
       const min = Math.min(step.min, max);
       const given = f.preset?.[step.as];
@@ -271,12 +273,14 @@ function exec(ctx: Ctx, f: Frame, step: Step): void {
         delete f.preset![step.as];
         return;
       }
-      if (max <= 0 || (min === max && max === options.length)) {
+      const looked = !!shown?.length; // the cards were looked at: show them even when none can be taken
+      if (!looked && (max <= 0 || (min === max && max === options.length))) {
         f.vars[step.as] = options.slice(0, max); // nothing to decide
         return;
       }
       pushPrompt(ctx, {
         kind: "effectChoose", player: whoIs(p, step.chooser), frame: f.id, label: step.label, zone, options, min, max,
+        ...(looked ? { shown } : {}),
       });
       return;
     }

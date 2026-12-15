@@ -213,10 +213,20 @@ describe("combat", () => {
     expect(r.ok).toBe(true);
     if (!r.ok) return;
     expect(r.events).toContainEqual(expect.objectContaining({ t: "damage", amount: 240, weak: true }));
-    expect(r.events).toContainEqual({ t: "prizeTaken", player: p, count: 1 });
-    expect(r.state.players[p].prizes).toHaveLength(5);
-    expect(r.state.pending).toEqual([expect.objectContaining({ kind: "promote", player: o })]);
-    const after = act(r.state, o, { type: "resolvePrompt", promptId: r.state.pending[0].id, choice: { kind: "promote", benchIndex: 0 } });
+    // Prizes are picked by hand: nothing moves until the attacker chooses a slot.
+    expect(r.state.players[p].prizes).toHaveLength(6);
+    expect(r.state.pending).toEqual([
+      expect.objectContaining({ kind: "takePrize", player: p, count: 1 }),
+      expect.objectContaining({ kind: "promote", player: o }),
+    ]);
+    const third = r.state.players[p].prizes[2];
+    expect(reject(r.state, p, { type: "resolvePrompt", promptId: r.state.pending[0].id, choice: { kind: "takePrize", slots: [2, 3] } })).toMatch(/Pick 1/);
+    const picked = applyAction(r.state, p, { type: "resolvePrompt", promptId: r.state.pending[0].id, choice: { kind: "takePrize", slots: [2] } });
+    expect(picked.ok && picked.events).toContainEqual({ t: "prizeTaken", player: p, count: 1, slots: [2], cards: [third] });
+    if (!picked.ok) return;
+    expect(picked.state.players[p].hand).toContain(third);
+    expect(viewFor(picked.state, p).players[p].prizeSlots).toEqual([0, 1, 3, 4, 5]);
+    const after = act(picked.state, o, { type: "resolvePrompt", promptId: picked.state.pending[0].id, choice: { kind: "promote", benchIndex: 0 } });
     expect(after.current).toBe(o);
     expect(after.players[o].active!.id).toBe(bench);
   });
@@ -225,10 +235,26 @@ describe("combat", () => {
     const { s, p, o, def } = duel("keldeo-ex", ["water-energy", "water-energy", "water-energy"], "mega-kangaskhan-ex", ["dragonite", "dragonite"]);
     def.damage = 290; // 300 HP
     const r = applyAction(s, p, { type: "attack", index: 1 });
-    expect(r.ok && r.events).toContainEqual({ t: "prizeTaken", player: p, count: 3 });
     expect(r.ok && r.state.winner).toBe(p);
     expect(r.ok && r.state.winReason).toBe("noPokemon");
     expect(o).not.toBe(p);
+  });
+
+  it("wins by Prizes only once the last Prize card is picked", () => {
+    const { s, p, o } = duel("keldeo-ex", ["water-energy", "water-energy", "water-energy"], "charmander", ["dragonite", "charizard"]);
+    const bench = give(s, o, "charmander");
+    s.players[o].hand.splice(s.players[o].hand.indexOf(bench), 1);
+    s.players[o].bench.push(newInPlay(s, bench));
+    s.players[p].deck.push(...s.players[p].prizes.splice(1)); // 1 Prize left, in slot 0
+    s.players[p].prizeHoles = [1, 2, 3, 4, 5];
+    const r = applyAction(s, p, { type: "attack", index: 1 });
+    if (!r.ok) throw new Error(r.error);
+    expect(r.state.winner).toBeNull();
+    const pr = r.state.pending.find((x) => x.kind === "takePrize")!;
+    expect(reject(r.state, p, { type: "resolvePrompt", promptId: pr.id, choice: { kind: "takePrize", slots: [3] } })).toMatch(/face-down/);
+    const done = act(r.state, p, { type: "resolvePrompt", promptId: pr.id, choice: { kind: "takePrize", slots: [0] } });
+    expect(done.winner).toBe(p);
+    expect(done.winReason).toBe("prizes");
   });
 
   it("refuses an attack without enough Energy", () => {
