@@ -60,11 +60,9 @@ function Body({ v, pr, resolve }: { v: PlayerView; pr: Prompt; resolve: (c: Extr
         </div>
       );
     case "mulliganDraw":
-      return <NumberWheel min={0} max={pr.max} initial={pr.max} unit="kartu"
-        confirm={(n) => (n ? `Ambil ${n} kartu` : "Tidak ambil")} onPick={(n) => resolve({ kind: "mulliganDraw", count: n })} />;
+      return <NumberWheel min={0} max={pr.max} initial={pr.max} unit="kartu" onPick={(n) => resolve({ kind: "mulliganDraw", count: n })} />;
     case "effectNumber":
-      return <NumberWheel min={pr.min} max={pr.max} initial={pr.max}
-        confirm={(n) => `Pilih ${n}`} onPick={(n) => resolve({ kind: "effectNumber", value: n })} />;
+      return <NumberWheel min={pr.min} max={pr.max} initial={pr.max} onPick={(n) => resolve({ kind: "effectNumber", value: n })} />;
     case "effectConfirm":
       return (
         <div className="flex gap-3">

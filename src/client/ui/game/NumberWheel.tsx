@@ -10,14 +10,12 @@ import { useState } from "react";
 const ITEM = 52; // px per row
 const ROWS = 5; // visible rows (odd: one sits in the centre)
 
-export function NumberWheel({ min, max, initial, unit, confirm, onPick }: {
+export function NumberWheel({ min, max, initial, unit, onPick }: {
   min: number;
   max: number;
   initial: number;
-  /** Shown after the number in the centre, e.g. "kartu". */
+  /** Fixed label at the right of the centre band, e.g. "kartu". */
   unit?: string;
-  /** Button text for the current value. */
-  confirm: (n: number) => string;
   onPick: (n: number) => void;
 }) {
   const values = Array.from({ length: max - min + 1 }, (_, i) => min + i);
@@ -30,9 +28,11 @@ export function NumberWheel({ min, max, initial, unit, confirm, onPick }: {
   return (
     <div className="flex flex-col items-center gap-4">
       <div className="relative w-48" style={{ height: ITEM * ROWS }}>
-        {/* Centre band */}
-        <div className="pointer-events-none absolute inset-x-0 rounded-2xl border border-[#F5C443]/60 bg-[#F5C443]/10"
-          style={{ top: ITEM * ((ROWS - 1) / 2), height: ITEM }} />
+        {/* Centre band; the unit sits in it, so the numbers never move sideways. */}
+        <div className="pointer-events-none absolute inset-x-0 flex items-center justify-end rounded-2xl border border-[#F5C443]/60 bg-[#F5C443]/10 pr-4"
+          style={{ top: ITEM * ((ROWS - 1) / 2), height: ITEM }}>
+          {unit && <span className="text-sm font-semibold text-[#A7B0C6]">{unit}</span>}
+        </div>
         <div
           ref={(node) => {
             if (node && node !== el) { node.scrollTop = (initial - min) * ITEM; setEl(node); }
@@ -52,10 +52,9 @@ export function NumberWheel({ min, max, initial, unit, confirm, onPick }: {
             const a = Math.min(Math.abs(d), 3);
             return (
               <button key={n} type="button" tabIndex={-1} onClick={() => go(i)}
-                className="flex w-full snap-center items-center justify-center gap-1.5"
+                className="flex w-full snap-center items-center justify-center"
                 style={{ height: ITEM, transform: `rotateX(${-d * 18}deg) scale(${1 - a * 0.12})`, opacity: 1 - a * 0.28 }}>
                 <span className={`num-outline font-[family-name:var(--font-num)] text-4xl font-medium ${i === index ? "text-[#F5C443]" : "text-[#EEF1F8]"}`}>{n}</span>
-                {unit && i === index && <span className="text-sm font-semibold text-[#A7B0C6]">{unit}</span>}
               </button>
             );
           })}
@@ -64,7 +63,7 @@ export function NumberWheel({ min, max, initial, unit, confirm, onPick }: {
       </div>
       <button type="button" onClick={() => onPick(value)}
         className="h-12 w-full rounded-2xl bg-[#F5C443] text-base font-bold text-slate-950">
-        {confirm(value)}
+        OK
       </button>
     </div>
   );
