@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Action, PlayerId } from "@/engine";
-import type { ServerMsg } from "./protocol";
-import { FORFEIT_MS, handleMessage, LOBBY_SEAT_TTL_MS, newRoom, nextAlarm, onAlarm, seatDisconnected, type Outgoing, type RoomEnv, type RoomState } from "./room";
+import { CHAT_MAX, type ServerMsg } from "./protocol";
+import { CHAT_GAP_MS, FORFEIT_MS, handleMessage, LOBBY_SEAT_TTL_MS, newRoom, nextAlarm, onAlarm, seatDisconnected, type Outgoing, type RoomEnv, type RoomState } from "./room";
 
 let t = 1_000;
 let tok = 0;
@@ -194,5 +194,38 @@ describe("game", () => {
       expect(res.out.some((o) => o.msg.t === "error")).toBe(false);
     }
     expect(r.phase).toBe("finished");
+  });
+});
+
+describe("chat", () => {
+  it("sends a line to both seats, cleaned up, and drops a second one sent too fast", () => {
+    const { r, inbox, send } = startGame();
+    send(0, { t: "chat", text: "  halo\n\u0007 semua  " });
+    for (const p of ["0", "1"]) expect(last(inbox[p], "chat")!.lines).toEqual([{ id: 1, from: 0, at: t, text: "halo semua" }]);
+    send(0, { t: "chat", emote: "gg" });
+    expect(r.chat).toHaveLength(1); // same instant: dropped
+    t += CHAT_GAP_MS;
+    send(0, { t: "chat", emote: "gg", text: "ignored" });
+    expect(r.chat!.at(-1)).toMatchObject({ id: 2, emote: "gg" });
+    expect(r.chat!.at(-1)!.text).toBeUndefined();
+  });
+
+  it("refuses empty lines and unknown emotes, and cuts long text by character", () => {
+    const { r, inbox, send } = startGame();
+    send(1, { t: "chat", text: "   " });
+    send(1, { t: "chat", emote: "nope" });
+    expect(inbox["1"].filter((m) => m.t === "error")).toHaveLength(2);
+    send(1, { t: "chat", text: "😀".repeat(CHAT_MAX + 5) });
+    expect([...r.chat![0].text!]).toHaveLength(CHAT_MAX);
+  });
+
+  it("gives a reconnecting seat the recent chat", () => {
+    const { r, tokens, send } = startGame();
+    t += CHAT_GAP_MS;
+    send(1, { t: "chat", emote: "hi" });
+    const inbox: Record<string, ServerMsg[]> = {};
+    const res = handleMessage(r, null, { t: "hello", name: "?", token: tokens[0] }, env());
+    deliver(res.out, res.seat!, inbox);
+    expect(last(inbox["0"], "chat")).toMatchObject({ reset: true, lines: [{ from: 1, emote: "hi" }] });
   });
 });

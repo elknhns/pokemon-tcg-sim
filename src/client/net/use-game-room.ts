@@ -2,7 +2,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { RoomClient, type RoomSnapshot } from "./room-client";
 
-const SERVER_SNAPSHOT: RoomSnapshot = { status: "connecting", seat: null, room: null, game: null, log: [], error: null };
+const SERVER_SNAPSHOT: RoomSnapshot = { status: "connecting", seat: null, room: null, game: null, log: [], chat: [], error: null };
 
 /** Connects to a room for as long as the component is mounted. */
 export function useGameRoom(code: string): { snap: RoomSnapshot; client: RoomClient } {

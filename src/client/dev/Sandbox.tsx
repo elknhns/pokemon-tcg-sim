@@ -5,10 +5,10 @@
  * act. Dev only (see app/dev/sandbox).
  */
 import Link from "next/link";
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { LogEntry, RoomClient, RoomSnapshot } from "@/client/net/room-client";
 import { GameScreen } from "@/client/ui/game/GameScreen";
-import type { SeatView } from "@/server/protocol";
+import type { ChatLine, EmoteId, SeatView } from "@/server/protocol";
 import { applyAction, eventsFor, legalActions, viewFor, type Action, type GameState, type PlayerId } from "@/engine";
 import { buildScenario, SCENARIOS } from "./scenarios";
 
@@ -25,6 +25,11 @@ export function Sandbox({ name, seed }: { name: string; seed: number }) {
   const sc = SCENARIOS[name] ?? SCENARIOS.oricorio;
   const { s } = game;
   const seat = actor(s);
+  const [chat, setChat] = useState<ChatLine[]>([]);
+  const seatRef = useRef(seat);
+  useEffect(() => {
+    seatRef.current = seat;
+  }, [seat]);
 
   const client = useMemo(() => ({
     act: (a: Action) => { setGame((g) => {
@@ -39,6 +44,13 @@ export function Sandbox({ name, seed }: { name: string; seed: number }) {
       return { s: r.state, log: [...g.log, ...entries].slice(-200), error: null };
     }); return true; },
     send: () => {},
+    // No one on the other side: what you say comes back from the opponent a moment later, so both bubbles show.
+    say: (msg: { text: string } | { emote: EmoteId }) => {
+      const add = (from: PlayerId) => setChat((c) => [...c, { id: (c.at(-1)?.id ?? 0) + 1, from, at: Date.now(), ...msg }]);
+      const me = seatRef.current;
+      add(me);
+      setTimeout(() => add((1 - me) as PlayerId), 1200);
+    },
   }) as unknown as RoomClient, []);
 
   // Client only: the board's drag ids differ between server and browser renders.
@@ -54,6 +66,7 @@ export function Sandbox({ name, seed }: { name: string; seed: number }) {
     },
     game: { version: s.version, view, legal: legalActions(s, seat) },
     log: game.log,
+    chat,
     error: game.error,
   };
 

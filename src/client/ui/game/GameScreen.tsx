@@ -30,6 +30,7 @@ import { BoardRiffle } from "./Riffle";
 import { CoinTossHost } from "./CoinTossHost";
 import { KO_STEPS, KoFlights, cardsOf, ghostView, koBatch, koMs, measureFlights, type Flight } from "./knockout";
 import { MulliganHost, openingBatch } from "./MulliganHost";
+import { ChatBubbles, ChatButton, useChat } from "./Chat";
 import { AttackFx, IMPACT_MS, attackBatch, attackFxMs, counterHitMs } from "./AttackFx";
 import { LastPrize, lastPrizeBatch, lastPrizeMs } from "./LastPrize";
 import { TurnBanner, BANNER_DRAW_MS, BANNER_MS } from "./TurnBanner";
@@ -52,6 +53,7 @@ const parseTarget = (id: string): DropTarget | "active" | null =>
 export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client: RoomClient; code: string }) {
   const { view: live, legal: liveLegal, version } = snap.game!;
   const ui = useUi();
+  const chat = useChat(snap.chat, live.you);
 
   // ── Cinematics: a Knock Out or the opening mulligans play out before anything else can happen ──
   const [mountAt] = useState(version);
@@ -333,6 +335,7 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
   const endTurn = legal.find((a) => a.type === "endTurn");
   const pickedZone = ui.handPick && !settingUp ? playsFor(legal, ui.handPick).find((p) => p.target.kind !== "mon") : undefined;
   const oppSeat = snap.room?.seats[opp];
+  const chatNames = [0, 1].map((p) => (p === v.you ? "Kamu" : snap.room?.seats[p]?.name || "Lawan")) as [string, string];
   const myTurn = v.phase === "playing" && v.current === v.you && !v.pending.length;
 
   // Abilities on your turn: usable now (from `legal`) vs already used this turn (from the turn flags).
@@ -356,10 +359,12 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
         board-size lg:px-4 lg:pt-3">
 
         <div className="relative flex min-w-0 flex-[999_1_0] flex-col">
-          <TopBar code={code} snap={snap} v={v} opp={opp} name={oppSeat?.name ?? "Lawan"} myTurn={myTurn} />
+          <TopBar code={code} snap={snap} v={v} opp={opp} name={oppSeat?.name ?? "Lawan"} myTurn={myTurn}
+            chat={<ChatButton chat={chat} names={chatNames} say={(m) => client.say(m)} />} />
 
           {/* overflow-clip, not hidden: a focused hand card must not scroll the board. */}
           <div className="relative flex min-h-0 flex-1 flex-col overflow-clip bg-[#0D3B27] lg:rounded-[18px]">
+            <ChatBubbles chat={chat} />
             <TurnGlow side={v.phase !== "playing" ? null : v.current === v.you ? "me" : "opp"} />
             <AnimatePresence>
               {!busy && v.phase !== "finished" && !myPrompt && oppPrompt && oppPrompt.kind !== "chooseFirst" && (
@@ -656,7 +661,7 @@ function DeckPile({ count, shuffle, who }: { count: number; shuffle: { at: numbe
   );
 }
 
-function TopBar({ code, snap, v, opp, name, myTurn }: { code: string; snap: RoomSnapshot; v: PlayerView; opp: PlayerId; name: string; myTurn: boolean }) {
+function TopBar({ code, snap, v, opp, name, myTurn, chat }: { code: string; snap: RoomSnapshot; v: PlayerView; opp: PlayerId; name: string; myTurn: boolean; chat: ReactNode }) {
   const set = useUi((s) => s.set);
   const now = useNow();
   const forfeit = snap.room?.forfeitAt[opp];
@@ -675,6 +680,7 @@ function TopBar({ code, snap, v, opp, name, myTurn }: { code: string; snap: Room
         <span className="hidden sm:inline">Room {code} · </span>{v.phase === "playing" ? `Giliran ${v.turn} · ` : ""}{status}
       </span>
       <span className={`size-2 rounded-full ${snap.status === "open" ? "bg-green-400" : "animate-pulse bg-amber-400"}`} title={snap.status === "open" ? "Tersambung" : "Menyambung ulang…"} />
+      {chat}
       <button type="button" aria-label="Log pertandingan" onClick={() => set({ logOpen: true })}
         className="flex size-[30px] items-center justify-center rounded-lg bg-[#151B2E] lg:hidden">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d="M4 6h16M4 12h16M4 18h10" /></svg>

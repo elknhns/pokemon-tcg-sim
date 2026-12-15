@@ -7,7 +7,7 @@
 
 import type { DeckId } from "@/data/card-data";
 import { applyAction, DECK_IDS, createGame, eventsFor, legalActions, viewFor, type Action, type GameEvent, type GameState, type PlayerId } from "@/engine";
-import { PROTOCOL, type ClientMsg, type RoomPhase, type RoomView, type ServerMsg } from "./protocol";
+import { CHAT_MAX, EMOTES, PROTOCOL, type ChatLine, type ClientMsg, type RoomPhase, type RoomView, type ServerMsg } from "./protocol";
 
 /** A disconnected player forfeits after this long (playing only). */
 export const FORFEIT_MS = 5 * 60_000;
@@ -34,7 +34,16 @@ export interface RoomState {
   history?: { v: number; e: GameEvent }[];
   rematch: [boolean, boolean];
   lastActivity: number;
+  /** Recent chat, oldest first (kept across rematches). */
+  chat?: ChatLine[];
+  /** When each seat last chatted, to slow down spam. */
+  chatAt?: [number, number];
 }
+
+/** Chat lines kept for reconnects. */
+const CHAT_KEEP = 50;
+/** A seat's next message is dropped if it comes sooner than this. */
+export const CHAT_GAP_MS = 600;
 
 /** Events kept for reconnects; a full game is ~400–900, the log shows the recent ones. */
 const HISTORY_MAX = 200;
@@ -114,6 +123,7 @@ function broadcast(r: RoomState, events?: GameEvent[], actor?: { seat: PlayerId;
 /** Everything a (re)connecting socket needs to render the room. */
 function snapshot(r: RoomState, seat: PlayerId): Outgoing[] {
   const out: Outgoing[] = [{ to: "sender", msg: { t: "room", room: roomView(r, seat) } }];
+  out.push({ to: "sender", msg: { t: "chat", lines: r.chat ?? [], reset: true } });
   if (r.game) out.push({ to: "sender", msg: gameMsg(r.game, seat, [], undefined, r.history ?? []) });
   return out;
 }
@@ -182,9 +192,28 @@ export function handleMessage(r: RoomState, seat: PlayerId | null, raw: unknown,
       }
       return { out: broadcast(r), dirty: true };
     }
+    case "chat":
+      return chat(r, seat, msg, env.now);
     default:
       return error("Pesan tidak dikenal");
   }
+}
+
+function chat(r: RoomState, seat: PlayerId, msg: Extract<ClientMsg, { t: "chat" }>, now: number): HandleResult {
+  const emote = EMOTES.find((e) => e === msg.emote);
+  // One line, no control characters, at most CHAT_MAX (React escapes the rest when it's shown).
+  // By code point, so an emoji at the cut isn't split in half; joiners inside emoji (ZWJ, a format char) stay.
+  const text = typeof msg.text === "string" ? [...msg.text.replace(/[\p{Cc}\s]+/gu, " ").trim()].slice(0, CHAT_MAX).join("").trim() : "";
+  if (!emote && !text) return error("Pesan kosong");
+  const at = r.chatAt ?? [0, 0];
+  if (now - at[seat] < CHAT_GAP_MS) return { out: [], dirty: false }; // too fast: drop it quietly
+  at[seat] = now;
+  r.chatAt = at;
+  const chat = r.chat ?? [];
+  const line: ChatLine = { id: (chat.at(-1)?.id ?? 0) + 1, from: seat, at: now, ...(emote ? { emote } : { text }) };
+  r.chat = [...chat, line].slice(-CHAT_KEEP);
+  const out: Outgoing[] = SEATS.filter((p) => r.seats[p]).map((p) => ({ to: p, msg: { t: "chat", lines: [line] } }));
+  return { out, dirty: true };
 }
 
 function hello(r: RoomState, msg: Extract<ClientMsg, { t: "hello" }>, env: RoomEnv): HandleResult {
@@ -208,6 +237,8 @@ function hello(r: RoomState, msg: Extract<ClientMsg, { t: "hello" }>, env: RoomE
     });
   }
   if (free === undefined) return error("Room penuh");
+  // Someone new in the seat: the old chat wasn't theirs.
+  if (r.seats[free]) r.chat = [];
   const token = env.newToken();
   r.seats[free] = { token, name: cleanName(msg.name), deck: null, ready: false, disconnectedAt: null };
   return {

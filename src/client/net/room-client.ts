@@ -6,7 +6,7 @@
  */
 import PartySocket from "partysocket";
 import type { Action, GameEvent, PlayerId, PlayerView } from "@/engine";
-import { PROTOCOL, type ClientMsg, type RoomView, type ServerMsg } from "@/server/protocol";
+import { PROTOCOL, type ChatLine, type ClientMsg, type EmoteId, type RoomView, type ServerMsg } from "@/server/protocol";
 
 export const PARTY_HOST = process.env.NEXT_PUBLIC_PARTY_HOST ?? "localhost:8799";
 
@@ -40,6 +40,8 @@ export interface RoomSnapshot {
   game: { version: number; view: PlayerView; legal: Action[] } | null;
   /** Game events seen so far, oldest first (redacted for this seat), with the views around them. */
   log: LogEntry[];
+  /** The room's recent chat, oldest first. */
+  chat: ChatLine[];
   error: { reason: string; at: number } | null;
   /** The room runs a newer protocol than this page: it needs a reload. */
   stale?: boolean;
@@ -66,7 +68,7 @@ export class RoomClient {
   /** Last time anything (a message or a pong) arrived on the current socket. */
   private heardAt = 0;
   private pingedAt = 0;
-  snapshot: RoomSnapshot = { status: "connecting", seat: null, room: null, game: null, log: [], error: null };
+  snapshot: RoomSnapshot = { status: "connecting", seat: null, room: null, game: null, log: [], chat: [], error: null };
 
   constructor(readonly code: string, private host = roomHost()) {}
 
@@ -136,6 +138,11 @@ export class RoomClient {
     return true;
   }
 
+  /** Say something to the room: a line of text, or an emote. */
+  say(msg: { text: string } | { emote: EmoteId }) {
+    this.send({ t: "chat", ...msg });
+  }
+
   private settle(seq: number | undefined) {
     if (seq !== undefined && seq === this.awaiting) {
       this.awaiting = null;
@@ -170,6 +177,8 @@ export class RoomClient {
           : [...this.snapshot.log, ...replayed(missed, m.view), ...m.events.map((e) => ({ e, v: m.view, prev: cur?.view ?? null }))].slice(-LOG_MAX);
         return this.set({ game: { version: m.version, view: m.view, legal: m.legal }, log });
       }
+      case "chat":
+        return this.set({ chat: m.reset ? m.lines : [...this.snapshot.chat, ...m.lines].slice(-LOG_MAX) });
       case "error":
         this.settle(m.seq);
         return this.set({ error: { reason: m.reason, at: Date.now() } });

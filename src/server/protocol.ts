@@ -14,6 +14,21 @@ import type { Action, GameEvent, PlayerId, PlayerView } from "@/engine";
  */
 export const PROTOCOL = 2;
 
+/** Quick reactions, by id (the page picks how each looks). */
+export const EMOTES = ["hi", "nice", "wow", "lol", "think", "sad", "angry", "gg"] as const;
+export type EmoteId = (typeof EMOTES)[number];
+/** Longest chat message, in characters. */
+export const CHAT_MAX = 120;
+
+/** One chat message: text or an emote, from a seat. `id` counts up per room. */
+export interface ChatLine {
+  id: number;
+  from: PlayerId;
+  at: number;
+  text?: string;
+  emote?: EmoteId;
+}
+
 export type RoomPhase = "lobby" | "playing" | "finished";
 
 export type ClientMsg =
@@ -25,7 +40,9 @@ export type ClientMsg =
   /** A game action. `seq` is echoed back in error/game messages. */
   | { t: "action"; seq: number; action: Action }
   /** After a finished game: both votes → back to the lobby with the same decks. */
-  | { t: "rematch" };
+  | { t: "rematch" }
+  /** A chat message: `text`, or one of the EMOTES. */
+  | { t: "chat"; text?: string; emote?: EmoteId };
 
 export interface SeatView {
   name: string;
@@ -56,4 +73,6 @@ export type ServerMsg =
    * `history` (reconnect only): the recent events, redacted for you, with the version each one produced.
    */
   | { t: "game"; version: number; view: PlayerView; events: GameEvent[]; legal: Action[]; seq?: number; history?: { v: number; e: GameEvent }[] }
-  | { t: "error"; reason: string; seq?: number };
+  | { t: "error"; reason: string; seq?: number }
+  /** New chat lines; `reset` (on connect): these are the room's recent chat, replacing what the page had. */
+  | { t: "chat"; lines: ChatLine[]; reset?: true };
