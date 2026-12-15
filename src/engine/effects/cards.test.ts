@@ -7,7 +7,8 @@ import { describe, expect, it } from "vitest";
 import { isBasicPokemon } from "../catalog";
 import { canAttack } from "../combat";
 import { cardOf, inPlay, newFlags, newInPlay, topCard } from "../core";
-import { applyAction, createGame, legalActions, viewFor, type Action, type GameState, type InPlay, type PlayerId, type Prompt } from "../index";
+import { applyAction, createGame, eventsFor, legalActions, viewFor, type Action, type GameEvent, type GameState, type InPlay, type PlayerId, type Prompt } from "../index";
+import { moveCards } from "./interpreter";
 import { coverage } from "./coverage";
 import { maxHp, retreatCost } from "./query";
 
@@ -605,6 +606,24 @@ describe("Trainers", () => {
     let s = board({ hand: ["poke-pad"], deck: ["keldeo-ex", "mega-diancie-ex", "ralts", "kirlia"] });
     s = play(s, "poke-pad");
     expect(keys(s, (top(s) as { options: string[] }).options)).toEqual(["kirlia", "ralts"]);
+  });
+
+  it("searches that say \"reveal\" show the found cards to the opponent", () => {
+    let s = board({ hand: ["poke-pad"], deck: ["ralts", "kirlia"] });
+    s = play(s, "poke-pad");
+    const r = applyAction(s, 0, { type: "resolvePrompt", promptId: top(s).id, choice: { kind: "effectChoose", picks: [(top(s) as { options: string[] }).options.find((o) => keyOf(s, o) === "kirlia")!] } });
+    if (!r.ok) throw new Error(r.error);
+    const seen = eventsFor(r.events, 1).find((e) => e.t === "move");
+    expect(seen).toMatchObject({ from: "deck", to: "hand", reveal: true, keys: ["kirlia"] });
+  });
+
+  it("a deck → hand move without \"reveal\" stays secret from the opponent", () => {
+    const s = board({ deck: ["ralts", "kirlia"] });
+    const ctx = { s, ev: [] as GameEvent[] };
+    moveCards(ctx, [s.players[0].deck[0]], "hand");
+    expect(ctx.ev[0]).toMatchObject({ hidden: true });
+    expect(eventsFor(ctx.ev, 1)[0]).toMatchObject({ keys: ["?"] });
+    expect(eventsFor(ctx.ev, 0)[0]).toMatchObject({ keys: ["ralts"] });
   });
 
   it("Precious Trolley: any number of Basic Pokémon to the Bench (up to space)", () => {

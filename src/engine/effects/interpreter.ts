@@ -172,7 +172,7 @@ function detach(s: GameState, uid: string): Place {
   throw new Error(`Card ${uid} is not in a movable zone`);
 }
 
-export function moveCards(ctx: Ctx, uids: string[], to: Destination): void {
+export function moveCards(ctx: Ctx, uids: string[], to: Destination, reveal = false): void {
   const s = ctx.s;
   if (!uids.length) return;
   const owner = s.cards[uids[0]].owner;
@@ -195,7 +195,9 @@ export function moveCards(ctx: Ctx, uids: string[], to: Destination): void {
   if (!moved.length) return;
   ctx.ev.push({
     t: "move", player: owner, cards: moved, keys: moved.map((u) => s.cards[u].key), from, to,
-    ...(from === "hand" && (to === "deck" || to === "deckBottom") ? { hidden: true } : {}),
+    // Hand → deck, and deck → hand unless the card says "reveal", are secret from the opponent.
+    ...((from === "hand" && (to === "deck" || to === "deckBottom")) || (from === "deck" && to === "hand" && !reveal) ? { hidden: true } : {}),
+    ...(from === "deck" && to === "hand" && reveal ? { reveal: true } : {}),
   });
 }
 
@@ -288,7 +290,7 @@ function exec(ctx: Ctx, f: Frame, step: Step): void {
       return;
     case "move": {
       const uids = "var" in step.cards ? (f.vars[step.cards.var] ?? []) : optionsFor(env, step.cards).options;
-      moveCards(ctx, [...uids], step.to);
+      moveCards(ctx, [...uids], step.to, step.reveal);
       return;
     }
     case "draw":

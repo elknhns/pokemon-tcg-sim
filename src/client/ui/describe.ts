@@ -25,6 +25,8 @@ export const monName = (v: ViewCtx, id: string) => {
   return m ? monData(v, m).nameId : "Pokémon";
 };
 
+const ZONE: Record<string, string> = { hand: "tangan", deck: "Deck", deckBottom: "bawah Deck", discard: "Trash", bench: "Bangku", prizes: "Hadiah", energy: "Energi terpasang", tool: "Alat terpasang", inPlay: "papan" };
+
 export function actionLabel(a: Action, v: PlayerView): string {
   const me = v.players[v.you];
   switch (a.type) {
@@ -90,7 +92,9 @@ export function eventText(e: GameEvent, v: ViewCtx): string | null {
     case "ability": return `${who(v, e.player)} memakai kemampuan ${e.name}`;
     case "move": {
       const names = e.keys.map((k) => (k === "?" ? "?" : card(k).nameId)).join(", ");
-      return `${who(v, e.player)}: ${e.cards.length} kartu ${e.from} → ${e.to}${names && !names.startsWith("?") ? ` (${names})` : ""}`;
+      const shown = names && !names.startsWith("?") ? ` (${names})` : "";
+      if (e.reveal) return `${who(v, e.player)} menunjukkan ${e.cards.length} kartu dari Deck lalu mengambilnya ke tangan${shown}`;
+      return `${who(v, e.player)}: ${e.cards.length} kartu ${ZONE[e.from] ?? e.from} → ${ZONE[e.to] ?? e.to}${shown}`;
     }
     case "switch": return `${who(v, e.player)} menukar ${monName(v, e.from)} ↔ ${monName(v, e.to)}`;
     case "heal": return `${monName(v, e.target)} pulih ${e.amount} HP`;

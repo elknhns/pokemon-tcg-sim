@@ -4,24 +4,32 @@
  */
 import { create } from "zustand";
 
+/** Where a zoomed card came from (its on-screen box), so the zoom grows out of it. */
+export interface Rect { x: number; y: number; w: number; h: number }
+export const rectOf = (el: Element): Rect => { const r = el.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; };
+
+/** The card shown big: a hand card (with its plays), a Pokémon in play (with its panel), or any other visible card. */
+export type Zoom = { kind: "hand" | "card"; uid: string; from?: Rect } | { kind: "mon"; id: string; from?: Rect };
+
 interface UiState {
   /** Hand card picked by tap (tap-to-play fallback for drag & drop). */
   handPick: string | null;
   /** Hand card currently being dragged. */
   dragging: string | null;
-  /** Pokémon whose detail / attack panel is open. */
-  detail: string | null;
   /** Retreat in progress: Energy chosen so far; the next bench tap finishes it. */
   retreat: { energy: string[] } | null;
+  zoom: Zoom | null;
   logOpen: boolean;
   set: (p: Partial<Omit<UiState, "set" | "reset">>) => void;
+  /** Drop transient picks; the zoom is kept (closed by the board if its card is gone). */
   reset: () => void;
 }
 
-const empty = { handPick: null, dragging: null, detail: null, retreat: null };
+const empty = { handPick: null, dragging: null, retreat: null };
 
 export const useUi = create<UiState>((set) => ({
   ...empty,
+  zoom: null,
   logOpen: false,
   set: (p) => set(p),
   reset: () => set(empty),

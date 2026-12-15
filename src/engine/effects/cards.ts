@@ -17,7 +17,7 @@ const shuffleDeck: Step = { op: "shuffleDeck" };
 /** "Search your deck for up to `max` <filter>, reveal them, put them into your hand. Then, shuffle your deck." */
 const searchToHand = (filter: Filter, max: number, label: string, as = "found"): Step[] => [
   { op: "choose", as, from: { zone: "deck", filter }, min: 0, max, label },
-  { op: "move", cards: { var: as }, to: "hand" },
+  { op: "move", cards: { var: as }, to: "hand", reveal: true },
 ];
 
 /** "Search your deck for up to `max` Basic … and put them onto your Bench. Then, shuffle your deck." */
@@ -270,7 +270,7 @@ export const SCRIPTS: Record<string, CardScript> = {
       cond: { all: [{ thisIs: "active" }, { deckCount: "self", gte: 1 }] },
       steps: [
         { op: "choose", as: "s", from: { zone: "deckTop", count: 6, filter: { trainerType: "Supporter" } }, min: 0, max: 1, label: "Take a Supporter from the top 6 cards" },
-        { op: "move", cards: { var: "s" }, to: "hand" },
+        { op: "move", cards: { var: "s" }, to: "hand", reveal: true },
         shuffleDeck,
       ],
     }],

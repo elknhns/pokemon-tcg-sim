@@ -10,20 +10,22 @@ import {
   DndContext, DragOverlay, PointerSensor, TouchSensor, pointerWithin, rectIntersection, useDroppable, useSensor, useSensors,
   type CollisionDetection, type DragEndEvent, type DragStartEvent,
 } from "@dnd-kit/core";
-import { AnimatePresence, motion } from "motion/react";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { RoomClient, RoomSnapshot } from "@/client/net/room-client";
 import type { Action, InPlay, PlayerId, PlayerView } from "@/engine";
 import { card, isBasicPokemon } from "@/engine/catalog";
 import { WIN_REASON } from "../describe";
 import { CardFace } from "./CardFace";
+import { CardZoom, findMon, type ZoomPlay } from "./CardZoom";
 import { DetailPanel } from "./DetailPanel";
 import { GameLog } from "./GameLog";
 import { Hand } from "./Hand";
 import { MonSlot } from "./MonSlot";
 import { actionForDrop, playsFor, targetId, type DropTarget } from "./model";
 import { PromptHost } from "./PromptHost";
-import { useUi } from "./ui-store";
+import { RevealHost, revealMs } from "./RevealHost";
+import { rectOf, useUi, type Rect } from "./ui-store";
 
 // Specific beats general: a Pokémon inside the bench zone wins over the bench, which wins over the open mat.
 const PRIORITY = (id: string) => (id.startsWith("mon:") ? 0 : id === "active" ? 1 : id === "bench" ? 2 : 3);
@@ -48,7 +50,13 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
   const resetUi = ui.reset;
   useEffect(() => { resetUi(); }, [version, resetUi]);
 
-  const act = (a: Action) => { client.act(a); ui.reset(); };
+  // A zoom stays open across updates (the opponent acting shouldn't close what you're reading) until its card leaves.
+  const zoom = ui.zoom;
+  const zoomGone = !!zoom && (zoom.kind === "hand" ? !(me.hand ?? []).includes(zoom.uid) : zoom.kind === "mon" ? !findMon(v, zoom.id) : !v.cards[zoom.uid]);
+  const setUi = ui.set;
+  useEffect(() => { if (zoomGone) setUi({ zoom: null }); }, [zoomGone, setUi]);
+
+  const act = (a: Action) => { client.act(a); ui.reset(); ui.set({ zoom: null }); };
 
   // ── What can move where ──────────────────────────────────────────────────
   const basicsInHand = useMemo(
@@ -72,6 +80,16 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
     for (const p of playsFor(legal, moving)) s.add(targetId(p.target));
     return s;
   }, [moving, settingUp, setup, legal]);
+
+  const closeZoom = useCallback(() => setUi({ zoom: null }), [setUi]);
+  // Setup has no `legal` plays: the board places Basics locally until "Siap".
+  const setupPlays = (uid: string): ZoomPlay[] => {
+    if (!playable.has(uid)) return [];
+    const close = { zoom: null, handPick: null };
+    if (!setup.active) return [{ label: "Taruh di Arena", primary: true, run: () => { setSetup({ ...setup, active: uid }); ui.set(close); } }];
+    if (setup.bench.length < 5) return [{ label: "Taruh di Bangku", primary: true, run: () => { setSetup({ ...setup, bench: [...setup.bench, uid] }); ui.set(close); } }];
+    return [];
+  };
 
   const drop = (uid: string, t: DropTarget | "active") => {
     if (settingUp) {
@@ -97,15 +115,16 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
     if (uid && t && lit.has(t === "active" ? "active" : targetId(t))) drop(uid, t);
   };
 
-  // Tap on a Pokémon: finish a picked card's move, a retreat, or open its panel.
-  const tapMon = (m: InPlay, mine: boolean) => {
+  // Tap on a Pokémon: finish a picked card's move, a retreat, or zoom it.
+  const retreatCost = legal.find((a) => a.type === "retreat")?.energy.length ?? 0;
+  const retreatReady = !!ui.retreat && ui.retreat.energy.length === retreatCost;
+  const tapMon = (m: InPlay, mine: boolean, from: Rect) => {
     if (ui.handPick && lit.has(`mon:${m.id}`)) return drop(ui.handPick, { kind: "mon", id: m.id });
-    const cost = legal.find((a) => a.type === "retreat")?.energy.length ?? 0;
-    if (ui.retreat && mine && ui.retreat.energy.length === cost) {
+    if (retreatReady && mine) {
       const i = me.bench.findIndex((b) => b.id === m.id);
-      if (i >= 0) return act({ type: "retreat", benchIndex: i, energy: ui.retreat.energy });
+      if (i >= 0) return act({ type: "retreat", benchIndex: i, energy: ui.retreat!.energy });
     }
-    ui.set({ detail: ui.detail === m.id ? null : m.id, handPick: null });
+    ui.set({ zoom: { kind: "mon", id: m.id, from }, handPick: null, retreat: null });
   };
 
   // Damage numbers from the latest update, shown for a moment.
@@ -123,7 +142,19 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
   }, [version]);
   const hitsFor = (id: string) => (hitsDone === version ? [] : hits.get(id) ?? []);
 
-  const detailMon = ui.detail ? [me.active, ...me.bench, v.players[opp].active, ...v.players[opp].bench].find((m) => m?.id === ui.detail) ?? null : null;
+  // Last deck shuffle per player (version), and how long it should wait: an opponent's reveal in the same update plays first.
+  const shuffles = useMemo(() => {
+    const out = [{ at: -1, delay: 0 }, { at: -1, delay: 0 }];
+    for (const { e, v: after } of snap.log) {
+      if (e.t !== "shuffle") continue;
+      const shown = snap.log.filter((x) => x.v.version === after.version && x.e.t === "move" && x.e.reveal && x.e.player !== v.you)
+        .reduce((n, x) => n + (x.e.t === "move" ? x.e.keys.length : 0), 0);
+      out[e.player] = { at: after.version, delay: shown ? revealMs(shown) : 0 };
+    }
+    return out;
+  }, [snap.log, v.you]);
+
+  const detailMon = zoom?.kind === "mon" ? findMon(v, zoom.id) : null;
   const panelMon = detailMon ?? (v.phase === "playing" ? me.active : null);
   const endTurn = legal.find((a) => a.type === "endTurn");
   const pickedZone = ui.handPick && !settingUp ? playsFor(legal, ui.handPick).find((p) => p.target.kind !== "mon") : undefined;
@@ -132,7 +163,7 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
 
   const slot = (m: InPlay, mine: boolean, size: "active" | "bench") => (
     <MonSlot key={m.id} v={v} m={m} size={size} lit={lit.has(`mon:${m.id}`) || (!!ui.retreat && mine && size === "bench")}
-      picked={ui.detail === m.id} hits={hitsFor(m.id)} onClick={() => tapMon(m, mine)} />
+      picked={detailMon?.id === m.id} hits={hitsFor(m.id)} onClick={(from) => tapMon(m, mine, from)} />
   );
 
   return (
@@ -164,7 +195,7 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
                 {!v.players[opp].setupDone && v.players[opp].benchCount === 0 && <span className="self-center text-xs text-emerald-200/70">Lawan sedang menyiapkan…</span>}
                 {v.players[opp].bench.length === 0 && v.players[opp].benchCount > 0 && Array.from({ length: v.players[opp].benchCount }, (_, i) => <CardFace key={i} cardKey={null} width="var(--bench-w)" />)}
               </BenchRow>
-              <Piles p={v.players[opp]} v={v} onTrash={() => setPile(opp)} />
+              <Piles p={v.players[opp]} v={v} shuffle={shuffles[opp]} onTrash={() => setPile(opp)} />
 
               <div />
               <div className="flex justify-center pb-2">
@@ -175,6 +206,12 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
 
               {/* Middle line: actions */}
               <div className="col-span-3 flex min-h-12 items-center justify-end gap-2 px-1">
+                {retreatReady && (
+                  <span className="mr-auto flex items-center gap-2 rounded-2xl bg-sky-950/90 py-1.5 pr-1.5 pl-3 text-xs font-semibold text-sky-100 shadow-lg">
+                    Ketuk Pokémon di Bangku untuk maju
+                    <button type="button" onClick={() => ui.set({ retreat: null })} className="h-8 rounded-xl bg-white/10 px-3">Batal</button>
+                  </span>
+                )}
                 {pickedZone && (
                   <button type="button" onClick={() => act(pickedZone.action)}
                     className="h-11 rounded-2xl bg-white/90 px-4 text-sm font-bold text-slate-950 shadow-lg">
@@ -202,7 +239,7 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
                   : me.active ? slot(me.active, true, "active")
                   : <div className="aspect-[63/88] rounded-[6%] border-[1.5px] border-dashed border-emerald-400/40" style={{ width: "var(--active-w)" }} />}
               </div>
-              <Piles p={me} v={v} onTrash={() => setPile(v.you)} />
+              <Piles p={me} v={v} shuffle={shuffles[v.you]} onTrash={() => setPile(v.you)} />
 
               <Prizes count={me.prizeCount} />
               <BenchZone lit={lit.has("bench")} onTap={() => ui.handPick && lit.has("bench") && drop(ui.handPick, { kind: "bench" })}>
@@ -225,7 +262,7 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
 
             <div className="relative z-20 mt-auto">
               <Hand v={v} playable={playable} picked={ui.handPick} hidden={settingUp ? new Set([setup.active, ...setup.bench].filter((x): x is string => !!x)) : undefined}
-                onPick={(uid) => ui.set({ handPick: uid && playable.has(uid) ? uid : null, detail: null })} />
+                onOpen={(uid, from) => ui.set({ zoom: { kind: "hand", uid, from }, handPick: null, retreat: null })} />
             </div>
           </div>
         </div>
@@ -244,15 +281,8 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
         </aside>
       </div>
 
-      {/* Phone / tablet: detail as a bottom sheet, log as a drawer. */}
+      {/* Phone / tablet: log as a drawer. */}
       <AnimatePresence>
-        {detailMon && (
-          <motion.div key="sheet" initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }} transition={{ type: "spring", damping: 32, stiffness: 320 }}
-            className="fixed inset-x-0 bottom-0 z-40 max-h-[70vh] overflow-y-auto rounded-t-3xl bg-[#151B2E] p-4 pb-6 text-[#EEF1F8] shadow-2xl lg:hidden">
-            <button type="button" onClick={() => ui.set({ detail: null, retreat: null })} className="mx-auto mb-3 block h-1.5 w-12 rounded-full bg-slate-600" aria-label="Tutup" />
-            <DetailPanel v={v} m={detailMon} legal={legal} act={act} />
-          </motion.div>
-        )}
         {ui.logOpen && (
           <motion.div key="log" initial={{ x: "100%" }} animate={{ x: 0 }} exit={{ x: "100%" }}
             className="fixed inset-y-0 right-0 z-40 flex w-[85vw] max-w-sm flex-col gap-2 bg-[#151B2E] p-4 text-[#EEF1F8] shadow-2xl lg:hidden">
@@ -266,7 +296,15 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
         )}
       </AnimatePresence>
 
-      {pile !== null && <PileViewer v={v} p={pile} onClose={() => setPile(null)} />}
+      {pile !== null && <PileViewer v={v} p={pile} onClose={() => setPile(null)} onOpen={(uid, from) => ui.set({ zoom: { kind: "card", uid, from } })} />}
+      {/* Hidden (not closed) while a retreat waits for its bench tap. */}
+      {zoom && !zoomGone && !retreatReady && (
+        <CardZoom key={zoom.kind === "mon" ? zoom.id : zoom.uid} z={zoom} v={v} legal={legal} act={act}
+          setupPlays={settingUp && zoom.kind === "hand" ? setupPlays(zoom.uid) : undefined}
+          pickOnBoard={(uid) => ui.set({ handPick: uid, zoom: null })}
+          onClose={closeZoom} />
+      )}
+      <RevealHost v={v} log={snap.log} name={oppSeat?.name || "Lawan"} />
       {myPrompt && v.phase !== "finished" && <PromptHost key={myPrompt.id} v={v} pr={myPrompt} act={act} />}
       {v.phase === "finished" && <Result v={v} snap={snap} client={client} />}
 
@@ -337,18 +375,46 @@ function Prizes({ count }: { count: number }) {
   );
 }
 
-function Piles({ p, v, onTrash }: { p: PlayerView["players"][number]; v: PlayerView; onTrash: () => void }) {
+function Piles({ p, v, shuffle, onTrash }: { p: PlayerView["players"][number]; v: PlayerView; shuffle: { at: number; delay: number }; onTrash: () => void }) {
   const top = p.discard[p.discard.length - 1];
   return (
     <div className="flex flex-col items-center gap-2 justify-self-center lg:flex-row lg:gap-3">
-      <div className="card-back relative flex aspect-[63/88] items-center justify-center rounded-[5px] shadow-[2px_2px_0_#1E2A4C,4px_4px_0_#16203C]" style={{ width: "var(--pile-w)" }} aria-label={`Deck ${p.deckCount} kartu`}>
-        <span className="num-outline text-xl font-medium">{p.deckCount}</span>
-      </div>
+      <DeckPile count={p.deckCount} shuffle={shuffle} />
       <button type="button" onClick={onTrash} aria-label={`Trash ${p.discard.length} kartu`}
         className="relative flex aspect-[63/88] items-center justify-center overflow-hidden rounded-[5px] border border-emerald-600/70 bg-[#0b1020]/35" style={{ width: "var(--pile-w)" }}>
         {top && <CardFace cardKey={v.cards[top] ?? null} width="100%" className="absolute inset-0 opacity-60" />}
         <span className="num-outline relative text-xl font-medium">{p.discard.length}</span>
       </button>
+    </div>
+  );
+}
+
+/** The deck: a card-back stack with its count; riffles when it gets shuffled (not for shuffles before this board mounted). */
+function DeckPile({ count, shuffle }: { count: number; shuffle: { at: number; delay: number } }) {
+  const [atMount] = useState(shuffle.at);
+  const reduce = useReducedMotion();
+  const play = shuffle.at !== atMount && !reduce;
+  return (
+    <div className="card-back relative flex aspect-[63/88] items-center justify-center rounded-[5px] shadow-[2px_2px_0_#1E2A4C,4px_4px_0_#16203C]" style={{ width: "var(--pile-w)" }} aria-label={`Deck ${count} kartu`}>
+      {play && <Riffle key={shuffle.at} delay={shuffle.delay / 1000} />}
+      <span className="num-outline relative z-10 text-xl font-medium">{count}</span>
+    </div>
+  );
+}
+
+/** Two halves split off the pile, swing out and riffle back in, twice. */
+function Riffle({ delay }: { delay: number }) {
+  const t = { duration: 0.9, delay, times: [0, 0.22, 0.45, 0.67, 1], ease: "easeInOut" as const };
+  const half = (dir: 1 | -1) => (
+    <motion.div className="card-back absolute inset-0 rounded-[5px] shadow-[0_4px_10px_rgba(0,0,0,.5)]"
+      initial={false}
+      animate={{ x: ["0%", `${dir * 70}%`, "0%", `${dir * 60}%`, "0%"], y: ["0%", "-8%", "0%", "-6%", "0%"], rotate: [0, dir * 10, 0, dir * 8, 0] }}
+      transition={t} />
+  );
+  return (
+    <div className="pointer-events-none absolute inset-0 z-[5]" aria-hidden>
+      {half(-1)}
+      {half(1)}
     </div>
   );
 }
@@ -387,7 +453,7 @@ function Concede({ act }: { act: (a: Action) => void }) {
   );
 }
 
-function PileViewer({ v, p, onClose }: { v: PlayerView; p: PlayerId; onClose: () => void }) {
+function PileViewer({ v, p, onClose, onOpen }: { v: PlayerView; p: PlayerId; onClose: () => void; onOpen: (uid: string, from: Rect) => void }) {
   const cards = [...v.players[p].discard].reverse();
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/55 md:items-center" onClick={onClose} role="dialog" aria-modal="true" aria-label="Isi Trash">
@@ -398,7 +464,11 @@ function PileViewer({ v, p, onClose }: { v: PlayerView; p: PlayerId; onClose: ()
         </div>
         {cards.length === 0 ? <p className="text-sm text-slate-400">Kosong.</p> : (
           <div className="grid grid-cols-4 gap-2 sm:grid-cols-6">
-            {cards.map((u) => <CardFace key={u} cardKey={v.cards[u] ?? null} width="100%" />)}
+            {cards.map((u) => (
+              <button key={u} type="button" onClick={(e) => onOpen(u, rectOf(e.currentTarget))} aria-label={v.cards[u] ? card(v.cards[u]).nameId : "Kartu"} className="rounded-[5%]">
+                <CardFace cardKey={v.cards[u] ?? null} width="100%" />
+              </button>
+            ))}
           </div>
         )}
       </div>

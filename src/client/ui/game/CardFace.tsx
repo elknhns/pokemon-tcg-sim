@@ -5,12 +5,14 @@ import type { CSSProperties } from "react";
 import { card, isPokemon } from "@/engine/catalog";
 import { cardArt, TYPE_COLOR } from "./model";
 
-export function CardFace({ cardKey, width, big, className = "", style }: {
+export function CardFace({ cardKey, width, big, sizes, className = "", style }: {
   /** null = face down. */
   cardKey: string | null;
   /** CSS width, e.g. "var(--bench-w)" or 96. Height follows the 63:88 card ratio. */
   width: number | string;
   big?: boolean;
+  /** next/image `sizes` override (defaults suit board-sized cards). */
+  sizes?: string;
   className?: string;
   style?: CSSProperties;
 }) {
@@ -21,7 +23,7 @@ export function CardFace({ cardKey, width, big, className = "", style }: {
   if (art) {
     return (
       <div className={`relative shrink-0 overflow-hidden rounded-[5%] ${className}`} style={box}>
-        <Image src={art} alt={d.nameId} fill sizes={big ? "320px" : "140px"} draggable={false} className="pointer-events-none object-cover select-none" />
+        <Image src={art} alt={d.nameId} fill sizes={sizes ?? (big ? "320px" : "140px")} draggable={false} className="pointer-events-none object-cover select-none" />
       </div>
     );
   }

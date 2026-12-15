@@ -172,8 +172,11 @@ export type GameEvent =
   | { t: "playTrainer"; player: PlayerId; card: string; key: string }
   | { t: "attachTool"; player: PlayerId; card: string; target: string }
   | { t: "ability"; player: PlayerId; pokemon: string; name: string }
-  /** Cards moved by an effect. `hidden`: only the owner may see which cards. */
-  | { t: "move"; player: PlayerId; cards: string[]; keys: string[]; from: string; to: string; hidden?: boolean }
+  /**
+   * Cards moved by an effect. `hidden`: only the owner may see which cards.
+   * `reveal`: searched from the deck and shown to both players before going to hand.
+   */
+  | { t: "move"; player: PlayerId; cards: string[]; keys: string[]; from: string; to: string; hidden?: boolean; reveal?: boolean }
   | { t: "switch"; player: PlayerId; from: string; to: string }
   | { t: "heal"; target: string; amount: number }
   | { t: "shuffle"; player: PlayerId }

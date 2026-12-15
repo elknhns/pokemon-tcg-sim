@@ -1,0 +1,69 @@
+"use client";
+/**
+ * When the opponent searches their deck with a card that says "reveal them",
+ * the found cards are shown here for a second before they disappear into
+ * their hand (engine `move` events with `reveal`). It never blocks the board.
+ */
+import { AnimatePresence, motion } from "motion/react";
+import { useEffect, useMemo, useState } from "react";
+import type { LogEntry } from "@/client/net/room-client";
+import type { PlayerView } from "@/engine";
+import { card } from "@/engine/catalog";
+import { CardFace } from "./CardFace";
+
+export function RevealHost({ v, log, name }: { v: PlayerView; log: LogEntry[]; name: string }) {
+  const latest = useMemo(() => {
+    let last = -1;
+    log.forEach(({ e }, i) => { if (e.t === "move" && e.reveal && e.player !== v.you) last = i; });
+    if (last < 0) return null;
+    const at = log[last].v.version;
+    const keys = log.flatMap(({ e, v: after }) => (after.version === at && e.t === "move" && e.reveal && e.player !== v.you ? e.keys : []));
+    // What caused it: often played an update earlier, before the "choose cards" prompt was answered.
+    let src = null;
+    for (let i = last; i >= 0 && !src; i--) {
+      const e = log[i].e;
+      if ((e.t === "playTrainer" || e.t === "ability" || e.t === "attack") && e.player !== v.you) src = e;
+      if (e.t === "turnStart") break;
+    }
+    const via = !src ? null : src.t === "playTrainer" ? card(src.key).nameId : src.t === "ability" || src.t === "attack" ? src.name : null;
+    return { at, keys, via };
+  }, [log, v.you]);
+  const [seen, setSeen] = useState(-1);
+  const showing = !!latest && latest.at > seen;
+  // Shown for a beat, then gone by itself: no button, and the board stays playable underneath.
+  useEffect(() => {
+    if (!showing || !latest) return;
+    const t = setTimeout(() => setSeen(latest.at), revealMs(latest.keys.length));
+    return () => clearTimeout(t);
+  }, [showing, latest]);
+
+  return (
+    <AnimatePresence>
+      {showing && latest && (
+        <motion.div key={latest.at} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }}
+          className="pointer-events-none fixed inset-0 z-[65] flex bg-[#060914]/55 p-4" role="status" aria-live="polite" aria-label="Kartu yang ditunjukkan lawan">
+          <motion.div initial={{ scale: 0.94 }} animate={{ scale: 1 }} exit={{ scale: 0.97 }}
+            className="m-auto flex w-full max-w-xl flex-col items-center gap-3 rounded-3xl bg-[#151B2E]/95 p-5 text-center text-[#EEF1F8] shadow-2xl">
+            <span className="text-xs font-semibold tracking-[.08em] text-[#A7B0C6] uppercase">Ditunjukkan lawan</span>
+            <p className="m-0 text-base font-bold">
+              {name}{latest.via ? <> memakai <span className="text-[#F5C443]">{latest.via}</span> dan</> : ""} mengambil {latest.keys.length} kartu dari deck
+            </p>
+            <div className="flex flex-wrap justify-center gap-2.5">
+              {latest.keys.map((k, i) => (
+                <motion.div key={i} initial={{ opacity: 0, y: 14, rotateY: 90 }} animate={{ opacity: 1, y: 0, rotateY: 0 }} transition={{ delay: STAGGER * i, duration: ENTER }}>
+                  <CardFace cardKey={k} big sizes="180px" width={latest.keys.length > 4 ? "clamp(64px, 20vw, 104px)" : "clamp(96px, 28vw, 168px)"} className="shadow-[0_10px_24px_rgba(0,0,0,.5)]" />
+                </motion.div>
+              ))}
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+const ENTER = 0.3;
+const STAGGER = 0.08;
+const HOLD_MS = 1000;
+/** How long a reveal of `n` cards stays up: cards flip in, then 1 s fully visible. */
+export const revealMs = (n: number) => Math.round((ENTER + STAGGER * Math.max(0, n - 1)) * 1000) + HOLD_MS;

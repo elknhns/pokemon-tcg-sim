@@ -10,6 +10,7 @@ import { AnimatePresence, motion } from "motion/react";
 import type { InPlay, PlayerView, SpecialCondition } from "@/engine";
 import { card } from "@/engine/catalog";
 import { CardFace } from "./CardFace";
+import { rectOf, type Rect } from "./ui-store";
 import { energyIcon, energyPips, gaugeColor, hpLeft, monData, topUid } from "./model";
 
 const COND: Record<SpecialCondition, { label: string; color: string }> = {
@@ -30,7 +31,8 @@ export function MonSlot({ v, m, size, lit, picked, hits = [], onClick, label }: 
   picked?: boolean;
   /** Damage just dealt to it (floating numbers). */
   hits?: { id: string; amount: number }[];
-  onClick?: () => void;
+  /** Gets the slot's on-screen box, so a zoom can grow out of it. */
+  onClick?: (from: Rect) => void;
   label?: string;
 }) {
   const { setNodeRef, isOver } = useDroppable({ id: `mon:${m.id}`, disabled: !lit });
@@ -48,7 +50,7 @@ export function MonSlot({ v, m, size, lit, picked, hits = [], onClick, label }: 
       ref={setNodeRef}
       layoutId={m.id}
       type="button"
-      onClick={(e) => { e.stopPropagation(); onClick?.(); }}
+      onClick={(e) => { e.stopPropagation(); onClick?.(rectOf(e.currentTarget)); }}
       aria-label={label ?? `${d.nameId}, HP ${hp} dari ${d.hp}`}
       className="relative shrink-0 cursor-pointer rounded-[6%] outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
       style={{ width: w, boxShadow: ring }}

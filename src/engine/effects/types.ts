@@ -117,7 +117,11 @@ export type Step =
   | { op: "select"; as: string; from: Source }
   /** "You may …": yes/no; when no, the rest of this block is skipped. */
   | { op: "confirm"; label: string }
-  | { op: "move"; cards: { var: string } | CardSource; to: Destination; who?: Who }
+  /**
+   * `reveal`: the card text says "reveal them" — deck → hand moves are shown
+   * to the opponent. Without it they stay secret (only the count is public).
+   */
+  | { op: "move"; cards: { var: string } | CardSource; to: Destination; who?: Who; reveal?: boolean }
   | { op: "draw"; n: Amount; who?: Who }
   | { op: "drawUntil"; n: number; who?: Who }
   | { op: "shuffleDeck"; who?: Who }

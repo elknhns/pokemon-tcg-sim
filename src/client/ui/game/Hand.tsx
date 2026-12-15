@@ -3,21 +3,22 @@
  * Your hand: no panel, cards run off the bottom edge. They overlap more as
  * the hand grows; the hovered / picked card lifts and its neighbours slide
  * apart. Playable cards (some legal action uses them) glow gold, the rest
- * are dimmed. Each card is draggable; a tap picks it instead.
+ * are dimmed. Each card is draggable; a tap opens it big (CardZoom).
  */
 import { useDraggable } from "@dnd-kit/core";
 import { motion } from "motion/react";
 import { useLayoutEffect, useRef, useState } from "react";
 import type { PlayerView } from "@/engine";
 import { CardFace } from "./CardFace";
+import { rectOf, type Rect } from "./ui-store";
 
-export function Hand({ v, playable, picked, onPick, hidden }: {
+export function Hand({ v, playable, picked, onOpen, hidden }: {
   v: PlayerView;
   /** Cards shown elsewhere for now (placed during setup). */
   hidden?: Set<string>;
   playable: Set<string>;
   picked: string | null;
-  onPick: (uid: string | null) => void;
+  onOpen: (uid: string, from: Rect) => void;
 }) {
   const hand = (v.players[v.you].hand ?? []).filter((u) => !hidden?.has(u));
   const ref = useRef<HTMLDivElement>(null);
@@ -53,7 +54,7 @@ export function Hand({ v, playable, picked, onPick, hidden }: {
           return (
             <HandCard key={uid} uid={uid} cardKey={v.cards[uid] ?? null} left={i * step + shift} z={i === lifted ? 40 : i + 1}
               up={i === lifted} playable={playable.has(uid)} picked={picked === uid}
-              onHover={() => setHover(i)} onPick={() => onPick(picked === uid ? null : uid)} />
+              onHover={() => setHover(i)} onOpen={(from) => onOpen(uid, from)} />
           );
         })}
       </div>
@@ -61,9 +62,9 @@ export function Hand({ v, playable, picked, onPick, hidden }: {
   );
 }
 
-function HandCard({ uid, cardKey, left, z, up, playable, picked, onHover, onPick }: {
+function HandCard({ uid, cardKey, left, z, up, playable, picked, onHover, onOpen }: {
   uid: string; cardKey: string | null; left: number; z: number; up: boolean;
-  playable: boolean; picked: boolean; onHover: () => void; onPick: () => void;
+  playable: boolean; picked: boolean; onHover: () => void; onOpen: (from: Rect) => void;
 }) {
   const { setNodeRef, attributes, listeners, isDragging } = useDraggable({ id: `hand:${uid}`, data: { uid }, disabled: !playable });
   return (
@@ -74,7 +75,7 @@ function HandCard({ uid, cardKey, left, z, up, playable, picked, onHover, onPick
       {...attributes}
       {...listeners}
       onMouseEnter={onHover}
-      onClick={onPick}
+      onClick={(e) => onOpen(rectOf(e.currentTarget))}
       className="pointer-events-auto absolute touch-none rounded-[6%] outline-none"
       style={{
         left, zIndex: z, width: "var(--hand-w)",
