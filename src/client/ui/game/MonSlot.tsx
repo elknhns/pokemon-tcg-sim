@@ -71,6 +71,8 @@ export function MonSlot({ v, m, size, lit, picked, chosen, dim, ability, ko, hit
   const hp = hpLeft(v, m);
   const max = maxHpOf(v, m);
   const pct = Math.round((100 * hp) / max);
+  // HP drops when the hit lands, not before (an attack's impact, or a Punk Helmet's after it).
+  const hpDelay = Math.max(0, ...hits.map((h) => h.delay ?? 0));
   const w = size === "active" ? "var(--active-w)" : "var(--bench-w)";
   const big = size === "active";
   const ring = chosen ? "0 0 0 3px #fff, 0 0 0 6px #F5C443, 0 0 26px rgba(245,196,67,.7)"
@@ -109,20 +111,20 @@ export function MonSlot({ v, m, size, lit, picked, chosen, dim, ability, ko, hit
 
       {/* Fixed width (three digits) so the gauge doesn't jump as HP changes. */}
       <span className={`absolute z-10 flex flex-col items-stretch gap-0.5 ${big ? "-top-3 -right-2.5" : "-top-2.5 -right-2"}`}>
-        <span className={`num-outline inline-block w-[3ch] text-right font-normal tracking-tight tabular-nums ${big ? "text-[22px] md:text-[26px]" : "text-[15px] md:text-[17px]"}`}><TweenNum value={hp} /></span>
+        <span className={`num-outline inline-block w-[3ch] text-right font-normal tracking-tight tabular-nums ${big ? "text-[22px] md:text-[26px]" : "text-[15px] md:text-[17px]"}`}><TweenNum value={hp} delay={hpDelay} /></span>
         <span className={`rounded-full bg-[#0b1020]/85 shadow-[0_0_0_1px_#0b1020] ${big ? "h-[5px]" : "h-1"}`}>
-          <span className="block h-full rounded-full transition-[width,background-color] duration-700 ease-out" style={{ width: `${pct}%`, background: gaugeColor(pct) }} />
+          <span className="block h-full rounded-full transition-[width,background-color] duration-700 ease-out" style={{ width: `${pct}%`, background: gaugeColor(pct), transitionDelay: `${hpDelay}s` }} />
         </span>
       </span>
 
       <span className={`absolute -left-1 z-10 flex flex-wrap gap-px ${big ? "-bottom-2.5 max-w-[115%]" : "-bottom-2 max-w-[120%]"}`}>
         {energyPips(v, m).map((t, i) => (
           // eslint-disable-next-line @next/next/no-img-element -- tiny static icons, no optimisation needed
-          <img key={i} src={energyIcon(t)} alt={t} className={`rounded-full shadow-[0_1px_3px_rgba(0,0,0,.6)] ${big ? "size-5 md:size-[22px]" : "size-3.5 md:size-4"}`} />
+          <img key={i} src={energyIcon(t)} alt={t} data-energy={m.energy[i]} className={`rounded-full shadow-[0_1px_3px_rgba(0,0,0,.6)] ${big ? "size-5 md:size-[22px]" : "size-3.5 md:size-4"}`} />
         ))}
       </span>
 
-      {m.tool && <ToolThumb cardKey={v.cards[m.tool]} big={big} />}
+      {m.tool && <ToolThumb uid={m.tool} cardKey={v.cards[m.tool]} big={big} />}
       {ability && (
         <span title={ability === "ready" ? "Kemampuan bisa dipakai" : "Kemampuan sudah dipakai giliran ini"}
           className={`absolute z-20 flex items-center justify-center rounded-full font-bold shadow-[0_2px_6px_rgba(0,0,0,.6)] ${big ? "-top-2.5 -left-2.5 size-6 text-[13px]" : "-top-2 -left-2 size-[18px] text-[10px]"} ${ability === "ready" ? "bg-[#E11D48] text-white" : "bg-[#334155] text-slate-300"}`}>
@@ -179,11 +181,11 @@ export function MonSlot({ v, m, size, lit, picked, chosen, dim, ability, ko, hit
  * Pokémon's bottom-right corner (as TCG Live / Pocket show it). The full card
  * is in the zoom / detail panel.
  */
-function ToolThumb({ cardKey, big }: { cardKey: string; big: boolean }) {
+function ToolThumb({ uid, cardKey, big }: { uid: string; cardKey: string; big: boolean }) {
   const art = cardArt(cardKey);
   const name = card(cardKey).nameId;
   return (
-    <span title={name} aria-label={`Alat: ${name}`} data-tool
+    <span title={name} aria-label={`Alat: ${name}`} data-tool={uid}
       className={`absolute z-10 overflow-hidden rounded-[4px] bg-sky-900 shadow-[0_2px_6px_rgba(0,0,0,.65)] ring-[1.5px] ring-white/85 ${big ? "-right-2 -bottom-2.5 h-[22px] w-[46%] md:h-[26px]" : "-right-1.5 -bottom-2 h-[15px] w-[50%] md:h-[17px]"}`}
       style={art ? { backgroundImage: `url("${art}")`, backgroundSize: "100% auto", backgroundPosition: "center 30%" } : undefined}>
       {!art && <span className="block truncate px-0.5 text-[8px] leading-[15px] font-semibold text-sky-100">{name}</span>}
@@ -192,12 +194,13 @@ function ToolThumb({ cardKey, big }: { cardKey: string; big: boolean }) {
 }
 
 /** A number that counts to its new value (HP going down, or back up when healed). */
-function TweenNum({ value }: { value: number }) {
+function TweenNum({ value, delay = 0 }: { value: number; delay?: number }) {
   const mv = useMotionValue(value);
   const shown = useTransform(mv, (x) => Math.round(x));
   useEffect(() => {
-    const c = animate(mv, value, { duration: 0.7, ease: "easeOut" });
+    const c = animate(mv, value, { duration: 0.7, ease: "easeOut", delay });
     return () => c.stop();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- a new delay alone isn't a new value to count to
   }, [mv, value]);
   return <motion.span>{shown}</motion.span>;
 }

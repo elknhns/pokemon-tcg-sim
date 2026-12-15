@@ -11,6 +11,8 @@ import { useEffect, useState } from "react";
 import type { LogEntry } from "@/client/net/room-client";
 import type { EnergyType } from "@/data/card-data";
 import type { PlayerView } from "@/engine";
+import { card } from "@/engine/catalog";
+import { idName } from "../card-text";
 import { tossMs } from "./CoinTossHost";
 import { monData } from "./model";
 
@@ -27,7 +29,21 @@ export interface AttackBatch {
   targets: string[];
   /** Coin flips for the attack play first. */
   delay: number;
+  /**
+   * Damage that strikes back at the attacker (Punk Helmet): not the attack's own, so it gets its own
+   * beat after the hit: the card that does it lights up on Pokémon `from`, then `target` takes a plain hit.
+   */
+  counters: { target: string; from: string; card: string; ability?: string }[];
 }
+
+/** After the attack's hit, before the card striking back lights up. */
+const COUNTER_LEAD_MS = 250;
+/** How long it's lit before its hit lands. */
+const COUNTER_SHOW_MS = 650;
+/** When damage that strikes back lands (ms from the update). */
+export const counterHitMs = (b: AttackBatch) => b.delay + IMPACT_MS + COUNTER_LEAD_MS + COUNTER_SHOW_MS;
+/** How long the whole attack plays (prompts and the next turn wait for it). */
+export const attackFxMs = (b: AttackBatch) => (b.counters.length ? counterHitMs(b) + HIT_S * 1000 : b.delay + IMPACT_MS + 700);
 
 export function attackBatch(log: LogEntry[], version: number): AttackBatch | null {
   const first = log.findIndex((x) => x.v.version === version);
@@ -53,13 +69,16 @@ export function attackBatch(log: LogEntry[], version: number): AttackBatch | nul
   const mon = [view.players[a.player].active, ...view.players[a.player].bench].find((m) => m?.id === a.pokemon);
   if (!mon) return null;
   const targets: string[] = [];
+  const counters: AttackBatch["counters"] = [];
   for (const { e } of here.slice(ai + 1)) {
     if (e.t === "turnEnd") break; // checkups between turns aren't the attack's
-    if (e.t === "damage" && e.amount > 0 && !targets.includes(e.target)) targets.push(e.target);
+    if (e.t !== "damage" || e.amount <= 0 || e.confusion) continue;
+    if (e.source) counters.push({ target: e.target, from: e.source.from, card: e.source.card, ...(e.source.ability ? { ability: e.source.ability } : {}) });
+    else if (!targets.includes(e.target)) targets.push(e.target);
   }
   if (!targets.length) return null;
   const flips = here.filter((x) => x.e.t === "coin" && x.e.player === a.player).length;
-  return { at: version, from: a.pokemon, type: monData(view, mon).types[0] ?? "Colorless", targets, delay: flips ? tossMs(flips) : 0 };
+  return { at: version, from: a.pokemon, type: monData(view, mon).types[0] ?? "Colorless", targets, delay: flips ? tossMs(flips) : 0, counters };
 }
 
 type Impact = "burst" | "splash" | "rings" | "claw" | "void" | "bolt" | "star";
@@ -86,7 +105,7 @@ const center = (id: string): Pt | null => {
 
 export function AttackFx({ b }: { b: AttackBatch }) {
   const reduce = useReducedMotion();
-  const [geo, setGeo] = useState<{ from: Pt | null; to: Pt[] } | null>(null);
+  const [geo, setGeo] = useState<{ from: Pt | null; to: Pt[]; counters: { spot: Spot; to: Pt; name: string }[] } | null>(null);
   useEffect(() => {
     const born = performance.now();
     // Measured once the board has its new layout (a Knock Out keeps a ghost in place, so targets are still there).
@@ -94,7 +113,15 @@ export function AttackFx({ b }: { b: AttackBatch }) {
       // A background tab holds frames back until it's shown again: an attack that came in
       // while nobody was looking would then play late, over the next update. Skip it.
       if (performance.now() - born > STALE_MS) return;
-      setGeo({ from: center(b.from), to: b.targets.map(center).filter((p): p is Pt => !!p) });
+      setGeo({
+        from: center(b.from), to: b.targets.map(center).filter((p): p is Pt => !!p),
+        counters: b.counters.flatMap((c) => {
+          // A Tool lights up its badge; an Ability, the whole Pokémon.
+          const spot = rect(c.ability ? `[data-mon="${c.from}"]` : `[data-mon="${c.from}"] [data-tool]`) ?? rect(`[data-mon="${c.from}"]`);
+          const to = center(c.target);
+          return spot && to ? [{ spot, to, name: c.ability ? idName(c.ability) : card(c.card).nameId }] : [];
+        }),
+      });
     });
     return () => cancelAnimationFrame(id);
   }, [b]);
@@ -110,7 +137,38 @@ export function AttackFx({ b }: { b: AttackBatch }) {
           <Hit at={t} st={st} delay={d + k * 0.08 + IMPACT_MS / 1000} />
         </div>
       ))}
+      {geo.counters.map((c, k) => (
+        <Counter key={`c${k}`} c={c} delay={(b.delay + IMPACT_MS + COUNTER_LEAD_MS) / 1000} />
+      ))}
     </div>
+  );
+}
+
+type Spot = { x: number; y: number; w: number; h: number };
+const rect = (sel: string): Spot | null => {
+  const r = document.querySelector(sel)?.getBoundingClientRect();
+  return r && r.width ? { x: r.left, y: r.top, w: r.width, h: r.height } : null;
+};
+
+const COUNTER: Style = { orb: false, core: "#FFF1F2", glow: "#F43F5E", impact: "star" };
+
+/** The card striking back lights up (with its name), then the attacker takes a plain hit from it. */
+function Counter({ c, delay }: { c: { spot: Spot; to: Pt; name: string }; delay: number }) {
+  const show = COUNTER_SHOW_MS / 1000;
+  const { spot } = c;
+  const from: Pt = { x: spot.x + spot.w / 2, y: spot.y + spot.h / 2, w: spot.w };
+  return (
+    <>
+      <motion.div className="absolute rounded-md" style={{ left: spot.x - 4, top: spot.y - 4, width: spot.w + 8, height: spot.h + 8, boxShadow: `0 0 0 2.5px ${COUNTER.glow}, 0 0 18px 4px ${COUNTER.glow}`, opacity: 0 }}
+        animate={{ opacity: [0, 1, 1, 0], scale: [0.8, 1.18, 1.05, 1] }} transition={{ duration: show + 0.35, delay, times: [0, 0.2, 0.75, 1] }} />
+      <motion.span className="absolute rounded-full bg-[#F43F5E] px-2 py-0.5 text-[11px] font-bold whitespace-nowrap text-white shadow-[0_2px_8px_rgba(0,0,0,.6)]"
+        style={{ left: from.x, top: spot.y - 26, x: "-50%", opacity: 0 }}
+        animate={{ opacity: [0, 1, 1, 0], y: [6, 0, 0, -4] }} transition={{ duration: show + 0.35, delay, times: [0, 0.15, 0.8, 1] }}>
+        {c.name}
+      </motion.span>
+      <Streak from={from} to={c.to} st={COUNTER} delay={delay + show - IMPACT_MS / 1000} />
+      <Hit at={c.to} st={COUNTER} delay={delay + show} />
+    </>
   );
 }
 

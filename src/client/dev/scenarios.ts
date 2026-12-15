@@ -69,6 +69,14 @@ export const SCENARIOS: Record<string, { label: string; decks: [DeckId, DeckId];
       { active: { key: "kirlia", under: ["ralts"], energy: "PP", conditions: ["Paralyzed"] }, bench: ["ralts"] },
     ],
   },
+  redraw: {
+    label: "Lillie's Determination with a 1-card deck: the whole hand goes in, is shuffled and comes back out",
+    decks: ["gardevoir", "dragonite"],
+    sides: [
+      { active: { key: "kirlia", under: ["ralts"] }, bench: ["ralts"], hand: ["lillies-determination", "ultra-ball", "dawn", "rare-candy", "psychic-energy", "ralts"], deck: ["psychic-energy"] },
+      { active: "dratini" },
+    ],
+  },
   tatsugiri: {
     label: "Tatsugiri — Attract Customers with no Supporter in the top 6 (still shows the 6 cards)",
     decks: ["dragonite", "gardevoir"],
@@ -131,6 +139,14 @@ export const SCENARIOS: Record<string, { label: string; decks: [DeckId, DeckId];
     sides: [
       { active: { key: "mega-dragonite-ex", energy: "WLL" }, bench: [{ key: "dragonair", under: ["dratini"], energy: "W" }, { key: "mega-kangaskhan-ex", tool: "maximum-belt" }], hand: ["bosss-orders"] },
       { active: { key: "charmander", energy: "R" }, bench: [{ key: "charmeleon", under: ["charmander"], energy: "RR" }, { key: "oricorio-ex", tool: "maximum-belt" }] },
+    ],
+  },
+  helmet: {
+    label: "Jellicent ex attacks into Punk Helmet: the Helmet lights up, then Jellicent takes a plain hit",
+    decks: ["gardevoir", "sharpedo"],
+    sides: [
+      { active: { key: "jellicent-ex", under: ["frillish"], energy: "PP" } },
+      { active: { key: "carvanha", tool: "punk-helmet" }, bench: [{ key: "carvanha" }] },
     ],
   },
   redeal: {

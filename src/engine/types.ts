@@ -190,7 +190,13 @@ export type GameEvent =
   | { t: "evolve"; player: PlayerId; card: string; target: string }
   | { t: "retreat"; player: PlayerId; from: string; to: string; discarded: string[] }
   | { t: "attack"; player: PlayerId; pokemon: string; index: number; name: string }
-  | { t: "damage"; target: string; amount: number; weak: boolean; resisted: boolean; parts?: DamagePart[] }
+  | {
+      t: "damage"; target: string; amount: number; weak: boolean; resisted: boolean; parts?: DamagePart[];
+      /** Not the attack's own damage: placed by this card (a Tool, or an Ability) on Pokémon `from` (Punk Helmet). */
+      source?: { card: string; from: string; ability?: string };
+      /** The attacker hurt itself in its confusion. */
+      confusion?: true;
+    }
   | { t: "condition"; target: string; condition: SpecialCondition; removed: boolean }
   | { t: "ko"; player: PlayerId; pokemon: string }
   | { t: "prizeTaken"; player: PlayerId; count: number; slots?: number[]; cards?: string[]; keys?: string[] }

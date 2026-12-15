@@ -36,6 +36,15 @@ describe("openingBatch", () => {
 });
 
 describe("attackBatch", () => {
+  it("keeps Punk Helmet's damage out of the attack and names the Helmet that did it", () => {
+    const s = buildScenario("helmet", 4);
+    const { log, s: after } = play(s, 0, [[0, { type: "attack", index: 0 }]]);
+    const b = attackBatch(log, after.version)!;
+    const [jellicent, carvanha] = [s.players[0].active!.id, s.players[1].active!.id];
+    expect(b.targets).toEqual([carvanha]);
+    expect(b.counters).toEqual([{ target: jellicent, from: carvanha, card: "punk-helmet" }]);
+  });
+
   it("names the attacker, its type and the Pokémon it damaged", () => {
     const s = buildScenario("dragonite", 4);
     const { log, s: after } = play(s, 0, [[0, { type: "attack", index: 0 }]]);

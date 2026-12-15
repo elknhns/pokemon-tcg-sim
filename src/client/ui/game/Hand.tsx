@@ -73,6 +73,8 @@ function HandCard({ uid, cardKey, left, z, up, playable, picked, onHover, onOpen
       layoutId={uid}
       type="button"
       data-card={uid}
+      // Where it's headed: `left` springs there, so a card flying in reads its landing spot from here.
+      data-left={left}
       {...attributes}
       {...listeners}
       onMouseEnter={onHover}

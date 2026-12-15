@@ -8,7 +8,7 @@ import type { EnergyType } from "@/data/card-data";
 import { card, energyProvides, isEnergy, printedDamage, prizeValue } from "./catalog";
 import { pushFrame } from "./effects/interpreter";
 import {
-  attackerBonus, cantAttackReason, defenderReduction, maxHp, peekAmount, retaliationCounters, scriptOf, weaknessesOf,
+  attackerBonus, cantAttackReason, defenderReduction, maxHp, peekAmount, retaliation, scriptOf, weaknessesOf,
 } from "./effects/query";
 import { assert, endGame, inPlay, pushPrompt, topCard, type Ctx } from "./core";
 import { flipCoin } from "./rng";
@@ -77,10 +77,13 @@ export function dealAttackDamage(
   if (amount <= 0) return;
   target.damage += amount;
   ctx.ev.push({ t: "damage", target: target.id, amount, weak, resisted, ...(parts.length > 1 ? { parts } : {}) });
-  const counters = s.players[other(p)].active === target ? retaliationCounters(s, target) : 0;
-  if (counters > 0) {
-    attacker.damage += counters * 10;
-    ctx.ev.push({ t: "damage", target: attacker.id, amount: counters * 10, weak: false, resisted: false });
+  if (s.players[other(p)].active !== target) return;
+  for (const r of retaliation(s, target)) {
+    attacker.damage += r.counters * 10;
+    ctx.ev.push({
+      t: "damage", target: attacker.id, amount: r.counters * 10, weak: false, resisted: false,
+      source: { card: r.card, from: target.id, ...(r.ability ? { ability: r.ability } : {}) },
+    });
   }
 }
 
@@ -164,7 +167,7 @@ export function attack(ctx: Ctx, p: PlayerId, index: number): void {
     ctx.ev.push({ t: "coin", player: p, heads, reason: "confusion" });
     if (!heads) {
       attacker.damage += 30;
-      ctx.ev.push({ t: "damage", target: attacker.id, amount: 30, weak: false, resisted: false });
+      ctx.ev.push({ t: "damage", target: attacker.id, amount: 30, weak: false, resisted: false, confusion: true });
       finishTurn(ctx, p);
       return;
     }

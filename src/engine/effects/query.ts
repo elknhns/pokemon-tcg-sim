@@ -183,10 +183,10 @@ export function defenderReduction(s: GameState, defender: InPlay): DamagePart[] 
   return sourcedMods(s, defender).flatMap(({ m, card, ability }) => (m.mod === "damageTaken" ? [{ k: "minus" as const, n: m.amount, card, ...(ability ? { ability } : {}) }] : []));
 }
 
-/** Counters placed on the attacker when this Pokémon is damaged in the Active Spot (Punk Helmet). */
-export function retaliationCounters(s: GameState, defender: InPlay): number {
-  return modsOf(s, defender).reduce(
-    (n, m) => (m.mod === "counterOnDamaged" && matchMon(s, defender, m.filter) ? n + m.counters : n), 0);
+/** Counters placed on the attacker when this Pokémon is damaged in the Active Spot (Punk Helmet), per card that places them. */
+export function retaliation(s: GameState, defender: InPlay): { counters: number; card: string; ability?: string }[] {
+  return sourcedMods(s, defender).flatMap(({ m, card, ability }) =>
+    m.mod === "counterOnDamaged" && matchMon(s, defender, m.filter) ? [{ counters: m.counters, card, ...(ability ? { ability } : {}) }] : []);
 }
 
 // --------------------------------------------------- conditions & amounts

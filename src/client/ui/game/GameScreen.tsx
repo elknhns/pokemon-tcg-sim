@@ -30,7 +30,7 @@ import { BoardRiffle } from "./Riffle";
 import { CoinTossHost } from "./CoinTossHost";
 import { KO_STEPS, KoFlights, cardsOf, ghostView, koBatch, koMs, measureFlights, type Flight } from "./knockout";
 import { MulliganHost, openingBatch } from "./MulliganHost";
-import { AttackFx, IMPACT_MS, attackBatch } from "./AttackFx";
+import { AttackFx, IMPACT_MS, attackBatch, attackFxMs, counterHitMs } from "./AttackFx";
 import { LastPrize, lastPrizeBatch, lastPrizeMs } from "./LastPrize";
 import { TurnBanner, BANNER_DRAW_MS, BANNER_MS } from "./TurnBanner";
 import { shuffleAt, useCardFlights } from "./flights";
@@ -102,7 +102,7 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
   useEffect(() => {
     if (!fxLive || !ab) return;
     const at = ab.at;
-    const t = setTimeout(() => setFxDone(at), ab.delay + IMPACT_MS + 700);
+    const t = setTimeout(() => setFxDone(at), attackFxMs(ab));
     return () => clearTimeout(t);
   }, [fxLive, ab]);
 
@@ -118,7 +118,7 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
     if (!turnAt) return 0;
     const here = fresh.filter((x) => x.v.version === turnAt.at);
     const coins = here.filter((x) => x.e.t === "coin" && x.e.reason !== "firstPlayer").length;
-    const hit = ab && ab.at === turnAt.at ? ab.delay + IMPACT_MS + 700 : 0;
+    const hit = ab && ab.at === turnAt.at ? attackFxMs(ab) : 0;
     return Math.max(hit, coins ? tossMs(coins) : 0);
   }, [fresh, turnAt, ab]);
   const [turnStage, setTurnStage] = useState({ at: -1, show: false, done: false });
@@ -301,7 +301,8 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
     const out = new Map<string, { id: string; amount: number; delay?: number }[]>();
     fresh.forEach(({ e, v: at }, i) => {
       if (e.t === "damage" && at.version === version && e.amount > 0) {
-        const delay = ab?.targets.includes(e.target) ? hitDelay / 1000 : 0;
+        // Damage striking back (Punk Helmet) lands with its own, later hit.
+        const delay = !ab ? 0 : e.source && ab.counters.length ? counterHitMs(ab) / 1000 : ab.targets.includes(e.target) ? hitDelay / 1000 : 0;
         out.set(e.target, [...(out.get(e.target) ?? []), { id: `${version}-${i}`, amount: e.amount, delay }]);
       }
     });
@@ -309,9 +310,9 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
   }, [fresh, version, ab, hitDelay]);
   const [hitsDone, setHitsDone] = useState(-1);
   useEffect(() => {
-    const t = setTimeout(() => setHitsDone(version), 1400 + hitDelay);
+    const t = setTimeout(() => setHitsDone(version), 1400 + (ab?.counters.length ? counterHitMs(ab) : hitDelay));
     return () => clearTimeout(t);
-  }, [version, hitDelay]);
+  }, [version, hitDelay, ab]);
   const hitsFor = (id: string) => (ghosts.has(id) ? (koStep === 1 ? (hits.get(id) ?? []).map((h) => ({ ...h, delay: 0 })) : []) : hitsDone === version ? [] : hits.get(id) ?? []);
 
   // Last deck shuffle per player (version), and how long it should wait: an opponent's reveal in the same update plays first.

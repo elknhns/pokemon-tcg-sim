@@ -77,6 +77,17 @@ const box = (el: Element | null): Box | null => {
   return r.width && r.height ? { x: r.left, y: r.top, w: r.width, h: r.height } : null;
 };
 
+/**
+ * A hand card's box once it's where it's going: its `left` springs into place, so right after an
+ * update the element may still be on its way (or at its old spot); the target is in `data-left`.
+ */
+function handBox(el: HTMLElement | null): Box | null {
+  const b = box(el);
+  const row = el?.parentElement?.getBoundingClientRect();
+  const left = Number(el?.dataset.left);
+  return b && row && Number.isFinite(left) ? { ...b, x: row.left + left } : b;
+}
+
 /** Energy lands as a pip at the bottom left of the Pokémon, a Tool at its bottom-right corner, an evolution on top of it. */
 function part(b: Box, l: Loc): Box {
   if (l.z !== "mon" || l.part === "stack") return b;
@@ -264,6 +275,13 @@ function plan(
     }
   }
 
+  // Your hand, as a card-sized box in its middle (a card that left it before it was measured).
+  const handStrip = (p: PlayerId): Box | undefined => {
+    const strip = box(document.querySelector(`[data-hand-anchor="${p}"]`));
+    const w = old.get(`deck:${p}`)?.w ?? 60;
+    return strip ? { x: strip.x + strip.w / 2 - w / 2, y: strip.y, w, h: w * CARD_H } : undefined;
+  };
+
   let n = 0; // cards taking off together, for the stagger
   const uids = new Set([...before.locs.keys(), ...locs.keys()]);
   for (const u of uids) {
@@ -273,9 +291,10 @@ function plan(
     if (locKey(a) === locKey(b)) {
       // In the hand before and after, but it went through the deck: into the deck, then dealt back out.
       if (a?.z === "hand" && toDeckAt.has(u)) {
-        const from = old.get(`card:${u}`), d = deck(me);
         const hide = document.querySelector<HTMLElement>(`[data-card="${u}"]`);
-        const to = box(hide);
+        const to = handBox(hide);
+        // No box from before (the hand wasn't measured as it stood): it leaves from where it is.
+        const from = old.get(`card:${u}`) ?? box(hide), d = deck(me);
         if (from && d && to) {
           plans.push({ from, to: d, key: key(u), at: toDeckAt.get(u)!, wait: true });
           plans.push({ from: d, to, key: key(u), hide, at: drawAt.get(u) ?? cursor });
@@ -289,7 +308,7 @@ function plan(
     // Where from (old layout).
     let from: Box | undefined;
     if (!a) from = fromHint.get(u) ?? (ownerOf(u) === me ? deck(me) : hand(opp)) ?? undefined;
-    else if (a.z === "hand") from = old.get(`card:${u}`);
+    else if (a.z === "hand") from = old.get(`card:${u}`) ?? (b?.z === "hand" ? undefined : handStrip(me));
     else if (a.z === "trash") from = old.get(`trash:${a.p}`);
     else {
       const m = old.get(`mon:${a.id}`);
@@ -303,13 +322,17 @@ function plan(
     if (!b) to = toHint.get(u) ?? (ownerOf(u) === me ? deck(me) : hand(opp));
     else if (b.z === "hand") {
       hide = document.querySelector<HTMLElement>(`[data-card="${u}"]`);
-      to = box(hide);
+      to = handBox(hide);
     } else if (b.z === "trash") to = box(document.querySelector(`[data-trash="${b.p}"]`));
-    else {
+    else if (b.part !== "stack") {
+      // An Energy pip / Tool badge: hidden until the card lands on it, so it isn't there before the card is.
+      hide = document.querySelector<HTMLElement>(b.part === "energy" ? `[data-energy="${u}"]` : `[data-tool="${u}"]`);
+      const m = box(document.querySelector(`[data-mon="${b.id}"]`));
+      to = box(hide) ?? (m && part(m, b));
+    } else {
       const el = document.querySelector<HTMLElement>(`[data-mon="${b.id}"]`);
-      const m = box(el);
-      to = m && part(m, b);
-      if (b.part === "stack" && !prevMons.has(b.id)) hide = el; // a new Pokémon: show it once its card lands
+      to = box(el);
+      if (!prevMons.has(b.id)) hide = el; // a new Pokémon: show it once its card lands
     }
     if (!to) continue;
     // Timed by the events when it's part of a sequence; otherwise with the rest, staggered.
