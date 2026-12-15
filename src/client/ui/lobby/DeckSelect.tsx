@@ -17,8 +17,25 @@ export function DeckSelect({ snap, client, code }: { snap: RoomSnapshot; client:
   const me = r.seats[snap.seat!]!;
   const opp = r.seats[1 - snap.seat!];
   const [viewing, setViewing] = useState<DeckMeta | null>(null);
-  const sel = me.deck ? DECK_META[me.deck] : null;
-  const pick = (id: DeckId) => { if (!me.ready && id !== me.deck) client.send({ t: "pickDeck", deck: id }); };
+  // Shown at once on tap, before the server confirms (a slow link takes a second);
+  // the server's value wins as soon as it catches up or moves on.
+  const [wantDeck, setWantDeck] = useState<DeckId | null>(null);
+  const [wantReady, setWantReady] = useState<boolean | null>(null);
+  if (wantDeck !== null && wantDeck === me.deck) setWantDeck(null);
+  if (wantReady !== null && wantReady === me.ready) setWantReady(null);
+  const deck = wantDeck ?? me.deck;
+  const ready = wantReady ?? me.ready;
+  const locking = wantReady !== null && wantReady !== me.ready;
+  const sel = deck ? DECK_META[deck] : null;
+  const pick = (id: DeckId) => {
+    if (ready || id === deck) return;
+    setWantDeck(id);
+    client.send({ t: "pickDeck", deck: id });
+  };
+  const lock = (on: boolean) => {
+    setWantReady(on);
+    client.send({ t: "ready", ready: on });
+  };
 
   return (
     <Shell wide>
@@ -33,13 +50,13 @@ export function DeckSelect({ snap, client, code }: { snap: RoomSnapshot; client:
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4" role="radiogroup" aria-label="Deck">
         {DECK_IDS.map((id) => {
           const d = DECK_META[id];
-          const on = me.deck === id;
+          const on = deck === id;
           return (
-            <button key={id} type="button" role="radio" aria-checked={on} disabled={me.ready && !on} onClick={() => pick(id)}
+            <button key={id} type="button" role="radio" aria-checked={on} disabled={ready && !on} onClick={() => pick(id)}
               className={`flex flex-col overflow-hidden rounded-xl bg-[#151B2E] text-left transition-[box-shadow,opacity,transform] active:scale-[.98] disabled:opacity-40 ${on ? "shadow-[0_0_0_2.5px_#F5C443]" : "shadow-[0_0_0_1px_#2A3350] hover:shadow-[0_0_0_1px_#4A5577]"}`}>
               <div className="relative h-[120px] w-full md:h-[150px]">
                 <Image src={d.ace.image} alt={d.name} fill sizes="(min-width: 768px) 180px, 50vw" className="object-cover object-[center_18%]" />
-                {on && me.ready && <span className="absolute top-2 right-2 rounded-full bg-[#F5C443] px-2 py-0.5 text-[11px] font-bold text-[#1A1404]">Terkunci</span>}
+                {on && ready && <span className="absolute top-2 right-2 rounded-full bg-[#F5C443] px-2 py-0.5 text-[11px] font-bold text-[#1A1404]">Terkunci</span>}
               </div>
               <div className="flex flex-col gap-1.5 px-2.5 pt-2.5 pb-3">
                 <span className="font-[family-name:var(--font-dmg)] text-[15px] leading-tight font-bold">{d.name}</span>
@@ -66,18 +83,18 @@ export function DeckSelect({ snap, client, code }: { snap: RoomSnapshot; client:
 
       <div className="flex-1" />
       <div className="sticky bottom-4 flex flex-col gap-2 md:mx-auto md:w-full md:max-w-sm">
-        {me.ready && (
+        {ready && !locking && (
           <p className="m-0 text-center text-[13px] text-[#A7B0C6]" aria-live="polite">
             {opp?.ready ? "Memulai…" : `Menunggu ${opp?.name || "lawan"} mengunci deck…`}
           </p>
         )}
-        {me.ready ? (
-          <button type="button" onClick={() => client.send({ t: "ready", ready: false })}
-            className="h-[52px] rounded-[14px] border-[1.5px] border-[#2A3350] bg-[#0B1020] text-base font-bold">Ubah pilihan</button>
+        {ready ? (
+          <button type="button" disabled={locking} onClick={() => lock(false)}
+            className="h-[52px] rounded-[14px] border-[1.5px] border-[#2A3350] bg-[#0B1020] text-base font-bold disabled:text-[#7E88A3]">{locking ? "Mengunci…" : "Ubah pilihan"}</button>
         ) : (
-          <button type="button" disabled={!me.deck} onClick={() => client.send({ t: "ready", ready: true })}
+          <button type="button" disabled={!deck || locking} onClick={() => lock(true)}
             className="h-[52px] rounded-[14px] bg-[#F5C443] text-base font-bold text-[#1A1404] disabled:bg-[#1B2440] disabled:text-[#7E88A3]">
-            {me.deck ? "Kunci deck" : "Pilih deck dulu"}
+            {locking ? "Membuka kunci…" : deck ? "Kunci deck" : "Pilih deck dulu"}
           </button>
         )}
       </div>

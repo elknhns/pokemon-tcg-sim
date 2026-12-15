@@ -73,7 +73,12 @@ async function main() {
   const latest = new Map<Client, Extract<ServerMsg, { t: "game" }>>();
   const sync = (c: Client) => { const g = c.latestGame(); if (g) latest.set(c, g); c.inbox = c.inbox.filter((m) => m.t !== "game" && m.t !== "room"); };
   // The first game msg was consumed by waitFor; ask for a fresh snapshot via reconnect-less hello.
-  for (const c of [a, b]) { c.send({ t: "hello", name: c.name, token: c.token }); await c.waitFor((m) => m.t === "welcome"); await new Promise((r) => setTimeout(r, 100)); sync(c); }
+  for (const c of [a, b]) {
+    c.send({ t: "hello", name: c.name, token: c.token });
+    await c.waitFor((m) => m.t === "welcome");
+    latest.set(c, (await c.waitFor((m) => m.t === "game")) as Extract<ServerMsg, { t: "game" }>); // no sleeping: over a slow link it lags
+    sync(c);
+  }
 
   let seq = 0, rnd = 12345, reconnected = false, rtt = 0, n = 0;
   const random = () => ((rnd = (rnd * 16807) % 2147483647) / 2147483647);

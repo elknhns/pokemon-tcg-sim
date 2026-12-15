@@ -169,6 +169,7 @@ stateDiagram-v2
 - **One Durable Object per room code.** All messages for a room go through one single-threaded object, so there are no races between two players acting at once, and no database transactions are needed.
 - **Seat tokens.** `welcome` hands each player a random token, kept in `sessionStorage`. Sending it in `hello` reclaims the seat after a refresh or a dropped connection. Two tabs in one browser are still two different players.
 - **Messages sent before the seat is confirmed are held.** PartySocket replays its queue as soon as it reconnects, before our `hello`. `RoomClient` holds actions until `welcome` arrives, so a click made during a reconnect isn't lost.
+- **Slow and flaky links are expected.** A ping goes out every 10 seconds; if the previous one got no answer, the socket is treated as dead and reconnected, since a phone that sleeps or switches networks often leaves a socket that looks open but delivers nothing. Only one action is in flight at a time: a second tap while the first is on its way is dropped instead of reaching the server after the board changed. "Mengirim…" appears if the answer takes longer than 300 ms. On reconnect the server's recent history fills in whatever the tab's log missed. Picking and locking a deck in the lobby show at once and the server's answer catches up.
 - **Timers are alarms, not intervals.** A disconnected player forfeits after 5 minutes; an abandoned lobby seat opens up after 2; an empty room deletes its storage after 24 hours. The Durable Object stores the next deadline as an alarm and hibernates in between. Keep-alive pings are answered by Cloudflare without waking it.
 
 ### Protocol and versioning
@@ -274,6 +275,14 @@ npm run sim -- 200          # 200 random games per matchup, invariant checks
 npm run coverage:cards      # every card has an effect script (or is vanilla)
 npm run e2e:room            # two simulated clients play a room (needs party:dev)
 ```
+
+To try a slow network, put `scripts/slow-proxy.ts` between a tab and the room server. In dev builds `?party=` points one tab at it, so the other tab stays fast:
+
+```bash
+npx tsx scripts/slow-proxy.ts 8800 localhost:8799 400 150   # 400 ± 150 ms each way
+```
+
+Then open `http://localhost:3000/r/ABCDEF?party=localhost:8800`. `curl localhost:8800/stall?ms=30000` freezes traffic (a dead link that still looks open), and `/drop` cuts every connection. `npx tsx scripts/e2e-room.ts http://localhost:8800` runs the room test through it.
 
 ## Deploying
 

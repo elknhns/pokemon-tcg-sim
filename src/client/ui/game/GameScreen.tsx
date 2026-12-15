@@ -109,7 +109,8 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
   const setUi = ui.set;
   useEffect(() => { if (zoomGone) setUi({ zoom: null }); }, [zoomGone, setUi]);
 
-  const act = (a: Action) => { client.act(a); ui.reset(); ui.set({ zoom: null }); };
+  // A tap while the previous action is still on its way is dropped; keep the selection so nothing seems lost.
+  const act = (a: Action) => { if (client.act(a)) { ui.reset(); ui.set({ zoom: null }); } };
 
   // ── What can move where ──────────────────────────────────────────────────
   const basicsInHand = useMemo(
@@ -537,6 +538,8 @@ function TopBar({ code, snap, v, opp, name, myTurn }: { code: string; snap: Room
       <span className="flex size-6 items-center justify-center rounded-full bg-[#4A3A7A] text-[11px] font-bold lg:size-7">{name.slice(0, 1).toUpperCase()}</span>
       <span className="truncate text-[13px] font-semibold lg:text-sm">{name}{snap.room?.seats[opp]?.connected === false && <span className="ml-1 text-amber-400">(terputus)</span>}</span>
       <span className="flex-1" />
+      {/* Fades in only after 300 ms: on a normal link the answer beats it and nothing flashes. */}
+      {snap.sending && <span className="animate-[appear_150ms_300ms_both] text-xs text-sky-300">Mengirim…</span>}
       {forfeit != null && <span className="text-xs text-amber-400">menang otomatis {fmt(Math.max(0, forfeit - now))}</span>}
       <span className={`text-xs ${myTurn ? "font-semibold text-[#F5C443]" : "text-slate-400"}`}>
         <span className="hidden sm:inline">Room {code} · </span>{v.phase === "playing" ? `Giliran ${v.turn} · ` : ""}{status}

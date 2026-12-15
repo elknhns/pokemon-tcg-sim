@@ -9,7 +9,14 @@ import type { Action, GameEvent, PlayerId, PlayerView } from "@/engine";
 import { PROTOCOL, type ClientMsg, type RoomView, type ServerMsg } from "@/server/protocol";
 
 export const PARTY_HOST = process.env.NEXT_PUBLIC_PARTY_HOST ?? "localhost:8799";
-const PING_MS = 20_000;
+
+/** Dev builds only: `?party=localhost:8800` sends this tab's room traffic elsewhere (scripts/slow-proxy.ts). */
+function roomHost(): string {
+  if (process.env.NODE_ENV === "production" || typeof location === "undefined") return PARTY_HOST;
+  return new URLSearchParams(location.search).get("party") ?? PARTY_HOST;
+}
+/** Ping this often; a ping still unanswered at the next one means the link is dead (reconnect). */
+const PING_MS = 10_000;
 const LOG_MAX = 200;
 
 export interface LogEntry {
@@ -36,6 +43,8 @@ export interface RoomSnapshot {
   error: { reason: string; at: number } | null;
   /** The room runs a newer protocol than this page: it needs a reload. */
   stale?: boolean;
+  /** An action was sent and its answer hasn't arrived yet; further actions are ignored until it does. */
+  sending?: boolean;
 }
 
 // Token per tab (sessionStorage): survives a refresh, but two tabs of the
@@ -52,14 +61,20 @@ export class RoomClient {
   /** Seat confirmed (welcome) on the current socket; until then messages wait in `held`. */
   private welcomed = false;
   private held: ClientMsg[] = [];
+  /** Seq of the action waiting for its answer, if any. */
+  private awaiting: number | null = null;
+  /** Last time anything (a message or a pong) arrived on the current socket. */
+  private heardAt = 0;
+  private pingedAt = 0;
   snapshot: RoomSnapshot = { status: "connecting", seat: null, room: null, game: null, log: [], error: null };
 
-  constructor(readonly code: string, private host = PARTY_HOST) {}
+  constructor(readonly code: string, private host = roomHost()) {}
 
   connect() {
     if (this.socket) return;
     const socket = new PartySocket({ host: this.host, party: "room", room: this.code });
     socket.addEventListener("open", () => {
+      this.heardAt = this.pingedAt = Date.now();
       this.set({ status: "open" });
       const token = sessionStorage.getItem(tokenKey(this.code)) ?? undefined;
       this.send({ t: "hello", name: savedName(), token });
@@ -72,11 +87,22 @@ export class RoomClient {
     });
     socket.addEventListener("message", (e: MessageEvent) => {
       if (this.socket !== socket) return;
+      this.heardAt = Date.now();
       if (e.data === "pong") return;
       this.receive(JSON.parse(String(e.data)) as ServerMsg);
     });
     this.socket = socket;
-    this.ping = setInterval(() => socket.readyState === WebSocket.OPEN && socket.send("ping"), PING_MS);
+    // A link can die without a close event (phone sleeps, network switches): the
+    // socket still looks open but nothing arrives. No answer since the last ping → reconnect.
+    this.ping = setInterval(() => {
+      if (socket.readyState !== WebSocket.OPEN) return;
+      if (this.pingedAt && this.heardAt < this.pingedAt) {
+        this.pingedAt = 0;
+        return socket.reconnect();
+      }
+      this.pingedAt = Date.now();
+      socket.send("ping");
+    }, PING_MS);
   }
 
   disconnect() {
@@ -97,8 +123,24 @@ export class RoomClient {
     this.socket?.send(JSON.stringify(msg));
   }
 
-  act(action: Action) {
-    this.send({ t: "action", seq: ++this.seq, action });
+  /**
+   * One action at a time: a second tap while the first is on its way (a slow
+   * link makes people tap again) would reach the server after the board
+   * changed and come back as a confusing error. Returns whether it was sent.
+   */
+  act(action: Action): boolean {
+    if (this.awaiting !== null) return false;
+    this.awaiting = ++this.seq;
+    this.set({ sending: true });
+    this.send({ t: "action", seq: this.seq, action });
+    return true;
+  }
+
+  private settle(seq: number | undefined) {
+    if (seq !== undefined && seq === this.awaiting) {
+      this.awaiting = null;
+      this.set({ sending: false });
+    }
   }
 
   private receive(m: ServerMsg) {
@@ -106,7 +148,12 @@ export class RoomClient {
       case "welcome":
         sessionStorage.setItem(tokenKey(this.code), m.token);
         this.welcomed = true;
-        this.set({ seat: m.seat, stale: (m.protocol ?? 0) > PROTOCOL });
+        // An action sent on the socket that died may never be answered: unless it's
+        // still held (it goes out now), stop waiting; the fresh snapshot says what happened.
+        if (this.awaiting !== null && !this.held.some((h) => h.t === "action" && h.seq === this.awaiting)) {
+          this.awaiting = null;
+        }
+        this.set({ seat: m.seat, stale: (m.protocol ?? 0) > PROTOCOL, sending: this.awaiting !== null });
         for (const h of this.held.splice(0)) this.send(h);
         return;
       case "room":
@@ -114,13 +161,17 @@ export class RoomClient {
         return this.set({ room: m.room, ...(m.room.phase === "lobby" ? { game: null, log: [] } : {}) });
       case "game": {
         const cur = this.snapshot.game;
+        this.settle(m.seq);
         if (cur && m.version < cur.version) return; // stale, a newer one already arrived
-        // A reconnect snapshot has no events: a tab that kept its log just continues, a fresh one (refresh) takes the server's history.
+        // A reconnect snapshot has no events but the room's recent history: a fresh tab (refresh) takes all of it,
+        // a tab that kept its log adds what it missed while it was away.
+        const missed = m.history ? (cur ? m.history.filter((h) => h.v > cur.version) : m.history) : [];
         const log = m.history && !this.snapshot.log.length ? replayed(m.history, m.view)
-          : [...this.snapshot.log, ...m.events.map((e) => ({ e, v: m.view, prev: cur?.view ?? null }))].slice(-LOG_MAX);
+          : [...this.snapshot.log, ...replayed(missed, m.view), ...m.events.map((e) => ({ e, v: m.view, prev: cur?.view ?? null }))].slice(-LOG_MAX);
         return this.set({ game: { version: m.version, view: m.view, legal: m.legal }, log });
       }
       case "error":
+        this.settle(m.seq);
         return this.set({ error: { reason: m.reason, at: Date.now() } });
     }
   }

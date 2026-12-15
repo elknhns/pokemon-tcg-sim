@@ -161,3 +161,9 @@
     --hand-w: clamp(96px, calc(var(--active-w) * 0.9), 140px);
   }
 }
+
+/* "Mengirim…" in the top bar: shown late so fast replies never flash it. */
+@keyframes appear {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
