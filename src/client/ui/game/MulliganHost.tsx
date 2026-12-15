@@ -6,8 +6,8 @@
  *
  * 1. Your mulligans, if any: the hand with no Basic Pokémon turns face up,
  *    then goes back into the deck.
- * 2. Always: the deck is shuffled and both opening hands are dealt (yours
- *    toward the bottom, the opponent's face down toward the top).
+ * 2. Always: both decks (theirs at the top, yours at the bottom) are
+ *    shuffled and each deals its own player's opening hand.
  * 3. If the opponent mulliganed: every hand they revealed, face up, for as
  *    long as you like, until you press OK.
  *
@@ -95,14 +95,24 @@ export function MulliganHost({ batch, v, names, onDealt, onDone }: {
       <AnimatePresence mode="wait">
         {seg.phase === "review"
           ? <Review key="review" hands={theirs} name={names[opp]} bonus={theirs.length - mine.length} onOk={onDone} />
-          : <Deal key="deal" seg={seg} mine={mine} dealt={batch.dealt} me={me} />}
+          : <Deal key="deal" seg={seg} mine={mine} dealt={batch.dealt} me={me} names={names} />}
       </AnimatePresence>
     </motion.div>
   );
 }
 
-/** Your mulligans, the shuffle and the deal of both hands. */
-function Deal({ seg, mine, dealt, me }: { seg: Seg; mine: string[][]; dealt: [number, number]; me: PlayerId }) {
+/** Where things sit in the overlay (top, as a share of its height): each player has their own deck. */
+const OPP_DECK = "13%";
+const MY_DECK = "60%";
+const SHOW = "33%";
+
+/**
+ * Your mulligans, the shuffle and the deal. Each player has their own deck: the opponent's at the
+ * top, yours at the bottom. Your mulligan hands come out of yours and go back into it; both decks are
+ * shuffled at the same time and each deals its own player's hand.
+ */
+function Deal({ seg, mine, dealt, me, names }: { seg: Seg; mine: string[][]; dealt: [number, number]; me: PlayerId; names: [string, string] }) {
+  const opp = (1 - me) as PlayerId;
   const keys = seg.hand !== undefined ? mine[seg.hand] : [];
   const mid = (keys.length - 1) / 2;
   const title = seg.phase === "show" ? `Kamu mulligan${mine.length > 1 ? ` (ke-${(seg.hand ?? 0) + 1})` : ""}`
@@ -111,33 +121,40 @@ function Deal({ seg, mine, dealt, me }: { seg: Seg; mine: string[][]; dealt: [nu
     : "Membagikan kartu";
   const fanned = seg.phase === "show";
 
+  const deck = (p: PlayerId, top: string) => (
+    <div className="absolute left-1/2 flex -translate-x-1/2 flex-col items-center gap-2" style={{ top }}>
+      <div className="card-back relative aspect-[63/88] rounded-[6%] shadow-[2px_2px_0_#1E2A4C,4px_4px_0_#16203C]" style={{ width: "var(--mw)" }}>
+        {seg.phase === "shuffle" && <Riffle delay={p === me ? 0 : 0.08} />}
+      </div>
+      <span className="text-xs font-semibold text-[#A7B0C6]">{p === me ? "Deck kamu" : `Deck ${names[p]}`}</span>
+    </div>
+  );
+
   return (
-    <motion.div exit={{ opacity: 0 }} className="m-auto flex w-full max-w-2xl flex-col items-center gap-5 text-center text-[#EEF1F8] [--mw:min(15vw,104px)]">
-      <div className="flex flex-col items-center gap-1">
+    <motion.div exit={{ opacity: 0 }} className="relative h-full w-full text-center text-[#EEF1F8] [--mw:min(15vw,104px,11vh)]">
+      <div className="absolute inset-x-0 flex flex-col items-center gap-1" style={{ top: fanned ? "52%" : "37%" }}>
         <p className="m-0 font-[family-name:var(--font-dmg)] text-xl font-bold">{title}</p>
         <p className="m-0 h-5 text-sm text-[#A7B0C6]">{fanned ? "Tidak ada Pokémon Dasar di tangan" : ""}</p>
       </div>
-      <div className="relative w-full" style={{ height: "calc(var(--mw) * 1.4 + 24px)", perspective: 900 }}>
-        {/* The deck in the middle: what everything is gathered into, shuffled and dealt from. */}
-        <div className="card-back absolute top-3 left-1/2 aspect-[63/88] -translate-x-1/2 rounded-[6%] shadow-[2px_2px_0_#1E2A4C,4px_4px_0_#16203C]" style={{ width: "var(--mw)" }}>
-          {seg.phase === "shuffle" && <Riffle delay={0} />}
-        </div>
+      <div className="absolute inset-0" style={{ perspective: 900 }}>
+        {deck(opp, OPP_DECK)}
+        {deck(me, MY_DECK)}
         {(seg.phase === "show" || seg.phase === "gather") && keys.map((key, k) => (
-          <motion.div key={`${seg.hand}-${k}`} className="absolute top-3 left-1/2" style={{ width: "var(--mw)", transformStyle: "preserve-3d" }}
-            initial={{ x: "-50%", y: "0%", rotate: 0, rotateY: 180 }}
+          <motion.div key={`${seg.hand}-${k}`} className="absolute left-1/2" style={{ width: "var(--mw)", transformStyle: "preserve-3d" }}
+            initial={{ x: "-50%", top: MY_DECK, rotate: 0, rotateY: 180 }}
             animate={fanned
-              ? { x: `${-50 + (k - mid) * 72}%`, y: "0%", rotate: (k - mid) * 4, rotateY: 0 }
-              : { x: "-50%", y: `${-k * 1.2}%`, rotate: 0, rotateY: 180 }}
+              ? { x: `${-50 + (k - mid) * 72}%`, top: SHOW, rotate: (k - mid) * 4, rotateY: 0 }
+              : { x: "-50%", top: MY_DECK, rotate: 0, rotateY: 180 }}
             transition={{ duration: 0.4, delay: fanned ? k * 0.05 : 0, ease: "easeInOut" }}>
             <CardFace cardKey={key} width="100%" style={{ backfaceVisibility: "hidden" }} className="shadow-[0_6px_18px_rgba(0,0,0,.5)]" />
             <CardFace cardKey={null} width="100%" style={{ position: "absolute", inset: 0, backfaceVisibility: "hidden", transform: "rotateY(180deg)" }} />
           </motion.div>
         ))}
-        {/* Dealt one at a time, alternating: yours fly down toward your hand, the opponent's up toward theirs. */}
-        {seg.phase === "deal" && ([me, 1 - me] as PlayerId[]).flatMap((p) => Array.from({ length: dealt[p] }, (_, k) => (
-          <motion.div key={`${p}-${k}`} className="absolute top-3 left-1/2" style={{ width: "var(--mw)" }}
+        {/* Each deck deals its own player's hand, the two alternating: yours down toward your hand, theirs up toward theirs. */}
+        {seg.phase === "deal" && ([me, opp] as PlayerId[]).flatMap((p) => Array.from({ length: dealt[p] }, (_, k) => (
+          <motion.div key={`${p}-${k}`} className="absolute left-1/2" style={{ width: "var(--mw)", top: p === me ? MY_DECK : OPP_DECK }}
             initial={{ x: "-50%", y: "0%", opacity: 1, scale: 1 }}
-            animate={{ x: `${-50 + (k - (dealt[p] - 1) / 2) * 40}%`, y: p === me ? "55vh" : "-55vh", opacity: [1, 1, 0], scale: p === me ? 0.9 : 0.5 }}
+            animate={{ x: `${-50 + (k - (dealt[p] - 1) / 2) * 40}%`, y: p === me ? "45vh" : "-25vh", opacity: [1, 1, 0], scale: p === me ? 0.9 : 0.5 }}
             transition={{ duration: 0.45, delay: (2 * k + (p === me ? 0 : 1)) * DEAL_STEP, ease: [0.3, 0.6, 0.4, 1] }}>
             <CardFace cardKey={null} width="100%" className="shadow-[0_6px_18px_rgba(0,0,0,.5)]" />
           </motion.div>

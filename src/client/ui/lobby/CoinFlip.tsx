@@ -7,7 +7,7 @@
  */
 import Image from "next/image";
 import { motion, useReducedMotion } from "motion/react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { PlayerId } from "@/engine";
 import type { RoomClient, RoomSnapshot } from "@/client/net/room-client";
 import { DECK_META } from "./deck-meta";
@@ -15,6 +15,8 @@ import { CoinBack, CoinFace } from "./CoinFace";
 import { Shell } from "./parts";
 
 const SIZE = 168;
+/** The decks face off this long before the coin is thrown. */
+const INTRO_MS = 2000;
 
 export function CoinFlip({ snap, client, code }: { snap: RoomSnapshot; client: RoomClient; code: string }) {
   const v = snap.game!.view;
@@ -22,6 +24,12 @@ export function CoinFlip({ snap, client, code }: { snap: RoomSnapshot; client: R
   const pr = v.pending.find((p) => p.kind === "chooseFirst");
   const reduce = useReducedMotion();
   const [landed, setLanded] = useState(!!reduce);
+  const [intro, setIntro] = useState(!reduce);
+  useEffect(() => {
+    if (!intro) return;
+    const t = setTimeout(() => setIntro(false), INTRO_MS);
+    return () => clearTimeout(t);
+  }, [intro]);
   if (!pr) return null;
 
   const winner = pr.player;
@@ -31,6 +39,11 @@ export function CoinFlip({ snap, client, code }: { snap: RoomSnapshot; client: R
   const callerDeck = DECK_META[seats[caller]?.deck ?? "charizard"];
   const iWon = winner === v.you;
   const choose = (goFirst: boolean) => client.act({ type: "resolvePrompt", promptId: pr.id, choice: { kind: "chooseFirst", goFirst } });
+
+  if (intro) {
+    const deckOf = (p: PlayerId) => (seats[p]?.deck ? DECK_META[seats[p]!.deck!] : null);
+    return <DeckVs me={{ name: name(v.you), deck: deckOf(v.you) }} opp={{ name: name((1 - v.you) as PlayerId), deck: deckOf((1 - v.you) as PlayerId) }} />;
+  }
 
   return (
     <Shell>
@@ -86,5 +99,38 @@ export function CoinFlip({ snap, client, code }: { snap: RoomSnapshot; client: R
         </motion.div>
       )}
     </Shell>
+  );
+}
+
+type Side = { name: string; deck: (typeof DECK_META)[keyof typeof DECK_META] | null };
+
+/** Both decks, revealed at last: yours slides in from the left, theirs from the right, VS in between. */
+function DeckVs({ me, opp }: { me: Side; opp: Side }) {
+  const side = (s: Side, dir: -1 | 1, you: boolean) => (
+    <motion.div className="relative flex w-[38vw] max-w-[220px] flex-col items-center gap-3"
+      initial={{ x: `${dir * 120}%`, opacity: 0, rotate: dir * 8 }} animate={{ x: 0, opacity: 1, rotate: dir * -3 }}
+      transition={{ type: "spring", stiffness: 160, damping: 17, delay: you ? 0 : 0.12 }}>
+      {s.deck && <div aria-hidden className="absolute top-[10%] left-1/2 size-[120%] -translate-x-1/2 rounded-full opacity-45 blur-3xl" style={{ background: s.deck.color }} />}
+      {s.deck && (
+        <Image src={s.deck.ace.image} alt={s.deck.name} width={315} height={440} priority
+          className="relative h-auto w-full rounded-[4.5%]" style={{ boxShadow: `0 0 0 3px ${s.deck.color}, 0 18px 40px rgba(0,0,0,.6)` }} />
+      )}
+      <div className="relative flex flex-col items-center gap-0.5 text-center">
+        <span className="font-[family-name:var(--font-dmg)] text-sm font-bold md:text-lg" style={{ color: s.deck?.color }}>{s.deck?.name}</span>
+        <span className="text-xs text-[#A7B0C6] md:text-sm">{s.name}{you && " (kamu)"}</span>
+      </div>
+    </motion.div>
+  );
+  return (
+    <motion.div className="fixed inset-0 z-50 flex items-center justify-center gap-2 overflow-hidden bg-[#0B1020] px-3 md:gap-10"
+      initial={{ opacity: 0 }} animate={{ opacity: 1 }} role="status" aria-live="polite"
+      aria-label={`${me.deck?.name ?? ""} lawan ${opp.deck?.name ?? ""}`}>
+      {side(me, -1, true)}
+      <motion.span className="relative z-10 font-[family-name:var(--font-dmg)] text-4xl font-bold text-[#F5C443] italic drop-shadow-[0_4px_16px_rgba(245,196,67,.5)] md:text-7xl"
+        initial={{ scale: 3, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: 0.35, type: "spring", stiffness: 300, damping: 14 }}>
+        VS
+      </motion.span>
+      {side(opp, 1, false)}
+    </motion.div>
   );
 }

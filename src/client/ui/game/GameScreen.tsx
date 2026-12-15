@@ -13,7 +13,7 @@ import {
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { RoomClient, RoomSnapshot } from "@/client/net/room-client";
-import type { Action, InPlay, PlayerId, PlayerView } from "@/engine";
+import type { Action, InPlay, PlayerId, PlayerView, Prompt } from "@/engine";
 import { card, isBasicPokemon } from "@/engine/catalog";
 import { WIN_REASON } from "../describe";
 import { Buffs } from "./Buffs";
@@ -157,6 +157,7 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
   const opp = (1 - v.you) as PlayerId;
   const me = v.players[v.you];
   const myPrompt = v.pending.find((p) => p.player === v.you);
+  const oppPrompt = v.pending.find((p) => p.player !== v.you);
   const settingUp = v.phase === "setup" && !me.setupDone && !myPrompt;
   const [setup, setSetup] = useState<{ active: string | null; bench: string[] }>({ active: null, bench: [] });
   const [pile, setPile] = useState<PlayerId | null>(null);
@@ -359,6 +360,11 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
           {/* overflow-clip, not hidden: a focused hand card must not scroll the board. */}
           <div className="relative flex min-h-0 flex-1 flex-col overflow-clip bg-[#0D3B27] lg:rounded-[18px]">
             <TurnGlow side={v.phase !== "playing" ? null : v.current === v.you ? "me" : "opp"} />
+            <AnimatePresence>
+              {!busy && v.phase !== "finished" && !myPrompt && oppPrompt && oppPrompt.kind !== "chooseFirst" && (
+                <OppWaiting key={`wait-${oppPrompt.id}`} text={`${oppSeat?.name || "Lawan"} ${waitingText(oppPrompt)}`} />
+              )}
+            </AnimatePresence>
             {/* Opponent's hand: card backs peeking from the top edge. */}
             <div className="relative flex h-6 shrink-0 justify-center overflow-hidden md:h-7" data-hand-anchor={opp}>
               <div className="flex -translate-y-1/2">
@@ -718,6 +724,45 @@ function PileViewer({ v, p, onClose, onOpen }: { v: PlayerView; p: PlayerId; onC
         )}
       </div>
     </div>
+  );
+}
+
+/** What the opponent is busy deciding, after their name. */
+function waitingText(pr: Prompt): string {
+  switch (pr.kind) {
+    case "takePrize": return pr.count > 1 ? `mengambil ${pr.count} kartu Hadiah…` : "mengambil kartu Hadiah…";
+    case "promote": return "memilih Pokémon Arena baru…";
+    case "mulliganDraw": return "memilih kartu tambahan…";
+    case "chooseFirst": return "memilih urutan jalan…";
+    case "effectNumber": return "memilih jumlah…";
+    case "effectConfirm": return "sedang memutuskan…";
+    case "effectChoose":
+      switch (pr.zone) {
+        case "deck": return "mencari kartu di deck…";
+        case "discard": return "memilih kartu dari Trash…";
+        case "hand": return "memilih kartu dari tangan…";
+        case "pokemon": return "memilih Pokémon…";
+        case "energy": return "memilih Energi…";
+      }
+  }
+}
+
+/** Centre of the board while the opponent decides something: who's thinking and about what. */
+function OppWaiting({ text }: { text: string }) {
+  return (
+    <motion.div role="status" aria-live="polite" className="pointer-events-none absolute inset-0 z-[35] flex items-center justify-center p-4"
+      initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
+      <motion.div initial={{ scale: 0.9, y: 6 }} animate={{ scale: 1, y: 0 }}
+        className="flex max-w-[90%] items-center gap-3 rounded-full bg-[#0B1020]/85 py-2.5 pr-5 pl-4 text-sm font-semibold text-[#EEF1F8] shadow-[0_0_0_1px_rgba(245,196,67,.35),0_10px_30px_rgba(0,0,0,.5)] backdrop-blur-sm md:text-base">
+        <span className="flex gap-1" aria-hidden>
+          {[0, 1, 2].map((k) => (
+            <motion.span key={k} className="size-1.5 rounded-full bg-[#F5C443]"
+              animate={{ opacity: [0.25, 1, 0.25], y: [0, -3, 0] }} transition={{ duration: 0.9, repeat: Infinity, delay: k * 0.15 }} />
+          ))}
+        </span>
+        <span>{text}</span>
+      </motion.div>
+    </motion.div>
   );
 }
 
