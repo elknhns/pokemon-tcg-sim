@@ -246,7 +246,8 @@ Satu route `/r/[code]` untuk 2–8: halaman berganti komponen berdasarkan `room.
 - **Client usang**: `PROTOCOL` di `welcome`; client yang lebih lama dari server menampilkan "Versi baru tersedia" + tombol muat ulang (sebelumnya prompt jenis baru muncul kosong dan game macet).
 - Sandbox dev tambahan: `tatsugiri`, `gardevoir`, `cape`, `charizard`, `retreat`. Test 220 lulus; cek mobile 375 px untuk semua prompt baru (Hadiah, EnergyPick, Gardevoir, Tatsugiri, preview damage) ✅.
 - Catatan teknis: aturan `.board-size` biasa di `globals.css` dibuang compiler (lihat catatan M4) — nilai per breakpoint yang perlu jalan ditulis sebagai kelas arbitrary Tailwind (`[--active-w:clamp(72px,calc((100dvh_-_443px)*0.357),132px)]`, `_` = spasi).
-- Belum: Deployment Protection Vercel dimatikan pemilik → URL publik; playtest manusia 4 deck; pesan error engine (aksi ilegal) masih EN, tapi UI tidak menawarkan aksi ilegal; mundur lewat drag; uji jaringan lambat.
+- Belum: Deployment Protection Vercel dimatikan pemilik → URL publik; playtest manusia 4 deck; mundur lewat drag; uji jaringan lambat.
+- **Pesan error engine Bahasa Indonesia**: semua `assert`/alasan blokir (`RuleError`) memakai istilah UI (Barang, Pendukung, Alat Pokémon, Tertidur, Lumpuh, Hadiah) dan nama resmi ID (`nameId`, `abilityName()`); `Error` internal tetap EN karena hanya untuk developer. Worker `33d496b3`.
 - **`src/legacy` dihapus**: app lama (XState + Supabase), rute `/legacy`, `/play`, `/play/online`, `/api/deck`, `scripts/seed-cards.ts`, dan dependensi yang hanya dipakai di sana (`xstate`, `@xstate/react`, `@supabase/supabase-js`, `@dnd-kit/sortable`, `@dnd-kit/utilities`, `lucide-react`, `fast-check`, `@testing-library/react`). Tersisa 157 test (63 test lama ikut terhapus).
 
 ## 7. Struktur folder baru

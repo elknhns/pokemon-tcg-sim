@@ -46,30 +46,149 @@ Each deck is the official 60-card list, unmodified.
 - **Board details:** max HP including Tools (Hero's Cape), Tool thumbnails, buff chips for effects that last the turn, and a full card zoom with ability buttons.
 - **Rematch, forfeit, a 5-minute reconnect grace period,** and a "new version available" screen when a deploy makes an open tab out of date.
 
-## Architecture
+## System design
+
+### Goals
+
+1. **Cheating must be impossible, not just hard.** A player's browser must never hold the opponent's hand, the deck order or face-down Prizes.
+2. **Rules live in one place.** Whether a move is legal, what an effect does and what each player may see all come from one engine. The UI never re-implements a rule.
+3. **A dropped connection is normal.** Phones lock, Wi-Fi switches, tabs refresh. A game must survive all of that without either player noticing more than a short pause.
+4. **Adding a card is adding data.** New cards should be described, not programmed.
+
+### Overview
 
 ```
-            Browser (Next.js on Vercel)                    Cloudflare Worker
- ┌──────────────────────────────────────────┐      ┌────────────────────────────────┐
- │ React UI  ← PlayerView + events          │ WS   │ GameRoom (Durable Object)      │
- │   dnd-kit drag · motion animation        │◄────►│   applyAction(state, p, a)     │
- │   zustand local UI state                 │      │   viewFor(state, p) per seat   │
- │ RoomClient (PartySocket, reconnect)      │      │   history (last 200 events)    │
- └──────────────────────────────────────────┘      └────────────────────────────────┘
-                          ▲                                     ▲
-                          └──────── src/engine (pure TS) ───────┘
-                                    shared by both sides
+            Browser (Next.js on Vercel)                     Cloudflare Worker
+ ┌──────────────────────────────────────────┐      ┌─────────────────────────────────┐
+ │ RoomScreen / GameScreen                  │      │ GameRoom (one Durable Object    │
+ │   renders PlayerView, animates events    │      │           per room code)        │
+ │   offers only actions from `legal`      │ WSS  │                                 │
+ │ RoomClient (PartySocket)                 │◄────►│  room.ts   seats · lobby ·      │
+ │   hello/welcome, reconnect, send queue   │ JSON │            rematch · history    │
+ │ zustand: selection, drag, zoom (local)   │      │  engine    applyAction · legal  │
+ └──────────────────────────────────────────┘      │            viewFor · eventsFor  │
+                                                   │  storage   RoomState (SQLite)   │
+                                                   └─────────────────────────────────┘
 ```
 
-The engine is a deterministic reducer with no framework code:
+There are three layers, each testable without the one above it:
+
+| Layer | Where | Knows about |
+|---|---|---|
+| **Engine** (`src/engine`) | Pure TypeScript, no I/O | Cards, rules, prompts, views. Nothing about sockets or rooms. |
+| **Room** (`src/server/room.ts`) | Plain functions over `RoomState` | Seats, tokens, lobby, timers, which message goes to whom. Time and randomness are passed in (`RoomEnv`), so Vitest runs it without Cloudflare. |
+| **Transport** (`party/server.ts`) | Durable Object | Storing `RoomState`, mapping sockets to seats, alarms. About 100 lines. |
+
+The engine runs only on the server. The browser imports its types and small pure helpers; only the dev sandbox runs the full engine locally.
+
+### The life of one action
+
+```mermaid
+sequenceDiagram
+    participant A as Player A (browser)
+    participant R as GameRoom (Durable Object)
+    participant B as Player B (browser)
+    A->>R: { t: "action", seq: 7, action: attachEnergy }
+    R->>R: applyAction(state, A, action)
+    alt illegal
+        R-->>A: { t: "error", reason: "Kamu sudah memasang Energi giliran ini", seq: 7 }
+    else legal
+        R->>R: save RoomState, append events to history
+        R-->>A: { t: "game", version, view for A, events for A, legal for A, seq: 7 }
+        R-->>B: { t: "game", version, view for B, events for B, legal for B }
+    end
+```
+
+- **No optimistic updates.** The client waits for the server's answer (about 25 ms to the deployed Worker in the end-to-end test). Card games don't need instant feedback the way an action game does, and skipping prediction removes a whole class of rollback bugs.
+- **`legal` comes with every update.** The UI lights up cards and drop targets from that list, so it can't offer a move the server would refuse. The engine still checks every action, because a client can send anything.
+- **Each player gets their own events.** `eventsFor` removes what that player may not see (the opponent drew *a* card, not *which* card), and the client animates from those events: card flights, damage numbers, coin flips, Knock Outs.
+
+### Engine: one reducer and a decision stack
 
 ```ts
-applyAction(state, player, action) → { state, events } | { error }
-legalActions(state, player)        → Action[]      // drives the UI and server validation
-viewFor(state, player)             → PlayerView    // hidden info removed
+applyAction(state, player, action) → { ok: true, state, events } | { ok: false, error }
+legalActions(state, player)        → Action[]
+viewFor(state, player)             → PlayerView
 ```
 
-Every decision an effect needs (choose a target, search the deck, take a Prize, promote a new Active) pushes a **prompt** onto `state.pending`. The only legal action is then answering that prompt, so the server always knows exactly whose input it's waiting for.
+`applyAction` copies the state (`structuredClone`), applies the action, and either returns a new state with events or a `RuleError` message. A rejected action never changes anything.
+
+Card text often needs a player's input halfway through: *search your deck for a card*, *choose a Benched Pokémon*, *take a Prize*. Instead of callbacks or a state-machine library, the engine keeps three pieces of state:
+
+- **`frames`**: card effects being resolved, innermost last. A frame holds the effect's remaining steps and its variables (`vars.t` = the chosen target).
+- **`pending`**: prompts waiting for an answer: `{ id, player, kind, options, min, max }`. While anything is pending, the only legal action is `resolvePrompt` from that player.
+- **`continuation`**: what happens once everything settles (deal hands, start the game, next turn).
+
+After every action a small loop drains this:
+
+```mermaid
+flowchart LR
+    A[action] --> D{pending prompt?}
+    D -- yes --> W[stop: wait for that player]
+    D -- no --> F{effect frames left?}
+    F -- yes --> R[run steps until one needs a choice] --> D
+    F -- no --> C{continuation?}
+    C -- yes --> N[deal / start game / next turn] --> D
+    C -- no --> E[stop: current player acts]
+```
+
+Because a prompt is just data in the state, it is saved, reconnected and redacted like everything else. A player who refreshes in the middle of *Ultra Ball* gets the same choice back.
+
+### Hidden information
+
+Every card has an opaque id (`d1-41`). `GameState.cards` maps ids to real cards, but `PlayerView.cards` contains **only the ids this player may see**: your hand, both discard piles, cards in play, and the options of your own prompts (for example the top six cards Tatsugiri shows). The opponent's hand arrives as a count, your deck as a count, face-down Prizes as empty slots.
+
+The same filter applies to everything that leaves the room:
+
+- **Events:** a `prizeTaken` event shows the opponent's card as `?`.
+- **Prompt details:** cards an effect shows to one player (`shown`) are removed from the other player's copy.
+- **Reconnect history:** the last 200 events are stored unredacted and filtered per seat when sent.
+- **Setup:** during setup the opponent's board stays face down until both players are ready, and the client turns that moment into the flip animation.
+
+### Determinism
+
+All randomness (shuffles, coin flips, who goes first) comes from a mulberry32 generator whose whole state is one number in `GameState.rng`. The same seed and the same actions always produce the same game. That makes three things possible:
+
+- **Replayable bug reports.** The simulator prints the seed of a failing game.
+- **Exact tests.** A test can fix the seed and know exactly how the deck is shuffled and how each coin lands.
+- **A complete game state.** Saving the state also saves the random generator, so a restarted Durable Object continues exactly where it stopped.
+
+`GameState.version` goes up by one per accepted action. Each `game` message carries it, and history entries are tagged with the version that produced them.
+
+### Rooms, reconnects and timers
+
+```mermaid
+stateDiagram-v2
+    [*] --> lobby: first hello
+    lobby --> playing: both seats ready
+    playing --> finished: win, concede or forfeit
+    finished --> lobby: both vote rematch (same decks)
+```
+
+- **One Durable Object per room code.** All messages for a room go through one single-threaded object, so there are no races between two players acting at once, and no database transactions are needed.
+- **Seat tokens.** `welcome` hands each player a random token, kept in `sessionStorage`. Sending it in `hello` reclaims the seat after a refresh or a dropped connection. Two tabs in one browser are still two different players.
+- **Messages sent before the seat is confirmed are held.** PartySocket replays its queue as soon as it reconnects, before our `hello`. `RoomClient` holds actions until `welcome` arrives, so a click made during a reconnect isn't lost.
+- **Timers are alarms, not intervals.** A disconnected player forfeits after 5 minutes; an abandoned lobby seat opens up after 2; an empty room deletes its storage after 24 hours. The Durable Object stores the next deadline as an alarm and hibernates in between. Keep-alive pings are answered by Cloudflare without waking it.
+
+### Protocol and versioning
+
+| Client → room | Room → client |
+|---|---|
+| `hello {name, token?}` | `welcome {seat, token, protocol}` |
+| `pickDeck {deck}` | `room {phase, seats, rematch, forfeitAt}` |
+| `ready {ready}` | `game {version, view, events, legal, seq?, history?}` |
+| `action {seq, action}` | `error {reason, seq?}` |
+| `rematch` | |
+
+The web app (Vercel) and the room server (Cloudflare) deploy separately, so for a while an open tab can be older than the server. The server sends its `PROTOCOL` number in `welcome`; a page that sees a newer number shows "Versi baru tersedia" with a reload button instead of a board it can't fully draw. The Worker is always deployed first, and the page reads new view fields as optional (`v.maxHp?.[id] ?? printed HP`), so a newer page also works with an older server.
+
+### Why this design
+
+The first version of this project used **lockstep**: both browsers ran the engine with a shared seed and broadcast actions over Supabase Realtime. It was simple, but each browser knew both decks' order and both hands, a single desync broke the game with no way back, and reconnecting meant replaying everything. Moving the engine to a server fixed all three at once.
+
+Durable Objects fit a 1-vs-1 room closely: one object per room, state kept with the code, WebSockets that sleep while players think, and a free tier that covers it. The alternative, Supabase, only relays messages; it would have needed a function call per action, the state in Postgres, and a private channel per player for redaction.
+
+The old version also used XState for turn phases. A state machine handles a fixed set of phases well, but card effects nest unpredictably (an Ability can search the deck, which can shuffle, which can trigger another effect). A plain stack of frames and prompts expressed that more directly, and it serialises for free.
 
 ### Card effects
 
