@@ -215,15 +215,14 @@ describe("combat", () => {
     expect(r.events).toContainEqual(expect.objectContaining({ t: "damage", amount: 240, weak: true }));
     // Prizes are picked by hand: nothing moves until the attacker chooses a slot.
     expect(r.state.players[p].prizes).toHaveLength(6);
-    expect(r.state.pending).toEqual([
-      expect.objectContaining({ kind: "takePrize", player: p, count: 1 }),
-      expect.objectContaining({ kind: "promote", player: o }),
-    ]);
+    // In order, like the physical game: Prizes first (they may end the game), then the new Active.
+    expect(r.state.pending).toEqual([expect.objectContaining({ kind: "takePrize", player: p, count: 1 })]);
     const third = r.state.players[p].prizes[2];
     expect(reject(r.state, p, { type: "resolvePrompt", promptId: r.state.pending[0].id, choice: { kind: "takePrize", slots: [2, 3] } })).toMatch(/Pilih 1/);
     const picked = applyAction(r.state, p, { type: "resolvePrompt", promptId: r.state.pending[0].id, choice: { kind: "takePrize", slots: [2] } });
     expect(picked.ok && picked.events).toContainEqual({ t: "prizeTaken", player: p, count: 1, slots: [2], cards: [third] });
     if (!picked.ok) return;
+    expect(picked.state.pending).toEqual([expect.objectContaining({ kind: "promote", player: o })]);
     expect(picked.state.players[p].hand).toContain(third);
     expect(viewFor(picked.state, p).players[p].prizeSlots).toEqual([0, 1, 3, 4, 5]);
     const after = act(picked.state, o, { type: "resolvePrompt", promptId: picked.state.pending[0].id, choice: { kind: "promote", benchIndex: 0 } });
@@ -250,6 +249,8 @@ describe("combat", () => {
     const r = applyAction(s, p, { type: "attack", index: 1 });
     if (!r.ok) throw new Error(r.error);
     expect(r.state.winner).toBeNull();
+    // The opponent isn't asked for a new Active while the winning Prize is still being picked.
+    expect(r.state.pending.map((x) => x.kind)).toEqual(["takePrize"]);
     const pr = r.state.pending.find((x) => x.kind === "takePrize")!;
     expect(reject(r.state, p, { type: "resolvePrompt", promptId: pr.id, choice: { kind: "takePrize", slots: [3] } })).toMatch(/tertutup/);
     const done = act(r.state, p, { type: "resolvePrompt", promptId: pr.id, choice: { kind: "takePrize", slots: [0] } });

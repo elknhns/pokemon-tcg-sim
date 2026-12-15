@@ -370,6 +370,23 @@ describe("Pokémon", () => {
     expect(r.state.players[1].active!.damage).toBe(200 + 50 * (flips.length - 1));
   });
 
+  it("Mega Kangaskhan ex — Rapid-Fire Combo: tails first means 200; Maximum Belt adds 50 only vs an ex", () => {
+    let tailsFirst = 0;
+    for (let rng = 0; rng < 200; rng++) {
+      for (const [opp, belt, bonus] of [["dratini", false, 0], ["mega-dragonite-ex", false, 0], ["mega-dragonite-ex", true, 50], ["dratini", true, 0]] as const) {
+        const s = board({ active: { key: "mega-kangaskhan-ex", energy: "WWW", tool: belt ? "maximum-belt" : undefined } }, { active: opp });
+        s.rng = rng * 7919;
+        const r = applyAction(s, 0, { type: "attack", index: 0 });
+        if (!r.ok) throw new Error(r.error);
+        const heads = r.events.filter((e) => e.t === "coin" && e.reason === "effect" && e.heads).length;
+        if (heads === 0) tailsFirst++;
+        const dealt = r.events.find((e) => e.t === "damage" && e.target === s.players[1].active!.id) as { amount: number };
+        expect(dealt.amount).toBe(200 + 50 * heads + bonus);
+      }
+    }
+    expect(tailsFirst).toBeGreaterThan(0);
+  });
+
   it("Mega Sharpedo ex — Greedy Fang draws 2; Hungry Jaws +150 when damaged", () => {
     let s = board({ active: { key: "mega-sharpedo-ex", under: ["carvanha"], energy: "DD" } });
     s = attack(s, 0);

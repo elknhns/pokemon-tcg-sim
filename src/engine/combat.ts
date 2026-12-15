@@ -258,8 +258,8 @@ export function checkup(ctx: Ctx, endingPlayer: PlayerId): void {
 }
 
 /**
- * End of turn (after an attack or "end turn"): KOs → Checkup → KOs → each
- * player without an Active promotes one (prompts) → next turn.
+ * End of turn (after an attack or "end turn"): KOs → Checkup → KOs → Prizes
+ * → each player without an Active promotes one (prompts) → next turn.
  */
 export function finishTurn(ctx: Ctx, p: PlayerId): void {
   const s = ctx.s;
@@ -269,6 +269,15 @@ export function finishTurn(ctx: Ctx, p: PlayerId): void {
   checkup(ctx, p);
   resolveKnockOuts(ctx);
   if (s.phase !== "playing") return;
+  // Promotion waits until the Prize cards are taken: the last one ends the game,
+  // and then there's nothing to promote. A continuation only runs once no prompt is open.
+  s.continuation = "promote";
+}
+
+/** After Prizes: each player without an Active picks one from the Bench, then the next turn starts. */
+export function askPromotions(ctx: Ctx): void {
+  const s = ctx.s;
+  const p = s.current;
   // Opponent of the turn player chooses first, matching the physical game's flow.
   for (const q of [other(p), p]) {
     if (!s.players[q].active && s.players[q].bench.length) pushPrompt(ctx, { kind: "promote", player: q });

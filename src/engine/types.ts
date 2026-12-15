@@ -121,7 +121,7 @@ export type PromptChoice =
   | { kind: "effectConfirm"; yes: boolean };
 
 /** What happens once the pending stack is empty again. */
-export type Continuation = "dealAfterChoice" | "startGame" | "nextTurn" | null;
+export type Continuation = "dealAfterChoice" | "startGame" | "promote" | "nextTurn" | null;
 
 export interface GameState {
   version: number;
