@@ -154,6 +154,8 @@ function plan(
   const old = before.boxes;
   const plans: Plan[] = [];
   const key = (u: string) => v.cards[u] ?? before.v.cards[u] ?? null;
+  // The opponent's setup turning face up flips in place (MonSlot), it doesn't fly from their hand.
+  const oppWasHidden = before.v.phase === "setup" && !before.v.players[opp].active;
   const prevMons = new Set(before.v.players.flatMap((pl) => [pl.active, ...pl.bench]).filter(Boolean).map((m) => m!.id));
 
   // Hints from the events: where a card came from (or went to) when that zone is hidden.
@@ -190,6 +192,7 @@ function plan(
   const uids = new Set([...before.locs.keys(), ...locs.keys()]);
   for (const u of uids) {
     if (skip.has(u)) continue;
+    if (oppWasHidden && ownerOf(u) === opp && !before.locs.has(u)) continue;
     const a = before.locs.get(u), b = locs.get(u);
     if (locKey(a) === locKey(b)) continue;
     // Your own Basic going to the Bench already slides there (shared layoutId with the hand card).

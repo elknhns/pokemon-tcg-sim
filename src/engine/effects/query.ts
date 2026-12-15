@@ -268,6 +268,36 @@ export function evalAmount(env: Env, a: Amount): number {
   throw new Error(`Unknown amount ${JSON.stringify(a)}`);
 }
 
+/**
+ * An Amount worked out ahead of time, for showing an attack's damage before
+ * it's used. Parts that depend on a choice or a coin (a discarded count, a
+ * picked number, flips) aren't known yet: a sum keeps its known parts and is
+ * marked `more` ("200+"); anything else unknown gives null.
+ */
+export function peekAmount(env: Env, a: Amount): { n: number; more: boolean } | null {
+  if (typeof a === "number") return { n: a, more: false };
+  if ("count" in a || "num" in a || "counters" in a || "flipsUntilTails" in a) return null;
+  if ("plus" in a) {
+    const parts = a.plus.map((x) => peekAmount(env, x));
+    if (parts.every((x) => !x)) return null;
+    return { n: parts.reduce((t, x) => t + (x?.n ?? 0), 0), more: parts.some((x) => !x || x.more) };
+  }
+  if ("times" in a || "min" in a) {
+    const parts = ("times" in a ? a.times : a.min).map((x) => peekAmount(env, x));
+    if (parts.some((x) => !x || x.more)) return null;
+    const ns = parts.map((x) => x!.n);
+    return { n: "times" in a ? ns[0] * ns[1] : Math.min(...ns), more: false };
+  }
+  if ("ifThen" in a) {
+    try {
+      return peekAmount(env, evalCond(env, a.ifThen) ? a.then : a.else);
+    } catch {
+      return null;
+    }
+  }
+  return { n: evalAmount(env, a), more: false };
+}
+
 // --------------------------------------------------------------- Rare Candy
 
 const POKEMON = (Object.values(cardsJson) as unknown as CardData[]).filter(isPokemon);

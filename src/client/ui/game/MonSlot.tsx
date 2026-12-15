@@ -22,7 +22,9 @@ const COND: Record<SpecialCondition, { label: string; color: string }> = {
   Poisoned: { label: "Racun", color: "#A855F7" },
 };
 
-export function MonSlot({ v, m, size, lit, picked, ability, ko, hits = [], onClick, label }: {
+export function MonSlot({ v, m, size, lit, picked, ability, ko, hits = [], onClick, label, reveal }: {
+  /** Setup just ended: it mounts face down and flips over. */
+  reveal?: boolean;
   v: PlayerView;
   m: InPlay;
   size: "active" | "bench";
@@ -68,11 +70,17 @@ export function MonSlot({ v, m, size, lit, picked, ability, ko, hits = [], onCli
       transition={ko === "ko" ? { duration: 0.45 } : ko === "gone" ? { duration: 0.12 } : lit ? { y: { repeat: Infinity, duration: 1.2 } } : { duration: 0.2 }}
     >
       <motion.div animate={{ filter: ko ? "grayscale(1) brightness(.5)" : "grayscale(0) brightness(1)" }} transition={{ duration: 0.4 }}>
-        <CardFace cardKey={v.cards[topUid(m)]} width="100%" big={big} />
+        <motion.div className="relative" style={{ transformStyle: "preserve-3d", transformPerspective: 700 }}
+          initial={reveal ? { rotateY: 180 } : false} animate={{ rotateY: 0 }}
+          transition={{ delay: big ? 0.25 : 0.45, duration: 0.6, ease: "easeInOut" }}>
+          <div style={{ backfaceVisibility: "hidden" }}><CardFace cardKey={v.cards[topUid(m)]} width="100%" big={big} /></div>
+          {reveal && <div className="card-back absolute inset-0 rounded-[6%]" style={{ backfaceVisibility: "hidden", transform: "rotateY(180deg)" }} />}
+        </motion.div>
       </motion.div>
 
+      {/* Fixed width (three digits) so the gauge doesn't jump as HP changes. */}
       <span className={`absolute z-10 flex flex-col items-stretch gap-0.5 ${big ? "-top-3 -right-2.5" : "-top-2.5 -right-2"}`}>
-        <span className={`num-outline text-right font-normal tracking-tight ${big ? "text-[22px] md:text-[26px]" : "text-[15px] md:text-[17px]"}`}><TweenNum value={hp} /></span>
+        <span className={`num-outline inline-block w-[3ch] text-right font-normal tracking-tight tabular-nums ${big ? "text-[22px] md:text-[26px]" : "text-[15px] md:text-[17px]"}`}><TweenNum value={hp} /></span>
         <span className={`rounded-full bg-[#0b1020]/85 shadow-[0_0_0_1px_#0b1020] ${big ? "h-[5px]" : "h-1"}`}>
           <span className="block h-full rounded-full transition-[width,background-color] duration-700 ease-out" style={{ width: `${pct}%`, background: gaugeColor(pct) }} />
         </span>

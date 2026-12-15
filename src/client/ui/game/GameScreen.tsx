@@ -16,6 +16,7 @@ import type { RoomClient, RoomSnapshot } from "@/client/net/room-client";
 import type { Action, InPlay, PlayerId, PlayerView } from "@/engine";
 import { card, isBasicPokemon } from "@/engine/catalog";
 import { WIN_REASON } from "../describe";
+import { Buffs } from "./Buffs";
 import { CardFace } from "./CardFace";
 import { CardZoom, findMon, type ZoomPlay } from "./CardZoom";
 import { DetailPanel } from "./DetailPanel";
@@ -31,6 +32,9 @@ import { KO_STEPS, KoFlights, cardsOf, ghostView, koBatch, koMs, measureFlights,
 import { MulliganHost, mulliganBatch } from "./MulliganHost";
 import { useCardFlights } from "./flights";
 import { rectOf, useUi, type Rect } from "./ui-store";
+
+/** How long the setup reveal (opponent's cards flipping face up) holds prompts back. */
+const REVEAL_MS = 1500;
 
 // Specific beats general: a Pokémon inside the bench zone wins over the bench, which wins over the open mat.
 const PRIORITY = (id: string) => (id.startsWith("mon:") ? 0 : id === "active" ? 1 : id === "bench" ? 2 : 3);
@@ -72,10 +76,20 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
   const nowEvents = useMemo(() => fresh.filter((x) => x.v.version === version).map((x) => x.e), [fresh, version]);
   useCardFlights(v, nowEvents, koCards);
 
+  // Both sides ready: the opponent's face-down Pokémon flip over before the game goes on.
+  const revealAt = useMemo(() => fresh.find((x) => x.e.t === "prizesSet")?.v.version ?? -1, [fresh]);
+  const [revealDone, setRevealDone] = useState(-1);
+  const revealLive = revealAt > mountAt && revealAt > revealDone;
+  useEffect(() => {
+    if (!revealLive) return;
+    const t = setTimeout(() => setRevealDone(revealAt), REVEAL_MS);
+    return () => clearTimeout(t);
+  }, [revealLive, revealAt]);
+
   const mb = useMemo(() => mulliganBatch(fresh, version), [fresh, version]);
   const [mullDone, setMullDone] = useState(-1);
   const mullLive = !!mb && mb.at > mullDone;
-  const busy = koLive || mullLive;
+  const busy = koLive || mullLive || revealLive;
   const legal = useMemo(() => (busy ? [] : liveLegal), [busy, liveLegal]);
 
   const opp = (1 - v.you) as PlayerId;
@@ -207,7 +221,7 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
     return v.flags.abilitiesUsed.some((k) => k.startsWith(`${m.id}:`)) ? ("used" as const) : null;
   };
   const slot = (m: InPlay, mine: boolean, size: "active" | "bench") => (
-    <MonSlot key={m.id} v={v} m={m} size={size} ko={ghosts.has(m.id) ? (koStep >= 3 ? "gone" : koStep === 2 ? "ko" : undefined) : undefined} lit={lit.has(`mon:${m.id}`) || (!!ui.retreat && mine && size === "bench")} ability={abilityState(m, mine)}
+    <MonSlot key={m.id} v={v} m={m} size={size} reveal={revealLive && !mine} ko={ghosts.has(m.id) ? (koStep >= 3 ? "gone" : koStep === 2 ? "ko" : undefined) : undefined} lit={lit.has(`mon:${m.id}`) || (!!ui.retreat && mine && size === "bench")} ability={abilityState(m, mine)}
       picked={detailMon?.id === m.id} hits={hitsFor(m.id)} onClick={(from) => tapMon(m, mine, from)} />
   );
 
@@ -215,13 +229,14 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
     <DndContext sensors={sensors} collisionDetection={collide} onDragStart={onDragStart} onDragEnd={onDragEnd} onDragCancel={() => ui.set({ dragging: null })}>
       <div className="flex h-dvh w-full gap-4 overflow-clip bg-[#0B1020] text-[#EEF1F8] [--active-w:92px] [--bench-w:52px] [--hand-w:74px] [--pile-w:40px] [--prize-w:22px]
         md:[--active-w:112px] md:[--bench-w:66px] md:[--hand-w:90px] md:[--pile-w:50px] md:[--prize-w:24px]
-        lg:px-4 lg:pt-3 lg:[--active-w:104px] lg:[--bench-w:64px] lg:[--hand-w:96px] lg:[--pile-w:52px]">
+        board-size lg:px-4 lg:pt-3">
 
         <div className="relative flex min-w-0 flex-[999_1_0] flex-col">
           <TopBar code={code} snap={snap} v={v} opp={opp} name={oppSeat?.name ?? "Lawan"} myTurn={myTurn} />
 
           {/* overflow-clip, not hidden: a focused hand card must not scroll the board. */}
           <div className="relative flex min-h-0 flex-1 flex-col overflow-clip bg-[#0D3B27] lg:rounded-[18px]">
+            <TurnGlow side={v.phase !== "playing" ? null : v.current === v.you ? "me" : "opp"} />
             {/* Opponent's hand: card backs peeking from the top edge. */}
             <div className="relative flex h-6 shrink-0 justify-center overflow-hidden md:h-7" data-hand-anchor={opp}>
               <div className="flex -translate-y-1/2">
@@ -238,21 +253,24 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
               <BenchRow>
                 {v.players[opp].bench.map((m) => slot(m, false, "bench"))}
                 {!v.players[opp].setupDone && v.players[opp].benchCount === 0 && <span className="self-center text-xs text-emerald-200/70">Lawan sedang menyiapkan…</span>}
-                {v.players[opp].bench.length === 0 && v.players[opp].benchCount > 0 && Array.from({ length: v.players[opp].benchCount }, (_, i) => <CardFace key={i} cardKey={null} width="var(--bench-w)" />)}
+                {v.players[opp].bench.length === 0 && v.players[opp].benchCount > 0 && Array.from({ length: v.players[opp].benchCount }, (_, i) => <PlacedBack key={i} i={i + 1} width="var(--bench-w)" />)}
               </BenchRow>
               <Piles p={v.players[opp]} who={opp} v={v} shuffle={shuffles[opp]} onTrash={() => setPile(opp)} />
 
               <div />
               <div className="flex justify-center pb-2">
                 {v.players[opp].active ? slot(v.players[opp].active, false, "active")
-                  : <CardFace cardKey={null} width="var(--active-w)" className={v.players[opp].setupDone || v.phase !== "setup" ? "opacity-0" : ""} />}
+                  // The opponent is ready but their Pokémon stay face down until you are: show them being placed.
+                  : v.phase === "setup" && v.players[opp].setupDone ? <PlacedBack i={0} width="var(--active-w)" />
+                  : <div className="aspect-[63/88]" style={{ width: "var(--active-w)" }} />}
               </div>
               <div />
 
               {/* Middle line: actions */}
               <div className="col-span-3 flex min-h-12 items-center justify-end gap-2 px-1">
+                <div className="mr-auto"><Buffs v={v} legal={legal} /></div>
                 {retreatReady && (
-                  <span className="mr-auto flex items-center gap-2 rounded-2xl bg-sky-950/90 py-1.5 pr-1.5 pl-3 text-xs font-semibold text-sky-100 shadow-lg">
+                  <span className="flex items-center gap-2 rounded-2xl bg-sky-950/90 py-1.5 pr-1.5 pl-3 text-xs font-semibold text-sky-100 shadow-lg">
                     Ketuk Pokémon di Bangku untuk maju
                     <button type="button" onClick={() => ui.set({ retreat: null })} className="h-8 rounded-xl bg-white/10 px-3">Batal</button>
                   </span>
@@ -368,12 +386,38 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
 
 // ── Layout pieces ───────────────────────────────────────────────────────────
 
+/**
+ * Whose turn it is, at a glance: the half of the mat of the player taking
+ * their turn lights up (warm wash from their edge + a glowing rim).
+ */
+function TurnGlow({ side }: { side: "me" | "opp" | null }) {
+  const half = (which: "me" | "opp") => (
+    <motion.div aria-hidden initial={false} animate={{ opacity: side === which ? 1 : 0 }} transition={{ duration: 0.6 }}
+      className={`pointer-events-none absolute inset-x-0 z-0 h-1/2 ${which === "me" ? "bottom-0" : "top-0"}`}
+      style={{
+        background: `linear-gradient(${which === "me" ? "to top" : "to bottom"}, rgba(245,196,67,.22), rgba(245,196,67,.06) 45%, transparent 75%)`,
+        boxShadow: which === "me" ? "inset 0 -3px 0 #F5C443, inset 0 -18px 28px -18px rgba(245,196,67,.8)" : "inset 0 3px 0 #F5C443, inset 0 18px 28px -18px rgba(245,196,67,.8)",
+      }} />
+  );
+  return <>{half("opp")}{half("me")}</>;
+}
+
+/** A face-down card the opponent just put on the board (setup): slides in from their hand. */
+function PlacedBack({ i, width }: { i: number; width: string }) {
+  return (
+    <motion.div initial={{ y: -160, opacity: 0, rotate: -8 }} animate={{ y: 0, opacity: 1, rotate: 0 }}
+      transition={{ delay: i * 0.12, type: "spring", stiffness: 260, damping: 24 }}>
+      <CardFace cardKey={null} width={width} className="shadow-[0_6px_16px_rgba(0,0,0,.5)]" />
+    </motion.div>
+  );
+}
+
 /** The playmat grid with the Poké Ball outline behind it; your half is the "play" drop zone for Trainers. */
 function Mat({ children }: { children: ReactNode }) {
   const lit = useUi((s) => !!(s.dragging ?? s.handPick));
   const { setNodeRef, isOver } = useDroppable({ id: "play" });
   return (
-    <div ref={setNodeRef} className={`relative isolate grid grid-cols-[52px_minmax(0,1fr)_52px] items-center gap-x-1.5 gap-y-1.5 px-2 pt-1 transition md:grid-cols-[72px_minmax(0,1fr)_72px] lg:grid-cols-[180px_minmax(0,1fr)_180px] lg:gap-x-3 lg:px-4 ${isOver && lit ? "bg-white/5" : ""}`}>
+    <div ref={setNodeRef} className={`relative isolate my-auto grid grid-cols-[52px_minmax(0,1fr)_52px] items-center gap-x-1.5 gap-y-1.5 px-2 pt-1 transition md:grid-cols-[72px_minmax(0,1fr)_72px] lg:grid-cols-[180px_minmax(0,1fr)_180px] lg:gap-x-3 lg:px-4 ${isOver && lit ? "bg-white/5" : ""}`}>
       <svg viewBox="0 0 100 100" aria-hidden className="absolute top-1/2 left-1/2 -z-10 size-[370px] -translate-1/2 md:size-[520px] lg:size-[600px]">
         <path d="M4 50 A46 46 0 0 1 96 50 Z" fill="rgba(226,59,59,.22)" />
         <circle cx="50" cy="50" r="46" fill="none" stroke="rgba(190,235,208,.22)" strokeWidth="1.6" />
@@ -386,7 +430,7 @@ function Mat({ children }: { children: ReactNode }) {
   );
 }
 
-const benchBox = "flex min-h-[calc(var(--bench-w)*1.4+20px)] w-full max-w-[460px] flex-wrap items-center justify-center gap-x-3 gap-y-3 rounded-[14px] border-[1.5px] px-2.5 pt-3 pb-3.5 transition";
+const benchBox = "flex min-h-[calc(var(--bench-w)*1.4+20px)] w-full max-w-[max(460px,calc(var(--bench-w)*5+96px))] flex-wrap items-center justify-center gap-x-3 gap-y-3 rounded-[14px] border-[1.5px] px-2.5 pt-3 pb-3.5 transition";
 
 function BenchRow({ children }: { children: ReactNode }) {
   return <div className="flex justify-center"><div className={`${benchBox} border-emerald-200/25 bg-[rgba(5,30,18,.45)]`}>{children}</div></div>;
