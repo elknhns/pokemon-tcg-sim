@@ -45,7 +45,7 @@ function title(pr: Prompt) {
     case "mulliganDraw": return "Lawan melakukan mulligan. Ambil kartu tambahan?";
     case "promote": return "Pilih Pokémon dari Bangku untuk maju ke Arena";
     case "takePrize": return pr.count > 1 ? `Knock Out! Ambil ${pr.count} kartu Hadiah` : "Knock Out! Ambil 1 kartu Hadiah";
-    default: return pr.label;
+    default: return pr.kind === "effectChoose" && pr.about ? pr.label.replace(/ untuk Pokémon ini$/, "") : pr.label;
   }
 }
 
@@ -131,18 +131,29 @@ function Choose({ v, pr, resolve }: {
 }) {
   const [picks, setPicks] = useState<string[]>([]);
   const ok = picks.length >= pr.min && picks.length <= pr.max;
-  const face = (id: string): { key: string | null; name: string; foe?: boolean } => {
-    if (pr.zone !== "pokemon") return { key: v.cards[id] ?? null, name: v.cards[id] ? card(v.cards[id]).nameId : "?" };
+  const monFace = (id: string): { key: string | null; name: string; foe?: boolean } => {
     for (const p of v.players) for (const m of [p.active, ...p.bench]) {
-      if (m?.id === id) return { key: v.cards[topUid(m)], name: monData(v, m).nameId, foe: p !== v.players[v.you] };
+      if (m?.id === id) return { key: v.cards[topUid(m)], name: `${monData(v, m).nameId}${m === p.active ? " (Arena)" : " (Bangku)"}`, foe: p !== v.players[v.you] };
     }
     return { key: null, name: "?" };
   };
+  const face = (id: string) => (pr.zone === "pokemon" ? monFace(id) : { key: v.cards[id] ?? null, name: v.cards[id] ? card(v.cards[id]).nameId : "?" });
   const toggle = (id: string) => setPicks((ps) => ps.includes(id) ? ps.filter((x) => x !== id) : pr.max === 1 ? [id] : ps.length < pr.max ? [...ps, id] : ps);
   const all = pr.shown ?? pr.options;
   const none = pr.options.length === 0;
+  const target = pr.about ? monFace(pr.about) : null;
   return (
     <>
+      {target && (
+        // "For this Pokémon": its card, so the player knows which one the pick goes to.
+        <div className="flex items-center gap-3 rounded-2xl bg-[#0B1020]/60 p-2 ring-1 ring-[#7DD3FC]/50">
+          <CardFace cardKey={target.key} width={72} />
+          <div className="flex flex-col text-sm">
+            <span className="text-xs text-slate-400">Untuk Pokémon</span>
+            <span className="font-bold text-[#7DD3FC]">{target.name}{target.foe ? " (lawan)" : ""}</span>
+          </div>
+        </div>
+      )}
       <p className="text-xs text-slate-400">
         {none ? "Tidak ada kartu yang bisa diambil." : <>Pilih {pr.min === pr.max ? pr.min : `${pr.min}–${pr.max}`} · terpilih {picks.length}</>}
       </p>

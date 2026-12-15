@@ -179,7 +179,7 @@ export const SCRIPTS: Record<string, CardScript> = {
           {
             op: "forEach", in: { var: "bench" }, as: "t",
             do: [
-              { op: "choose", as: "e", from: { zone: "deck", filter: { basicEnergy: "Psychic" } }, min: 0, max: 1, label: "Pilih 1 Energi Psikis Dasar untuk Pokémon ini" },
+              { op: "choose", as: "e", from: { zone: "deck", filter: { basicEnergy: "Psychic" } }, min: 0, max: 1, label: "Pilih 1 Energi Psikis Dasar untuk Pokémon ini", about: { var: "t" } },
               { op: "attach", cards: { var: "e" }, to: { var: "t" } },
             ],
           },

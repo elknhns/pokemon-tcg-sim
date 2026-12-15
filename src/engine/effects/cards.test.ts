@@ -124,6 +124,17 @@ describe("coverage", () => {
 // -------------------------------------------------------------- Pokémon
 
 describe("Pokémon", () => {
+  it("Mega Gardevoir ex — Overflowing Wishes: each Benched Pokémon's Energy pick names that Pokémon", () => {
+    let s = board({ active: { key: "mega-gardevoir-ex", under: ["ralts", "kirlia"], energy: "P" }, bench: ["ralts", "munkidori"], deck: ["psychic-energy", "psychic-energy", "dawn"] });
+    const [a, b] = s.players[0].bench.map((m) => m.id);
+    s = attack(s, 0);
+    expect(top(s)).toMatchObject({ kind: "effectChoose", about: a });
+    s = pick(s, "psychic-energy");
+    expect(top(s)).toMatchObject({ kind: "effectChoose", about: b });
+    s = pick(s, "psychic-energy");
+    expect(s.players[0].bench.map((m) => m.energy.length)).toEqual([1, 1]);
+  });
+
   it("Carvanha — Reckless Charge: 30, and 10 to itself", () => {
     let s = board({ active: { key: "carvanha", energy: "D" } });
     s = attack(s, 0);

@@ -281,6 +281,7 @@ function exec(ctx: Ctx, f: Frame, step: Step): void {
       pushPrompt(ctx, {
         kind: "effectChoose", player: whoIs(p, step.chooser), frame: f.id, label: step.label, zone, options, min, max,
         ...(looked ? { shown } : {}),
+        ...(step.about && f.vars[step.about.var]?.[0] ? { about: f.vars[step.about.var][0] } : {}),
       });
       return;
     }

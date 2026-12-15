@@ -105,6 +105,8 @@ export type Prompt =
       options: string[]; min: number; max: number;
       /** Every card looked at (top of the deck), including ones that can't be picked. */
       shown?: string[];
+      /** The Pokémon this pick is for (e.g. "attach to this one"), shown with the prompt. */
+      about?: string;
     }
   | { id: number; kind: "effectNumber"; player: PlayerId; frame: number; label: string; min: number; max: number }
   | { id: number; kind: "effectConfirm"; player: PlayerId; frame: number; label: string };
