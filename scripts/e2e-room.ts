@@ -100,7 +100,8 @@ async function main() {
     for (const c of [a, b]) sync(c);
     if (c_finished(latest)) break;
 
-    if (!reconnected && i === 40) {
+    if (!reconnected && i === 10) {
+      // Early: random play can finish a game in under 40 actions.
       // Drop B, check A sees it, reconnect B with its token, check B is restored.
       const before = latest.get(b)!.version;
       await b.close();
