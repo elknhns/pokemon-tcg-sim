@@ -29,7 +29,7 @@ export function dealOpeningHands(ctx: Ctx): void {
       pl.deck.push(...pl.hand.splice(0));
       shuffle(s, pl.deck);
       pl.mulligans++;
-      assert(pl.mulligans < 100, "Deck has no Basic Pokémon");
+      assert(pl.mulligans < 100, "Deck tidak punya Pokémon Dasar");
     }
   }
   s.phase = "setup";
@@ -38,13 +38,13 @@ export function dealOpeningHands(ctx: Ctx): void {
 export function placeSetup(ctx: Ctx, p: PlayerId, activeUid: string, benchUids: string[]): void {
   const s = ctx.s;
   const pl = s.players[p];
-  assert(!pl.setupDone, "Setup already confirmed");
+  assert(!pl.setupDone, "Persiapan sudah dikonfirmasi");
   const all = [activeUid, ...benchUids];
-  assert(new Set(all).size === all.length, "Same card chosen twice");
-  assert(benchUids.length <= BENCH_SIZE, `Bench holds at most ${BENCH_SIZE}`);
+  assert(new Set(all).size === all.length, "Kartu yang sama dipilih dua kali");
+  assert(benchUids.length <= BENCH_SIZE, `Bangku maksimal ${BENCH_SIZE} Pokémon`);
   for (const uid of all) {
-    assert(pl.hand.includes(uid), "Card is not in your hand");
-    assert(isBasicPokemon(cardOf(s, uid)), "Only Basic Pokémon can be placed during setup");
+    assert(pl.hand.includes(uid), "Kartu itu tidak ada di tanganmu");
+    assert(isBasicPokemon(cardOf(s, uid)), "Hanya Pokémon Dasar yang bisa ditaruh saat persiapan");
   }
   removeFromHand(pl, activeUid);
   pl.active = newInPlay(s, activeUid);
@@ -71,7 +71,7 @@ export function placeSetup(ctx: Ctx, p: PlayerId, activeUid: string, benchUids: 
 }
 
 export function mulliganDraw(ctx: Ctx, p: PlayerId, count: number, max: number): void {
-  assert(Number.isInteger(count) && count >= 0 && count <= max, `Draw between 0 and ${max}`);
+  assert(Number.isInteger(count) && count >= 0 && count <= max, `Ambil antara 0 dan ${max} kartu`);
   draw(ctx, p, count);
 }
 

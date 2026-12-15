@@ -51,14 +51,14 @@ export function canPayCost(units: EnergyType[][], cost: EnergyType[]): boolean {
 
 export function canAttack(s: GameState, p: PlayerId, index: number): string | null {
   const active = s.players[p].active;
-  if (!active) return "You have no Active Pokémon";
-  if (s.turn === 1) return "The player going first can't attack on their first turn";
-  if (active.conditions.some((c) => c === "Asleep" || c === "Paralyzed")) return "Asleep or Paralyzed Pokémon can't attack";
+  if (!active) return "Kamu tidak punya Pokémon di Arena";
+  if (s.turn === 1) return "Pemain yang jalan duluan tidak bisa menyerang di giliran pertamanya";
+  if (active.conditions.some((c) => c === "Asleep" || c === "Paralyzed")) return "Pokémon yang Tertidur atau Lumpuh tidak bisa menyerang";
   const atk = topCard(s, active).attacks[index];
-  if (!atk) return "No such attack";
+  if (!atk) return "Serangan itu tidak ada";
   const locked = cantAttackReason(s, active);
   if (locked) return locked;
-  if (!canPayCost(attachedProvides(s, active), atk.cost)) return "Not enough Energy";
+  if (!canPayCost(attachedProvides(s, active), atk.cost)) return "Energinya kurang";
   return null;
 }
 
@@ -203,8 +203,8 @@ export function takePrize(ctx: Ctx, p: PlayerId, slots: number[], owed: number):
   const pl = ctx.s.players[p];
   const open = prizeSlots(pl);
   const need = Math.min(owed, pl.prizes.length);
-  assert(slots.length === need, `Pick ${need} Prize card(s)`);
-  assert(new Set(slots).size === slots.length && slots.every((x) => open.includes(x)), "Pick face-down Prize cards");
+  assert(slots.length === need, `Pilih ${need} kartu Hadiah`);
+  assert(new Set(slots).size === slots.length && slots.every((x) => open.includes(x)), "Pilih kartu Hadiah yang masih tertutup");
   const idx = slots.map((x) => open.indexOf(x));
   const cards = idx.map((i) => pl.prizes[i]);
   pl.prizes = pl.prizes.filter((_, i) => !idx.includes(i));
@@ -278,9 +278,9 @@ export function finishTurn(ctx: Ctx, p: PlayerId): void {
 
 export function promote(ctx: Ctx, p: PlayerId, benchIndex: number): void {
   const pl = ctx.s.players[p];
-  assert(!pl.active, "You already have an Active Pokémon");
+  assert(!pl.active, "Kamu sudah punya Pokémon di Arena");
   const mon = pl.bench[benchIndex];
-  assert(mon, "Choose a Benched Pokémon");
+  assert(mon, "Pilih Pokémon di Bangku");
   pl.bench.splice(benchIndex, 1);
   pl.active = mon;
   mon.movedToActiveTurn = ctx.s.turn;

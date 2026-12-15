@@ -175,13 +175,13 @@ describe("Pokémon", () => {
   it("Dragonair — Evolutionary Guidance: needs Energy, searches an Evolution Pokémon", () => {
     const deck = ["dratini", "mega-dragonite-ex", "water-energy"];
     let s = board({ bench: [{ key: "dragonair", under: ["dratini"] }], deck });
-    expect(rejected(s, 0, { type: "useAbility", pokemon: monOf(s, 0, "dragonair").id, ability: 0 })).toMatch(/can't use/);
+    expect(rejected(s, 0, { type: "useAbility", pokemon: monOf(s, 0, "dragonair").id, ability: 0 })).toMatch(/belum bisa dipakai/);
     s = board({ bench: [{ key: "dragonair", under: ["dratini"], energy: "W" }], deck });
     s = ability(s, "dragonair");
     expect(keys(s, top(s).kind === "effectChoose" ? (top(s) as { options: string[] }).options : [])).toEqual(["mega-dragonite-ex"]);
     s = pick(s, "mega-dragonite-ex");
     expect(keys(s, s.players[0].hand)).toEqual(["mega-dragonite-ex"]);
-    expect(rejected(s, 0, { type: "useAbility", pokemon: monOf(s, 0, "dragonair").id, ability: 0 })).toMatch(/already used/);
+    expect(rejected(s, 0, { type: "useAbility", pokemon: monOf(s, 0, "dragonair").id, ability: 0 })).toMatch(/sudah dipakai/);
   });
 
   it("Eelektrik — Dynamotor: Basic Lightning from discard to a Benched Pokémon", () => {
@@ -214,7 +214,7 @@ describe("Pokémon", () => {
     s = ability(s, "fezandipiti-ex");
     expect(s.players[0].hand).toHaveLength(3);
     const benched = s.players[0].bench[0];
-    expect(rejected(s, 0, { type: "useAbility", pokemon: benched.id, ability: 0 })).toMatch(/already used/);
+    expect(rejected(s, 0, { type: "useAbility", pokemon: benched.id, ability: 0 })).toMatch(/sudah dipakai/);
   });
 
   it("Fezandipiti ex — Cruel Arrow: 100 to any Pokémon, no Weakness on the Bench", () => {
@@ -229,7 +229,7 @@ describe("Pokémon", () => {
     let s = board({ active: { key: "frillish", energy: "P" } }, { hand: ["switch", "bosss-orders"], bench: ["dratini"] });
     s = attack(s, 0);
     expect(oppActive(s).damage).toBe(20);
-    expect(rejected(s, 1, { type: "playTrainer", card: handUid(s, 1, "switch") })).toMatch(/Item/);
+    expect(rejected(s, 1, { type: "playTrainer", card: handUid(s, 1, "switch") })).toMatch(/Barang/);
   });
 
   it("Heatmor — Licking Catch: up to 3 Fire Pokémon / Basic Fire Energy", () => {
@@ -242,8 +242,8 @@ describe("Pokémon", () => {
 
   it("Jellicent ex — Oceanic Curse: blocks the opponent's Items and Tools while Active", () => {
     const s = board({ hand: ["switch", "air-balloon"], bench: ["dratini"] }, { active: { key: "jellicent-ex", under: ["frillish"] } });
-    expect(rejected(s, 0, { type: "playTrainer", card: handUid(s, 0, "switch") })).toMatch(/blocks/);
-    expect(rejected(s, 0, { type: "attachTool", card: handUid(s, 0, "air-balloon"), target: s.players[0].active!.id })).toMatch(/Tool/);
+    expect(rejected(s, 0, { type: "playTrainer", card: handUid(s, 0, "switch") })).toMatch(/memblokir/);
+    expect(rejected(s, 0, { type: "attachTool", card: handUid(s, 0, "air-balloon"), target: s.players[0].active!.id })).toMatch(/Alat Pokémon/);
   });
 
   it("Jellicent ex — Power Press: +80 with 2 extra Energy", () => {
@@ -291,7 +291,7 @@ describe("Pokémon", () => {
     s = attack(s, 0);
     expect(oppActive(s).damage).toBe(200);
     s = act(s, 1, { type: "endTurn" });
-    expect(canAttack(s, 0, 0)).toMatch(/can't attack/);
+    expect(canAttack(s, 0, 0)).toMatch(/tidak bisa menyerang/);
     s = act(s, 0, { type: "endTurn" });
     s = act(s, 1, { type: "endTurn" });
     expect(canAttack(s, 0, 0)).toBeNull();
@@ -511,7 +511,7 @@ describe("Pokémon", () => {
     expect(miss.players[0].hand).toEqual([]);
     expect(miss.pending).toEqual([]);
     const benched = board({ bench: ["tatsugiri"], deck });
-    expect(rejected(benched, 0, { type: "useAbility", pokemon: benched.players[0].bench[0].id, ability: 0 })).toMatch(/can't use/);
+    expect(rejected(benched, 0, { type: "useAbility", pokemon: benched.players[0].bench[0].id, ability: 0 })).toMatch(/belum bisa dipakai/);
   });
 
   it("Toxel — Call for Family: up to 2 Basic Pokémon onto the Bench", () => {
@@ -559,9 +559,9 @@ describe("Trainers", () => {
   it("Supporters: one per turn, and not on the very first turn", () => {
     let s = board({ hand: ["hilda", "dawn"], deck: ["ralts"] });
     s = play(s, "hilda"); // nothing to find → resolves without a prompt
-    expect(rejected(s, 0, { type: "playTrainer", card: handUid(s, 0, "dawn") })).toMatch(/already/);
+    expect(rejected(s, 0, { type: "playTrainer", card: handUid(s, 0, "dawn") })).toMatch(/sudah/);
     const t1 = board({ hand: ["dawn"] }, {}, 1);
-    expect(rejected(t1, 0, { type: "playTrainer", card: handUid(t1, 0, "dawn") })).toMatch(/first turn/);
+    expect(rejected(t1, 0, { type: "playTrainer", card: handUid(t1, 0, "dawn") })).toMatch(/giliran pertama/);
   });
 
   it("Black Belt's Training: +40 to the opponent's Active ex this turn only", () => {
@@ -757,7 +757,7 @@ describe("Tools and Special Energy", () => {
     let s = board({ hand: ["air-balloon", "heros-cape"] });
     const target = s.players[0].active!.id;
     s = act(s, 0, { type: "attachTool", card: handUid(s, 0, "air-balloon"), target });
-    expect(rejected(s, 0, { type: "attachTool", card: handUid(s, 0, "heros-cape"), target })).toMatch(/already/);
+    expect(rejected(s, 0, { type: "attachTool", card: handUid(s, 0, "heros-cape"), target })).toMatch(/sudah/);
   });
 
   it("Air Balloon: Retreat Cost −2", () => {
@@ -831,8 +831,8 @@ describe("effect protocol", () => {
     let s = board({ hand: ["energy-retrieval"], discard: ["fire-energy", "water-energy", "lightning-energy"] });
     s = play(s, "energy-retrieval");
     const pr = top(s) as Extract<Prompt, { kind: "effectChoose" }>;
-    expect(rejected(s, 0, { type: "resolvePrompt", promptId: pr.id, choice: { kind: "effectChoose", picks: pr.options } })).toMatch(/Choose 1–2/);
-    expect(rejected(s, 0, { type: "resolvePrompt", promptId: pr.id, choice: { kind: "effectChoose", picks: ["nope"] } })).toMatch(/available/);
-    expect(rejected(s, 1, { type: "resolvePrompt", promptId: pr.id, choice: { kind: "effectChoose", picks: [pr.options[0]] } })).toMatch(/opponent/);
+    expect(rejected(s, 0, { type: "resolvePrompt", promptId: pr.id, choice: { kind: "effectChoose", picks: pr.options } })).toMatch(/Pilih 1–2/);
+    expect(rejected(s, 0, { type: "resolvePrompt", promptId: pr.id, choice: { kind: "effectChoose", picks: ["nope"] } })).toMatch(/tidak tersedia/);
+    expect(rejected(s, 1, { type: "resolvePrompt", promptId: pr.id, choice: { kind: "effectChoose", picks: [pr.options[0]] } })).toMatch(/milik lawan/);
   });
 });

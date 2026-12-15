@@ -124,12 +124,12 @@ export function retreatCost(s: GameState, p: PlayerId, mon: InPlay): number {
 /** Can player p play Item (or Tool) cards right now? Returns the reason if not. */
 export function itemLockReason(s: GameState, p: PlayerId, tool: boolean): string | null {
   if (s.effects.some((e) => e.kind === "itemLock" && e.player === p && e.turn === s.turn)) {
-    return "You can't play Item cards this turn";
+    return "Kamu tidak bisa memainkan kartu Barang giliran ini";
   }
   const oppActive = s.players[other(p)].active;
   if (oppActive) {
     for (const m of modsOf(s, oppActive)) {
-      if (m.mod === "itemLock" && (!tool || m.tools)) return `Your opponent's ${topCard(s, oppActive).nameEn} blocks Item${m.tools ? " and Tool" : ""} cards`;
+      if (m.mod === "itemLock" && (!tool || m.tools)) return `${topCard(s, oppActive).nameId} milik lawan memblokir kartu Barang${m.tools ? " dan Alat Pokémon" : ""}`;
     }
   }
   return null;
@@ -137,7 +137,7 @@ export function itemLockReason(s: GameState, p: PlayerId, tool: boolean): string
 
 export function cantAttackReason(s: GameState, mon: InPlay): string | null {
   return s.effects.some((e) => e.kind === "cantAttack" && e.mon === mon.id && e.turn === s.turn)
-    ? "This Pokémon can't attack during this turn"
+    ? "Pokémon ini tidak bisa menyerang giliran ini"
     : null;
 }
 

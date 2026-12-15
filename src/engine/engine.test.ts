@@ -88,7 +88,7 @@ describe("setup", () => {
     let s = createGame({ decks: ["charizard", "sharpedo"], seed: 3 }).state;
     s = act(s, s.pending[0].player, { type: "resolvePrompt", promptId: s.pending[0].id, choice: { kind: "chooseFirst", goFirst: true } });
     const nonBasic = s.players[0].hand.find((u) => !isBasicPokemon(cardOf(s, u)))!;
-    expect(reject(s, 0, { type: "setup", active: nonBasic, bench: [] })).toMatch(/Basic/);
+    expect(reject(s, 0, { type: "setup", active: nonBasic, bench: [] })).toMatch(/Dasar/);
   });
 
   it("does not mutate the input state", () => {
@@ -107,18 +107,18 @@ describe("turn rules", () => {
     const e2 = give(s, p, "fire-energy");
     const target = s.players[p].active!.id;
     const s2 = act(s, p, { type: "attachEnergy", card: e1, target });
-    expect(reject(s2, p, { type: "attachEnergy", card: e2, target })).toMatch(/already attached/);
+    expect(reject(s2, p, { type: "attachEnergy", card: e2, target })).toMatch(/sudah memasang/);
   });
 
   it("only lets the turn player act", () => {
     const s = toPlaying(12);
-    expect(reject(s, s.current === 0 ? 1 : 0, { type: "endTurn" })).toMatch(/not your turn/);
+    expect(reject(s, s.current === 0 ? 1 : 0, { type: "endTurn" })).toMatch(/Bukan giliranmu/);
   });
 
   it("forbids attacking on the first player's first turn", () => {
     const s = toPlaying(13);
     expect(legalActions(s, s.current).some((a) => a.type === "attack")).toBe(false);
-    expect(reject(s, s.current, { type: "attack", index: 0 })).toMatch(/first turn/);
+    expect(reject(s, s.current, { type: "attack", index: 0 })).toMatch(/giliran pertama/);
   });
 
   it("forbids evolving on each player's first turn and on a Pokémon played this turn", () => {
@@ -127,7 +127,7 @@ describe("turn rules", () => {
     const charmeleon = give(s, p, "charmeleon");
     const charmander = give(s, p, "charmander");
     s = act(s, p, { type: "playBasic", card: charmander });
-    expect(reject(s, p, { type: "evolve", card: charmeleon, target: charmander })).toMatch(/can't evolve/);
+    expect(reject(s, p, { type: "evolve", card: charmeleon, target: charmander })).toMatch(/tidak bisa berevolusi/);
     s = act(s, p, { type: "endTurn" });
     s = act(s, s.current, { type: "endTurn" }); // opponent's first turn
     expect(s.current).toBe(p);
@@ -150,11 +150,11 @@ describe("turn rules", () => {
       s.players[p].active!.energy.push(e);
     }
     const energy = s.players[p].active!.energy.slice(0, cost);
-    if (cost > 0) expect(reject(s, p, { type: "retreat", benchIndex: 0, energy: energy.slice(1) })).toMatch(/costs/);
+    if (cost > 0) expect(reject(s, p, { type: "retreat", benchIndex: 0, energy: energy.slice(1) })).toMatch(/Biaya Mundur/);
     s = act(s, p, { type: "retreat", benchIndex: 0, energy });
     expect(s.players[p].active!.id).toBe(benchUid);
     expect(s.players[p].discard).toEqual(expect.arrayContaining(energy));
-    expect(reject(s, p, { type: "retreat", benchIndex: 0, energy: [] })).toMatch(/already retreated/);
+    expect(reject(s, p, { type: "retreat", benchIndex: 0, energy: [] })).toMatch(/sudah Mundur/);
   });
 });
 
@@ -220,7 +220,7 @@ describe("combat", () => {
       expect.objectContaining({ kind: "promote", player: o }),
     ]);
     const third = r.state.players[p].prizes[2];
-    expect(reject(r.state, p, { type: "resolvePrompt", promptId: r.state.pending[0].id, choice: { kind: "takePrize", slots: [2, 3] } })).toMatch(/Pick 1/);
+    expect(reject(r.state, p, { type: "resolvePrompt", promptId: r.state.pending[0].id, choice: { kind: "takePrize", slots: [2, 3] } })).toMatch(/Pilih 1/);
     const picked = applyAction(r.state, p, { type: "resolvePrompt", promptId: r.state.pending[0].id, choice: { kind: "takePrize", slots: [2] } });
     expect(picked.ok && picked.events).toContainEqual({ t: "prizeTaken", player: p, count: 1, slots: [2], cards: [third] });
     if (!picked.ok) return;
@@ -251,7 +251,7 @@ describe("combat", () => {
     if (!r.ok) throw new Error(r.error);
     expect(r.state.winner).toBeNull();
     const pr = r.state.pending.find((x) => x.kind === "takePrize")!;
-    expect(reject(r.state, p, { type: "resolvePrompt", promptId: pr.id, choice: { kind: "takePrize", slots: [3] } })).toMatch(/face-down/);
+    expect(reject(r.state, p, { type: "resolvePrompt", promptId: pr.id, choice: { kind: "takePrize", slots: [3] } })).toMatch(/tertutup/);
     const done = act(r.state, p, { type: "resolvePrompt", promptId: pr.id, choice: { kind: "takePrize", slots: [0] } });
     expect(done.winner).toBe(p);
     expect(done.winReason).toBe("prizes");
@@ -259,7 +259,7 @@ describe("combat", () => {
 
   it("refuses an attack without enough Energy", () => {
     const { s, p } = duel("keldeo-ex", ["water-energy"], "charmander", ["dragonite", "charizard"]);
-    expect(reject(s, p, { type: "attack", index: 1 })).toMatch(/Energy/);
+    expect(reject(s, p, { type: "attack", index: 1 })).toMatch(/Energi/);
   });
 });
 

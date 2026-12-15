@@ -37,9 +37,9 @@ export function nextTurn(ctx: Ctx): void {
 export function playBasic(ctx: Ctx, p: PlayerId, uid: string): void {
   const s = ctx.s;
   const pl = s.players[p];
-  assert(pl.hand.includes(uid), "Card is not in your hand");
-  assert(isBasicPokemon(cardOf(s, uid)), "Only Basic Pokémon can be put onto the Bench");
-  assert(pl.bench.length < BENCH_SIZE, "Your Bench is full");
+  assert(pl.hand.includes(uid), "Kartu itu tidak ada di tanganmu");
+  assert(isBasicPokemon(cardOf(s, uid)), "Hanya Pokémon Dasar yang bisa ditaruh di Bangku");
+  assert(pl.bench.length < BENCH_SIZE, "Bangku-mu sudah penuh");
   removeFromHand(pl, uid);
   const mon = newInPlay(s, uid);
   pl.bench.push(mon);
@@ -57,11 +57,11 @@ export function playBasic(ctx: Ctx, p: PlayerId, uid: string): void {
 export function attachEnergy(ctx: Ctx, p: PlayerId, uid: string, targetId: string): void {
   const s = ctx.s;
   const pl = s.players[p];
-  assert(!s.flags.energyAttached, "You already attached an Energy this turn");
-  assert(pl.hand.includes(uid), "Card is not in your hand");
-  assert(isEnergy(cardOf(s, uid)), "That card is not an Energy");
+  assert(!s.flags.energyAttached, "Kamu sudah memasang Energi giliran ini");
+  assert(pl.hand.includes(uid), "Kartu itu tidak ada di tanganmu");
+  assert(isEnergy(cardOf(s, uid)), "Kartu itu bukan Energi");
   const target = findInPlay(s, p, targetId);
-  assert(target, "Choose one of your Pokémon");
+  assert(target, "Pilih salah satu Pokémon-mu");
   removeFromHand(pl, uid);
   target.energy.push(uid);
   s.flags.energyAttached = true;
@@ -84,10 +84,10 @@ export function canEvolve(ctx: Ctx | { s: Ctx["s"] }, p: PlayerId, uid: string, 
 export function evolve(ctx: Ctx, p: PlayerId, uid: string, targetId: string): void {
   const s = ctx.s;
   const pl = s.players[p];
-  assert(pl.hand.includes(uid), "Card is not in your hand");
+  assert(pl.hand.includes(uid), "Kartu itu tidak ada di tanganmu");
   const target = findInPlay(s, p, targetId);
-  assert(target, "Choose one of your Pokémon");
-  assert(canEvolve(ctx, p, uid, target), "That Pokémon can't evolve into this card now");
+  assert(target, "Pilih salah satu Pokémon-mu");
+  assert(canEvolve(ctx, p, uid, target), "Pokémon itu tidak bisa berevolusi menjadi kartu ini sekarang");
   removeFromHand(pl, uid);
   target.stack.push(uid);
   target.evolvedTurn = s.turn;
@@ -99,15 +99,15 @@ export function retreat(ctx: Ctx, p: PlayerId, benchIndex: number, energy: strin
   const s = ctx.s;
   const pl = s.players[p];
   const active = pl.active;
-  assert(active, "You have no Active Pokémon");
-  assert(!s.flags.retreated, "You already retreated this turn");
-  assert(!active.conditions.some((c) => c === "Asleep" || c === "Paralyzed"), "An Asleep or Paralyzed Pokémon can't retreat");
+  assert(active, "Kamu tidak punya Pokémon di Arena");
+  assert(!s.flags.retreated, "Kamu sudah Mundur giliran ini");
+  assert(!active.conditions.some((c) => c === "Asleep" || c === "Paralyzed"), "Pokémon yang Tertidur atau Lumpuh tidak bisa Mundur");
   const to = pl.bench[benchIndex];
-  assert(to, "Choose a Benched Pokémon to switch in");
+  assert(to, "Pilih Pokémon di Bangku untuk maju ke Arena");
   const cost = retreatCost(s, p, active);
-  assert(new Set(energy).size === energy.length, "Same Energy chosen twice");
-  assert(energy.every((e) => active.energy.includes(e)), "Discard Energy attached to the retreating Pokémon");
-  assert(energy.length === cost, `Retreat costs ${cost} Energy`);
+  assert(new Set(energy).size === energy.length, "Energi yang sama dipilih dua kali");
+  assert(energy.every((e) => active.energy.includes(e)), "Buang Energi yang terpasang pada Pokémon yang Mundur");
+  assert(energy.length === cost, `Biaya Mundur ${cost} Energi`);
 
   active.energy = active.energy.filter((e) => !energy.includes(e));
   pl.discard.push(...energy);
@@ -127,19 +127,19 @@ export function endTurn(ctx: Ctx, p: PlayerId): void {
 
 /** Why player p can't play this Item/Supporter now, or null if they can. */
 export function trainerBlocked(s: GameState, p: PlayerId, uid: string): string | null {
-  if (!s.players[p].hand.includes(uid)) return "Card is not in your hand";
+  if (!s.players[p].hand.includes(uid)) return "Kartu itu tidak ada di tanganmu";
   const c = cardOf(s, uid);
-  if (c.category !== "Trainer" || (c.trainerType !== "Item" && c.trainerType !== "Supporter")) return "That card is not an Item or Supporter";
+  if (c.category !== "Trainer" || (c.trainerType !== "Item" && c.trainerType !== "Supporter")) return "Kartu itu bukan Barang atau Pendukung";
   if (c.trainerType === "Item") {
     const lock = itemLockReason(s, p, false);
     if (lock) return lock;
   } else {
-    if (s.flags.supporterPlayed) return "You already played a Supporter this turn";
-    if (s.turn === 1) return "The player going first can't play a Supporter on their first turn";
+    if (s.flags.supporterPlayed) return "Kamu sudah memainkan Pendukung giliran ini";
+    if (s.turn === 1) return "Pemain yang jalan duluan tidak bisa memainkan Pendukung di giliran pertamanya";
   }
   const script = scriptOf(c.key)?.trainer;
-  if (!script) return `${c.nameEn} is not implemented yet`;
-  if (script.cond && !evalCond({ s, self: p, thisId: null, source: uid }, script.cond)) return `You can't use ${c.nameEn} right now`;
+  if (!script) return `${c.nameId} belum didukung`;
+  if (script.cond && !evalCond({ s, self: p, thisId: null, source: uid }, script.cond)) return `${c.nameId} belum bisa dipakai sekarang`;
   return null;
 }
 
@@ -157,13 +157,13 @@ export function playTrainer(ctx: Ctx, p: PlayerId, uid: string): void {
 }
 
 export function toolBlocked(s: GameState, p: PlayerId, uid: string, target: InPlay | undefined): string | null {
-  if (!s.players[p].hand.includes(uid)) return "Card is not in your hand";
+  if (!s.players[p].hand.includes(uid)) return "Kartu itu tidak ada di tanganmu";
   const c = cardOf(s, uid);
-  if (c.category !== "Trainer" || c.trainerType !== "Tool") return "That card is not a Pokémon Tool";
+  if (c.category !== "Trainer" || c.trainerType !== "Tool") return "Kartu itu bukan Alat Pokémon";
   const lock = itemLockReason(s, p, true);
   if (lock) return lock;
-  if (!target) return "Choose one of your Pokémon";
-  if (target.tool) return "That Pokémon already has a Tool attached";
+  if (!target) return "Pilih salah satu Pokémon-mu";
+  if (target.tool) return "Pokémon itu sudah memasang Alat Pokémon";
   return null;
 }
 
@@ -186,20 +186,25 @@ function usageKeys(mon: InPlay, def: AbilityDef): string[] {
 }
 
 /** Once-per-turn limits and the Ability's own condition. */
+/** The Ability's official Indonesian name, for messages (falls back to English). */
+function abilityName(s: GameState, mon: InPlay, def: AbilityDef): string {
+  return topCard(s, mon).abilities.find((a) => a.name === def.name)?.nameId ?? def.name;
+}
+
 function abilityBlocked(s: GameState, p: PlayerId, mon: InPlay, def: AbilityDef): string | null {
-  if (usageKeys(mon, def).some((k) => s.flags.abilitiesUsed.includes(k))) return `${def.name} was already used this turn`;
-  if (def.cond && !evalCond({ s, self: p, thisId: mon.id }, def.cond)) return `You can't use ${def.name} right now`;
+  if (usageKeys(mon, def).some((k) => s.flags.abilitiesUsed.includes(k))) return `${abilityName(s, mon, def)} sudah dipakai giliran ini`;
+  if (def.cond && !evalCond({ s, self: p, thisId: mon.id }, def.cond)) return `${abilityName(s, mon, def)} belum bisa dipakai sekarang`;
   return null;
 }
 
 /** Why the Ability at `index` on this Pokémon can't be used now, or null. */
 export function abilityUseBlocked(s: GameState, p: PlayerId, mon: InPlay | undefined, index: number): string | null {
-  if (!mon) return "Choose one of your Pokémon";
+  if (!mon) return "Pilih salah satu Pokémon-mu";
   const data = topCard(s, mon).abilities[index];
-  if (!data) return "No such Ability";
+  if (!data) return "Kemampuan itu tidak ada";
   const def = abilityDefs(s, mon).find((d) => d.name === data.name);
-  if (!def) return `${data.name} is not implemented yet`;
-  if (def.kind !== "activated") return `${data.name} can't be used this way`;
+  if (!def) return `${data.nameId ?? data.name} belum didukung`;
+  if (def.kind !== "activated") return `${data.nameId ?? data.name} tidak bisa dipakai dengan cara ini`;
   return abilityBlocked(s, p, mon, def);
 }
 

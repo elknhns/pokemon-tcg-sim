@@ -39,19 +39,19 @@ export function applyAction(state: GameState, player: PlayerId, action: Action):
 function dispatch(ctx: Ctx, p: PlayerId, a: Action): void {
   const s = ctx.s;
   if (a.type === "concede") {
-    assert(s.phase !== "finished", "The game is over");
+    assert(s.phase !== "finished", "Game sudah selesai");
     endGame(ctx, other(p), "concede");
     return;
   }
-  assert(s.phase !== "finished", "The game is over");
+  assert(s.phase !== "finished", "Game sudah selesai");
 
   if (s.pending.length) {
-    assert(a.type === "resolvePrompt", "Waiting for a decision");
+    assert(a.type === "resolvePrompt", "Masih menunggu keputusan");
     const i = s.pending.findIndex((x) => x.id === a.promptId);
-    assert(i >= 0, "That decision is no longer pending");
+    assert(i >= 0, "Keputusan itu sudah tidak ditunggu lagi");
     const prompt = s.pending[i];
-    assert(prompt.player === p, "That decision belongs to your opponent");
-    assert(a.choice.kind === prompt.kind, "Answer doesn't match the question");
+    assert(prompt.player === p, "Keputusan itu milik lawan");
+    assert(a.choice.kind === prompt.kind, "Jawaban tidak cocok dengan pertanyaannya");
     s.pending.splice(i, 1);
     switch (prompt.kind) {
       case "chooseFirst":
@@ -68,11 +68,11 @@ function dispatch(ctx: Ctx, p: PlayerId, a: Action): void {
   }
 
   if (s.phase === "setup") {
-    assert(a.type === "setup", "Place your Active and Bench Pokémon first");
+    assert(a.type === "setup", "Taruh dulu Pokémon Arena dan Bangku-mu");
     return placeSetup(ctx, p, a.active, a.bench);
   }
-  assert(s.phase === "playing", "Not in a playable phase");
-  assert(s.current === p, "It's not your turn");
+  assert(s.phase === "playing", "Game belum bisa dimainkan sekarang");
+  assert(s.current === p, "Bukan giliranmu");
   switch (a.type) {
     case "playBasic": return playBasic(ctx, p, a.card);
     case "attachEnergy": return attachEnergy(ctx, p, a.card, a.target);
@@ -83,7 +83,7 @@ function dispatch(ctx: Ctx, p: PlayerId, a: Action): void {
     case "retreat": return retreat(ctx, p, a.benchIndex, a.energy);
     case "attack": return attack(ctx, p, a.index);
     case "endTurn": return endTurn(ctx, p);
-    default: throw new RuleError(`Action ${a.type} not allowed now`);
+    default: throw new RuleError(`Aksi ${a.type} tidak bisa dilakukan sekarang`);
   }
 }
 

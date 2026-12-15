@@ -105,7 +105,7 @@ export function newInPlay(s: GameState, uid: string): InPlay {
 
 export function removeFromHand(pl: PlayerState, uid: string): void {
   const i = pl.hand.indexOf(uid);
-  assert(i >= 0, "Card is not in your hand");
+  assert(i >= 0, "Kartu itu tidak ada di tanganmu");
   pl.hand.splice(i, 1);
 }
 

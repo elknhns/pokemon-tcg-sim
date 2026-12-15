@@ -84,18 +84,18 @@ function waitingStep(f: Frame): Step {
 
 export function resolveEffectPrompt(ctx: Ctx, prompt: Prompt, choice: PromptChoice): void {
   const f = ctx.s.frames[ctx.s.frames.length - 1];
-  assert(f && "frame" in prompt && f.id === prompt.frame, "That effect is no longer resolving");
+  assert(f && "frame" in prompt && f.id === prompt.frame, "Efek itu sudah tidak berjalan");
   const step = waitingStep(f);
   if (prompt.kind === "effectChoose" && choice.kind === "effectChoose") {
     const picks = choice.picks;
-    assert(Array.isArray(picks) && new Set(picks).size === picks.length, "Same card chosen twice");
-    assert(picks.every((x) => prompt.options.includes(x)), "That choice isn't available");
+    assert(Array.isArray(picks) && new Set(picks).size === picks.length, "Kartu yang sama dipilih dua kali");
+    assert(picks.every((x) => prompt.options.includes(x)), "Pilihan itu tidak tersedia");
     assert(picks.length >= prompt.min && picks.length <= prompt.max,
-      prompt.min === prompt.max ? `Choose ${prompt.min}` : `Choose ${prompt.min}–${prompt.max}`);
+      prompt.min === prompt.max ? `Pilih ${prompt.min}` : `Pilih ${prompt.min}–${prompt.max}`);
     f.vars[(step as Extract<Step, { op: "choose" }>).as] = [...picks];
   } else if (prompt.kind === "effectNumber" && choice.kind === "effectNumber") {
     const v = choice.value;
-    assert(Number.isInteger(v) && v >= prompt.min && v <= prompt.max, `Choose a number from ${prompt.min} to ${prompt.max}`);
+    assert(Number.isInteger(v) && v >= prompt.min && v <= prompt.max, `Pilih angka dari ${prompt.min} sampai ${prompt.max}`);
     f.vars[(step as Extract<Step, { op: "chooseNumber" }>).as] = [String(v)];
   } else if (prompt.kind === "effectConfirm" && choice.kind === "effectConfirm") {
     if (!choice.yes) f.blocks = [];
@@ -268,7 +268,7 @@ function exec(ctx: Ctx, f: Frame, step: Step): void {
       const given = f.preset?.[step.as];
       if (given) {
         assert(given.length >= min && given.length <= max && new Set(given).size === given.length && given.every((u) => options.includes(u)),
-          `Invalid choice for "${step.label}"`);
+          `Pilihan tidak valid untuk "${step.label}"`);
         f.vars[step.as] = [...given];
         delete f.preset![step.as];
         return;
