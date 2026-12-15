@@ -1,0 +1,122 @@
+"use client";
+/**
+ * Pilih deck (mockup MobileDeck). Tapping a deck sends `pickDeck` right away
+ * (the server keeps it secret from the opponent); "Kunci deck" is the room's
+ * `ready` flag. The game starts when both seats are locked.
+ */
+import Image from "next/image";
+import { useState } from "react";
+import type { DeckId } from "@/data/card-data";
+import { DECK_IDS } from "@/engine";
+import type { RoomClient, RoomSnapshot } from "@/client/net/room-client";
+import { DECK_META, type DeckMeta } from "./deck-meta";
+import { BackBar, Shell } from "./parts";
+
+export function DeckSelect({ snap, client, code }: { snap: RoomSnapshot; client: RoomClient; code: string }) {
+  const r = snap.room!;
+  const me = r.seats[snap.seat!]!;
+  const opp = r.seats[1 - snap.seat!];
+  const [viewing, setViewing] = useState<DeckMeta | null>(null);
+  const sel = me.deck ? DECK_META[me.deck] : null;
+  const pick = (id: DeckId) => { if (!me.ready && id !== me.deck) client.send({ t: "pickDeck", deck: id }); };
+
+  return (
+    <Shell wide>
+      <BackBar title={<span className="text-sm font-normal text-[#A7B0C6]">Room <b className="tracking-[.1em] text-[#EEF1F8]">{code}</b></span>}
+        right={opp && <OppPill name={opp.name} ready={opp.ready} picked={opp.hasDeck} connected={opp.connected} />} />
+
+      <div className="flex flex-col gap-1">
+        <h1 className="m-0 font-[family-name:var(--font-dmg)] text-[26px] font-bold">Pilih deck kamu</h1>
+        <p className="m-0 text-[13px] text-[#A7B0C6]">Pilihan lawan tetap rahasia sampai kalian berdua mengunci.</p>
+      </div>
+
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4" role="radiogroup" aria-label="Deck">
+        {DECK_IDS.map((id) => {
+          const d = DECK_META[id];
+          const on = me.deck === id;
+          return (
+            <button key={id} type="button" role="radio" aria-checked={on} disabled={me.ready && !on} onClick={() => pick(id)}
+              className={`flex flex-col overflow-hidden rounded-xl bg-[#151B2E] text-left transition-[box-shadow,opacity,transform] active:scale-[.98] disabled:opacity-40 ${on ? "shadow-[0_0_0_2.5px_#F5C443]" : "shadow-[0_0_0_1px_#2A3350] hover:shadow-[0_0_0_1px_#4A5577]"}`}>
+              <div className="relative h-[120px] w-full md:h-[150px]">
+                <Image src={d.ace.image} alt={d.name} fill sizes="(min-width: 768px) 180px, 50vw" className="object-cover object-[center_18%]" />
+                {on && me.ready && <span className="absolute top-2 right-2 rounded-full bg-[#F5C443] px-2 py-0.5 text-[11px] font-bold text-[#1A1404]">Terkunci</span>}
+              </div>
+              <div className="flex flex-col gap-1.5 px-2.5 pt-2.5 pb-3">
+                <span className="font-[family-name:var(--font-dmg)] text-[15px] leading-tight font-bold">{d.name}</span>
+                <span className="flex items-center gap-1.5 text-xs text-[#A7B0C6]">
+                  <span className="size-2 rounded-full" style={{ background: d.color }} aria-hidden />{d.typeName} · {d.style}
+                </span>
+              </div>
+            </button>
+          );
+        })}
+      </div>
+
+      {sel ? (
+        <section className="flex flex-col gap-2 rounded-[14px] bg-[#151B2E] p-3.5">
+          <div className="flex items-baseline justify-between gap-2">
+            <span className="text-[15px] font-bold">{sel.name}</span>
+            <button type="button" onClick={() => setViewing(sel)} className="py-1.5 text-[13px] font-semibold text-[#F5C443] hover:text-[#FFD86E]">Lihat 60 kartu</button>
+          </div>
+          <p className="m-0 text-[13px] leading-normal text-[#A7B0C6]">{sel.blurb}</p>
+        </section>
+      ) : (
+        <p className="m-0 rounded-[14px] border border-dashed border-[#2A3350] p-3.5 text-[13px] text-[#7E88A3]">Ketuk salah satu deck untuk melihat gaya mainnya.</p>
+      )}
+
+      <div className="flex-1" />
+      <div className="sticky bottom-4 flex flex-col gap-2 md:mx-auto md:w-full md:max-w-sm">
+        {me.ready && (
+          <p className="m-0 text-center text-[13px] text-[#A7B0C6]" aria-live="polite">
+            {opp?.ready ? "Memulai…" : `Menunggu ${opp?.name || "lawan"} mengunci deck…`}
+          </p>
+        )}
+        {me.ready ? (
+          <button type="button" onClick={() => client.send({ t: "ready", ready: false })}
+            className="h-[52px] rounded-[14px] border-[1.5px] border-[#2A3350] bg-[#0B1020] text-base font-bold">Ubah pilihan</button>
+        ) : (
+          <button type="button" disabled={!me.deck} onClick={() => client.send({ t: "ready", ready: true })}
+            className="h-[52px] rounded-[14px] bg-[#F5C443] text-base font-bold text-[#1A1404] disabled:bg-[#1B2440] disabled:text-[#7E88A3]">
+            {me.deck ? "Kunci deck" : "Pilih deck dulu"}
+          </button>
+        )}
+      </div>
+
+      {viewing && <DeckList d={viewing} close={() => setViewing(null)} />}
+    </Shell>
+  );
+}
+
+function OppPill({ name, ready, picked, connected }: { name: string; ready: boolean; picked: boolean; connected: boolean }) {
+  const who = name || "Lawan";
+  const done = ready || picked;
+  const text = !connected ? `${who} terputus` : ready ? `${who} sudah mengunci` : picked ? `${who} sudah memilih` : `${who} memilih…`;
+  return (
+    <span className={`flex items-center gap-1.5 max-w-[200px] truncate rounded-full px-3 py-1.5 text-[13px] whitespace-nowrap ${!connected ? "bg-[#2A1E0C] text-[#F59E0B]" : done ? "bg-[#12261C] text-[#4ADE80]" : "bg-[#1B2440] text-[#A7B0C6]"}`} aria-live="polite">
+      {done && connected && <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden><path d="M5 12l5 5 9-10" /></svg>}
+      {text}
+    </span>
+  );
+}
+
+function DeckList({ d, close }: { d: DeckMeta; close: () => void }) {
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 md:items-center" onClick={close}>
+      <div role="dialog" aria-modal aria-label={`Daftar kartu ${d.name}`} onClick={(e) => e.stopPropagation()}
+        className="flex max-h-[85dvh] w-full max-w-2xl flex-col gap-3 rounded-t-2xl bg-[#151B2E] p-4 md:rounded-2xl">
+        <div className="flex items-center justify-between">
+          <h2 className="m-0 font-[family-name:var(--font-dmg)] text-lg font-bold">{d.name}</h2>
+          <button type="button" onClick={close} className="rounded-lg px-3 py-1.5 text-sm font-semibold text-[#F5C443]">Tutup</button>
+        </div>
+        <div className="grid grid-cols-4 gap-2 overflow-y-auto sm:grid-cols-5 md:grid-cols-6">
+          {d.cards.map((c) => (
+            <figure key={c.no} className="relative m-0">
+              <Image src={c.small} alt={c.name} width={120} height={168} className="h-auto w-full rounded-[5px]" />
+              <span className="num-outline absolute right-1 bottom-1 text-lg font-medium">×{c.qty}</span>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
