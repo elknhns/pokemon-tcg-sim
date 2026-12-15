@@ -1,0 +1,225 @@
+# Desain: platform kartu untuk rotasi H/I/J
+
+Status: **draft, spike selesai (§13): rekomendasi direvisi ke LLM-first** · konteks: M2 selesai untuk 64 kartu dengan DSL tulis-tangan; pertanyaannya apakah pendekatan itu bertahan untuk seluruh Standard (regulation H, I, J) dan seterusnya.
+
+## 1. Ukuran masalah (diukur, bukan ditebak)
+
+Data dari TCGdex GraphQL (`regulationMark` H/I/J), diambil 2026-12-14:
+
+| | Jumlah |
+|---|---|
+| Printing (termasuk reprint, alt art) | 3.382 |
+| **Kartu fungsional** (nama + teks + HP sama = 1 kartu) | **2.197** — Pokémon 1.933, Trainer 245 (Item 91, Supporter 83, Tool 37, Stadium 34), Energy 19 |
+| Kartu tanpa teks efek sama sekali (vanilla) | 322 |
+| Teks efek (attack 1.851, ability 327, trainer/energy 248) | 2.426 |
+| Teks efek yang benar-benar berbeda | 1.479 |
+| Kalimat efek | 3.420 |
+
+Seberapa berulang teksnya (angka & tipe dinormalisasi jadi placeholder):
+
+| Kalau kita dukung… | Kartu yang 100% tercakup |
+|---|---|
+| 50 template kalimat persis teratas | 838 (38%) |
+| 200 template | 1.154 (53%) |
+| 800 template | 1.721 (78%) |
+| 60 *keluarga klausa* (3 kata awal: "Search your deck…", "During your opponent's next turn…") | ≤ 1.671 (76%) |
+| 120 keluarga klausa | ≤ 1.933 (88%) |
+
+Template teratas: "Then, shuffle your deck." (208), "Flip a coin." (177), "This Pokémon also does N damage to itself." (79), "Flip N coins." (76), "Heal N damage from this Pokémon." (47)…
+
+**Kesimpulan data**
+1. Kata-katanya ekor panjang (961 dari 1.215 template teks-utuh muncul sekali), jadi **"cocokkan teks persis → efek" tidak cukup**.
+2. *Struktur*nya sangat berulang: 120 keluarga klausa membentuk ≤ 88% kartu. Yang bervariasi adalah argumennya (filter, jumlah, tujuan), dan itu persis bentuk DSL kita (`choose` + `Filter` + `move`).
+3. Unit kerja yang mahal bukan "kartu" (2.197), tapi **primitif mekanik** (ratusan) plus **verifikasi** tiap kartu. Menulis 2.197 skrip dengan tangan memang tidak masuk akal; menulis ~150–250 primitif masih masuk akal.
+
+## 2. Prinsip yang dipertahankan
+
+- **Kartu = data, aturan = kode.** Engine tidak pernah punya `if (card === "x")`. Ini sudah terbukti di M2: 0 custom.
+- **Deterministik & bisa di-replay.** Server lockstep, replay, dan anti-cheat butuh `applyAction` murni. Jadi tidak ada interpretasi teks atau LLM saat game berjalan.
+- **Teks EN dari TCGdex = sumber mekanik**, nama/gambar ID dilapis di atasnya (sudah begitu di M0).
+- **Kartu yang belum terverifikasi tidak bisa dimainkan**, bukan dimainkan dengan efek salah.
+
+## 3. Opsi authoring kartu
+
+| Opsi | Cara | Plus | Minus | Vonis |
+|---|---|---|---|---|
+| A. Tulis tangan (sekarang) | Orang menulis DSL per kartu | Paling akurat per kartu | ~1.500 teks unik; tidak mengikuti rilis set tiap ~3 bulan | Hanya untuk ekor yang sulit |
+| B. **Compiler teks → DSL** (aturan/grammar) | Parser per keluarga klausa: "Search your deck for up to N ‹filter› and put them ‹dest›" → `choose`+`move` | Deterministik, gratis dijalankan ulang, set baru otomatis sebagian besar | Grammar perlu dibangun; ekor panjang tetap ada | **Inti** |
+| C. **LLM drafting offline** | LLM membaca teks + skema DSL + contoh, menghasilkan DSL; disimpan & direview | Murah, cepat untuk ekor panjang | Bisa salah dengan percaya diri; perlu verifikasi | **Untuk sisa yang gagal di-compile** |
+| D. LLM saat runtime | Teks diinterpretasi saat dimainkan | Tanpa authoring | Non-deterministik, lambat, mahal, bisa dimanipulasi, merusak lockstep | **Tolak** |
+| E. Pakai dataset efek orang lain | Ambil efek terstruktur dari proyek lain | Hemat kerja | PokeSim cuma ~29 kartu kita & PHP-spesifik; dataset efek mesin terbuka yang lengkap untuk H/I/J belum ketemu (perlu dicek lagi); lisensi | Cek, jangan diandalkan |
+| F. Kode per kartu (JS fungsi) | Tiap kartu = fungsi | Fleksibel | Tidak bisa dianalisis, tidak bisa di-review massal, bug menyebar | Tolak, kecuali escape hatch yang dihitung |
+
+~~Rekomendasi awal: B + C + A~~ → **Setelah spike (§13): C sebagai jalur utama, B kecil sebagai pemeriksa independen, A untuk sisa.** Semua hasilnya tetap **data DSL yang di-commit dan direview**. LLM adalah alat bantu penulis, bukan runtime.
+
+## 4. Pipeline kartu yang diusulkan
+
+```
+TCGdex ──ingest──▶ cards.raw (per set) ──normalize──▶ teks kalimat + metadata
+                                               │
+                     ┌─────────────────────────┴─────────────────────────┐
+                     ▼                                                   ▼
+             compile (grammar)                                 belum ter-parse
+                     │                                                   │
+                     │                                     LLM draft (offline, batch)
+                     ▼                                                   ▼
+                          DSL kandidat + sumber (compiled / llm / manual)
+                                               │
+                                   verify (otomatis, lihat §5)
+                                               │
+                                review (manusia, status per kartu)
+                                               │
+                         publish: card pack berversi + hash
+```
+
+- **Ingest**: perluas `scripts/build-decks.ts` jadi ingest per set via GraphQL (sudah terbukti di analisis ini: 1 query per 250 kartu).
+- **Compile**: modul per keluarga klausa, masing-masing `match(kalimat) → Step[] | null`. Urutan prioritas diambil dari tabel frekuensi di §1, jadi tiap modul baru langsung menaikkan cakupan yang terukur.
+- **LLM draft**: prompt = skema DSL (JSON Schema dari `effects/types.ts`) + 64 kartu M2 sebagai contoh. Output harus lolos validasi skema; kalau butuh primitif yang tidak ada, LLM menulis `{ op: "unsupported", need: "…" }`. Itu jadi **backlog primitif**, bukan kode liar.
+- **Status per kartu** disimpan di git (`cards/<set>/<no>.json`: `dsl`, `source`, `verified`, `reviewedBy`). Diff ter-review di PR; tidak perlu DB.
+- **64 kartu M2 = golden set**: compiler/LLM harus menghasilkan perilaku yang sama dengan skrip tulis-tangan. Itu ukuran akurasi pertama.
+
+## 5. Verifikasi (yang membuat skala ini aman)
+
+| Level | Apa | Otomatis? |
+|---|---|---|
+| L0 Skema | DSL valid, referensi var terdefinisi, primitif ada | Ya |
+| L1 Smoke | Tiap attack/ability/trainer dijalankan di papan sintetis acak: tidak crash, invarian terjaga (60 kartu, bench ≤ 5, dll.) | Ya |
+| L2 Teks balik | DSL di-*render* kembali ke kalimat Inggris (`describe()` per primitif) lalu dibandingkan dengan teks asli; beda besar = tandai | Ya (bandingkan), review manusia untuk yang ditandai |
+| L3 Properti dari teks | Kalimat yang dikenali compiler juga menghasilkan *assertion*: "Draw N cards" → tangan +N (kalau deck cukup); "N damage to itself" → damage sendiri +N | Ya |
+| L4 Fuzz | `npm run sim` dengan deck acak legal dari pool yang terverifikasi | Ya |
+| L5 Review | Manusia membaca teks + render balik untuk kartu bersumber LLM/ekor | Manual, tapi cepat karena L2 |
+
+Status kartu: `missing → drafted → verified (L0–L4) → reviewed`. Hanya `reviewed` (atau `compiled`+`verified` untuk template yang sudah dipercaya) yang **legal di deck builder**.
+
+## 6. Engine: apa yang harus berubah sebelum pool penuh
+
+DSL M2 cukup untuk 4 deck, tapi pool H/I/J memunculkan kategori yang belum ada. Lebih murah mendesainnya sekarang daripada menambalnya kartu per kartu:
+
+1. **Registry primitif**: tiap op = satu modul `{ schema, exec, describe, propertyTests }`, bukan satu `switch` besar. Menambah primitif tidak menyentuh interpreter.
+2. **Event bus + trigger**: `onKnockOut`, `onEvolve`, `onAttach`, `onPlay`, `betweenTurns`, `onDamaged`; trigger kartu didaftarkan sebagai data.
+3. **Replacement / prevention**: "prevent all damage and effects of attacks", "takes N less damage during opponent's next turn", "Defending Pokémon can't retreat": efek berdurasi yang menempel ke Pokémon/pemain dengan sumber dan masa berlaku (generalisasi `GameState.effects`).
+4. **Lapisan modifier + suppression**: Ability lock, Tool lock, Stadium yang mematikan Ability tertentu. Modifier perlu mencatat sumbernya supaya bisa "dimatikan" (mirip *layers* di MTG).
+5. **Indirection attack**: "use one of this Pokémon's / your Pokémon's attacks", Technical Machine (Tool yang memberi attack).
+6. **Stadium** (34 kartu) dan **once-per-game** (ACE SPEC sudah, Tera/aturan lain sesuai kartu).
+7. **Rule box & tag**: ex, Mega ex, Tera, Ancient/Future, dsb. sebagai atribut data untuk filter.
+
+## 7. Data & penyimpanan: perlu DB?
+
+| Data | Sifat | Tempat yang diusulkan | Alasan |
+|---|---|---|---|
+| Card pack (mekanik + DSL + nama ID) | Read-only, berversi, ~1,4 MB mentah untuk H/I/J (ratusan KB gzip) | **File statis berversi** (`cardpack@<hash>.json`) di repo → Workers static assets | Dibaca engine di server & klien; tidak ada query runtime; versi dipin per room |
+| Gambar kartu | Besar, statis | Workers static assets / R2 | Tidak cocok di DB |
+| State game live | Sering ditulis, per room | **Durable Object storage** (SQLite bawaan DO) | Sudah rencana M3 |
+| Akun, deck tersimpan, riwayat match, replay | Relasional, lintas room | **D1** (nanti, saat fitur akun) | SQLite managed di Cloudflare, free tier |
+| Status authoring kartu | Dikerjakan developer | **Git** (JSON per kartu) | Review, diff, blame; DB malah menyembunyikan perubahan |
+| Pencarian kartu di deck builder | 2.197 kartu | Index di klien (filter in-memory) | Terlalu kecil untuk butuh DB |
+
+**Jawaban singkat: tidak perlu DB untuk kartu.** Card data adalah *build artifact* yang dikunci versinya; menaruhnya di DB menambah latensi dan risiko versi berbeda antara server, klien, dan replay. DB (D1) baru dibutuhkan untuk **data pengguna** (akun, deck, history), di milestone terpisah. Supabase tidak perlu kalau tetap di Cloudflare.
+
+Detail penting: **room mem-pin versi card pack** (`cardpackHash` di `GameState`). Perbaikan kartu tidak mengubah game yang sedang berjalan, dan replay lama tetap bisa diputar.
+
+## 8. Format, legalitas, rotasi
+
+- `formats.json`: `{ id: "standard-2027", marks: ["H","I","J"], banned: [...], aceSpecLimit: 1 }`, cukup data.
+- Deck legal = lolos `deckProblems` **dan** semua kartunya berstatus playable. Cakupan parsial pun langsung bisa dirilis.
+- Rotasi = ganti daftar `marks`; kartu lama tetap ada di pack untuk replay/format Expanded.
+
+## 9. Prioritas: kartu mana dulu
+
+Tidak semua 2.197 kartu dimainkan orang. Urutan yang masuk akal:
+1. Kartu dari produk resmi ID yang ditargetkan (seperti 4 deck sekarang).
+2. Kartu terbanyak di decklist turnamen (sumber publik seperti Limitless). *Perlu divalidasi*: seberapa kecil himpunan yang menutup, misalnya, 90% deck meta.
+3. Sisanya mengikuti cakupan compiler secara alami.
+
+## 10. Lokalisasi ID (risiko)
+
+Produk Indonesia memakai set wilayah Asia. Penomoran dan komposisi set bisa beda dari set EN di TCGdex. M0 sudah mencocokkan lewat fingerprint (HP + damage), dan itu harus dijadikan langkah umum dengan antrean manual untuk yang ambigu. **Pertanyaan terbuka:** sumber daftar kartu ID per set untuk H/I/J (apakah situs resmi ID punya halaman list seperti untuk deck Taktik?).
+
+## 11. Risiko
+
+| Risiko | Mitigasi |
+|---|---|
+| LLM menghasilkan efek yang "kelihatan benar" tapi salah | Tidak pernah langsung playable; L2 render-balik + L3 properti + review |
+| Grammar compiler membengkak | Satu modul per keluarga klausa, diprioritaskan menurut frekuensi terukur; berhenti di titik ekor yang lebih murah via LLM |
+| Interaksi aneh antar-kartu (lock + trigger) | Bangun §6 (event bus, layers) sebelum pool penuh; fuzz lintas deck |
+| Teks TCGdex salah/typo | Override per kartu di repo (PokeSim juga punya daftar koreksi TCGdex) |
+| Rilis set baru tiap ~3 bulan | Pipeline dijalankan ulang; laporan cakupan per set baru |
+
+## 12. Rencana yang diusulkan
+
+**Spike dulu (1–2 hari, buang-pakai), sebelum mengubah milestone:**
+1. Ingest H/I/J → `cards.raw`.
+2. Compiler untuk ~30 keluarga klausa teratas → ukur % kartu yang **tercompile penuh** (angka §1 hanya batas atas).
+3. LLM draft untuk ~50 kartu ekor + 64 kartu golden → ukur akurasi terhadap skrip tulis-tangan.
+4. Keputusan go/no-go berdasarkan dua angka itu.
+
+**Kalau spike positif, urutan milestone:**
+
+| | Isi |
+|---|---|
+| M3 | Room server (tetap prioritas; API engine sudah stabil) |
+| C1 | Refactor DSL → registry primitif + `describe()` + JSON Schema; 64 kartu tetap lulus |
+| C2 | Engine §6: event bus, replacement/prevention, layers & suppression, Stadium |
+| C3 | Pipeline: ingest → compile → LLM draft → verify L0–L4 → status di git; laporan cakupan per format |
+| C4 | Card pack berversi + pin di room; deck builder hanya kartu playable |
+| C5 | Iterasi cakupan menurut prioritas §9 |
+| M4/M5 | UI & polish (seperti rencana) |
+| A1 | Akun + D1 (deck tersimpan, history, replay), kalau dibutuhkan |
+
+Track C bisa berjalan paralel dengan M3/M4 karena kontraknya hanya `GameState` + card pack.
+
+## 13. Hasil spike (2026-12-14)
+
+Kode buang-pakai di `spike/` (tidak di-commit): `compile.ts` (compiler klausa), `measure.ts`, `golden.test.ts` (menjalankan 72 test kartu M2 dengan `SCRIPTS` diganti hasil draf), `diff-golden.ts`. LLM = subagent Sonnet; draf golden dibuat **buta** (tidak boleh membaca `cards.ts` / test).
+
+### 13.1 Compiler klausa (~70 aturan)
+
+| Pool H/I/J (2.197 kartu) | |
+|---|---|
+| Vanilla | 322 (15%) |
+| Ter-compile penuh, DSL sekarang | 390 (18%) |
+| Ter-compile penuh, butuh primitif baru | 312 (14%) (coin flip 198, prevent/reduce damage next turn 43, bench damage 19, …) |
+| **Gagal** | **1.173 (53%)**: 1.268 kalimat unik tak dikenali; 838 kartu gagal hanya karena 1 kalimat |
+
+Per kategori (penuh/total): Pokémon 969/1.933 · Item 26/91 · Supporter 19/83 · Tool 5/37 · Stadium 3/34. Golden 64: hanya 30/57 ter-parse penuh; **37/72** test lulus.
+
+→ Compiler kuat di kalimat attack yang umum, lemah di Ability/Trainer. Setiap aturan baru menambah sedikit kartu (ekor panjang). **Tidak layak jadi jalur utama.**
+
+### 13.2 LLM drafting
+
+| | Hasil |
+|---|---|
+| Golden 57 (primitif sudah ada di DSL) | **71/72 test lulus**; 41/57 identik struktural; 8 beda tapi setara; **0 efek salah**; 9 kartu dengan satu kelas kesalahan yang sama: lupa syarat "tidak bisa dimainkan kalau tidak ada efek" (Boss's Orders, Switch, Energy Retrieval, …) |
+| Tail 50 (kartu yang gagal di-compile) | 10 full · 12 partial · 28 unsupported (menyebut primitif yang kurang). Dari 10 "full": **9 benar, 1 salah halus** (bench damage pakai `rawDamage` → mengabaikan efek di defender, karena DSL belum punya op bench-damage) |
+
+Catatan jujur: angka golden adalah **batas atas**. DSL dibuat persis untuk 64 kartu itu dan komentar di `types.ts` menyebut beberapa nama kartu.
+
+### 13.3 Kesimpulan
+
+1. **Menerjemahkan teks bukan bottleneck.** Kalau primitifnya ada, LLM hampir selalu benar. Bottleneck = **cakupan primitif engine**: 28/50 kartu tail butuh hal yang belum ada, dan daftar kebutuhannya juga ekor panjang (banyak yang hanya dipakai 1 kartu: Stadium kontinu, evolve-from-deck, filter nama/tag, efek bertahan "prevent damage from Basic", dsb.).
+2. **LLM-first, compiler sebagai pemeriksa.** Compiler kecil (~30 aturan teratas) tetap berguna sebagai derivasi independen: kalau compiler dan LLM menghasilkan DSL yang sama → kandidat auto-approve; beda → review manusia.
+3. **Satu kelas kesalahan bisa dihapus di engine, bukan di kartu.** Aturan umum: Trainer tidak bisa dimainkan kalau `choose` wajib pertamanya tidak punya opsi. Ini menghapus 9/9 kesalahan golden tanpa menyentuh data kartu.
+4. **LLM cenderung memakai primitif "yang paling mirip"** saat yang tepat tidak ada (kasus Blizzard). Mitigasi: prompt wajib menandai `partial` kalau ragu, L2 render-balik, dan menambah primitif yang sering dicari.
+5. **DB tetap tidak diperlukan untuk kartu** (kesimpulan §7 tidak berubah).
+
+### 13.4 Pipeline yang direvisi
+
+1. Ingest set → teks EN.
+2. **LLM draft** semua kartu (batch, offline) → `{ verdict, script, missing[] }`.
+3. Compiler kecil sebagai pemeriksa → setuju/tidak.
+4. Verifikasi L0–L4 + render-balik (L2).
+5. `missing[]` dari seluruh pool → **backlog primitif berperingkat** (jumlah kartu × popularitas meta). Implementasi primitif sesuai peringkat → re-draft kartu yang menunggu primitif itu.
+6. Review manusia untuk yang tidak auto-approve.
+
+### 13.5 Milestone (revisi dari §12)
+
+| | Isi |
+|---|---|
+| M3 | Room server (tidak berubah) |
+| C1 | Registry primitif + `describe()` + JSON Schema; aturan playability umum (§13.3.3); op bench-damage, coin flip, timed defensive effects (paling sering di `missing`) |
+| C2 | Engine §6 (event bus, layers/suppression, Stadium) |
+| C3 | Pipeline §13.4 untuk seluruh H/I/J; laporan cakupan + backlog primitif |
+| C4 | Card pack berversi + deck builder "playable only" |
+| C5+ | Kerjakan backlog primitif menurut peringkat meta |
+
+Perkiraan kasar setelah C1: kartu yang langsung playable ≈ vanilla + yang tidak butuh primitif baru ≈ 40–50% pool. Sisanya bergantung pada backlog primitif; urutan meta (§9) menentukan seberapa cepat deck nyata bisa dimainkan.

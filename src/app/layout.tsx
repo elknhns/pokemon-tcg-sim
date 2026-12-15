@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Outfit } from "next/font/google";
+import { Barlow_Condensed, Geist, Geist_Mono, Outfit, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -18,6 +18,10 @@ const outfit = Outfit({
   subsets: ["latin"],
 });
 
+// Board numbers (HP, counts) and attack damage, per the M4 design.
+const barlow = Barlow_Condensed({ variable: "--font-num", subsets: ["latin"], weight: ["400", "500"] });
+const grotesk = Space_Grotesk({ variable: "--font-dmg", subsets: ["latin"], weight: ["600", "700"] });
+
 export const metadata: Metadata = {
   title: "Pokémon TCG Simulator",
   description:
@@ -31,8 +35,8 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${outfit.variable} h-full antialiased`}
+      lang="id"
+      className={`${geistSans.variable} ${geistMono.variable} ${outfit.variable} ${barlow.variable} ${grotesk.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-slate-950 text-slate-100">
         {children}

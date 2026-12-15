@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { GameClient } from "@/components/game/GameClient";
-import { PREBUILT_DECKS, getDeck } from "@/data/decks";
-import { expandDeck } from "@/data/buildDeck";
+import { GameClient } from "@/legacy/components/game/GameClient";
+import { PREBUILT_DECKS, getDeck } from "@/legacy/data/decks";
+import { expandDeck } from "@/legacy/data/buildDeck";
 
 const DEFAULT = PREBUILT_DECKS[0].id;
 

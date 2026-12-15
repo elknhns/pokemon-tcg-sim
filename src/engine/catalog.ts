@@ -1,0 +1,62 @@
+/**
+ * Read-only access to the generated card data (M0) plus small derived facts
+ * the rules need. The engine never touches TCGdex shapes directly.
+ */
+
+import type { CardData, DeckData, DeckId, EnergyData, EnergyType, PokemonData } from "@/data/card-data";
+import cardsJson from "@/data/generated/cards.json";
+import decksJson from "@/data/generated/decks.json";
+
+const CARDS = cardsJson as unknown as Record<string, CardData>;
+const DECKS = decksJson as unknown as DeckData[];
+
+export function card(key: string): CardData {
+  const c = CARDS[key];
+  if (!c) throw new Error(`Unknown card key: ${key}`);
+  return c;
+}
+
+/** Every playable deck, in catalog order. */
+export const DECK_IDS: DeckId[] = DECKS.map((d) => d.id);
+
+export function deck(id: DeckId): DeckData {
+  const d = DECKS.find((x) => x.id === id);
+  if (!d) throw new Error(`Unknown deck: ${id}`);
+  return d;
+}
+
+export const isPokemon = (c: CardData): c is PokemonData => c.category === "Pokemon";
+export const isBasicPokemon = (c: CardData): c is PokemonData => isPokemon(c) && c.stage === "Basic";
+export const isEnergy = (c: CardData): c is EnergyData => c.category === "Energy";
+
+/** Prize cards the opponent takes when this Pokémon is Knocked Out. */
+export function prizeValue(c: PokemonData): number {
+  if (c.mega) return 3;
+  return c.suffix === "ex" ? 2 : 1;
+}
+
+const SYMBOL: Record<string, EnergyType> = {
+  G: "Grass", R: "Fire", W: "Water", L: "Lightning", P: "Psychic",
+  F: "Fighting", D: "Darkness", M: "Metal", N: "Dragon", C: "Colorless",
+};
+
+/**
+ * Energy types one attached Energy card provides. Basic: its type. Special:
+ * parsed from "provides {X} Energy" in its text (e.g. Telepathic Psychic
+ * Energy); otherwise Colorless.
+ */
+export function energyProvides(c: EnergyData): EnergyType[] {
+  if (c.energyType === "Basic" && c.provides) return [c.provides];
+  const m = c.effect?.match(/provides \{(\w)\} Energy/);
+  return [m ? SYMBOL[m[1]] : "Colorless"];
+}
+
+/**
+ * Base damage printed on an attack, for the effect-less core (M1).
+ * "120" → 120, "20+" → 20 (the bonus is an effect), "90×" → 0 (needs an
+ * effect to supply the multiplier), "" → 0.
+ */
+export function printedDamage(damage: string): number {
+  if (!damage || damage.endsWith("×")) return 0;
+  return parseInt(damage, 10) || 0;
+}

@@ -1,0 +1,212 @@
+/**
+ * Effect DSL (plan §4). Cards are *data*: every effect is a list of Steps
+ * built from reusable primitives. All of it is plain JSON, so an effect that
+ * pauses for a player decision can be stored inside GameState (a Frame) and
+ * resumed later, even after the server restarts.
+ */
+
+import type { EnergyType } from "@/data/card-data";
+import type { SpecialCondition } from "../types";
+
+// ---------------------------------------------------------------- filters
+
+/** Predicate over a card (in any zone) or over a Pokémon in play (its top card). */
+export interface Filter {
+  category?: "Pokemon" | "Trainer" | "Energy";
+  /** "Evolution" = Stage1 or Stage2. */
+  stage?: "Basic" | "Stage1" | "Stage2" | "Evolution";
+  /** Pokémon type. */
+  type?: EnergyType;
+  maxHp?: number;
+  ruleBox?: boolean;
+  ex?: boolean;
+  mega?: boolean;
+  trainerType?: "Item" | "Supporter" | "Tool";
+  /** Basic Energy card, optionally of a type. */
+  basicEnergy?: boolean | EnergyType;
+  /** Any of these sub-filters matches. */
+  anyOf?: Filter[];
+  notKey?: string;
+  /** In-play only: has at least one Energy attached (optionally providing a type). */
+  hasEnergy?: boolean | EnergyType;
+  /** In-play only: has damage counters. */
+  damaged?: boolean;
+}
+
+// -------------------------------------------------------------- selectors
+
+export type Who = "self" | "opp";
+
+/** A set of cards in a zone (card uids). */
+export interface CardSource {
+  zone: "hand" | "deck" | "discard" | "deckTop";
+  who?: Who;
+  filter?: Filter;
+  /** For deckTop: how many cards from the top. */
+  count?: number;
+}
+
+/** Pokémon in play (InPlay ids). "this" = the Pokémon whose attack/ability is resolving. */
+export type PokemonScope = "this" | "myActive" | "myBench" | "myAll" | "oppActive" | "oppBench" | "oppAll";
+export interface PokemonSource {
+  pokemon: PokemonScope;
+  filter?: Filter;
+}
+
+/** Energy cards attached to Pokémon. */
+export interface AttachedSource {
+  attachedTo: PokemonScope | { var: string };
+  energy?: EnergyType;
+}
+
+/** Rare Candy: your Basics that a Stage 2 in hand can skip-evolve; then the Stage 2 cards for the chosen Basic. */
+export type RareCandySource = { rareCandyBasic: true } | { rareCandyStage2For: string };
+
+export type Source = CardSource | PokemonSource | AttachedSource | RareCandySource | { var: string };
+
+// ---------------------------------------------------------------- amounts
+
+export type Amount =
+  | number
+  | { count: string } // size of a var
+  | { min: Amount[] }
+  | { benchSpace: Who }
+  /** The number picked by a chooseNumber step. */
+  | { num: string }
+  /** Damage counters on the (single) Pokémon in a var. */
+  | { counters: string }
+  | { times: [Amount, Amount] }
+  | { plus: Amount[] }
+  | { countPokemon: PokemonScope; filter?: Filter }
+  | { countEnergy: PokemonScope; energy?: EnergyType }
+  | { prizesTaken: Who }
+  | { flipsUntilTails: true }
+  | { ifThen: Cond; then: Amount; else: Amount };
+
+// ------------------------------------------------------------- conditions
+
+export type Cond =
+  | { all: Cond[] }
+  | { not: Cond }
+  | { prizesLeft: Who; eq?: number; lte?: number }
+  | { benchCount: Who; lte?: number; gte?: number }
+  /** Hand size, not counting the Trainer being played. */
+  | { handCount: Who; gte?: number; lt?: number }
+  /** At least `gte` (default 1) options exist in a zone / among Pokémon. */
+  | { has: CardSource | PokemonSource; gte?: number }
+  | { deckCount: Who; gte: number }
+  | { inPlay: Who; filter: Filter } // some Pokémon of `who` matches
+  | { thisIs: "active" }
+  | { thisMatches: Filter }
+  | { thisMovedToActiveTurn: true }
+  | { thisExtraEnergy: number } // energy attached beyond the current attack's cost
+  | { koDuringOpponentsLastTurn: true }
+  | { varNotEmpty: string }
+  | { canRareCandy: true };
+
+// ------------------------------------------------------------------ steps
+
+export type Destination = "hand" | "deck" | "deckBottom" | "discard" | "bench";
+
+export type Step =
+  /** Player picks min..max of the options; stored in vars[as]. Auto-resolves when there is no real choice. */
+  | { op: "choose"; as: string; from: Source; min: number; max: Amount; chooser?: Who; label: string }
+  /** Pick a number in [min, max]; stored as vars[as] (single-element array of the number as string). */
+  | { op: "chooseNumber"; as: string; min: number; max: Amount; label: string }
+  /** Every option of a source, no decision (e.g. "for each of your Benched Pokémon"). */
+  | { op: "select"; as: string; from: Source }
+  /** "You may …": yes/no; when no, the rest of this block is skipped. */
+  | { op: "confirm"; label: string }
+  /**
+   * `reveal`: the card text says "reveal them" — deck → hand moves are shown
+   * to the opponent. Without it they stay secret (only the count is public).
+   */
+  | { op: "move"; cards: { var: string } | CardSource; to: Destination; who?: Who; reveal?: boolean }
+  | { op: "draw"; n: Amount; who?: Who }
+  | { op: "drawUntil"; n: number; who?: Who }
+  | { op: "shuffleDeck"; who?: Who }
+  | { op: "shuffleHandIntoDeck"; who?: Who; bottom?: boolean; as?: string }
+  | { op: "attach"; cards: { var: string }; to: { var: string } | "this" }
+  | { op: "discardAllEnergy"; from: "this" }
+  /** The attack's own damage. Target defaults to the opponent's Active. */
+  | { op: "mainDamage"; amount: Amount; target?: { var: string }; ignoreDefenderEffects?: boolean }
+  /** Damage that ignores Weakness/Resistance/boosts, e.g. "does 10 damage to itself". */
+  | { op: "rawDamage"; target: "this" | { var: string }; amount: Amount }
+  | { op: "placeCounters"; target: "this" | { var: string }; n: Amount }
+  | { op: "moveCounters"; from: { var: string }; to: { var: string }; n: Amount }
+  | { op: "heal"; target: "this" | { var: string }; amount: number }
+  | { op: "condition"; target: "this" | "oppActive" | { var: string }; condition: SpecialCondition }
+  /** Swap my Active with the chosen Benched Pokémon (var) → used by Switch, Sky Transport, Pecharunt. */
+  | { op: "switchActive"; with: { var: string } }
+  /** Swap the opponent's Active with the chosen opponent Benched Pokémon. */
+  | { op: "gust"; target: { var: string } }
+  | { op: "returnToHand"; target: "this" }
+  /** Evolve a Basic in play straight to a Stage 2 from hand (Rare Candy). */
+  | { op: "evolveSkip"; basic: { var: string }; stage2: { var: string } }
+  | { op: "addEffect"; effect: TimedEffect }
+  | { op: "if"; cond: Cond; then: Step[]; else?: Step[] }
+  | { op: "forEach"; in: { var: string }; as: string; do: Step[] }
+  /** Stop resolving this effect (e.g. "this attack does nothing"). */
+  | { op: "stop" }
+  /** Internal: record once-per-turn usage keys (used after an optional trigger is accepted). */
+  | { op: "markUsed"; keys: string[] };
+
+/** Effects that last for a while, stored in GameState.effects. */
+export type TimedEffect =
+  | { kind: "damageBoost"; amount: number; vsEx?: boolean; duration: "thisTurn" }
+  | { kind: "itemLock"; duration: "oppNextTurn" }
+  | { kind: "cantAttack"; duration: "myNextTurn" };
+
+// -------------------------------------------------------------- modifiers
+
+/** Continuous effects from an Ability or an attached Tool, queried by the rules. */
+export type Modifier =
+  | { mod: "retreatDelta"; amount: number }
+  | { mod: "retreatZero"; scope: "self" | "ownPokemon"; filter?: Filter; if?: Cond }
+  | { mod: "hp"; amount: number }
+  /** Damage this Pokémon's attacks do to the opponent's Active (before W/R). */
+  | { mod: "damageDealt"; amount: number; vsEx?: boolean; if?: Cond }
+  /** Damage this Pokémon takes from attacks (after W/R). */
+  | { mod: "damageTaken"; amount: number }
+  | { mod: "weaknessOverride"; filter: Filter; to: EnergyType }
+  /** While this Pokémon is Active, the opponent can't play Items (and Tools). */
+  | { mod: "itemLock"; tools: boolean }
+  /** When this Pokémon (Active, matching filter) is damaged by an opponent's attack. */
+  | { mod: "counterOnDamaged"; counters: number; filter?: Filter };
+
+// -------------------------------------------------------------- card defs
+
+export interface AbilityDef {
+  name: string;
+  /** "activated": player uses it; "onBench": offered when played from hand to Bench; "passive": modifiers only. */
+  kind: "activated" | "onBench" | "passive";
+  /** activated/onBench: at most once per turn per Pokémon (default true). */
+  oncePerTurn?: boolean;
+  /** At most one use per turn across all Pokémon sharing this tag ("Last-Ditch", "Run Errand"…). */
+  sharedLimit?: string;
+  cond?: Cond;
+  steps?: Step[];
+  modifiers?: Modifier[];
+  /**
+   * Drag & drop: the `choose` variables for "the hand card being dragged" and
+   * "the Pokémon it's dropped on". Legal actions then list every pair with
+   * `picks`, so one drop = one use (e.g. Oricorio ex, as often as you like).
+   */
+  quick?: { card: string; target: string };
+}
+
+export interface AttackDef {
+  /** Full replacement of the attack's resolution. Default: [{ op: "mainDamage", amount: printed }]. */
+  steps: Step[];
+}
+
+export interface CardScript {
+  attacks?: Record<number, AttackDef>;
+  abilities?: AbilityDef[];
+  /** Item / Supporter. */
+  trainer?: { cond?: Cond; steps: Step[] };
+  /** Pokémon Tool: modifiers apply to the Pokémon it's attached to. */
+  tool?: { modifiers: Modifier[] };
+  /** Special Energy: runs when attached from hand by the once-per-turn attachment. */
+  energy?: { onAttachFromHand?: { if?: Filter; steps: Step[] } };
+}

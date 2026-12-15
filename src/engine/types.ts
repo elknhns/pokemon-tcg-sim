@@ -1,306 +1,195 @@
 /**
- * Core domain types for the Pokémon TCG engine.
- *
- * Two layers:
- *  - "Def" types are static card definitions (sourced from pokemontcg.io, normalized).
- *  - "Instance" / "InPlay" types are mutable per-game runtime state.
- *
- * Rules targeted: 2025 Standard format (Regulation G + H).
+ * Engine state & protocol types. Everything here is plain JSON-serializable
+ * data: the server persists GameState after every action and the client
+ * receives a redacted PlayerView. No functions, classes, Maps or Dates.
  */
 
-// ---------------------------------------------------------------------------
-// Primitives
-// ---------------------------------------------------------------------------
-
-export type EnergyType =
-  | "Grass"
-  | "Fire"
-  | "Water"
-  | "Lightning"
-  | "Psychic"
-  | "Fighting"
-  | "Darkness"
-  | "Metal"
-  | "Dragon"
-  | "Colorless";
-
-export type Supertype = "Pokémon" | "Trainer" | "Energy";
-
-export type PokemonStage = "Basic" | "Stage 1" | "Stage 2";
-
-export type TrainerType = "Item" | "Supporter" | "Stadium" | "Pokémon Tool";
-
-/** The five special conditions. Asleep/Paralyzed/Confused are mutually exclusive. */
-export type SpecialCondition =
-  | "Poisoned"
-  | "Burned"
-  | "Asleep"
-  | "Paralyzed"
-  | "Confused";
-
-export const MUTUALLY_EXCLUSIVE_CONDITIONS: SpecialCondition[] = [
-  "Asleep",
-  "Paralyzed",
-  "Confused",
-];
+import type { DeckId, EnergyType } from "@/data/card-data";
+import type { Step } from "./effects/types";
 
 export type PlayerId = 0 | 1;
+export const other = (p: PlayerId): PlayerId => (p === 0 ? 1 : 0);
 
-export type WinReason = "prizes" | "no-pokemon" | "deck-out" | "concede";
-
-export type Coin = "heads" | "tails";
-
-// ---------------------------------------------------------------------------
-// Static card definitions
-// ---------------------------------------------------------------------------
-
-export interface CardImages {
-  small: string;
-  large: string;
-}
-
-export interface Attack {
-  name: string;
-  /** Energy required, e.g. ["Fire", "Fire", "Colorless"]. */
-  cost: EnergyType[];
-  /** Number of energy in the cost (pokemontcg.io's convertedEnergyCost). */
-  convertedEnergyCost: number;
-  /** Raw printed damage, e.g. "120", "120+", "20×", or "" for non-damaging. */
-  damage: string;
-  text: string;
-}
-
-export interface Ability {
-  name: string;
-  /** "Ability", "Poké-Power", "Poké-Body", etc. */
-  kind: string;
-  text: string;
-}
-
-export interface Weakness {
-  type: EnergyType;
-  /** Almost always "×2" in the SV era. */
-  value: string;
-}
-
-export interface Resistance {
-  type: EnergyType;
-  /** e.g. "-30". */
-  value: string;
-}
-
-interface BaseCardDef {
-  /** pokemontcg.io id, e.g. "sv3-125". Unique per printing. */
-  id: string;
-  name: string;
-  supertype: Supertype;
-  setId: string;
-  number: string;
-  /** Regulation mark: "G", "H", etc. Used for format legality. */
-  regulationMark?: string;
-  images: CardImages;
-}
-
-export interface PokemonCardDef extends BaseCardDef {
-  supertype: "Pokémon";
-  subtypes: string[];
-  stage: PokemonStage;
-  hp: number;
-  types: EnergyType[];
-  /** Name of the Pokémon this evolves from (undefined for Basic). */
-  evolvesFrom?: string;
-  abilities: Ability[];
-  attacks: Attack[];
-  weaknesses: Weakness[];
-  resistances: Resistance[];
-  /** Retreat cost as a count of Colorless energy. */
-  retreatCost: number;
-  rules: string[];
-  /** True for Pokémon ex (give up 2 prizes when knocked out). */
-  isEx: boolean;
-}
-
-export interface TrainerCardDef extends BaseCardDef {
-  supertype: "Trainer";
-  trainerType: TrainerType;
-  rules: string[];
-}
-
-export interface EnergyCardDef extends BaseCardDef {
-  supertype: "Energy";
-  energyKind: "Basic" | "Special";
-  /** Energy types this card provides when attached. */
-  provides: EnergyType[];
-  rules: string[];
-}
-
-export type CardDef = PokemonCardDef | TrainerCardDef | EnergyCardDef;
-
-// ---------------------------------------------------------------------------
-// Runtime instances
-// ---------------------------------------------------------------------------
-
-/** A single physical card in a game. Multiple copies of a def get distinct uids. */
+/** A physical card in this game. `uid` is unique per game, `key` points into the card catalog. */
 export interface CardInstance {
-  /** Unique per physical card within a game. */
   uid: string;
-  def: CardDef;
+  key: string;
   owner: PlayerId;
 }
 
-/**
- * A Pokémon in play (Active or Bench). Holds its evolution stack plus
- * everything attached to it.
- */
-export interface InPlayPokemon {
-  /** Stable id for this slot, equal to the uid of the bottom card. */
-  uid: string;
-  /** Evolution stack, bottom (Basic) → top (current Pokémon). */
-  stack: CardInstance[];
-  attachedEnergy: CardInstance[];
-  attachedTools: CardInstance[];
-  /** Damage taken, in HP (multiples of 10). */
+export type SpecialCondition = "Asleep" | "Burned" | "Confused" | "Paralyzed" | "Poisoned";
+
+/** A Pokémon in play (Active or Bench). Identified by `id` = uid of its Basic card, stable across evolution. */
+export interface InPlay {
+  id: string;
+  /** Pokémon cards, bottom (Basic) → top (current form). */
+  stack: string[];
+  energy: string[];
+  tool: string | null;
   damage: number;
   conditions: SpecialCondition[];
-  /** Set when this Pokémon evolved this turn (blocks further evolution). */
-  evolvedThisTurn: boolean;
-  /** Set the turn this Pokémon was placed (blocks evolution same turn). */
-  playedThisTurn: boolean;
-  /** Tracks per-turn ability usage keyed by ability name. */
-  abilitiesUsedThisTurn: string[];
-  /** When set, this Pokémon cannot attack until this turn number is over
-   *  (e.g. Miraidon ex after Photon Blaster). null = no restriction. */
-  cannotAttackUntilTurnAfter: number | null;
+  /** Turn number it was put into play / last evolved; gates evolution. */
+  enteredTurn: number;
+  evolvedTurn: number;
+  /** Turn it last moved from the Bench to the Active Spot (Keldeo ex's Gale Thrust). */
+  movedToActiveTurn: number;
 }
 
-export interface PlayerBoard {
-  id: PlayerId;
-  name: string;
-  hand: CardInstance[];
-  /** Draw pile; index 0 is the top of the deck. */
-  deck: CardInstance[];
-  discard: CardInstance[];
-  /** Face-down prize cards (6 at start). */
-  prizes: CardInstance[];
-  prizesTaken: number;
-  active: InPlayPokemon | null;
-  /** Benched Pokémon, max 5. */
-  bench: InPlayPokemon[];
-  energyAttachedThisTurn: boolean;
-  supporterPlayedThisTurn: boolean;
-  retreatedThisTurn: boolean;
+export interface PlayerState {
+  deckId: DeckId;
+  deck: string[]; // top = index 0
+  hand: string[];
+  discard: string[];
+  prizes: string[];
+  active: InPlay | null;
+  bench: InPlay[];
+  mulligans: number;
+  /** Setup phase: has this player placed their Active/Bench? */
+  setupDone: boolean;
 }
 
-export type Phase =
-  | "setup"
-  | "draw"
-  | "main"
-  | "attack"
-  | "between-turns"
-  | "game-over";
+export interface TurnFlags {
+  energyAttached: boolean;
+  supporterPlayed: boolean;
+  retreated: boolean;
+  /** Once-per-turn keys: "<pokemonId>:<ability name>" and "limit:<shared tag>". */
+  abilitiesUsed: string[];
+}
 
-export interface GameLogEntry {
-  turn: number;
+/** A lasting effect created by a card, applying during turn `turn`. */
+export type ActiveEffect =
+  | { kind: "damageBoost"; player: PlayerId; turn: number; amount: number; vsEx?: boolean }
+  | { kind: "itemLock"; player: PlayerId; turn: number }
+  | { kind: "cantAttack"; player: PlayerId; turn: number; mon: string };
+
+/** One nested list of steps being executed (if-branches and forEach bodies push blocks). */
+export interface Block {
+  steps: Step[];
+  pc: number;
+  loop?: { items: string[]; i: number; as: string };
+}
+
+/** A card effect being resolved. Serializable so it can wait on a player's choice. */
+export interface Frame {
+  id: number;
   player: PlayerId;
-  message: string;
+  kind: "attack" | "ability" | "trainer" | "energy";
+  /** Card uid whose text is resolving. */
+  source: string;
+  /** The Pokémon that "this Pokémon" refers to. */
+  thisId: string | null;
+  blocks: Block[];
+  /** Named selections: card uids or Pokémon ids. */
+  vars: Record<string, string[]>;
+  /** Choices made in advance (by `choose` variable); used instead of prompting, once each. */
+  preset?: Record<string, string[]>;
 }
 
-// ---------------------------------------------------------------------------
-// Card-effect player input (pending choices)
-// ---------------------------------------------------------------------------
+export type Phase = "chooseFirst" | "setup" | "playing" | "finished";
 
-/** Which zone the choosable cards live in (drives how the UI renders them). */
-export type ChoiceZone = "hand" | "deck" | "in-play" | "discard";
+export type WinReason = "prizes" | "noPokemon" | "deckOut" | "concede";
 
-/** Serializable scratch data carried between steps of a multi-step effect. */
-export type ChoicePayload = Record<string, string | number | string[]>;
+/** A decision the engine is waiting on. Only the named player may resolve it. */
+export type Prompt =
+  | { id: number; kind: "chooseFirst"; player: PlayerId }
+  | { id: number; kind: "mulliganDraw"; player: PlayerId; max: number }
+  | { id: number; kind: "promote"; player: PlayerId }
+  | {
+      id: number; kind: "effectChoose"; player: PlayerId; frame: number; label: string;
+      /** Where the options live, so the UI knows how to show them. */
+      zone: "hand" | "deck" | "discard" | "pokemon" | "energy";
+      options: string[]; min: number; max: number;
+    }
+  | { id: number; kind: "effectNumber"; player: PlayerId; frame: number; label: string; min: number; max: number }
+  | { id: number; kind: "effectConfirm"; player: PlayerId; frame: number; label: string };
 
-/** Which registered effect produced a pending choice (so it can be resumed). */
-export type EffectTrigger = "play" | "ability" | "evolve" | "attack";
+export type PromptChoice =
+  | { kind: "chooseFirst"; goFirst: boolean }
+  | { kind: "mulliganDraw"; count: number }
+  | { kind: "promote"; benchIndex: number }
+  | { kind: "effectChoose"; picks: string[] }
+  | { kind: "effectNumber"; value: number }
+  | { kind: "effectConfirm"; yes: boolean };
 
-/**
- * A request for the player to choose cards, surfaced by a card effect that
- * needs input (search deck, discard, pick a target). Fully serializable so it
- * can live in GameState and cross the server/client boundary.
- */
-export interface PendingChoice {
-  sourceCardId: string; // def id — used to find the effect handler
-  sourceUid: string; // instance uid that triggered the effect
-  player: PlayerId;
-  trigger: EffectTrigger;
-  /** For attack-triggered effects: which attack's effect to resume. */
-  attackName?: string;
-  step: number; // step to invoke when this choice resolves
-  prompt: string;
-  zone: ChoiceZone;
-  candidates: string[]; // uids the player may pick from (selectable)
-  /** uids to display, including non-selectable ones (shown greyed out). */
-  displayCandidates?: string[];
-  min: number;
-  max: number;
-  payload: ChoicePayload;
-}
-
-/** A queued card-effect to start once the current one finishes (effect chaining). */
-export interface QueuedEffect {
-  trigger: EffectTrigger;
-  sourceUid: string;
-  defId: string;
-  player: PlayerId;
-  /** For attack-triggered effects: which attack's effect to run. */
-  attackName?: string;
-}
-
-/** A player owes prize cards and must choose which face-down prizes to take. */
-export interface PrizeRequest {
-  player: PlayerId;
-  count: number;
-}
+/** What happens once the pending stack is empty again. */
+export type Continuation = "dealAfterChoice" | "startGame" | "nextTurn" | null;
 
 export interface GameState {
-  players: [PlayerBoard, PlayerBoard];
-  activePlayer: PlayerId;
-  /** 1-based turn counter (increments each player's turn). */
-  turn: number;
+  version: number;
+  rng: number;
+  cards: Record<string, CardInstance>;
+  players: [PlayerState, PlayerState];
   phase: Phase;
-  /** The single shared Stadium in play, if any. */
-  stadium: { card: CardInstance; controller: PlayerId } | null;
-  /** True only during the very first turn (player going first cannot attack). */
-  isFirstTurn: boolean;
-  /** Mulligans taken by each player during setup (drives opponent bonus draws). */
-  setupMulligans: [number, number];
-  /** Set when a card effect is waiting on player input; blocks other actions. */
-  pendingChoice: PendingChoice | null;
-  /** Card effects queued to run after the current one (effect chaining). */
-  effectQueue: QueuedEffect[];
-  /** Prize-card picks owed; the player chooses which face-down prizes to take. */
-  pendingPrizes: PrizeRequest[];
-  /** Players who must promote a Benched Pokémon to their empty Active slot. */
-  pendingPromotions: PlayerId[];
-  /** Energy a player must place on their Pokémon "in any way", by dragging.
-   *  `targetUids` limits which Pokémon may receive it (e.g. Benched Lightning). */
-  pendingEnergyPlacement: {
-    player: PlayerId;
-    energyUids: string[];
-    targetUids: string[];
-  } | null;
-  /** True while an attack/END_TURN is resolving and the turn will pass. */
-  turnEnding: boolean;
-  /** True once the between-turns checkup has run during turn resolution. */
-  postCheckup: boolean;
-  winner: PlayerId | null;
+  /** Global turn counter, 1-based once playing. Player turn n of first player = odd turns. */
+  turn: number;
+  current: PlayerId;
+  first: PlayerId | null;
+  flags: TurnFlags;
+  pending: Prompt[];
+  nextPromptId: number;
+  continuation: Continuation;
+  winner: PlayerId | "draw" | null;
   winReason: WinReason | null;
-  /** Seed driving deterministic shuffles and coin flips. */
-  rngSeed: number;
-  log: GameLogEntry[];
+  /** Card effects being resolved, innermost last. */
+  frames: Frame[];
+  /** Lasting effects (Black Belt's Training, Oceanic Gloom, Eon Blade…). */
+  effects: ActiveEffect[];
+  /** Last turn number in which each player had a Pokémon Knocked Out (-1 = never). */
+  koTurn: [number, number];
 }
 
-// ---------------------------------------------------------------------------
-// Constants
-// ---------------------------------------------------------------------------
+export type Action =
+  | { type: "setup"; active: string; bench: string[] }
+  | { type: "playBasic"; card: string }
+  | { type: "attachEnergy"; card: string; target: string }
+  | { type: "evolve"; card: string; target: string }
+  | { type: "retreat"; benchIndex: number; energy: string[] }
+  | { type: "playTrainer"; card: string }
+  | { type: "attachTool"; card: string; target: string }
+  /**
+   * `picks`: answers for the Ability's `choose` steps, by variable name, given
+   * up front (drag & drop of a "quick" Ability). Without it, prompts ask.
+   */
+  | { type: "useAbility"; pokemon: string; ability: number; picks?: Record<string, string[]> }
+  | { type: "attack"; index: number }
+  | { type: "endTurn" }
+  | { type: "resolvePrompt"; promptId: number; choice: PromptChoice }
+  | { type: "concede" };
 
-export const MAX_BENCH = 5;
-export const STARTING_HAND_SIZE = 7;
-export const PRIZE_COUNT = 6;
-export const DECK_SIZE = 60;
-export const DAMAGE_PER_COUNTER = 10;
+export type GameEvent =
+  | { t: "coin"; player: PlayerId; heads: boolean; reason: string }
+  | { t: "firstPlayer"; player: PlayerId }
+  | { t: "mulligan"; player: PlayerId; revealed: string[]; /** Card keys of the revealed hand (both players see it). */ keys: string[] }
+  | { t: "draw"; player: PlayerId; cards: string[] }
+  | { t: "setup"; player: PlayerId }
+  | { t: "prizesSet" }
+  | { t: "turnStart"; player: PlayerId; turn: number }
+  | { t: "playBasic"; player: PlayerId; card: string }
+  | { t: "attach"; player: PlayerId; card: string; target: string }
+  | { t: "evolve"; player: PlayerId; card: string; target: string }
+  | { t: "retreat"; player: PlayerId; from: string; to: string; discarded: string[] }
+  | { t: "attack"; player: PlayerId; pokemon: string; index: number; name: string }
+  | { t: "damage"; target: string; amount: number; weak: boolean; resisted: boolean }
+  | { t: "condition"; target: string; condition: SpecialCondition; removed: boolean }
+  | { t: "ko"; player: PlayerId; pokemon: string }
+  | { t: "prizeTaken"; player: PlayerId; count: number }
+  | { t: "promote"; player: PlayerId; pokemon: string }
+  | { t: "turnEnd"; player: PlayerId }
+  | { t: "playTrainer"; player: PlayerId; card: string; key: string }
+  | { t: "attachTool"; player: PlayerId; card: string; target: string }
+  | { t: "ability"; player: PlayerId; pokemon: string; name: string }
+  /**
+   * Cards moved by an effect. `hidden`: only the owner may see which cards.
+   * `reveal`: searched from the deck and shown to both players before going to hand.
+   */
+  | { t: "move"; player: PlayerId; cards: string[]; keys: string[]; from: string; to: string; hidden?: boolean; reveal?: boolean }
+  | { t: "switch"; player: PlayerId; from: string; to: string }
+  | { t: "heal"; target: string; amount: number }
+  | { t: "shuffle"; player: PlayerId }
+  | { t: "gameOver"; winner: PlayerId | "draw"; reason: WinReason };
+
+export type ApplyResult =
+  | { ok: true; state: GameState; events: GameEvent[] }
+  | { ok: false; error: string };
+
+export type { EnergyType };

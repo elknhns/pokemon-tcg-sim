@@ -1,0 +1,226 @@
+/**
+ * Attacking, damage, Knock Outs, Prize cards, Pokémon Checkup and the
+ * between-turns sequence. An attack's text runs as an effect frame (see
+ * effects/interpreter); damage goes through dealAttackDamage.
+ */
+
+import type { EnergyType } from "@/data/card-data";
+import { card, energyProvides, isEnergy, printedDamage, prizeValue } from "./catalog";
+import { pushFrame } from "./effects/interpreter";
+import {
+  attackerBonus, cantAttackReason, defenderReduction, maxHp, retaliationCounters, scriptOf, weaknessesOf,
+} from "./effects/query";
+import { assert, endGame, inPlay, pushPrompt, topCard, type Ctx } from "./core";
+import { flipCoin } from "./rng";
+import { other, type GameState, type InPlay, type PlayerId } from "./types";
+
+/** Energy types provided by each Energy card attached to a Pokémon (one unit per card). */
+export function attachedProvides(s: GameState, mon: InPlay): EnergyType[][] {
+  return mon.energy.map((uid) => {
+    const c = card(s.cards[uid].key);
+    return isEnergy(c) ? energyProvides(c) : ["Colorless"];
+  });
+}
+
+/**
+ * Can these attached units pay `cost`? Each unit pays one symbol. Typed
+ * symbols must be matched by a unit that provides that type; {C} by anything.
+ * Units are bipartite-matched to typed symbols with augmenting paths, so a
+ * multi-type unit is never wasted on a symbol another unit could cover.
+ */
+export function canPayCost(units: EnergyType[][], cost: EnergyType[]): boolean {
+  if (units.length < cost.length) return false;
+  const typed = cost.filter((t) => t !== "Colorless");
+  const owner = new Array<number>(units.length).fill(-1); // unit → typed symbol index
+  const tryAssign = (sym: number, seen: boolean[]): boolean => {
+    for (let u = 0; u < units.length; u++) {
+      if (seen[u] || !units[u].includes(typed[sym])) continue;
+      seen[u] = true;
+      if (owner[u] === -1 || tryAssign(owner[u], seen)) {
+        owner[u] = sym;
+        return true;
+      }
+    }
+    return false;
+  };
+  for (let i = 0; i < typed.length; i++) {
+    if (!tryAssign(i, new Array(units.length).fill(false))) return false;
+  }
+  return true; // the rest (≥ number of {C}) pay Colorless since units ≥ cost
+}
+
+export function canAttack(s: GameState, p: PlayerId, index: number): string | null {
+  const active = s.players[p].active;
+  if (!active) return "You have no Active Pokémon";
+  if (s.turn === 1) return "The player going first can't attack on their first turn";
+  if (active.conditions.some((c) => c === "Asleep" || c === "Paralyzed")) return "Asleep or Paralyzed Pokémon can't attack";
+  const atk = topCard(s, active).attacks[index];
+  if (!atk) return "No such attack";
+  const locked = cantAttackReason(s, active);
+  if (locked) return locked;
+  if (!canPayCost(attachedProvides(s, active), atk.cost)) return "Not enough Energy";
+  return null;
+}
+
+/**
+ * Damage from an attack. Against the opponent's Active: attacker bonuses
+ * (Tools, Abilities, Black Belt's Training) → Weakness ×2 → Resistance −30.
+ * Benched targets skip all of that. Then the defender's own reductions
+ * (Diamond Coat) unless the attack ignores effects on the defender.
+ */
+export function dealAttackDamage(
+  ctx: Ctx, p: PlayerId, attacker: InPlay, target: InPlay, base: number, ignoreDefenderEffects: boolean,
+): void {
+  const s = ctx.s;
+  if (base <= 0) return;
+  const isActive = s.players[other(p)].active === target;
+  let amount = base;
+  let weak = false;
+  let resisted = false;
+  if (isActive) {
+    amount += attackerBonus(s, p, attacker, target);
+    const types = topCard(s, attacker).types;
+    if (weaknessesOf(s, target, p).some((t) => types.includes(t))) {
+      amount *= 2;
+      weak = true;
+    }
+    const r = topCard(s, target).resistances.find((x) => types.includes(x.type));
+    if (r) {
+      amount -= Math.abs(parseInt(r.value, 10) || 30);
+      resisted = true;
+    }
+  }
+  if (!ignoreDefenderEffects) amount -= defenderReduction(s, target);
+  amount = Math.max(0, amount);
+  if (amount <= 0) return;
+  target.damage += amount;
+  ctx.ev.push({ t: "damage", target: target.id, amount, weak, resisted });
+  const counters = isActive ? retaliationCounters(s, target) : 0;
+  if (counters > 0) {
+    attacker.damage += counters * 10;
+    ctx.ev.push({ t: "damage", target: attacker.id, amount: counters * 10, weak: false, resisted: false });
+  }
+}
+
+export function attack(ctx: Ctx, p: PlayerId, index: number): void {
+  const s = ctx.s;
+  const why = canAttack(s, p, index);
+  assert(!why, why ?? "");
+  const attacker = s.players[p].active!;
+  const top = topCard(s, attacker);
+  const atk = top.attacks[index];
+  ctx.ev.push({ t: "attack", player: p, pokemon: attacker.id, index, name: atk.name });
+
+  if (attacker.conditions.includes("Confused")) {
+    const heads = flipCoin(s);
+    ctx.ev.push({ t: "coin", player: p, heads, reason: "confusion" });
+    if (!heads) {
+      attacker.damage += 30;
+      ctx.ev.push({ t: "damage", target: attacker.id, amount: 30, weak: false, resisted: false });
+      finishTurn(ctx, p);
+      return;
+    }
+  }
+  const steps = scriptOf(top.key)?.attacks?.[index]?.steps ?? [{ op: "mainDamage", amount: printedDamage(atk.damage) }];
+  pushFrame(ctx, {
+    player: p, kind: "attack", source: attacker.stack[attacker.stack.length - 1], thisId: attacker.id,
+    steps, vars: { __attack: [String(index)] },
+  });
+  // runFrames (from drain) resolves the steps, then finishTurn.
+}
+
+/** Move every Knocked Out Pokémon to the discard pile and award Prize cards; then check win conditions. */
+export function resolveKnockOuts(ctx: Ctx): void {
+  const s = ctx.s;
+  for (const p of [0, 1] as PlayerId[]) {
+    const pl = s.players[p];
+    for (const mon of inPlay(pl)) {
+      const top = topCard(s, mon);
+      if (mon.damage < maxHp(s, mon)) continue;
+      s.koTurn[p] = s.turn;
+      pl.discard.push(...mon.stack, ...mon.energy, ...(mon.tool ? [mon.tool] : []));
+      if (pl.active === mon) pl.active = null;
+      else pl.bench = pl.bench.filter((b) => b !== mon);
+      ctx.ev.push({ t: "ko", player: p, pokemon: mon.id });
+      const taker = s.players[other(p)];
+      const taken = taker.prizes.splice(0, prizeValue(top));
+      taker.hand.push(...taken);
+      ctx.ev.push({ t: "prizeTaken", player: other(p), count: taken.length });
+    }
+  }
+  checkWin(ctx);
+}
+
+function checkWin(ctx: Ctx): void {
+  const s = ctx.s;
+  if (s.phase !== "playing") return;
+  const wins = ([0, 1] as PlayerId[]).map((p) => {
+    if (s.players[p].prizes.length === 0) return "prizes" as const;
+    if (inPlay(s.players[other(p)]).length === 0) return "noPokemon" as const;
+    return null;
+  });
+  if (wins[0] && wins[1]) endGame(ctx, "draw", wins[0]); // simplification of Sudden Death
+  else if (wins[0]) endGame(ctx, 0, wins[0]);
+  else if (wins[1]) endGame(ctx, 1, wins[1]);
+}
+
+/** Pokémon Checkup (between turns), for both Active Pokémon. */
+export function checkup(ctx: Ctx, endingPlayer: PlayerId): void {
+  const s = ctx.s;
+  for (const p of [0, 1] as PlayerId[]) {
+    const mon = s.players[p].active;
+    if (!mon) continue;
+    const drop = (c: (typeof mon.conditions)[number]) => {
+      mon.conditions = mon.conditions.filter((x) => x !== c);
+      ctx.ev.push({ t: "condition", target: mon.id, condition: c, removed: true });
+    };
+    if (mon.conditions.includes("Poisoned")) {
+      mon.damage += 10;
+      ctx.ev.push({ t: "damage", target: mon.id, amount: 10, weak: false, resisted: false });
+    }
+    if (mon.conditions.includes("Burned")) {
+      mon.damage += 20;
+      ctx.ev.push({ t: "damage", target: mon.id, amount: 20, weak: false, resisted: false });
+      const heads = flipCoin(s);
+      ctx.ev.push({ t: "coin", player: p, heads, reason: "burn" });
+      if (heads) drop("Burned");
+    }
+    if (mon.conditions.includes("Asleep")) {
+      const heads = flipCoin(s);
+      ctx.ev.push({ t: "coin", player: p, heads, reason: "sleep" });
+      if (heads) drop("Asleep");
+    }
+    if (p === endingPlayer && mon.conditions.includes("Paralyzed")) drop("Paralyzed");
+  }
+}
+
+/**
+ * End of turn (after an attack or "end turn"): KOs → Checkup → KOs → each
+ * player without an Active promotes one (prompts) → next turn.
+ */
+export function finishTurn(ctx: Ctx, p: PlayerId): void {
+  const s = ctx.s;
+  resolveKnockOuts(ctx);
+  if (s.phase !== "playing") return;
+  ctx.ev.push({ t: "turnEnd", player: p });
+  checkup(ctx, p);
+  resolveKnockOuts(ctx);
+  if (s.phase !== "playing") return;
+  // Opponent of the turn player chooses first, matching the physical game's flow.
+  for (const q of [other(p), p]) {
+    if (!s.players[q].active && s.players[q].bench.length) pushPrompt(ctx, { kind: "promote", player: q });
+  }
+  s.continuation = "nextTurn";
+}
+
+export function promote(ctx: Ctx, p: PlayerId, benchIndex: number): void {
+  const pl = ctx.s.players[p];
+  assert(!pl.active, "You already have an Active Pokémon");
+  const mon = pl.bench[benchIndex];
+  assert(mon, "Choose a Benched Pokémon");
+  pl.bench.splice(benchIndex, 1);
+  pl.active = mon;
+  mon.movedToActiveTurn = ctx.s.turn;
+  ctx.ev.push({ t: "promote", player: p, pokemon: mon.id });
+}
+

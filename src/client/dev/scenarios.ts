@@ -1,0 +1,103 @@
+/**
+ * Dev sandbox boards: a game jumped straight to a given position, built the
+ * same way the engine tests build theirs. Used by /dev/sandbox to check UI
+ * for cards that are slow to reach in a real game.
+ */
+import type { DeckId } from "@/data/card-data";
+import { applyAction, createGame, type Action, type GameState, type InPlay, type PlayerId } from "@/engine";
+import { isBasicPokemon } from "@/engine/catalog";
+import { cardOf, newFlags, newInPlay } from "@/engine/core";
+
+const E: Record<string, string> = { R: "fire-energy", W: "water-energy", L: "lightning-energy", P: "psychic-energy", D: "darkness-energy" };
+type MonSpec = string | { key: string; energy?: string; under?: string[]; damage?: number };
+interface Side { active: MonSpec; bench?: MonSpec[]; hand?: string[]; deck?: string[] }
+
+export const SCENARIOS: Record<string, { label: string; decks: [DeckId, DeckId]; sides: [Side, Side]; mulligan?: boolean }> = {
+  oricorio: {
+    label: "Oricorio ex + Mega Charizard X ex (Excited Turbo drag & drop)",
+    decks: ["charizard", "sharpedo"],
+    sides: [
+      { active: "oricorio-ex", bench: ["charmander", { key: "mega-charizard-x-ex", under: ["charmander", "charmeleon"] }], hand: ["fire-energy", "fire-energy", "fire-energy", "water-energy", "ultra-ball"] },
+      { active: "carvanha", bench: ["carvanha"] },
+    ],
+  },
+  kangaskhan: {
+    label: "Mega Kangaskhan ex (flip until tails) + Run Errand",
+    decks: ["dragonite", "gardevoir"],
+    sides: [
+      { active: { key: "mega-kangaskhan-ex", energy: "WWW" }, bench: ["dratini"], hand: ["water-energy"] },
+      { active: { key: "kirlia", under: ["ralts"] }, bench: ["ralts"] },
+    ],
+  },
+  ko: {
+    label: "Knock Out: Mega Kangaskhan ex vs Kirlia with Energy (KO → Trash → promote)",
+    decks: ["dragonite", "gardevoir"],
+    sides: [
+      { active: { key: "mega-kangaskhan-ex", energy: "WWW" }, bench: ["dratini"] },
+      { active: { key: "kirlia", under: ["ralts"], energy: "PP", damage: 30 }, bench: ["ralts", "ralts"] },
+    ],
+  },
+  mulligan: {
+    label: "Game start: player 1's opening hand has no Basic Pokémon (player 2 gets bonus draws)",
+    decks: ["charizard", "sharpedo"],
+    sides: [{ active: "charmander" }, { active: "carvanha" }],
+    mulligan: true,
+  },
+};
+
+let serial = 0;
+function mk(s: GameState, owner: PlayerId, key: string): string {
+  const uid = `d${owner}-${serial++}`;
+  s.cards[uid] = { uid, key, owner };
+  return uid;
+}
+function mon(s: GameState, owner: PlayerId, spec: MonSpec): InPlay {
+  const o = typeof spec === "string" ? { key: spec } : spec;
+  const stack = [...(o.under ?? []), o.key].map((k) => mk(s, owner, k));
+  const m = newInPlay(s, stack[0]);
+  m.stack = stack;
+  m.enteredTurn = 0;
+  m.energy = [...(o.energy ?? "")].map((ch) => mk(s, owner, E[ch]));
+  m.damage = o.damage ?? 0;
+  return m;
+}
+function act(s: GameState, p: PlayerId, a: Action): GameState {
+  const r = applyAction(s, p, a);
+  if (!r.ok) throw new Error(r.error);
+  return r.state;
+}
+
+/** Player 0's turn 3 with exactly these zones. */
+export function buildScenario(name: string, seed: number): GameState {
+  const sc = SCENARIOS[name] ?? SCENARIOS.oricorio;
+  let { state: s } = createGame({ decks: sc.decks, seed });
+  if (sc.mulligan) {
+    // Stack player 1's deck so the first 7 cards drawn hold no Basic Pokémon.
+    for (const pl of [s.players[0]]) {
+      const basics = pl.deck.filter((u) => isBasicPokemon(cardOf(s, u)));
+      pl.deck = [...pl.deck.filter((u) => !basics.includes(u)), ...basics];
+    }
+    return s;
+  }
+  s = act(s, s.pending[0].player, { type: "resolvePrompt", promptId: s.pending[0].id, choice: { kind: "chooseFirst", goFirst: s.pending[0].player === 0 } });
+  for (const p of [0, 1] as PlayerId[]) {
+    const basic = s.players[p].hand.find((u) => isBasicPokemon(cardOf(s, u)))!;
+    s = act(s, p, { type: "setup", active: basic, bench: [] });
+  }
+  while (s.pending.length) s = act(s, s.pending[0].player, { type: "resolvePrompt", promptId: s.pending[0].id, choice: { kind: "mulliganDraw", count: 0 } });
+  s.turn = 3;
+  s.current = 0;
+  s.flags = newFlags();
+  s.effects = [];
+  sc.sides.forEach((side, i) => {
+    const p = i as PlayerId;
+    const pl = s.players[p];
+    pl.active = mon(s, p, side.active);
+    pl.bench = (side.bench ?? []).map((b) => mon(s, p, b));
+    pl.hand = (side.hand ?? []).map((k) => mk(s, p, k));
+    pl.discard = [];
+    pl.deck = (side.deck ?? Array(20).fill("water-energy")).map((k) => mk(s, p, k));
+    pl.prizes = Array.from({ length: 6 }, () => mk(s, p, "water-energy"));
+  });
+  return s;
+}

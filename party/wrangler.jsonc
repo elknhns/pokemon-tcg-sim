@@ -1,0 +1,13 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "pokemon-tcg-rooms",
+  "main": "server.ts",
+  "compatibility_date": "2026-12-01",
+  "durable_objects": {
+    "bindings": [{ "name": "Room", "class_name": "GameRoom" }]
+  },
+  // Free plan: Durable Objects must be SQLite-backed.
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["GameRoom"] }],
+  "vars": { "ALLOWED_ORIGINS": "" },
+  "observability": { "enabled": true }
+}

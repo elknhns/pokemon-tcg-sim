@@ -1,0 +1,535 @@
+"use client";
+/**
+ * The M4 board (design: canvas "UI screens", DesktopGame / MobileGame).
+ * Opponent on top, you at the bottom, hand running off the bottom edge.
+ * Everything you can do comes from the server's `legal` list: hand cards that
+ * some action uses glow, and while one is dragged (or tap-picked) only the
+ * places it can go light up. Drag & drop and tap → target both work.
+ */
+import {
+  DndContext, DragOverlay, PointerSensor, TouchSensor, pointerWithin, rectIntersection, useDroppable, useSensor, useSensors,
+  type CollisionDetection, type DragEndEvent, type DragStartEvent,
+} from "@dnd-kit/core";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import type { RoomClient, RoomSnapshot } from "@/client/net/room-client";
+import type { Action, InPlay, PlayerId, PlayerView } from "@/engine";
+import { card, isBasicPokemon } from "@/engine/catalog";
+import { WIN_REASON } from "../describe";
+import { CardFace } from "./CardFace";
+import { CardZoom, findMon, type ZoomPlay } from "./CardZoom";
+import { DetailPanel } from "./DetailPanel";
+import { GameLog } from "./GameLog";
+import { Hand } from "./Hand";
+import { MonSlot } from "./MonSlot";
+import { actionForDrop, playsFor, targetId, type DropTarget } from "./model";
+import { PromptHost } from "./PromptHost";
+import { RevealHost, revealMs } from "./RevealHost";
+import { Riffle } from "./Riffle";
+import { CoinTossHost } from "./CoinTossHost";
+import { KO_STEPS, KoFlights, ghostView, koBatch, koMs, measureFlights, type Flight } from "./knockout";
+import { MulliganHost, mulliganBatch } from "./MulliganHost";
+import { rectOf, useUi, type Rect } from "./ui-store";
+
+// Specific beats general: a Pokémon inside the bench zone wins over the bench, which wins over the open mat.
+const PRIORITY = (id: string) => (id.startsWith("mon:") ? 0 : id === "active" ? 1 : id === "bench" ? 2 : 3);
+const collide: CollisionDetection = (args) => {
+  const hits = pointerWithin(args);
+  return (hits.length ? hits : rectIntersection(args)).sort((a, b) => PRIORITY(String(a.id)) - PRIORITY(String(b.id)));
+};
+const parseTarget = (id: string): DropTarget | "active" | null =>
+  id.startsWith("mon:") ? { kind: "mon", id: id.slice(4) } : id === "bench" ? { kind: "bench" } : id === "play" ? { kind: "play" } : id === "active" ? "active" : null;
+
+export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client: RoomClient; code: string }) {
+  const { view: live, legal: liveLegal, version } = snap.game!;
+  const ui = useUi();
+
+  // ── Cinematics: a Knock Out or the opening mulligans play out before anything else can happen ──
+  const [mountAt] = useState(version);
+  // Animations only run off events that arrived live; history restored after a refresh is log text.
+  const fresh = useMemo(() => snap.log.filter((x) => !x.replayed), [snap.log]);
+  const kb = useMemo(() => koBatch(fresh, version), [fresh, version]);
+  const [koDone, setKoDone] = useState(-1);
+  const [koRun, setKoRun] = useState<{ at: number; step: number; flights: Flight[] }>({ at: -1, step: 0, flights: [] });
+  const koLive = !!kb && kb.at > mountAt && kb.at > koDone;
+  const koStep = koLive && koRun.at === kb.at ? koRun.step : 0;
+  useEffect(() => {
+    if (!koLive || !kb) return;
+    const at = kb.at, d = kb.delay;
+    const t = [
+      setTimeout(() => setKoRun({ at, step: 1, flights: [] }), d + KO_STEPS[0]),
+      setTimeout(() => setKoRun({ at, step: 2, flights: [] }), d + KO_STEPS[1]),
+      setTimeout(() => setKoRun({ at, step: 3, flights: measureFlights(kb) }), d + KO_STEPS[2]),
+      setTimeout(() => setKoDone(at), koMs(kb)),
+    ];
+    return () => t.forEach(clearTimeout);
+  }, [koLive, kb]);
+  const ghosts = useMemo(() => new Set(koLive ? kb.mons.map((x) => x.m.id) : []), [koLive, kb]);
+  const v = useMemo(() => (koLive ? ghostView(live, kb, koStep) : live), [koLive, live, kb, koStep]);
+
+  const mb = useMemo(() => mulliganBatch(fresh, version), [fresh, version]);
+  const [mullDone, setMullDone] = useState(-1);
+  const mullLive = !!mb && mb.at > mullDone;
+  const busy = koLive || mullLive;
+  const legal = useMemo(() => (busy ? [] : liveLegal), [busy, liveLegal]);
+
+  const opp = (1 - v.you) as PlayerId;
+  const me = v.players[v.you];
+  const myPrompt = v.pending.find((p) => p.player === v.you);
+  const settingUp = v.phase === "setup" && !me.setupDone && !myPrompt;
+  const [setup, setSetup] = useState<{ active: string | null; bench: string[] }>({ active: null, bench: [] });
+  const [pile, setPile] = useState<PlayerId | null>(null);
+
+  // New server state: drop stale picks (the card may be gone, the panel may no longer apply).
+  const resetUi = ui.reset;
+  useEffect(() => { resetUi(); }, [version, resetUi]);
+
+  // A zoom stays open across updates (the opponent acting shouldn't close what you're reading) until its card leaves.
+  const zoom = ui.zoom;
+  const zoomGone = !!zoom && (zoom.kind === "hand" ? !(me.hand ?? []).includes(zoom.uid) : zoom.kind === "mon" ? !findMon(v, zoom.id) : !v.cards[zoom.uid]);
+  const setUi = ui.set;
+  useEffect(() => { if (zoomGone) setUi({ zoom: null }); }, [zoomGone, setUi]);
+
+  const act = (a: Action) => { client.act(a); ui.reset(); ui.set({ zoom: null }); };
+
+  // ── What can move where ──────────────────────────────────────────────────
+  const basicsInHand = useMemo(
+    () => new Set((me.hand ?? []).filter((u) => v.cards[u] && isBasicPokemon(card(v.cards[u])))),
+    [me.hand, v.cards],
+  );
+  const playable = useMemo(() => {
+    if (settingUp) return new Set([...basicsInHand].filter((u) => u !== setup.active && !setup.bench.includes(u)));
+    return new Set((me.hand ?? []).filter((u) => playsFor(legal, u).length));
+  }, [settingUp, basicsInHand, setup, me.hand, legal]);
+
+  const moving = ui.dragging ?? ui.handPick;
+  const lit = useMemo(() => {
+    const s = new Set<string>();
+    if (!moving) return s;
+    if (settingUp) {
+      s.add(setup.active ? "bench" : "active");
+      if (setup.active && setup.bench.length < 5) s.add("bench");
+      return s;
+    }
+    for (const p of playsFor(legal, moving)) s.add(targetId(p.target));
+    return s;
+  }, [moving, settingUp, setup, legal]);
+
+  const closeZoom = useCallback(() => setUi({ zoom: null }), [setUi]);
+  // Setup has no `legal` plays: the board places Basics locally until "Siap".
+  const setupPlays = (uid: string): ZoomPlay[] => {
+    if (!playable.has(uid)) return [];
+    const close = { zoom: null, handPick: null };
+    if (!setup.active) return [{ label: "Taruh di Arena", primary: true, run: () => { setSetup({ ...setup, active: uid }); ui.set(close); } }];
+    if (setup.bench.length < 5) return [{ label: "Taruh di Bangku", primary: true, run: () => { setSetup({ ...setup, bench: [...setup.bench, uid] }); ui.set(close); } }];
+    return [];
+  };
+
+  const drop = (uid: string, t: DropTarget | "active") => {
+    if (settingUp) {
+      if (t === "active" && !setup.active) setSetup({ ...setup, active: uid });
+      else if (t !== "active" && t.kind === "bench" && setup.active && setup.bench.length < 5) setSetup({ ...setup, bench: [...setup.bench, uid] });
+      ui.set({ handPick: null });
+      return;
+    }
+    if (t === "active") return;
+    const a = actionForDrop(legal, uid, t);
+    if (a) act(a);
+  };
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 140, tolerance: 6 } }),
+  );
+  const onDragStart = (e: DragStartEvent) => ui.set({ dragging: (e.active.data.current as { uid: string }).uid, handPick: null });
+  const onDragEnd = (e: DragEndEvent) => {
+    const uid = ui.dragging;
+    ui.set({ dragging: null });
+    const t = e.over ? parseTarget(String(e.over.id)) : null;
+    if (uid && t && lit.has(t === "active" ? "active" : targetId(t))) drop(uid, t);
+  };
+
+  // Tap on a Pokémon: finish a picked card's move, a retreat, or zoom it.
+  const retreatCost = legal.find((a) => a.type === "retreat")?.energy.length ?? 0;
+  const retreatReady = !!ui.retreat && ui.retreat.energy.length === retreatCost;
+  const tapMon = (m: InPlay, mine: boolean, from: Rect) => {
+    if (ui.handPick && lit.has(`mon:${m.id}`)) return drop(ui.handPick, { kind: "mon", id: m.id });
+    if (retreatReady && mine) {
+      const i = me.bench.findIndex((b) => b.id === m.id);
+      if (i >= 0) return act({ type: "retreat", benchIndex: i, energy: ui.retreat!.energy });
+    }
+    ui.set({ zoom: { kind: "mon", id: m.id, from }, handPick: null, retreat: null });
+  };
+
+  // Damage numbers from the latest update, shown for a moment.
+  const hits = useMemo(() => {
+    const out = new Map<string, { id: string; amount: number }[]>();
+    fresh.forEach(({ e, v: at }, i) => {
+      if (e.t === "damage" && at.version === version && e.amount > 0) out.set(e.target, [...(out.get(e.target) ?? []), { id: `${version}-${i}`, amount: e.amount }]);
+    });
+    return out;
+  }, [fresh, version]);
+  const [hitsDone, setHitsDone] = useState(-1);
+  useEffect(() => {
+    const t = setTimeout(() => setHitsDone(version), 1400);
+    return () => clearTimeout(t);
+  }, [version]);
+  const hitsFor = (id: string) => (ghosts.has(id) ? (koStep === 1 ? hits.get(id) ?? [] : []) : hitsDone === version ? [] : hits.get(id) ?? []);
+
+  // Last deck shuffle per player (version), and how long it should wait: an opponent's reveal in the same update plays first.
+  const shuffles = useMemo(() => {
+    const out = [{ at: -1, delay: 0 }, { at: -1, delay: 0 }];
+    for (const { e, v: after } of fresh) {
+      if (e.t !== "shuffle") continue;
+      const shown = fresh.filter((x) => x.v.version === after.version && x.e.t === "move" && x.e.reveal && x.e.player !== v.you)
+        .reduce((n, x) => n + (x.e.t === "move" ? x.e.keys.length : 0), 0);
+      out[e.player] = { at: after.version, delay: shown ? revealMs(shown) : 0 };
+    }
+    return out;
+  }, [fresh, v.you]);
+
+  const detailMon = zoom?.kind === "mon" ? findMon(v, zoom.id) : null;
+  const panelMon = detailMon ?? (v.phase === "playing" ? me.active : null);
+  const endTurn = legal.find((a) => a.type === "endTurn");
+  const pickedZone = ui.handPick && !settingUp ? playsFor(legal, ui.handPick).find((p) => p.target.kind !== "mon") : undefined;
+  const oppSeat = snap.room?.seats[opp];
+  const myTurn = v.phase === "playing" && v.current === v.you && !v.pending.length;
+
+  // Abilities on your turn: usable now (from `legal`) vs already used this turn (from the turn flags).
+  const abilityState = (m: InPlay, mine: boolean) => {
+    if (!mine || v.phase !== "playing" || v.current !== v.you) return null;
+    if (legal.some((a) => a.type === "useAbility" && a.pokemon === m.id)) return "ready" as const;
+    return v.flags.abilitiesUsed.some((k) => k.startsWith(`${m.id}:`)) ? ("used" as const) : null;
+  };
+  const slot = (m: InPlay, mine: boolean, size: "active" | "bench") => (
+    <MonSlot key={m.id} v={v} m={m} size={size} ko={ghosts.has(m.id) ? (koStep >= 3 ? "gone" : koStep === 2 ? "ko" : undefined) : undefined} lit={lit.has(`mon:${m.id}`) || (!!ui.retreat && mine && size === "bench")} ability={abilityState(m, mine)}
+      picked={detailMon?.id === m.id} hits={hitsFor(m.id)} onClick={(from) => tapMon(m, mine, from)} />
+  );
+
+  return (
+    <DndContext sensors={sensors} collisionDetection={collide} onDragStart={onDragStart} onDragEnd={onDragEnd} onDragCancel={() => ui.set({ dragging: null })}>
+      <div className="flex h-dvh w-full gap-4 overflow-clip bg-[#0B1020] text-[#EEF1F8] [--active-w:92px] [--bench-w:52px] [--hand-w:74px] [--pile-w:40px] [--prize-w:22px]
+        md:[--active-w:112px] md:[--bench-w:66px] md:[--hand-w:90px] md:[--pile-w:50px] md:[--prize-w:24px]
+        lg:px-4 lg:pt-3 lg:[--active-w:104px] lg:[--bench-w:64px] lg:[--hand-w:96px] lg:[--pile-w:52px]">
+
+        <div className="relative flex min-w-0 flex-[999_1_0] flex-col">
+          <TopBar code={code} snap={snap} v={v} opp={opp} name={oppSeat?.name ?? "Lawan"} myTurn={myTurn} />
+
+          {/* overflow-clip, not hidden: a focused hand card must not scroll the board. */}
+          <div className="relative flex min-h-0 flex-1 flex-col overflow-clip bg-[#0D3B27] lg:rounded-[18px]">
+            {/* Opponent's hand: card backs peeking from the top edge. */}
+            <div className="relative flex h-6 shrink-0 justify-center overflow-hidden md:h-7">
+              <div className="flex -translate-y-1/2">
+                {Array.from({ length: Math.min(v.players[opp].handCount, 12) }, (_, i) => (
+                  <CardFace key={i} cardKey={null} width="var(--pile-w)" style={{ marginLeft: i ? "calc(var(--pile-w) * -0.6)" : 0 }} />
+                ))}
+              </div>
+              <span className="num-outline absolute top-0.5 left-1/2 -translate-x-1/2 text-lg font-medium">{v.players[opp].handCount}</span>
+            </div>
+
+            <Mat>
+              {/* Opponent */}
+              <Prizes count={v.players[opp].prizeCount} />
+              <BenchRow>
+                {v.players[opp].bench.map((m) => slot(m, false, "bench"))}
+                {!v.players[opp].setupDone && v.players[opp].benchCount === 0 && <span className="self-center text-xs text-emerald-200/70">Lawan sedang menyiapkan…</span>}
+                {v.players[opp].bench.length === 0 && v.players[opp].benchCount > 0 && Array.from({ length: v.players[opp].benchCount }, (_, i) => <CardFace key={i} cardKey={null} width="var(--bench-w)" />)}
+              </BenchRow>
+              <Piles p={v.players[opp]} who={opp} v={v} shuffle={shuffles[opp]} onTrash={() => setPile(opp)} />
+
+              <div />
+              <div className="flex justify-center pb-2">
+                {v.players[opp].active ? slot(v.players[opp].active, false, "active")
+                  : <CardFace cardKey={null} width="var(--active-w)" className={v.players[opp].setupDone || v.phase !== "setup" ? "opacity-0" : ""} />}
+              </div>
+              <div />
+
+              {/* Middle line: actions */}
+              <div className="col-span-3 flex min-h-12 items-center justify-end gap-2 px-1">
+                {retreatReady && (
+                  <span className="mr-auto flex items-center gap-2 rounded-2xl bg-sky-950/90 py-1.5 pr-1.5 pl-3 text-xs font-semibold text-sky-100 shadow-lg">
+                    Ketuk Pokémon di Bangku untuk maju
+                    <button type="button" onClick={() => ui.set({ retreat: null })} className="h-8 rounded-xl bg-white/10 px-3">Batal</button>
+                  </span>
+                )}
+                {pickedZone && (
+                  <button type="button" onClick={() => act(pickedZone.action)}
+                    className="h-11 rounded-2xl bg-white/90 px-4 text-sm font-bold text-slate-950 shadow-lg">
+                    {pickedZone.target.kind === "bench" ? "Taruh di Bangku" : "Mainkan"}
+                  </button>
+                )}
+                {settingUp && (
+                  <button type="button" disabled={!setup.active} onClick={() => setup.active && act({ type: "setup", active: setup.active, bench: setup.bench })}
+                    className="h-12 rounded-2xl bg-[#F5C443] px-6 text-base font-extrabold text-[#1A1404] shadow-[0_8px_20px_rgba(0,0,0,.4)] disabled:opacity-40">
+                    Siap
+                  </button>
+                )}
+                {endTurn && (
+                  <button type="button" onClick={() => act(endTurn)}
+                    className="h-12 rounded-2xl bg-[#F5C443] px-6 text-base font-extrabold text-[#1A1404] shadow-[0_8px_20px_rgba(0,0,0,.4)] md:h-[52px] md:px-8">
+                    Selesai
+                  </button>
+                )}
+              </div>
+
+              {/* You */}
+              <div />
+              <div className="flex justify-center pt-1 pb-2">
+                {settingUp ? <SetupActive uid={setup.active} v={v} lit={lit.has("active")} onTap={() => ui.handPick && !setup.active ? drop(ui.handPick, "active") : setSetup({ active: null, bench: [] })} />
+                  : me.active ? slot(me.active, true, "active")
+                  : <div className="aspect-[63/88] rounded-[6%] border-[1.5px] border-dashed border-emerald-400/40" style={{ width: "var(--active-w)" }} />}
+              </div>
+              <Piles p={me} who={v.you} v={v} shuffle={shuffles[v.you]} onTrash={() => setPile(v.you)} />
+
+              <Prizes count={me.prizeCount} />
+              <BenchZone lit={lit.has("bench")} onTap={() => ui.handPick && lit.has("bench") && drop(ui.handPick, { kind: "bench" })}>
+                {settingUp
+                  ? setup.bench.map((u) => (
+                    <button key={u} type="button" onClick={() => setSetup({ ...setup, bench: setup.bench.filter((x) => x !== u) })} aria-label={`Kembalikan ${card(v.cards[u]).nameId} ke tangan`}>
+                      <motion.div layoutId={u}><CardFace cardKey={v.cards[u]} width="var(--bench-w)" /></motion.div>
+                    </button>
+                  ))
+                  : me.bench.map((m) => slot(m, true, "bench"))}
+              </BenchZone>
+              <div />
+            </Mat>
+
+            {settingUp && (
+              <p className="pointer-events-none absolute inset-x-0 bottom-[calc(var(--hand-w)*0.95)] z-10 text-center text-xs font-semibold text-emerald-100">
+                {setup.active ? "Tambahkan Pokémon Dasar ke Bangku (opsional), lalu tekan Siap." : "Seret Pokémon Dasar ke Arena."}
+              </p>
+            )}
+
+            <div className="relative z-20 mt-auto">
+              <Hand v={v} playable={playable} picked={ui.handPick} hidden={mullLive ? new Set(me.hand ?? []) : settingUp ? new Set([setup.active, ...setup.bench].filter((x): x is string => !!x)) : undefined}
+                onOpen={(uid, from) => ui.set({ zoom: { kind: "hand", uid, from }, handPick: null, retreat: null })} />
+            </div>
+          </div>
+        </div>
+
+        {/* Desktop side panel: detail + log. */}
+        <aside className="hidden w-[340px] shrink-0 flex-col gap-3 pb-3 lg:flex">
+          <div className="rounded-2xl bg-[#151B2E] p-4">
+            {panelMon ? <DetailPanel v={v} m={panelMon} legal={legal} act={act} />
+              : <p className="text-sm text-slate-400">Ketuk Pokémon untuk melihat serangan dan kemampuannya.</p>}
+          </div>
+          <div className="flex min-h-0 flex-1 flex-col gap-2 rounded-2xl bg-[#151B2E] p-4">
+            <h3 className="text-sm font-bold">Log</h3>
+            <GameLog log={snap.log} />
+            <Concede act={act} />
+          </div>
+        </aside>
+      </div>
+
+      {/* Phone / tablet: log as a drawer. */}
+      <AnimatePresence>
+        {ui.logOpen && (
+          <motion.div key="log" initial={{ x: "100%" }} animate={{ x: 0 }} exit={{ x: "100%" }}
+            className="fixed inset-y-0 right-0 z-40 flex w-[85vw] max-w-sm flex-col gap-2 bg-[#151B2E] p-4 text-[#EEF1F8] shadow-2xl lg:hidden">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-bold">Log</h3>
+              <button type="button" className="text-sm text-slate-400" onClick={() => ui.set({ logOpen: false })}>Tutup</button>
+            </div>
+            <GameLog log={snap.log} />
+            <Concede act={act} />
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {pile !== null && <PileViewer v={v} p={pile} onClose={() => setPile(null)} onOpen={(uid, from) => ui.set({ zoom: { kind: "card", uid, from } })} />}
+      {/* Hidden (not closed) while a retreat waits for its bench tap. */}
+      {zoom && !zoomGone && !retreatReady && (
+        <CardZoom key={zoom.kind === "mon" ? zoom.id : zoom.uid} z={zoom} v={v} legal={legal} act={act}
+          setupPlays={settingUp && zoom.kind === "hand" ? setupPlays(zoom.uid) : undefined}
+          pickOnBoard={(uid) => ui.set({ handPick: uid, zoom: null })}
+          onClose={closeZoom} />
+      )}
+      <RevealHost v={v} log={fresh} name={oppSeat?.name || "Lawan"} />
+      <CoinTossHost v={v} log={fresh}
+        names={[snap.room?.seats[0]?.name || "Pemain 1", snap.room?.seats[1]?.name || "Pemain 2"]}
+        decks={[snap.room?.seats[0]?.deck ?? null, snap.room?.seats[1]?.deck ?? null]} />
+      {koLive && koStep === 3 && <KoFlights key={kb.at} flights={koRun.flights} />}
+      {mullLive && <MulliganHost key={mb.at} batch={mb} v={v} names={[snap.room?.seats[0]?.name || "Pemain 1", snap.room?.seats[1]?.name || "Pemain 2"]} onDone={() => setMullDone(mb.at)} />}
+      {!busy && myPrompt && v.phase !== "finished" && <PromptHost key={myPrompt.id} v={v} pr={myPrompt} act={act} />}
+      {!busy && v.phase === "finished" && <Result v={v} snap={snap} client={client} />}
+
+      <DragOverlay dropAnimation={null}>
+        {ui.dragging ? <CardFace cardKey={v.cards[ui.dragging] ?? null} width="var(--hand-w)" className="rotate-3 shadow-2xl" /> : null}
+      </DragOverlay>
+    </DndContext>
+  );
+}
+
+// ── Layout pieces ───────────────────────────────────────────────────────────
+
+/** The playmat grid with the Poké Ball outline behind it; your half is the "play" drop zone for Trainers. */
+function Mat({ children }: { children: ReactNode }) {
+  const lit = useUi((s) => !!(s.dragging ?? s.handPick));
+  const { setNodeRef, isOver } = useDroppable({ id: "play" });
+  return (
+    <div ref={setNodeRef} className={`relative isolate grid grid-cols-[52px_minmax(0,1fr)_52px] items-center gap-x-1.5 gap-y-1.5 px-2 pt-1 transition md:grid-cols-[72px_minmax(0,1fr)_72px] lg:grid-cols-[180px_minmax(0,1fr)_180px] lg:gap-x-3 lg:px-4 ${isOver && lit ? "bg-white/5" : ""}`}>
+      <svg viewBox="0 0 100 100" aria-hidden className="absolute top-1/2 left-1/2 -z-10 size-[370px] -translate-1/2 md:size-[520px] lg:size-[600px]">
+        <path d="M4 50 A46 46 0 0 1 96 50 Z" fill="rgba(226,59,59,.22)" />
+        <circle cx="50" cy="50" r="46" fill="none" stroke="rgba(190,235,208,.22)" strokeWidth="1.6" />
+        <path d="M4 50 H37 M63 50 H96" stroke="rgba(190,235,208,.22)" strokeWidth="1.6" />
+        <circle cx="50" cy="50" r="13" fill="#0D3B27" stroke="rgba(190,235,208,.22)" strokeWidth="1.6" />
+        <circle cx="50" cy="50" r="6.5" fill="none" stroke="rgba(190,235,208,.22)" strokeWidth="1.6" />
+      </svg>
+      {children}
+    </div>
+  );
+}
+
+const benchBox = "flex min-h-[calc(var(--bench-w)*1.4+20px)] w-full max-w-[460px] flex-wrap items-center justify-center gap-x-3 gap-y-3 rounded-[14px] border-[1.5px] px-2.5 pt-3 pb-3.5 transition";
+
+function BenchRow({ children }: { children: ReactNode }) {
+  return <div className="flex justify-center"><div className={`${benchBox} border-emerald-200/25 bg-[rgba(5,30,18,.45)]`}>{children}</div></div>;
+}
+
+function BenchZone({ lit, onTap, children }: { lit: boolean; onTap: () => void; children: ReactNode }) {
+  const { setNodeRef, isOver } = useDroppable({ id: "bench", disabled: !lit });
+  return (
+    <div className="flex justify-center">
+      <div ref={setNodeRef} onClick={onTap}
+        className={`${benchBox} ${isOver ? "border-white bg-white/10" : lit ? "border-[#F5C443] bg-[#F5C443]/10" : "border-emerald-200/35 bg-[rgba(5,30,18,.45)]"}`}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function SetupActive({ uid, v, lit, onTap }: { uid: string | null; v: PlayerView; lit: boolean; onTap: () => void }) {
+  const { setNodeRef, isOver } = useDroppable({ id: "active", disabled: !lit });
+  return (
+    <button ref={setNodeRef} type="button" onClick={onTap} aria-label={uid ? "Kembalikan Pokémon Arena ke tangan" : "Arena"}
+      className={`flex aspect-[63/88] items-center justify-center rounded-[6%] border-[1.5px] border-dashed text-xs font-semibold ${isOver ? "border-white bg-white/10" : lit ? "border-[#F5C443] bg-[#F5C443]/10 text-[#F5C443]" : "border-emerald-300/50 text-emerald-200/80"}`}
+      style={{ width: "var(--active-w)" }}>
+      {uid ? <motion.div layoutId={uid} className="w-full"><CardFace cardKey={v.cards[uid]} width="100%" big /></motion.div> : "Arena"}
+    </button>
+  );
+}
+
+/** Prize cards: 2×3 on phones, one row on desktop; taken ones are dashed slots. */
+function Prizes({ count }: { count: number }) {
+  return (
+    <div className="grid grid-cols-2 justify-center gap-[3px] justify-self-center lg:flex lg:gap-1" aria-label={`${count} kartu Hadiah tersisa`}>
+      {Array.from({ length: 6 }, (_, i) => (
+        <div key={i} className={`aspect-[24/34] rounded-[3px] ${i < count ? "card-back" : "border border-dashed border-emerald-600/70"}`} style={{ width: "var(--prize-w)" }} />
+      ))}
+    </div>
+  );
+}
+
+function Piles({ p, who, v, shuffle, onTrash }: { p: PlayerView["players"][number]; who: PlayerId; v: PlayerView; shuffle: { at: number; delay: number }; onTrash: () => void }) {
+  const top = p.discard[p.discard.length - 1];
+  return (
+    <div className="flex flex-col items-center gap-2 justify-self-center lg:flex-row lg:gap-3">
+      <DeckPile count={p.deckCount} shuffle={shuffle} />
+      <button type="button" onClick={onTrash} data-trash={who} aria-label={`Trash ${p.discard.length} kartu`}
+        className="relative flex aspect-[63/88] items-center justify-center overflow-hidden rounded-[5px] border border-emerald-600/70 bg-[#0b1020]/35" style={{ width: "var(--pile-w)" }}>
+        {top && <CardFace cardKey={v.cards[top] ?? null} width="100%" className="absolute inset-0 opacity-60" />}
+        <span className="num-outline relative text-xl font-medium">{p.discard.length}</span>
+      </button>
+    </div>
+  );
+}
+
+/** The deck: a card-back stack with its count; riffles when it gets shuffled (not for shuffles before this board mounted). */
+function DeckPile({ count, shuffle }: { count: number; shuffle: { at: number; delay: number } }) {
+  const [atMount] = useState(shuffle.at);
+  const reduce = useReducedMotion();
+  const play = shuffle.at !== atMount && !reduce;
+  return (
+    <div className="card-back relative flex aspect-[63/88] items-center justify-center rounded-[5px] shadow-[2px_2px_0_#1E2A4C,4px_4px_0_#16203C]" style={{ width: "var(--pile-w)" }} aria-label={`Deck ${count} kartu`}>
+      {play && <Riffle key={shuffle.at} delay={shuffle.delay / 1000} />}
+      <span className="num-outline relative z-10 text-xl font-medium">{count}</span>
+    </div>
+  );
+}
+
+function TopBar({ code, snap, v, opp, name, myTurn }: { code: string; snap: RoomSnapshot; v: PlayerView; opp: PlayerId; name: string; myTurn: boolean }) {
+  const set = useUi((s) => s.set);
+  const now = useNow();
+  const forfeit = snap.room?.forfeitAt[opp];
+  const oppDeciding = v.pending.some((p) => p.player !== v.you);
+  const status = v.phase === "finished" ? "Selesai" : oppDeciding ? "Menunggu lawan…" : v.pending.length ? "Pilihanmu"
+    : v.phase === "setup" ? (v.players[v.you].setupDone ? "Menunggu lawan siap…" : "Persiapan") : myTurn ? "Giliranmu" : "Giliran lawan";
+  return (
+    <div className="flex h-9 shrink-0 items-center gap-2.5 bg-[#0B1020] px-2.5 lg:h-8 lg:px-0 lg:pb-1.5">
+      <span className="flex size-6 items-center justify-center rounded-full bg-[#4A3A7A] text-[11px] font-bold lg:size-7">{name.slice(0, 1).toUpperCase()}</span>
+      <span className="truncate text-[13px] font-semibold lg:text-sm">{name}{snap.room?.seats[opp]?.connected === false && <span className="ml-1 text-amber-400">(terputus)</span>}</span>
+      <span className="flex-1" />
+      {forfeit != null && <span className="text-xs text-amber-400">menang otomatis {fmt(Math.max(0, forfeit - now))}</span>}
+      <span className={`text-xs ${myTurn ? "font-semibold text-[#F5C443]" : "text-slate-400"}`}>
+        <span className="hidden sm:inline">Room {code} · </span>{v.phase === "playing" ? `Giliran ${v.turn} · ` : ""}{status}
+      </span>
+      <span className={`size-2 rounded-full ${snap.status === "open" ? "bg-green-400" : "animate-pulse bg-amber-400"}`} title={snap.status === "open" ? "Tersambung" : "Menyambung ulang…"} />
+      <button type="button" aria-label="Log pertandingan" onClick={() => set({ logOpen: true })}
+        className="flex size-[30px] items-center justify-center rounded-lg bg-[#151B2E] lg:hidden">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d="M4 6h16M4 12h16M4 18h10" /></svg>
+      </button>
+    </div>
+  );
+}
+
+function Concede({ act }: { act: (a: Action) => void }) {
+  return (
+    <button type="button" className="h-10 shrink-0 rounded-xl border border-[#2A3350] text-[13px] font-semibold text-slate-400"
+      onClick={() => confirm("Yakin menyerah?") && act({ type: "concede" })}>
+      Menyerah
+    </button>
+  );
+}
+
+function PileViewer({ v, p, onClose, onOpen }: { v: PlayerView; p: PlayerId; onClose: () => void; onOpen: (uid: string, from: Rect) => void }) {
+  const cards = [...v.players[p].discard].reverse();
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/55 md:items-center" onClick={onClose} role="dialog" aria-modal="true" aria-label="Isi Trash">
+      <div className="max-h-[80vh] w-full overflow-y-auto rounded-t-3xl bg-[#151B2E] p-5 md:max-w-2xl md:rounded-3xl" onClick={(e) => e.stopPropagation()}>
+        <div className="mb-3 flex justify-between">
+          <h2 className="font-bold">Trash {p === v.you ? "kamu" : "lawan"} · {cards.length}</h2>
+          <button type="button" className="text-sm text-slate-400" onClick={onClose}>Tutup</button>
+        </div>
+        {cards.length === 0 ? <p className="text-sm text-slate-400">Kosong.</p> : (
+          <div className="grid grid-cols-4 gap-2 sm:grid-cols-6">
+            {cards.map((u) => (
+              <button key={u} type="button" onClick={(e) => onOpen(u, rectOf(e.currentTarget))} aria-label={v.cards[u] ? card(v.cards[u]).nameId : "Kartu"} className="rounded-[5%]">
+                <CardFace cardKey={v.cards[u] ?? null} width="100%" />
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function Result({ v, snap, client }: { v: PlayerView; snap: RoomSnapshot; client: RoomClient }) {
+  const won = v.winner === v.you;
+  const voted = snap.seat !== null && snap.room?.rematch[snap.seat];
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+      <motion.div initial={{ scale: 0.85, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
+        className="flex w-full max-w-sm flex-col items-center gap-3 rounded-3xl bg-[#151B2E] p-6 text-center text-[#EEF1F8]">
+        <p className={`font-[family-name:var(--font-display)] text-3xl font-bold ${v.winner === "draw" ? "" : won ? "text-[#F5C443]" : "text-slate-300"}`}>
+          {v.winner === "draw" ? "Seri" : won ? "Kamu menang!" : "Kamu kalah"}
+        </p>
+        <p className="text-sm text-slate-400">{v.winReason && WIN_REASON[v.winReason]}</p>
+        <button type="button" disabled={!!voted} onClick={() => client.send({ t: "rematch" })}
+          className="mt-2 h-12 w-full rounded-2xl bg-[#F5C443] font-bold text-slate-950 disabled:opacity-50">
+          {voted ? "Menunggu lawan…" : "Main lagi"}
+        </button>
+      </motion.div>
+    </div>
+  );
+}
+
+function useNow(every = 1000) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), every);
+    return () => clearInterval(id);
+  }, [every]);
+  return now;
+}
+const fmt = (ms: number) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, "0")}`;

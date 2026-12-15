@@ -6,8 +6,8 @@
  * GET /api/deck?id=charizard-ex
  */
 
-import { PREBUILT_DECKS, getDeck } from "@/data/decks";
-import { expandDeck } from "@/data/buildDeck";
+import { PREBUILT_DECKS, getDeck } from "@/legacy/data/decks";
+import { expandDeck } from "@/legacy/data/buildDeck";
 
 export async function GET(request: Request) {
   const id = new URL(request.url).searchParams.get("id");
