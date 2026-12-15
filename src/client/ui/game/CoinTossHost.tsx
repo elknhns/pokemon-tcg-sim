@@ -50,13 +50,18 @@ export function CoinTossHost({ v, log, names, decks }: { v: PlayerView; log: Log
   const [seen, setSeen] = useState(-1);
   // Coins landed so far, tied to the toss (a new toss starts again from 0 without a reset).
   const [count, setCount] = useState({ at: -1, n: 0 });
+  // Coins in the air or landed: each one appears only when it's thrown, so the row doesn't give away how many are coming.
+  const [thrown, setThrown] = useState({ at: -1, n: 0 });
   const showing = !!toss && toss.at > seen;
 
   // Count coins as they land, then close.
   useEffect(() => {
     if (!showing || !toss) return;
     const n = toss.flips.length;
-    const timers = reduce ? [] : toss.flips.map((_, i) => setTimeout(() => setCount({ at: toss.at, n: i + 1 }), (i * STEP + FLIP) * 1000));
+    const timers = reduce ? [] : toss.flips.flatMap((_, i) => [
+      setTimeout(() => setThrown({ at: toss.at, n: i + 1 }), i * STEP * 1000),
+      setTimeout(() => setCount({ at: toss.at, n: i + 1 }), (i * STEP + FLIP) * 1000),
+    ]);
     timers.push(setTimeout(() => setSeen(toss.at), reduce ? HOLD_MS : ((n - 1) * STEP + FLIP) * 1000 + HOLD_MS));
     return () => timers.forEach(clearTimeout);
   }, [showing, toss, reduce]);
@@ -67,7 +72,9 @@ export function CoinTossHost({ v, log, names, decks }: { v: PlayerView; log: Log
   const tails = landed - heads;
   const deck = decks[toss.player];
   const coin = DECK_META[deck ?? "charizard"].coin;
-  const size = toss.flips.length > 6 ? 46 : toss.flips.length > 3 ? 58 : 72;
+  const inAir = reduce ? toss.flips.length : thrown.at === toss.at ? thrown.n : 0;
+  // One size for every toss: a size picked by the count would tell it too (and "flip until tails" may stop at one).
+  const size = 56;
   const who = toss.player === v.you ? "Kamu" : names[toss.player];
 
   return (
@@ -77,12 +84,13 @@ export function CoinTossHost({ v, log, names, decks }: { v: PlayerView; log: Log
         <p className="m-0 text-sm font-semibold text-[#A7B0C6]">
           {who} lempar koin{toss.what ? <> · <span className="text-[#F5C443]">{toss.what}</span></> : ""}
         </p>
-        <div className="flex flex-wrap justify-center gap-2.5" style={{ perspective: 600 }}>
-          {toss.flips.map((h, i) => (
+        {/* Left-aligned and growing coin by coin: a centred row would show the total as soon as it opens. */}
+        <div className="flex w-full flex-wrap justify-start gap-2.5" style={{ perspective: 600, minHeight: size }}>
+          {toss.flips.slice(0, inAir).map((h, i) => (
             <motion.div key={i} className="relative" style={{ width: size, height: size, transformStyle: "preserve-3d" }}
               initial={reduce ? false : { opacity: 0, y: -40, rotateX: 0, scale: 0.6 }}
               animate={{ opacity: 1, y: [-40, -size * 0.9, 0], rotateX: 360 * 3 + (h ? 0 : 180), scale: 1 }}
-              transition={{ delay: i * STEP, duration: FLIP, ease: "easeOut", y: { delay: i * STEP, duration: FLIP, times: [0, 0.45, 1] } }}>
+              transition={{ duration: FLIP, ease: "easeOut", y: { duration: FLIP, times: [0, 0.45, 1] } }}>
               <CoinFace coin={coin} size={size} style={{ position: "absolute", backfaceVisibility: "hidden" }} />
               <CoinBack size={size} style={{ position: "absolute", backfaceVisibility: "hidden", transform: "rotateX(180deg)" }} />
             </motion.div>
