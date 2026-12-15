@@ -149,6 +149,9 @@
    (bench + active, twice) plus the middle line, top bar, opponent's hand strip
    and your hand take ~313px; the rest is shared by Active and Bench cards
    (a Bench card is 0.62 of an Active one, both 88:63 tall). */
+/* Phones and tablets set --active-w on the board itself (GameScreen): only
+   the Active cards follow the height there, as the Bench is limited by the
+   width. */
 @media (min-width: 64rem) {
   .board-size {
     --active-w: clamp(104px, calc((100dvh - 313px) * 0.205), 190px);
