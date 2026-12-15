@@ -389,8 +389,8 @@ describe("Pokémon", () => {
     s = ability(s, "munkidori");
     s = pick(s, "tynamo");
     s = number(s, 3);
-    expect(s.players[0].prizes).toHaveLength(5);
-    expect(top(s)).toMatchObject({ kind: "promote", player: 1 });
+    expect(top(s)).toMatchObject({ kind: "takePrize", player: 0, count: 1 });
+    expect(s.pending[1]).toMatchObject({ kind: "promote", player: 1 });
   });
 
   it("Oricorio ex — Excited Turbo: Fire to a Benched Fire Pokémon, as often as you like, needs a Fire Mega", () => {
@@ -464,8 +464,19 @@ describe("Pokémon", () => {
     const deck = ["water-energy", "water-energy", "water-energy", "water-energy", "water-energy", "dawn", "hilda"];
     let s = board({ active: "tatsugiri", deck });
     s = ability(s, "tatsugiri"); // Hilda is 7th from the top: only Dawn is offered
+    expect(top(s)).toMatchObject({ kind: "effectChoose", shown: s.players[0].deck.slice(0, 6) });
     s = pick(s, "dawn");
     expect(keys(s, s.players[0].hand)).toEqual(["dawn"]);
+    // No Supporter in the top 6: the player still gets to see the 6 cards.
+    let miss = board({ active: "tatsugiri", deck: ["water-energy", "water-energy", "water-energy", "water-energy", "water-energy", "water-energy", "dawn"] });
+    miss = ability(miss, "tatsugiri");
+    const seen = top(miss);
+    expect(seen).toMatchObject({ kind: "effectChoose", options: [], min: 0, max: 0 });
+    expect(seen.kind === "effectChoose" && seen.shown).toHaveLength(6);
+    expect(viewFor(miss, 1).pending[0]).toMatchObject({ options: [], shown: [] }); // hidden from the opponent
+    miss = pick(miss);
+    expect(miss.players[0].hand).toEqual([]);
+    expect(miss.pending).toEqual([]);
     const benched = board({ bench: ["tatsugiri"], deck });
     expect(rejected(benched, 0, { type: "useAbility", pokemon: benched.players[0].bench[0].id, ability: 0 })).toMatch(/can't use/);
   });
@@ -741,7 +752,7 @@ describe("Tools and Special Energy", () => {
     let s = board({ active: { key: "reshiram", energy: "RRRR" } }, { active: { key: "carvanha", tool: "punk-helmet" }, bench: ["toxel"] });
     s = attack(s, 1);
     expect(s.players[0].active!.damage).toBe(60 + 40);
-    expect(s.players[0].prizes).toHaveLength(5); // Carvanha was KO'd
+    expect(top(s)).toMatchObject({ kind: "takePrize", player: 0, count: 1 }); // Carvanha was KO'd
     let n = board({ active: { key: "reshiram", energy: "RRRR" } }, { active: { key: "dratini", tool: "punk-helmet" }, bench: ["toxel"] });
     n = attack(n, 1);
     expect(n.players[0].active!.damage).toBe(60); // not a Darkness Pokémon

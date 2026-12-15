@@ -56,7 +56,10 @@ export function placeSetup(ctx: Ctx, p: PlayerId, activeUid: string, benchUids: 
   ctx.ev.push({ t: "setup", player: p });
 
   if (s.players.every((x) => x.setupDone)) {
-    for (const x of s.players) x.prizes = x.deck.splice(0, PRIZE_COUNT);
+    for (const x of s.players) {
+      x.prizes = x.deck.splice(0, PRIZE_COUNT);
+      x.prizeHoles = [];
+    }
     ctx.ev.push({ t: "prizesSet" });
     // Each player may draw 1 card per extra mulligan their opponent took.
     for (const q of [0, 1] as PlayerId[]) {

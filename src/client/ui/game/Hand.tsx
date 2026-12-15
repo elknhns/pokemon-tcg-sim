@@ -46,7 +46,7 @@ export function Hand({ v, playable, picked, onOpen, hidden }: {
   const total = box.card + step * Math.max(0, n - 1) + 2 * spread;
 
   return (
-    <div ref={ref} className="pointer-events-none relative h-[calc(var(--hand-w)*0.9)] w-full" onMouseLeave={() => setHover(null)}>
+    <div ref={ref} className="pointer-events-none relative h-[calc(var(--hand-w)*0.9)] w-full" onMouseLeave={() => setHover(null)} data-hand-anchor={v.you}>
       <span className="num-outline absolute -top-1 left-1/2 z-30 -translate-x-1/2 text-xl font-medium">{n}</span>
       <div className="absolute bottom-0 left-1/2 h-full -translate-x-1/2" style={{ width: total }}>
         {hand.map((uid, i) => {
@@ -72,6 +72,7 @@ function HandCard({ uid, cardKey, left, z, up, playable, picked, onHover, onOpen
       ref={setNodeRef}
       layoutId={uid}
       type="button"
+      data-card={uid}
       {...attributes}
       {...listeners}
       onMouseEnter={onHover}

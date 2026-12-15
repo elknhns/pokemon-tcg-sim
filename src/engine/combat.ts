@@ -142,12 +142,39 @@ export function resolveKnockOuts(ctx: Ctx): void {
       if (pl.active === mon) pl.active = null;
       else pl.bench = pl.bench.filter((b) => b !== mon);
       ctx.ev.push({ t: "ko", player: p, pokemon: mon.id });
-      const taker = s.players[other(p)];
-      const taken = taker.prizes.splice(0, prizeValue(top));
-      taker.hand.push(...taken);
-      ctx.ev.push({ t: "prizeTaken", player: other(p), count: taken.length });
+      owePrizes(ctx, other(p), prizeValue(top));
     }
   }
+  checkWin(ctx);
+}
+
+/** The taker picks their Prize cards face down; merges with a prize prompt still open. */
+function owePrizes(ctx: Ctx, taker: PlayerId, n: number): void {
+  const open = ctx.s.pending.find((x) => x.kind === "takePrize" && x.player === taker);
+  if (open && open.kind === "takePrize") open.count += n;
+  else pushPrompt(ctx, { kind: "takePrize", player: taker, count: n });
+}
+
+/** Slots (0-5) that still hold a Prize card, in the same order as `prizes`. */
+export function prizeSlots(pl: { prizes: string[]; prizeHoles?: number[] }): number[] {
+  const holes = new Set(pl.prizeHoles ?? []);
+  const out: number[] = [];
+  for (let i = 0; out.length < pl.prizes.length && i < 64; i++) if (!holes.has(i)) out.push(i);
+  return out;
+}
+
+export function takePrize(ctx: Ctx, p: PlayerId, slots: number[], owed: number): void {
+  const pl = ctx.s.players[p];
+  const open = prizeSlots(pl);
+  const need = Math.min(owed, pl.prizes.length);
+  assert(slots.length === need, `Pick ${need} Prize card(s)`);
+  assert(new Set(slots).size === slots.length && slots.every((x) => open.includes(x)), "Pick face-down Prize cards");
+  const idx = slots.map((x) => open.indexOf(x));
+  const cards = idx.map((i) => pl.prizes[i]);
+  pl.prizes = pl.prizes.filter((_, i) => !idx.includes(i));
+  pl.prizeHoles = [...(pl.prizeHoles ?? []), ...slots];
+  pl.hand.push(...cards);
+  ctx.ev.push({ t: "prizeTaken", player: p, count: cards.length, slots, cards });
   checkWin(ctx);
 }
 

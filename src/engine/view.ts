@@ -5,6 +5,7 @@
  */
 
 import type { DeckId } from "@/data/card-data";
+import { prizeSlots } from "./combat";
 import { inPlay } from "./core";
 import { other, type ActiveEffect, type GameEvent, type GameState, type InPlay, type PlayerId, type Prompt, type TurnFlags } from "./types";
 
@@ -16,6 +17,8 @@ export interface PublicPlayer {
   handCount: number;
   discard: string[];
   prizeCount: number;
+  /** Slots (0-5) still holding a face-down Prize card. */
+  prizeSlots: number[];
   /** Null while the opponent's setup is still face-down. */
   active: InPlay | null;
   bench: InPlay[];
@@ -57,7 +60,7 @@ export function viewFor(s: GameState, you: PlayerId): PlayerView {
     return {
       deckId: pl.deckId, deckCount: pl.deck.length,
       hand: own ? [...pl.hand] : null, handCount: pl.hand.length,
-      discard: [...pl.discard], prizeCount: pl.prizes.length,
+      discard: [...pl.discard], prizeCount: pl.prizes.length, prizeSlots: prizeSlots(pl),
       active: showField ? pl.active : null,
       bench: showField ? pl.bench : [],
       benchCount: pl.bench.length,
@@ -69,10 +72,10 @@ export function viewFor(s: GameState, you: PlayerId): PlayerView {
   const pending = s.pending.map((pr) => {
     if (pr.kind !== "effectChoose") return pr;
     if (pr.player === you) {
-      pr.options.forEach((u) => s.cards[u] && (cards[u] = s.cards[u].key));
+      [...pr.options, ...(pr.shown ?? [])].forEach((u) => s.cards[u] && (cards[u] = s.cards[u].key));
       return pr;
     }
-    return { ...pr, options: [] };
+    return { ...pr, options: [], ...(pr.shown ? { shown: [] } : {}) };
   });
 
   return {
@@ -86,6 +89,7 @@ export function viewFor(s: GameState, you: PlayerId): PlayerView {
 export function eventsFor(events: GameEvent[], you: PlayerId): GameEvent[] {
   return events.map((e) => {
     if (e.t === "draw" && e.player === other(you)) return { ...e, cards: e.cards.map(() => "?") };
+    if (e.t === "prizeTaken" && e.player === other(you)) return { ...e, cards: e.cards?.map(() => "?") };
     if (e.t === "move" && e.hidden && e.player === other(you)) return { ...e, keys: e.keys.map(() => "?") };
     return e;
   });

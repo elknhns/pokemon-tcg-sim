@@ -9,7 +9,7 @@
  */
 
 import { isBasicPokemon, isEnergy } from "./catalog";
-import { canAttack } from "./combat";
+import { canAttack, prizeSlots } from "./combat";
 import { BENCH_SIZE, cardOf, inPlay, topCard } from "./core";
 import { retreatCost } from "./effects/query";
 import { canEvolve, toolBlocked, trainerBlocked, abilityUseBlocked, quickPicks } from "./turn";
@@ -46,6 +46,17 @@ function promptAnswers(s: GameState, p: PlayerId, pr: Prompt): PromptChoice[] {
     case "chooseFirst": return [true, false].map((goFirst) => ({ kind: "chooseFirst", goFirst }));
     case "mulliganDraw": return Array.from({ length: pr.max + 1 }, (_, count) => ({ kind: "mulliganDraw", count }));
     case "promote": return s.players[p].bench.map((_, benchIndex) => ({ kind: "promote", benchIndex }));
+    case "takePrize": {
+      const open = prizeSlots(s.players[p]);
+      const n = Math.min(pr.count, open.length);
+      const out: PromptChoice[] = [];
+      const rec = (from: number, acc: number[]) => {
+        if (acc.length === n) return void out.push({ kind: "takePrize", slots: acc });
+        for (let i = from; i < open.length; i++) rec(i + 1, [...acc, open[i]]);
+      };
+      rec(0, []);
+      return out;
+    }
     case "effectChoose": return chooseAnswers(pr).map((picks) => ({ kind: "effectChoose", picks }));
     case "effectNumber": return Array.from({ length: pr.max - pr.min + 1 }, (_, i) => ({ kind: "effectNumber", value: pr.min + i }));
     case "effectConfirm": return [true, false].map((yes) => ({ kind: "effectConfirm", yes }));

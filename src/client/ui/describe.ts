@@ -57,6 +57,7 @@ export function actionLabel(a: Action, v: PlayerView): string {
         case "chooseFirst": return c.goFirst ? "Jalan duluan" : "Jalan kedua";
         case "mulliganDraw": return `Ambil ${c.count} kartu`;
         case "promote": return `Majukan ${me.bench[c.benchIndex] ? monName(v, me.bench[c.benchIndex].id) : "?"}`;
+        case "takePrize": return `Ambil Hadiah ${c.slots.map((x) => x + 1).join(", ")}`;
         case "effectNumber": return String(c.value);
         case "effectConfirm": return c.yes ? "Ya" : "Tidak";
         case "effectChoose": return c.picks.map((u) => cardName(v, u)).join(", ") || "(tidak ada)";
@@ -89,7 +90,7 @@ export function eventText(e: GameEvent, v: ViewCtx): string | null {
     case "damage": return `${monName(v, e.target)} kena ${e.amount} damage${e.weak ? " (Weakness)" : ""}${e.resisted ? " (Resistance)" : ""}`;
     case "condition": return `${monName(v, e.target)} ${e.removed ? "pulih dari" : "jadi"} ${e.condition}`;
     case "ko": return `${monName(v, e.pokemon)} milik ${who(v, e.player).toLowerCase()} Knock Out!`;
-    case "prizeTaken": return `${who(v, e.player)} ambil ${e.count} Prize`;
+    case "prizeTaken": return `${who(v, e.player)} ambil ${e.count} kartu Hadiah`;
     case "promote": return `${who(v, e.player)} memajukan ${monName(v, e.pokemon)}`;
     case "playTrainer": return `${who(v, e.player)} memainkan ${card(e.key).nameId}`;
     case "attachTool": return `${who(v, e.player)} memasang ${cardName(v, e.card)}`;
