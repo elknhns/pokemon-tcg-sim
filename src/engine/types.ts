@@ -193,7 +193,7 @@ export type GameEvent =
   | { t: "damage"; target: string; amount: number; weak: boolean; resisted: boolean; parts?: DamagePart[] }
   | { t: "condition"; target: string; condition: SpecialCondition; removed: boolean }
   | { t: "ko"; player: PlayerId; pokemon: string }
-  | { t: "prizeTaken"; player: PlayerId; count: number; slots?: number[]; cards?: string[] }
+  | { t: "prizeTaken"; player: PlayerId; count: number; slots?: number[]; cards?: string[]; keys?: string[] }
   | { t: "promote"; player: PlayerId; pokemon: string }
   | { t: "turnEnd"; player: PlayerId }
   | { t: "playTrainer"; player: PlayerId; card: string; key: string }

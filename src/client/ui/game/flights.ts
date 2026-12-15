@@ -220,7 +220,7 @@ function plan(
       e.slots.forEach((s, i) => {
         const from = old.get(`prize:${e.player}:${s}`);
         const u = e.cards?.[i];
-        if (u && u !== "?") fromHint.set(u, from);
+        if (e.player === me && u && u !== "?") fromHint.set(u, from);
         else if (from && e.player === opp) {
           const to = hand(opp);
           if (to) plans.push({ from, to, key: null, at: i * STAGGER, wait: true });

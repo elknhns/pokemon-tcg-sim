@@ -15,13 +15,29 @@ import { CardFace } from "./CardFace";
 import { rectOf, type Rect } from "./ui-store";
 import { cardArt, energyIcon, energyPips, gaugeColor, hpLeft, maxHpOf, monData, topUid } from "./model";
 
-const COND: Record<SpecialCondition, { label: string; color: string }> = {
-  Asleep: { label: "Tidur", color: "#60A5FA" },
-  Burned: { label: "Terbakar", color: "#F97316" },
-  Confused: { label: "Bingung", color: "#E879F9" },
-  Paralyzed: { label: "Lumpuh", color: "#FACC15" },
-  Poisoned: { label: "Racun", color: "#A855F7" },
+const COND: Record<SpecialCondition, { label: string; color: string; ink: string }> = {
+  Asleep: { label: "Tidur", color: "#3B82F6", ink: "#fff" },
+  Burned: { label: "Terbakar", color: "#F97316", ink: "#fff" },
+  Confused: { label: "Bingung", color: "#D946EF", ink: "#fff" },
+  Paralyzed: { label: "Lumpuh", color: "#FACC15", ink: "#1E1B0B" },
+  Poisoned: { label: "Racun", color: "#9333EA", ink: "#fff" },
 };
+
+/** The glyph inside a condition's circle (24×24, drawn in its ink colour). */
+function CondGlyph({ c, ink }: { c: SpecialCondition; ink: string }) {
+  const line = { fill: "none", stroke: ink, strokeWidth: 2.6, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+  return (
+    <svg viewBox="0 0 24 24" className="size-[72%]" aria-hidden>
+      {c === "Asleep" && <><path d="M4 10h6l-6 7h6" {...line} /><path d="M13 5h7l-7 8h7" {...line} /></>}
+      {c === "Burned" && <path d="M12 2.5c.9 3.3 5.2 5.2 5.2 10.6a5.2 5.2 0 0 1-10.4 0c0-2.6 1.3-4.2 2.5-5.3.2 1.6 1 2.6 2 3C10.7 8.3 10.8 5.2 12 2.5z" fill={ink} />}
+      {c === "Confused" && <path d="M12.6 12.4a1.7 1.7 0 1 1-2-2.3 3.4 3.4 0 1 1-3 4.6 5.2 5.2 0 1 1 6.6 3.7" {...line} strokeWidth={2.3} />}
+      {c === "Paralyzed" && <path d="M13.5 2 5 13.6h6.2L10 22l9-11.8h-6.3z" fill={ink} />}
+      {c === "Poisoned" && <><path d="M12 3.2s-5.6 6.9-5.6 10.9a5.6 5.6 0 0 0 11.2 0C17.6 10.1 12 3.2 12 3.2z" fill={ink} /><circle cx="18.6" cy="5.4" r="1.8" fill={ink} /><circle cx="5.2" cy="7" r="1.3" fill={ink} /></>}
+    </svg>
+  );
+}
+
+const PULSE_S = 1.8;
 
 export function MonSlot({ v, m, size, lit, picked, chosen, dim, ability, ko, hits = [], onClick, label, reveal, drag }: {
   /** Picked for an effect being chosen on the board. */
@@ -70,7 +86,7 @@ export function MonSlot({ v, m, size, lit, picked, chosen, dim, ability, ko, hit
       layoutId={m.id}
       type="button"
       onClick={(e) => { e.stopPropagation(); onClick?.(rectOf(e.currentTarget)); }}
-      aria-label={label ?? `${d.nameId}, HP ${hp} dari ${max}`}
+      aria-label={label ?? `${d.nameId}, HP ${hp} dari ${max}${m.conditions.length ? `, ${m.conditions.map((c) => COND[c].label).join(", ")}` : ""}`}
       className="relative shrink-0 cursor-pointer rounded-[6%] outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
       style={{ width: w, boxShadow: ring }}
       data-mon={m.id}
@@ -114,12 +130,25 @@ export function MonSlot({ v, m, size, lit, picked, chosen, dim, ability, ko, hit
           <span className="relative">{ability === "ready" ? "✦" : "✓"}</span>
         </span>
       )}
-      {m.conditions.length > 0 && (
-        <span className="absolute top-1 left-1 z-10 flex flex-col items-start gap-0.5">
-          {m.conditions.map((c) => (
-            <span key={c} className="rounded px-1 text-[9px] font-bold text-slate-950" style={{ background: COND[c].color }}>{COND[c].label}</span>
+      {m.conditions.length > 0 && !ko && (
+        <>
+          {/* The card breathes in its condition's colour (taking turns when it has more than one). */}
+          {m.conditions.map((c, i) => (
+            <motion.span key={`glow-${c}`} aria-hidden className="pointer-events-none absolute inset-0 z-[5] rounded-[6%]"
+              style={{ background: `${COND[c].color}55`, boxShadow: `inset 0 0 18px 4px ${COND[c].color}, 0 0 14px 2px ${COND[c].color}aa`, opacity: 0 }}
+              animate={{ opacity: [0, 0.9, 0] }}
+              transition={{ duration: PULSE_S, repeat: Infinity, repeatDelay: PULSE_S * (m.conditions.length - 1), delay: i * PULSE_S, ease: "easeInOut" }} />
           ))}
-        </span>
+          <span className={`absolute z-20 flex flex-col gap-1 ${big ? "top-1/2 -left-3 -translate-y-1/2" : "top-1/2 -left-2.5 -translate-y-1/2"}`}>
+            {m.conditions.map((c) => (
+              <span key={c} title={COND[c].label} aria-label={COND[c].label} role="img"
+                className={`flex items-center justify-center rounded-full ring-2 ring-white/90 shadow-[0_2px_6px_rgba(0,0,0,.6)] ${big ? "size-7 md:size-8" : "size-[18px] md:size-5"}`}
+                style={{ background: COND[c].color }}>
+                <CondGlyph c={c} ink={COND[c].ink} />
+              </span>
+            ))}
+          </span>
+        </>
       )}
 
       <AnimatePresence>

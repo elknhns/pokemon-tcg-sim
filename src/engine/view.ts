@@ -98,9 +98,11 @@ export function viewFor(s: GameState, you: PlayerId): PlayerView {
 
 /** Events as seen by `you`: the opponent's drawn (or secretly moved) cards become a count. */
 export function eventsFor(events: GameEvent[], you: PlayerId): GameEvent[] {
+  // The Prize cards that end the game are shown to both players.
+  const over = events.some((e) => e.t === "gameOver");
   return events.map((e) => {
     if (e.t === "draw" && e.player === other(you)) return { ...e, cards: e.cards.map(() => "?") };
-    if (e.t === "prizeTaken" && e.player === other(you)) return { ...e, cards: e.cards?.map(() => "?") };
+    if (e.t === "prizeTaken" && e.player === other(you) && !over) return { ...e, cards: e.cards?.map(() => "?"), keys: e.keys?.map(() => "?") };
     if (e.t === "move" && e.hidden && e.player === other(you)) return { ...e, keys: e.keys.map(() => "?") };
     return e;
   });

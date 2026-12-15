@@ -114,6 +114,11 @@ export function AttackFx({ b }: { b: AttackBatch }) {
   );
 }
 
+/** One claw mark (viewBox 100×20): pointed at both ends, widest past the middle, with torn edges. */
+const CLAW_PATH = "M0 10 L9 8.6 L17 7.1 L25 7.6 L33 5.6 L42 5.1 L50 3.9 L58 4.7 L66 3.6 L74 5.2 L82 6.1 L90 8.2 L100 10.2 L91 11.4 L83 13.6 L75 14.1 L67 16.2 L58 15.2 L50 16.4 L41 14.6 L33 15.1 L25 13.2 L16 12.6 L8 11.3 Z";
+/** Where each of the three marks starts and how long it is, as a share of the swipe's width. */
+const CLAWS = [{ x: 0.08, len: 0.8 }, { x: 0.02, len: 0.94 }, { x: 0.12, len: 0.78 }];
+
 const abs = (x: number, y: number, size: number) => ({ left: x - size / 2, top: y - size / 2, width: size, height: size });
 
 /** A glowing ball with a short trail, attacker → target. */
@@ -196,15 +201,21 @@ function Hit({ at, st, delay }: { at: Pt; st: Style; delay: number }) {
         </>
       );
     case "claw": {
+      // Three thick, ragged claw marks raked across the target together in one stroke, then fading.
+      const W = s * 1.5, H = s * 0.9, th = s * 0.2;
       return (
         <>
           {flash}
-          {[-1, 0, 1].map((k) => (
-            <motion.div key={k} className="absolute origin-left rounded-full"
-              style={{ left: at.x - s * 0.6, top: at.y + k * s * 0.2 - 3.5, width: s * 1.2, height: 7, rotate: -38, background: `linear-gradient(90deg, ${st.glow}00, ${st.core} 30%, ${st.glow})`, boxShadow: `0 0 14px ${st.glow}, 0 0 4px ${st.core}`, opacity: 0 }}
-              animate={{ scaleX: [0, 1, 1], opacity: [1, 1, 0] }}
-              transition={{ duration: 0.45, delay: delay + (k + 1) * 0.06, times: [0, 0.35, 1], ease: "easeOut" }} />
-          ))}
+          <motion.div className="absolute" style={{ left: at.x - W / 2, top: at.y - H / 2, width: W, height: H, rotate: 32, opacity: 0, filter: `drop-shadow(0 0 6px ${st.glow}) drop-shadow(0 0 2px ${st.core})` }}
+            animate={{ clipPath: ["inset(0 100% 0 0)", "inset(0 0% 0 0)", "inset(0 0% 0 0)"], x: [-s * 0.18, s * 0.04, s * 0.06], opacity: [1, 1, 0] }}
+            transition={{ duration: 0.62, delay, times: [0, 0.24, 1], ease: ["easeOut", "easeIn"] }}>
+            {CLAWS.map((c, k) => (
+              <svg key={k} viewBox="0 0 100 20" preserveAspectRatio="none" className="absolute"
+                style={{ left: W * c.x, width: W * c.len, top: H / 2 + (k - 1) * s * 0.26 - th / 2, height: th }}>
+                <path d={CLAW_PATH} fill={st.core} stroke={st.glow} strokeWidth="1.6" strokeLinejoin="miter" />
+              </svg>
+            ))}
+          </motion.div>
         </>
       );
     }

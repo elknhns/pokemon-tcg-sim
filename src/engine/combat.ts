@@ -196,10 +196,19 @@ export function resolveKnockOuts(ctx: Ctx): void {
   checkWin(ctx);
 }
 
-/** The taker picks their Prize cards face down; merges with a prize prompt still open. */
+/**
+ * The taker picks their Prize cards face down; merges with a prize prompt still open.
+ * When they're owed every Prize they have left there's nothing to pick: they take them all.
+ */
 function owePrizes(ctx: Ctx, taker: PlayerId, n: number): void {
+  const pl = ctx.s.players[taker];
+  if (!pl.prizes.length) return;
   const open = ctx.s.pending.find((x) => x.kind === "takePrize" && x.player === taker);
-  if (open && open.kind === "takePrize") open.count += n;
+  const owed = n + (open && open.kind === "takePrize" ? open.count : 0);
+  if (owed >= pl.prizes.length) {
+    if (open) ctx.s.pending = ctx.s.pending.filter((x) => x !== open);
+    grantPrizes(ctx, taker, prizeSlots(pl));
+  } else if (open && open.kind === "takePrize") open.count += n;
   else pushPrompt(ctx, { kind: "takePrize", player: taker, count: n });
 }
 
@@ -217,13 +226,20 @@ export function takePrize(ctx: Ctx, p: PlayerId, slots: number[], owed: number):
   const need = Math.min(owed, pl.prizes.length);
   assert(slots.length === need, `Pilih ${need} kartu Hadiah`);
   assert(new Set(slots).size === slots.length && slots.every((x) => open.includes(x)), "Pilih kartu Hadiah yang masih tertutup");
+  grantPrizes(ctx, p, slots);
+  checkWin(ctx);
+}
+
+/** Prize cards from these (closed) slots go to the hand. */
+function grantPrizes(ctx: Ctx, p: PlayerId, slots: number[]): void {
+  const pl = ctx.s.players[p];
+  const open = prizeSlots(pl);
   const idx = slots.map((x) => open.indexOf(x));
   const cards = idx.map((i) => pl.prizes[i]);
   pl.prizes = pl.prizes.filter((_, i) => !idx.includes(i));
   pl.prizeHoles = [...(pl.prizeHoles ?? []), ...slots];
   pl.hand.push(...cards);
-  ctx.ev.push({ t: "prizeTaken", player: p, count: cards.length, slots, cards });
-  checkWin(ctx);
+  ctx.ev.push({ t: "prizeTaken", player: p, count: cards.length, slots, cards, keys: cards.map((u) => ctx.s.cards[u].key) });
 }
 
 function checkWin(ctx: Ctx): void {

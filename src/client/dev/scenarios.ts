@@ -4,13 +4,13 @@
  * for cards that are slow to reach in a real game.
  */
 import type { DeckId } from "@/data/card-data";
-import { applyAction, createGame, type Action, type GameState, type InPlay, type PlayerId } from "@/engine";
+import { applyAction, createGame, type Action, type GameState, type InPlay, type PlayerId, type SpecialCondition } from "@/engine";
 import { isBasicPokemon } from "@/engine/catalog";
 import { cardOf, newFlags, newInPlay } from "@/engine/core";
 
 const E: Record<string, string> = { R: "fire-energy", W: "water-energy", L: "lightning-energy", P: "psychic-energy", D: "darkness-energy" };
-type MonSpec = string | { key: string; energy?: string; under?: string[]; damage?: number; tool?: string };
-interface Side { active: MonSpec; bench?: MonSpec[]; hand?: string[]; deck?: string[] }
+type MonSpec = string | { key: string; energy?: string; under?: string[]; damage?: number; tool?: string; conditions?: SpecialCondition[] };
+interface Side { active: MonSpec; bench?: MonSpec[]; hand?: string[]; deck?: string[]; /** Prize cards left (in the first slots); default 6 Energy. */ prizes?: string[] }
 
 export const SCENARIOS: Record<string, { label: string; decks: [DeckId, DeckId]; sides: [Side, Side]; mulligan?: boolean }> = {
   oricorio: {
@@ -51,6 +51,22 @@ export const SCENARIOS: Record<string, { label: string; decks: [DeckId, DeckId];
     sides: [
       { active: { key: "mega-kangaskhan-ex", energy: "WWW" }, bench: ["dratini"] },
       { active: { key: "kirlia", under: ["ralts"], energy: "PP", tool: "heros-cape", damage: 30 } },
+    ],
+  },
+  lastprize: {
+    label: "Knock Out that takes the last Prize card: no pick, the card is shown, then the result",
+    decks: ["dragonite", "gardevoir"],
+    sides: [
+      { active: { key: "mega-kangaskhan-ex", energy: "WWW" }, bench: ["dratini"], prizes: ["mega-dragonite-ex"] },
+      { active: { key: "kirlia", under: ["ralts"], energy: "PP", damage: 30 }, bench: ["ralts"] },
+    ],
+  },
+  status: {
+    label: "Special Conditions: an icon per condition, the card pulsing in its colour",
+    decks: ["dragonite", "gardevoir"],
+    sides: [
+      { active: { key: "mega-kangaskhan-ex", energy: "WWW", conditions: ["Burned", "Poisoned"] }, bench: ["dratini"] },
+      { active: { key: "kirlia", under: ["ralts"], energy: "PP", conditions: ["Paralyzed"] }, bench: ["ralts"] },
     ],
   },
   tatsugiri: {
@@ -148,6 +164,7 @@ function mon(s: GameState, owner: PlayerId, spec: MonSpec): InPlay {
   m.energy = [...(o.energy ?? "")].map((ch) => mk(s, owner, E[ch]));
   m.damage = o.damage ?? 0;
   if (o.tool) m.tool = mk(s, owner, o.tool);
+  m.conditions = o.conditions ?? [];
   return m;
 }
 function act(s: GameState, p: PlayerId, a: Action): GameState {
@@ -186,8 +203,8 @@ export function buildScenario(name: string, seed: number): GameState {
     pl.hand = (side.hand ?? []).map((k) => mk(s, p, k));
     pl.discard = [];
     pl.deck = (side.deck ?? Array(20).fill("water-energy")).map((k) => mk(s, p, k));
-    pl.prizes = Array.from({ length: 6 }, () => mk(s, p, "water-energy"));
-    pl.prizeHoles = [];
+    pl.prizes = (side.prizes ?? Array(6).fill("water-energy")).map((k) => mk(s, p, k));
+    pl.prizeHoles = Array.from({ length: 6 - pl.prizes.length }, (_, k) => pl.prizes.length + k);
   });
   return s;
 }

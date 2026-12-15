@@ -31,6 +31,7 @@ import { CoinTossHost } from "./CoinTossHost";
 import { KO_STEPS, KoFlights, cardsOf, ghostView, koBatch, koMs, measureFlights, type Flight } from "./knockout";
 import { MulliganHost, openingBatch } from "./MulliganHost";
 import { AttackFx, IMPACT_MS, attackBatch } from "./AttackFx";
+import { LastPrize, lastPrizeBatch, lastPrizeMs } from "./LastPrize";
 import { TurnBanner, BANNER_DRAW_MS, BANNER_MS } from "./TurnBanner";
 import { shuffleAt, useCardFlights } from "./flights";
 import { tossMs } from "./CoinTossHost";
@@ -133,7 +134,19 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
   }, [turnGate, turnAt, turnWait]);
   const bannerOn = turnGate && turnStage.at === turnAt?.at && turnStage.show;
 
-  const busy = koLive || openLive || revealLive || turnGate || fxLive;
+  // The Knock Out that took the last Prize cards: they're shown once the KO has played, then the result.
+  const lp = useMemo(() => lastPrizeBatch(fresh, version), [fresh, version]);
+  const [lpDone, setLpDone] = useState(-1);
+  const lpLive = !!lp && lp.at > mountAt && lp.at > lpDone;
+  const lpShow = lpLive && !koLive && !fxLive;
+  useEffect(() => {
+    if (!lpShow || !lp) return;
+    const at = lp.at;
+    const t = setTimeout(() => setLpDone(at), lastPrizeMs(lp.keys.length));
+    return () => clearTimeout(t);
+  }, [lpShow, lp]);
+
+  const busy = koLive || openLive || revealLive || turnGate || fxLive || lpLive;
   const legal = useMemo(() => (busy ? [] : liveLegal), [busy, liveLegal]);
 
   // Every other card that changes zone flies there (Knock Outs have their own flights; the opening deal has its own overlay).
@@ -489,6 +502,7 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
       {openLive && <MulliganHost key={`open-${ob.at}`} batch={ob} v={v} names={[snap.room?.seats[0]?.name || "Pemain 1", snap.room?.seats[1]?.name || "Pemain 2"]}
         onDealt={() => setOpenDealt(ob.at)} onDone={() => setOpenDone(ob.at)} />}
       {ab && <AttackFx key={`fx-${ab.at}`} b={ab} />}
+      {lpShow && lp && <LastPrize key={`prize-${lp.at}`} b={lp} mine={lp.player === v.you} name={snap.room?.seats[lp.player]?.name || "Lawan"} />}
       {bannerOn && turnAt && <TurnBanner key={`turn-${turnAt.at}`} mine={turnAt.player === v.you} name={snap.room?.seats[turnAt.player]?.name || "Lawan"} turn={turnAt.turn} />}
       {snap.stale && <StaleBanner />}
       {!busy && myPrompt && !boardPick && v.phase !== "finished" && <PromptHost key={`prompt-${myPrompt.id}`} v={v} pr={myPrompt} act={act} />}
