@@ -93,6 +93,22 @@ export const SCENARIOS: Record<string, { label: string; decks: [DeckId, DeckId];
       { active: "ralts" },
     ],
   },
+  dragonite: {
+    label: "Mega Dragonite ex: Sky Transport and Boss's Orders pick on the board; attacks show type effects",
+    decks: ["dragonite", "charizard"],
+    sides: [
+      { active: { key: "mega-dragonite-ex", energy: "WLL" }, bench: [{ key: "dragonair", under: ["dratini"], energy: "W" }, { key: "mega-kangaskhan-ex", tool: "maximum-belt" }], hand: ["bosss-orders"] },
+      { active: { key: "charmander", energy: "R" }, bench: [{ key: "charmeleon", under: ["charmander"], energy: "RR" }, { key: "oricorio-ex", tool: "maximum-belt" }] },
+    ],
+  },
+  redeal: {
+    label: "Lillie's Determination: the whole hand goes into the deck (even cards drawn straight back), shuffle, new hand",
+    decks: ["gardevoir", "sharpedo"],
+    sides: [
+      { active: { key: "kirlia", under: ["ralts"] }, hand: ["lillies-determination", "ralts", "psychic-energy", "ultra-ball", "psychic-energy"], deck: ["fire-energy", "water-energy", "darkness-energy"] },
+      { active: "carvanha" },
+    ],
+  },
   mulligan: {
     label: "Game start: player 1's opening hand has no Basic Pokémon (player 2 gets bonus draws)",
     decks: ["charizard", "sharpedo"],

@@ -29,8 +29,11 @@ import { RevealHost, revealMs } from "./RevealHost";
 import { Riffle } from "./Riffle";
 import { CoinTossHost } from "./CoinTossHost";
 import { KO_STEPS, KoFlights, cardsOf, ghostView, koBatch, koMs, measureFlights, type Flight } from "./knockout";
-import { MulliganHost, mulliganBatch } from "./MulliganHost";
-import { useCardFlights } from "./flights";
+import { MulliganHost, openingBatch } from "./MulliganHost";
+import { AttackFx, IMPACT_MS, attackBatch } from "./AttackFx";
+import { TurnBanner, BANNER_DRAW_MS, BANNER_MS } from "./TurnBanner";
+import { shuffleAt, useCardFlights } from "./flights";
+import { tossMs } from "./CoinTossHost";
 import { rectOf, useUi, type Rect } from "./ui-store";
 
 /** How long the setup reveal (opponent's cards flipping face up) holds prompts back. */
@@ -71,10 +74,7 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
   }, [koLive, kb]);
   const ghosts = useMemo(() => new Set(koLive ? kb.mons.map((x) => x.m.id) : []), [koLive, kb]);
   const v = useMemo(() => (koLive ? ghostView(live, kb, koStep) : live), [koLive, live, kb, koStep]);
-  // Every other card that changes zone flies there (Knock Outs have their own flights).
-  const koCards = useMemo(() => new Set(kb ? kb.mons.flatMap((x) => cardsOf(x.m)) : []), [kb]);
   const nowEvents = useMemo(() => fresh.filter((x) => x.v.version === version).map((x) => x.e), [fresh, version]);
-  useCardFlights(v, nowEvents, koCards);
 
   // Both sides ready: the opponent's face-down Pokémon flip over before the game goes on.
   const revealAt = useMemo(() => fresh.find((x) => x.e.t === "prizesSet")?.v.version ?? -1, [fresh]);
@@ -86,11 +86,60 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
     return () => clearTimeout(t);
   }, [revealLive, revealAt]);
 
-  const mb = useMemo(() => mulliganBatch(fresh, version), [fresh, version]);
-  const [mullDone, setMullDone] = useState(-1);
-  const mullLive = !!mb && mb.at > mullDone;
-  const busy = koLive || mullLive || revealLive;
+  // Opening hands: mulligans, shuffle and deal on each screen at its own pace (any later update keeps it going).
+  const ob = useMemo(() => openingBatch(fresh), [fresh]);
+  const [openDealt, setOpenDealt] = useState(-1);
+  const [openDone, setOpenDone] = useState(-1);
+  const openLive = !!ob && ob.at > openDone;
+  const handHeld = openLive && ob.at > openDealt;
+
+  // An attack's hit on the board, after any coin flips of that attack.
+  const ab = useMemo(() => attackBatch(fresh, version), [fresh, version]);
+  // Prompts (e.g. "discard 2 Energy" after the damage) wait until the hit has landed.
+  const [fxDone, setFxDone] = useState(-1);
+  const fxLive = !!ab && ab.at > mountAt && ab.at > fxDone;
+  useEffect(() => {
+    if (!fxLive || !ab) return;
+    const at = ab.at;
+    const t = setTimeout(() => setFxDone(at), ab.delay + IMPACT_MS + 700);
+    return () => clearTimeout(t);
+  }, [fxLive, ab]);
+
+  // A new turn: "Your Turn" / "<name>'s Turn", after whatever the same update shows first.
+  const turnAt = useMemo(() => {
+    for (let i = fresh.length - 1; i >= 0; i--) {
+      const e = fresh[i].e;
+      if (e.t === "turnStart") return { at: fresh[i].v.version, player: e.player, turn: e.turn };
+    }
+    return null;
+  }, [fresh]);
+  const turnWait = useMemo(() => {
+    if (!turnAt) return 0;
+    const here = fresh.filter((x) => x.v.version === turnAt.at);
+    const coins = here.filter((x) => x.e.t === "coin" && x.e.reason !== "firstPlayer").length;
+    const hit = ab && ab.at === turnAt.at ? ab.delay + IMPACT_MS + 700 : 0;
+    return Math.max(hit, coins ? tossMs(coins) : 0);
+  }, [fresh, turnAt, ab]);
+  const [turnStage, setTurnStage] = useState({ at: -1, show: false, done: false });
+  const turnGate = !!turnAt && turnAt.at > mountAt && !(turnStage.at === turnAt.at && turnStage.done) && !koLive && !openLive && !revealLive;
+  useEffect(() => {
+    if (!turnGate || !turnAt) return;
+    const at = turnAt.at;
+    const t = [
+      setTimeout(() => setTurnStage({ at, show: true, done: false }), turnWait),
+      setTimeout(() => setTurnStage({ at, show: false, done: true }), turnWait + BANNER_MS),
+    ];
+    return () => t.forEach(clearTimeout);
+  }, [turnGate, turnAt, turnWait]);
+  const bannerOn = turnGate && turnStage.at === turnAt?.at && turnStage.show;
+
+  const busy = koLive || openLive || revealLive || turnGate || fxLive;
   const legal = useMemo(() => (busy ? [] : liveLegal), [busy, liveLegal]);
+
+  // Every other card that changes zone flies there (Knock Outs have their own flights; the opening deal has its own overlay).
+  const koCards = useMemo(() => new Set(kb ? kb.mons.flatMap((x) => cardsOf(x.m)) : []), [kb]);
+  const turnDrawAt = (revealLive ? REVEAL_MS : 0) + (koLive && kb ? koMs(kb) : 0) + turnWait + BANNER_DRAW_MS;
+  useCardFlights(v, nowEvents, koCards, { quiet: ob?.at === version, turnDrawAt });
 
   const opp = (1 - v.you) as PlayerId;
   const me = v.players[v.you];
@@ -195,8 +244,34 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
     ui.set({ retreat: { energy: [], to: i }, zoom: { kind: "mon", id: active.id } });
   };
 
-  // Tap on a Pokémon: finish a picked card's move, a retreat, or zoom it.
+  // Choosing Pokémon for an effect (or which one to promote) happens on the board itself, like TCG Live:
+  // the ones you can pick light up, everything else fades, and their Energy and Tools stay in view.
+  const boardPick = !busy && v.phase !== "finished" && myPrompt
+    && (myPrompt.kind === "promote" || (myPrompt.kind === "effectChoose" && myPrompt.zone === "pokemon" && myPrompt.options.length > 0))
+    ? myPrompt : null;
+  const pickable = useMemo(() => new Set(!boardPick ? [] : boardPick.kind === "promote" ? me.bench.map((m) => m.id) : boardPick.kind === "effectChoose" ? boardPick.options : []), [boardPick, me.bench]);
+  // A zoom left open (e.g. the Ability was used from it) would cover the very Pokémon to pick.
+  const pickId = boardPick?.id ?? -1;
+  useEffect(() => { if (pickId >= 0) setUi({ zoom: null }); }, [pickId, setUi]);
+  const [pickState, setPickState] = useState<{ id: number; picks: string[] }>({ id: -1, picks: [] });
+  const picks = boardPick && pickState.id === boardPick.id ? pickState.picks : [];
+  const pickMin = boardPick?.kind === "effectChoose" ? boardPick.min : 1;
+  const pickMax = boardPick?.kind === "effectChoose" ? boardPick.max : 1;
+  const togglePick = (id: string) => boardPick && setPickState({
+    id: boardPick.id,
+    picks: picks.includes(id) ? picks.filter((x) => x !== id) : pickMax === 1 ? [id] : picks.length < pickMax ? [...picks, id] : picks,
+  });
+  const confirmPick = () => {
+    if (!boardPick) return;
+    if (boardPick.kind === "promote") {
+      const i = me.bench.findIndex((m) => m.id === picks[0]);
+      if (i >= 0) act({ type: "resolvePrompt", promptId: boardPick.id, choice: { kind: "promote", benchIndex: i } });
+    } else act({ type: "resolvePrompt", promptId: boardPick.id, choice: { kind: "effectChoose", picks } });
+  };
+
+  // Tap on a Pokémon: pick it for an effect, finish a picked card's move, a retreat, or zoom it.
   const tapMon = (m: InPlay, mine: boolean, from: Rect) => {
+    if (boardPick && pickable.has(m.id)) return togglePick(m.id);
     if (ui.handPick && lit.has(`mon:${m.id}`)) return drop(ui.handPick, { kind: "mon", id: m.id });
     if (retreatReady && mine) {
       const i = me.bench.findIndex((b) => b.id === m.id);
@@ -206,19 +281,24 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
   };
 
   // Damage numbers from the latest update, shown for a moment.
+  // An attack's numbers land with its hit (AttackFx).
+  const hitDelay = ab ? ab.delay + IMPACT_MS : 0;
   const hits = useMemo(() => {
-    const out = new Map<string, { id: string; amount: number }[]>();
+    const out = new Map<string, { id: string; amount: number; delay?: number }[]>();
     fresh.forEach(({ e, v: at }, i) => {
-      if (e.t === "damage" && at.version === version && e.amount > 0) out.set(e.target, [...(out.get(e.target) ?? []), { id: `${version}-${i}`, amount: e.amount }]);
+      if (e.t === "damage" && at.version === version && e.amount > 0) {
+        const delay = ab?.targets.includes(e.target) ? hitDelay / 1000 : 0;
+        out.set(e.target, [...(out.get(e.target) ?? []), { id: `${version}-${i}`, amount: e.amount, delay }]);
+      }
     });
     return out;
-  }, [fresh, version]);
+  }, [fresh, version, ab, hitDelay]);
   const [hitsDone, setHitsDone] = useState(-1);
   useEffect(() => {
-    const t = setTimeout(() => setHitsDone(version), 1400);
+    const t = setTimeout(() => setHitsDone(version), 1400 + hitDelay);
     return () => clearTimeout(t);
-  }, [version]);
-  const hitsFor = (id: string) => (ghosts.has(id) ? (koStep === 1 ? hits.get(id) ?? [] : []) : hitsDone === version ? [] : hits.get(id) ?? []);
+  }, [version, hitDelay]);
+  const hitsFor = (id: string) => (ghosts.has(id) ? (koStep === 1 ? (hits.get(id) ?? []).map((h) => ({ ...h, delay: 0 })) : []) : hitsDone === version ? [] : hits.get(id) ?? []);
 
   // Last deck shuffle per player (version), and how long it should wait: an opponent's reveal in the same update plays first.
   const shuffles = useMemo(() => {
@@ -227,7 +307,8 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
       if (e.t !== "shuffle") continue;
       const shown = fresh.filter((x) => x.v.version === after.version && x.e.t === "move" && x.e.reveal && x.e.player !== v.you)
         .reduce((n, x) => n + (x.e.t === "move" ? x.e.keys.length : 0), 0);
-      out[e.player] = { at: after.version, delay: shown ? revealMs(shown) : 0 };
+      const here = fresh.filter((x) => x.v.version === after.version).map((x) => x.e);
+      out[e.player] = { at: after.version, delay: Math.max(shown ? revealMs(shown) : 0, shuffleAt(here, e.player)) };
     }
     return out;
   }, [fresh, v.you]);
@@ -246,7 +327,9 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
     return v.flags.abilitiesUsed.some((k) => k.startsWith(`${m.id}:`)) ? ("used" as const) : null;
   };
   const slot = (m: InPlay, mine: boolean, size: "active" | "bench") => (
-    <MonSlot key={m.id} v={v} m={m} size={size} reveal={revealLive && !mine} ko={ghosts.has(m.id) ? (koStep >= 3 ? "gone" : koStep === 2 ? "ko" : undefined) : undefined} lit={lit.has(`mon:${m.id}`) || (retreatPicking && mine && size === "bench")} ability={abilityState(m, mine)}
+    <MonSlot key={m.id} v={v} m={m} size={size} reveal={revealLive && !mine} ko={ghosts.has(m.id) ? (koStep >= 3 ? "gone" : koStep === 2 ? "ko" : undefined) : undefined}
+      lit={lit.has(`mon:${m.id}`) || (retreatPicking && mine && size === "bench") || pickable.has(m.id)} ability={abilityState(m, mine)}
+      chosen={picks.includes(m.id)} dim={!!boardPick && !pickable.has(m.id)}
       drag={mine && size === "active" && canRetreat && !busy}
       picked={detailMon?.id === m.id} hits={hitsFor(m.id)} onClick={(from) => tapMon(m, mine, from)} />
   );
@@ -294,7 +377,10 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
 
               {/* Middle line: actions */}
               <div className="col-span-3 flex min-h-12 items-center justify-end gap-2 px-1">
-                <div className="mr-auto"><Buffs v={v} legal={legal} /></div>
+                {boardPick ? (
+                  <PickBar label={boardPick.kind === "promote" ? "Pilih Pokémon dari Bangku untuk maju ke Arena" : boardPick.label}
+                    count={picks.length} min={pickMin} max={pickMax} onDone={confirmPick} />
+                ) : <div className="mr-auto"><Buffs v={v} legal={legal} /></div>}
                 {retreatReady && (
                   <span className="flex items-center gap-2 rounded-2xl bg-sky-950/90 py-1.5 pr-1.5 pl-3 text-xs font-semibold text-sky-100 shadow-lg">
                     Ketuk Pokémon di Bangku untuk maju
@@ -350,7 +436,7 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
             )}
 
             <div className="relative z-20 mt-auto">
-              <Hand v={v} playable={playable} picked={ui.handPick} hidden={mullLive ? new Set(me.hand ?? []) : settingUp ? new Set([setup.active, ...setup.bench].filter((x): x is string => !!x)) : undefined}
+              <Hand v={v} playable={playable} picked={ui.handPick} hidden={handHeld ? new Set(me.hand ?? []) : settingUp ? new Set([setup.active, ...setup.bench].filter((x): x is string => !!x)) : undefined}
                 onOpen={(uid, from) => ui.set({ zoom: { kind: "hand", uid, from }, handPick: null, retreat: null })} />
             </div>
           </div>
@@ -398,9 +484,12 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
         names={[snap.room?.seats[0]?.name || "Pemain 1", snap.room?.seats[1]?.name || "Pemain 2"]}
         decks={[snap.room?.seats[0]?.deck ?? null, snap.room?.seats[1]?.deck ?? null]} />
       {koLive && koStep === 3 && <KoFlights key={kb.at} flights={koRun.flights} />}
-      {mullLive && <MulliganHost key={mb.at} batch={mb} v={v} names={[snap.room?.seats[0]?.name || "Pemain 1", snap.room?.seats[1]?.name || "Pemain 2"]} onDone={() => setMullDone(mb.at)} />}
+      {openLive && <MulliganHost key={ob.at} batch={ob} v={v} names={[snap.room?.seats[0]?.name || "Pemain 1", snap.room?.seats[1]?.name || "Pemain 2"]}
+        onDealt={() => setOpenDealt(ob.at)} onDone={() => setOpenDone(ob.at)} />}
+      {ab && <AttackFx key={ab.at} b={ab} />}
+      {bannerOn && turnAt && <TurnBanner key={turnAt.at} mine={turnAt.player === v.you} name={snap.room?.seats[turnAt.player]?.name || "Lawan"} turn={turnAt.turn} />}
       {snap.stale && <StaleBanner />}
-      {!busy && myPrompt && v.phase !== "finished" && <PromptHost key={myPrompt.id} v={v} pr={myPrompt} act={act} />}
+      {!busy && myPrompt && !boardPick && v.phase !== "finished" && <PromptHost key={myPrompt.id} v={v} pr={myPrompt} act={act} />}
       {!busy && v.phase === "finished" && <Result v={v} snap={snap} client={client} />}
 
       <DragOverlay dropAnimation={null}>
@@ -413,6 +502,24 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
 }
 
 // ── Layout pieces ───────────────────────────────────────────────────────────
+
+/** What an on-board pick is for, how many are picked, and the button that confirms it. */
+function PickBar({ label, count, min, max, onDone }: { label: string; count: number; min: number; max: number; onDone: () => void }) {
+  const ok = count >= min && count <= max;
+  return (
+    <motion.div initial={{ y: 8, opacity: 0 }} animate={{ y: 0, opacity: 1 }} role="group" aria-label={label}
+      className="relative z-30 mx-auto flex max-w-full items-center gap-3 rounded-2xl bg-[#0B1020]/92 py-1.5 pr-1.5 pl-3.5 shadow-[0_8px_20px_rgba(0,0,0,.45)] ring-1 ring-[#F5C443]/70">
+      <div className="flex min-w-0 flex-col">
+        <span className="line-clamp-2 text-xs leading-tight font-semibold text-[#EEF1F8] md:text-sm">{label}</span>
+        <span className="text-[11px] text-[#F5C443]">Ketuk Pokémon yang menyala · {count}/{max === min ? max : `${min}–${max}`}</span>
+      </div>
+      <button type="button" disabled={!ok} onClick={onDone}
+        className="h-10 shrink-0 rounded-xl bg-[#F5C443] px-4 text-sm font-extrabold text-[#1A1404] disabled:opacity-40">
+        {count === 0 && min === 0 ? "Lewati" : "Selesai"}
+      </button>
+    </motion.div>
+  );
+}
 
 /**
  * Whose turn it is, at a glance: the half of the mat of the player taking
@@ -519,8 +626,8 @@ function DeckPile({ count, shuffle, who }: { count: number; shuffle: { at: numbe
   const reduce = useReducedMotion();
   const play = shuffle.at !== atMount && !reduce;
   return (
-    <div className="card-back relative flex aspect-[63/88] items-center justify-center rounded-[5px] shadow-[2px_2px_0_#1E2A4C,4px_4px_0_#16203C]" style={{ width: "var(--pile-w)" }} aria-label={`Deck ${count} kartu`} data-deck={who}>
-      {play && <Riffle key={shuffle.at} delay={shuffle.delay / 1000} />}
+    <div className="card-back relative z-10 flex aspect-[63/88] items-center justify-center rounded-[5px] shadow-[2px_2px_0_#1E2A4C,4px_4px_0_#16203C]" style={{ width: "var(--pile-w)" }} aria-label={`Deck ${count} kartu`} data-deck={who}>
+      {play && <Riffle key={shuffle.at} delay={shuffle.delay / 1000} lift={1.7} />}
       <span className="num-outline relative z-10 text-xl font-medium">{count}</span>
     </div>
   );

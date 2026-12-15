@@ -27,7 +27,7 @@ export function Sandbox({ name, seed }: { name: string; seed: number }) {
   const seat = actor(s);
 
   const client = useMemo(() => ({
-    act: (a: Action) => setGame((g) => {
+    act: (a: Action) => { setGame((g) => {
       const who = actor(g.s);
       const r = applyAction(g.s, who, a);
       if (!r.ok) return { ...g, error: { reason: r.error, at: Date.now() } };
@@ -37,7 +37,7 @@ export function Sandbox({ name, seed }: { name: string; seed: number }) {
       const after = viewFor(r.state, next);
       const entries = eventsFor(r.events, next).map((e) => ({ e, v: after, prev }));
       return { s: r.state, log: [...g.log, ...entries].slice(-200), error: null };
-    }),
+    }); return true; },
     send: () => {},
   }) as unknown as RoomClient, []);
 

@@ -23,7 +23,11 @@ const COND: Record<SpecialCondition, { label: string; color: string }> = {
   Poisoned: { label: "Racun", color: "#A855F7" },
 };
 
-export function MonSlot({ v, m, size, lit, picked, ability, ko, hits = [], onClick, label, reveal, drag }: {
+export function MonSlot({ v, m, size, lit, picked, chosen, dim, ability, ko, hits = [], onClick, label, reveal, drag }: {
+  /** Picked for an effect being chosen on the board. */
+  chosen?: boolean;
+  /** Not something the current on-board pick can choose: faded back. */
+  dim?: boolean;
   /** Can be dragged onto a Benched Pokémon to retreat. */
   drag?: boolean;
   /** Setup just ended: it mounts face down and flips over. */
@@ -39,8 +43,8 @@ export function MonSlot({ v, m, size, lit, picked, ability, ko, hits = [], onCli
   ability?: "ready" | "used" | null;
   /** Knock Out sequence: "ko" greys it out with a stamp, "gone" hides it (its cards are flying to the Trash). */
   ko?: "ko" | "gone";
-  /** Damage just dealt to it (floating numbers). */
-  hits?: { id: string; amount: number }[];
+  /** Damage just dealt to it (floating numbers); `delay` (s) lets an attack's hit land first. */
+  hits?: { id: string; amount: number; delay?: number }[];
   /** Gets the slot's on-screen box, so a zoom can grow out of it. */
   onClick?: (from: Rect) => void;
   label?: string;
@@ -53,7 +57,8 @@ export function MonSlot({ v, m, size, lit, picked, ability, ko, hits = [], onCli
   const pct = Math.round((100 * hp) / max);
   const w = size === "active" ? "var(--active-w)" : "var(--bench-w)";
   const big = size === "active";
-  const ring = isOver ? "0 0 0 3px #fff, 0 0 26px rgba(255,255,255,.6)"
+  const ring = chosen ? "0 0 0 3px #fff, 0 0 0 6px #F5C443, 0 0 26px rgba(245,196,67,.7)"
+    : isOver ? "0 0 0 3px #fff, 0 0 26px rgba(255,255,255,.6)"
     : lit ? "0 0 0 3px #F5C443, 0 0 22px rgba(245,196,67,.55)"
     : picked ? "0 0 0 3px #7DD3FC"
     : ability === "ready" ? "0 0 0 2px #FB7185, 0 0 16px rgba(251,113,133,.55)" : "none"; // never undefined: motion keeps a removed style value
@@ -71,9 +76,12 @@ export function MonSlot({ v, m, size, lit, picked, ability, ko, hits = [], onCli
       data-mon={m.id}
       animate={ko === "ko" ? { y: 0, x: [0, -7, 7, -5, 5, -2, 0], opacity: 1 }
         : ko === "gone" ? { y: 0, x: 0, opacity: 0 }
-        : { y: lit && !isOver ? [0, -3, 0] : 0, x: 0, opacity: dnd.isDragging ? 0.35 : 1 }}
-      transition={ko === "ko" ? { duration: 0.45 } : ko === "gone" ? { duration: 0.12 } : lit ? { y: { repeat: Infinity, duration: 1.2 } } : { duration: 0.2 }}
+        : { y: lit && !isOver && !chosen ? [0, -3, 0] : chosen ? -4 : 0, x: 0, opacity: dnd.isDragging ? 0.35 : dim ? 0.45 : 1 }}
+      transition={ko === "ko" ? { duration: 0.45 } : ko === "gone" ? { duration: 0.12 } : lit && !chosen ? { y: { repeat: Infinity, duration: 1.2 } } : { duration: 0.2 }}
     >
+      {chosen && (
+        <span aria-hidden className={`absolute z-30 flex items-center justify-center rounded-full bg-[#F5C443] font-black text-slate-950 shadow-[0_2px_8px_rgba(0,0,0,.6)] ${big ? "-bottom-3 left-1/2 size-7 -translate-x-1/2 text-base" : "-bottom-2.5 left-1/2 size-5 -translate-x-1/2 text-xs"}`}>✓</span>
+      )}
       <motion.div animate={{ filter: ko ? "grayscale(1) brightness(.5)" : "grayscale(0) brightness(1)" }} transition={{ duration: 0.4 }}>
         <motion.div className="relative" style={{ transformStyle: "preserve-3d", transformPerspective: 700 }}
           initial={reveal ? { rotateY: 180 } : false} animate={{ rotateY: 0 }}
@@ -127,8 +135,8 @@ export function MonSlot({ v, m, size, lit, picked, ability, ko, hits = [], onCli
       <AnimatePresence>
         {hits.map((h) => (
           <motion.span key={h.id} className="num-outline pointer-events-none absolute inset-x-0 top-1/3 z-20 text-center text-3xl font-medium text-red-400"
-            initial={{ opacity: 0, y: 8, scale: 0.6 }} animate={{ opacity: 1, y: -18, scale: 1 }} exit={{ opacity: 0, y: -40 }}
-            transition={{ duration: 0.5 }}>
+            initial={{ opacity: 0, y: 8, scale: 0.6 }} animate={{ opacity: 1, y: -18, scale: [0.6, 1.25, 1] }} exit={{ opacity: 0, y: -40 }}
+            transition={{ duration: 0.5, delay: h.delay ?? 0 }}>
             -{h.amount}
           </motion.span>
         ))}

@@ -1,103 +1,177 @@
 "use client";
 /**
- * Opening-hand mulligans, shown to both players: the hand with no Basic
- * Pokémon is turned face up, goes back into the deck, the deck is shuffled
- * and a new hand is dealt (face down; the next mulligan flips it over, the
- * last one flies into its owner's hand). Later mulligans play faster. It
- * blocks the board while it runs; the game screen holds prompts until onDone.
+ * The opening hands, on each player's own screen and at their own pace (the
+ * two screens don't wait for each other; they meet again once both boards
+ * are set up):
+ *
+ * 1. Your mulligans, if any: the hand with no Basic Pokémon turns face up,
+ *    then goes back into the deck.
+ * 2. Always: the deck is shuffled and both opening hands are dealt (yours
+ *    toward the bottom, the opponent's face down toward the top).
+ * 3. If the opponent mulliganed: every hand they revealed, face up, for as
+ *    long as you like, until you press OK.
+ *
+ * The game screen hides your hand until the deal ends (`onDealt`) and holds
+ * the board until `onDone`.
  */
-import { motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { LogEntry } from "@/client/net/room-client";
 import type { PlayerId, PlayerView } from "@/engine";
 import { CardFace } from "./CardFace";
 import { Riffle } from "./Riffle";
 
-export interface MulliganBatch { at: number; list: { p: PlayerId; keys: string[]; n: number }[] }
+export interface OpeningBatch {
+  /** Version of the update that dealt the opening hands. */
+  at: number;
+  /** Card keys of each hand a player revealed, in order. */
+  hands: [string[][], string[][]];
+  /** Final opening hand sizes. */
+  dealt: [number, number];
+}
 
-export function mulliganBatch(log: LogEntry[], version: number): MulliganBatch | null {
-  const list: MulliganBatch["list"] = [];
+/** The update that dealt the opening hands (the view enters setup with cards drawn), from anywhere in the log. */
+export function openingBatch(log: LogEntry[]): OpeningBatch | null {
+  const first = log.find((x) => x.e.t === "draw" && x.v.phase === "setup" && x.prev && x.prev.phase !== "setup");
+  if (!first) return null;
+  const at = first.v.version;
+  const hands: OpeningBatch["hands"] = [[], []];
+  const dealt: OpeningBatch["dealt"] = [0, 0];
   for (const { e, v } of log) {
-    if (v.version !== version || e.t !== "mulligan") continue;
-    list.push({ p: e.player, keys: e.keys, n: list.filter((x) => x.p === e.player).length + 1 });
+    if (v.version !== at) continue;
+    if (e.t === "mulligan") hands[e.player].push(e.keys);
+    if (e.t === "draw") dealt[e.player] = e.cards.length;
   }
-  return list.length ? { at: version, list } : null;
+  return { at, hands, dealt };
 }
 
-type Phase = "show" | "gather" | "shuffle" | "deal" | "out";
-interface Seg { m: number; phase: Phase; ms: number }
+type Phase = "show" | "gather" | "shuffle" | "deal" | "review";
+interface Seg { phase: Phase; ms: number; hand?: number }
 
-function timeline(b: MulliganBatch, reduce: boolean): Seg[] {
-  if (reduce) return b.list.map((_, m) => ({ m, phase: "show", ms: 1300 }));
-  return b.list.flatMap((x, m) => {
-    const fast = x.n > 1;
-    const last = b.list[m + 1]?.p !== x.p;
-    return [
-      { m, phase: "show", ms: fast ? 1100 : 1700 },
-      { m, phase: "gather", ms: 450 },
-      { m, phase: "shuffle", ms: 950 },
-      { m, phase: "deal", ms: 550 },
-      ...(last ? [{ m, phase: "out" as const, ms: 650 }] : []),
-    ];
-  });
+/** s between dealt cards (both hands, alternating). */
+const DEAL_STEP = 0.07;
+const dealMs = (n: number) => 450 + 2 * n * DEAL_STEP * 1000 + 150;
+
+function timeline(mine: string[][], dealt: [number, number], reduce: boolean): Seg[] {
+  if (reduce) return mine.map((_, hand) => ({ phase: "show", ms: 1300, hand }));
+  return [
+    ...mine.flatMap((_, hand): Seg[] => [
+      { phase: "show", ms: hand ? 1100 : 1700, hand },
+      { phase: "gather", ms: 450, hand },
+    ]),
+    { phase: "shuffle", ms: 1000 },
+    { phase: "deal", ms: dealMs(Math.max(...dealt)) },
+  ];
 }
 
-export function MulliganHost({ batch, v, names, onDone }: { batch: MulliganBatch; v: PlayerView; names: [string, string]; onDone: () => void }) {
+export function MulliganHost({ batch, v, names, onDealt, onDone }: {
+  batch: OpeningBatch; v: PlayerView; names: [string, string];
+  onDealt: () => void; onDone: () => void;
+}) {
   const reduce = !!useReducedMotion();
-  const segs = useMemo(() => timeline(batch, reduce), [batch, reduce]);
+  const me = v.you, opp = (1 - me) as PlayerId;
+  const mine = batch.hands[me], theirs = batch.hands[opp];
+  const segs = useMemo(() => timeline(batch.hands[me], batch.dealt, reduce), [batch, me, reduce]);
   const [i, setI] = useState(0);
-  const done = useRef(onDone);
-  useEffect(() => { done.current = onDone; });
+  const cb = useRef({ onDealt, onDone, review: theirs.length > 0 });
+  useEffect(() => { cb.current = { onDealt, onDone, review: theirs.length > 0 }; });
   useEffect(() => {
     let at = 0;
     const t = segs.map((s, k) => { const id = setTimeout(() => setI(k), at); at += s.ms; return id; });
-    t.push(setTimeout(() => done.current(), at));
+    t.push(setTimeout(() => {
+      cb.current.onDealt();
+      if (cb.current.review) setI(segs.length);
+      else cb.current.onDone();
+    }, at));
     return () => t.forEach(clearTimeout);
   }, [segs]);
 
-  const seg = segs[Math.min(i, segs.length - 1)];
-  const mull = batch.list[seg.m];
-  const who = mull.p === v.you ? "Kamu" : names[mull.p];
-  const mid = (mull.keys.length - 1) / 2;
-  const faceUp = seg.phase === "show";
-  const title = seg.phase === "show" ? `${who} mulligan${mull.n > 1 ? ` (ke-${mull.n})` : ""}`
-    : seg.phase === "deal" || seg.phase === "out" ? `${who} ambil ${mull.keys.length} kartu baru` : "Kembali ke deck · dikocok";
-  const towardHand = mull.p === v.you ? "75vh" : "-75vh";
-
-  const pos = (k: number) => {
-    const fan = { x: `${-50 + (k - mid) * 72}%`, y: "0%", rotate: (k - mid) * 4, opacity: 1 };
-    switch (seg.phase) {
-      case "show": case "deal": return fan;
-      case "gather": case "shuffle": return { x: "-50%", y: `${-k * 1.2}%`, rotate: 0, opacity: 1 };
-      case "out": return { x: "-50%", y: towardHand, rotate: 0, opacity: 0 };
-    }
-  };
+  const seg: Seg = segs[i] ?? { phase: "review", ms: 0 };
 
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-      className="fixed inset-0 z-[66] flex bg-[#060914]/70 p-4" role="status" aria-live="polite" aria-label="Mulligan">
-      <div className="m-auto flex w-full max-w-2xl flex-col items-center gap-5 text-center text-[#EEF1F8] [--mw:min(15vw,104px)]">
-        <div className="flex flex-col items-center gap-1">
-          <p className="m-0 font-[family-name:var(--font-dmg)] text-xl font-bold">{title}</p>
-          <p className="m-0 h-5 text-sm text-[#A7B0C6]">{seg.phase === "show" ? "Tidak ada Pokémon Dasar di tangan" : ""}</p>
-        </div>
-        <div className="relative w-full" style={{ height: "calc(var(--mw) * 1.4 + 24px)", perspective: 900 }}>
-          {mull.keys.map((key, k) => (
-            <motion.div key={k} className="absolute top-3 left-1/2" style={{ width: "var(--mw)", transformStyle: "preserve-3d" }}
-              initial={{ x: "-50%", y: "0%", rotate: 0, rotateY: 180, opacity: 1 }}
-              animate={{ ...pos(k), rotateY: faceUp ? 0 : 180 }}
-              transition={{ duration: seg.phase === "out" ? 0.5 : 0.4, delay: seg.phase === "out" || seg.phase === "deal" ? k * 0.04 : faceUp ? k * 0.05 : 0, ease: "easeInOut" }}>
-              <CardFace cardKey={key} width="100%" style={{ backfaceVisibility: "hidden" }} className="shadow-[0_6px_18px_rgba(0,0,0,.5)]" />
-              <CardFace cardKey={null} width="100%" style={{ position: "absolute", inset: 0, backfaceVisibility: "hidden", transform: "rotateY(180deg)" }} />
-            </motion.div>
-          ))}
-          {seg.phase === "shuffle" && (
-            <div className="absolute top-3 left-1/2 aspect-[63/88] -translate-x-1/2" style={{ width: "var(--mw)" }}>
-              <Riffle delay={0} />
-            </div>
-          )}
-        </div>
+      className={`fixed inset-0 z-[66] flex p-4 transition-colors duration-500 ${seg.phase === "review" ? "bg-[#060914]/55" : "bg-[#060914]/75"}`}
+      role="status" aria-live="polite" aria-label="Tangan awal">
+      <AnimatePresence mode="wait">
+        {seg.phase === "review"
+          ? <Review key="review" hands={theirs} name={names[opp]} bonus={theirs.length - mine.length} onOk={onDone} />
+          : <Deal key="deal" seg={seg} mine={mine} dealt={batch.dealt} me={me} />}
+      </AnimatePresence>
+    </motion.div>
+  );
+}
+
+/** Your mulligans, the shuffle and the deal of both hands. */
+function Deal({ seg, mine, dealt, me }: { seg: Seg; mine: string[][]; dealt: [number, number]; me: PlayerId }) {
+  const keys = seg.hand !== undefined ? mine[seg.hand] : [];
+  const mid = (keys.length - 1) / 2;
+  const title = seg.phase === "show" ? `Kamu mulligan${mine.length > 1 ? ` (ke-${(seg.hand ?? 0) + 1})` : ""}`
+    : seg.phase === "gather" ? "Kembali ke deck"
+    : seg.phase === "shuffle" ? "Mengocok deck"
+    : "Membagikan kartu";
+  const fanned = seg.phase === "show";
+
+  return (
+    <motion.div exit={{ opacity: 0 }} className="m-auto flex w-full max-w-2xl flex-col items-center gap-5 text-center text-[#EEF1F8] [--mw:min(15vw,104px)]">
+      <div className="flex flex-col items-center gap-1">
+        <p className="m-0 font-[family-name:var(--font-dmg)] text-xl font-bold">{title}</p>
+        <p className="m-0 h-5 text-sm text-[#A7B0C6]">{fanned ? "Tidak ada Pokémon Dasar di tangan" : ""}</p>
       </div>
+      <div className="relative w-full" style={{ height: "calc(var(--mw) * 1.4 + 24px)", perspective: 900 }}>
+        {/* The deck in the middle: what everything is gathered into, shuffled and dealt from. */}
+        <div className="card-back absolute top-3 left-1/2 aspect-[63/88] -translate-x-1/2 rounded-[6%] shadow-[2px_2px_0_#1E2A4C,4px_4px_0_#16203C]" style={{ width: "var(--mw)" }}>
+          {seg.phase === "shuffle" && <Riffle delay={0} />}
+        </div>
+        {(seg.phase === "show" || seg.phase === "gather") && keys.map((key, k) => (
+          <motion.div key={`${seg.hand}-${k}`} className="absolute top-3 left-1/2" style={{ width: "var(--mw)", transformStyle: "preserve-3d" }}
+            initial={{ x: "-50%", y: "0%", rotate: 0, rotateY: 180 }}
+            animate={fanned
+              ? { x: `${-50 + (k - mid) * 72}%`, y: "0%", rotate: (k - mid) * 4, rotateY: 0 }
+              : { x: "-50%", y: `${-k * 1.2}%`, rotate: 0, rotateY: 180 }}
+            transition={{ duration: 0.4, delay: fanned ? k * 0.05 : 0, ease: "easeInOut" }}>
+            <CardFace cardKey={key} width="100%" style={{ backfaceVisibility: "hidden" }} className="shadow-[0_6px_18px_rgba(0,0,0,.5)]" />
+            <CardFace cardKey={null} width="100%" style={{ position: "absolute", inset: 0, backfaceVisibility: "hidden", transform: "rotateY(180deg)" }} />
+          </motion.div>
+        ))}
+        {/* Dealt one at a time, alternating: yours fly down toward your hand, the opponent's up toward theirs. */}
+        {seg.phase === "deal" && ([me, 1 - me] as PlayerId[]).flatMap((p) => Array.from({ length: dealt[p] }, (_, k) => (
+          <motion.div key={`${p}-${k}`} className="absolute top-3 left-1/2" style={{ width: "var(--mw)" }}
+            initial={{ x: "-50%", y: "0%", opacity: 1, scale: 1 }}
+            animate={{ x: `${-50 + (k - (dealt[p] - 1) / 2) * 40}%`, y: p === me ? "55vh" : "-55vh", opacity: [1, 1, 0], scale: p === me ? 0.9 : 0.5 }}
+            transition={{ duration: 0.45, delay: (2 * k + (p === me ? 0 : 1)) * DEAL_STEP, ease: [0.3, 0.6, 0.4, 1] }}>
+            <CardFace cardKey={null} width="100%" className="shadow-[0_6px_18px_rgba(0,0,0,.5)]" />
+          </motion.div>
+        )))}
+      </div>
+    </motion.div>
+  );
+}
+
+/** Every hand the opponent revealed, face up, until OK. */
+function Review({ hands, name, bonus, onOk }: { hands: string[][]; name: string; bonus: number; onOk: () => void }) {
+  return (
+    <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
+      className="m-auto flex max-h-full w-full max-w-3xl flex-col gap-4 overflow-y-auto rounded-3xl bg-[#151B2E] p-5 text-[#EEF1F8] shadow-2xl"
+      role="dialog" aria-modal="true" aria-label={`${name} mulligan`}>
+      <div className="flex flex-col gap-1">
+        <h2 className="m-0 text-lg font-bold">{name} mulligan{hands.length > 1 ? ` ${hands.length}×` : ""}</h2>
+        <p className="m-0 text-sm text-[#A7B0C6]">
+          Tangan yang dibuka, tanpa Pokémon Dasar.{bonus > 0 ? ` Setelah persiapan kamu boleh ambil hingga ${bonus} kartu tambahan.` : ""}
+        </p>
+      </div>
+      {hands.map((keys, h) => (
+        <div key={h} className="flex flex-col gap-1.5">
+          {hands.length > 1 && <p className="m-0 text-xs font-semibold text-[#A7B0C6]">Mulligan ke-{h + 1}</p>}
+          <div className="grid grid-cols-4 gap-2 sm:grid-cols-7">
+            {keys.map((key, k) => (
+              <motion.div key={k} initial={{ rotateY: 90, opacity: 0 }} animate={{ rotateY: 0, opacity: 1 }} transition={{ delay: h * 0.15 + k * 0.04 }}>
+                <CardFace cardKey={key} width="100%" />
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      ))}
+      <button type="button" autoFocus onClick={onOk} className="h-12 shrink-0 rounded-2xl bg-[#F5C443] font-bold text-slate-950">OK</button>
     </motion.div>
   );
 }

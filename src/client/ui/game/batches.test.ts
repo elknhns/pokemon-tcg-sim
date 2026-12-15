@@ -1,0 +1,54 @@
+import { describe, expect, it } from "vitest";
+import type { LogEntry } from "@/client/net/room-client";
+import { buildScenario } from "@/client/dev/scenarios";
+import { applyAction, eventsFor, viewFor, type Action, type GameState, type PlayerId } from "@/engine";
+import { attackBatch } from "./AttackFx";
+import { openingBatch } from "./MulliganHost";
+
+/** Apply actions and keep player `you`'s log, the way the room client builds it. */
+function play(s: GameState, you: PlayerId, steps: [PlayerId, Action][]) {
+  const log: LogEntry[] = [];
+  for (const [p, a] of steps) {
+    const r = applyAction(s, p, a);
+    if (!r.ok) throw new Error(r.error);
+    const prev = viewFor(s, you), v = viewFor(r.state, you);
+    log.push(...eventsFor(r.events, you).map((e) => ({ e, v, prev })));
+    s = r.state;
+  }
+  return { s, log };
+}
+
+describe("openingBatch", () => {
+  it("finds both players' revealed hands and final hand sizes, from either seat", () => {
+    const s = buildScenario("mulligan", 5);
+    const chooser = s.pending[0].player;
+    for (const you of [0, 1] as PlayerId[]) {
+      const { s: after, log } = play(s, you, [[chooser, { type: "resolvePrompt", promptId: s.pending[0].id, choice: { kind: "chooseFirst", goFirst: true } }]]);
+      const b = openingBatch(log)!;
+      expect(b.at).toBe(after.version);
+      expect(b.hands[0].length).toBe(after.players[0].mulligans);
+      expect(b.hands[1].length).toBe(after.players[1].mulligans);
+      expect(b.hands[0].length).toBeGreaterThan(0); // the scenario stacks player 1's deck
+      expect(b.hands[0].every((h) => h.length === 7 && h.every((k) => k !== "?"))).toBe(true);
+      expect(b.dealt).toEqual([7, 7]);
+    }
+  });
+});
+
+describe("attackBatch", () => {
+  it("names the attacker, its type and the Pokémon it damaged", () => {
+    const s = buildScenario("dragonite", 4);
+    const { log, s: after } = play(s, 0, [[0, { type: "attack", index: 0 }]]);
+    const b = attackBatch(log, after.version)!;
+    expect(b.from).toBe(s.players[0].active!.id);
+    expect(b.type).toBe("Dragon");
+    expect(b.targets).toEqual([s.players[1].active!.id]);
+    expect(b.delay).toBe(0);
+  });
+
+  it("is null for an update without an attack", () => {
+    const s = buildScenario("dragonite", 4);
+    const { log, s: after } = play(s, 0, [[0, { type: "endTurn" }]]);
+    expect(attackBatch(log, after.version)).toBeNull();
+  });
+});

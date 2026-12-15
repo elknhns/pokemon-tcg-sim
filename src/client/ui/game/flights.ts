@@ -22,6 +22,10 @@ type Loc = { z: "hand" } | { z: "trash"; p: PlayerId } | { z: "mon"; id: string;
 
 const MS = 480;
 const STAGGER = 70;
+/** How long a deck riffle takes (Riffle.tsx), before cards dealt from the reshuffled deck fly. */
+export const SHUFFLE_MS = 1000;
+/** How long `n` cards take to fly, one after another. */
+export const legMs = (n: number) => (n ? MS + (n - 1) * STAGGER : 0);
 const ANCHORS = "[data-card],[data-trash],[data-mon],[data-deck],[data-prize],[data-hand-anchor]";
 
 const ownerOf = (uid: string): PlayerId => (Number(/^\D*(\d)/.exec(uid)?.[1] ?? 0) === 1 ? 1 : 0);
@@ -78,7 +82,11 @@ function part(b: Box, l: Loc): Box {
   return l.part === "energy" ? { x: b.x - 4, y: b.y + b.h - s * 0.8, w: s, h: s * 1.4 } : { x: b.x + b.w * 0.55, y: b.y + b.h - s * 0.6, w: s, h: s * 1.4 };
 }
 
-interface Plan { from: Box; to: Box; key: string | null; hide?: HTMLElement | null }
+/**
+ * `at`: ms before it takes off. `wait`: while waiting it stays where it starts
+ * (a card still in the hand) instead of being invisible (a card still in the deck).
+ */
+interface Plan { from: Box; to: Box; key: string | null; hide?: HTMLElement | null; at: number; wait?: boolean }
 
 function fly(plans: Plan[]) {
   let layer = document.getElementById("card-flights");
@@ -89,7 +97,7 @@ function fly(plans: Plan[]) {
     layer.style.cssText = "position:fixed;inset:0;pointer-events:none;z-index:45";
     document.body.appendChild(layer);
   }
-  plans.forEach((f, i) => {
+  plans.forEach((f) => {
     const el = document.createElement("div");
     const art = f.key ? cardArt(f.key) : null;
     el.className = art ? "" : "card-back";
@@ -104,7 +112,7 @@ function fly(plans: Plan[]) {
         { transform: `translate(${(f.from.x + f.to.x) / 2}px,${Math.min(f.from.y, f.to.y) - 24}px) scale(${(1 + sx) / 2},${(1 + sy) / 2})`, opacity: 1, offset: 0.5 },
         { transform: `translate(${f.to.x}px,${f.to.y}px) scale(${sx},${sy})`, opacity: 1 },
       ],
-      { duration: MS, delay: i * STAGGER, easing: "cubic-bezier(.3,.7,.25,1)", fill: "both" },
+      { duration: MS, delay: f.at, easing: "cubic-bezier(.3,.7,.25,1)", fill: f.wait ? "both" : "forwards" },
     );
     el.style.transformOrigin = "0 0";
     const done = () => {
@@ -116,27 +124,35 @@ function fly(plans: Plan[]) {
   });
 }
 
+export interface FlightOpts {
+  /** Skip this update's flights (another overlay deals these cards itself). */
+  quiet?: boolean;
+  /** A turn starts in this update: its draw waits this long (for the turn banner). */
+  turnDrawAt?: number;
+}
+
 /**
  * @param events this update's events (to place cards that came from or went to hidden zones)
  * @param skip cards another animation already moves (Knock Out flights)
  */
-export function useCardFlights(v: PlayerView, events: GameEvent[], skip: Set<string>) {
+export function useCardFlights(v: PlayerView, events: GameEvent[], skip: Set<string>, opts: FlightOpts = {}) {
   const prev = useRef<{ v: PlayerView; locs: Map<string, Loc>; boxes: Map<string, Box> } | null>(null);
+  const { quiet = false, turnDrawAt = 0 } = opts;
 
   useLayoutEffect(() => {
     const before = prev.current;
     const locs = locate(v);
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    if (before && before.v !== v && before.v.you === v.you && !reduce) {
+    if (before && before.v !== v && before.v.you === v.you && !reduce && !quiet) {
       // Event-only flights (hidden cards) once per server update, not again for each Knock Out ghost step.
-      fly(plan(before, v, locs, before.v.version !== v.version ? events : [], skip));
+      fly(plan(before, v, locs, before.v.version !== v.version ? events : [], skip, turnDrawAt));
     }
     prev.current = { v, locs, boxes: measure() };
     // Motion's own layout animations (hand fanning out, bench reordering) settle after this; measure again then.
     const t = setTimeout(() => prev.current && prev.current.v === v && (prev.current.boxes = measure()), 700);
     return () => clearTimeout(t);
-  }, [v, events, skip]);
+  }, [v, events, skip, quiet, turnDrawAt]);
 
   useLayoutEffect(() => {
     const re = () => prev.current && (prev.current.boxes = measure());
@@ -145,9 +161,23 @@ export function useCardFlights(v: PlayerView, events: GameEvent[], skip: Set<str
   }, []);
 }
 
+/**
+ * When player p's deck riffle starts within an update: once the cards going
+ * into it (or found in it) have flown.
+ */
+export function shuffleAt(events: GameEvent[], p: PlayerId): number {
+  let n = 0;
+  for (const e of events) {
+    if (e.t === "move" && e.player === p && (e.to.startsWith("deck") || e.from.startsWith("deck"))) n += e.cards.length;
+    if (e.t === "attach" && e.player === p) n++; // straight from the deck onto a Pokémon (Mega Symphonia)
+    if (e.t === "shuffle" && e.player === p) return legMs(n);
+  }
+  return 0;
+}
+
 function plan(
   before: { v: PlayerView; locs: Map<string, Loc>; boxes: Map<string, Box> },
-  v: PlayerView, locs: Map<string, Loc>, events: GameEvent[], skip: Set<string>,
+  v: PlayerView, locs: Map<string, Loc>, events: GameEvent[], skip: Set<string>, turnDrawAt: number,
 ): Plan[] {
   const me = v.you;
   const opp = (1 - me) as PlayerId;
@@ -163,7 +193,16 @@ function plan(
   const toHint = new Map<string, Box | undefined>();
   const hand = (p: PlayerId) => old.get(`hand:${p}`) ?? box(document.querySelector(`[data-hand-anchor="${p}"]`));
   const deck = (p: PlayerId) => old.get(`deck:${p}`) ?? box(document.querySelector(`[data-deck="${p}"]`));
+
+  // Most cards take off together (a little staggered). Some things happen in order, though:
+  // a hand shuffled back into the deck goes in first, the deck is riffled, then the new hand
+  // comes out; and a new turn's draw waits for the turn banner.
+  let cursor = 0;
+  const toDeckAt = new Map<string, number>();
+  const drawAt = new Map<string, number>();
+  const deckMoves = [0, 0];
   for (const e of events) {
+    if (e.t === "turnStart") cursor = Math.max(cursor, turnDrawAt);
     if (e.t === "prizeTaken" && e.slots) {
       e.slots.forEach((s, i) => {
         const from = old.get(`prize:${e.player}:${s}`);
@@ -171,30 +210,66 @@ function plan(
         if (u && u !== "?") fromHint.set(u, from);
         else if (from && e.player === opp) {
           const to = hand(opp);
-          if (to) plans.push({ from, to, key: null });
+          if (to) plans.push({ from, to, key: null, at: i * STAGGER, wait: true });
         }
       });
     }
-    if (e.t === "draw" && e.player === opp) {
-      const from = deck(opp), to = hand(opp);
-      if (from && to) for (let i = 0; i < e.cards.length; i++) plans.push({ from, to, key: null });
+    if (e.t === "draw") {
+      e.cards.forEach((u, i) => {
+        const at = cursor + i * STAGGER;
+        if (e.player === me) drawAt.set(u, at);
+        else {
+          const from = deck(opp), to = hand(opp);
+          if (from && to) plans.push({ from, to, key: null, at });
+        }
+      });
+    }
+    if (e.t === "attach") deckMoves[e.player]++;
+    if (e.t === "shuffle" && deckMoves[e.player]) {
+      cursor = Math.max(cursor, legMs(deckMoves[e.player])) + SHUFFLE_MS;
+      deckMoves[e.player] = 0;
     }
     if (e.t === "move") {
+      const intoDeck = e.to.startsWith("deck");
+      if (intoDeck || e.from.startsWith("deck")) deckMoves[e.player] += e.cards.length;
+      if (intoDeck && e.from === "hand") {
+        // A hand going back into the deck: every card goes in, even one that comes straight back out.
+        e.cards.forEach((u, i) => toDeckAt.set(u, cursor + i * STAGGER));
+        if (e.player === opp) {
+          const from = hand(opp), to = deck(opp);
+          if (from && to) e.cards.forEach((_, i) => plans.push({ from, to, key: null, at: cursor + i * STAGGER, wait: true }));
+        }
+        cursor += legMs(e.cards.length);
+        deckMoves[e.player] = e.cards.length;
+      }
       e.cards.forEach((u) => {
         if (e.from.startsWith("deck")) fromHint.set(u, deck(e.player) ?? undefined);
         else if (e.from === "hand" && e.player === opp) fromHint.set(u, hand(opp) ?? undefined);
-        if (e.to.startsWith("deck")) toHint.set(u, box(document.querySelector(`[data-deck="${e.player}"]`)) ?? undefined);
+        if (intoDeck) toHint.set(u, box(document.querySelector(`[data-deck="${e.player}"]`)) ?? undefined);
         else if (e.to === "hand" && e.player === opp) toHint.set(u, box(document.querySelector(`[data-hand-anchor="${opp}"]`)) ?? undefined);
       });
     }
   }
 
+  let n = 0; // cards taking off together, for the stagger
   const uids = new Set([...before.locs.keys(), ...locs.keys()]);
   for (const u of uids) {
     if (skip.has(u)) continue;
     if (oppWasHidden && ownerOf(u) === opp && !before.locs.has(u)) continue;
     const a = before.locs.get(u), b = locs.get(u);
-    if (locKey(a) === locKey(b)) continue;
+    if (locKey(a) === locKey(b)) {
+      // In the hand before and after, but it went through the deck: into the deck, then dealt back out.
+      if (a?.z === "hand" && toDeckAt.has(u)) {
+        const from = old.get(`card:${u}`), d = deck(me);
+        const hide = document.querySelector<HTMLElement>(`[data-card="${u}"]`);
+        const to = box(hide);
+        if (from && d && to) {
+          plans.push({ from, to: d, key: key(u), at: toDeckAt.get(u)!, wait: true });
+          plans.push({ from: d, to, key: key(u), hide, at: drawAt.get(u) ?? cursor });
+        }
+      }
+      continue;
+    }
     // Your own Basic going to the Bench already slides there (shared layoutId with the hand card).
     if (a?.z === "hand" && b?.z === "mon" && b.id === u) continue;
 
@@ -224,7 +299,9 @@ function plan(
       if (b.part === "stack" && !prevMons.has(b.id)) hide = el; // a new Pokémon: show it once its card lands
     }
     if (!to) continue;
-    plans.push({ from, to, key: key(u), hide });
+    // Timed by the events when it's part of a sequence; otherwise with the rest, staggered.
+    const at = toDeckAt.get(u) ?? drawAt.get(u) ?? n++ * STAGGER;
+    plans.push({ from, to, key: key(u), hide, at, wait: !!a });
   }
   return plans;
 }
