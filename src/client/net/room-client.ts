@@ -6,7 +6,7 @@
  */
 import PartySocket from "partysocket";
 import type { Action, GameEvent, PlayerId, PlayerView } from "@/engine";
-import type { ClientMsg, RoomView, ServerMsg } from "@/server/protocol";
+import { PROTOCOL, type ClientMsg, type RoomView, type ServerMsg } from "@/server/protocol";
 
 export const PARTY_HOST = process.env.NEXT_PUBLIC_PARTY_HOST ?? "localhost:8799";
 const PING_MS = 20_000;
@@ -34,6 +34,8 @@ export interface RoomSnapshot {
   /** Game events seen so far, oldest first (redacted for this seat), with the views around them. */
   log: LogEntry[];
   error: { reason: string; at: number } | null;
+  /** The room runs a newer protocol than this page: it needs a reload. */
+  stale?: boolean;
 }
 
 // Token per tab (sessionStorage): survives a refresh, but two tabs of the
@@ -104,7 +106,7 @@ export class RoomClient {
       case "welcome":
         sessionStorage.setItem(tokenKey(this.code), m.token);
         this.welcomed = true;
-        this.set({ seat: m.seat });
+        this.set({ seat: m.seat, stale: (m.protocol ?? 0) > PROTOCOL });
         for (const h of this.held.splice(0)) this.send(h);
         return;
       case "room":

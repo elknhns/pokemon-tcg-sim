@@ -12,7 +12,7 @@ import type { InPlay, PlayerView, SpecialCondition } from "@/engine";
 import { card } from "@/engine/catalog";
 import { CardFace } from "./CardFace";
 import { rectOf, type Rect } from "./ui-store";
-import { energyIcon, energyPips, gaugeColor, hpLeft, monData, topUid } from "./model";
+import { cardArt, energyIcon, energyPips, gaugeColor, hpLeft, maxHpOf, monData, topUid } from "./model";
 
 const COND: Record<SpecialCondition, { label: string; color: string }> = {
   Asleep: { label: "Tidur", color: "#60A5FA" },
@@ -43,7 +43,8 @@ export function MonSlot({ v, m, size, lit, picked, ability, ko, hits = [], onCli
   const { setNodeRef, isOver } = useDroppable({ id: `mon:${m.id}`, disabled: !lit });
   const d = monData(v, m);
   const hp = hpLeft(v, m);
-  const pct = Math.round((100 * hp) / d.hp);
+  const max = maxHpOf(v, m);
+  const pct = Math.round((100 * hp) / max);
   const w = size === "active" ? "var(--active-w)" : "var(--bench-w)";
   const big = size === "active";
   const ring = isOver ? "0 0 0 3px #fff, 0 0 26px rgba(255,255,255,.6)"
@@ -57,7 +58,7 @@ export function MonSlot({ v, m, size, lit, picked, ability, ko, hits = [], onCli
       layoutId={m.id}
       type="button"
       onClick={(e) => { e.stopPropagation(); onClick?.(rectOf(e.currentTarget)); }}
-      aria-label={label ?? `${d.nameId}, HP ${hp} dari ${d.hp}`}
+      aria-label={label ?? `${d.nameId}, HP ${hp} dari ${max}`}
       className="relative shrink-0 cursor-pointer rounded-[6%] outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
       style={{ width: w, boxShadow: ring }}
       data-mon={m.id}
@@ -84,11 +85,7 @@ export function MonSlot({ v, m, size, lit, picked, ability, ko, hits = [], onCli
         ))}
       </span>
 
-      {m.tool && (
-        <span className="absolute top-1/2 -left-1.5 z-10 max-w-[90%] truncate rounded bg-sky-900/90 px-1 text-[9px] font-semibold text-sky-100 shadow">
-          {card(v.cards[m.tool]).nameId}
-        </span>
-      )}
+      {m.tool && <ToolThumb cardKey={v.cards[m.tool]} big={big} />}
       {ability && (
         <span title={ability === "ready" ? "Kemampuan bisa dipakai" : "Kemampuan sudah dipakai giliran ini"}
           className={`absolute z-20 flex items-center justify-center rounded-full font-bold shadow-[0_2px_6px_rgba(0,0,0,.6)] ${big ? "-top-2.5 -left-2.5 size-6 text-[13px]" : "-top-2 -left-2 size-[18px] text-[10px]"} ${ability === "ready" ? "bg-[#E11D48] text-white" : "bg-[#334155] text-slate-300"}`}>
@@ -124,6 +121,23 @@ export function MonSlot({ v, m, size, lit, picked, ability, ko, hits = [], onCli
         ))}
       </AnimatePresence>
     </motion.button>
+  );
+}
+
+/**
+ * An attached Tool as a cropped strip of its card art tucked under the
+ * Pokémon's bottom-right corner (as TCG Live / Pocket show it). The full card
+ * is in the zoom / detail panel.
+ */
+function ToolThumb({ cardKey, big }: { cardKey: string; big: boolean }) {
+  const art = cardArt(cardKey);
+  const name = card(cardKey).nameId;
+  return (
+    <span title={name} aria-label={`Alat: ${name}`} data-tool
+      className={`absolute z-10 overflow-hidden rounded-[4px] bg-sky-900 shadow-[0_2px_6px_rgba(0,0,0,.65)] ring-[1.5px] ring-white/85 ${big ? "-right-2 -bottom-2.5 h-[22px] w-[46%] md:h-[26px]" : "-right-1.5 -bottom-2 h-[15px] w-[50%] md:h-[17px]"}`}
+      style={art ? { backgroundImage: `url("${art}")`, backgroundSize: "100% auto", backgroundPosition: "center 30%" } : undefined}>
+      {!art && <span className="block truncate px-0.5 text-[8px] leading-[15px] font-semibold text-sky-100">{name}</span>}
+    </span>
   );
 }
 

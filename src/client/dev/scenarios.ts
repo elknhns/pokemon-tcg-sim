@@ -9,7 +9,7 @@ import { isBasicPokemon } from "@/engine/catalog";
 import { cardOf, newFlags, newInPlay } from "@/engine/core";
 
 const E: Record<string, string> = { R: "fire-energy", W: "water-energy", L: "lightning-energy", P: "psychic-energy", D: "darkness-energy" };
-type MonSpec = string | { key: string; energy?: string; under?: string[]; damage?: number };
+type MonSpec = string | { key: string; energy?: string; under?: string[]; damage?: number; tool?: string };
 interface Side { active: MonSpec; bench?: MonSpec[]; hand?: string[]; deck?: string[] }
 
 export const SCENARIOS: Record<string, { label: string; decks: [DeckId, DeckId]; sides: [Side, Side]; mulligan?: boolean }> = {
@@ -53,6 +53,14 @@ export const SCENARIOS: Record<string, { label: string; decks: [DeckId, DeckId];
       { active: "dratini" },
     ],
   },
+  cape: {
+    label: "Hero's Cape: Mega Diancie ex (370 HP) survives Mega Dragonite ex's Ryuno Glide with 70 HP",
+    decks: ["dragonite", "gardevoir"],
+    sides: [
+      { active: { key: "mega-dragonite-ex", under: ["dratini", "dragonair"], energy: "WLL" }, bench: ["dratini"] },
+      { active: { key: "mega-diancie-ex", energy: "P", tool: "heros-cape" }, bench: ["ralts"] },
+    ],
+  },
   mulligan: {
     label: "Game start: player 1's opening hand has no Basic Pokémon (player 2 gets bonus draws)",
     decks: ["charizard", "sharpedo"],
@@ -75,6 +83,7 @@ function mon(s: GameState, owner: PlayerId, spec: MonSpec): InPlay {
   m.enteredTurn = 0;
   m.energy = [...(o.energy ?? "")].map((ch) => mk(s, owner, E[ch]));
   m.damage = o.damage ?? 0;
+  if (o.tool) m.tool = mk(s, owner, o.tool);
   return m;
 }
 function act(s: GameState, p: PlayerId, a: Action): GameState {

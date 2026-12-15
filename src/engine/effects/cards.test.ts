@@ -124,6 +124,14 @@ describe("coverage", () => {
 // -------------------------------------------------------------- Pokémon
 
 describe("Pokémon", () => {
+  it("Hero's Cape + Diamond Coat: Mega Diancie ex survives Ryuno Glide at 70, and the view says 370 max HP", () => {
+    let s = board({ active: { key: "mega-dragonite-ex", under: ["dratini", "dragonair"], energy: "WLL" } }, { active: { key: "mega-diancie-ex", tool: "heros-cape" }, bench: ["ralts"] });
+    s = attack(s, 0);
+    const d = oppActive(s);
+    expect(d.damage).toBe(300);
+    expect(viewFor(s, 0).maxHp[d.id]).toBe(370);
+  });
+
   it("Mega Gardevoir ex — Overflowing Wishes: each Benched Pokémon's Energy pick names that Pokémon", () => {
     let s = board({ active: { key: "mega-gardevoir-ex", under: ["ralts", "kirlia"], energy: "P" }, bench: ["ralts", "munkidori"], deck: ["psychic-energy", "psychic-energy", "dawn"] });
     const [a, b] = s.players[0].bench.map((m) => m.id);

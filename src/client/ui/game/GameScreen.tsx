@@ -355,6 +355,7 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
         decks={[snap.room?.seats[0]?.deck ?? null, snap.room?.seats[1]?.deck ?? null]} />
       {koLive && koStep === 3 && <KoFlights key={kb.at} flights={koRun.flights} />}
       {mullLive && <MulliganHost key={mb.at} batch={mb} v={v} names={[snap.room?.seats[0]?.name || "Pemain 1", snap.room?.seats[1]?.name || "Pemain 2"]} onDone={() => setMullDone(mb.at)} />}
+      {snap.stale && <StaleBanner />}
       {!busy && myPrompt && v.phase !== "finished" && <PromptHost key={myPrompt.id} v={v} pr={myPrompt} act={act} />}
       {!busy && v.phase === "finished" && <Result v={v} snap={snap} client={client} />}
 
@@ -474,6 +475,19 @@ function TopBar({ code, snap, v, opp, name, myTurn }: { code: string; snap: Room
         className="flex size-[30px] items-center justify-center rounded-lg bg-[#151B2E] lg:hidden">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d="M4 6h16M4 12h16M4 18h10" /></svg>
       </button>
+    </div>
+  );
+}
+
+/** The room's server is newer than this page: reload rather than play on a board that can't show its decisions. */
+function StaleBanner() {
+  return (
+    <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/70 p-4" role="alertdialog" aria-label="Versi baru tersedia">
+      <div className="flex w-full max-w-sm flex-col items-center gap-3 rounded-3xl bg-[#151B2E] p-6 text-center text-[#EEF1F8]">
+        <p className="text-lg font-bold">Versi baru tersedia</p>
+        <p className="text-sm text-slate-400">Game ini memakai versi terbaru. Muat ulang halaman untuk lanjut bermain; posisimu tetap tersimpan.</p>
+        <button type="button" onClick={() => location.reload()} className="h-12 w-full rounded-2xl bg-[#F5C443] font-bold text-slate-950">Muat ulang</button>
+      </div>
     </div>
   );
 }

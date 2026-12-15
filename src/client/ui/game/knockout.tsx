@@ -12,7 +12,7 @@ import type { InPlay, PlayerId, PlayerView } from "@/engine";
 import { CardFace } from "./CardFace";
 import { tossMs } from "./CoinTossHost";
 import { rectOf, type Rect } from "./ui-store";
-import { monData } from "./model";
+import { maxHpOf } from "./model";
 
 export interface KoBatch {
   at: number;
@@ -54,7 +54,7 @@ export function ghostView(v: PlayerView, kb: KoBatch, step: number): PlayerView 
     const ko = kb.mons.filter((x) => x.p === p);
     if (!ko.length) return pl;
     const before = kb.prev.players[p];
-    const ghost = (m: InPlay): InPlay => (step >= 1 ? { ...m, damage: monData({ ...v, cards }, m).hp } : m);
+    const ghost = (m: InPlay): InPlay => (step >= 1 ? { ...m, damage: maxHpOf({ ...v, cards, maxHp: kb.prev.maxHp }, m) } : m);
     const ids = new Set(ko.map((x) => x.m.id));
     const flying = new Set(ko.flatMap((x) => cardsOf(x.m)));
     const now = new Map(pl.bench.map((m) => [m.id, m]));
@@ -63,7 +63,7 @@ export function ghostView(v: PlayerView, kb: KoBatch, step: number): PlayerView 
     const active = before.active && ids.has(before.active.id) ? ghost(before.active) : pl.active;
     return { ...pl, active, bench, benchCount: bench.length, discard: pl.discard.filter((u) => !flying.has(u)) };
   }) as PlayerView["players"];
-  return { ...v, cards, players };
+  return { ...v, cards, maxHp: { ...kb.prev.maxHp, ...v.maxHp }, players };
 }
 
 export interface Flight { key: string; from: Rect; to: Rect }

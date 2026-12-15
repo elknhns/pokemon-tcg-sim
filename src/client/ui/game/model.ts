@@ -130,5 +130,7 @@ export function damagePreview(
 }
 
 /** Remaining HP, never below 0. */
-export const hpLeft = (v: PlayerView, m: InPlay) => Math.max(0, monData(v, m).hp - m.damage);
+/** Max HP with Tools and effects (Hero's Cape) from the server; the printed HP for views from before that field existed. */
+export const maxHpOf = (v: PlayerView, m: InPlay) => v.maxHp?.[m.id] ?? monData(v, m).hp;
+export const hpLeft = (v: PlayerView, m: InPlay) => Math.max(0, maxHpOf(v, m) - m.damage);
 export const gaugeColor = (pct: number) => (pct > 50 ? "#4ADE80" : pct > 25 ? "#FACC15" : "#EF4444");
