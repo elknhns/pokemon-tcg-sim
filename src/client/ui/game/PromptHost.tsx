@@ -10,6 +10,7 @@ import type { Action, PlayerView, Prompt } from "@/engine";
 import { card } from "@/engine/catalog";
 import { CardFace } from "./CardFace";
 import { monData, topUid } from "./model";
+import { EnergyPick } from "./EnergyPick";
 import { NumberWheel } from "./NumberWheel";
 
 export function PromptHost({ v, pr, act }: { v: PlayerView; pr: Prompt; act: (a: Action) => void }) {
@@ -87,7 +88,7 @@ function Body({ v, pr, resolve }: { v: PlayerView; pr: Prompt; resolve: (c: Extr
       );
     }
     case "effectChoose":
-      return <Choose v={v} pr={pr} resolve={resolve} />;
+      return pr.zone === "energy" && pr.options.length ? <EnergyPick v={v} pr={pr} resolve={resolve} /> : <Choose v={v} pr={pr} resolve={resolve} />;
     case "takePrize":
       return <TakePrize slots={v.players[v.you].prizeSlots} count={pr.count} resolve={resolve} />;
     default:

@@ -144,3 +144,17 @@
   background: repeating-linear-gradient(135deg, #2c3d6b 0 6px, #27365f 6px 12px);
   border: 1px solid #6b7fb8;
 }
+
+/* Desktop card sizes follow the screen height: the two halves of the board
+   (bench + active, twice) plus the middle line, top bar, opponent's hand strip
+   and your hand take ~313px; the rest is shared by Active and Bench cards
+   (a Bench card is 0.62 of an Active one, both 88:63 tall). */
+@media (min-width: 64rem) {
+  .board-size {
+    --active-w: clamp(104px, calc((100dvh - 313px) * 0.205), 190px);
+    --bench-w: calc(var(--active-w) * 0.62);
+    --pile-w: clamp(52px, calc(var(--active-w) * 0.45), 80px);
+    --prize-w: clamp(24px, calc(var(--active-w) * 0.2), 30px);
+    --hand-w: clamp(96px, calc(var(--active-w) * 0.9), 140px);
+  }
+}

@@ -124,6 +124,20 @@ describe("coverage", () => {
 // -------------------------------------------------------------- Pokémon
 
 describe("Pokémon", () => {
+  it("attack previews: counted energy, Weakness/defender reductions, coin flips and discards", () => {
+    // Mega Symphonia: 50 × Psychic Energy on all your Pokémon (3 here) = 150; Diamond Coat −30.
+    let s = board({ active: { key: "mega-gardevoir-ex", under: ["ralts", "kirlia"], energy: "PP" }, bench: [{ key: "ralts", energy: "P" }] }, { active: "mega-diancie-ex" });
+    const g = s.players[0].active!;
+    expect(viewFor(s, 0).attackPreview[g.id][1]).toEqual({ damage: 120, base: 150, more: false });
+    s = attack(s, 1);
+    expect(oppActive(s).damage).toBe(120); // the preview matches what the attack does
+    // Kangaskhan: 200 + 50 per heads → "200+"; Charizard X: 90 × discarded → not known ahead.
+    const k = board({ active: { key: "mega-kangaskhan-ex", energy: "WWW" } }, { active: "dratini" });
+    expect(viewFor(k, 0).attackPreview[k.players[0].active!.id][0]).toMatchObject({ base: 200, more: true });
+    const c = board({ active: { key: "mega-charizard-x-ex", under: ["charmander", "charmeleon"], energy: "RR" } });
+    expect(viewFor(c, 0).attackPreview[c.players[0].active!.id][0]).toBeNull();
+  });
+
   it("Hero's Cape + Diamond Coat: Mega Diancie ex survives Ryuno Glide at 70, and the view says 370 max HP", () => {
     let s = board({ active: { key: "mega-dragonite-ex", under: ["dratini", "dragonair"], energy: "WLL" } }, { active: { key: "mega-diancie-ex", tool: "heros-cape" }, bench: ["ralts"] });
     s = attack(s, 0);

@@ -61,6 +61,22 @@ export const SCENARIOS: Record<string, { label: string; decks: [DeckId, DeckId];
       { active: { key: "mega-diancie-ex", energy: "P", tool: "heros-cape" }, bench: ["ralts"] },
     ],
   },
+  charizard: {
+    label: "Mega Charizard X ex — Inferno X: drag Fire Energy off any of your Pokémon to discard",
+    decks: ["charizard", "gardevoir"],
+    sides: [
+      { active: { key: "mega-charizard-x-ex", under: ["charmander", "charmeleon"], energy: "RRR" }, bench: [{ key: "charmander", energy: "RR" }, { key: "oricorio-ex", energy: "R" }] },
+      { active: { key: "mega-gardevoir-ex", under: ["ralts", "kirlia"] }, bench: ["ralts"] },
+    ],
+  },
+  retreat: {
+    label: "Retreat: Charmander (2 Energy) swaps with a Benched Mega Charizard X ex",
+    decks: ["charizard", "gardevoir"],
+    sides: [
+      { active: { key: "charmander", energy: "RR" }, bench: [{ key: "mega-charizard-x-ex", under: ["charmander", "charmeleon"] }, "charmander"] },
+      { active: "ralts" },
+    ],
+  },
   mulligan: {
     label: "Game start: player 1's opening hand has no Basic Pokémon (player 2 gets bonus draws)",
     decks: ["charizard", "sharpedo"],

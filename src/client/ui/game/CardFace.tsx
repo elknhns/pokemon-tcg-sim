@@ -20,10 +20,15 @@ export function CardFace({ cardKey, width, big, sizes, className = "", style }: 
   if (!cardKey) return <div className={`card-back shrink-0 rounded-[6%] ${className}`} style={box} aria-label="Kartu tertutup" />;
   const d = card(cardKey);
   const art = cardArt(cardKey, big);
+  const small = cardArt(cardKey);
   if (art) {
+    // The small art is always drawn first and the big one (Active, zoom) on top of it. A Pokémon moving
+    // between Bench and Active then never shows an empty card while the other size loads: the size it had
+    // is already cached and stays visible underneath.
     return (
       <div className={`relative shrink-0 overflow-hidden rounded-[5%] ${className}`} style={box}>
-        <Image src={art} alt={d.nameId} fill sizes={sizes ?? (big ? "320px" : "140px")} draggable={false} className="pointer-events-none object-cover select-none" />
+        {small && <Image src={small} alt={art === small ? d.nameId : ""} fill sizes="140px" loading="eager" draggable={false} className="pointer-events-none object-cover select-none" />}
+        {art !== small && <Image src={art} alt={d.nameId} fill sizes={sizes ?? "320px"} loading="eager" draggable={false} className="pointer-events-none object-cover select-none" />}
       </div>
     );
   }

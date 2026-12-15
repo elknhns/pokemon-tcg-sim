@@ -54,7 +54,10 @@ export function DetailPanel({ v, m, legal, act }: { v: PlayerView; m: InPlay; le
       {d.attacks.map((atk, i) => {
         const a = isMyActive ? legal.find((x) => x.type === "attack" && x.index === i) : undefined;
         const pips = costPips(atk.cost, provides);
-        const dmg = damagePreview(atk.damage, d, defender, v.effects, owner, v.turn);
+        // The server's own damage calculation against the opposing Active (bonuses, Weakness, Resistance, reductions).
+        const pv = v.attackPreview?.[m.id]?.[i];
+        const dmg = pv ? `${pv.damage}${pv.more ? "+" : ""}` : damagePreview(atk.damage, d, defender, v.effects, owner, v.turn);
+        const tone = !pv ? "" : pv.damage > pv.base ? "text-emerald-400" : pv.damage < pv.base ? "text-rose-400" : "";
         const body = (
           <>
             <span className="flex items-center gap-1">
@@ -63,7 +66,8 @@ export function DetailPanel({ v, m, legal, act }: { v: PlayerView; m: InPlay; le
                 ? <img key={j} src={energyIcon(t)} alt={`${TYPE_ID[t]}, terpenuhi`} className="size-5" />
                 : <span key={j} role="img" aria-label={`${TYPE_ID[t]}, belum terpenuhi`} className="inline-block size-4 rounded-full border-2 border-dashed border-slate-400" />)}
               <span className={`ml-1 flex-1 text-left text-sm font-bold ${a ? "" : "text-slate-400"}`}>{nameOf(atk)}</span>
-              <span className={`font-[family-name:var(--font-dmg)] text-lg font-bold ${a ? "text-[#F5C443]" : "text-slate-400"}`}>{dmg}</span>
+              <span title={pv && pv.damage !== pv.base ? `Normal ${pv.base}` : undefined}
+                className={`font-[family-name:var(--font-dmg)] text-lg font-bold ${tone || (a ? "text-[#F5C443]" : "text-slate-400")}`}>{dmg}</span>
             </span>
             {textOf(atk) && <RulesText text={textOf(atk)} className={`text-left text-xs leading-snug ${a ? "text-slate-300" : "text-slate-400"}`} />}
           </>

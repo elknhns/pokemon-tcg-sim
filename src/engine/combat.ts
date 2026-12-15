@@ -8,7 +8,7 @@ import type { EnergyType } from "@/data/card-data";
 import { card, energyProvides, isEnergy, printedDamage, prizeValue } from "./catalog";
 import { pushFrame } from "./effects/interpreter";
 import {
-  attackerBonus, cantAttackReason, defenderReduction, maxHp, retaliationCounters, scriptOf, weaknessesOf,
+  attackerBonus, cantAttackReason, defenderReduction, maxHp, peekAmount, retaliationCounters, scriptOf, weaknessesOf,
 } from "./effects/query";
 import { assert, endGame, inPlay, pushPrompt, topCard, type Ctx } from "./core";
 import { flipCoin } from "./rng";
@@ -73,6 +73,21 @@ export function dealAttackDamage(
 ): void {
   const s = ctx.s;
   if (base <= 0) return;
+  const { amount, weak, resisted } = attackAmount(s, p, attacker, target, base, ignoreDefenderEffects);
+  if (amount <= 0) return;
+  target.damage += amount;
+  ctx.ev.push({ t: "damage", target: target.id, amount, weak, resisted });
+  const counters = s.players[other(p)].active === target ? retaliationCounters(s, target) : 0;
+  if (counters > 0) {
+    attacker.damage += counters * 10;
+    ctx.ev.push({ t: "damage", target: attacker.id, amount: counters * 10, weak: false, resisted: false });
+  }
+}
+
+/** The damage an attack doing `base` deals to `target` (pure: used by the attack and by its preview). */
+export function attackAmount(
+  s: GameState, p: PlayerId, attacker: InPlay, target: InPlay, base: number, ignoreDefenderEffects: boolean,
+): { amount: number; weak: boolean; resisted: boolean } {
   const isActive = s.players[other(p)].active === target;
   let amount = base;
   let weak = false;
@@ -91,15 +106,36 @@ export function dealAttackDamage(
     }
   }
   if (!ignoreDefenderEffects) amount -= defenderReduction(s, target);
-  amount = Math.max(0, amount);
-  if (amount <= 0) return;
-  target.damage += amount;
-  ctx.ev.push({ t: "damage", target: target.id, amount, weak, resisted });
-  const counters = isActive ? retaliationCounters(s, target) : 0;
-  if (counters > 0) {
-    attacker.damage += counters * 10;
-    ctx.ev.push({ t: "damage", target: attacker.id, amount: counters * 10, weak: false, resisted: false });
-  }
+  return { amount: Math.max(0, amount), weak, resisted };
+}
+
+export interface AttackPreview {
+  /** Damage to the opponent's Active after bonuses, Weakness, Resistance and its reductions. */
+  damage: number;
+  /** The attack's own amount before any of that ("normal" damage). */
+  base: number;
+  /** Part of it depends on a choice or coin flips: at least this much. */
+  more: boolean;
+}
+
+/**
+ * What each attack of `mon` would do to the opponent's Active right now, or
+ * null when it can't be known ahead (it depends on what you discard, a
+ * number you pick, or it hits a Benched Pokémon).
+ */
+export function previewAttacks(s: GameState, p: PlayerId, mon: InPlay): (AttackPreview | null)[] {
+  const target = s.players[other(p)].active;
+  const top = topCard(s, mon);
+  return top.attacks.map((atk, index) => {
+    if (!target) return null;
+    const steps = scriptOf(top.key)?.attacks?.[index]?.steps ?? [{ op: "mainDamage" as const, amount: printedDamage(atk.damage) }];
+    const step = steps.find((x) => x.op === "mainDamage");
+    if (!step || step.op !== "mainDamage" || step.target) return null;
+    const base = peekAmount({ s, self: p, thisId: mon.id }, step.amount);
+    if (!base) return null;
+    const { amount } = attackAmount(s, p, mon, target, base.n, !!step.ignoreDefenderEffects);
+    return { damage: base.n > 0 ? amount : 0, base: base.n, more: base.more };
+  });
 }
 
 export function attack(ctx: Ctx, p: PlayerId, index: number): void {
