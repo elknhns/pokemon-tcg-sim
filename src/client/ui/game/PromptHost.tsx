@@ -45,7 +45,8 @@ function title(pr: Prompt) {
     case "mulliganDraw": return "Lawan melakukan mulligan. Ambil kartu tambahan?";
     case "promote": return "Pilih Pokémon dari Bangku untuk maju ke Arena";
     case "takePrize": return pr.count > 1 ? `Knock Out! Ambil ${pr.count} kartu Hadiah` : "Knock Out! Ambil 1 kartu Hadiah";
-    default: return pr.kind === "effectChoose" && pr.about ? pr.label.replace(/ untuk Pokémon ini$/, "") : pr.label;
+    case "effectChoose": case "effectNumber": case "effectConfirm": return pr.kind === "effectChoose" && pr.about ? pr.label.replace(/ untuk Pokémon ini$/, "") : pr.label;
+    default: return "Versi baru tersedia";
   }
 }
 
@@ -89,6 +90,13 @@ function Body({ v, pr, resolve }: { v: PlayerView; pr: Prompt; resolve: (c: Extr
       return <Choose v={v} pr={pr} resolve={resolve} />;
     case "takePrize":
       return <TakePrize slots={v.players[v.you].prizeSlots} count={pr.count} resolve={resolve} />;
+    default:
+      // A decision this page doesn't know (the server is newer): never leave an empty dialog.
+      return (
+        <button type="button" onClick={() => location.reload()} className={`${big} bg-[#F5C443] text-slate-950`}>
+          Muat ulang halaman
+        </button>
+      );
   }
 }
 

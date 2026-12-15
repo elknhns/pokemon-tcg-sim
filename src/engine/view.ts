@@ -7,6 +7,7 @@
 import type { DeckId } from "@/data/card-data";
 import { prizeSlots } from "./combat";
 import { inPlay } from "./core";
+import { maxHp } from "./effects/query";
 import { other, type ActiveEffect, type GameEvent, type GameState, type InPlay, type PlayerId, type Prompt, type TurnFlags } from "./types";
 
 export interface PublicPlayer {
@@ -41,12 +42,15 @@ export interface PlayerView {
   winner: GameState["winner"];
   winReason: GameState["winReason"];
   players: [PublicPlayer, PublicPlayer];
+  /** In-play Pokémon id → max HP including Tools and effects (Hero's Cape), for the Pokémon this player may see. */
+  maxHp: Record<string, number>;
   /** uid → card key, only for cards this player may see. */
   cards: Record<string, string>;
 }
 
 export function viewFor(s: GameState, you: PlayerId): PlayerView {
   const cards: Record<string, string> = {};
+  const hp: Record<string, number> = {};
   const reveal = (uids: string[]) => uids.forEach((u) => (cards[u] = s.cards[u].key));
   const faceDown = s.phase === "setup" && !s.players.every((x) => x.setupDone);
 
@@ -56,7 +60,10 @@ export function viewFor(s: GameState, you: PlayerId): PlayerView {
     const showField = own || !faceDown;
     if (own) reveal(pl.hand);
     reveal(pl.discard);
-    if (showField) for (const m of inPlay(pl)) reveal([...m.stack, ...m.energy, ...(m.tool ? [m.tool] : [])]);
+    if (showField) for (const m of inPlay(pl)) {
+      reveal([...m.stack, ...m.energy, ...(m.tool ? [m.tool] : [])]);
+      hp[m.id] = maxHp(s, m);
+    }
     return {
       deckId: pl.deckId, deckCount: pl.deck.length,
       hand: own ? [...pl.hand] : null, handCount: pl.hand.length,
@@ -81,7 +88,7 @@ export function viewFor(s: GameState, you: PlayerId): PlayerView {
   return {
     you, version: s.version, phase: s.phase, turn: s.turn, current: s.current, first: s.first,
     flags: s.flags, pending, effects: s.effects, winner: s.winner, winReason: s.winReason,
-    players: [pub(0), pub(1)], cards,
+    players: [pub(0), pub(1)], maxHp: hp, cards,
   };
 }
 

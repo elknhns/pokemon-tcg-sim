@@ -71,11 +71,11 @@ const box = (el: Element | null): Box | null => {
   return r.width && r.height ? { x: r.left, y: r.top, w: r.width, h: r.height } : null;
 };
 
-/** Energy lands as a pip at the bottom left of the Pokémon, a Tool at its left edge, an evolution on top of it. */
+/** Energy lands as a pip at the bottom left of the Pokémon, a Tool at its bottom-right corner, an evolution on top of it. */
 function part(b: Box, l: Loc): Box {
   if (l.z !== "mon" || l.part === "stack") return b;
   const s = Math.max(16, Math.min(28, b.w * 0.24));
-  return l.part === "energy" ? { x: b.x - 4, y: b.y + b.h - s * 0.8, w: s, h: s * 1.4 } : { x: b.x - 6, y: b.y + b.h / 2 - s * 0.7, w: s, h: s * 1.4 };
+  return l.part === "energy" ? { x: b.x - 4, y: b.y + b.h - s * 0.8, w: s, h: s * 1.4 } : { x: b.x + b.w * 0.55, y: b.y + b.h - s * 0.6, w: s, h: s * 1.4 };
 }
 
 interface Plan { from: Box; to: Box; key: string | null; hide?: HTMLElement | null }

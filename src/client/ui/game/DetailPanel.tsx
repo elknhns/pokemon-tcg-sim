@@ -8,7 +8,7 @@
 import { nameOf, RulesText, textOf } from "../card-text";
 import type { Action, InPlay, PlayerId, PlayerView } from "@/engine";
 import { card } from "@/engine/catalog";
-import { costPips, damagePreview, energyIcon, monData, monProvides, TYPE_ID } from "./model";
+import { costPips, damagePreview, energyIcon, hpLeft, maxHpOf, monData, monProvides, TYPE_ID } from "./model";
 import { useUi } from "./ui-store";
 
 const STAGE: Record<string, string> = { Basic: "Dasar", Stage1: "Tahap 1", Stage2: "Tahap 2" };
@@ -32,7 +32,8 @@ export function DetailPanel({ v, m, legal, act }: { v: PlayerView; m: InPlay; le
       <div className="flex items-baseline justify-between gap-2">
         <h3 className="text-base font-bold">{d.nameId}</h3>
         <span className="shrink-0 text-xs text-slate-400">
-          {STAGE[d.stage]}{d.mega ? " · Mega ex" : d.suffix === "ex" ? " · ex" : ""} · HP {d.hp}
+          {STAGE[d.stage]}{d.mega ? " · Mega ex" : d.suffix === "ex" ? " · ex" : ""} · HP {hpLeft(v, m)}/{maxHpOf(v, m)}
+          {maxHpOf(v, m) > d.hp && <span className="text-emerald-300"> (+{maxHpOf(v, m) - d.hp})</span>}
         </span>
       </div>
 

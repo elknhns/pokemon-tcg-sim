@@ -7,6 +7,13 @@
 import type { DeckId } from "@/data/card-data";
 import type { Action, GameEvent, PlayerId, PlayerView } from "@/engine";
 
+/**
+ * Bump when the server starts sending something an older page can't show
+ * (a new prompt kind, a new view field it relies on). A page that sees a
+ * newer number asks to be reloaded instead of rendering a broken board.
+ */
+export const PROTOCOL = 2;
+
 export type RoomPhase = "lobby" | "playing" | "finished";
 
 export type ClientMsg =
@@ -41,7 +48,7 @@ export interface RoomView {
 
 export type ServerMsg =
   /** Your seat and the secret token to reclaim it after a reconnect. */
-  | { t: "welcome"; seat: PlayerId; token: string }
+  | { t: "welcome"; seat: PlayerId; token: string; protocol?: number }
   | { t: "room"; room: RoomView }
   /**
    * The game as you may see it. `events` are only what just happened

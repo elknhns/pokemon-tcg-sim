@@ -7,7 +7,7 @@
 
 import type { DeckId } from "@/data/card-data";
 import { applyAction, DECK_IDS, createGame, eventsFor, legalActions, viewFor, type Action, type GameEvent, type GameState, type PlayerId } from "@/engine";
-import type { ClientMsg, RoomPhase, RoomView, ServerMsg } from "./protocol";
+import { PROTOCOL, type ClientMsg, type RoomPhase, type RoomView, type ServerMsg } from "./protocol";
 
 /** A disconnected player forfeits after this long (playing only). */
 export const FORFEIT_MS = 5 * 60_000;
@@ -196,7 +196,7 @@ function hello(r: RoomState, msg: Extract<ClientMsg, { t: "hello" }>, env: RoomE
     s.disconnectedAt = null;
     return {
       seat: mine, dirty: true,
-      out: [{ to: "sender", msg: { t: "welcome", seat: mine, token: s.token } }, ...snapshot(r, mine), ...broadcast(r)],
+      out: [{ to: "sender", msg: { t: "welcome", seat: mine, token: s.token, protocol: PROTOCOL } }, ...snapshot(r, mine), ...broadcast(r)],
     };
   }
   // New player: an empty seat, or (lobby only) one abandoned for a while.
@@ -212,7 +212,7 @@ function hello(r: RoomState, msg: Extract<ClientMsg, { t: "hello" }>, env: RoomE
   r.seats[free] = { token, name: cleanName(msg.name), deck: null, ready: false, disconnectedAt: null };
   return {
     seat: free, dirty: true,
-    out: [{ to: "sender", msg: { t: "welcome", seat: free, token } }, ...snapshot(r, free), ...broadcast(r)],
+    out: [{ to: "sender", msg: { t: "welcome", seat: free, token, protocol: PROTOCOL } }, ...snapshot(r, free), ...broadcast(r)],
   };
 }
 
