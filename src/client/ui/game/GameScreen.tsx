@@ -474,7 +474,7 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
       {pile !== null && <PileViewer v={v} p={pile} onClose={() => setPile(null)} onOpen={(uid, from) => ui.set({ zoom: { kind: "card", uid, from } })} />}
       {/* Hidden (not closed) while a retreat waits for its bench tap. */}
       {zoom && !zoomGone && !retreatReady && (
-        <CardZoom key={zoom.kind === "mon" ? zoom.id : zoom.uid} z={zoom} v={v} legal={legal} act={act}
+        <CardZoom key={`zoom-${zoom.kind === "mon" ? zoom.id : zoom.uid}`} z={zoom} v={v} legal={legal} act={act}
           setupPlays={settingUp && zoom.kind === "hand" ? setupPlays(zoom.uid) : undefined}
           pickOnBoard={(uid) => ui.set({ handPick: uid, zoom: null })}
           onClose={closeZoom} />
@@ -483,13 +483,15 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
       <CoinTossHost v={v} log={fresh}
         names={[snap.room?.seats[0]?.name || "Pemain 1", snap.room?.seats[1]?.name || "Pemain 2"]}
         decks={[snap.room?.seats[0]?.deck ?? null, snap.room?.seats[1]?.deck ?? null]} />
-      {koLive && koStep === 3 && <KoFlights key={kb.at} flights={koRun.flights} />}
-      {openLive && <MulliganHost key={ob.at} batch={ob} v={v} names={[snap.room?.seats[0]?.name || "Pemain 1", snap.room?.seats[1]?.name || "Pemain 2"]}
+      {/* These overlays are siblings: each key needs its own prefix (an attack that Knocks Out has the same version as its KO,
+          and a duplicate key leaves React unable to remove one of them: its cards stayed on screen for good). */}
+      {koLive && koStep === 3 && <KoFlights key={`ko-${kb.at}`} flights={koRun.flights} />}
+      {openLive && <MulliganHost key={`open-${ob.at}`} batch={ob} v={v} names={[snap.room?.seats[0]?.name || "Pemain 1", snap.room?.seats[1]?.name || "Pemain 2"]}
         onDealt={() => setOpenDealt(ob.at)} onDone={() => setOpenDone(ob.at)} />}
-      {ab && <AttackFx key={ab.at} b={ab} />}
-      {bannerOn && turnAt && <TurnBanner key={turnAt.at} mine={turnAt.player === v.you} name={snap.room?.seats[turnAt.player]?.name || "Lawan"} turn={turnAt.turn} />}
+      {ab && <AttackFx key={`fx-${ab.at}`} b={ab} />}
+      {bannerOn && turnAt && <TurnBanner key={`turn-${turnAt.at}`} mine={turnAt.player === v.you} name={snap.room?.seats[turnAt.player]?.name || "Lawan"} turn={turnAt.turn} />}
       {snap.stale && <StaleBanner />}
-      {!busy && myPrompt && !boardPick && v.phase !== "finished" && <PromptHost key={myPrompt.id} v={v} pr={myPrompt} act={act} />}
+      {!busy && myPrompt && !boardPick && v.phase !== "finished" && <PromptHost key={`prompt-${myPrompt.id}`} v={v} pr={myPrompt} act={act} />}
       {!busy && v.phase === "finished" && <Result v={v} snap={snap} client={client} />}
 
       <DragOverlay dropAnimation={null}>

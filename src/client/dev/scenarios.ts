@@ -45,6 +45,14 @@ export const SCENARIOS: Record<string, { label: string; decks: [DeckId, DeckId];
       { active: { key: "kirlia", under: ["ralts"], energy: "PP", damage: 30 }, bench: ["ralts", "ralts"] },
     ],
   },
+  lastko: {
+    label: "Game-ending Knock Out: the opponent has nothing on the Bench (check nothing is left on screen afterwards)",
+    decks: ["dragonite", "gardevoir"],
+    sides: [
+      { active: { key: "mega-kangaskhan-ex", energy: "WWW" }, bench: ["dratini"] },
+      { active: { key: "kirlia", under: ["ralts"], energy: "PP", tool: "heros-cape", damage: 30 } },
+    ],
+  },
   tatsugiri: {
     label: "Tatsugiri — Attract Customers with no Supporter in the top 6 (still shows the 6 cards)",
     decks: ["dragonite", "gardevoir"],

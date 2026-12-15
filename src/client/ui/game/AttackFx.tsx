@@ -3,7 +3,7 @@
  * An attack, seen on the board: something flies (or lunges) from the
  * attacker to each Pokémon it damages and hits it there, in the attacker's
  * type: a fireball for Fire, a splash for Water, a pink aura ball for
- * Psychic, golden claws for Dragon, and so on. The damage numbers land
+ * Psychic, golden claws for Dragon, a dark aura blast for Darkness, and so on. The damage numbers land
  * with the hit (`IMPACT_MS`). Never blocks the board.
  */
 import { motion, useReducedMotion } from "motion/react";
@@ -28,15 +28,28 @@ export interface AttackBatch {
 }
 
 export function attackBatch(log: LogEntry[], version: number): AttackBatch | null {
-  const here = log.filter((x) => x.v.version === version);
-  const i = here.findIndex((x) => x.e.t === "attack");
-  if (i < 0) return null;
-  const a = here[i].e as Extract<LogEntry["e"], { t: "attack" }>;
-  const view: PlayerView = here[0].prev ?? here[0].v;
+  const first = log.findIndex((x) => x.v.version === version);
+  if (first < 0) return null;
+  const here = log.slice(first).filter((x) => x.v.version === version);
+  // The attack may be in an earlier update of the same turn: when it asks something first
+  // (Inferno X: which Fire Energy to discard), its damage only comes once that's answered.
+  let ai = here.findIndex((x) => x.e.t === "attack");
+  let atk: LogEntry | undefined = ai >= 0 ? here[ai] : undefined;
+  if (!atk) {
+    ai = -1;
+    for (let k = first - 1; k >= 0; k--) {
+      const e = log[k].e;
+      if (e.t === "turnEnd" || e.t === "turnStart") break;
+      if (e.t === "attack") { atk = log[k]; break; }
+    }
+  }
+  if (!atk || atk.e.t !== "attack") return null;
+  const a = atk.e;
+  const view: PlayerView = atk.prev ?? atk.v;
   const mon = [view.players[a.player].active, ...view.players[a.player].bench].find((m) => m?.id === a.pokemon);
   if (!mon) return null;
   const targets: string[] = [];
-  for (const { e } of here.slice(i + 1)) {
+  for (const { e } of here.slice(ai + 1)) {
     if (e.t === "turnEnd") break; // checkups between turns aren't the attack's
     if (e.t === "damage" && e.amount > 0 && !targets.includes(e.target)) targets.push(e.target);
   }
@@ -45,7 +58,7 @@ export function attackBatch(log: LogEntry[], version: number): AttackBatch | nul
   return { at: version, from: a.pokemon, type: monData(view, mon).types[0] ?? "Colorless", targets, delay: flips ? tossMs(flips) : 0 };
 }
 
-type Impact = "burst" | "splash" | "rings" | "claw" | "slash" | "bolt" | "star";
+type Impact = "burst" | "splash" | "rings" | "claw" | "void" | "bolt" | "star";
 interface Style { orb: boolean; core: string; glow: string; impact: Impact }
 
 const STYLE: Record<EnergyType, Style> = {
@@ -55,7 +68,7 @@ const STYLE: Record<EnergyType, Style> = {
   Grass: { orb: true, core: "#ECFCCB", glow: "#22C55E", impact: "burst" },
   Lightning: { orb: false, core: "#FFFBEB", glow: "#FACC15", impact: "bolt" },
   Dragon: { orb: false, core: "#FFF7D6", glow: "#F5B400", impact: "claw" },
-  Darkness: { orb: false, core: "#E9D5FF", glow: "#7C3AED", impact: "slash" },
+  Darkness: { orb: false, core: "#C4B5FD", glow: "#4C1D95", impact: "void" },
   Fighting: { orb: false, core: "#FFEDD5", glow: "#EA580C", impact: "star" },
   Metal: { orb: false, core: "#F8FAFC", glow: "#94A3B8", impact: "star" },
   Colorless: { orb: false, core: "#FFFFFF", glow: "#E2E8F0", impact: "star" },
@@ -83,7 +96,7 @@ export function AttackFx({ b }: { b: AttackBatch }) {
       {geo.to.map((t, k) => (
         <div key={k}>
           {geo.from && st.orb && <Orb from={geo.from} to={t} st={st} delay={d + k * 0.08} />}
-          {geo.from && !st.orb && <Streak from={geo.from} to={t} st={st} delay={d + k * 0.08} />}
+          {geo.from && !st.orb && st.impact !== "void" && <Streak from={geo.from} to={t} st={st} delay={d + k * 0.08} />}
           <Hit at={t} st={st} delay={d + k * 0.08 + IMPACT_MS / 1000} />
         </div>
       ))}
@@ -104,8 +117,12 @@ function Orb({ from, to, st, delay }: { from: Pt; to: Pt; st: Style; delay: numb
       boxShadow: k ? undefined : `0 0 ${s * 0.6}px ${s * 0.2}px ${st.glow}aa`,
       opacity: 0,
     }}
-      animate={{ x: [0, to.x - from.x], y: [0, (to.y - from.y) / 2 - s * 0.6, to.y - from.y], opacity: [0, 1 - k * 0.3, 0.9 - k * 0.3], scale: [0.5, 1.1, 1] }}
-      transition={{ duration: travel, delay: delay + k * 0.04, ease: "easeIn", times: [0, 0.5, 1] }} />
+      // It's spent on impact: gone the moment the hit bursts (the hit's flash covers the last frames).
+      animate={{ x: [0, (to.x - from.x) / 2, to.x - from.x], y: [0, (to.y - from.y) / 2 - s * 0.6, to.y - from.y], opacity: [0, 1 - k * 0.3, 1 - k * 0.3, 0], scale: [0.5, 1.1, 1] }}
+      transition={{
+        duration: travel, delay: delay + k * 0.04, ease: "easeIn", times: [0, 0.5, 1],
+        opacity: { duration: travel + 0.08, delay: delay + k * 0.04, times: [0, 0.15, 0.85, 1] },
+      }} />
   );
   return <>{[2, 1, 0].map(ball)}</>;
 }
@@ -168,21 +185,40 @@ function Hit({ at, st, delay }: { at: Pt; st: Style; delay: number }) {
           ))}
         </>
       );
-    case "claw":
-    case "slash": {
-      const marks = st.impact === "claw" ? [-1, 0, 1].map((k) => ({ dy: k * s * 0.2, rot: -38 })) : [{ dy: 0, rot: -40 }, { dy: 0, rot: 40 }];
+    case "claw": {
       return (
         <>
           {flash}
-          {marks.map((m, k) => (
+          {[-1, 0, 1].map((k) => (
             <motion.div key={k} className="absolute origin-left rounded-full"
-              style={{ left: at.x - s * 0.6, top: at.y + m.dy - 3.5, width: s * 1.2, height: 7, rotate: m.rot, x: 0, background: `linear-gradient(90deg, ${st.glow}00, ${st.core} 30%, ${st.glow})`, boxShadow: `0 0 14px ${st.glow}, 0 0 4px ${st.core}`, opacity: 0 }}
+              style={{ left: at.x - s * 0.6, top: at.y + k * s * 0.2 - 3.5, width: s * 1.2, height: 7, rotate: -38, background: `linear-gradient(90deg, ${st.glow}00, ${st.core} 30%, ${st.glow})`, boxShadow: `0 0 14px ${st.glow}, 0 0 4px ${st.core}`, opacity: 0 }}
               animate={{ scaleX: [0, 1, 1], opacity: [1, 1, 0] }}
-              transition={{ duration: 0.45, delay: delay + k * 0.06, times: [0, 0.35, 1], ease: "easeOut" }} />
+              transition={{ duration: 0.45, delay: delay + (k + 1) * 0.06, times: [0, 0.35, 1], ease: "easeOut" }} />
           ))}
         </>
       );
     }
+    case "void":
+      // A blast of dark aura: a black-violet sphere swells over the target, its rim glowing,
+      // with wisps of smoke curling off it.
+      return (
+        <>
+          <motion.div className="absolute rounded-full" style={{ ...abs(at.x, at.y, s * 1.1), background: "radial-gradient(circle, #05010C 0%, #1A0533 38%, #4C1D95cc 58%, #7C3AED55 68%, #7C3AED00 74%)", opacity: 0 }}
+            animate={{ scale: [0.15, 1.25, 1.45], opacity: [0, 0.95, 0] }} transition={{ ...t, duration: HIT_S * 1.1, times: [0, 0.45, 1] }} />
+          <motion.div className="absolute rounded-full border-2" style={{ ...abs(at.x, at.y, s * 0.9), borderColor: "#A78BFA", boxShadow: "0 0 18px #7C3AED, inset 0 0 14px #7C3AED", opacity: 0 }}
+            animate={{ scale: [0.3, 1.7], opacity: [0.9, 0] }} transition={{ ...t, delay: delay + 0.1 }} />
+          {Array.from({ length: 10 }, (_, k) => {
+            const a = (k / 10) * Math.PI * 2 + 0.2;
+            const r = s * (0.6 + (k % 3) * 0.12);
+            return (
+              <motion.div key={k} className="absolute rounded-full blur-[2px]"
+                style={{ ...abs(at.x, at.y, s * 0.18), background: "radial-gradient(circle, #2E1065, #4C1D9500 70%)", opacity: 0 }}
+                animate={{ x: [0, Math.cos(a) * r, Math.cos(a + 0.5) * r * 1.15], y: [0, Math.sin(a) * r, Math.sin(a + 0.5) * r * 1.15 - s * 0.15], scale: [0.6, 1.4, 1.8], opacity: [0, 0.9, 0] }}
+                transition={{ ...t, duration: HIT_S * 1.2, delay: delay + 0.05 }} />
+            );
+          })}
+        </>
+      );
     case "bolt":
       return (
         <>

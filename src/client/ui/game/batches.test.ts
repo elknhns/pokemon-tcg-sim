@@ -46,6 +46,22 @@ describe("attackBatch", () => {
     expect(b.delay).toBe(0);
   });
 
+  it("finds the attack in an earlier update when its damage waits for a choice (Inferno X)", () => {
+    const s0 = buildScenario("charizard", 2);
+    const asked = play(s0, 0, [[0, { type: "attack", index: 0 }]]);
+    const pr = asked.s.pending[0];
+    expect(pr?.kind).toBe("effectChoose");
+    // Asking which Energy to discard: no damage yet, so nothing to show.
+    expect(attackBatch(asked.log, asked.s.version)).toBeNull();
+    const picks = pr.kind === "effectChoose" ? pr.options.slice(0, 2) : [];
+    const done = play(asked.s, 0, [[0, { type: "resolvePrompt", promptId: pr.id, choice: { kind: "effectChoose", picks } }]]);
+    const b = attackBatch([...asked.log, ...done.log], done.s.version)!;
+    expect(b).not.toBeNull();
+    expect(b.from).toBe(s0.players[0].active!.id);
+    expect(b.type).toBe("Fire");
+    expect(b.targets).toEqual([s0.players[1].active!.id]);
+  });
+
   it("is null for an update without an attack", () => {
     const s = buildScenario("dragonite", 4);
     const { log, s: after } = play(s, 0, [[0, { type: "endTurn" }]]);
