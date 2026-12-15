@@ -77,6 +77,14 @@ export const SCENARIOS: Record<string, { label: string; decks: [DeckId, DeckId];
       { active: "ralts" },
     ],
   },
+  retreatpick: {
+    label: "Retreat with a choice: Charmander has Fire, Fire, Water and costs 2 — drag it to the Bench, then pick the Energy",
+    decks: ["charizard", "gardevoir"],
+    sides: [
+      { active: { key: "charmander", energy: "RRW" }, bench: [{ key: "mega-charizard-x-ex", under: ["charmander", "charmeleon"] }, "charmander"] },
+      { active: "ralts" },
+    ],
+  },
   mulligan: {
     label: "Game start: player 1's opening hand has no Basic Pokémon (player 2 gets bonus draws)",
     decks: ["charizard", "sharpedo"],

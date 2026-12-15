@@ -23,7 +23,7 @@ import { DetailPanel } from "./DetailPanel";
 import { GameLog } from "./GameLog";
 import { Hand } from "./Hand";
 import { MonSlot } from "./MonSlot";
-import { actionForDrop, playsFor, targetId, type DropTarget } from "./model";
+import { actionForDrop, playsFor, retreatEnergy, targetId, type DropTarget } from "./model";
 import { PromptHost } from "./PromptHost";
 import { RevealHost, revealMs } from "./RevealHost";
 import { Riffle } from "./Riffle";
@@ -160,17 +160,41 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
     useSensor(TouchSensor, { activationConstraint: { delay: 140, tolerance: 6 } }),
   );
-  const onDragStart = (e: DragStartEvent) => ui.set({ dragging: (e.active.data.current as { uid: string }).uid, handPick: null });
+  const onDragStart = (e: DragStartEvent) => {
+    const data = e.active.data.current as { uid?: string; retreat?: string };
+    // Dragging your Active: the Bench lights up as retreat targets.
+    if (data.retreat) ui.set({ draggingMon: data.retreat, retreat: { energy: [] }, handPick: null, zoom: null });
+    else ui.set({ dragging: data.uid ?? null, handPick: null });
+  };
   const onDragEnd = (e: DragEndEvent) => {
     const uid = ui.dragging;
-    ui.set({ dragging: null });
     const t = e.over ? parseTarget(String(e.over.id)) : null;
+    if (ui.draggingMon) {
+      ui.set({ draggingMon: null, retreat: null });
+      const i = t && t !== "active" && t.kind === "mon" ? me.bench.findIndex((b) => b.id === t.id) : -1;
+      if (i >= 0) retreatTo(i);
+      return;
+    }
+    ui.set({ dragging: null });
     if (uid && t && lit.has(t === "active" ? "active" : targetId(t))) drop(uid, t);
+  };
+  const onDragCancel = () => ui.set({ dragging: null, ...(ui.draggingMon ? { draggingMon: null, retreat: null } : {}) });
+
+  // Retreat: by tapping "Mundur" then a Benched Pokémon, or by dragging the Active onto one.
+  const retreatCost = legal.find((a) => a.type === "retreat")?.energy.length ?? 0;
+  const canRetreat = legal.some((a) => a.type === "retreat");
+  const retreatReady = !!ui.retreat && ui.retreat.to === undefined && ui.retreat.energy.length === retreatCost;
+  const retreatPicking = !!ui.retreat && ui.retreat.to === undefined;
+  /** Finish a retreat onto Bench slot i; asks which Energy only when it matters. */
+  const retreatTo = (i: number) => {
+    const active = me.active;
+    if (!active) return;
+    const energy = retreatEnergy(v.cards, active.energy, retreatCost);
+    if (energy) return act({ type: "retreat", benchIndex: i, energy });
+    ui.set({ retreat: { energy: [], to: i }, zoom: { kind: "mon", id: active.id } });
   };
 
   // Tap on a Pokémon: finish a picked card's move, a retreat, or zoom it.
-  const retreatCost = legal.find((a) => a.type === "retreat")?.energy.length ?? 0;
-  const retreatReady = !!ui.retreat && ui.retreat.energy.length === retreatCost;
   const tapMon = (m: InPlay, mine: boolean, from: Rect) => {
     if (ui.handPick && lit.has(`mon:${m.id}`)) return drop(ui.handPick, { kind: "mon", id: m.id });
     if (retreatReady && mine) {
@@ -221,12 +245,13 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
     return v.flags.abilitiesUsed.some((k) => k.startsWith(`${m.id}:`)) ? ("used" as const) : null;
   };
   const slot = (m: InPlay, mine: boolean, size: "active" | "bench") => (
-    <MonSlot key={m.id} v={v} m={m} size={size} reveal={revealLive && !mine} ko={ghosts.has(m.id) ? (koStep >= 3 ? "gone" : koStep === 2 ? "ko" : undefined) : undefined} lit={lit.has(`mon:${m.id}`) || (!!ui.retreat && mine && size === "bench")} ability={abilityState(m, mine)}
+    <MonSlot key={m.id} v={v} m={m} size={size} reveal={revealLive && !mine} ko={ghosts.has(m.id) ? (koStep >= 3 ? "gone" : koStep === 2 ? "ko" : undefined) : undefined} lit={lit.has(`mon:${m.id}`) || (retreatPicking && mine && size === "bench")} ability={abilityState(m, mine)}
+      drag={mine && size === "active" && canRetreat && !busy}
       picked={detailMon?.id === m.id} hits={hitsFor(m.id)} onClick={(from) => tapMon(m, mine, from)} />
   );
 
   return (
-    <DndContext sensors={sensors} collisionDetection={collide} onDragStart={onDragStart} onDragEnd={onDragEnd} onDragCancel={() => ui.set({ dragging: null })}>
+    <DndContext sensors={sensors} collisionDetection={collide} onDragStart={onDragStart} onDragEnd={onDragEnd} onDragCancel={onDragCancel}>
       <div className="flex h-dvh w-full gap-4 overflow-clip bg-[#0B1020] text-[#EEF1F8] [--active-w:clamp(72px,calc((100dvh_-_443px)*0.357),132px)] [--bench-w:52px] [--hand-w:74px] [--pile-w:40px] [--prize-w:22px]
         md:[--active-w:clamp(84px,calc((100dvh_-_482px)*0.357),150px)] md:[--bench-w:66px] md:[--hand-w:90px] md:[--pile-w:50px] md:[--prize-w:24px]
         board-size lg:px-4 lg:pt-3">
@@ -378,7 +403,9 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
       {!busy && v.phase === "finished" && <Result v={v} snap={snap} client={client} />}
 
       <DragOverlay dropAnimation={null}>
-        {ui.dragging ? <CardFace cardKey={v.cards[ui.dragging] ?? null} width="var(--hand-w)" className="rotate-3 shadow-2xl" /> : null}
+        {ui.dragging ? <CardFace cardKey={v.cards[ui.dragging] ?? null} width="var(--hand-w)" className="rotate-3 shadow-2xl" />
+          : ui.draggingMon && me.active ? <CardFace cardKey={v.cards[me.active.stack[me.active.stack.length - 1]] ?? null} width="var(--bench-w)" className="-rotate-3 shadow-2xl" />
+          : null}
       </DragOverlay>
     </DndContext>
   );

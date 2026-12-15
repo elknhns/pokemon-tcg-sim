@@ -16,8 +16,14 @@ interface UiState {
   handPick: string | null;
   /** Hand card currently being dragged. */
   dragging: string | null;
-  /** Retreat in progress: Energy chosen so far; the next bench tap finishes it. */
-  retreat: { energy: string[] } | null;
+  /**
+   * Retreat in progress: Energy chosen so far. Without `to` the next bench tap
+   * finishes it; with `to` (the Active was dragged onto that Bench slot) the
+   * panel's confirm button does, once the Energy is picked.
+   */
+  retreat: { energy: string[]; to?: number } | null;
+  /** Your Active Pokémon being dragged onto the Bench to retreat. */
+  draggingMon: string | null;
   zoom: Zoom | null;
   logOpen: boolean;
   set: (p: Partial<Omit<UiState, "set" | "reset">>) => void;
@@ -25,7 +31,7 @@ interface UiState {
   reset: () => void;
 }
 
-const empty = { handPick: null, dragging: null, retreat: null };
+const empty = { handPick: null, dragging: null, retreat: null, draggingMon: null };
 
 export const useUi = create<UiState>((set) => ({
   ...empty,

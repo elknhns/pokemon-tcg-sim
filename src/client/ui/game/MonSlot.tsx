@@ -3,9 +3,10 @@
  * A Pokémon in play: card art, remaining HP with a gauge (top right, no box),
  * Energy pips (bottom left), Tool and Special Condition badges. It's a drop
  * target for Energy / evolution / Tools and lights up when the card being
- * dragged (or picked) can go here.
+ * dragged (or picked) can go here. Your Active Pokémon can itself be dragged
+ * onto a Benched one to retreat (`drag`).
  */
-import { useDroppable } from "@dnd-kit/core";
+import { useDraggable, useDroppable } from "@dnd-kit/core";
 import { AnimatePresence, animate, motion, useMotionValue, useTransform } from "motion/react";
 import { useEffect } from "react";
 import type { InPlay, PlayerView, SpecialCondition } from "@/engine";
@@ -22,7 +23,9 @@ const COND: Record<SpecialCondition, { label: string; color: string }> = {
   Poisoned: { label: "Racun", color: "#A855F7" },
 };
 
-export function MonSlot({ v, m, size, lit, picked, ability, ko, hits = [], onClick, label, reveal }: {
+export function MonSlot({ v, m, size, lit, picked, ability, ko, hits = [], onClick, label, reveal, drag }: {
+  /** Can be dragged onto a Benched Pokémon to retreat. */
+  drag?: boolean;
   /** Setup just ended: it mounts face down and flips over. */
   reveal?: boolean;
   v: PlayerView;
@@ -43,6 +46,7 @@ export function MonSlot({ v, m, size, lit, picked, ability, ko, hits = [], onCli
   label?: string;
 }) {
   const { setNodeRef, isOver } = useDroppable({ id: `mon:${m.id}`, disabled: !lit });
+  const dnd = useDraggable({ id: `retreat:${m.id}`, data: { retreat: m.id }, disabled: !drag });
   const d = monData(v, m);
   const hp = hpLeft(v, m);
   const max = maxHpOf(v, m);
@@ -56,7 +60,8 @@ export function MonSlot({ v, m, size, lit, picked, ability, ko, hits = [], onCli
 
   return (
     <motion.button
-      ref={setNodeRef}
+      ref={(el) => { setNodeRef(el); dnd.setNodeRef(el); }}
+      {...(drag ? { ...dnd.attributes, ...dnd.listeners } : {})}
       layoutId={m.id}
       type="button"
       onClick={(e) => { e.stopPropagation(); onClick?.(rectOf(e.currentTarget)); }}
@@ -66,7 +71,7 @@ export function MonSlot({ v, m, size, lit, picked, ability, ko, hits = [], onCli
       data-mon={m.id}
       animate={ko === "ko" ? { y: 0, x: [0, -7, 7, -5, 5, -2, 0], opacity: 1 }
         : ko === "gone" ? { y: 0, x: 0, opacity: 0 }
-        : { y: lit && !isOver ? [0, -3, 0] : 0, x: 0, opacity: 1 }}
+        : { y: lit && !isOver ? [0, -3, 0] : 0, x: 0, opacity: dnd.isDragging ? 0.35 : 1 }}
       transition={ko === "ko" ? { duration: 0.45 } : ko === "gone" ? { duration: 0.12 } : lit ? { y: { repeat: Infinity, duration: 1.2 } } : { duration: 0.2 }}
     >
       <motion.div animate={{ filter: ko ? "grayscale(1) brightness(.5)" : "grayscale(0) brightness(1)" }} transition={{ duration: 0.4 }}>

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { PokemonData } from "@/data/card-data";
 import { card } from "@/engine/catalog";
 import type { Action } from "@/engine";
-import { actionForDrop, cardArt, costPips, damagePreview, playsFor } from "./model";
+import { actionForDrop, cardArt, costPips, damagePreview, playsFor, retreatEnergy } from "./model";
 
 describe("cardArt", () => {
   it("finds the official image for a deck card", () => {
@@ -54,5 +54,18 @@ describe("damagePreview", () => {
     const boost = [{ kind: "damageBoost" as const, player: 0 as const, turn: 3, amount: 40, vsEx: true }];
     expect(damagePreview("100", water, charizard, boost, 0, 3)).toBe("280");
     expect(damagePreview("100", water, charizard, boost, 0, 4)).toBe("200");
+  });
+});
+
+describe("retreatEnergy", () => {
+  const cards = { f1: "fire-energy", f2: "fire-energy", f3: "fire-energy", w1: "water-energy" };
+  it("needs no choice when any pick is the same", () => {
+    expect(retreatEnergy(cards, ["f1", "w1"], 0)).toEqual([]);
+    expect(retreatEnergy(cards, ["f1", "w1"], 2)).toEqual(["f1", "w1"]);
+    expect(retreatEnergy(cards, ["f1", "f2", "f3"], 2)).toEqual(["f1", "f2"]);
+  });
+  it("asks when different Energy could be discarded", () => {
+    expect(retreatEnergy(cards, ["f1", "w1"], 1)).toBeNull();
+    expect(retreatEnergy(cards, ["f1", "f2", "w1"], 2)).toBeNull();
   });
 });

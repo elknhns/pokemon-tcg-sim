@@ -26,7 +26,7 @@ Each deck is the official 60-card list, unmodified.
 - **Card effects as data, not code.** All 64 distinct cards are described in a small effect DSL (`choose`, `move`, `mainDamage`, `draw`, `gust`, …) run by one interpreter. There are **0 card-specific functions**.
 - **Every legal move comes from the engine.** The UI never decides what's allowed: cards light up, drop targets glow and attacks enable from `legalActions()`, so the client can't offer an illegal move.
 - **Damage preview after Weakness, Resistance and effects.** The engine computes each attack's damage against the current defender before you commit: green if it beats the printed number, red if it falls short, `200+` when coin flips can add more.
-- **Tested hard.** 157 unit tests, plus a simulator that plays thousands of random games (`npm run sim -- 200` = 3,200 games across all 4×4 matchups) and checks invariants after every action: no card lost or duplicated, 60 cards per player, no hidden info leaking into views.
+- **Tested hard.** 159 unit tests, plus a simulator that plays thousands of random games (`npm run sim -- 200` = 3,200 games across all 4×4 matchups) and checks invariants after every action: no card lost or duplicated, 60 cards per player, no hidden info leaking into views.
 
 <p>
   <img src="docs/screenshots/energy-pick-desktop.jpg" alt="Inferno X prompt: every Pokémon with its Fire Energy, drag Energy into the discard tray" width="49%">
@@ -41,6 +41,7 @@ Each deck is the official 60-card list, unmodified.
 
 - **Full turn flow:** coin flip, setup with mulligans (shown to both players), draw, one Energy attachment and one Supporter per turn, evolving, Mega Evolution ex (3 Prizes), retreat, special conditions and checkup, and all three win conditions.
 - **Prize cards picked by hand** from six face-down slots, like the real game.
+- **Drag to retreat:** drag your Active Pokémon onto a Benched one. You're only asked which Energy to discard when it actually makes a difference.
 - **Prompts for every decision:** search the deck, choose targets, Energy per Pokémon (Mega Gardevoir's *Overflowing Wishes* shows which Pokémon each Energy goes to), Energy to discard (Mega Charizard X's *Inferno X* lets you drag Energy pips off each Pokémon), number pickers.
 - **Animation instead of blinking:** cards fly between hand, deck, Bench, Prizes and Trash; Knock Outs, coin flips, the setup reveal (face-down cards flip together once both players are ready), and a glow on the active player's half of the mat.
 - **Board details:** max HP including Tools (Hero's Cape), Tool thumbnails, buff chips for effects that last the turn, and a full card zoom with ability buttons.
@@ -268,7 +269,7 @@ To look at a board state without playing up to it, open `/dev/sandbox?s=<scenari
 ## Testing
 
 ```bash
-npm test                    # 157 unit tests
+npm test                    # 159 unit tests
 npm run sim -- 200          # 200 random games per matchup, invariant checks
 npm run coverage:cards      # every card has an effect script (or is vanilla)
 npm run e2e:room            # two simulated clients play a room (needs party:dev)

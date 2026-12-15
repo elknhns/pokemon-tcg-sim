@@ -131,6 +131,17 @@ export function damagePreview(
 
 /** Remaining HP, never below 0. */
 /** Max HP with Tools and effects (Hero's Cape) from the server; the printed HP for views from before that field existed. */
+/**
+ * Energy to discard for a retreat when it doesn't matter which: none, all of
+ * it, or several copies of one card. Null when the player has to choose.
+ * `cards` is the view's uid → card key map.
+ */
+export function retreatEnergy(cards: Record<string, string>, energy: string[], cost: number): string[] | null {
+  if (cost <= 0) return [];
+  if (energy.length <= cost || new Set(energy.map((u) => cards[u])).size === 1) return energy.slice(0, cost);
+  return null;
+}
+
 export const maxHpOf = (v: PlayerView, m: InPlay) => v.maxHp?.[m.id] ?? monData(v, m).hp;
 export const hpLeft = (v: PlayerView, m: InPlay) => Math.max(0, maxHpOf(v, m) - m.damage);
 export const gaugeColor = (pct: number) => (pct > 50 ? "#4ADE80" : pct > 25 ? "#FACC15" : "#EF4444");
