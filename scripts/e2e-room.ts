@@ -90,8 +90,14 @@ async function main() {
     const reply = await actor.waitFor((m) => (m.t === "game" || m.t === "error") && m.seq === s);
     rtt += performance.now() - t0; n++;
     assert(reply.t === "game", `action rejected: ${JSON.stringify(reply)}`);
-    await new Promise((r) => setTimeout(r, 5));
-    for (const c of [a, b]) { if (c === actor) latest.set(c, reply as Extract<ServerMsg, { t: "game" }>); sync(c); }
+    // Every action fans out to both seats at the same version: wait for the
+    // other seat's copy instead of sleeping (over a real network it lags).
+    const version = (reply as Extract<ServerMsg, { t: "game" }>).version;
+    const other = actor === a ? b : a;
+    const theirs = await other.waitFor((m) => m.t === "game" && m.version >= version);
+    latest.set(actor, reply as Extract<ServerMsg, { t: "game" }>);
+    latest.set(other, theirs as Extract<ServerMsg, { t: "game" }>);
+    for (const c of [a, b]) sync(c);
     if (c_finished(latest)) break;
 
     if (!reconnected && i === 40) {
