@@ -66,8 +66,15 @@ export function playsFor(legal: Action[], uid: string): { action: Action; target
     else if (a.type === "playTrainer" && a.card === uid) out.push({ action: a, target: { kind: "play" } });
     else if ((a.type === "attachEnergy" || a.type === "evolve" || a.type === "attachTool") && a.card === uid)
       out.push({ action: a, target: { kind: "mon", id: a.target } });
+    else if (a.type === "useAbility" && a.picks) {
+      // A "quick" Ability: one pick is this hand card, the other the Pokémon to drop it on.
+      const vals = Object.values(a.picks).flat();
+      const target = vals.find((x) => x !== uid);
+      if (vals.includes(uid) && target) out.push({ action: a, target: { kind: "mon", id: target } });
+    }
   }
-  return out;
+  // Where an Ability can do it for free, don't spend the once-per-turn Energy attach.
+  return out.filter((p) => !(p.action.type === "attachEnergy" && out.some((q) => q.action.type === "useAbility" && targetId(q.target) === targetId(p.target))));
 }
 
 /** The action a drop of `uid` on `target` means, if any. */

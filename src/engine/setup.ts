@@ -24,7 +24,8 @@ export function dealOpeningHands(ctx: Ctx): void {
     for (;;) {
       draw(ctx, p, OPENING_HAND);
       if (pl.hand.some((u) => isBasicPokemon(cardOf(s, u)))) break;
-      ctx.ev.push({ t: "mulligan", player: p, revealed: [...pl.hand] });
+      ctx.ev.push({ t: "mulligan", player: p, revealed: [...pl.hand], keys: pl.hand.map((u) => s.cards[u].key) });
+      ctx.ev.push({ t: "shuffle", player: p });
       pl.deck.push(...pl.hand.splice(0));
       shuffle(s, pl.deck);
       pl.mulligans++;

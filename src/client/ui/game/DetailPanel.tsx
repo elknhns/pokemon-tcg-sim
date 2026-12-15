@@ -36,7 +36,7 @@ export function DetailPanel({ v, m, legal, act }: { v: PlayerView; m: InPlay; le
       </div>
 
       {d.abilities.map((ab, i) => {
-        const a = mine && legal.find((x) => x.type === "useAbility" && x.pokemon === m.id && x.ability === i);
+        const a = mine && legal.find((x) => x.type === "useAbility" && x.pokemon === m.id && x.ability === i && !x.picks);
         return (
           <div key={ab.name} className="flex flex-col gap-1 rounded-xl border border-rose-400/40 bg-rose-950/30 px-3 py-2.5">
             <span className="flex items-center gap-2">

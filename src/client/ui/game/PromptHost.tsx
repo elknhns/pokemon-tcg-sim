@@ -10,6 +10,7 @@ import type { Action, PlayerView, Prompt } from "@/engine";
 import { card } from "@/engine/catalog";
 import { CardFace } from "./CardFace";
 import { monData, topUid } from "./model";
+import { NumberWheel } from "./NumberWheel";
 
 export function PromptHost({ v, pr, act }: { v: PlayerView; pr: Prompt; act: (a: Action) => void }) {
   const [peek, setPeek] = useState(false);
@@ -59,19 +60,11 @@ function Body({ v, pr, resolve }: { v: PlayerView; pr: Prompt; resolve: (c: Extr
         </div>
       );
     case "mulliganDraw":
-    case "effectNumber": {
-      const min = pr.kind === "effectNumber" ? pr.min : 0;
-      return (
-        <div className="flex flex-wrap gap-2">
-          {Array.from({ length: pr.max - min + 1 }, (_, i) => min + i).map((n) => (
-            <button key={n} type="button" className="h-12 min-w-12 rounded-2xl border border-[#2A3350] px-3 text-base font-bold hover:border-[#F5C443]"
-              onClick={() => resolve(pr.kind === "mulliganDraw" ? { kind: "mulliganDraw", count: n } : { kind: "effectNumber", value: n })}>
-              {n}
-            </button>
-          ))}
-        </div>
-      );
-    }
+      return <NumberWheel min={0} max={pr.max} initial={pr.max} unit="kartu"
+        confirm={(n) => (n ? `Ambil ${n} kartu` : "Tidak ambil")} onPick={(n) => resolve({ kind: "mulliganDraw", count: n })} />;
+    case "effectNumber":
+      return <NumberWheel min={pr.min} max={pr.max} initial={pr.max}
+        confirm={(n) => `Pilih ${n}`} onPick={(n) => resolve({ kind: "effectNumber", value: n })} />;
     case "effectConfirm":
       return (
         <div className="flex gap-3">

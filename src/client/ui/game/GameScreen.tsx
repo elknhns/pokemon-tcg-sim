@@ -25,6 +25,10 @@ import { MonSlot } from "./MonSlot";
 import { actionForDrop, playsFor, targetId, type DropTarget } from "./model";
 import { PromptHost } from "./PromptHost";
 import { RevealHost, revealMs } from "./RevealHost";
+import { Riffle } from "./Riffle";
+import { CoinTossHost } from "./CoinTossHost";
+import { KO_STEPS, KoFlights, ghostView, koBatch, koMs, measureFlights, type Flight } from "./knockout";
+import { MulliganHost, mulliganBatch } from "./MulliganHost";
 import { rectOf, useUi, type Rect } from "./ui-store";
 
 // Specific beats general: a Pokémon inside the bench zone wins over the bench, which wins over the open mat.
@@ -37,8 +41,36 @@ const parseTarget = (id: string): DropTarget | "active" | null =>
   id.startsWith("mon:") ? { kind: "mon", id: id.slice(4) } : id === "bench" ? { kind: "bench" } : id === "play" ? { kind: "play" } : id === "active" ? "active" : null;
 
 export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client: RoomClient; code: string }) {
-  const { view: v, legal, version } = snap.game!;
+  const { view: live, legal: liveLegal, version } = snap.game!;
   const ui = useUi();
+
+  // ── Cinematics: a Knock Out or the opening mulligans play out before anything else can happen ──
+  const [mountAt] = useState(version);
+  const kb = useMemo(() => koBatch(snap.log, version), [snap.log, version]);
+  const [koDone, setKoDone] = useState(-1);
+  const [koRun, setKoRun] = useState<{ at: number; step: number; flights: Flight[] }>({ at: -1, step: 0, flights: [] });
+  const koLive = !!kb && kb.at > mountAt && kb.at > koDone;
+  const koStep = koLive && koRun.at === kb.at ? koRun.step : 0;
+  useEffect(() => {
+    if (!koLive || !kb) return;
+    const at = kb.at, d = kb.delay;
+    const t = [
+      setTimeout(() => setKoRun({ at, step: 1, flights: [] }), d + KO_STEPS[0]),
+      setTimeout(() => setKoRun({ at, step: 2, flights: [] }), d + KO_STEPS[1]),
+      setTimeout(() => setKoRun({ at, step: 3, flights: measureFlights(kb) }), d + KO_STEPS[2]),
+      setTimeout(() => setKoDone(at), koMs(kb)),
+    ];
+    return () => t.forEach(clearTimeout);
+  }, [koLive, kb]);
+  const ghosts = useMemo(() => new Set(koLive ? kb.mons.map((x) => x.m.id) : []), [koLive, kb]);
+  const v = useMemo(() => (koLive ? ghostView(live, kb, koStep) : live), [koLive, live, kb, koStep]);
+
+  const mb = useMemo(() => mulliganBatch(snap.log, version), [snap.log, version]);
+  const [mullDone, setMullDone] = useState(-1);
+  const mullLive = !!mb && mb.at > mullDone;
+  const busy = koLive || mullLive;
+  const legal = useMemo(() => (busy ? [] : liveLegal), [busy, liveLegal]);
+
   const opp = (1 - v.you) as PlayerId;
   const me = v.players[v.you];
   const myPrompt = v.pending.find((p) => p.player === v.you);
@@ -140,7 +172,7 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
     const t = setTimeout(() => setHitsDone(version), 1400);
     return () => clearTimeout(t);
   }, [version]);
-  const hitsFor = (id: string) => (hitsDone === version ? [] : hits.get(id) ?? []);
+  const hitsFor = (id: string) => (ghosts.has(id) ? (koStep === 1 ? hits.get(id) ?? [] : []) : hitsDone === version ? [] : hits.get(id) ?? []);
 
   // Last deck shuffle per player (version), and how long it should wait: an opponent's reveal in the same update plays first.
   const shuffles = useMemo(() => {
@@ -161,8 +193,14 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
   const oppSeat = snap.room?.seats[opp];
   const myTurn = v.phase === "playing" && v.current === v.you && !v.pending.length;
 
+  // Abilities on your turn: usable now (from `legal`) vs already used this turn (from the turn flags).
+  const abilityState = (m: InPlay, mine: boolean) => {
+    if (!mine || v.phase !== "playing" || v.current !== v.you) return null;
+    if (legal.some((a) => a.type === "useAbility" && a.pokemon === m.id)) return "ready" as const;
+    return v.flags.abilitiesUsed.some((k) => k.startsWith(`${m.id}:`)) ? ("used" as const) : null;
+  };
   const slot = (m: InPlay, mine: boolean, size: "active" | "bench") => (
-    <MonSlot key={m.id} v={v} m={m} size={size} lit={lit.has(`mon:${m.id}`) || (!!ui.retreat && mine && size === "bench")}
+    <MonSlot key={m.id} v={v} m={m} size={size} ko={ghosts.has(m.id) ? (koStep >= 3 ? "gone" : koStep === 2 ? "ko" : undefined) : undefined} lit={lit.has(`mon:${m.id}`) || (!!ui.retreat && mine && size === "bench")} ability={abilityState(m, mine)}
       picked={detailMon?.id === m.id} hits={hitsFor(m.id)} onClick={(from) => tapMon(m, mine, from)} />
   );
 
@@ -195,7 +233,7 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
                 {!v.players[opp].setupDone && v.players[opp].benchCount === 0 && <span className="self-center text-xs text-emerald-200/70">Lawan sedang menyiapkan…</span>}
                 {v.players[opp].bench.length === 0 && v.players[opp].benchCount > 0 && Array.from({ length: v.players[opp].benchCount }, (_, i) => <CardFace key={i} cardKey={null} width="var(--bench-w)" />)}
               </BenchRow>
-              <Piles p={v.players[opp]} v={v} shuffle={shuffles[opp]} onTrash={() => setPile(opp)} />
+              <Piles p={v.players[opp]} who={opp} v={v} shuffle={shuffles[opp]} onTrash={() => setPile(opp)} />
 
               <div />
               <div className="flex justify-center pb-2">
@@ -239,7 +277,7 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
                   : me.active ? slot(me.active, true, "active")
                   : <div className="aspect-[63/88] rounded-[6%] border-[1.5px] border-dashed border-emerald-400/40" style={{ width: "var(--active-w)" }} />}
               </div>
-              <Piles p={me} v={v} shuffle={shuffles[v.you]} onTrash={() => setPile(v.you)} />
+              <Piles p={me} who={v.you} v={v} shuffle={shuffles[v.you]} onTrash={() => setPile(v.you)} />
 
               <Prizes count={me.prizeCount} />
               <BenchZone lit={lit.has("bench")} onTap={() => ui.handPick && lit.has("bench") && drop(ui.handPick, { kind: "bench" })}>
@@ -261,7 +299,7 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
             )}
 
             <div className="relative z-20 mt-auto">
-              <Hand v={v} playable={playable} picked={ui.handPick} hidden={settingUp ? new Set([setup.active, ...setup.bench].filter((x): x is string => !!x)) : undefined}
+              <Hand v={v} playable={playable} picked={ui.handPick} hidden={mullLive ? new Set(me.hand ?? []) : settingUp ? new Set([setup.active, ...setup.bench].filter((x): x is string => !!x)) : undefined}
                 onOpen={(uid, from) => ui.set({ zoom: { kind: "hand", uid, from }, handPick: null, retreat: null })} />
             </div>
           </div>
@@ -305,8 +343,13 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
           onClose={closeZoom} />
       )}
       <RevealHost v={v} log={snap.log} name={oppSeat?.name || "Lawan"} />
-      {myPrompt && v.phase !== "finished" && <PromptHost key={myPrompt.id} v={v} pr={myPrompt} act={act} />}
-      {v.phase === "finished" && <Result v={v} snap={snap} client={client} />}
+      <CoinTossHost v={v} log={snap.log}
+        names={[snap.room?.seats[0]?.name || "Pemain 1", snap.room?.seats[1]?.name || "Pemain 2"]}
+        decks={[snap.room?.seats[0]?.deck ?? null, snap.room?.seats[1]?.deck ?? null]} />
+      {koLive && koStep === 3 && <KoFlights key={kb.at} flights={koRun.flights} />}
+      {mullLive && <MulliganHost key={mb.at} batch={mb} v={v} names={[snap.room?.seats[0]?.name || "Pemain 1", snap.room?.seats[1]?.name || "Pemain 2"]} onDone={() => setMullDone(mb.at)} />}
+      {!busy && myPrompt && v.phase !== "finished" && <PromptHost key={myPrompt.id} v={v} pr={myPrompt} act={act} />}
+      {!busy && v.phase === "finished" && <Result v={v} snap={snap} client={client} />}
 
       <DragOverlay dropAnimation={null}>
         {ui.dragging ? <CardFace cardKey={v.cards[ui.dragging] ?? null} width="var(--hand-w)" className="rotate-3 shadow-2xl" /> : null}
@@ -375,12 +418,12 @@ function Prizes({ count }: { count: number }) {
   );
 }
 
-function Piles({ p, v, shuffle, onTrash }: { p: PlayerView["players"][number]; v: PlayerView; shuffle: { at: number; delay: number }; onTrash: () => void }) {
+function Piles({ p, who, v, shuffle, onTrash }: { p: PlayerView["players"][number]; who: PlayerId; v: PlayerView; shuffle: { at: number; delay: number }; onTrash: () => void }) {
   const top = p.discard[p.discard.length - 1];
   return (
     <div className="flex flex-col items-center gap-2 justify-self-center lg:flex-row lg:gap-3">
       <DeckPile count={p.deckCount} shuffle={shuffle} />
-      <button type="button" onClick={onTrash} aria-label={`Trash ${p.discard.length} kartu`}
+      <button type="button" onClick={onTrash} data-trash={who} aria-label={`Trash ${p.discard.length} kartu`}
         className="relative flex aspect-[63/88] items-center justify-center overflow-hidden rounded-[5px] border border-emerald-600/70 bg-[#0b1020]/35" style={{ width: "var(--pile-w)" }}>
         {top && <CardFace cardKey={v.cards[top] ?? null} width="100%" className="absolute inset-0 opacity-60" />}
         <span className="num-outline relative text-xl font-medium">{p.discard.length}</span>
@@ -398,23 +441,6 @@ function DeckPile({ count, shuffle }: { count: number; shuffle: { at: number; de
     <div className="card-back relative flex aspect-[63/88] items-center justify-center rounded-[5px] shadow-[2px_2px_0_#1E2A4C,4px_4px_0_#16203C]" style={{ width: "var(--pile-w)" }} aria-label={`Deck ${count} kartu`}>
       {play && <Riffle key={shuffle.at} delay={shuffle.delay / 1000} />}
       <span className="num-outline relative z-10 text-xl font-medium">{count}</span>
-    </div>
-  );
-}
-
-/** Two halves split off the pile, swing out and riffle back in, twice. */
-function Riffle({ delay }: { delay: number }) {
-  const t = { duration: 0.9, delay, times: [0, 0.22, 0.45, 0.67, 1], ease: "easeInOut" as const };
-  const half = (dir: 1 | -1) => (
-    <motion.div className="card-back absolute inset-0 rounded-[5px] shadow-[0_4px_10px_rgba(0,0,0,.5)]"
-      initial={false}
-      animate={{ x: ["0%", `${dir * 70}%`, "0%", `${dir * 60}%`, "0%"], y: ["0%", "-8%", "0%", "-6%", "0%"], rotate: [0, dir * 10, 0, dir * 8, 0] }}
-      transition={t} />
-  );
-  return (
-    <div className="pointer-events-none absolute inset-0 z-[5]" aria-hidden>
-      {half(-1)}
-      {half(1)}
     </div>
   );
 }

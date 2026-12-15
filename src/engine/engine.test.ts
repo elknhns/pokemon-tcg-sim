@@ -3,7 +3,7 @@ import type { DeckId } from "@/data/card-data";
 import { isBasicPokemon, isEnergy, isPokemon } from "./catalog";
 import { canPayCost } from "./combat";
 import { cardOf, newInPlay } from "./core";
-import { applyAction, createGame, legalActions, viewFor, type Action, type GameState, type PlayerId } from "./index";
+import { applyAction, createGame, eventsFor, legalActions, viewFor, type Action, type GameState, type PlayerId } from "./index";
 import { invariants, playRandomGame } from "./simulate";
 
 const DECKS: DeckId[] = ["charizard", "gardevoir", "sharpedo", "dragonite"];
@@ -62,6 +62,26 @@ describe("setup", () => {
     const first = s.players[s.first!];
     expect(first.hand.length).toBe(7 - 1 + 1); // placed Active, drew for turn
     expect(invariants(s)).toEqual([]);
+  });
+
+  it("reveals a mulligan hand by card key to both players, then shuffles it back", () => {
+    let s = createGame({ decks: ["charizard", "sharpedo"], seed: 3 }).state;
+    const pl = s.players[1];
+    const basics = pl.deck.filter((u) => isBasicPokemon(cardOf(s, u)));
+    pl.deck = [...pl.deck.filter((u) => !basics.includes(u)), ...basics];
+    const cf = s.pending[0];
+    const r = applyAction(s, cf.player, { type: "resolvePrompt", promptId: cf.id, choice: { kind: "chooseFirst", goFirst: true } });
+    if (!r.ok) throw new Error(r.error);
+    s = r.state;
+    const m = r.events.find((e) => e.t === "mulligan" && e.player === 1);
+    if (m?.t !== "mulligan") throw new Error("no mulligan");
+    expect(m.keys).toHaveLength(7);
+    expect(m.keys.every((k, i) => k === s.cards[m.revealed[i]].key)).toBe(true);
+    expect(m.keys.some((k) => isBasicPokemon(cardOf(s, m.revealed[m.keys.indexOf(k)])))).toBe(false);
+    expect(r.events[r.events.indexOf(m) + 1]).toEqual({ t: "shuffle", player: 1 });
+    // The opponent's copy of the events keeps the keys (the hand was shown face up).
+    const forP0 = eventsFor(r.events, 0).find((e) => e.t === "mulligan");
+    expect(forP0).toEqual(m);
   });
 
   it("rejects non-Basic Pokémon during setup", () => {

@@ -70,7 +70,7 @@ export const WIN_REASON: Record<string, string> = {
 /** One line per event; null for events not worth a line. */
 export function eventText(e: GameEvent, v: ViewCtx): string | null {
   switch (e.t) {
-    case "coin": return `${who(v, e.player)} lempar koin: ${e.heads ? "Angka" : "Gambar"} (${e.reason})`;
+    case "coin": return `${who(v, e.player)} lempar koin: ${e.heads ? "sisi depan" : "sisi belakang"} (${e.reason})`;
     case "firstPlayer": return `${who(v, e.player)} jalan duluan`;
     case "mulligan": return `${who(v, e.player)} mulligan`;
     case "draw": return `${who(v, e.player)} ambil ${e.cards.length} kartu`;

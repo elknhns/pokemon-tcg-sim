@@ -22,11 +22,11 @@ import type { Destination, Source, Step } from "./types";
 
 export function pushFrame(
   ctx: Ctx,
-  f: { player: PlayerId; kind: Frame["kind"]; source: string; thisId: string | null; steps: Step[]; vars?: Frame["vars"] },
+  f: { player: PlayerId; kind: Frame["kind"]; source: string; thisId: string | null; steps: Step[]; vars?: Frame["vars"]; preset?: Frame["preset"] },
 ): void {
   ctx.s.frames.push({
     id: ctx.s.nextPromptId++, player: f.player, kind: f.kind, source: f.source, thisId: f.thisId,
-    blocks: [{ steps: f.steps, pc: 0 }], vars: f.vars ?? {},
+    blocks: [{ steps: f.steps, pc: 0 }], vars: f.vars ?? {}, ...(f.preset ? { preset: { ...f.preset } } : {}),
   });
 }
 
@@ -263,6 +263,14 @@ function exec(ctx: Ctx, f: Frame, step: Step): void {
       const { options, zone } = optionsFor(env, step.from);
       const max = Math.min(evalAmount(env, step.max), options.length);
       const min = Math.min(step.min, max);
+      const given = f.preset?.[step.as];
+      if (given) {
+        assert(given.length >= min && given.length <= max && new Set(given).size === given.length && given.every((u) => options.includes(u)),
+          `Invalid choice for "${step.label}"`);
+        f.vars[step.as] = [...given];
+        delete f.preset![step.as];
+        return;
+      }
       if (max <= 0 || (min === max && max === options.length)) {
         f.vars[step.as] = options.slice(0, max); // nothing to decide
         return;

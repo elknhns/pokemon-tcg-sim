@@ -187,6 +187,12 @@ export interface AbilityDef {
   cond?: Cond;
   steps?: Step[];
   modifiers?: Modifier[];
+  /**
+   * Drag & drop: the `choose` variables for "the hand card being dragged" and
+   * "the Pokémon it's dropped on". Legal actions then list every pair with
+   * `picks`, so one drop = one use (e.g. Oricorio ex, as often as you like).
+   */
+  quick?: { card: string; target: string };
 }
 
 export interface AttackDef {

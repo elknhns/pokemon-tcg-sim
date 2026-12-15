@@ -406,6 +406,24 @@ describe("Pokémon", () => {
     expect(monOf(s, 0, "mega-charizard-x-ex").energy).toHaveLength(1);
   });
 
+  it("Oricorio ex — Excited Turbo by drag & drop: every (Energy, target) pair is a legal use, no prompts", () => {
+    let s = board({ active: "oricorio-ex", bench: ["charmander", { key: "mega-charizard-x-ex", under: ["charmander", "charmeleon"] }], hand: ["fire-energy", "fire-energy", "water-energy"] });
+    const drops = () => legalActions(s, 0).filter((a): a is Extract<Action, { type: "useAbility" }> => a.type === "useAbility" && !!a.picks);
+    expect(drops()).toHaveLength(4); // 2 Fire × 2 Benched Fire Pokémon; Water isn't offered
+    const mega = monOf(s, 0, "mega-charizard-x-ex").id;
+    for (let i = 0; i < 2; i++) {
+      s = act(s, 0, drops().find((a) => a.picks!.t[0] === mega)!);
+      expect(s.pending).toEqual([]);
+    }
+    expect(monOf(s, 0, "mega-charizard-x-ex").energy).toHaveLength(2);
+    expect(s.flags.energyAttached).toBe(false); // the normal once-per-turn attach is still free
+    expect(drops()).toHaveLength(0);
+    // A pick outside the options is refused.
+    const bad = board({ active: "oricorio-ex", bench: ["charmander", { key: "mega-charizard-x-ex", under: ["charmander", "charmeleon"] }], hand: ["fire-energy", "water-energy"] });
+    const ori = monOf(bad, 0, "oricorio-ex");
+    expect(rejected(bad, 0, { type: "useAbility", pokemon: ori.id, ability: 0, picks: { e: [handUid(bad, 0, "water-energy")], t: [ori.id] } })).toBeTruthy();
+  });
+
   it("Pecharunt ex — Subjugating Chains: switch in a Benched Darkness Pokémon, now Poisoned", () => {
     let s = board({ active: "pecharunt-ex", bench: ["pecharunt-ex", "carvanha"] });
     s = ability(s, "pecharunt-ex");

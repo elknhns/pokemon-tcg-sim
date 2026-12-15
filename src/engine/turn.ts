@@ -8,9 +8,9 @@ import { finishTurn } from "./combat";
 import {
   assert, BENCH_SIZE, cardOf, draw, endGame, findInPlay, newFlags, newInPlay, removeFromHand, topCard, type Ctx,
 } from "./core";
-import { pushFrame } from "./effects/interpreter";
+import { optionsFor, pushFrame } from "./effects/interpreter";
 import { abilityDefs, evalCond, itemLockReason, matchMon, retreatCost, scriptOf } from "./effects/query";
-import type { AbilityDef } from "./effects/types";
+import type { AbilityDef, Step } from "./effects/types";
 import { other, type GameState, type InPlay, type PlayerId } from "./types";
 
 /** Turn index of the player whose turn it is: 1 on their first turn. */
@@ -203,7 +203,23 @@ export function abilityUseBlocked(s: GameState, p: PlayerId, mon: InPlay | undef
   return abilityBlocked(s, p, mon, def);
 }
 
-export function activateAbility(ctx: Ctx, p: PlayerId, monId: string, index: number): void {
+/**
+ * For a "quick" Ability: every (hand card, target) answer pair, as `picks`.
+ * Each becomes its own legal useAbility, so the UI can offer it as a drop.
+ */
+export function quickPicks(s: GameState, p: PlayerId, mon: InPlay, index: number): Record<string, string[]>[] {
+  const data = topCard(s, mon).abilities[index];
+  const def = data && abilityDefs(s, mon).find((d) => d.name === data.name);
+  if (!def?.quick || !def.steps) return [];
+  const choose = (as: string) => def.steps!.find((x): x is Extract<Step, { op: "choose" }> => x.op === "choose" && x.as === as);
+  const cs = choose(def.quick.card), ts = choose(def.quick.target);
+  if (!cs || !ts) return [];
+  const env = { s, self: p, thisId: mon.id };
+  const cards = optionsFor(env, cs.from).options, targets = optionsFor(env, ts.from).options;
+  return cards.flatMap((c) => targets.map((t) => ({ [cs.as]: [c], [ts.as]: [t] })));
+}
+
+export function activateAbility(ctx: Ctx, p: PlayerId, monId: string, index: number, picks?: Record<string, string[]>): void {
   const s = ctx.s;
   const mon = findInPlay(s, p, monId);
   const why = abilityUseBlocked(s, p, mon, index);
@@ -211,5 +227,5 @@ export function activateAbility(ctx: Ctx, p: PlayerId, monId: string, index: num
   const def = abilityDefs(s, mon!).find((d) => d.name === topCard(s, mon!).abilities[index].name)!;
   s.flags.abilitiesUsed.push(...usageKeys(mon!, def));
   ctx.ev.push({ t: "ability", player: p, pokemon: monId, name: def.name });
-  pushFrame(ctx, { player: p, kind: "ability", source: mon!.stack[mon!.stack.length - 1], thisId: monId, steps: def.steps ?? [] });
+  pushFrame(ctx, { player: p, kind: "ability", source: mon!.stack[mon!.stack.length - 1], thisId: monId, steps: def.steps ?? [], preset: picks });
 }

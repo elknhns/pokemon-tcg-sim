@@ -225,7 +225,7 @@ export const SCRIPTS: Record<string, CardScript> = {
   },
   "oricorio-ex": {
     abilities: [{
-      name: "Excited Turbo", kind: "activated", oncePerTurn: false,
+      name: "Excited Turbo", kind: "activated", oncePerTurn: false, quick: { card: "e", target: "t" },
       cond: {
         all: [
           { inPlay: "self", filter: { type: "Fire", mega: true, ex: true } },

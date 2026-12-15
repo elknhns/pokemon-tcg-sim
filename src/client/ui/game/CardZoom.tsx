@@ -125,7 +125,8 @@ function HandPlays({ v, uid, legal, act, setupPlays, pickOnBoard }: {
     const m = findMon(v, target.id)!;
     const where = v.players[v.you].active?.id === m.id ? "Arena" : "Bangku";
     const verb = a.type === "evolve" ? "Evolusikan" : "Pasang ke";
-    return { label: `${verb} ${monData(v, m).nameId} (${where})`, run: () => act(a) };
+    const via = a.type === "useAbility" ? ` · ${abilityName(v, a.pokemon, a.ability)}` : "";
+    return { label: `${verb} ${monData(v, m).nameId} (${where})${via}`, run: () => act(a) };
   });
   const toMon = !setupPlays && playsFor(legal, uid).some((p) => p.target.kind === "mon");
   if (!plays.length) return <p className="m-0 text-sm text-slate-400">Belum bisa dimainkan sekarang.</p>;
@@ -164,6 +165,11 @@ function Attached({ v, m, shown, onShow }: { v: PlayerView; m: InPlay; shown: st
     </div>
   );
 }
+
+const abilityName = (v: PlayerView, monId: string, i: number) => {
+  const m = findMon(v, monId);
+  return m ? monData(v, m).abilities[i]?.name ?? "" : "";
+};
 
 export function findMon(v: PlayerView, id: string): InPlay | null {
   for (const p of v.players) for (const m of [p.active, ...p.bench]) if (m?.id === id) return m;

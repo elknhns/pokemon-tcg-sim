@@ -6,7 +6,8 @@
  * dragged (or picked) can go here.
  */
 import { useDroppable } from "@dnd-kit/core";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, animate, motion, useMotionValue, useTransform } from "motion/react";
+import { useEffect } from "react";
 import type { InPlay, PlayerView, SpecialCondition } from "@/engine";
 import { card } from "@/engine/catalog";
 import { CardFace } from "./CardFace";
@@ -21,7 +22,7 @@ const COND: Record<SpecialCondition, { label: string; color: string }> = {
   Poisoned: { label: "Racun", color: "#A855F7" },
 };
 
-export function MonSlot({ v, m, size, lit, picked, hits = [], onClick, label }: {
+export function MonSlot({ v, m, size, lit, picked, ability, ko, hits = [], onClick, label }: {
   v: PlayerView;
   m: InPlay;
   size: "active" | "bench";
@@ -29,6 +30,10 @@ export function MonSlot({ v, m, size, lit, picked, hits = [], onClick, label }: 
   lit?: boolean;
   /** Its panel is open. */
   picked?: boolean;
+  /** Your turn: an Ability it can use now, or one it already used this turn. */
+  ability?: "ready" | "used" | null;
+  /** Knock Out sequence: "ko" greys it out with a stamp, "gone" hides it (its cards are flying to the Trash). */
+  ko?: "ko" | "gone";
   /** Damage just dealt to it (floating numbers). */
   hits?: { id: string; amount: number }[];
   /** Gets the slot's on-screen box, so a zoom can grow out of it. */
@@ -43,7 +48,8 @@ export function MonSlot({ v, m, size, lit, picked, hits = [], onClick, label }: 
   const big = size === "active";
   const ring = isOver ? "0 0 0 3px #fff, 0 0 26px rgba(255,255,255,.6)"
     : lit ? "0 0 0 3px #F5C443, 0 0 22px rgba(245,196,67,.55)"
-    : picked ? "0 0 0 3px #7DD3FC" : "none"; // never undefined: motion keeps a removed style value
+    : picked ? "0 0 0 3px #7DD3FC"
+    : ability === "ready" ? "0 0 0 2px #FB7185, 0 0 16px rgba(251,113,133,.55)" : "none"; // never undefined: motion keeps a removed style value
 
   return (
     <motion.button
@@ -54,15 +60,20 @@ export function MonSlot({ v, m, size, lit, picked, hits = [], onClick, label }: 
       aria-label={label ?? `${d.nameId}, HP ${hp} dari ${d.hp}`}
       className="relative shrink-0 cursor-pointer rounded-[6%] outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
       style={{ width: w, boxShadow: ring }}
-      animate={lit && !isOver ? { y: [0, -3, 0] } : { y: 0 }}
-      transition={lit ? { repeat: Infinity, duration: 1.2 } : { duration: 0.2 }}
+      data-mon={m.id}
+      animate={ko === "ko" ? { y: 0, x: [0, -7, 7, -5, 5, -2, 0], opacity: 1 }
+        : ko === "gone" ? { y: 0, x: 0, opacity: 0 }
+        : { y: lit && !isOver ? [0, -3, 0] : 0, x: 0, opacity: 1 }}
+      transition={ko === "ko" ? { duration: 0.45 } : ko === "gone" ? { duration: 0.12 } : lit ? { y: { repeat: Infinity, duration: 1.2 } } : { duration: 0.2 }}
     >
-      <CardFace cardKey={v.cards[topUid(m)]} width="100%" big={big} />
+      <motion.div animate={{ filter: ko ? "grayscale(1) brightness(.5)" : "grayscale(0) brightness(1)" }} transition={{ duration: 0.4 }}>
+        <CardFace cardKey={v.cards[topUid(m)]} width="100%" big={big} />
+      </motion.div>
 
       <span className={`absolute z-10 flex flex-col items-stretch gap-0.5 ${big ? "-top-3 -right-2.5" : "-top-2.5 -right-2"}`}>
-        <span className={`num-outline text-right font-normal tracking-tight ${big ? "text-[22px] md:text-[26px]" : "text-[15px] md:text-[17px]"}`}>{hp}</span>
+        <span className={`num-outline text-right font-normal tracking-tight ${big ? "text-[22px] md:text-[26px]" : "text-[15px] md:text-[17px]"}`}><TweenNum value={hp} /></span>
         <span className={`rounded-full bg-[#0b1020]/85 shadow-[0_0_0_1px_#0b1020] ${big ? "h-[5px]" : "h-1"}`}>
-          <span className="block h-full rounded-full" style={{ width: `${pct}%`, background: gaugeColor(pct) }} />
+          <span className="block h-full rounded-full transition-[width,background-color] duration-700 ease-out" style={{ width: `${pct}%`, background: gaugeColor(pct) }} />
         </span>
       </span>
 
@@ -78,6 +89,13 @@ export function MonSlot({ v, m, size, lit, picked, hits = [], onClick, label }: 
           {card(v.cards[m.tool]).nameId}
         </span>
       )}
+      {ability && (
+        <span title={ability === "ready" ? "Kemampuan bisa dipakai" : "Kemampuan sudah dipakai giliran ini"}
+          className={`absolute z-20 flex items-center justify-center rounded-full font-bold shadow-[0_2px_6px_rgba(0,0,0,.6)] ${big ? "-top-2.5 -left-2.5 size-6 text-[13px]" : "-top-2 -left-2 size-[18px] text-[10px]"} ${ability === "ready" ? "bg-[#E11D48] text-white" : "bg-[#334155] text-slate-300"}`}>
+          {ability === "ready" && <span className="absolute inset-0 animate-ping rounded-full bg-[#FB7185]/60" aria-hidden />}
+          <span className="relative">{ability === "ready" ? "✦" : "✓"}</span>
+        </span>
+      )}
       {m.conditions.length > 0 && (
         <span className="absolute top-1 left-1 z-10 flex flex-col items-start gap-0.5">
           {m.conditions.map((c) => (
@@ -85,6 +103,16 @@ export function MonSlot({ v, m, size, lit, picked, hits = [], onClick, label }: 
           ))}
         </span>
       )}
+
+      <AnimatePresence>
+        {ko === "ko" && (
+          <motion.span key="ko" aria-hidden className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center"
+            initial={{ scale: 2.4, opacity: 0, rotate: -18 }} animate={{ scale: 1, opacity: 1, rotate: -12 }} exit={{ opacity: 0 }}
+            transition={{ type: "spring", stiffness: 420, damping: 18 }}>
+            <span className={`rounded-lg border-[3px] border-[#EF4444] bg-[#0B1020]/70 px-2 font-[family-name:var(--font-num)] font-bold tracking-wider text-[#EF4444] shadow-[0_0_24px_rgba(239,68,68,.6)] ${big ? "text-4xl" : "text-xl"}`}>KO</span>
+          </motion.span>
+        )}
+      </AnimatePresence>
 
       <AnimatePresence>
         {hits.map((h) => (
@@ -97,4 +125,15 @@ export function MonSlot({ v, m, size, lit, picked, hits = [], onClick, label }: 
       </AnimatePresence>
     </motion.button>
   );
+}
+
+/** A number that counts to its new value (HP going down, or back up when healed). */
+function TweenNum({ value }: { value: number }) {
+  const mv = useMotionValue(value);
+  const shown = useTransform(mv, (x) => Math.round(x));
+  useEffect(() => {
+    const c = animate(mv, value, { duration: 0.7, ease: "easeOut" });
+    return () => c.stop();
+  }, [mv, value]);
+  return <motion.span>{shown}</motion.span>;
 }

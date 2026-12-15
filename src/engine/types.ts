@@ -81,6 +81,8 @@ export interface Frame {
   blocks: Block[];
   /** Named selections: card uids or Pokémon ids. */
   vars: Record<string, string[]>;
+  /** Choices made in advance (by `choose` variable); used instead of prompting, once each. */
+  preset?: Record<string, string[]>;
 }
 
 export type Phase = "chooseFirst" | "setup" | "playing" | "finished";
@@ -144,7 +146,11 @@ export type Action =
   | { type: "retreat"; benchIndex: number; energy: string[] }
   | { type: "playTrainer"; card: string }
   | { type: "attachTool"; card: string; target: string }
-  | { type: "useAbility"; pokemon: string; ability: number }
+  /**
+   * `picks`: answers for the Ability's `choose` steps, by variable name, given
+   * up front (drag & drop of a "quick" Ability). Without it, prompts ask.
+   */
+  | { type: "useAbility"; pokemon: string; ability: number; picks?: Record<string, string[]> }
   | { type: "attack"; index: number }
   | { type: "endTurn" }
   | { type: "resolvePrompt"; promptId: number; choice: PromptChoice }
@@ -153,7 +159,7 @@ export type Action =
 export type GameEvent =
   | { t: "coin"; player: PlayerId; heads: boolean; reason: string }
   | { t: "firstPlayer"; player: PlayerId }
-  | { t: "mulligan"; player: PlayerId; revealed: string[] }
+  | { t: "mulligan"; player: PlayerId; revealed: string[]; /** Card keys of the revealed hand (both players see it). */ keys: string[] }
   | { t: "draw"; player: PlayerId; cards: string[] }
   | { t: "setup"; player: PlayerId }
   | { t: "prizesSet" }

@@ -12,7 +12,7 @@ import { isBasicPokemon, isEnergy } from "./catalog";
 import { canAttack } from "./combat";
 import { BENCH_SIZE, cardOf, inPlay, topCard } from "./core";
 import { retreatCost } from "./effects/query";
-import { canEvolve, toolBlocked, trainerBlocked, abilityUseBlocked } from "./turn";
+import { canEvolve, toolBlocked, trainerBlocked, abilityUseBlocked, quickPicks } from "./turn";
 import type { Action, GameState, PlayerId, Prompt, PromptChoice } from "./types";
 
 /**
@@ -91,7 +91,9 @@ export function legalActions(s: GameState, p: PlayerId): Action[] {
   }
   for (const m of field) {
     topCard(s, m).abilities.forEach((_, i) => {
-      if (!abilityUseBlocked(s, p, m, i)) out.push({ type: "useAbility", pokemon: m.id, ability: i });
+      if (abilityUseBlocked(s, p, m, i)) return;
+      out.push({ type: "useAbility", pokemon: m.id, ability: i });
+      for (const picks of quickPicks(s, p, m, i)) out.push({ type: "useAbility", pokemon: m.id, ability: i, picks });
     });
   }
 

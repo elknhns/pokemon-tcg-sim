@@ -76,7 +76,7 @@ function dispatch(ctx: Ctx, p: PlayerId, a: Action): void {
     case "attachEnergy": return attachEnergy(ctx, p, a.card, a.target);
     case "playTrainer": return playTrainer(ctx, p, a.card);
     case "attachTool": return attachTool(ctx, p, a.card, a.target);
-    case "useAbility": return activateAbility(ctx, p, a.pokemon, a.ability);
+    case "useAbility": return activateAbility(ctx, p, a.pokemon, a.ability, a.picks);
     case "evolve": return evolve(ctx, p, a.card, a.target);
     case "retreat": return retreat(ctx, p, a.benchIndex, a.energy);
     case "attack": return attack(ctx, p, a.index);
