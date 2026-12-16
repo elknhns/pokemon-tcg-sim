@@ -51,7 +51,48 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "missing"
+   "status": "verified",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 20
+       },
+       {
+        "op": "draw",
+        "n": 2
+       }
+      ]
+     },
+     "1": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 130
+       },
+       {
+        "op": "rawDamage",
+        "target": "this",
+        "amount": 30
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "full",
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: This attack does 20 damage. Draw 2 cards.",
+     "Attack 2: This attack does 130 damage. This Pokémon also does 30 damage to itself."
+    ]
+   }
   },
   {
    "id": "me06-002",
@@ -96,7 +137,12 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "missing"
+   "status": "unsupported",
+   "verdict": "unsupported",
+   "missing": [
+    "search deck for cards by name"
+   ],
+   "source": "llm"
   },
   {
    "id": "me06-003",
@@ -142,7 +188,36 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "missing"
+   "status": "drafted",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 30
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "partial",
+   "missing": [
+    "defending Pokemon can't use attacks next turn",
+    "reveal bottom of deck and count Pokemon with a named attack"
+   ],
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [
+     "no script for attack Bug Out"
+    ],
+    "l3": [],
+    "rendered": [
+     "Attack 1: This attack does 30 damage."
+    ]
+   }
   },
   {
    "id": "me06-004",
@@ -180,7 +255,46 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "missing"
+   "status": "verified",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "flip",
+        "as": "f"
+       },
+       {
+        "op": "mainDamage",
+        "amount": {
+         "plus": [
+          10,
+          {
+           "ifThen": {
+            "heads": "f",
+            "gte": 1
+           },
+           "then": 10,
+           "else": 0
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "full",
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: Flip a coin. This attack does 10 + 10 if heads, otherwise 0 damage."
+    ]
+   }
   },
   {
    "id": "me06-005",
@@ -226,7 +340,49 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "missing"
+   "status": "drafted",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "choose",
+        "as": "t",
+        "from": {
+         "pokemon": "oppAll"
+        },
+        "min": 1,
+        "max": 1,
+        "label": "Pilih 1 Pokémon lawan"
+       },
+       {
+        "op": "mainDamage",
+        "amount": 30,
+        "target": {
+         "var": "t"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "partial",
+   "missing": [
+    "count Pokemon that have an Ability"
+   ],
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [
+     "text mentions Bench, render doesn't",
+     "no script for attack Punishing Needles"
+    ],
+    "l3": [],
+    "rendered": [
+     "Attack 1: Choose 1 of your opponent's Pokémon. This attack does 30 damage to the chosen Pokémon."
+    ]
+   }
   },
   {
    "id": "me06-006",
@@ -274,7 +430,39 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "missing"
+   "status": "drafted",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 10
+       },
+       {
+        "op": "returnToHand",
+        "target": "this"
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "partial",
+   "missing": [
+    "reveal bottom of deck and count Pokemon with a named attack"
+   ],
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [
+     "no script for attack Bug Out"
+    ],
+    "l3": [],
+    "rendered": [
+     "Attack 1: This attack does 10 damage. Put this Pokémon and all attached cards into your hand."
+    ]
+   }
   },
   {
    "id": "me06-007",
@@ -321,7 +509,46 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "missing"
+   "status": "verified",
+   "script": {
+    "attacks": {
+     "1": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": {
+         "plus": [
+          80,
+          {
+           "ifThen": {
+            "has": {
+             "pokemon": "oppActive",
+             "filter": {
+              "stage": "Evolution"
+             }
+            }
+           },
+           "then": 80,
+           "else": 0
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "full",
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 2: This attack does 80 + 80 if there is at least 1 Evolution Pokémon among your opponent's Active Pokémon, otherwise 0 damage."
+    ]
+   }
   },
   {
    "id": "me06-008",
@@ -359,7 +586,57 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "missing"
+   "status": "verified",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 20
+       },
+       {
+        "op": "if",
+        "cond": {
+         "has": {
+          "pokemon": "oppBench"
+         }
+        },
+        "then": [
+         {
+          "op": "choose",
+          "as": "t",
+          "from": {
+           "pokemon": "oppBench"
+          },
+          "min": 1,
+          "max": 1,
+          "label": "Pilih 1 Pokémon di Bangku lawan"
+         },
+         {
+          "op": "benchDamage",
+          "targets": {
+           "var": "t"
+          },
+          "amount": 20
+         }
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "full",
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: This attack does 20 damage. If there is at least 1 of your opponent's Benched Pokémon: Choose 1 of your opponent's Benched Pokémon. This attack also does 20 damage to the chosen Benched Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)"
+    ]
+   }
   },
   {
    "id": "me06-009",
@@ -406,7 +683,30 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "missing"
+   "status": "verified",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "draw",
+        "n": 2
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "full",
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: Draw 2 cards."
+    ]
+   }
   },
   {
    "id": "me06-010",
@@ -449,7 +749,38 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "missing"
+   "status": "verified",
+   "script": {
+    "abilities": [
+     {
+      "name": "Punk Out",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "retreatZero",
+        "scope": "self",
+        "if": {
+         "inPlay": "opp",
+         "filter": {
+          "ex": true
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "verdict": "full",
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Ability Punk Out: This Pokémon has no Retreat Cost as long as your opponent has Pokémon ex in play."
+    ]
+   }
   },
   {
    "id": "me06-011",
@@ -498,7 +829,63 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "missing"
+   "status": "verified",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": {
+         "plus": [
+          60,
+          {
+           "ifThen": {
+            "has": {
+             "pokemon": "oppActive",
+             "filter": {
+              "damaged": true
+             }
+            }
+           },
+           "then": 160,
+           "else": 0
+          }
+         ]
+        }
+       }
+      ]
+     },
+     "1": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 160
+       },
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "cantRetreat",
+         "target": "oppActive",
+         "duration": "oppNextTurn"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "full",
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: This attack does 60 + 160 if there is at least 1 Pokémon that has damage counters on it among your opponent's Active Pokémon, otherwise 0 damage.",
+     "Attack 2: This attack does 160 damage. During your opponent's next turn, the Defending Pokémon can't retreat."
+    ]
+   }
   },
   {
    "id": "me06-012",
@@ -536,7 +923,46 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "missing"
+   "status": "verified",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "flip",
+        "as": "f"
+       },
+       {
+        "op": "mainDamage",
+        "amount": {
+         "plus": [
+          10,
+          {
+           "ifThen": {
+            "heads": "f",
+            "gte": 1
+           },
+           "then": 20,
+           "else": 0
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "full",
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: Flip a coin. This attack does 10 + 20 if heads, otherwise 0 damage."
+    ]
+   }
   },
   {
    "id": "me06-013",
@@ -614,7 +1040,63 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "missing"
+   "status": "verified",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 120
+       },
+       {
+        "op": "if",
+        "cond": {
+         "has": {
+          "pokemon": "oppBench",
+          "filter": {
+           "damaged": true
+          }
+         }
+        },
+        "then": [
+         {
+          "op": "choose",
+          "as": "t",
+          "from": {
+           "pokemon": "oppBench",
+           "filter": {
+            "damaged": true
+           }
+          },
+          "min": 1,
+          "max": 1,
+          "label": "Pilih 1 Pokémon di Bangku lawan yang terluka"
+         },
+         {
+          "op": "benchDamage",
+          "targets": {
+           "var": "t"
+          },
+          "amount": 120
+         }
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "full",
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: This attack does 120 damage. If there is at least 1 Pokémon that has damage counters on it among your opponent's Benched Pokémon: Choose 1 Pokémon that has damage counters on it among your opponent's Benched Pokémon. This attack also does 120 damage to the chosen Pokémon that has damage counters on it. (Don't apply Weakness and Resistance for Benched Pokémon.)"
+    ]
+   }
   },
   {
    "id": "me06-015",
@@ -733,7 +1215,65 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "missing"
+   "status": "verified",
+   "script": {
+    "abilities": [
+     {
+      "name": "Slippery Oil",
+      "kind": "activated",
+      "cond": {
+       "benchCount": "opp",
+       "gte": 1
+      },
+      "steps": [
+       {
+        "op": "choose",
+        "as": "t",
+        "from": {
+         "pokemon": "oppBench"
+        },
+        "min": 1,
+        "max": 1,
+        "chooser": "opp",
+        "label": "Pilih Pokémon Active baru"
+       },
+       {
+        "op": "gust",
+        "target": {
+         "var": "t"
+        }
+       }
+      ]
+     }
+    ],
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 100
+       },
+       {
+        "op": "heal",
+        "target": "this",
+        "amount": 30
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "full",
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Ability Slippery Oil: Once during your turn, you may use this Ability. Only if your opponent has at least 1 Benched Pokémon. Your opponent chooses 1 of your opponent's Benched Pokémon. Switch the chosen Benched Pokémon with your opponent's Active Pokémon.",
+     "Attack 1: This attack does 100 damage. Heal 30 damage from this Pokémon."
+    ]
+   }
   },
   {
    "id": "me06-018",
@@ -780,7 +1320,52 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "missing"
+   "status": "verified",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "if",
+        "cond": {
+         "benchCount": "opp",
+         "gte": 1
+        },
+        "then": [
+         {
+          "op": "choose",
+          "as": "t",
+          "from": {
+           "pokemon": "oppBench"
+          },
+          "min": 1,
+          "max": 1,
+          "chooser": "opp",
+          "label": "Pilih Pokémon Active baru"
+         },
+         {
+          "op": "gust",
+          "target": {
+           "var": "t"
+          }
+         }
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "full",
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: If your opponent has at least 1 Benched Pokémon: Your opponent chooses 1 of your opponent's Benched Pokémon. Switch the chosen Benched Pokémon with your opponent's Active Pokémon."
+    ]
+   }
   },
   {
    "id": "me06-019",
@@ -831,7 +1416,56 @@
     "resistances": [],
     "retreat": 4
    },
-   "status": "missing"
+   "status": "verified",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": {
+         "plus": [
+          90,
+          {
+           "ifThen": {
+            "prizesLeft": "opp",
+            "lte": 4
+           },
+           "then": 90,
+           "else": 0
+          }
+         ]
+        }
+       }
+      ]
+     },
+     "1": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 200
+       },
+       {
+        "op": "rawDamage",
+        "target": "this",
+        "amount": 50
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "full",
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: This attack does 90 + 90 if your opponent has 4 or fewer Prize cards remaining, otherwise 0 damage.",
+     "Attack 2: This attack does 200 damage. This Pokémon also does 50 damage to itself."
+    ]
+   }
   },
   {
    "id": "me06-020",
@@ -877,7 +1511,50 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "missing"
+   "status": "verified",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "choose",
+        "as": "e",
+        "from": {
+         "zone": "deck",
+         "filter": {
+          "basicEnergy": true
+         }
+        },
+        "min": 0,
+        "max": 2,
+        "label": "Pilih hingga 2 Energi Dasar"
+       },
+       {
+        "op": "move",
+        "cards": {
+         "var": "e"
+        },
+        "to": "hand",
+        "reveal": true
+       },
+       {
+        "op": "shuffleDeck"
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "full",
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: Choose up to 2 Basic Energy from your deck. Put the chosen Basic Energy into your hand (reveal them). Shuffle your deck."
+    ]
+   }
   },
   {
    "id": "me06-021",
@@ -922,7 +1599,13 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "missing"
+   "status": "unsupported",
+   "verdict": "unsupported",
+   "missing": [
+    "attach energy to Pokemon by name",
+    "split energy attachment between named Pokemon"
+   ],
+   "source": "llm"
   },
   {
    "id": "me06-022",
@@ -971,7 +1654,40 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "missing"
+   "status": "drafted",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 30
+       },
+       {
+        "op": "condition",
+        "target": "oppActive",
+        "condition": "Burned"
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "partial",
+   "missing": [
+    "this Pokemon can't use a specific attack next turn"
+   ],
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [
+     "no script for attack Combustion Blast"
+    ],
+    "l3": [],
+    "rendered": [
+     "Attack 1: This attack does 30 damage. Your opponent's Active Pokémon is now Burned."
+    ]
+   }
   },
   {
    "id": "me06-023",
@@ -1021,7 +1737,83 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "missing"
+   "status": "verified",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "select",
+        "as": "d",
+        "from": {
+         "zone": "discard",
+         "filter": {
+          "basicEnergy": "Fire"
+         }
+        }
+       },
+       {
+        "op": "mainDamage",
+        "amount": {
+         "times": [
+          30,
+          {
+           "count": "d"
+          }
+         ]
+        }
+       },
+       {
+        "op": "move",
+        "cards": {
+         "var": "d"
+        },
+        "to": "deck"
+       },
+       {
+        "op": "shuffleDeck"
+       }
+      ]
+     },
+     "1": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 170
+       },
+       {
+        "op": "choose",
+        "as": "d",
+        "from": {
+         "attachedTo": "this"
+        },
+        "min": 2,
+        "max": 2,
+        "label": "Buang 2 Energi"
+       },
+       {
+        "op": "move",
+        "cards": {
+         "var": "d"
+        },
+        "to": "discard"
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "full",
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: Take every one Basic Fire Energy from your discard pile. This attack does 30 × the number of Basic Fire Energy from your discard pile damage. Put Basic Fire Energy from your discard pile into your deck. Shuffle your deck.",
+     "Attack 2: This attack does 170 damage. Choose 2 Energy attached to this Pokémon. Discard the chosen Energy."
+    ]
+   }
   },
   {
    "id": "me06-024",
@@ -1059,7 +1851,60 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "missing"
+   "status": "verified",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 30
+       },
+       {
+        "op": "flip",
+        "as": "f"
+       },
+       {
+        "op": "if",
+        "cond": {
+         "heads": "f",
+         "gte": 1
+        },
+        "then": [
+         {
+          "op": "choose",
+          "as": "d",
+          "from": {
+           "attachedTo": "oppActive"
+          },
+          "min": 0,
+          "max": 1,
+          "label": "Buang 1 Energi dari Pokémon Active lawan"
+         },
+         {
+          "op": "move",
+          "cards": {
+           "var": "d"
+          },
+          "to": "discard"
+         }
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "full",
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: This attack does 30 damage. Flip a coin. If heads: Choose up to 1 Energy attached to your opponent's Active Pokémon. Discard the chosen Energy."
+    ]
+   }
   },
   {
    "id": "me06-025",
@@ -1106,7 +1951,58 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "missing"
+   "status": "verified",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "shuffleHandIntoDeck",
+        "who": "self"
+       },
+       {
+        "op": "draw",
+        "n": 4,
+        "who": "self"
+       },
+       {
+        "op": "shuffleHandIntoDeck",
+        "who": "opp"
+       },
+       {
+        "op": "draw",
+        "n": 4,
+        "who": "opp"
+       }
+      ]
+     },
+     "1": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 30
+       },
+       {
+        "op": "heal",
+        "target": "this",
+        "amount": 30
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "full",
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: Shuffle your hand into your deck. Draw 4 cards. Your opponent shuffles their hand into their deck. Your opponent draws 4 cards.",
+     "Attack 2: This attack does 30 damage. Heal 30 damage from this Pokémon."
+    ]
+   }
   },
   {
    "id": "me06-026",
@@ -1154,7 +2050,36 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "missing"
+   "status": "drafted",
+   "script": {
+    "attacks": {
+     "1": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 100
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "partial",
+   "missing": [
+    "check Stadium by name"
+   ],
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [
+     "\"50\" from the text is not in the render",
+     "text mentions Bench, render doesn't"
+    ],
+    "l3": [],
+    "rendered": [
+     "Attack 2: This attack does 100 damage."
+    ]
+   }
   },
   {
    "id": "me06-027",
@@ -1236,7 +2161,57 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "missing"
+   "status": "verified",
+   "script": {
+    "abilities": [
+     {
+      "name": "Deep Sea Draw",
+      "kind": "activated",
+      "cond": {
+       "deckCount": "self",
+       "gte": 1
+      },
+      "steps": [
+       {
+        "op": "draw",
+        "n": 1
+       },
+       {
+        "op": "confirm",
+        "label": "Taruh 1 kartu dari tangan di bawah deck?"
+       },
+       {
+        "op": "choose",
+        "as": "c",
+        "from": {
+         "zone": "hand"
+        },
+        "min": 1,
+        "max": 1,
+        "label": "Pilih 1 kartu dari tanganmu"
+       },
+       {
+        "op": "move",
+        "cards": {
+         "var": "c"
+        },
+        "to": "deckBottom"
+       }
+      ]
+     }
+    ]
+   },
+   "verdict": "full",
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Ability Deep Sea Draw: Once during your turn, you may use this Ability. Only if your deck has at least 1 card. Draw 1 card. You may do the following. Choose 1 cards from your hand. Put the chosen cards on the bottom of your deck."
+    ]
+   }
   },
   {
    "id": "me06-029",
@@ -1283,7 +2258,36 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "missing"
+   "status": "verified",
+   "script": {
+    "abilities": [
+     {
+      "name": "Oceanic Gain",
+      "kind": "activated",
+      "cond": {
+       "thisIs": "active"
+      },
+      "steps": [
+       {
+        "op": "heal",
+        "target": "this",
+        "amount": 50
+       }
+      ]
+     }
+    ]
+   },
+   "verdict": "full",
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Ability Oceanic Gain: Once during your turn, you may use this Ability. Only if this Pokémon is in the Active Spot. Heal 50 damage from this Pokémon."
+    ]
+   }
   },
   {
    "id": "me06-030",
@@ -1330,7 +2334,57 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "missing"
+   "status": "verified",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "choose",
+        "as": "found",
+        "from": {
+         "zone": "deck",
+         "filter": {
+          "category": "Pokemon",
+          "stage": "Basic"
+         }
+        },
+        "min": 0,
+        "max": {
+         "min": [
+          2,
+          {
+           "benchSpace": "self"
+          }
+         ]
+        },
+        "label": "Pilih hingga 2 Pokémon Dasar"
+       },
+       {
+        "op": "move",
+        "cards": {
+         "var": "found"
+        },
+        "to": "bench"
+       },
+       {
+        "op": "shuffleDeck"
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "full",
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: Choose up to (the smallest of 2 and the open spaces on your Bench) Basic Pokémon from your deck. Put the chosen Basic Pokémon onto your Bench. Shuffle your deck."
+    ]
+   }
   },
   {
    "id": "me06-031",
@@ -1380,7 +2434,53 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "missing"
+   "status": "drafted",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 30
+       },
+       {
+        "op": "flip",
+        "as": "f"
+       },
+       {
+        "op": "if",
+        "cond": {
+         "heads": "f",
+         "gte": 1
+        },
+        "then": [
+         {
+          "op": "condition",
+          "target": "oppActive",
+          "condition": "Paralyzed"
+         }
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "partial",
+   "missing": [
+    "choose only Basic Energy attached to this Pokemon"
+   ],
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [
+     "no script for attack Voltaic Hammer"
+    ],
+    "l3": [],
+    "rendered": [
+     "Attack 1: This attack does 30 damage. Flip a coin. If heads: Your opponent's Active Pokémon is now Paralyzed."
+    ]
+   }
   },
   {
    "id": "me06-032",
@@ -1427,7 +2527,34 @@
     "resistances": [],
     "retreat": 0
    },
-   "status": "missing"
+   "status": "verified",
+   "script": {
+    "attacks": {
+     "1": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 220
+       },
+       {
+        "op": "discardAllEnergy",
+        "from": "this"
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "full",
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 2: This attack does 220 damage. Discard all Energy from this Pokémon."
+    ]
+   }
   },
   {
    "id": "me06-033",
@@ -1476,7 +2603,81 @@
     "resistances": [],
     "retreat": 0
    },
-   "status": "missing"
+   "status": "drafted",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "choose",
+        "as": "e",
+        "from": {
+         "zone": "deck",
+         "filter": {
+          "category": "Energy"
+         }
+        },
+        "min": 0,
+        "max": 1,
+        "label": "Pilih 1 kartu Energi"
+       },
+       {
+        "op": "attach",
+        "cards": {
+         "var": "e"
+        },
+        "to": "this"
+       },
+       {
+        "op": "shuffleDeck"
+       }
+      ]
+     },
+     "1": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 200
+       },
+       {
+        "op": "flip",
+        "as": "f"
+       },
+       {
+        "op": "if",
+        "cond": {
+         "heads": "f",
+         "eq": 0
+        },
+        "then": [
+         {
+          "op": "addEffect",
+          "effect": {
+           "kind": "cantAttack",
+           "duration": "myNextTurn"
+          }
+         }
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "partial",
+   "missing": [
+    "use attack during first turn when going first"
+   ],
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: Choose up to 1 Energy from your deck. Attach the chosen Energy to this Pokémon. Shuffle your deck.",
+     "Attack 2: This attack does 200 damage. Flip a coin. If tails: During your next turn, this Pokémon can't attack."
+    ]
+   }
   },
   {
    "id": "me06-034",
@@ -1515,7 +2716,48 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "missing"
+   "status": "verified",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 50
+       },
+       {
+        "op": "flip",
+        "as": "f"
+       },
+       {
+        "op": "if",
+        "cond": {
+         "heads": "f",
+         "gte": 1
+        },
+        "then": [
+         {
+          "op": "condition",
+          "target": "oppActive",
+          "condition": "Paralyzed"
+         }
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "full",
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: This attack does 50 damage. Flip a coin. If heads: Your opponent's Active Pokémon is now Paralyzed."
+    ]
+   }
   },
   {
    "id": "me06-035",
@@ -1561,7 +2803,37 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "missing"
+   "status": "drafted",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 90,
+        "ignoreDefenderEffects": true
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "partial",
+   "missing": [
+    "ignore Colorless Energy in attack costs",
+    "check named Pokemon in play"
+   ],
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [
+     "no script for ability Incarnate Solidarity"
+    ],
+    "l3": [],
+    "rendered": [
+     "Attack 1: This attack does 90 damage. This attack's damage isn't affected by any effects on your opponent's Active Pokémon."
+    ]
+   }
   },
   {
    "id": "me06-036",
@@ -1600,7 +2872,37 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "missing"
+   "status": "verified",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": {
+         "times": [
+          20,
+          {
+           "countEnergy": "oppAll"
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "full",
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: This attack does 20 × the number of Energy attached to your opponent's Pokémon damage."
+    ]
+   }
   },
   {
    "id": "me06-037",
@@ -1638,7 +2940,46 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "missing"
+   "status": "verified",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "flip",
+        "as": "f"
+       },
+       {
+        "op": "mainDamage",
+        "amount": {
+         "plus": [
+          10,
+          {
+           "ifThen": {
+            "heads": "f",
+            "gte": 1
+           },
+           "then": 20,
+           "else": 0
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "full",
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: Flip a coin. This attack does 10 + 20 if heads, otherwise 0 damage."
+    ]
+   }
   },
   {
    "id": "me06-038",
@@ -1719,7 +3060,70 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "missing"
+   "status": "verified",
+   "script": {
+    "abilities": [
+     {
+      "name": "Generator's Touch",
+      "kind": "activated",
+      "cond": {
+       "has": {
+        "zone": "discard",
+        "filter": {
+         "basicEnergy": "Lightning"
+        }
+       }
+      },
+      "steps": [
+       {
+        "op": "choose",
+        "as": "e",
+        "from": {
+         "zone": "discard",
+         "filter": {
+          "basicEnergy": "Lightning"
+         }
+        },
+        "min": 1,
+        "max": 1,
+        "label": "Pilih 1 Energi Petir Dasar"
+       },
+       {
+        "op": "choose",
+        "as": "t",
+        "from": {
+         "pokemon": "myAll"
+        },
+        "min": 1,
+        "max": 1,
+        "label": "Pasang ke Pokémon yang mana?"
+       },
+       {
+        "op": "attach",
+        "cards": {
+         "var": "e"
+        },
+        "to": {
+         "var": "t"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "verdict": "full",
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [
+     "ability Generator's Touch could not run on the smoke board: Generator's Touch belum bisa dipakai sekarang"
+    ],
+    "l3": [],
+    "rendered": [
+     "Ability Generator's Touch: Once during your turn, you may use this Ability. Only if there is at least 1 Basic Lightning Energy from your discard pile. Choose 1 Basic Lightning Energy from your discard pile. Choose 1 of your Pokémon. Attach the chosen Basic Lightning Energy to the chosen Pokémon."
+    ]
+   }
   },
   {
    "id": "me06-040",
@@ -1762,7 +3166,53 @@
     ],
     "retreat": 1
    },
-   "status": "missing"
+   "status": "drafted",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 10
+       },
+       {
+        "op": "flip",
+        "as": "f"
+       },
+       {
+        "op": "if",
+        "cond": {
+         "heads": "f",
+         "gte": 1
+        },
+        "then": [
+         {
+          "op": "addEffect",
+          "effect": {
+           "kind": "damageShield",
+           "duration": "oppNextTurn"
+          }
+         }
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "partial",
+   "missing": [
+    "prevent effects of attacks done to this Pokemon"
+   ],
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: This attack does 10 damage. Flip a coin. If heads: During your opponent's next turn, prevent all damage done to this Pokémon by attacks."
+    ]
+   }
   },
   {
    "id": "me06-041",
@@ -1813,7 +3263,35 @@
     ],
     "retreat": 1
    },
-   "status": "missing"
+   "status": "drafted",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 30
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "partial",
+   "missing": [
+    "bonus damage if evolved from a named Pokemon this turn"
+   ],
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [
+     "\"90\" from the text is not in the render"
+    ],
+    "l3": [],
+    "rendered": [
+     "Attack 1: This attack does 30 damage."
+    ]
+   }
   },
   {
    "id": "me06-042",
@@ -1861,7 +3339,33 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "missing"
+   "status": "drafted",
+   "script": {
+    "attacks": {
+     "1": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 120
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "partial",
+   "missing": [
+    "this Pokemon can't use a specific attack next turn"
+   ],
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 2: This attack does 120 damage."
+    ]
+   }
   },
   {
    "id": "me06-043",
@@ -1955,7 +3459,59 @@
     ],
     "retreat": 2
    },
-   "status": "missing"
+   "status": "verified",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "select",
+        "as": "h",
+        "from": {
+         "zone": "hand",
+         "who": "opp"
+        }
+       },
+       {
+        "op": "mainDamage",
+        "amount": {
+         "times": [
+          20,
+          {
+           "count": "h"
+          }
+         ]
+        }
+       }
+      ]
+     },
+     "1": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 50
+       },
+       {
+        "op": "condition",
+        "target": "oppActive",
+        "condition": "Asleep"
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "full",
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: Take every one cards from your opponent's hand. This attack does 20 × the number of cards from your opponent's hand damage.",
+     "Attack 2: This attack does 50 damage. Your opponent's Active Pokémon is now Asleep."
+    ]
+   }
   },
   {
    "id": "me06-045",
@@ -2000,7 +3556,40 @@
     ],
     "retreat": 3
    },
-   "status": "missing"
+   "status": "drafted",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 120
+       },
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "damageShield",
+         "duration": "oppNextTurn"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "partial",
+   "missing": [
+    "attack can't be used if a Pokemon used it last turn"
+   ],
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: This attack does 120 damage. During your opponent's next turn, prevent all damage done to this Pokémon by attacks."
+    ]
+   }
   },
   {
    "id": "me06-046",
@@ -2094,7 +3683,41 @@
     ],
     "retreat": 3
    },
-   "status": "missing"
+   "status": "drafted",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 300
+       },
+       {
+        "op": "rawDamage",
+        "target": "this",
+        "amount": 30
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "partial",
+   "missing": [
+    "this Pokemon can't attack unless hand size is 10 or more"
+   ],
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [
+     "\"10\" from the text is not in the render",
+     "no script for ability Restricted Activation"
+    ],
+    "l3": [],
+    "rendered": [
+     "Attack 1: This attack does 300 damage. This Pokémon also does 30 damage to itself."
+    ]
+   }
   },
   {
    "id": "me06-048",
@@ -2141,7 +3764,51 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "missing"
+   "status": "drafted",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": {
+         "plus": [
+          100,
+          {
+           "ifThen": {
+            "has": {
+             "pokemon": "oppActive",
+             "filter": {
+              "ex": true
+             }
+            }
+           },
+           "then": 100,
+           "else": 0
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "partial",
+   "missing": [
+    "ignore Colorless Energy in attack costs when named Pokémon are in play"
+   ],
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [
+     "no script for ability Incarnate Solidarity"
+    ],
+    "l3": [],
+    "rendered": [
+     "Attack 1: This attack does 100 + 100 if there is at least 1 Pokémon ex among your opponent's Active Pokémon, otherwise 0 damage."
+    ]
+   }
   },
   {
    "id": "me06-049",
@@ -2179,7 +3846,12 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "missing"
+   "status": "unsupported",
+   "verdict": "unsupported",
+   "missing": [
+    "evolve this Pokémon from the deck"
+   ],
+   "source": "llm"
   },
   {
    "id": "me06-050",
@@ -2223,7 +3895,52 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "missing"
+   "status": "verified",
+   "script": {
+    "abilities": [
+     {
+      "name": "Counterattack Quills",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "counterOnDamaged",
+        "counters": 3
+       }
+      ]
+     }
+    ],
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 60
+       },
+       {
+        "op": "move",
+        "cards": {
+         "zone": "deckTop",
+         "who": "opp",
+         "count": 1
+        },
+        "to": "discard"
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "full",
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Ability Counterattack Quills: If this Pokémon is in the Active Spot and is damaged by an attack from your opponent's Pokémon, put 3 damage counters on the Attacking Pokémon.",
+     "Attack 1: This attack does 60 damage. Discard cards from the top 1 cards of your opponent's deck."
+    ]
+   }
   },
   {
    "id": "me06-051",
@@ -2263,7 +3980,38 @@
     "resistances": [],
     "retreat": 4
    },
-   "status": "missing"
+   "status": "verified",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 80
+       },
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "damageShield",
+         "amount": 30,
+         "duration": "oppNextTurn"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "full",
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: This attack does 80 damage. During your opponent's next turn, this Pokémon takes 30 less damage from attacks (after applying Weakness and Resistance)."
+    ]
+   }
   },
   {
    "id": "me06-052",
@@ -2310,7 +4058,25 @@
     "resistances": [],
     "retreat": 4
    },
-   "status": "missing"
+   "status": "drafted",
+   "script": {},
+   "verdict": "partial",
+   "missing": [
+    "damage reduction only while this Pokémon has full HP",
+    "attack damage ignores Resistance"
+   ],
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [
+     "\"60\" from the text is not in the render",
+     "no script for ability High Density Armor",
+     "no script for attack Tough Swing"
+    ],
+    "l3": [],
+    "rendered": []
+   }
   },
   {
    "id": "me06-053",
@@ -2358,7 +4124,35 @@
     "resistances": [],
     "retreat": 4
    },
-   "status": "missing"
+   "status": "drafted",
+   "script": {
+    "attacks": {
+     "1": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 100
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "partial",
+   "missing": [
+    "bonus damage if a Stadium with a given word in its name is in play"
+   ],
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [
+     "\"170\" from the text is not in the render"
+    ],
+    "l3": [],
+    "rendered": [
+     "Attack 2: This attack does 100 damage."
+    ]
+   }
   },
   {
    "id": "me06-054",
@@ -2404,7 +4198,38 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "missing"
+   "status": "drafted",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 110
+       },
+       {
+        "op": "discardStadium"
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "partial",
+   "missing": [
+    "ignore Colorless Energy in attack costs when named Pokémon are in play"
+   ],
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [
+     "no script for ability Incarnate Solidarity"
+    ],
+    "l3": [],
+    "rendered": [
+     "Attack 1: This attack does 110 damage. Discard the Stadium in play."
+    ]
+   }
   },
   {
    "id": "me06-055",
@@ -2449,7 +4274,50 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "missing"
+   "status": "verified",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "choose",
+        "as": "found",
+        "from": {
+         "zone": "deck",
+         "filter": {
+          "category": "Pokemon"
+         }
+        },
+        "min": 0,
+        "max": 1,
+        "label": "Pilih 1 Pokémon"
+       },
+       {
+        "op": "move",
+        "cards": {
+         "var": "found"
+        },
+        "to": "hand",
+        "reveal": true
+       },
+       {
+        "op": "shuffleDeck"
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "full",
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: Choose up to 1 Pokémon from your deck. Put the chosen Pokémon into your hand (reveal them). Shuffle your deck."
+    ]
+   }
   },
   {
    "id": "me06-056",
@@ -2533,7 +4401,80 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "missing"
+   "status": "verified",
+   "script": {
+    "abilities": [
+     {
+      "name": "Maternal Call",
+      "kind": "activated",
+      "cond": {
+       "has": {
+        "pokemon": "oppBench"
+       }
+      },
+      "steps": [
+       {
+        "op": "flip",
+        "as": "f"
+       },
+       {
+        "op": "if",
+        "cond": {
+         "heads": "f",
+         "gte": 1
+        },
+        "then": [
+         {
+          "op": "choose",
+          "as": "t",
+          "from": {
+           "pokemon": "oppBench"
+          },
+          "min": 1,
+          "max": 1,
+          "label": "Tukar dengan Pokémon di Bangku lawan yang mana?"
+         },
+         {
+          "op": "gust",
+          "target": {
+           "var": "t"
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 150
+       },
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "cantAttack",
+         "duration": "myNextTurn"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "full",
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Ability Maternal Call: Once during your turn, you may use this Ability. Only if there is at least 1 of your opponent's Benched Pokémon. Flip a coin. If heads: Choose 1 of your opponent's Benched Pokémon. Switch the chosen Benched Pokémon with your opponent's Active Pokémon.",
+     "Attack 1: This attack does 150 damage. During your next turn, this Pokémon can't attack."
+    ]
+   }
   },
   {
    "id": "me06-058",
@@ -2581,7 +4522,37 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "missing"
+   "status": "drafted",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "condition",
+        "target": "oppActive",
+        "condition": "Poisoned"
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "partial",
+   "missing": [
+    "reveal bottom cards of own deck",
+    "count Pokémon with a given attack"
+   ],
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [
+     "no script for attack Bug Out"
+    ],
+    "l3": [],
+    "rendered": [
+     "Attack 1: Your opponent's Active Pokémon is now Poisoned."
+    ]
+   }
   },
   {
    "id": "me06-059",
@@ -2629,7 +4600,55 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "missing"
+   "status": "drafted",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "condition",
+        "target": "oppActive",
+        "condition": "Poisoned"
+       }
+      ]
+     },
+     "1": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 80
+       },
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "damageShield",
+         "from": {
+          "stage": "Basic"
+         },
+         "duration": "oppNextTurn"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "partial",
+   "missing": [
+    "Poison places 4 damage counters instead of 1"
+   ],
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [
+     "\"4\" from the text is not in the render"
+    ],
+    "l3": [],
+    "rendered": [
+     "Attack 1: Your opponent's Active Pokémon is now Poisoned.",
+     "Attack 2: This attack does 80 damage. During your opponent's next turn, prevent all damage done to this Pokémon by attacks from your opponent's Basic Pokémon."
+    ]
+   }
   },
   {
    "id": "me06-060",
@@ -2676,7 +4695,81 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "missing"
+   "status": "drafted",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "choose",
+        "as": "b",
+        "from": {
+         "zone": "deckTop",
+         "who": "opp",
+         "count": 5,
+         "filter": {
+          "stage": "Basic"
+         }
+        },
+        "min": 0,
+        "max": {
+         "benchSpace": "opp"
+        },
+        "label": "Pilih Pokémon Dasar untuk dimasukkan ke Bangku lawan"
+       },
+       {
+        "op": "move",
+        "cards": {
+         "var": "b"
+        },
+        "to": "bench",
+        "who": "opp",
+        "reveal": true
+       },
+       {
+        "op": "shuffleDeck",
+        "who": "opp"
+       }
+      ]
+     },
+     "1": {
+      "steps": [
+       {
+        "op": "choose",
+        "as": "t",
+        "from": {
+         "pokemon": "oppAll"
+        },
+        "min": 1,
+        "max": 1,
+        "label": "Pilih 1 Pokémon lawan"
+       },
+       {
+        "op": "placeCounters",
+        "target": {
+         "var": "t"
+        },
+        "n": 5
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "partial",
+   "missing": [
+    "put cards from the opponent's deck onto the opponent's Bench (render says your Bench)"
+   ],
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: Choose up to (the open spaces on your opponent's Bench) Basic Pokémon from the top 5 cards of your opponent's deck. Put the chosen Basic Pokémon onto your Bench (reveal them). Shuffle your opponent's deck.",
+     "Attack 2: Choose 1 of your opponent's Pokémon. Put 5 damage counters on the chosen Pokémon."
+    ]
+   }
   },
   {
    "id": "me06-061",
@@ -2715,7 +4808,46 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "missing"
+   "status": "verified",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "flip",
+        "as": "f"
+       },
+       {
+        "op": "mainDamage",
+        "amount": {
+         "plus": [
+          20,
+          {
+           "times": [
+            20,
+            {
+             "heads": "f"
+            }
+           ]
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "full",
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: Flip a coin. This attack does 20 + 20 × the number of heads damage."
+    ]
+   }
   },
   {
    "id": "me06-062",
@@ -2754,7 +4886,72 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "missing"
+   "status": "verified",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 60
+       },
+       {
+        "op": "flip",
+        "as": "f"
+       },
+       {
+        "op": "if",
+        "cond": {
+         "all": [
+          {
+           "heads": "f",
+           "gte": 1
+          },
+          {
+           "has": {
+            "pokemon": "oppActive",
+            "filter": {
+             "hasEnergy": true
+            }
+           }
+          }
+         ]
+        },
+        "then": [
+         {
+          "op": "choose",
+          "as": "e",
+          "from": {
+           "attachedTo": "oppActive"
+          },
+          "min": 1,
+          "max": 1,
+          "label": "Buang 1 Energi dari Pokémon Aktif lawan"
+         },
+         {
+          "op": "move",
+          "cards": {
+           "var": "e"
+          },
+          "to": "discard"
+         }
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "full",
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: This attack does 60 damage. Flip a coin. If heads and there is at least 1 Pokémon with Energy attached among your opponent's Active Pokémon: Choose 1 Energy attached to your opponent's Active Pokémon. Discard the chosen Energy."
+    ]
+   }
   },
   {
    "id": "me06-063",
@@ -2801,7 +4998,49 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "missing"
+   "status": "verified",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "choose",
+        "as": "e",
+        "from": {
+         "zone": "deck",
+         "filter": {
+          "basicEnergy": "Darkness"
+         }
+        },
+        "min": 0,
+        "max": 2,
+        "label": "Pilih hingga 2 Energi Kegelapan Dasar"
+       },
+       {
+        "op": "attach",
+        "cards": {
+         "var": "e"
+        },
+        "to": "this"
+       },
+       {
+        "op": "shuffleDeck"
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "full",
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: Choose up to 2 Basic Darkness Energy from your deck. Attach the chosen Basic Darkness Energy to this Pokémon. Shuffle your deck."
+    ]
+   }
   },
   {
    "id": "me06-064",
@@ -2885,7 +5124,44 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "missing"
+   "status": "verified",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "select",
+        "as": "t",
+        "from": {
+         "pokemon": "oppActive"
+        }
+       },
+       {
+        "op": "mainDamage",
+        "amount": {
+         "times": [
+          20,
+          {
+           "counters": "t"
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "full",
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: Take every one of your opponent's Active Pokémon. This attack does 20 × the number of damage counters on your opponent's Active Pokémon damage."
+    ]
+   }
   },
   {
    "id": "me06-066",
@@ -2979,7 +5255,49 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "missing"
+   "status": "drafted",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": {
+         "times": [
+          20,
+          {
+           "countPokemon": "myAll"
+          }
+         ]
+        }
+       }
+      ]
+     },
+     "1": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 210
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "partial",
+   "missing": [
+    "this Pokémon can't use one specific attack next turn"
+   ],
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: This attack does 20 × the number of your Pokémon damage.",
+     "Attack 2: This attack does 210 damage."
+    ]
+   }
   },
   {
    "id": "me06-068",
@@ -3017,7 +5335,35 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "missing"
+   "status": "drafted",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 10
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "partial",
+   "missing": [
+    "discard a random card from opponent's hand"
+   ],
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [
+     "text mentions discard, render doesn't"
+    ],
+    "l3": [],
+    "rendered": [
+     "Attack 1: This attack does 10 damage."
+    ]
+   }
   },
   {
    "id": "me06-069",
@@ -3067,7 +5413,51 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "missing"
+   "status": "verified",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": {
+         "times": [
+          70,
+          {
+           "countPokemon": "oppBench"
+          }
+         ]
+        }
+       }
+      ]
+     },
+     "1": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 200
+       },
+       {
+        "op": "condition",
+        "target": "oppActive",
+        "condition": "Confused"
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "full",
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: This attack does 70 × the number of your opponent's Benched Pokémon damage.",
+     "Attack 2: This attack does 200 damage. Your opponent's Active Pokémon is now Confused."
+    ]
+   }
   },
   {
    "id": "me06-070",
@@ -3112,7 +5502,56 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "missing"
+   "status": "verified",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "choose",
+        "as": "found",
+        "from": {
+         "zone": "deck",
+         "filter": {
+          "stage": "Basic"
+         }
+        },
+        "min": 0,
+        "max": {
+         "min": [
+          2,
+          {
+           "benchSpace": "self"
+          }
+         ]
+        },
+        "label": "Pilih hingga 2 Pokémon Dasar"
+       },
+       {
+        "op": "move",
+        "cards": {
+         "var": "found"
+        },
+        "to": "bench"
+       },
+       {
+        "op": "shuffleDeck"
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "full",
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: Choose up to (the smallest of 2 and the open spaces on your Bench) Basic Pokémon from your deck. Put the chosen Basic Pokémon onto your Bench. Shuffle your deck."
+    ]
+   }
   },
   {
    "id": "me06-071",
@@ -3158,7 +5597,47 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "missing"
+   "status": "verified",
+   "script": {
+    "attacks": {
+     "1": {
+      "steps": [
+       {
+        "op": "flip",
+        "as": "f",
+        "count": 2
+       },
+       {
+        "op": "mainDamage",
+        "amount": {
+         "plus": [
+          50,
+          {
+           "ifThen": {
+            "heads": "f",
+            "eq": 2
+           },
+           "then": 150,
+           "else": 0
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "full",
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 2: Flip 2 coins. This attack does 50 + 150 if the number of heads is exactly 2, otherwise 0 damage."
+    ]
+   }
   },
   {
    "id": "me06-072",
@@ -3201,7 +5680,60 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "missing"
+   "status": "drafted",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "if",
+        "cond": {
+         "has": {
+          "pokemon": "oppBench"
+         }
+        },
+        "then": [
+         {
+          "op": "choose",
+          "as": "t",
+          "from": {
+           "pokemon": "oppBench"
+          },
+          "min": 1,
+          "max": 1,
+          "label": "Tukar dengan Pokémon di Bangku lawan yang mana?"
+         },
+         {
+          "op": "gust",
+          "target": {
+           "var": "t"
+          }
+         },
+         {
+          "op": "mainDamage",
+          "amount": 40
+         }
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "partial",
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: If there is at least 1 of your opponent's Benched Pokémon: Choose 1 of your opponent's Benched Pokémon. Switch the chosen Benched Pokémon with your opponent's Active Pokémon. This attack does 40 damage."
+    ]
+   },
+   "missing": [
+    "damageWithoutBench"
+   ],
+   "note": "review: damageWithoutBench"
   },
   {
    "id": "me06-073",
@@ -3235,7 +5767,38 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "missing"
+   "status": "verified",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 30
+       },
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "damageShield",
+         "amount": 30,
+         "duration": "oppNextTurn"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "full",
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: This attack does 30 damage. During your opponent's next turn, this Pokémon takes 30 less damage from attacks (after applying Weakness and Resistance)."
+    ]
+   }
   },
   {
    "id": "me06-074",
@@ -3269,7 +5832,42 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "missing"
+   "status": "verified",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "flip",
+        "as": "f",
+        "count": 2
+       },
+       {
+        "op": "mainDamage",
+        "amount": {
+         "times": [
+          70,
+          {
+           "heads": "f"
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "full",
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: Flip 2 coins. This attack does 70 × the number of heads damage."
+    ]
+   }
   },
   {
    "id": "me06-075",
@@ -3309,7 +5907,76 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "missing"
+   "status": "verified",
+   "script": {
+    "abilities": [
+     {
+      "name": "Beat Scales",
+      "kind": "activated",
+      "steps": [
+       {
+        "op": "choose",
+        "as": "e",
+        "from": {
+         "zone": "deckTop",
+         "count": 6,
+         "filter": {
+          "basicEnergy": true
+         }
+        },
+        "min": 0,
+        "max": 99,
+        "label": "Pilih Energi Dasar untuk dipasang ke Pokémon Naga-mu"
+       },
+       {
+        "op": "forEach",
+        "in": {
+         "var": "e"
+        },
+        "as": "c",
+        "do": [
+         {
+          "op": "choose",
+          "as": "t",
+          "from": {
+           "pokemon": "myAll",
+           "filter": {
+            "type": "Dragon"
+           }
+          },
+          "min": 1,
+          "max": 1,
+          "label": "Pasang Energi ini ke Pokémon Naga yang mana?"
+         },
+         {
+          "op": "attach",
+          "cards": {
+           "var": "c"
+          },
+          "to": {
+           "var": "t"
+          }
+         }
+        ]
+       },
+       {
+        "op": "shuffleDeck"
+       }
+      ]
+     }
+    ]
+   },
+   "verdict": "full",
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Ability Beat Scales: Once during your turn, you may use this Ability. Choose any number of Basic Energy from the top 6 cards of your deck. For each of the chosen Basic Energy: Choose 1 Dragon Pokémon among your Pokémon. Attach that Pokémon to the chosen Dragon Pokémon. Shuffle your deck."
+    ]
+   }
   },
   {
    "id": "me06-076",
@@ -3352,7 +6019,57 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "missing"
+   "status": "verified",
+   "script": {
+    "attacks": {
+     "1": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 110
+       },
+       {
+        "op": "if",
+        "cond": {
+         "has": {
+          "pokemon": "oppBench"
+         }
+        },
+        "then": [
+         {
+          "op": "choose",
+          "as": "t",
+          "from": {
+           "pokemon": "oppBench"
+          },
+          "min": 1,
+          "max": 1,
+          "label": "Pilih 1 Pokémon di Bangku lawan"
+         },
+         {
+          "op": "benchDamage",
+          "targets": {
+           "var": "t"
+          },
+          "amount": 30
+         }
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "full",
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 2: This attack does 110 damage. If there is at least 1 of your opponent's Benched Pokémon: Choose 1 of your opponent's Benched Pokémon. This attack also does 30 damage to the chosen Benched Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)"
+    ]
+   }
   },
   {
    "id": "me06-077",
@@ -3391,7 +6108,49 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "missing"
+   "status": "verified",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "select",
+        "as": "t",
+        "from": {
+         "pokemon": "this"
+        }
+       },
+       {
+        "op": "mainDamage",
+        "amount": {
+         "plus": [
+          50,
+          {
+           "times": [
+            10,
+            {
+             "counters": "t"
+            }
+           ]
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "full",
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: Take every one this Pokémon. This attack does 50 + 10 × the number of damage counters on this Pokémon damage."
+    ]
+   }
   },
   {
    "id": "me06-078",
@@ -3436,7 +6195,31 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "missing"
+   "status": "verified",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "heal",
+        "target": "this",
+        "amount": 20
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "full",
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: Heal 20 damage from this Pokémon."
+    ]
+   }
   },
   {
    "id": "me06-079",
@@ -3484,7 +6267,58 @@
     ],
     "retreat": 1
    },
-   "status": "missing"
+   "status": "drafted",
+   "script": {
+    "abilities": [
+     {
+      "name": "Energizing Present",
+      "kind": "activated",
+      "cond": {
+       "thisIs": "active"
+      },
+      "steps": [
+       {
+        "op": "choose",
+        "as": "e",
+        "from": {
+         "zone": "deckTop",
+         "count": 6,
+         "filter": {
+          "category": "Energy"
+         }
+        },
+        "min": 0,
+        "max": 1,
+        "label": "Pilih 1 kartu Energi"
+       },
+       {
+        "op": "move",
+        "cards": {
+         "var": "e"
+        },
+        "to": "hand",
+        "reveal": true
+       }
+      ]
+     }
+    ]
+   },
+   "verdict": "partial",
+   "missing": [
+    "shuffle the other looked-at cards before putting them on the bottom of the deck"
+   ],
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [
+     "text mentions shuffle, render doesn't"
+    ],
+    "l3": [],
+    "rendered": [
+     "Ability Energizing Present: Once during your turn, you may use this Ability. Only if this Pokémon is in the Active Spot. Choose up to 1 Energy from the top 6 cards of your deck. Put the chosen Energy into your hand (reveal them)."
+    ]
+   }
   },
   {
    "id": "me06-080",
@@ -3519,7 +6353,69 @@
     "resistances": [],
     "retreat": 0
    },
-   "status": "missing"
+   "status": "verified",
+   "script": {
+    "abilities": [
+     {
+      "name": "Bouncy-Bounce Charge",
+      "kind": "activated",
+      "oncePerTurn": false,
+      "cond": {
+       "has": {
+        "pokemon": "myBench"
+       }
+      },
+      "steps": [
+       {
+        "op": "choose",
+        "as": "e",
+        "from": {
+         "zone": "deck",
+         "filter": {
+          "category": "Energy"
+         }
+        },
+        "min": 0,
+        "max": 1,
+        "label": "Pilih 1 kartu Energi"
+       },
+       {
+        "op": "choose",
+        "as": "t",
+        "from": {
+         "pokemon": "myBench"
+        },
+        "min": 1,
+        "max": 1,
+        "label": "Pasang ke Pokémon di Bangku yang mana?"
+       },
+       {
+        "op": "attach",
+        "cards": {
+         "var": "e"
+        },
+        "to": {
+         "var": "t"
+        }
+       },
+       {
+        "op": "shuffleDeck"
+       }
+      ]
+     }
+    ]
+   },
+   "verdict": "full",
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Ability Bouncy-Bounce Charge: As often as you like during your turn, you may use this Ability. Only if there is at least 1 of your Benched Pokémon. Choose up to 1 Energy from your deck. Choose 1 of your Benched Pokémon. Attach the chosen Energy to the chosen Benched Pokémon. Shuffle your deck."
+    ]
+   }
   },
   {
    "id": "me06-081",
@@ -3570,7 +6466,42 @@
     ],
     "retreat": 1
    },
-   "status": "missing"
+   "status": "verified",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "choose",
+        "as": "t",
+        "from": {
+         "pokemon": "myBench"
+        },
+        "min": 1,
+        "max": 1,
+        "label": "Tukar dengan Pokémon di Bangku yang mana?"
+       },
+       {
+        "op": "switchActive",
+        "with": {
+         "var": "t"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "full",
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: Choose 1 of your Benched Pokémon. Switch your Active Pokémon with the chosen Benched Pokémon."
+    ]
+   }
   },
   {
    "id": "me06-082",
@@ -3620,7 +6551,35 @@
     ],
     "retreat": 1
    },
-   "status": "missing"
+   "status": "verified",
+   "script": {
+    "abilities": [
+     {
+      "name": "Cottony Carrier",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "retreatZero",
+        "scope": "ownPokemon",
+        "filter": {
+         "stage": "Basic"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "verdict": "full",
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Ability Cottony Carrier: Your Basic Pokémon in play have no Retreat Cost."
+    ]
+   }
   },
   {
    "id": "me06-083",
@@ -3659,7 +6618,12 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "missing"
+   "status": "unsupported",
+   "verdict": "unsupported",
+   "missing": [
+    "count different Pokémon types among revealed cards"
+   ],
+   "source": "llm"
   },
   {
    "id": "me06-084",
@@ -3711,7 +6675,82 @@
     ],
     "retreat": 2
    },
-   "status": "missing"
+   "status": "drafted",
+   "script": {
+    "abilities": [
+     {
+      "name": "Ruler's Roar",
+      "kind": "onBench",
+      "optional": true,
+      "steps": [
+       {
+        "op": "choose",
+        "as": "e",
+        "from": {
+         "zone": "deckTop",
+         "count": 4,
+         "filter": {
+          "basicEnergy": true
+         }
+        },
+        "min": 0,
+        "max": 1,
+        "label": "Pilih 1 Energi Dasar"
+       },
+       {
+        "op": "attach",
+        "cards": {
+         "var": "e"
+        },
+        "to": "this"
+       }
+      ]
+     }
+    ],
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": {
+         "times": [
+          50,
+          {
+           "plus": [
+            {
+             "countEnergy": "myAll",
+             "energy": "Fire"
+            },
+            {
+             "countEnergy": "myAll",
+             "energy": "Lightning"
+            }
+           ]
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "partial",
+   "missing": [
+    "shuffle the other looked-at cards before putting them on the bottom of the deck"
+   ],
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [
+     "text mentions shuffle, render doesn't"
+    ],
+    "l3": [],
+    "rendered": [
+     "Ability Ruler's Roar: When you play this Pokémon from your hand onto your Bench during your turn, you may use this Ability. Choose up to 1 Basic Energy from the top 4 cards of your deck. Attach the chosen Basic Energy to this Pokémon.",
+     "Attack 1: This attack does 50 × (the number of Fire Energy attached to your Pokémon + the number of Lightning Energy attached to your Pokémon) damage."
+    ]
+   }
   },
   {
    "id": "me06-085",
@@ -3762,7 +6801,43 @@
     ],
     "retreat": 1
    },
-   "status": "missing"
+   "status": "drafted",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 70
+       },
+       {
+        "op": "confirm",
+        "label": "Ambil kartu hingga 6 di tangan?"
+       },
+       {
+        "op": "drawUntil",
+        "n": 6
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "partial",
+   "missing": [
+    "ignore Colorless Energy in attack costs when named Pokémon are in play"
+   ],
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [
+     "no script for ability Incarnate Solidarity"
+    ],
+    "l3": [],
+    "rendered": [
+     "Attack 1: This attack does 70 damage. You may do the following. Draw cards until you have 6 cards in hand."
+    ]
+   }
   },
   {
    "id": "me06-086",
@@ -3805,7 +6880,43 @@
     ],
     "retreat": 1
    },
-   "status": "missing"
+   "status": "verified",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "flip",
+        "as": "f"
+       },
+       {
+        "op": "if",
+        "cond": {
+         "heads": "f",
+         "gte": 1
+        },
+        "then": [
+         {
+          "op": "mainDamage",
+          "amount": 30
+         }
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "full",
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: Flip a coin. If heads: This attack does 30 damage."
+    ]
+   }
   },
   {
    "id": "me06-087",
@@ -3849,7 +6960,38 @@
     ],
     "retreat": 0
    },
-   "status": "missing"
+   "status": "verified",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 40
+       },
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "cantRetreat",
+         "target": "oppActive",
+         "duration": "oppNextTurn"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "full",
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: This attack does 40 damage. During your opponent's next turn, the Defending Pokémon can't retreat."
+    ]
+   }
   },
   {
    "id": "me06-088",
@@ -3900,7 +7042,60 @@
     ],
     "retreat": 0
    },
-   "status": "missing"
+   "status": "drafted",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 150
+       },
+       {
+        "op": "confirm",
+        "label": "Cari hingga 2 kartu?"
+       },
+       {
+        "op": "choose",
+        "as": "c",
+        "from": {
+         "zone": "deck"
+        },
+        "min": 0,
+        "max": 2,
+        "label": "Pilih hingga 2 kartu"
+       },
+       {
+        "op": "move",
+        "cards": {
+         "var": "c"
+        },
+        "to": "hand"
+       },
+       {
+        "op": "shuffleDeck"
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "partial",
+   "missing": [
+    "Ability usable from hand to put this Pokémon onto the Bench"
+   ],
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [
+     "text mentions Bench, render doesn't",
+     "no script for ability Excited Dive"
+    ],
+    "l3": [],
+    "rendered": [
+     "Attack 1: This attack does 150 damage. You may do the following. Choose up to 2 cards from your deck. Put the chosen cards into your hand. Shuffle your deck."
+    ]
+   }
   },
   {
    "id": "me06-089",

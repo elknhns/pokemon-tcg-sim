@@ -65,6 +65,29 @@ export function unboundVars(sc: CardScript): string[] {
   return [...new Set(out)];
 }
 
+/**
+ * A `confirm` answered "no" ends the whole frame (interpreter: `f.blocks = []`),
+ * not just its block. Nested inside an `if`/`forEach` with steps after that
+ * block, "no" would also skip those steps: never what "you may" means.
+ */
+export function confirmsEndingTooMuch(sc: CardScript): string[] {
+  const out: string[] = [];
+  const walk = (steps: unknown, label: string, outerAfter: boolean) => {
+    if (!Array.isArray(steps)) return;
+    steps.forEach((st: Record<string, unknown>, i) => {
+      const after = outerAfter || i < steps.length - 1;
+      if (st.op === "confirm" && outerAfter) out.push(label);
+      for (const k of ["then", "else", "do"]) walk(st[k], label, after);
+    });
+  };
+  for (const [i, a] of Object.entries(sc.attacks ?? {})) walk(a.steps, `attack ${i}`, false);
+  for (const a of sc.abilities ?? []) walk(a.steps, `ability ${a.name}`, false);
+  walk(sc.trainer?.steps, "trainer", false);
+  walk(sc.stadium?.activated?.steps, "stadium", false);
+  walk(sc.energy?.onAttachFromHand?.steps, "energy", false);
+  return [...new Set(out)].map((l) => `${l}: a nested confirm answered "no" ends the whole effect, skipping the steps after its block`);
+}
+
 export function l0(sc: unknown): string[] {
   const errors = validateScript(sc);
   if (errors.length) return errors.slice(0, 8);
@@ -304,10 +327,10 @@ function l3(u: Unit, r: Run): string[] {
     const drawn = ev.filter((e) => e.t === "draw" && e.player === 0).reduce((k, e) => k + (e as { cards: string[] }).cards.length, 0);
     if (drawn < n) errs.push(`"draw ${draw[1]}": player drew ${drawn}`);
   }
-  if (/Search your deck/i.test(t) && /shuffle your deck/i.test(t) && !ev.some((e) => e.t === "shuffle" && e.player === 0)) {
+  if (sure && /Search your deck/i.test(t) && /shuffle your deck/i.test(t) && !ev.some((e) => e.t === "shuffle" && e.player === 0)) {
     errs.push(`"search … shuffle your deck": no shuffle`);
   }
-  const heal = t.match(/^Heal (\d+) damage/);
+  const heal = t.match(/^Heal (\d+) damage from (?:this Pokémon|your Active Pokémon)/);
   if (heal && sure && !ev.some((e) => e.t === "heal")) errs.push(`"heal ${heal[1]}": nothing healed`);
   const cond = t.match(/Your opponent's Active Pokémon is now (Asleep|Burned|Confused|Paralyzed|Poisoned)\./);
   if (cond && sure && !ev.some((e) => e.t === "ko")) {
@@ -315,7 +338,7 @@ function l3(u: Unit, r: Run): string[] {
     if (!ok) errs.push(`"is now ${cond[1]}": no such condition`);
   }
   const self = t.match(/This Pokémon also does (\d+) damage to itself/);
-  if (self && meBefore && !ev.some((e) => e.t === "damage" && e.target === meBefore.id && e.amount === Number(self[1]))) {
+  if (self && sure && meBefore && !ev.some((e) => e.t === "damage" && e.target === meBefore.id && e.amount === Number(self[1]))) {
     errs.push(`"${self[1]} damage to itself": not dealt`);
   }
   const snipe = t.match(/(\d+) damage to (1|each|2) of your opponent's Benched Pokémon(?!\s*ex\b)/);
@@ -340,6 +363,7 @@ function l3(u: Unit, r: Run): string[] {
 export function verifyCard(c: CardData, sc: CardScript): VerifyResult {
   const res: VerifyResult = { l0: l0(sc), l1: [], l2: [], l3: [], rendered: [] };
   if (res.l0.length) return res;
+  res.l3.push(...confirmsEndingTooMuch(sc));
   res.rendered = describeScript(sc);
   res.l2 = l2(c, sc, res.rendered);
 

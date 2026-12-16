@@ -159,6 +159,14 @@ export function textUnits(c: CardData): { label: string; covered: (sc: CardScrip
   return out;
 }
 
+/**
+ * False when the source (TCGdex) has no rules text for a card that must have
+ * some (new sets arrive with Trainer text missing). Such cards can't be drafted
+ * until a re-ingest brings the text.
+ */
+export const hasSourceText = (c: CardData) =>
+  c.category === "Trainer" ? !!c.effect.trim() : c.category === "Pokemon" ? c.attacks.length + c.abilities.length > 0 : true;
+
 /** Text units the script leaves out. */
 export const uncoveredUnits = (c: CardData, sc: CardScript | undefined) =>
   textUnits(c).filter((u) => !u.covered(sc)).map((u) => u.label);

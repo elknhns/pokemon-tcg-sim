@@ -23,7 +23,7 @@ import { SCRIPTS } from "../src/engine/effects/cards";
 import { cardScriptSchema } from "../src/engine/effects/registry";
 import type { CardScript } from "../src/engine/effects/types";
 import {
-  canonical, cardText, fidOf, fromTcgdex, STANDARD_MARKS, statusOf, textUnits,
+  canonical, cardText, fidOf, fromTcgdex, hasSourceText, STANDARD_MARKS, statusOf, textUnits,
   type PoolRecord, type SetFile, type TcgdexCard,
 } from "../src/engine/platform/pool";
 
@@ -166,6 +166,8 @@ Rules:
 - "Search your deck … Then, shuffle your deck" needs an explicit shuffleDeck step only where the examples use one.
 - Trainers that can't be played without a target are handled by the engine (a leading choose with min ≥ 1 blocks play). Don't add a cond for that.
 - verdict "full" only when every sentence of the card is expressed exactly. If any part needs a primitive that doesn't exist, use "partial" (script covers the rest) or "unsupported" (script null), and list each missing capability in "missing" as a short generic phrase, e.g. "evolve from deck", "prevent damage from Basic Pokémon next turn", "attack copies another attack". Never approximate a missing rule with the "closest" primitive: say partial instead.
+- Known gaps that look expressible but aren't: move "to": "deck" puts cards on the BOTTOM of the deck (there is no top-of-deck destination); card tags like Ancient/Future/Tera and names in filters are only what the Filter schema lists.
+- "confirm": answering no ends the WHOLE effect (every later step, not just the enclosing block). Only use it where "you may" covers everything after it; an optional extra in the middle of an attack (e.g. "you may do 120 more damage") can't be expressed with it: say partial.
 - Output ONLY a JSON array of these objects, nothing else.`;
 
 async function prompt(setId: string, size: number) {
@@ -174,7 +176,9 @@ async function prompt(setId: string, size: number) {
   const f = sets.find((s) => s.set.id === setId);
   if (!f) throw new Error(`No stored set ${setId}: run ingest first`);
   // Only the printing that is canonical for its fid, with text, no script yet.
-  const todo = f.cards.filter((r) => canon.get(r.fid) === r && !r.builtin && !r.script && textUnits(r.data).length);
+  const all = f.cards.filter((r) => canon.get(r.fid) === r && !r.builtin && !r.script && !r.verdict && textUnits(r.data).length);
+  const todo = all.filter((r) => hasSourceText(r.data));
+  if (all.length > todo.length) console.log(`skipped ${all.length - todo.length} card(s) with no text in the source: re-ingest later`);
   const schema = JSON.stringify(cardScriptSchema());
   const dir = path.join(CACHE, "prompts");
   await mkdir(dir, { recursive: true });
@@ -221,7 +225,7 @@ async function importDrafts(files: string[]) {
         console.warn(`  ? unknown fid ${d.fid} (${file})`);
         continue;
       }
-      if (r.builtin) continue;
+      if (r.builtin || !hasSourceText(r.data)) continue; // nothing to translate yet
       r.script = d.script ?? undefined;
       r.verdict = d.verdict;
       r.missing = d.missing?.length ? d.missing : undefined;
@@ -365,6 +369,11 @@ async function report() {
     ...ranked.map(([k, names], i) => `| ${i + 1} | ${k} | ${names.size} | ${[...names].slice(0, 4).join(", ")} |`),
     "",
   );
+
+  const noText = legal.filter((r) => !hasSourceText(r.data));
+  lines.push("## No text in the source", "", noText.length
+    ? `${noText.length} card(s) have no rules text on TCGdex yet (counted as missing; re-ingest to pick it up): ${noText.map((r) => r.data.nameEn).join(", ")}.`
+    : "(none)", "");
 
   // Verification flags a reviewer should look at.
   const flagged = legal.filter((r) => r.verify && (r.verify.l0.length || r.verify.l1.length || r.verify.l3.length));

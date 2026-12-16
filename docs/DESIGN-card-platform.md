@@ -218,7 +218,7 @@ Catatan jujur: angka golden adalah **batas atas**. DSL dibuat persis untuk 64 ka
 | M3 | Room server (tidak berubah) |
 | C1 ✅ | Registry primitif + `describe()` + JSON Schema; aturan playability umum (§13.3.3); op bench-damage, coin flip, timed defensive effects (paling sering di `missing`) — lihat §13.6 |
 | C2 ✅ | Engine §6 (event bus, layers/suppression, Stadium) — lihat §13.7 |
-| C3 🟡 | Pipeline §13.4 untuk seluruh H/I/J; laporan cakupan + backlog primitif — pipeline ✅ dan ingest seluruh H/I/J ✅; draft LLM baru 1 set pilot (sv06.5), lihat §13.8 |
+| C3 ✅ | Pipeline §13.4 untuk seluruh H/I/J; laporan cakupan + backlog primitif — pipeline, ingest, dan draft LLM seluruh 20 set ✅: 64% Standard playable (1.457/2.291), lihat §13.8 |
 | C4 | Card pack berversi + deck builder "playable only" |
 | C5+ | Kerjakan backlog primitif menurut peringkat meta |
 
@@ -251,7 +251,7 @@ Cakupan: §6.2 (event bus), §6.3 (sebagian: efek yang menempel ke Pokémon), §
 - Test: `effects/rules.test.ts` (18 test) dengan kartu Stadium sintetis. Helper `withScript`/`run` pindah ke `testkit.ts`. Total 217 test lulus, coverage 64/64, `npm run sim -- 20` tanpa pelanggaran.
 - Belum: tombol UI untuk `useStadium` (engine dan `legal` sudah siap; chip hanya menampilkan); sim acak belum menyentuh trigger/Stadium karena 4 deck produk tidak punya kartunya; "prevent all effects of attacks" dan efek berdurasi yang ditaruh di pemain (bukan Pokémon).
 
-### 13.8 Status C3 (2026-12-16) 🟡 pipeline ✅, pilot 1 set
+### 13.8 Status C3 (2026-12-16) ✅ seluruh H/I/J ter-draft
 
 Perintah tunggal `npm run pool -- <langkah>` (`scripts/pool.ts`); logika murni di `src/engine/platform/` (`pool.ts`, `verify.ts`).
 
@@ -279,4 +279,30 @@ Perintah tunggal `npm run pool -- <langkah>` (`scripts/pool.ts`); logika murni d
 
 Backlog dari pilot: 38 kebutuhan, hampir semua 1 kartu (ekor panjang, sesuai §13.3). Frase drafter belum digabung (mis. "prevent effects of attacks" muncul dengan beberapa kalimat).
 
-Belum: draft 19 set lainnya (`pool -- prompt <set>` → subagent → `pool -- import`); compiler-pemeriksa (§13.4 langkah 3, kode spike tidak di-commit); L4 fuzz dengan deck acak dari pool `verified`; bobot meta di backlog; normalisasi frase `missing`; teks/nama Indonesia untuk kartu pool (`nameId` = nama EN sementara); tujuan `deckTop` untuk `move`.
+**Draft penuh 19 set lainnya** (56 batch, ±50 subagent Sonnet dalam gelombang ±9 paralel, tiap batch ±90 detik):
+
+| | |
+|---|---|
+| draft | 1.847 kartu: 1.063 full, 487 partial, 297 unsupported |
+| verified | 1.081 total (termasuk pilot); 5 "full" gagal L3, 3 ditolak di review |
+| Standard playable | **64%** (1.457/2.291): Pokémon 67%, Trainer 42%, Energi 32% |
+| per tanda | H 64%, I 62%, J 65% |
+| tanpa teks di TCGdex | 14 kartu (13 Trainer me06 + 1 printing Ultra Ball 30th): dilewati di prompt dan import, didaftar terpisah di laporan |
+
+Temuan sistemik selama draft (diperbaiki di pipeline):
+- **`confirm` bersarang**: jawaban "tidak" mengosongkan `f.blocks` sehingga **seluruh** efek berhenti, termasuk langkah setelah blok `if`-nya. Drafter memakainya untuk "you may … more damage" di tengah attack (Veluza ex, Dondozo ex, Mega Manectric ex, Cetitan ex, Dialga). L3 baru `confirmsEndingTooMuch` menangkapnya otomatis; instruksi prompt sudah diperbarui.
+- **Alarm palsu L3** yang ditemukan drafter: self-damage "for each", heal pada Pokémon bertipe tertentu, shuffle hanya saat heads. Ketiganya kini butuh kalimat pasti (`sure`).
+- **`move to: "deck"` = bawah deck**, dan tag filter hanya yang ada di skema: kini tertulis di instruksi.
+
+Kesalahan yang ditemukan di review manual (ditolak lewat `review … reject`):
+- Lugia ex, Hydreigon (30th): "discard N Energy per heads" ditulis `min: 0`, karena `choose.min` hanya angka (min tetap di-clamp ke jumlah opsi, jadi `min = max` aman, tetapi `min` belum bisa berupa Amount). Butuh `choose.min` sebagai Amount.
+- Druddigon (me06): tanpa Bangku lawan skrip tidak memberi damage sama sekali.
+
+Nuansa engine yang diterima sementara (belum ditolak):
+- `koDuringOpponentsLastTurn` membaca `koTurn`, yang diisi oleh KO **apa pun**, bukan hanya "by damage from an attack" (Revavroom, Alolan Marowak, Krookodile, Tropius, Umbreon, juga builtin di `cards.ts`).
+- "Heal all damage" ditulis `heal 999` (Whimsicott, Leafeon, Dachsbun, Primarina, Ho-Oh); beberapa drafter lain memilih `unsupported`. Perlu jumlah "semua" yang eksplisit.
+- Render `forEach` + `attach` berbunyi "Attach that Pokémon to …" (Morpeko, Grafaiai, Mega Audino, Cherrim): masalah renderer, bukan skrip.
+
+Backlog primitif: ±850 frase dari `missing[]`, ekor panjang; teratas "prevent effects of attacks" (17), buang kartu acak dari tangan lawan (11), "can't use this attack next turn" (9), filter Pokémon V (6), buka tangan lawan (5+4). Frase belum dinormalisasi.
+
+Belum: review manusia atas ±1.060 kartu `verified` (L5; sejauh ini hanya spot-review); compiler-pemeriksa (§13.4 langkah 3); L4 fuzz dengan deck acak dari pool `verified`; bobot meta dan normalisasi frase di backlog; teks/nama Indonesia (`nameId` = nama EN sementara); tujuan `deckTop` untuk `move`; `choose.min` sebagai Amount.
