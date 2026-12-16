@@ -15,6 +15,7 @@
     "build:decks": "tsx scripts/build-decks.ts",
     "sim": "tsx scripts/sim.ts",
     "coverage:cards": "tsx scripts/coverage.ts",
+    "pool": "tsx scripts/pool.ts",
     "e2e:room": "tsx scripts/e2e-room.ts",
     "party:dev": "wrangler dev --config party/wrangler.jsonc --port 8799",
     "party:deploy": "wrangler deploy --config party/wrangler.jsonc"

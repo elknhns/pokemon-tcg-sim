@@ -1,0 +1,4723 @@
+{
+ "set": {
+  "id": "me03",
+  "name": "Perfect Order",
+  "releaseDate": "2026-03-27"
+ },
+ "cards": [
+  {
+   "id": "me03-001",
+   "fid": "spinarak-041060",
+   "data": {
+    "key": "spinarak-041060",
+    "tcgdexId": "me03-001",
+    "nameEn": "Spinarak",
+    "nameId": "Spinarak",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 60,
+    "types": [
+     "Grass"
+    ],
+    "stage": "Basic",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+     {
+      "name": "Gooey Thread",
+      "cost": [
+       "Grass"
+      ],
+      "damage": "10",
+      "effect": "During your opponent's next turn, the Defending Pokémon can't retreat."
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Fire",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 1
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-002",
+   "fid": "ariados-57f6bd",
+   "data": {
+    "key": "ariados-57f6bd",
+    "tcgdexId": "me03-002",
+    "nameEn": "Ariados",
+    "nameId": "Ariados",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 110,
+    "types": [
+     "Grass"
+    ],
+    "stage": "Stage1",
+    "evolveFrom": "Spinarak",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+     {
+      "name": "Poison Ring",
+      "cost": [
+       "Grass"
+      ],
+      "damage": "50",
+      "effect": "Your opponent's Active Pokémon is now Poisoned. During your opponent's next turn, that Pokémon can't retreat."
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Fire",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 1
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-003",
+   "fid": "shaymin-afce5e",
+   "data": {
+    "key": "shaymin-afce5e",
+    "tcgdexId": "me03-003",
+    "nameEn": "Shaymin",
+    "nameId": "Shaymin",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 70,
+    "types": [
+     "Grass"
+    ],
+    "stage": "Basic",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+     {
+      "name": "Send Flowers",
+      "cost": [
+       "Grass"
+      ],
+      "damage": "",
+      "effect": "Search your deck for an Energy card and attach it to 1 of your Benched {G} Pokémon. Then, shuffle your deck."
+     },
+     {
+      "name": "Leaf Step",
+      "cost": [
+       "Grass"
+      ],
+      "damage": "30"
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Fire",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 0
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-004",
+   "fid": "snivy-35351f",
+   "data": {
+    "key": "snivy-35351f",
+    "tcgdexId": "me03-004",
+    "nameEn": "Snivy",
+    "nameId": "Snivy",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 70,
+    "types": [
+     "Grass"
+    ],
+    "stage": "Basic",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+     {
+      "name": "Reckless Charge",
+      "cost": [
+       "Grass"
+      ],
+      "damage": "30",
+      "effect": "This Pokémon also does 10 damage to itself."
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Fire",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 1
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-005",
+   "fid": "servine-e675b2",
+   "data": {
+    "key": "servine-e675b2",
+    "tcgdexId": "me03-005",
+    "nameEn": "Servine",
+    "nameId": "Servine",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 100,
+    "types": [
+     "Grass"
+    ],
+    "stage": "Stage1",
+    "evolveFrom": "Snivy",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+     {
+      "name": "Solar Cutter",
+      "cost": [
+       "Grass"
+      ],
+      "damage": "40"
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Fire",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 1
+   },
+   "status": "vanilla"
+  },
+  {
+   "id": "me03-006",
+   "fid": "serperior-4d668f",
+   "data": {
+    "key": "serperior-4d668f",
+    "tcgdexId": "me03-006",
+    "nameEn": "Serperior",
+    "nameId": "Serperior",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 160,
+    "types": [
+     "Grass"
+    ],
+    "stage": "Stage2",
+    "evolveFrom": "Servine",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+     {
+      "name": "Regal Command",
+      "cost": [
+       "Grass"
+      ],
+      "damage": "20×",
+      "effect": "This attack does 20 damage for each of your Pokémon in play."
+     },
+     {
+      "name": "Solar Coiling",
+      "cost": [
+       "Grass",
+       "Grass",
+       "Grass"
+      ],
+      "damage": "100+",
+      "effect": "If Rosa's Encouragement is in your discard pile, this attack does 150 more damage."
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Fire",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 2
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-007",
+   "fid": "scatterbug-f1662c",
+   "data": {
+    "key": "scatterbug-f1662c",
+    "tcgdexId": "me03-007",
+    "nameEn": "Scatterbug",
+    "nameId": "Scatterbug",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 40,
+    "types": [
+     "Grass"
+    ],
+    "stage": "Basic",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+     {
+      "name": "Gnaw",
+      "cost": [
+       "Grass"
+      ],
+      "damage": "20"
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Fire",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 1
+   },
+   "status": "vanilla"
+  },
+  {
+   "id": "me03-008",
+   "fid": "spewpa-57203e",
+   "data": {
+    "key": "spewpa-57203e",
+    "tcgdexId": "me03-008",
+    "nameEn": "Spewpa",
+    "nameId": "Spewpa",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 80,
+    "types": [
+     "Grass"
+    ],
+    "stage": "Stage1",
+    "evolveFrom": "Scatterbug",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+     {
+      "name": "Hide",
+      "cost": [
+       "Grass"
+      ],
+      "damage": "",
+      "effect": "Flip a coin. If heads, during your opponent's next turn, prevent all damage from and effects of attacks done to this Pokémon."
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Fire",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 3
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-009",
+   "fid": "vivillon-edb8a0",
+   "data": {
+    "key": "vivillon-edb8a0",
+    "tcgdexId": "me03-009",
+    "nameEn": "Vivillon",
+    "nameId": "Vivillon",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 120,
+    "types": [
+     "Grass"
+    ],
+    "stage": "Stage2",
+    "evolveFrom": "Spewpa",
+    "mega": false,
+    "abilities": [
+     {
+      "name": "Grand Wing",
+      "type": "Ability",
+      "effect": "Once during your turn, you may use this Ability. Your opponent shuffles their hand and puts it on the bottom of their deck. If they put any cards on the bottom of their deck in this way, they draw 4 cards."
+     }
+    ],
+    "attacks": [
+     {
+      "name": "Blow Through",
+      "cost": [
+       "Grass"
+      ],
+      "damage": "60+",
+      "effect": "If a Stadium is in play, this attack does 60 more damage."
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Fire",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 1
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-010",
+   "fid": "rowlet-22b8ab",
+   "data": {
+    "key": "rowlet-22b8ab",
+    "tcgdexId": "me03-010",
+    "nameEn": "Rowlet",
+    "nameId": "Rowlet",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 80,
+    "types": [
+     "Grass"
+    ],
+    "stage": "Basic",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+     {
+      "name": "Find a Friend",
+      "cost": [
+       "Grass"
+      ],
+      "damage": "",
+      "effect": "Search your deck for a Pokémon, reveal it, and put it into your hand. Then, shuffle your deck."
+     },
+     {
+      "name": "Tackle",
+      "cost": [
+       "Colorless",
+       "Colorless",
+       "Colorless"
+      ],
+      "damage": "30"
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Fire",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 2
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-011",
+   "fid": "dartrix-e8dc5f",
+   "data": {
+    "key": "dartrix-e8dc5f",
+    "tcgdexId": "me03-011",
+    "nameEn": "Dartrix",
+    "nameId": "Dartrix",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 100,
+    "types": [
+     "Grass"
+    ],
+    "stage": "Stage1",
+    "evolveFrom": "Rowlet",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+     {
+      "name": "Leafage",
+      "cost": [
+       "Grass"
+      ],
+      "damage": "20"
+     },
+     {
+      "name": "Feather Shot",
+      "cost": [
+       "Colorless",
+       "Colorless",
+       "Colorless"
+      ],
+      "damage": "",
+      "effect": "Discard all Energy from this Pokémon, and this attack does 90 damage to 1 of your opponent's Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)"
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Fire",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 2
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-012",
+   "fid": "decidueye-ex-206bb4",
+   "data": {
+    "key": "decidueye-ex-206bb4",
+    "tcgdexId": "me03-012",
+    "nameEn": "Decidueye ex",
+    "nameId": "Decidueye ex",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 320,
+    "types": [
+     "Grass"
+    ],
+    "stage": "Stage2",
+    "evolveFrom": "Dartrix",
+    "suffix": "ex",
+    "mega": false,
+    "abilities": [
+     {
+      "name": "Sniper's Eye",
+      "type": "Ability",
+      "effect": "If your opponent has exactly 4 cards in their hand, ignore all {C} Energy in the costs of attacks used by this Pokémon."
+     }
+    ],
+    "attacks": [
+     {
+      "name": "Crushing Arrow",
+      "cost": [
+       "Grass",
+       "Colorless",
+       "Colorless",
+       "Colorless"
+      ],
+      "damage": "240",
+      "effect": "Discard an Energy from your opponent's Active Pokémon."
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Fire",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 2
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-013",
+   "fid": "fletchinder-33eabd",
+   "data": {
+    "key": "fletchinder-33eabd",
+    "tcgdexId": "me03-013",
+    "nameEn": "Fletchinder",
+    "nameId": "Fletchinder",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 90,
+    "types": [
+     "Fire"
+    ],
+    "stage": "Stage1",
+    "evolveFrom": "Fletchling",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+     {
+      "name": "Flare",
+      "cost": [
+       "Fire",
+       "Fire"
+      ],
+      "damage": "60"
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Lightning",
+      "value": "×2"
+     }
+    ],
+    "resistances": [
+     {
+      "type": "Fighting",
+      "value": "-30"
+     }
+    ],
+    "retreat": 1
+   },
+   "status": "vanilla"
+  },
+  {
+   "id": "me03-014",
+   "fid": "talonflame-1e0fa6",
+   "data": {
+    "key": "talonflame-1e0fa6",
+    "tcgdexId": "me03-014",
+    "nameEn": "Talonflame",
+    "nameId": "Talonflame",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 150,
+    "types": [
+     "Fire"
+    ],
+    "stage": "Stage2",
+    "evolveFrom": "Fletchinder",
+    "mega": false,
+    "abilities": [
+     {
+      "name": "Sky Hunt",
+      "type": "Ability",
+      "effect": "Once during your turn, you may use this Ability. Flip a coin. If heads, discard a random card from your opponent's hand."
+     }
+    ],
+    "attacks": [
+     {
+      "name": "Fire Wing",
+      "cost": [
+       "Fire",
+       "Fire"
+      ],
+      "damage": "110"
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Lightning",
+      "value": "×2"
+     }
+    ],
+    "resistances": [
+     {
+      "type": "Fighting",
+      "value": "-30"
+     }
+    ],
+    "retreat": 1
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-015",
+   "fid": "salandit-8cc9d0",
+   "data": {
+    "key": "salandit-8cc9d0",
+    "tcgdexId": "me03-015",
+    "nameEn": "Salandit",
+    "nameId": "Salandit",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 70,
+    "types": [
+     "Fire"
+    ],
+    "stage": "Basic",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+     {
+      "name": "Fire Claws",
+      "cost": [
+       "Fire"
+      ],
+      "damage": "20"
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Water",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 1
+   },
+   "status": "vanilla"
+  },
+  {
+   "id": "me03-016",
+   "fid": "salazzle-ex-c0faaa",
+   "data": {
+    "key": "salazzle-ex-c0faaa",
+    "tcgdexId": "me03-016",
+    "nameEn": "Salazzle ex",
+    "nameId": "Salazzle ex",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 260,
+    "types": [
+     "Fire"
+    ],
+    "stage": "Stage1",
+    "evolveFrom": "Salandit",
+    "suffix": "ex",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+     {
+      "name": "Nasty Plot",
+      "cost": [
+       "Fire"
+      ],
+      "damage": "",
+      "effect": "Search your deck for up to 2 cards and put them into your hand. Then, shuffle your deck."
+     },
+     {
+      "name": "Dire Nails",
+      "cost": [
+       "Fire",
+       "Fire"
+      ],
+      "damage": "100",
+      "effect": "Your opponent's Active Pokémon is now Burned and Poisoned. Switch this Pokémon with 1 of your Benched Pokémon."
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Water",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 1
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-017",
+   "fid": "turtonator-286b6b",
+   "data": {
+    "key": "turtonator-286b6b",
+    "tcgdexId": "me03-017",
+    "nameEn": "Turtonator",
+    "nameId": "Turtonator",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 120,
+    "types": [
+     "Fire"
+    ],
+    "stage": "Basic",
+    "mega": false,
+    "abilities": [
+     {
+      "name": "Shell Spikes",
+      "type": "Ability",
+      "effect": "If this Pokémon is in the Active Spot and is damaged by an attack from your opponent's Pokémon (even if this Pokémon is Knocked Out), discard an Energy from the Attacking Pokémon."
+     }
+    ],
+    "attacks": [
+     {
+      "name": "Heat Breath",
+      "cost": [
+       "Fire",
+       "Fire",
+       "Colorless"
+      ],
+      "damage": "80+",
+      "effect": "Flip a coin. If heads, this attack does 80 more damage."
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Water",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 2
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-018",
+   "fid": "seel-310ba3",
+   "data": {
+    "key": "seel-310ba3",
+    "tcgdexId": "me03-018",
+    "nameEn": "Seel",
+    "nameId": "Seel",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 80,
+    "types": [
+     "Water"
+    ],
+    "stage": "Basic",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+     {
+      "name": "Rain Splash",
+      "cost": [
+       "Water"
+      ],
+      "damage": "10"
+     },
+     {
+      "name": "Wave Splash",
+      "cost": [
+       "Water",
+       "Water"
+      ],
+      "damage": "30"
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Lightning",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 2
+   },
+   "status": "vanilla"
+  },
+  {
+   "id": "me03-019",
+   "fid": "dewgong-6fe787",
+   "data": {
+    "key": "dewgong-6fe787",
+    "tcgdexId": "me03-019",
+    "nameEn": "Dewgong",
+    "nameId": "Dewgong",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 130,
+    "types": [
+     "Water"
+    ],
+    "stage": "Stage1",
+    "evolveFrom": "Seel",
+    "mega": false,
+    "abilities": [
+     {
+      "name": "Wash Out",
+      "type": "Ability",
+      "effect": "As often as you like during your turn, you may use this Ability. Move a {W} Energy from 1 of your Benched Pokémon to your Active Pokémon."
+     }
+    ],
+    "attacks": [
+     {
+      "name": "Wave Splash",
+      "cost": [
+       "Water",
+       "Water"
+      ],
+      "damage": "60"
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Lightning",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 2
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-020",
+   "fid": "staryu-6625c9",
+   "data": {
+    "key": "staryu-6625c9",
+    "tcgdexId": "me03-020",
+    "nameEn": "Staryu",
+    "nameId": "Staryu",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 70,
+    "types": [
+     "Water"
+    ],
+    "stage": "Basic",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+     {
+      "name": "Water Gun",
+      "cost": [
+       "Water"
+      ],
+      "damage": "20"
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Lightning",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 1
+   },
+   "status": "vanilla"
+  },
+  {
+   "id": "me03-021",
+   "fid": "mega-starmie-ex-d0d493",
+   "data": {
+    "key": "mega-starmie-ex-d0d493",
+    "tcgdexId": "me03-021",
+    "nameEn": "Mega Starmie ex",
+    "nameId": "Mega Starmie ex",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 330,
+    "types": [
+     "Water"
+    ],
+    "stage": "Stage1",
+    "evolveFrom": "Staryu",
+    "suffix": "ex",
+    "mega": true,
+    "abilities": [],
+    "attacks": [
+     {
+      "name": "Jetting Blow",
+      "cost": [
+       "Water"
+      ],
+      "damage": "120",
+      "effect": "This attack also does 50 damage to 1 of your opponent's Benched Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)"
+     },
+     {
+      "name": "Nebula Beam",
+      "cost": [
+       "Colorless",
+       "Colorless",
+       "Colorless"
+      ],
+      "damage": "210",
+      "effect": "This attack's damage isn't affected by Weakness or Resistance, or by any effects on your opponent's Active Pokémon."
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Lightning",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 2
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-022",
+   "fid": "lapras-ex-5297da",
+   "data": {
+    "key": "lapras-ex-5297da",
+    "tcgdexId": "me03-022",
+    "nameEn": "Lapras ex",
+    "nameId": "Lapras ex",
+    "regulationMark": "I",
+    "category": "Pokemon",
+    "hp": 210,
+    "types": [
+     "Water"
+    ],
+    "stage": "Basic",
+    "suffix": "ex",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+     {
+      "name": "Hydro Turn",
+      "cost": [
+       "Water"
+      ],
+      "damage": "30×",
+      "effect": "This attack does 30 damage for each {W} Energy attached to this Pokémon. Switch this Pokémon with 1 of your Benched Pokémon."
+     },
+     {
+      "name": "Surf",
+      "cost": [
+       "Water",
+       "Water",
+       "Water"
+      ],
+      "damage": "140"
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Lightning",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 2
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-023",
+   "fid": "amaura-dec8a6",
+   "data": {
+    "key": "amaura-dec8a6",
+    "tcgdexId": "me03-023",
+    "nameEn": "Amaura",
+    "nameId": "Amaura",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 100,
+    "types": [
+     "Water"
+    ],
+    "stage": "Stage1",
+    "evolveFrom": "Antique Sail Fossil",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+     {
+      "name": "Icy Wind",
+      "cost": [
+       "Water",
+       "Colorless"
+      ],
+      "damage": "50",
+      "effect": "Your opponent's Active Pokémon is now Asleep."
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Metal",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 3
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-024",
+   "fid": "aurorus-d1f70e",
+   "data": {
+    "key": "aurorus-d1f70e",
+    "tcgdexId": "me03-024",
+    "nameEn": "Aurorus",
+    "nameId": "Aurorus",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 170,
+    "types": [
+     "Water"
+    ],
+    "stage": "Stage2",
+    "evolveFrom": "Amaura",
+    "mega": false,
+    "abilities": [
+     {
+      "name": "Tundra Wall",
+      "type": "Ability",
+      "effect": "All of your Pokémon that have any {W} Energy attached take 50 less damage from attacks from your opponent's Pokémon (after applying Weakness and Resistance). The effect of Tundra Wall doesn't stack."
+     }
+    ],
+    "attacks": [
+     {
+      "name": "Freezing Chill",
+      "cost": [
+       "Water",
+       "Water",
+       "Colorless"
+      ],
+      "damage": "150",
+      "effect": "During your opponent's next turn, the Defending Pokémon can't use attacks."
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Metal",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 3
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-025",
+   "fid": "volcanion-45cbd7",
+   "data": {
+    "key": "volcanion-45cbd7",
+    "tcgdexId": "me03-025",
+    "nameEn": "Volcanion",
+    "nameId": "Volcanion",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 130,
+    "types": [
+     "Water"
+    ],
+    "stage": "Basic",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+     {
+      "name": "Strength",
+      "cost": [
+       "Water",
+       "Colorless"
+      ],
+      "damage": "50"
+     },
+     {
+      "name": "Powerful Steam",
+      "cost": [
+       "Water",
+       "Water",
+       "Colorless"
+      ],
+      "damage": "90×",
+      "effect": "Flip a coin for each {W} Energy attached to this Pokémon. This attack does 90 damage for each heads."
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Lightning",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 3
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-026",
+   "fid": "shinx-41c85c",
+   "data": {
+    "key": "shinx-41c85c",
+    "tcgdexId": "me03-026",
+    "nameEn": "Shinx",
+    "nameId": "Shinx",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 70,
+    "types": [
+     "Lightning"
+    ],
+    "stage": "Basic",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+     {
+      "name": "Double Scratch",
+      "cost": [
+       "Lightning"
+      ],
+      "damage": "10×",
+      "effect": "Flip 2 coins. This attack does 10 damage for each heads."
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Fighting",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 1
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-027",
+   "fid": "luxio-57d68d",
+   "data": {
+    "key": "luxio-57d68d",
+    "tcgdexId": "me03-027",
+    "nameEn": "Luxio",
+    "nameId": "Luxio",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 90,
+    "types": [
+     "Lightning"
+    ],
+    "stage": "Stage1",
+    "evolveFrom": "Shinx",
+    "mega": false,
+    "abilities": [
+     {
+      "name": "Fighting Roar",
+      "type": "Ability",
+      "effect": "If your opponent's Active Pokémon is a Pokémon ex, this Pokémon can evolve during your first turn or the turn you play it."
+     }
+    ],
+    "attacks": [
+     {
+      "name": "Static Shock",
+      "cost": [
+       "Lightning",
+       "Colorless"
+      ],
+      "damage": "40"
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Fighting",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 1
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-028",
+   "fid": "luxray-942b0c",
+   "data": {
+    "key": "luxray-942b0c",
+    "tcgdexId": "me03-028",
+    "nameEn": "Luxray",
+    "nameId": "Luxray",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 150,
+    "types": [
+     "Lightning"
+    ],
+    "stage": "Stage2",
+    "evolveFrom": "Luxio",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+     {
+      "name": "Incessant Onslaught",
+      "cost": [
+       "Lightning",
+       "Colorless"
+      ],
+      "damage": "70×",
+      "effect": "This attack does 70 damage for each Prize card you have taken."
+     },
+     {
+      "name": "Strong Volt",
+      "cost": [
+       "Lightning",
+       "Colorless",
+       "Colorless"
+      ],
+      "damage": "200",
+      "effect": "Discard 2 Energy from this Pokémon."
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Fighting",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 0
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-029",
+   "fid": "dedenne-e5deec",
+   "data": {
+    "key": "dedenne-e5deec",
+    "tcgdexId": "me03-029",
+    "nameEn": "Dedenne",
+    "nameId": "Dedenne",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 70,
+    "types": [
+     "Lightning"
+    ],
+    "stage": "Basic",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+     {
+      "name": "Tail Generator",
+      "cost": [
+       "Lightning"
+      ],
+      "damage": "",
+      "effect": "Choose Basic {L} Energy cards from your discard pile up to the amount of Energy attached to all of your opponent's Pokémon and attach them to your {L} Pokémon in any way you like."
+     },
+     {
+      "name": "Thunder Shock",
+      "cost": [
+       "Lightning",
+       "Colorless"
+      ],
+      "damage": "30",
+      "effect": "Flip a coin. If heads, your opponent's Active Pokémon is now Paralyzed."
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Fighting",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 1
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-030",
+   "fid": "clefairy-bbee3d",
+   "data": {
+    "key": "clefairy-bbee3d",
+    "tcgdexId": "me03-030",
+    "nameEn": "Clefairy",
+    "nameId": "Clefairy",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 70,
+    "types": [
+     "Psychic"
+    ],
+    "stage": "Basic",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+     {
+      "name": "Follow Me",
+      "cost": [
+       "Psychic"
+      ],
+      "damage": "",
+      "effect": "Switch in 1 of your opponent's Benched Pokémon to the Active Spot."
+     },
+     {
+      "name": "Flop",
+      "cost": [
+       "Psychic",
+       "Psychic"
+      ],
+      "damage": "30"
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Metal",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 1
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-031",
+   "fid": "mega-clefable-ex-0628f9",
+   "data": {
+    "key": "mega-clefable-ex-0628f9",
+    "tcgdexId": "me03-031",
+    "nameEn": "Mega Clefable ex",
+    "nameId": "Mega Clefable ex",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 320,
+    "types": [
+     "Psychic"
+    ],
+    "stage": "Stage1",
+    "evolveFrom": "Clefairy",
+    "suffix": "ex",
+    "mega": true,
+    "abilities": [
+     {
+      "name": "Luminous Wing",
+      "type": "Ability",
+      "effect": "Prevent all effects of your opponent's Pokémon's Abilities done to this Pokémon."
+     }
+    ],
+    "attacks": [
+     {
+      "name": "Shooting Moons",
+      "cost": [
+       "Psychic",
+       "Psychic"
+      ],
+      "damage": "120+",
+      "effect": "You may discard up to 4 Energy cards from your hand, and this attack does 40 more damage for each card you discarded in this way."
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Metal",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 1
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-032",
+   "fid": "mawile-c7187c",
+   "data": {
+    "key": "mawile-c7187c",
+    "tcgdexId": "me03-032",
+    "nameEn": "Mawile",
+    "nameId": "Mawile",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 110,
+    "types": [
+     "Psychic"
+    ],
+    "stage": "Basic",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+     {
+      "name": "Double Eater",
+      "cost": [
+       "Psychic",
+       "Colorless"
+      ],
+      "damage": "60×",
+      "effect": "Discard up to 2 Energy cards from your hand, and this attack does 60 damage for each card you discarded in this way."
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Metal",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 2
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-033",
+   "fid": "espurr-7c98f9",
+   "data": {
+    "key": "espurr-7c98f9",
+    "tcgdexId": "me03-033",
+    "nameEn": "Espurr",
+    "nameId": "Espurr",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 60,
+    "types": [
+     "Psychic"
+    ],
+    "stage": "Basic",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+     {
+      "name": "Nap",
+      "cost": [
+       "Colorless"
+      ],
+      "damage": "",
+      "effect": "Heal 20 damage from this Pokémon."
+     },
+     {
+      "name": "Stampede",
+      "cost": [
+       "Psychic"
+      ],
+      "damage": "10"
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Darkness",
+      "value": "×2"
+     }
+    ],
+    "resistances": [
+     {
+      "type": "Fighting",
+      "value": "-30"
+     }
+    ],
+    "retreat": 1
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-034",
+   "fid": "meowstic-5d41ed",
+   "data": {
+    "key": "meowstic-5d41ed",
+    "tcgdexId": "me03-034",
+    "nameEn": "Meowstic",
+    "nameId": "Meowstic",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 100,
+    "types": [
+     "Psychic"
+    ],
+    "stage": "Stage1",
+    "evolveFrom": "Espurr",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+     {
+      "name": "Perplex",
+      "cost": [
+       "Psychic"
+      ],
+      "damage": "",
+      "effect": "Your opponent's Active Pokémon is now Confused."
+     },
+     {
+      "name": "Psychic",
+      "cost": [
+       "Psychic"
+      ],
+      "damage": "30+",
+      "effect": "This attack does 30 more damage for each Energy attached to your opponent's Active Pokémon."
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Darkness",
+      "value": "×2"
+     }
+    ],
+    "resistances": [
+     {
+      "type": "Fighting",
+      "value": "-30"
+     }
+    ],
+    "retreat": 1
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-035",
+   "fid": "spritzee-49c387",
+   "data": {
+    "key": "spritzee-49c387",
+    "tcgdexId": "me03-035",
+    "nameEn": "Spritzee",
+    "nameId": "Spritzee",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 70,
+    "types": [
+     "Psychic"
+    ],
+    "stage": "Basic",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+     {
+      "name": "Sweet Scent",
+      "cost": [
+       "Colorless"
+      ],
+      "damage": "",
+      "effect": "Heal 30 damage from 1 of your Pokémon."
+     },
+     {
+      "name": "Ram",
+      "cost": [
+       "Psychic"
+      ],
+      "damage": "10"
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Metal",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 1
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-036",
+   "fid": "aromatisse-7025ab",
+   "data": {
+    "key": "aromatisse-7025ab",
+    "tcgdexId": "me03-036",
+    "nameEn": "Aromatisse",
+    "nameId": "Aromatisse",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 120,
+    "types": [
+     "Psychic"
+    ],
+    "stage": "Stage1",
+    "evolveFrom": "Spritzee",
+    "mega": false,
+    "abilities": [
+     {
+      "name": "Scent Collection",
+      "type": "Ability",
+      "effect": "Once during your turn, you may use this Ability. Search your deck for up to 2 Basic {P} Energy cards, reveal them, and put them into your hand. Then, shuffle your deck."
+     }
+    ],
+    "attacks": [
+     {
+      "name": "Draining Kiss",
+      "cost": [
+       "Psychic",
+       "Colorless"
+      ],
+      "damage": "50",
+      "effect": "Heal 30 damage from this Pokémon."
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Metal",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 1
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-037",
+   "fid": "nosepass-5101ba",
+   "data": {
+    "key": "nosepass-5101ba",
+    "tcgdexId": "me03-037",
+    "nameEn": "Nosepass",
+    "nameId": "Nosepass",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 90,
+    "types": [
+     "Fighting"
+    ],
+    "stage": "Basic",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+     {
+      "name": "Rolling Rocks",
+      "cost": [
+       "Fighting",
+       "Fighting"
+      ],
+      "damage": "40"
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Grass",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 3
+   },
+   "status": "vanilla"
+  },
+  {
+   "id": "me03-038",
+   "fid": "probopass-9234a2",
+   "data": {
+    "key": "probopass-9234a2",
+    "tcgdexId": "me03-038",
+    "nameEn": "Probopass",
+    "nameId": "Probopass",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 140,
+    "types": [
+     "Fighting"
+    ],
+    "stage": "Stage1",
+    "evolveFrom": "Nosepass",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+     {
+      "name": "Rolling Rocks",
+      "cost": [
+       "Fighting",
+       "Fighting"
+      ],
+      "damage": "60"
+     },
+     {
+      "name": "Obliterating Nose",
+      "cost": [
+       "Fighting",
+       "Fighting",
+       "Fighting",
+       "Colorless"
+      ],
+      "damage": "260",
+      "effect": "Discard 3 Energy from this Pokémon."
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Grass",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 3
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-039",
+   "fid": "hippopotas-028d09",
+   "data": {
+    "key": "hippopotas-028d09",
+    "tcgdexId": "me03-039",
+    "nameEn": "Hippopotas",
+    "nameId": "Hippopotas",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 100,
+    "types": [
+     "Fighting"
+    ],
+    "stage": "Basic",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+     {
+      "name": "Sand Attack",
+      "cost": [
+       "Fighting"
+      ],
+      "damage": "10",
+      "effect": "During your opponent's next turn, if the Defending Pokémon tries to use an attack, your opponent flips a coin. If tails, that attack doesn't happen."
+     },
+     {
+      "name": "Bite",
+      "cost": [
+       "Fighting",
+       "Colorless",
+       "Colorless"
+      ],
+      "damage": "60"
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Grass",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 4
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-040",
+   "fid": "hippowdon-e8597f",
+   "data": {
+    "key": "hippowdon-e8597f",
+    "tcgdexId": "me03-040",
+    "nameEn": "Hippowdon",
+    "nameId": "Hippowdon",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 150,
+    "types": [
+     "Fighting"
+    ],
+    "stage": "Stage1",
+    "evolveFrom": "Hippopotas",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+     {
+      "name": "Twister Spewing",
+      "cost": [
+       "Fighting",
+       "Fighting",
+       "Colorless"
+      ],
+      "damage": "80",
+      "effect": "If you played Tarragon from your hand during this turn, discard the top 3 cards of your opponent's deck."
+     },
+     {
+      "name": "Heavy Impact",
+      "cost": [
+       "Fighting",
+       "Fighting",
+       "Colorless",
+       "Colorless"
+      ],
+      "damage": "130"
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Grass",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 4
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-041",
+   "fid": "landorus-199391",
+   "data": {
+    "key": "landorus-199391",
+    "tcgdexId": "me03-041",
+    "nameEn": "Landorus",
+    "nameId": "Landorus",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 120,
+    "types": [
+     "Fighting"
+    ],
+    "stage": "Basic",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+     {
+      "name": "Rock Tumble",
+      "cost": [
+       "Fighting",
+       "Fighting"
+      ],
+      "damage": "50",
+      "effect": "This attack's damage isn't affected by Resistance."
+     },
+     {
+      "name": "Screw Knuckle",
+      "cost": [
+       "Fighting",
+       "Fighting",
+       "Colorless"
+      ],
+      "damage": "120",
+      "effect": "Put an Energy attached to this Pokémon into your hand."
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Grass",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 1
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-042",
+   "fid": "binacle-36e8aa",
+   "data": {
+    "key": "binacle-36e8aa",
+    "tcgdexId": "me03-042",
+    "nameEn": "Binacle",
+    "nameId": "Binacle",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 80,
+    "types": [
+     "Fighting"
+    ],
+    "stage": "Basic",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+     {
+      "name": "Double Draw",
+      "cost": [
+       "Fighting"
+      ],
+      "damage": "",
+      "effect": "Draw 2 cards."
+     },
+     {
+      "name": "Scratch",
+      "cost": [
+       "Fighting",
+       "Fighting"
+      ],
+      "damage": "30"
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Grass",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 2
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-043",
+   "fid": "barbaracle-2b1d06",
+   "data": {
+    "key": "barbaracle-2b1d06",
+    "tcgdexId": "me03-043",
+    "nameEn": "Barbaracle",
+    "nameId": "Barbaracle",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 130,
+    "types": [
+     "Fighting"
+    ],
+    "stage": "Stage1",
+    "evolveFrom": "Binacle",
+    "mega": false,
+    "abilities": [
+     {
+      "name": "Stone Arms",
+      "type": "Ability",
+      "effect": "Once during your turn, you may use this Ability. Attach a Basic {F} Energy card from your hand to 1 of your {F} Pokémon."
+     }
+    ],
+    "attacks": [
+     {
+      "name": "Hammer In",
+      "cost": [
+       "Fighting",
+       "Fighting",
+       "Colorless"
+      ],
+      "damage": "80"
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Grass",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 2
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-044",
+   "fid": "tyrunt-42c055",
+   "data": {
+    "key": "tyrunt-42c055",
+    "tcgdexId": "me03-044",
+    "nameEn": "Tyrunt",
+    "nameId": "Tyrunt",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 100,
+    "types": [
+     "Fighting"
+    ],
+    "stage": "Stage1",
+    "evolveFrom": "Antique Jaw Fossil",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+     {
+      "name": "Get Angry",
+      "cost": [
+       "Fighting",
+       "Colorless"
+      ],
+      "damage": "20×",
+      "effect": "This attack does 20 damage for each damage counter on this Pokémon."
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Grass",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 3
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-045",
+   "fid": "tyrantrum-0499b4",
+   "data": {
+    "key": "tyrantrum-0499b4",
+    "tcgdexId": "me03-045",
+    "nameEn": "Tyrantrum",
+    "nameId": "Tyrantrum",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 180,
+    "types": [
+     "Fighting"
+    ],
+    "stage": "Stage2",
+    "evolveFrom": "Tyrunt",
+    "mega": false,
+    "abilities": [
+     {
+      "name": "Tyrannically Gutsy",
+      "type": "Ability",
+      "effect": "If this Pokémon has any Special Energy attached, it gets +150 HP."
+     }
+    ],
+    "attacks": [
+     {
+      "name": "Wreak Havoc",
+      "cost": [
+       "Fighting",
+       "Colorless"
+      ],
+      "damage": "160",
+      "effect": "Flip a coin until you get tails. For each heads, discard the top card of your opponent's deck."
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Grass",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 3
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-046",
+   "fid": "hawlucha-06072c",
+   "data": {
+    "key": "hawlucha-06072c",
+    "tcgdexId": "me03-046",
+    "nameEn": "Hawlucha",
+    "nameId": "Hawlucha",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 70,
+    "types": [
+     "Fighting"
+    ],
+    "stage": "Basic",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+     {
+      "name": "Vengeful Kick",
+      "cost": [
+       "Fighting"
+      ],
+      "damage": "30+",
+      "effect": "If your Benched Pokémon have any damage counters on them, this attack does 60 more damage."
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Psychic",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 0
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-047",
+   "fid": "mega-zygarde-ex-397775",
+   "data": {
+    "key": "mega-zygarde-ex-397775",
+    "tcgdexId": "me03-047",
+    "nameEn": "Mega Zygarde ex",
+    "nameId": "Mega Zygarde ex",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 310,
+    "types": [
+     "Fighting"
+    ],
+    "stage": "Basic",
+    "suffix": "ex",
+    "mega": true,
+    "abilities": [],
+    "attacks": [
+     {
+      "name": "Gaia Wave",
+      "cost": [
+       "Fighting",
+       "Fighting",
+       "Fighting"
+      ],
+      "damage": "200",
+      "effect": "During your opponent's next turn, this Pokémon takes 30 less damage from attacks (after applying Weakness and Resistance)."
+     },
+     {
+      "name": "Nullifying Zero",
+      "cost": [
+       "Fighting",
+       "Fighting",
+       "Fighting",
+       "Fighting",
+       "Fighting"
+      ],
+      "damage": "",
+      "effect": "For each of your opponent's Pokémon, flip a coin. If heads, this attack does 150 damage to that Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)"
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Grass",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 2
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-048",
+   "fid": "gastly-03c92c",
+   "data": {
+    "key": "gastly-03c92c",
+    "tcgdexId": "me03-048",
+    "nameEn": "Gastly",
+    "nameId": "Gastly",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 70,
+    "types": [
+     "Darkness"
+    ],
+    "stage": "Basic",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+     {
+      "name": "Surprise Attack",
+      "cost": [
+       "Darkness"
+      ],
+      "damage": "30",
+      "effect": "Flip a coin. If tails, this attack does nothing."
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Fighting",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 1
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-049",
+   "fid": "haunter-926920",
+   "data": {
+    "key": "haunter-926920",
+    "tcgdexId": "me03-049",
+    "nameEn": "Haunter",
+    "nameId": "Haunter",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 100,
+    "types": [
+     "Darkness"
+    ],
+    "stage": "Stage1",
+    "evolveFrom": "Gastly",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+     {
+      "name": "Haunt",
+      "cost": [
+       "Darkness"
+      ],
+      "damage": "",
+      "effect": "Place 3 damage counters on your opponent's Active Pokémon."
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Fighting",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 1
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-050",
+   "fid": "gengar-d2d0cb",
+   "data": {
+    "key": "gengar-d2d0cb",
+    "tcgdexId": "me03-050",
+    "nameEn": "Gengar",
+    "nameId": "Gengar",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 130,
+    "types": [
+     "Darkness"
+    ],
+    "stage": "Stage2",
+    "evolveFrom": "Haunter",
+    "mega": false,
+    "abilities": [
+     {
+      "name": "Infinite Shadow",
+      "type": "Ability",
+      "effect": "If this Pokémon is Knocked Out by damage from an attack from your opponent's Pokémon, put it into your hand instead of the discard pile. (Discard all attached cards.)"
+     }
+    ],
+    "attacks": [
+     {
+      "name": "Mind Jack",
+      "cost": [
+       "Darkness"
+      ],
+      "damage": "10+",
+      "effect": "This attack does 30 more damage for each of your opponent's Benched Pokémon."
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Fighting",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 1
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-051",
+   "fid": "skorupi-28f37b",
+   "data": {
+    "key": "skorupi-28f37b",
+    "tcgdexId": "me03-051",
+    "nameEn": "Skorupi",
+    "nameId": "Skorupi",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 80,
+    "types": [
+     "Darkness"
+    ],
+    "stage": "Basic",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+     {
+      "name": "Poison Jab",
+      "cost": [
+       "Darkness",
+       "Darkness"
+      ],
+      "damage": "20",
+      "effect": "Your opponent's Active Pokémon is now Poisoned."
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Fighting",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 2
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-052",
+   "fid": "drapion-428cd2",
+   "data": {
+    "key": "drapion-428cd2",
+    "tcgdexId": "me03-052",
+    "nameEn": "Drapion",
+    "nameId": "Drapion",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 140,
+    "types": [
+     "Darkness"
+    ],
+    "stage": "Stage1",
+    "evolveFrom": "Skorupi",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+     {
+      "name": "Wrack Down",
+      "cost": [
+       "Darkness",
+       "Darkness"
+      ],
+      "damage": "60"
+     },
+     {
+      "name": "Hazardous Tail",
+      "cost": [
+       "Darkness",
+       "Darkness",
+       "Darkness"
+      ],
+      "damage": "100",
+      "effect": "This Pokémon also does 70 damage to itself. Your opponent's Active Pokémon is now Paralyzed and Poisoned."
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Fighting",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 3
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-053",
+   "fid": "yveltal-ex-8952ed",
+   "data": {
+    "key": "yveltal-ex-8952ed",
+    "tcgdexId": "me03-053",
+    "nameEn": "Yveltal ex",
+    "nameId": "Yveltal ex",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 210,
+    "types": [
+     "Darkness"
+    ],
+    "stage": "Basic",
+    "suffix": "ex",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+     {
+      "name": "Soul Destroyer",
+      "cost": [
+       "Darkness",
+       "Darkness",
+       "Colorless"
+      ],
+      "damage": "",
+      "effect": "Knock Out each of your opponent's Pokémon that has 50 HP or less remaining."
+     },
+     {
+      "name": "Dark Strike",
+      "cost": [
+       "Darkness",
+       "Darkness",
+       "Colorless"
+      ],
+      "damage": "210",
+      "effect": "During your next turn, this Pokémon can't use Dark Strike."
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Lightning",
+      "value": "×2"
+     }
+    ],
+    "resistances": [
+     {
+      "type": "Fighting",
+      "value": "-30"
+     }
+    ],
+    "retreat": 1
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-054",
+   "fid": "chien-pao-fdb04d",
+   "data": {
+    "key": "chien-pao-fdb04d",
+    "tcgdexId": "me03-054",
+    "nameEn": "Chien-Pao",
+    "nameId": "Chien-Pao",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 120,
+    "types": [
+     "Darkness"
+    ],
+    "stage": "Basic",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+     {
+      "name": "Strafe",
+      "cost": [
+       "Darkness"
+      ],
+      "damage": "20",
+      "effect": "You may switch this Pokémon with 1 of your Benched Pokémon."
+     },
+     {
+      "name": "Rising Blade",
+      "cost": [
+       "Darkness",
+       "Darkness",
+       "Colorless"
+      ],
+      "damage": "80+",
+      "effect": "If your opponent's Active Pokémon is a Pokémon ex, this attack does 80 more damage."
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Grass",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 1
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-055",
+   "fid": "mega-skarmory-ex-a39f8a",
+   "data": {
+    "key": "mega-skarmory-ex-a39f8a",
+    "tcgdexId": "me03-055",
+    "nameEn": "Mega Skarmory ex",
+    "nameId": "Mega Skarmory ex",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 260,
+    "types": [
+     "Metal"
+    ],
+    "stage": "Basic",
+    "suffix": "ex",
+    "mega": true,
+    "abilities": [],
+    "attacks": [
+     {
+      "name": "Sonic Ripper",
+      "cost": [
+       "Metal",
+       "Metal",
+       "Colorless"
+      ],
+      "damage": "",
+      "effect": "Shuffle all Energy attached to this Pokémon into your deck, and this attack does 220 damage to 1 of your opponent's Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)"
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Lightning",
+      "value": "×2"
+     }
+    ],
+    "resistances": [
+     {
+      "type": "Fighting",
+      "value": "-30"
+     }
+    ],
+    "retreat": 0
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-056",
+   "fid": "honedge-21f70b",
+   "data": {
+    "key": "honedge-21f70b",
+    "tcgdexId": "me03-056",
+    "nameEn": "Honedge",
+    "nameId": "Honedge",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 70,
+    "types": [
+     "Metal"
+    ],
+    "stage": "Basic",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+     {
+      "name": "Cut",
+      "cost": [
+       "Colorless"
+      ],
+      "damage": "10"
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Fire",
+      "value": "×2"
+     }
+    ],
+    "resistances": [
+     {
+      "type": "Grass",
+      "value": "-30"
+     }
+    ],
+    "retreat": 2
+   },
+   "status": "vanilla"
+  },
+  {
+   "id": "me03-057",
+   "fid": "doublade-0447bb",
+   "data": {
+    "key": "doublade-0447bb",
+    "tcgdexId": "me03-057",
+    "nameEn": "Doublade",
+    "nameId": "Doublade",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 100,
+    "types": [
+     "Metal"
+    ],
+    "stage": "Stage1",
+    "evolveFrom": "Honedge",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+     {
+      "name": "Weaponized Swords",
+      "cost": [
+       "Colorless",
+       "Colorless"
+      ],
+      "damage": "60×",
+      "effect": "Reveal any number of Honedge, Doublade, and Aegislash from your hand, and this attack does 60 damage for each card you revealed in this way."
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Fire",
+      "value": "×2"
+     }
+    ],
+    "resistances": [
+     {
+      "type": "Grass",
+      "value": "-30"
+     }
+    ],
+    "retreat": 2
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-058",
+   "fid": "aegislash-772714",
+   "data": {
+    "key": "aegislash-772714",
+    "tcgdexId": "me03-058",
+    "nameEn": "Aegislash",
+    "nameId": "Aegislash",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 150,
+    "types": [
+     "Metal"
+    ],
+    "stage": "Stage2",
+    "evolveFrom": "Doublade",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+     {
+      "name": "Slash",
+      "cost": [
+       "Colorless",
+       "Colorless",
+       "Colorless"
+      ],
+      "damage": "80"
+     },
+     {
+      "name": "Metal Slash",
+      "cost": [
+       "Metal",
+       "Colorless",
+       "Colorless",
+       "Colorless"
+      ],
+      "damage": "230",
+      "effect": "During your next turn, this Pokémon can't use attacks."
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Fire",
+      "value": "×2"
+     }
+    ],
+    "resistances": [
+     {
+      "type": "Grass",
+      "value": "-30"
+     }
+    ],
+    "retreat": 3
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-059",
+   "fid": "klefki-0c6f4d",
+   "data": {
+    "key": "klefki-0c6f4d",
+    "tcgdexId": "me03-059",
+    "nameEn": "Klefki",
+    "nameId": "Klefki",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 70,
+    "types": [
+     "Metal"
+    ],
+    "stage": "Basic",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+     {
+      "name": "Memory Lock",
+      "cost": [
+       "Metal"
+      ],
+      "damage": "30",
+      "effect": "Choose 1 of your opponent's Active Pokémon's attacks. During your opponent's next turn, that Pokémon can't use that attack."
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Fire",
+      "value": "×2"
+     }
+    ],
+    "resistances": [
+     {
+      "type": "Grass",
+      "value": "-30"
+     }
+    ],
+    "retreat": 1
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-060",
+   "fid": "rattata-db67cc",
+   "data": {
+    "key": "rattata-db67cc",
+    "tcgdexId": "me03-060",
+    "nameEn": "Rattata",
+    "nameId": "Rattata",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 40,
+    "types": [
+     "Colorless"
+    ],
+    "stage": "Basic",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+     {
+      "name": "Take Down",
+      "cost": [
+       "Colorless"
+      ],
+      "damage": "30",
+      "effect": "This Pokémon also does 10 damage to itself."
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Fighting",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 1
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-061",
+   "fid": "raticate-75b670",
+   "data": {
+    "key": "raticate-75b670",
+    "tcgdexId": "me03-061",
+    "nameEn": "Raticate",
+    "nameId": "Raticate",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 90,
+    "types": [
+     "Colorless"
+    ],
+    "stage": "Stage1",
+    "evolveFrom": "Rattata",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+     {
+      "name": "Scrape Off",
+      "cost": [
+       "Colorless"
+      ],
+      "damage": "20",
+      "effect": "Before doing damage, discard all Pokémon Tools from your opponent's Active Pokémon."
+     },
+     {
+      "name": "Retaliatory Incisors",
+      "cost": [
+       "Colorless"
+      ],
+      "damage": "40×",
+      "effect": "This attack does 40 damage for each damage counter on all of your Benched Rattata."
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Fighting",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 1
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-062",
+   "fid": "meowth-ex-cf71fb",
+   "data": {
+    "key": "meowth-ex-cf71fb",
+    "tcgdexId": "me03-062",
+    "nameEn": "Meowth ex",
+    "nameId": "Meowth ex",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 170,
+    "types": [
+     "Colorless"
+    ],
+    "stage": "Basic",
+    "suffix": "ex",
+    "mega": false,
+    "abilities": [
+     {
+      "name": "Last-Ditch Catch",
+      "type": "Ability",
+      "effect": "Once during your turn, when you play this Pokémon from your hand onto your Bench, you may use this Ability. Search your deck for a Supporter card, reveal it, and put it into your hand. Then, shuffle your deck. You can't use more than 1 Ability that has \"Last-Ditch\" in its name each turn."
+     }
+    ],
+    "attacks": [
+     {
+      "name": "Tuck Tail",
+      "cost": [
+       "Colorless",
+       "Colorless",
+       "Colorless"
+      ],
+      "damage": "60",
+      "effect": "Put this Pokémon and all attached cards into your hand."
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Fighting",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 1
+   },
+   "status": "reviewed",
+   "builtin": "meowth-ex"
+  },
+  {
+   "id": "me03-063",
+   "fid": "snorlax-adbb9f",
+   "data": {
+    "key": "snorlax-adbb9f",
+    "tcgdexId": "me03-063",
+    "nameEn": "Snorlax",
+    "nameId": "Snorlax",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 160,
+    "types": [
+     "Colorless"
+    ],
+    "stage": "Basic",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+     {
+      "name": "Gormandizer",
+      "cost": [
+       "Colorless"
+      ],
+      "damage": "",
+      "effect": "Flip a coin until you get tails. Search your deck for an amount of Basic Energy up to the number of heads and attach it to this Pokémon. Then, shuffle your deck."
+     },
+     {
+      "name": "Collapse",
+      "cost": [
+       "Colorless",
+       "Colorless",
+       "Colorless",
+       "Colorless"
+      ],
+      "damage": "160",
+      "effect": "This Pokémon is now Asleep."
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Fighting",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 4
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-064",
+   "fid": "bunnelby-41eed6",
+   "data": {
+    "key": "bunnelby-41eed6",
+    "tcgdexId": "me03-064",
+    "nameEn": "Bunnelby",
+    "nameId": "Bunnelby",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 70,
+    "types": [
+     "Colorless"
+    ],
+    "stage": "Basic",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+     {
+      "name": "Smash Kick",
+      "cost": [
+       "Colorless"
+      ],
+      "damage": "10"
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Fighting",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 1
+   },
+   "status": "vanilla"
+  },
+  {
+   "id": "me03-065",
+   "fid": "diggersby-dee421",
+   "data": {
+    "key": "diggersby-dee421",
+    "tcgdexId": "me03-065",
+    "nameEn": "Diggersby",
+    "nameId": "Diggersby",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 150,
+    "types": [
+     "Colorless"
+    ],
+    "stage": "Stage1",
+    "evolveFrom": "Bunnelby",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+     {
+      "name": "Earthquake",
+      "cost": [
+       "Colorless"
+      ],
+      "damage": "140",
+      "effect": "This attack also does 30 damage to each of your Benched Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)"
+     },
+     {
+      "name": "Whap Down",
+      "cost": [
+       "Colorless",
+       "Colorless",
+       "Colorless"
+      ],
+      "damage": "100"
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Fighting",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 4
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-066",
+   "fid": "fletchling-0e3a6f",
+   "data": {
+    "key": "fletchling-0e3a6f",
+    "tcgdexId": "me03-066",
+    "nameEn": "Fletchling",
+    "nameId": "Fletchling",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 60,
+    "types": [
+     "Colorless"
+    ],
+    "stage": "Basic",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+     {
+      "name": "Chirp",
+      "cost": [
+       "Colorless"
+      ],
+      "damage": "",
+      "effect": "Search your deck for up to 2 Pokémon with {F} Resistance, reveal them, and put them into your hand. Then, shuffle your deck."
+     },
+     {
+      "name": "Peck",
+      "cost": [
+       "Colorless",
+       "Colorless"
+      ],
+      "damage": "20"
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Lightning",
+      "value": "×2"
+     }
+    ],
+    "resistances": [
+     {
+      "type": "Fighting",
+      "value": "-30"
+     }
+    ],
+    "retreat": 1
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-067",
+   "fid": "furfrou-88d8be",
+   "data": {
+    "key": "furfrou-88d8be",
+    "tcgdexId": "me03-067",
+    "nameEn": "Furfrou",
+    "nameId": "Furfrou",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 90,
+    "types": [
+     "Colorless"
+    ],
+    "stage": "Basic",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+     {
+      "name": "Hand Trim",
+      "cost": [
+       "Colorless"
+      ],
+      "damage": "",
+      "effect": "Discard random cards from your opponent's hand until they have 5 cards in their hand."
+     },
+     {
+      "name": "Headbutt",
+      "cost": [
+       "Colorless"
+      ],
+      "damage": "30"
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Fighting",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 1
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-068",
+   "fid": "antique-jaw-fossil-8dfa2a",
+   "data": {
+    "key": "antique-jaw-fossil-8dfa2a",
+    "tcgdexId": "me03-068",
+    "nameEn": "Antique Jaw Fossil",
+    "nameId": "Antique Jaw Fossil",
+    "regulationMark": "J",
+    "category": "Trainer",
+    "trainerType": "Item",
+    "aceSpec": false,
+    "effect": "Play this card as if it were a 60-HP Basic {C} Pokémon. This card can't be affected by any Special Conditions and can't retreat. At any time during your turn, you may discard this card from play."
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-069",
+   "fid": "antique-sail-fossil-8dfa2a",
+   "data": {
+    "key": "antique-sail-fossil-8dfa2a",
+    "tcgdexId": "me03-069",
+    "nameEn": "Antique Sail Fossil",
+    "nameId": "Antique Sail Fossil",
+    "regulationMark": "J",
+    "category": "Trainer",
+    "trainerType": "Item",
+    "aceSpec": false,
+    "effect": "Play this card as if it were a 60-HP Basic {C} Pokémon. This card can't be affected by any Special Conditions and can't retreat. At any time during your turn, you may discard this card from play."
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-070",
+   "fid": "core-memory-86034e",
+   "data": {
+    "key": "core-memory-86034e",
+    "tcgdexId": "me03-070",
+    "nameEn": "Core Memory",
+    "nameId": "Core Memory",
+    "regulationMark": "J",
+    "category": "Trainer",
+    "trainerType": "Tool",
+    "aceSpec": false,
+    "effect": "The Mega Zygarde ex this card is attached to can use the attack on this card. (You still need the necessary Energy to use this attack.)"
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-071",
+   "fid": "crushing-hammer-5781f9",
+   "data": {
+    "key": "crushing-hammer-5781f9",
+    "tcgdexId": "me03-071",
+    "nameEn": "Crushing Hammer",
+    "nameId": "Crushing Hammer",
+    "regulationMark": "J",
+    "category": "Trainer",
+    "trainerType": "Item",
+    "aceSpec": false,
+    "effect": "Flip a coin. If heads, discard an Energy from 1 of your opponent's Pokémon."
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-072",
+   "fid": "energy-search-c0a23b",
+   "data": {
+    "key": "energy-search-c0a23b",
+    "tcgdexId": "me03-072",
+    "nameEn": "Energy Search",
+    "nameId": "Energy Search",
+    "regulationMark": "J",
+    "category": "Trainer",
+    "trainerType": "Item",
+    "aceSpec": false,
+    "effect": "Search your deck for a Basic Energy card, reveal it, and put it into your hand. Then, shuffle your deck."
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-073",
+   "fid": "energy-swatter-0a070a",
+   "data": {
+    "key": "energy-swatter-0a070a",
+    "tcgdexId": "me03-073",
+    "nameEn": "Energy Swatter",
+    "nameId": "Energy Swatter",
+    "regulationMark": "J",
+    "category": "Trainer",
+    "trainerType": "Item",
+    "aceSpec": false,
+    "effect": "Your opponent reveals their hand, and you choose an Energy card you find there and put it on the bottom of their deck."
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-074",
+   "fid": "hole-digging-shovel-7870ed",
+   "data": {
+    "key": "hole-digging-shovel-7870ed",
+    "tcgdexId": "me03-074",
+    "nameEn": "Hole-Digging Shovel",
+    "nameId": "Hole-Digging Shovel",
+    "regulationMark": "I",
+    "category": "Trainer",
+    "trainerType": "Item",
+    "aceSpec": false,
+    "effect": "Discard the top 2 cards of your deck."
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-075",
+   "fid": "jacinthe-356e21",
+   "data": {
+    "key": "jacinthe-356e21",
+    "tcgdexId": "me03-075",
+    "nameEn": "Jacinthe",
+    "nameId": "Jacinthe",
+    "regulationMark": "J",
+    "category": "Trainer",
+    "trainerType": "Supporter",
+    "aceSpec": false,
+    "effect": "Heal 150 damage from 1 of your {P} Pokémon."
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-076",
+   "fid": "judge-8d72aa",
+   "data": {
+    "key": "judge-8d72aa",
+    "tcgdexId": "me03-076",
+    "nameEn": "Judge",
+    "nameId": "Judge",
+    "regulationMark": "J",
+    "category": "Trainer",
+    "trainerType": "Supporter",
+    "aceSpec": false,
+    "effect": "Each player shuffles their hand into their deck and draws 4 cards."
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-077",
+   "fid": "lumiose-city-c54541",
+   "data": {
+    "key": "lumiose-city-c54541",
+    "tcgdexId": "me03-077",
+    "nameEn": "Lumiose City",
+    "nameId": "Lumiose City",
+    "regulationMark": "J",
+    "category": "Trainer",
+    "trainerType": "Stadium",
+    "aceSpec": false,
+    "effect": "Once during each player's turn, that player may search their deck for a Basic Pokémon and put it onto their Bench. Then, that player shuffles their deck. If a player searches their deck in this way, their turn ends."
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-078",
+   "fid": "lumiose-galette-79b204",
+   "data": {
+    "key": "lumiose-galette-79b204",
+    "tcgdexId": "me03-078",
+    "nameEn": "Lumiose Galette",
+    "nameId": "Lumiose Galette",
+    "regulationMark": "J",
+    "category": "Trainer",
+    "trainerType": "Item",
+    "aceSpec": false,
+    "effect": "Heal 20 damage and remove a Special Condition from your Active Pokémon."
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-079",
+   "fid": "naveen-235860",
+   "data": {
+    "key": "naveen-235860",
+    "tcgdexId": "me03-079",
+    "nameEn": "Naveen",
+    "nameId": "Naveen",
+    "regulationMark": "J",
+    "category": "Trainer",
+    "trainerType": "Supporter",
+    "aceSpec": false,
+    "effect": "Draw cards until you have 5 cards in your hand. Before drawing cards, you may discard any number of cards from your hand. (If you can't draw any cards in this way, you can't use this card.)"
+   },
+   "status": "reviewed",
+   "builtin": "naveen"
+  },
+  {
+   "id": "me03-080",
+   "fid": "poke-ball-c156ec",
+   "data": {
+    "key": "poke-ball-c156ec",
+    "tcgdexId": "me03-080",
+    "nameEn": "Poké Ball",
+    "nameId": "Poké Ball",
+    "regulationMark": "J",
+    "category": "Trainer",
+    "trainerType": "Item",
+    "aceSpec": false,
+    "effect": "Flip a coin. If heads, search your deck for a Pokémon, reveal it, and put it into your hand. Then, shuffle your deck."
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-081",
+   "fid": "poke-pad-a42e63",
+   "data": {
+    "key": "poke-pad-a42e63",
+    "tcgdexId": "me03-081",
+    "nameEn": "Poké Pad",
+    "nameId": "Poké Pad",
+    "regulationMark": "J",
+    "category": "Trainer",
+    "trainerType": "Item",
+    "aceSpec": false,
+    "effect": "Search your deck for a Pokémon that doesn't have a Rule Box, reveal it, and put it into your hand. Then, shuffle your deck. (Pokémon ex, Pokémon V, etc. have Rule Boxes.)"
+   },
+   "status": "reviewed",
+   "builtin": "poke-pad"
+  },
+  {
+   "id": "me03-082",
+   "fid": "pokemon-catcher-21d30f",
+   "data": {
+    "key": "pokemon-catcher-21d30f",
+    "tcgdexId": "me03-082",
+    "nameEn": "Pokémon Catcher",
+    "nameId": "Pokémon Catcher",
+    "regulationMark": "J",
+    "category": "Trainer",
+    "trainerType": "Item",
+    "aceSpec": false,
+    "effect": "Flip a coin. If heads, switch in 1 of your opponent's Benched Pokémon to the Active Spot."
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-083",
+   "fid": "potion-fe0ef8",
+   "data": {
+    "key": "potion-fe0ef8",
+    "tcgdexId": "me03-083",
+    "nameEn": "Potion",
+    "nameId": "Potion",
+    "regulationMark": "J",
+    "category": "Trainer",
+    "trainerType": "Item",
+    "aceSpec": false,
+    "effect": "Heal 30 damage from 1 of your Pokémon."
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-084",
+   "fid": "rosas-encouragement-ee9589",
+   "data": {
+    "key": "rosas-encouragement-ee9589",
+    "tcgdexId": "me03-084",
+    "nameEn": "Rosa's Encouragement",
+    "nameId": "Rosa's Encouragement",
+    "regulationMark": "J",
+    "category": "Trainer",
+    "trainerType": "Supporter",
+    "aceSpec": false,
+    "effect": "You can use this card only if you have more Prize cards remaining than your opponent. Attach up to 2 Basic Energy cards from your discard pile to 1 of your Stage 2 Pokémon."
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-085",
+   "fid": "tarragon-349c52",
+   "data": {
+    "key": "tarragon-349c52",
+    "tcgdexId": "me03-085",
+    "nameEn": "Tarragon",
+    "nameId": "Tarragon",
+    "regulationMark": "J",
+    "category": "Trainer",
+    "trainerType": "Supporter",
+    "aceSpec": false,
+    "effect": "Put up to 4 in any combination of {F} Pokémon and Basic {F} Energy cards from your discard pile into your hand."
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-086",
+   "fid": "growing-grass-energy-fe984f",
+   "data": {
+    "key": "growing-grass-energy-fe984f",
+    "tcgdexId": "me03-086",
+    "nameEn": "Growing Grass Energy",
+    "nameId": "Growing Grass Energy",
+    "regulationMark": "J",
+    "category": "Energy",
+    "energyType": "Special",
+    "effect": "As long as this card is attached to a Pokémon, it provides {G} Energy. The {G} Pokémon this card is attached to gets +20 HP."
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-087",
+   "fid": "rocky-fighting-energy-329a6f",
+   "data": {
+    "key": "rocky-fighting-energy-329a6f",
+    "tcgdexId": "me03-087",
+    "nameEn": "Rocky Fighting Energy",
+    "nameId": "Rocky Fighting Energy",
+    "regulationMark": "J",
+    "category": "Energy",
+    "energyType": "Special",
+    "effect": "As long as this card is attached to a Pokémon, it provides {F} Energy. Prevent all effects of attacks used by your opponent's Pokémon done to the {F} Pokémon this card is attached to. (Existing effects are not removed. Damage is not an effect.)"
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-088",
+   "fid": "telepathic-psychic-energy-2dbeb1",
+   "data": {
+    "key": "telepathic-psychic-energy-2dbeb1",
+    "tcgdexId": "me03-088",
+    "nameEn": "Telepathic Psychic Energy",
+    "nameId": "Telepathic Psychic Energy",
+    "regulationMark": "J",
+    "category": "Energy",
+    "energyType": "Special",
+    "effect": "As long as this card is attached to a Pokémon, it provides {P} Energy. When you attach this card from your hand to a {P} Pokémon, search your deck for up to 2 Basic {P} Pokémon and put them onto your Bench. Then, shuffle your deck."
+   },
+   "status": "reviewed",
+   "builtin": "telepathic-psychic-energy"
+  },
+  {
+   "id": "me03-089",
+   "fid": "spewpa-57203e",
+   "data": {
+    "key": "spewpa-57203e",
+    "tcgdexId": "me03-089",
+    "nameEn": "Spewpa",
+    "nameId": "Spewpa",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 80,
+    "types": [
+     "Grass"
+    ],
+    "stage": "Stage1",
+    "evolveFrom": "Scatterbug",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+     {
+      "name": "Hide",
+      "cost": [
+       "Grass"
+      ],
+      "damage": "",
+      "effect": "Flip a coin. If heads, during your opponent's next turn, prevent all damage from and effects of attacks done to this Pokémon."
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Fire",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 3
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-090",
+   "fid": "rowlet-22b8ab",
+   "data": {
+    "key": "rowlet-22b8ab",
+    "tcgdexId": "me03-090",
+    "nameEn": "Rowlet",
+    "nameId": "Rowlet",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 80,
+    "types": [
+     "Grass"
+    ],
+    "stage": "Basic",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+     {
+      "name": "Find a Friend",
+      "cost": [
+       "Grass"
+      ],
+      "damage": "",
+      "effect": "Search your deck for a Pokémon, reveal it, and put it into your hand. Then, shuffle your deck."
+     },
+     {
+      "name": "Tackle",
+      "cost": [
+       "Colorless",
+       "Colorless",
+       "Colorless"
+      ],
+      "damage": "30"
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Fire",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 2
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-091",
+   "fid": "talonflame-1e0fa6",
+   "data": {
+    "key": "talonflame-1e0fa6",
+    "tcgdexId": "me03-091",
+    "nameEn": "Talonflame",
+    "nameId": "Talonflame",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 150,
+    "types": [
+     "Fire"
+    ],
+    "stage": "Stage2",
+    "evolveFrom": "Fletchinder",
+    "mega": false,
+    "abilities": [
+     {
+      "name": "Sky Hunt",
+      "type": "Ability",
+      "effect": "Once during your turn, you may use this Ability. Flip a coin. If heads, discard a random card from your opponent's hand."
+     }
+    ],
+    "attacks": [
+     {
+      "name": "Fire Wing",
+      "cost": [
+       "Fire",
+       "Fire"
+      ],
+      "damage": "110"
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Lightning",
+      "value": "×2"
+     }
+    ],
+    "resistances": [
+     {
+      "type": "Fighting",
+      "value": "-30"
+     }
+    ],
+    "retreat": 1
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-092",
+   "fid": "aurorus-d1f70e",
+   "data": {
+    "key": "aurorus-d1f70e",
+    "tcgdexId": "me03-092",
+    "nameEn": "Aurorus",
+    "nameId": "Aurorus",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 170,
+    "types": [
+     "Water"
+    ],
+    "stage": "Stage2",
+    "evolveFrom": "Amaura",
+    "mega": false,
+    "abilities": [
+     {
+      "name": "Tundra Wall",
+      "type": "Ability",
+      "effect": "All of your Pokémon that have any {W} Energy attached take 50 less damage from attacks from your opponent's Pokémon (after applying Weakness and Resistance). The effect of Tundra Wall doesn't stack."
+     }
+    ],
+    "attacks": [
+     {
+      "name": "Freezing Chill",
+      "cost": [
+       "Water",
+       "Water",
+       "Colorless"
+      ],
+      "damage": "150",
+      "effect": "During your opponent's next turn, the Defending Pokémon can't use attacks."
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Metal",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 3
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-093",
+   "fid": "dedenne-e5deec",
+   "data": {
+    "key": "dedenne-e5deec",
+    "tcgdexId": "me03-093",
+    "nameEn": "Dedenne",
+    "nameId": "Dedenne",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 70,
+    "types": [
+     "Lightning"
+    ],
+    "stage": "Basic",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+     {
+      "name": "Tail Generator",
+      "cost": [
+       "Lightning"
+      ],
+      "damage": "",
+      "effect": "Choose Basic {L} Energy cards from your discard pile up to the amount of Energy attached to all of your opponent's Pokémon and attach them to your {L} Pokémon in any way you like."
+     },
+     {
+      "name": "Thunder Shock",
+      "cost": [
+       "Lightning",
+       "Colorless"
+      ],
+      "damage": "30",
+      "effect": "Flip a coin. If heads, your opponent's Active Pokémon is now Paralyzed."
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Fighting",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 1
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-094",
+   "fid": "clefairy-bbee3d",
+   "data": {
+    "key": "clefairy-bbee3d",
+    "tcgdexId": "me03-094",
+    "nameEn": "Clefairy",
+    "nameId": "Clefairy",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 70,
+    "types": [
+     "Psychic"
+    ],
+    "stage": "Basic",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+     {
+      "name": "Follow Me",
+      "cost": [
+       "Psychic"
+      ],
+      "damage": "",
+      "effect": "Switch in 1 of your opponent's Benched Pokémon to the Active Spot."
+     },
+     {
+      "name": "Flop",
+      "cost": [
+       "Psychic",
+       "Psychic"
+      ],
+      "damage": "30"
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Metal",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 1
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-095",
+   "fid": "espurr-7c98f9",
+   "data": {
+    "key": "espurr-7c98f9",
+    "tcgdexId": "me03-095",
+    "nameEn": "Espurr",
+    "nameId": "Espurr",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 60,
+    "types": [
+     "Psychic"
+    ],
+    "stage": "Basic",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+     {
+      "name": "Nap",
+      "cost": [
+       "Colorless"
+      ],
+      "damage": "",
+      "effect": "Heal 20 damage from this Pokémon."
+     },
+     {
+      "name": "Stampede",
+      "cost": [
+       "Psychic"
+      ],
+      "damage": "10"
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Darkness",
+      "value": "×2"
+     }
+    ],
+    "resistances": [
+     {
+      "type": "Fighting",
+      "value": "-30"
+     }
+    ],
+    "retreat": 1
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-096",
+   "fid": "probopass-9234a2",
+   "data": {
+    "key": "probopass-9234a2",
+    "tcgdexId": "me03-096",
+    "nameEn": "Probopass",
+    "nameId": "Probopass",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 140,
+    "types": [
+     "Fighting"
+    ],
+    "stage": "Stage1",
+    "evolveFrom": "Nosepass",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+     {
+      "name": "Rolling Rocks",
+      "cost": [
+       "Fighting",
+       "Fighting"
+      ],
+      "damage": "60"
+     },
+     {
+      "name": "Obliterating Nose",
+      "cost": [
+       "Fighting",
+       "Fighting",
+       "Fighting",
+       "Colorless"
+      ],
+      "damage": "260",
+      "effect": "Discard 3 Energy from this Pokémon."
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Grass",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 3
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-097",
+   "fid": "drapion-428cd2",
+   "data": {
+    "key": "drapion-428cd2",
+    "tcgdexId": "me03-097",
+    "nameEn": "Drapion",
+    "nameId": "Drapion",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 140,
+    "types": [
+     "Darkness"
+    ],
+    "stage": "Stage1",
+    "evolveFrom": "Skorupi",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+     {
+      "name": "Wrack Down",
+      "cost": [
+       "Darkness",
+       "Darkness"
+      ],
+      "damage": "60"
+     },
+     {
+      "name": "Hazardous Tail",
+      "cost": [
+       "Darkness",
+       "Darkness",
+       "Darkness"
+      ],
+      "damage": "100",
+      "effect": "This Pokémon also does 70 damage to itself. Your opponent's Active Pokémon is now Paralyzed and Poisoned."
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Fighting",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 3
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-098",
+   "fid": "doublade-0447bb",
+   "data": {
+    "key": "doublade-0447bb",
+    "tcgdexId": "me03-098",
+    "nameEn": "Doublade",
+    "nameId": "Doublade",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 100,
+    "types": [
+     "Metal"
+    ],
+    "stage": "Stage1",
+    "evolveFrom": "Honedge",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+     {
+      "name": "Weaponized Swords",
+      "cost": [
+       "Colorless",
+       "Colorless"
+      ],
+      "damage": "60×",
+      "effect": "Reveal any number of Honedge, Doublade, and Aegislash from your hand, and this attack does 60 damage for each card you revealed in this way."
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Fire",
+      "value": "×2"
+     }
+    ],
+    "resistances": [
+     {
+      "type": "Grass",
+      "value": "-30"
+     }
+    ],
+    "retreat": 2
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-099",
+   "fid": "raticate-75b670",
+   "data": {
+    "key": "raticate-75b670",
+    "tcgdexId": "me03-099",
+    "nameEn": "Raticate",
+    "nameId": "Raticate",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 90,
+    "types": [
+     "Colorless"
+    ],
+    "stage": "Stage1",
+    "evolveFrom": "Rattata",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+     {
+      "name": "Scrape Off",
+      "cost": [
+       "Colorless"
+      ],
+      "damage": "20",
+      "effect": "Before doing damage, discard all Pokémon Tools from your opponent's Active Pokémon."
+     },
+     {
+      "name": "Retaliatory Incisors",
+      "cost": [
+       "Colorless"
+      ],
+      "damage": "40×",
+      "effect": "This attack does 40 damage for each damage counter on all of your Benched Rattata."
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Fighting",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 1
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-100",
+   "fid": "decidueye-ex-206bb4",
+   "data": {
+    "key": "decidueye-ex-206bb4",
+    "tcgdexId": "me03-100",
+    "nameEn": "Decidueye ex",
+    "nameId": "Decidueye ex",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 320,
+    "types": [
+     "Grass"
+    ],
+    "stage": "Stage2",
+    "evolveFrom": "Dartrix",
+    "suffix": "ex",
+    "mega": false,
+    "abilities": [
+     {
+      "name": "Sniper's Eye",
+      "type": "Ability",
+      "effect": "If your opponent has exactly 4 cards in their hand, ignore all {C} Energy in the costs of attacks used by this Pokémon."
+     }
+    ],
+    "attacks": [
+     {
+      "name": "Crushing Arrow",
+      "cost": [
+       "Grass",
+       "Colorless",
+       "Colorless",
+       "Colorless"
+      ],
+      "damage": "240",
+      "effect": "Discard an Energy from your opponent's Active Pokémon."
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Fire",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 2
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-101",
+   "fid": "salazzle-ex-c0faaa",
+   "data": {
+    "key": "salazzle-ex-c0faaa",
+    "tcgdexId": "me03-101",
+    "nameEn": "Salazzle ex",
+    "nameId": "Salazzle ex",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 260,
+    "types": [
+     "Fire"
+    ],
+    "stage": "Stage1",
+    "evolveFrom": "Salandit",
+    "suffix": "ex",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+     {
+      "name": "Nasty Plot",
+      "cost": [
+       "Fire"
+      ],
+      "damage": "",
+      "effect": "Search your deck for up to 2 cards and put them into your hand. Then, shuffle your deck."
+     },
+     {
+      "name": "Dire Nails",
+      "cost": [
+       "Fire",
+       "Fire"
+      ],
+      "damage": "100",
+      "effect": "Your opponent's Active Pokémon is now Burned and Poisoned. Switch this Pokémon with 1 of your Benched Pokémon."
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Water",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 1
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-102",
+   "fid": "mega-starmie-ex-d0d493",
+   "data": {
+    "key": "mega-starmie-ex-d0d493",
+    "tcgdexId": "me03-102",
+    "nameEn": "Mega Starmie ex",
+    "nameId": "Mega Starmie ex",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 330,
+    "types": [
+     "Water"
+    ],
+    "stage": "Stage1",
+    "evolveFrom": "Staryu",
+    "suffix": "ex",
+    "mega": true,
+    "abilities": [],
+    "attacks": [
+     {
+      "name": "Jetting Blow",
+      "cost": [
+       "Water"
+      ],
+      "damage": "120",
+      "effect": "This attack also does 50 damage to 1 of your opponent's Benched Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)"
+     },
+     {
+      "name": "Nebula Beam",
+      "cost": [
+       "Colorless",
+       "Colorless",
+       "Colorless"
+      ],
+      "damage": "210",
+      "effect": "This attack's damage isn't affected by Weakness or Resistance, or by any effects on your opponent's Active Pokémon."
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Lightning",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 2
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-103",
+   "fid": "mega-clefable-ex-0628f9",
+   "data": {
+    "key": "mega-clefable-ex-0628f9",
+    "tcgdexId": "me03-103",
+    "nameEn": "Mega Clefable ex",
+    "nameId": "Mega Clefable ex",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 320,
+    "types": [
+     "Psychic"
+    ],
+    "stage": "Stage1",
+    "evolveFrom": "Clefairy",
+    "suffix": "ex",
+    "mega": true,
+    "abilities": [
+     {
+      "name": "Luminous Wing",
+      "type": "Ability",
+      "effect": "Prevent all effects of your opponent's Pokémon's Abilities done to this Pokémon."
+     }
+    ],
+    "attacks": [
+     {
+      "name": "Shooting Moons",
+      "cost": [
+       "Psychic",
+       "Psychic"
+      ],
+      "damage": "120+",
+      "effect": "You may discard up to 4 Energy cards from your hand, and this attack does 40 more damage for each card you discarded in this way."
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Metal",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 1
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-104",
+   "fid": "mega-zygarde-ex-397775",
+   "data": {
+    "key": "mega-zygarde-ex-397775",
+    "tcgdexId": "me03-104",
+    "nameEn": "Mega Zygarde ex",
+    "nameId": "Mega Zygarde ex",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 310,
+    "types": [
+     "Fighting"
+    ],
+    "stage": "Basic",
+    "suffix": "ex",
+    "mega": true,
+    "abilities": [],
+    "attacks": [
+     {
+      "name": "Gaia Wave",
+      "cost": [
+       "Fighting",
+       "Fighting",
+       "Fighting"
+      ],
+      "damage": "200",
+      "effect": "During your opponent's next turn, this Pokémon takes 30 less damage from attacks (after applying Weakness and Resistance)."
+     },
+     {
+      "name": "Nullifying Zero",
+      "cost": [
+       "Fighting",
+       "Fighting",
+       "Fighting",
+       "Fighting",
+       "Fighting"
+      ],
+      "damage": "",
+      "effect": "For each of your opponent's Pokémon, flip a coin. If heads, this attack does 150 damage to that Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)"
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Grass",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 2
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-105",
+   "fid": "yveltal-ex-8952ed",
+   "data": {
+    "key": "yveltal-ex-8952ed",
+    "tcgdexId": "me03-105",
+    "nameEn": "Yveltal ex",
+    "nameId": "Yveltal ex",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 210,
+    "types": [
+     "Darkness"
+    ],
+    "stage": "Basic",
+    "suffix": "ex",
+    "mega": false,
+    "abilities": [],
+    "attacks": [
+     {
+      "name": "Soul Destroyer",
+      "cost": [
+       "Darkness",
+       "Darkness",
+       "Colorless"
+      ],
+      "damage": "",
+      "effect": "Knock Out each of your opponent's Pokémon that has 50 HP or less remaining."
+     },
+     {
+      "name": "Dark Strike",
+      "cost": [
+       "Darkness",
+       "Darkness",
+       "Colorless"
+      ],
+      "damage": "210",
+      "effect": "During your next turn, this Pokémon can't use Dark Strike."
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Lightning",
+      "value": "×2"
+     }
+    ],
+    "resistances": [
+     {
+      "type": "Fighting",
+      "value": "-30"
+     }
+    ],
+    "retreat": 1
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-106",
+   "fid": "mega-skarmory-ex-a39f8a",
+   "data": {
+    "key": "mega-skarmory-ex-a39f8a",
+    "tcgdexId": "me03-106",
+    "nameEn": "Mega Skarmory ex",
+    "nameId": "Mega Skarmory ex",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 260,
+    "types": [
+     "Metal"
+    ],
+    "stage": "Basic",
+    "suffix": "ex",
+    "mega": true,
+    "abilities": [],
+    "attacks": [
+     {
+      "name": "Sonic Ripper",
+      "cost": [
+       "Metal",
+       "Metal",
+       "Colorless"
+      ],
+      "damage": "",
+      "effect": "Shuffle all Energy attached to this Pokémon into your deck, and this attack does 220 damage to 1 of your opponent's Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)"
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Lightning",
+      "value": "×2"
+     }
+    ],
+    "resistances": [
+     {
+      "type": "Fighting",
+      "value": "-30"
+     }
+    ],
+    "retreat": 0
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-107",
+   "fid": "meowth-ex-cf71fb",
+   "data": {
+    "key": "meowth-ex-cf71fb",
+    "tcgdexId": "me03-107",
+    "nameEn": "Meowth ex",
+    "nameId": "Meowth ex",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 170,
+    "types": [
+     "Colorless"
+    ],
+    "stage": "Basic",
+    "suffix": "ex",
+    "mega": false,
+    "abilities": [
+     {
+      "name": "Last-Ditch Catch",
+      "type": "Ability",
+      "effect": "Once during your turn, when you play this Pokémon from your hand onto your Bench, you may use this Ability. Search your deck for a Supporter card, reveal it, and put it into your hand. Then, shuffle your deck. You can't use more than 1 Ability that has \"Last-Ditch\" in its name each turn."
+     }
+    ],
+    "attacks": [
+     {
+      "name": "Tuck Tail",
+      "cost": [
+       "Colorless",
+       "Colorless",
+       "Colorless"
+      ],
+      "damage": "60",
+      "effect": "Put this Pokémon and all attached cards into your hand."
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Fighting",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 1
+   },
+   "status": "reviewed",
+   "builtin": "meowth-ex"
+  },
+  {
+   "id": "me03-108",
+   "fid": "energy-recycler-426fcc",
+   "data": {
+    "key": "energy-recycler-426fcc",
+    "tcgdexId": "me03-108",
+    "nameEn": "Energy Recycler",
+    "nameId": "Energy Recycler",
+    "regulationMark": "I",
+    "category": "Trainer",
+    "trainerType": "Item",
+    "aceSpec": false,
+    "effect": "Shuffle up to 5 Basic Energy cards from your discard pile into your deck."
+   },
+   "status": "reviewed",
+   "builtin": "energy-recycler"
+  },
+  {
+   "id": "me03-109",
+   "fid": "forest-of-vitality-c3851a",
+   "data": {
+    "key": "forest-of-vitality-c3851a",
+    "tcgdexId": "me03-109",
+    "nameEn": "Forest of Vitality",
+    "nameId": "Forest of Vitality",
+    "regulationMark": "I",
+    "category": "Trainer",
+    "trainerType": "Stadium",
+    "aceSpec": false,
+    "effect": "Each player's {G} Pokémon can evolve into {G} Pokémon during the turn they play those Pokémon, except during their first turn."
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-110",
+   "fid": "jacinthe-356e21",
+   "data": {
+    "key": "jacinthe-356e21",
+    "tcgdexId": "me03-110",
+    "nameEn": "Jacinthe",
+    "nameId": "Jacinthe",
+    "regulationMark": "J",
+    "category": "Trainer",
+    "trainerType": "Supporter",
+    "aceSpec": false,
+    "effect": "Heal 150 damage from 1 of your {P} Pokémon."
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-111",
+   "fid": "lumiose-city-c54541",
+   "data": {
+    "key": "lumiose-city-c54541",
+    "tcgdexId": "me03-111",
+    "nameEn": "Lumiose City",
+    "nameId": "Lumiose City",
+    "regulationMark": "J",
+    "category": "Trainer",
+    "trainerType": "Stadium",
+    "aceSpec": false,
+    "effect": "Once during each player's turn, that player may search their deck for a Basic Pokémon and put it onto their Bench. Then, that player shuffles their deck. If a player searches their deck in this way, their turn ends."
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-112",
+   "fid": "naveen-235860",
+   "data": {
+    "key": "naveen-235860",
+    "tcgdexId": "me03-112",
+    "nameEn": "Naveen",
+    "nameId": "Naveen",
+    "regulationMark": "J",
+    "category": "Trainer",
+    "trainerType": "Supporter",
+    "aceSpec": false,
+    "effect": "Draw cards until you have 5 cards in your hand. Before drawing cards, you may discard any number of cards from your hand. (If you can't draw any cards in this way, you can't use this card.)"
+   },
+   "status": "reviewed",
+   "builtin": "naveen"
+  },
+  {
+   "id": "me03-113",
+   "fid": "poke-pad-a42e63",
+   "data": {
+    "key": "poke-pad-a42e63",
+    "tcgdexId": "me03-113",
+    "nameEn": "Poké Pad",
+    "nameId": "Poké Pad",
+    "regulationMark": "J",
+    "category": "Trainer",
+    "trainerType": "Item",
+    "aceSpec": false,
+    "effect": "Search your deck for a Pokémon that doesn't have a Rule Box, reveal it, and put it into your hand. Then, shuffle your deck. (Pokémon ex, Pokémon V, etc. have Rule Boxes.)"
+   },
+   "status": "reviewed",
+   "builtin": "poke-pad"
+  },
+  {
+   "id": "me03-114",
+   "fid": "rosas-encouragement-ee9589",
+   "data": {
+    "key": "rosas-encouragement-ee9589",
+    "tcgdexId": "me03-114",
+    "nameEn": "Rosa's Encouragement",
+    "nameId": "Rosa's Encouragement",
+    "regulationMark": "J",
+    "category": "Trainer",
+    "trainerType": "Supporter",
+    "aceSpec": false,
+    "effect": "You can use this card only if you have more Prize cards remaining than your opponent. Attach up to 2 Basic Energy cards from your discard pile to 1 of your Stage 2 Pokémon."
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-115",
+   "fid": "sacred-ash-da924d",
+   "data": {
+    "key": "sacred-ash-da924d",
+    "tcgdexId": "me03-115",
+    "nameEn": "Sacred Ash",
+    "nameId": "Sacred Ash",
+    "regulationMark": "I",
+    "category": "Trainer",
+    "trainerType": "Item",
+    "aceSpec": false,
+    "effect": "Shuffle up to 5 Pokémon from your discard pile into your deck."
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-116",
+   "fid": "tarragon-349c52",
+   "data": {
+    "key": "tarragon-349c52",
+    "tcgdexId": "me03-116",
+    "nameEn": "Tarragon",
+    "nameId": "Tarragon",
+    "regulationMark": "J",
+    "category": "Trainer",
+    "trainerType": "Supporter",
+    "aceSpec": false,
+    "effect": "Put up to 4 in any combination of {F} Pokémon and Basic {F} Energy cards from your discard pile into your hand."
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-117",
+   "fid": "wondrous-patch-7a4307",
+   "data": {
+    "key": "wondrous-patch-7a4307",
+    "tcgdexId": "me03-117",
+    "nameEn": "Wondrous Patch",
+    "nameId": "Wondrous Patch",
+    "regulationMark": "I",
+    "category": "Trainer",
+    "trainerType": "Item",
+    "aceSpec": false,
+    "effect": "Attach a Basic {P} Energy card from your discard pile to 1 of your Benched {P} Pokémon."
+   },
+   "status": "reviewed",
+   "builtin": "wondrous-patch"
+  },
+  {
+   "id": "me03-118",
+   "fid": "mega-starmie-ex-d0d493",
+   "data": {
+    "key": "mega-starmie-ex-d0d493",
+    "tcgdexId": "me03-118",
+    "nameEn": "Mega Starmie ex",
+    "nameId": "Mega Starmie ex",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 330,
+    "types": [
+     "Water"
+    ],
+    "stage": "Stage1",
+    "evolveFrom": "Staryu",
+    "suffix": "ex",
+    "mega": true,
+    "abilities": [],
+    "attacks": [
+     {
+      "name": "Jetting Blow",
+      "cost": [
+       "Water"
+      ],
+      "damage": "120",
+      "effect": "This attack also does 50 damage to 1 of your opponent's Benched Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)"
+     },
+     {
+      "name": "Nebula Beam",
+      "cost": [
+       "Colorless",
+       "Colorless",
+       "Colorless"
+      ],
+      "damage": "210",
+      "effect": "This attack's damage isn't affected by Weakness or Resistance, or by any effects on your opponent's Active Pokémon."
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Lightning",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 2
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-119",
+   "fid": "mega-clefable-ex-0628f9",
+   "data": {
+    "key": "mega-clefable-ex-0628f9",
+    "tcgdexId": "me03-119",
+    "nameEn": "Mega Clefable ex",
+    "nameId": "Mega Clefable ex",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 320,
+    "types": [
+     "Psychic"
+    ],
+    "stage": "Stage1",
+    "evolveFrom": "Clefairy",
+    "suffix": "ex",
+    "mega": true,
+    "abilities": [
+     {
+      "name": "Luminous Wing",
+      "type": "Ability",
+      "effect": "Prevent all effects of your opponent's Pokémon's Abilities done to this Pokémon."
+     }
+    ],
+    "attacks": [
+     {
+      "name": "Shooting Moons",
+      "cost": [
+       "Psychic",
+       "Psychic"
+      ],
+      "damage": "120+",
+      "effect": "You may discard up to 4 Energy cards from your hand, and this attack does 40 more damage for each card you discarded in this way."
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Metal",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 1
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-120",
+   "fid": "mega-zygarde-ex-397775",
+   "data": {
+    "key": "mega-zygarde-ex-397775",
+    "tcgdexId": "me03-120",
+    "nameEn": "Mega Zygarde ex",
+    "nameId": "Mega Zygarde ex",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 310,
+    "types": [
+     "Fighting"
+    ],
+    "stage": "Basic",
+    "suffix": "ex",
+    "mega": true,
+    "abilities": [],
+    "attacks": [
+     {
+      "name": "Gaia Wave",
+      "cost": [
+       "Fighting",
+       "Fighting",
+       "Fighting"
+      ],
+      "damage": "200",
+      "effect": "During your opponent's next turn, this Pokémon takes 30 less damage from attacks (after applying Weakness and Resistance)."
+     },
+     {
+      "name": "Nullifying Zero",
+      "cost": [
+       "Fighting",
+       "Fighting",
+       "Fighting",
+       "Fighting",
+       "Fighting"
+      ],
+      "damage": "",
+      "effect": "For each of your opponent's Pokémon, flip a coin. If heads, this attack does 150 damage to that Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)"
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Grass",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 2
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-121",
+   "fid": "meowth-ex-cf71fb",
+   "data": {
+    "key": "meowth-ex-cf71fb",
+    "tcgdexId": "me03-121",
+    "nameEn": "Meowth ex",
+    "nameId": "Meowth ex",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 170,
+    "types": [
+     "Colorless"
+    ],
+    "stage": "Basic",
+    "suffix": "ex",
+    "mega": false,
+    "abilities": [
+     {
+      "name": "Last-Ditch Catch",
+      "type": "Ability",
+      "effect": "Once during your turn, when you play this Pokémon from your hand onto your Bench, you may use this Ability. Search your deck for a Supporter card, reveal it, and put it into your hand. Then, shuffle your deck. You can't use more than 1 Ability that has \"Last-Ditch\" in its name each turn."
+     }
+    ],
+    "attacks": [
+     {
+      "name": "Tuck Tail",
+      "cost": [
+       "Colorless",
+       "Colorless",
+       "Colorless"
+      ],
+      "damage": "60",
+      "effect": "Put this Pokémon and all attached cards into your hand."
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Fighting",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 1
+   },
+   "status": "reviewed",
+   "builtin": "meowth-ex"
+  },
+  {
+   "id": "me03-122",
+   "fid": "jacinthe-356e21",
+   "data": {
+    "key": "jacinthe-356e21",
+    "tcgdexId": "me03-122",
+    "nameEn": "Jacinthe",
+    "nameId": "Jacinthe",
+    "regulationMark": "J",
+    "category": "Trainer",
+    "trainerType": "Supporter",
+    "aceSpec": false,
+    "effect": "Heal 150 damage from 1 of your {P} Pokémon."
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-123",
+   "fid": "rosas-encouragement-ee9589",
+   "data": {
+    "key": "rosas-encouragement-ee9589",
+    "tcgdexId": "me03-123",
+    "nameEn": "Rosa's Encouragement",
+    "nameId": "Rosa's Encouragement",
+    "regulationMark": "J",
+    "category": "Trainer",
+    "trainerType": "Supporter",
+    "aceSpec": false,
+    "effect": "You can use this card only if you have more Prize cards remaining than your opponent. Attach up to 2 Basic Energy cards from your discard pile to 1 of your Stage 2 Pokémon."
+   },
+   "status": "missing"
+  },
+  {
+   "id": "me03-124",
+   "fid": "mega-zygarde-ex-397775",
+   "data": {
+    "key": "mega-zygarde-ex-397775",
+    "tcgdexId": "me03-124",
+    "nameEn": "Mega Zygarde ex",
+    "nameId": "Mega Zygarde ex",
+    "regulationMark": "J",
+    "category": "Pokemon",
+    "hp": 310,
+    "types": [
+     "Fighting"
+    ],
+    "stage": "Basic",
+    "suffix": "ex",
+    "mega": true,
+    "abilities": [],
+    "attacks": [
+     {
+      "name": "Gaia Wave",
+      "cost": [
+       "Fighting",
+       "Fighting",
+       "Fighting"
+      ],
+      "damage": "200",
+      "effect": "During your opponent's next turn, this Pokémon takes 30 less damage from attacks (after applying Weakness and Resistance)."
+     },
+     {
+      "name": "Nullifying Zero",
+      "cost": [
+       "Fighting",
+       "Fighting",
+       "Fighting",
+       "Fighting",
+       "Fighting"
+      ],
+      "damage": "",
+      "effect": "For each of your opponent's Pokémon, flip a coin. If heads, this attack does 150 damage to that Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)"
+     }
+    ],
+    "weaknesses": [
+     {
+      "type": "Grass",
+      "value": "×2"
+     }
+    ],
+    "resistances": [],
+    "retreat": 2
+   },
+   "status": "missing"
+  }
+ ]
+}

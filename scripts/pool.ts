@@ -1,0 +1,399 @@
+/**
+ * Card pool pipeline (C3, DESIGN §13.4). One command, several steps:
+ *
+ *   npm run pool -- ingest [setId…]        TCGdex → cards/<set>.json (keeps drafts)
+ *   npm run pool -- prompt <setId> [size]  batch prompts for undrafted cards → .cache/pool/prompts/
+ *   npm run pool -- check <drafts.json…>   dry run: L0–L3 on drafts, prints the render-back
+ *   npm run pool -- import <drafts.json…>  accept LLM drafts, verify them, store them
+ *   npm run pool -- verify [setId…]        re-run L0–L3 on every drafted card
+ *   npm run pool -- review <fid> approve | reject <need…>   human verdict (L5)
+ *   npm run pool -- report                 cards/REPORT.md: coverage + ranked primitive backlog
+ *
+ * Card scripts live once per functional id (fid): a reprint in a later set
+ * reuses the script of the first printing that has one.
+ */
+
+import { createHash } from "node:crypto";
+import { existsSync } from "node:fs";
+import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
+import type { CardData } from "@/data/card-data";
+import cardsJson from "@/data/generated/cards.json";
+import { SCRIPTS } from "../src/engine/effects/cards";
+import { cardScriptSchema } from "../src/engine/effects/registry";
+import type { CardScript } from "../src/engine/effects/types";
+import {
+  canonical, cardText, fidOf, fromTcgdex, STANDARD_MARKS, statusOf, textUnits,
+  type PoolRecord, type SetFile, type TcgdexCard,
+} from "../src/engine/platform/pool";
+
+const ROOT = path.resolve(__dirname, "..");
+const STORE = path.join(ROOT, "cards");
+const CACHE = path.join(ROOT, ".cache/pool");
+const TCGDEX = "https://api.tcgdex.net/v2/en";
+
+/** Sets with H/I/J cards, oldest first (release order decides which printing holds a script). */
+const DEFAULT_SETS = [
+  "svp", "sv05", "sv06", "sv06.5", "sv07", "sv08", "sv08.5", "sv09", "sv10",
+  "sv10.5w", "sv10.5b", "me01", "mep", "me02", "me02.5", "me03", "me04", "me05", "me06", "30th",
+];
+
+// ------------------------------------------------------------------ I/O
+
+async function fetchJson<T>(url: string): Promise<T> {
+  const file = path.join(CACHE, "http", createHash("sha1").update(url).digest("hex"));
+  try {
+    return JSON.parse(await readFile(file, "utf8")) as T;
+  } catch {}
+  let last: unknown;
+  for (let attempt = 0; attempt < 5; attempt++) {
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`HTTP ${res.status} ${url}`);
+      const text = await res.text();
+      await mkdir(path.dirname(file), { recursive: true });
+      await writeFile(file, text);
+      return JSON.parse(text) as T;
+    } catch (e) {
+      last = e;
+      await new Promise((r) => setTimeout(r, 500 * 2 ** attempt));
+    }
+  }
+  throw last;
+}
+
+async function mapLimit<T, R>(items: T[], n: number, fn: (x: T) => Promise<R>): Promise<R[]> {
+  const out: R[] = new Array(items.length);
+  let next = 0;
+  await Promise.all(Array.from({ length: n }, async () => {
+    while (next < items.length) {
+      const i = next++;
+      out[i] = await fn(items[i]);
+    }
+  }));
+  return out;
+}
+
+const setPath = (id: string) => path.join(STORE, `${id}.json`);
+
+async function loadSet(id: string): Promise<SetFile | null> {
+  if (!existsSync(setPath(id))) return null;
+  return JSON.parse(await readFile(setPath(id), "utf8")) as SetFile;
+}
+
+async function saveSet(f: SetFile): Promise<void> {
+  await mkdir(STORE, { recursive: true });
+  for (const r of f.cards) r.status = statusOf(r);
+  await writeFile(setPath(f.set.id), JSON.stringify(f, null, 1) + "\n");
+}
+
+/** Every stored set, in release order. */
+async function loadAll(): Promise<SetFile[]> {
+  if (!existsSync(STORE)) return [];
+  const ids = (await readdir(STORE)).filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -5));
+  const sets = (await Promise.all(ids.map(loadSet))).filter((f): f is SetFile => !!f);
+  return sets.sort((a, b) => (a.set.releaseDate ?? "").localeCompare(b.set.releaseDate ?? "") || a.set.id.localeCompare(b.set.id));
+}
+
+/** fid → key of the hand-written script that covers the same card (or a vanilla built-in). */
+function builtinByFid(): Map<string, string> {
+  const m = new Map<string, string>();
+  for (const c of Object.values(cardsJson) as unknown as CardData[]) {
+    if (SCRIPTS[c.key] || !textUnits(c).length) m.set(fidOf(c), c.key);
+  }
+  return m;
+}
+
+// ------------------------------------------------------------------ ingest
+
+async function ingest(ids: string[]) {
+  const builtin = builtinByFid();
+  for (const id of ids) {
+    const set = await fetchJson<{ id: string; name: string; releaseDate?: string; cards: { id: string }[] }>(`${TCGDEX}/sets/${id}`);
+    const full = await mapLimit(set.cards, 4, (b) => fetchJson<TcgdexCard>(`${TCGDEX}/cards/${b.id}`));
+    const old = new Map((await loadSet(id))?.cards.map((r) => [r.id, r]) ?? []);
+    const cards: PoolRecord[] = [];
+    let skipped = 0;
+    for (const c of full) {
+      const data = fromTcgdex(c);
+      const basicEnergy = data.category === "Energy" && data.energyType === "Basic";
+      if (!basicEnergy && !STANDARD_MARKS.includes(c.regulationMark ?? "")) {
+        skipped++;
+        continue;
+      }
+      const prev = old.get(c.id);
+      // Drafting state survives a re-ingest only while the card's rules are unchanged.
+      const keep = prev && prev.fid === data.key
+        ? { script: prev.script, source: prev.source, verdict: prev.verdict, missing: prev.missing, note: prev.note, verify: prev.verify, status: prev.status }
+        : { status: "missing" as const };
+      const b = builtin.get(data.key);
+      cards.push(clean({ id: c.id, fid: data.key, data, ...keep, ...(b ? { builtin: b } : {}) }));
+    }
+    await saveSet({ set: { id: set.id, name: set.name, releaseDate: set.releaseDate }, cards });
+    console.log(`${id}: ${cards.length} printings stored${skipped ? `, ${skipped} skipped (not H/I/J)` : ""}`);
+  }
+}
+
+/** Drop undefined fields so the JSON stays tidy. */
+const clean = <T extends object>(o: T): T => JSON.parse(JSON.stringify(o)) as T;
+
+// ------------------------------------------------------------------ prompt
+
+/** Hand-written scripts shown to the drafter as examples: one of each shape. */
+const GOLDEN = [
+  "ultra-ball", "bosss-orders", "rare-candy", "lillies-determination", "night-stretcher",
+  "heros-cape", "maximum-belt", "telepathic-psychic-energy",
+  "mega-charizard-x-ex", "mega-gardevoir-ex", "fezandipiti-ex", "munkidori", "keldeo-ex", "mega-dragonite-ex", "pecharunt-ex", "jellicent-ex",
+];
+
+function goldenBlock(): string {
+  return GOLDEN.filter((k) => SCRIPTS[k]).map((k) => {
+    const c = (cardsJson as unknown as Record<string, CardData>)[k];
+    return `### ${c.nameEn}\n${cardText(c).join("\n")}\n\`\`\`json\n${JSON.stringify(SCRIPTS[k])}\n\`\`\``;
+  }).join("\n\n");
+}
+
+const INSTRUCTIONS = `You translate Pokémon TCG card text into a JSON effect DSL for a game engine.
+
+For every card below, output one object:
+  { "fid": string, "verdict": "full" | "partial" | "unsupported", "script": CardScript | null, "missing": string[], "note"?: string }
+
+Rules:
+- "script" must validate against the JSON Schema below. Use only primitives that exist there.
+- Attacks are keyed by their index ("0", "1") as printed. An attack with only printed damage and no text needs no entry. Printed damage is NOT dealt automatically when an attack has a script: include a mainDamage step (amount = the printed number) unless the text replaces it.
+- Abilities are matched by exact name. Trainer text → "trainer" (Item/Supporter), "tool" (Pokémon Tool), "stadium" (Stadium); Special Energy → "energy".
+- Keep the text order where it matters (damage before "discard 2 Energy from this Pokémon").
+- "Search your deck … Then, shuffle your deck" needs an explicit shuffleDeck step only where the examples use one.
+- Trainers that can't be played without a target are handled by the engine (a leading choose with min ≥ 1 blocks play). Don't add a cond for that.
+- verdict "full" only when every sentence of the card is expressed exactly. If any part needs a primitive that doesn't exist, use "partial" (script covers the rest) or "unsupported" (script null), and list each missing capability in "missing" as a short generic phrase, e.g. "evolve from deck", "prevent damage from Basic Pokémon next turn", "attack copies another attack". Never approximate a missing rule with the "closest" primitive: say partial instead.
+- Output ONLY a JSON array of these objects, nothing else.`;
+
+async function prompt(setId: string, size: number) {
+  const sets = await loadAll();
+  const canon = canonical(sets);
+  const f = sets.find((s) => s.set.id === setId);
+  if (!f) throw new Error(`No stored set ${setId}: run ingest first`);
+  // Only the printing that is canonical for its fid, with text, no script yet.
+  const todo = f.cards.filter((r) => canon.get(r.fid) === r && !r.builtin && !r.script && textUnits(r.data).length);
+  const schema = JSON.stringify(cardScriptSchema());
+  const dir = path.join(CACHE, "prompts");
+  await mkdir(dir, { recursive: true });
+  const files: string[] = [];
+  for (let i = 0; i < todo.length; i += size) {
+    const batch = todo.slice(i, i + size);
+    const cards = batch.map((r) => `### fid: ${r.fid}\n${cardText(r.data).join("\n")}`).join("\n\n");
+    const body = `${INSTRUCTIONS}\n\n## JSON Schema (CardScript)\n\n${schema}\n\n## Examples (hand-written, verified)\n\n${goldenBlock()}\n\n## Cards to translate (${batch.length})\n\n${cards}\n`;
+    const file = path.join(dir, `${setId}-${String(i / size + 1).padStart(2, "0")}.md`);
+    await writeFile(file, body);
+    files.push(file);
+  }
+  console.log(`${todo.length} cards to draft in ${files.length} batch(es):\n${files.join("\n")}`);
+}
+
+// ------------------------------------------------------------------ verify / import
+
+interface Draft { fid: string; verdict: "full" | "partial" | "unsupported"; script: CardScript | null; missing?: string[]; note?: string }
+
+async function verifyRecords(sets: SetFile[], only?: Set<string>) {
+  const { verifyCard } = await import("../src/engine/platform/verify");
+  let n = 0;
+  for (const f of sets) {
+    for (const r of f.cards) {
+      if (!r.script || r.builtin || (only && !only.has(r.fid))) continue;
+      r.verify = verifyCard(r.data, r.script);
+      r.status = statusOf(r);
+      n++;
+    }
+  }
+  return n;
+}
+
+async function importDrafts(files: string[]) {
+  const sets = await loadAll();
+  const canon = canonical(sets);
+  const touched = new Set<string>();
+  const dirty = new Set<SetFile>();
+  for (const file of files) {
+    const drafts = JSON.parse(await readFile(file, "utf8")) as Draft[];
+    for (const d of drafts) {
+      const r = canon.get(d.fid);
+      if (!r) {
+        console.warn(`  ? unknown fid ${d.fid} (${file})`);
+        continue;
+      }
+      if (r.builtin) continue;
+      r.script = d.script ?? undefined;
+      r.verdict = d.verdict;
+      r.missing = d.missing?.length ? d.missing : undefined;
+      r.note = d.note || undefined;
+      r.source = "llm";
+      if (r.status === "reviewed") r.status = "drafted"; // a new draft needs a new review
+      touched.add(d.fid);
+      dirty.add(sets.find((s) => s.cards.includes(r))!);
+    }
+  }
+  await verifyRecords(sets, touched);
+  for (const f of dirty) await saveSet(f);
+  console.log(`imported ${touched.size} drafts into ${[...dirty].map((f) => f.set.id).join(", ")}`);
+  printSummary(sets.filter((f) => dirty.has(f)), touched);
+}
+
+/** Dry run for a drafter: L0–L3 on a drafts file, nothing stored. */
+async function checkDrafts(files: string[]) {
+  const { verifyCard } = await import("../src/engine/platform/verify");
+  const canon = canonical(await loadAll());
+  let bad = 0;
+  for (const file of files) {
+    for (const d of JSON.parse(await readFile(file, "utf8")) as Draft[]) {
+      const r = canon.get(d.fid);
+      if (!r) {
+        console.log(`✗ ${d.fid}: unknown fid`);
+        bad++;
+        continue;
+      }
+      if (!d.script) {
+        console.log(`· ${d.fid} [${d.verdict}] no script — needs: ${(d.missing ?? []).join("; ")}`);
+        continue;
+      }
+      const v = verifyCard(r.data, d.script);
+      const errs = [...v.l0.map((x) => `L0 ${x}`), ...v.l1.map((x) => `L1 ${x}`), ...v.l3.map((x) => `L3 ${x}`)];
+      if (errs.length) bad++;
+      console.log(`${errs.length ? "✗" : v.l2.length ? "~" : "✓"} ${d.fid} [${d.verdict}]`);
+      for (const x of [...errs, ...v.l2.map((w) => `L2 ${w}`)]) console.log(`    ${x}`);
+      console.log(`    render: ${v.rendered.join(" | ")}`);
+    }
+  }
+  console.log(bad ? `\n${bad} draft(s) with errors` : "\nno errors");
+  process.exitCode = bad ? 1 : 0;
+}
+
+async function verifyCmd(ids: string[]) {
+  const all = await loadAll();
+  const sets = ids.length ? all.filter((f) => ids.includes(f.set.id)) : all;
+  const n = await verifyRecords(sets);
+  for (const f of sets) await saveSet(f);
+  console.log(`verified ${n} scripted cards`);
+  printSummary(sets);
+}
+
+function printSummary(sets: SetFile[], only?: Set<string>) {
+  for (const f of sets) {
+    for (const r of f.cards) {
+      if (!r.verify || (only && !only.has(r.fid))) continue;
+      const v = r.verify;
+      const errs = [...v.l0.map((x) => `L0 ${x}`), ...v.l1.map((x) => `L1 ${x}`), ...v.l3.map((x) => `L3 ${x}`)];
+      const warns = v.l2.map((x) => `L2 ${x}`);
+      if (!errs.length && !warns.length) continue;
+      console.log(`  ${errs.length ? "✗" : "~"} ${r.fid} [${r.verdict}]`);
+      for (const e of [...errs, ...warns].slice(0, 6)) console.log(`      ${e}`);
+    }
+  }
+}
+
+/**
+ * L5, the human step: `review <fid> approve` marks a verified/drafted script
+ * as reviewed (legal for the deck builder); `review <fid> reject <need…>`
+ * sends it back as partial, with what it needs in `missing`.
+ */
+async function review(fid: string, verdict: string, needs: string[]) {
+  const sets = await loadAll();
+  const r = canonical(sets).get(fid);
+  if (!r?.script) throw new Error(`No drafted script for ${fid}`);
+  if (verdict === "approve") {
+    r.status = "reviewed";
+  } else if (verdict === "reject") {
+    r.verdict = "partial";
+    r.status = "drafted";
+    r.missing = [...new Set([...(r.missing ?? []), ...needs])];
+    if (needs.length) r.note = `review: ${needs.join("; ")}`;
+  } else throw new Error(`review verdict must be approve or reject, got ${verdict}`);
+  await saveSet(sets.find((f) => f.cards.includes(r))!);
+  console.log(`${fid}: ${statusOf(r)}${r.missing ? ` (needs: ${r.missing.join("; ")})` : ""}`);
+}
+
+// ------------------------------------------------------------------ report
+
+async function report() {
+  const sets = await loadAll();
+  const canon = [...canonical(sets).values()];
+  const legal = canon.filter((r) => r.data.category === "Energy" || STANDARD_MARKS.includes(r.data.regulationMark ?? ""));
+  const order = ["reviewed", "verified", "drafted", "vanilla", "unsupported", "missing"] as const;
+  const count = (rs: PoolRecord[]) => Object.fromEntries(order.map((s) => [s, rs.filter((r) => statusOf(r) === s).length]));
+  const playable = (rs: PoolRecord[]) => rs.filter((r) => ["reviewed", "verified", "vanilla"].includes(statusOf(r))).length;
+  const row = (label: string, rs: PoolRecord[]) => {
+    const c = count(rs);
+    return `| ${label} | ${rs.length} | ${order.map((s) => c[s]).join(" | ")} | **${playable(rs)}** (${rs.length ? Math.round((100 * playable(rs)) / rs.length) : 0}%) |`;
+  };
+  const head = `| | cards | ${order.join(" | ")} | playable |\n|---|---|${order.map(() => "---").join("|")}|---|`;
+
+  const lines: string[] = [
+    "# Card pool report",
+    "",
+    "Generated by `npm run pool -- report`. Counts are distinct cards (reprints share one script).",
+    "Playable = reviewed + verified (L0–L3 clean, verdict full) + vanilla.",
+    "",
+    "## Standard (H/I/J)",
+    "",
+    head,
+    row("all", legal),
+    ...(["Pokemon", "Trainer", "Energy"] as const).map((cat) => row(cat, legal.filter((r) => r.data.category === cat))),
+    ...STANDARD_MARKS.map((m) => row(`mark ${m}`, legal.filter((r) => r.data.regulationMark === m))),
+    "",
+    "## Per set (first printing of each card)",
+    "",
+    head,
+    ...sets.map((f) => row(`${f.set.id} ${f.set.name}`, canon.filter((r) => f.cards.includes(r)))),
+    "",
+  ];
+
+  // Backlog: every drafted/unsupported card's `missing`, ranked by how many cards wait on it.
+  const need = new Map<string, Set<string>>();
+  for (const r of legal) for (const m of r.missing ?? []) {
+    const k = m.toLowerCase().replace(/\s+/g, " ").trim();
+    if (!need.has(k)) need.set(k, new Set());
+    need.get(k)!.add(r.data.nameEn);
+  }
+  const ranked = [...need.entries()].sort((a, b) => b[1].size - a[1].size || a[0].localeCompare(b[0]));
+  const drafted = legal.filter((r) => r.script || r.verdict).length;
+  lines.push(
+    "## Primitive backlog",
+    "",
+    `From the \`missing\` lists of ${drafted} drafted cards; ranked by cards waiting (meta weight comes later). Phrases are the drafter's, unmerged.`,
+    "",
+    "| # | needs | cards | examples |",
+    "|---|---|---|---|",
+    ...ranked.map(([k, names], i) => `| ${i + 1} | ${k} | ${names.size} | ${[...names].slice(0, 4).join(", ")} |`),
+    "",
+  );
+
+  // Verification flags a reviewer should look at.
+  const flagged = legal.filter((r) => r.verify && (r.verify.l0.length || r.verify.l1.length || r.verify.l3.length));
+  lines.push("## Failing verification", "", ...(flagged.length ? flagged.map((r) => {
+    const v = r.verify!;
+    return `- **${r.data.nameEn}** \`${r.fid}\`: ${[...v.l0.map((x) => `L0 ${x}`), ...v.l1.map((x) => `L1 ${x}`), ...v.l3.map((x) => `L3 ${x}`)].slice(0, 3).join("; ")}`;
+  }) : ["(none)"]), "");
+
+  await writeFile(path.join(STORE, "REPORT.md"), lines.join("\n"));
+  console.log(lines.slice(0, 16).join("\n"));
+  console.log(`… written to cards/REPORT.md`);
+}
+
+// ------------------------------------------------------------------ main
+
+async function main() {
+  const [cmd, ...args] = process.argv.slice(2);
+  if (cmd === "ingest") return ingest(args.length ? args : DEFAULT_SETS);
+  if (cmd === "prompt") return prompt(args[0], Number(args[1] ?? 25));
+  if (cmd === "import") return importDrafts(args);
+  if (cmd === "check") return checkDrafts(args);
+  if (cmd === "verify") return verifyCmd(args);
+  if (cmd === "report") return report();
+  if (cmd === "review") return review(args[0], args[1], args.slice(2));
+  console.log("usage: npm run pool -- ingest [set…] | prompt <set> [size] | check <file…> | import <file…> | verify [set…] | review <fid> approve|reject <need…> | report");
+  process.exit(1);
+}
+
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

@@ -218,7 +218,7 @@ Catatan jujur: angka golden adalah **batas atas**. DSL dibuat persis untuk 64 ka
 | M3 | Room server (tidak berubah) |
 | C1 ✅ | Registry primitif + `describe()` + JSON Schema; aturan playability umum (§13.3.3); op bench-damage, coin flip, timed defensive effects (paling sering di `missing`) — lihat §13.6 |
 | C2 ✅ | Engine §6 (event bus, layers/suppression, Stadium) — lihat §13.7 |
-| C3 | Pipeline §13.4 untuk seluruh H/I/J; laporan cakupan + backlog primitif |
+| C3 🟡 | Pipeline §13.4 untuk seluruh H/I/J; laporan cakupan + backlog primitif — pipeline ✅ dan ingest seluruh H/I/J ✅; draft LLM baru 1 set pilot (sv06.5), lihat §13.8 |
 | C4 | Card pack berversi + deck builder "playable only" |
 | C5+ | Kerjakan backlog primitif menurut peringkat meta |
 
@@ -251,3 +251,32 @@ Cakupan: §6.2 (event bus), §6.3 (sebagian: efek yang menempel ke Pokémon), §
 - Test: `effects/rules.test.ts` (18 test) dengan kartu Stadium sintetis. Helper `withScript`/`run` pindah ke `testkit.ts`. Total 217 test lulus, coverage 64/64, `npm run sim -- 20` tanpa pelanggaran.
 - Belum: tombol UI untuk `useStadium` (engine dan `legal` sudah siap; chip hanya menampilkan); sim acak belum menyentuh trigger/Stadium karena 4 deck produk tidak punya kartunya; "prevent all effects of attacks" dan efek berdurasi yang ditaruh di pemain (bukan Pokémon).
 
+### 13.8 Status C3 (2026-12-16) 🟡 pipeline ✅, pilot 1 set
+
+Perintah tunggal `npm run pool -- <langkah>` (`scripts/pool.ts`); logika murni di `src/engine/platform/` (`pool.ts`, `verify.ts`).
+
+- **Ingest** (`pool -- ingest [set…]`): TCGdex REST (cache di `.cache/pool/`) → `cards/<set>.json`, 20 set (svp, sv05–sv10.5, me01–me06, mep, 30th), hanya tanda regulasi H/I/J + Energi dasar. Menyimpang dari §4 (`cards/<set>/<no>.json`): **satu file per set** (3.384 printing; diff tetap per kartu karena JSON ber-indentasi). Draf yang sudah ada dipertahankan saat re-ingest selama aturan kartunya tidak berubah.
+- **Identitas fungsional** `fid` = `slug(nama)-hash6(semua field aturan)`: reprint dan alt art berbagi satu skrip (2.291 kartu berbeda dari 3.384 printing). Skrip disimpan sekali di printing pertama (urutan rilis); 57 kartu otomatis tertaut ke skrip tulis-tangan (`builtin`) karena fid-nya sama.
+- **Prompt batch** (`pool -- prompt <set> [n]`): instruksi + JSON Schema dari registry + 16 skrip golden + teks kartu yang belum punya skrip → `.cache/pool/prompts/`. Format jawaban seperti spike: `{ fid, verdict, script, missing[], note }`.
+- **Verifikasi** (`pool -- check` untuk drafter, `pool -- import` menyimpan, `pool -- verify` mengulang):
+  - L0: skema, referensi var (urutan eksekusi; `forEach` mengikat var-nya untuk badan), unit teks yang tak tercakup.
+  - L1: tiap attack/Ability (activated; onBench dengan memainkan dari tangan)/Trainer/Tool/Stadium/Energi dijalankan di papan sintetis lewat engine asli dengan 3 kebijakan jawaban, plus 3 playout acak 40 aksi. Gagal = throw, aksi legal ditolak, invarian, atau kartu muncul/hilang (konservasi per pemain).
+  - L2: render-balik `describeScript` dibanding teks: angka dan kata kunci (coin, Bench, discard, kondisi khusus, …) yang tidak kembali. Peringatan untuk reviewer.
+  - L3: kalimat yang dikenali jadi assertion atas run L1: "Draw N", search → shuffle, "Heal N", "is now X", "N damage to itself", bench damage, discard Energy, damage tercetak mengenai Active lawan. Kalimat dengan flip/if/may/up to/choose dilewati (konservatif).
+  - **Kalibrasi**: ke-57 skrip tulis-tangan lolos L0/L1/L3 tanpa alarm palsu (jadi test). Test juga membuktikan L3 menangkap kesalahan kelas spike (bench damage via `mainDamage`, lupa damage tercetak, draw kurang).
+- **Status** `missing → drafted → verified → reviewed` (+ `vanilla`, `unsupported`). `verified` = L0/L1/L3 bersih + semua unit tercakup + verdict `full`. **L5**: `pool -- review <fid> approve | reject <kebutuhan…>`.
+- **Laporan** (`pool -- report` → `cards/REPORT.md`): cakupan Standard per kategori/tanda/set (kartu berbeda) + backlog primitif berperingkat dari `missing[]` (jumlah kartu; bobot meta menyusul).
+
+**Pilot sv06.5 Shrouded Fable** (57 kartu dari 65 milik set ini; 3 subagent Sonnet, ±40 detik per batch 20 kartu, drafter memakai `pool -- check` sendiri):
+
+| | |
+|---|---|
+| full | 23 → semua lolos L0–L3 → 22 `verified` |
+| partial | 25 (script mencakup sebagian; kebutuhan di `missing`) |
+| unsupported | 10 (termasuk 1 partial tanpa skrip) |
+| Review manual 23 "full" | **22 benar, 1 salah**: Academy at Night "put on top of their deck" ditulis `move to: "deck"` (= **bawah** deck; DSL belum punya tujuan "atas deck"). Kesalahan "primitif terdekat" yang sama dengan spike; tidak terlihat oleh L1–L3 → ditolak lewat `review … reject`. |
+| sv06.5 playable | 46% (reviewed + verified + vanilla) vs 17% seluruh Standard |
+
+Backlog dari pilot: 38 kebutuhan, hampir semua 1 kartu (ekor panjang, sesuai §13.3). Frase drafter belum digabung (mis. "prevent effects of attacks" muncul dengan beberapa kalimat).
+
+Belum: draft 19 set lainnya (`pool -- prompt <set>` → subagent → `pool -- import`); compiler-pemeriksa (§13.4 langkah 3, kode spike tidak di-commit); L4 fuzz dengan deck acak dari pool `verified`; bobot meta di backlog; normalisasi frase `missing`; teks/nama Indonesia untuk kartu pool (`nameId` = nama EN sementara); tujuan `deckTop` untuk `move`.

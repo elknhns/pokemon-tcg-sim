@@ -1,0 +1,210 @@
+/**
+ * The card pool (C3): every printing of the H/I/J sets, stored per set in
+ * `cards/<setId>.json`, each with its draft script and verification state.
+ *
+ * Pure data + helpers; file I/O lives in scripts/pool.ts. A printing's
+ * functional identity (`fid`) is its name plus a hash of every rules-relevant
+ * field, so reprints and alt arts share one fid and one script.
+ */
+
+import type { CardData, EnergyType, PokemonData } from "@/data/card-data";
+import type { CardScript } from "../effects/types";
+
+/** A card's progress: `missing → drafted → verified → reviewed` (DESIGN §5). */
+export type PoolStatus = "vanilla" | "missing" | "unsupported" | "drafted" | "verified" | "reviewed";
+
+export interface VerifyResult {
+  /** L0 schema + var refs + every text unit covered. Errors: the draft is unusable. */
+  l0: string[];
+  /** L1 smoke on a synthetic board: crashes, invariant breaks. Errors. */
+  l1: string[];
+  /** L2 render-back compared with the printed text. Warnings for review. */
+  l2: string[];
+  /** L3 properties derived from the text, checked on the L1 runs. Errors. */
+  l3: string[];
+  /** The script rendered back to English (what a reviewer reads, L5). */
+  rendered: string[];
+}
+
+export interface PoolRecord {
+  /** TCGdex printing id, e.g. "sv06.5-012". */
+  id: string;
+  /** Functional id = engine card key, shared by reprints. */
+  fid: string;
+  data: CardData;
+  status: PoolStatus;
+  /** Key of a hand-written script in effects/cards.ts that already covers this card. */
+  builtin?: string;
+  script?: CardScript;
+  /** Where the script came from. */
+  source?: "llm" | "manual";
+  /** LLM verdict: "partial" means part of the text could not be expressed. */
+  verdict?: "full" | "partial" | "unsupported";
+  /** Primitives the card needs that the DSL lacks → the ranked backlog. */
+  missing?: string[];
+  note?: string;
+  verify?: VerifyResult;
+}
+
+export interface SetFile {
+  set: { id: string; name: string; releaseDate?: string };
+  cards: PoolRecord[];
+}
+
+// ------------------------------------------------------------ TCGdex → data
+
+export interface TcgdexCard {
+  id: string; localId: string; name: string; category: "Pokemon" | "Trainer" | "Energy";
+  rarity?: string; regulationMark?: string;
+  hp?: number; types?: EnergyType[]; stage?: string; evolveFrom?: string; suffix?: string;
+  abilities?: { name: string; type: string; effect: string }[];
+  attacks?: { name: string; cost?: EnergyType[]; damage?: string | number; effect?: string }[];
+  weaknesses?: { type: EnergyType; value: string }[];
+  resistances?: { type: EnergyType; value: string }[];
+  retreat?: number;
+  trainerType?: string; energyType?: string; effect?: string;
+}
+
+const ENERGY_TYPES: EnergyType[] = ["Grass", "Fire", "Water", "Lightning", "Psychic", "Fighting", "Darkness", "Metal", "Dragon", "Colorless"];
+
+export const slug = (s: string) =>
+  s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/['’]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+const normDmg = (d: string | number | undefined) => String(d ?? "").replace(/\s/g, "").replace(/x/gi, "×");
+const clean = (t: string | undefined) => (t ?? "").replace(/\s+/g, " ").trim();
+
+/** FNV-1a, 32-bit, as 6 hex chars: short, stable, no crypto import (runs anywhere). */
+function hash6(s: string): string {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193) >>> 0;
+  return h.toString(16).padStart(8, "0").slice(0, 6);
+}
+
+/** Card data for a TCGdex printing; `key` is the functional id. */
+export function fromTcgdex(c: TcgdexCard): CardData {
+  const base = { key: "", tcgdexId: c.id, nameEn: c.name, nameId: c.name, regulationMark: c.regulationMark };
+  let d: CardData;
+  if (c.category === "Pokemon") {
+    d = {
+      ...base, category: "Pokemon", hp: c.hp ?? 0, types: c.types ?? [],
+      stage: (c.stage ?? "Basic") as PokemonData["stage"],
+      ...(c.evolveFrom ? { evolveFrom: c.evolveFrom } : {}),
+      ...(c.suffix ? { suffix: c.suffix } : {}),
+      mega: c.suffix === "ex" && c.name.startsWith("Mega "),
+      abilities: (c.abilities ?? []).map((a) => ({ name: a.name, type: a.type, effect: clean(a.effect) })),
+      attacks: (c.attacks ?? []).map((a) => ({
+        name: a.name, cost: a.cost ?? [], damage: normDmg(a.damage), ...(a.effect ? { effect: clean(a.effect) } : {}),
+      })),
+      weaknesses: c.weaknesses ?? [], resistances: c.resistances ?? [], retreat: c.retreat ?? 0,
+    };
+  } else if (c.category === "Trainer") {
+    d = {
+      ...base, category: "Trainer", trainerType: (c.trainerType ?? "Item") as "Item",
+      aceSpec: /ace spec/i.test(c.rarity ?? ""), effect: clean(c.effect),
+    };
+  } else {
+    // TCGdex says "Normal" for basic and special Energy alike: basic Energy has no rules text.
+    const basic = !c.effect;
+    d = {
+      ...base, category: "Energy", energyType: basic ? "Basic" : "Special",
+      ...(basic ? { provides: ENERGY_TYPES.find((t) => c.name.startsWith(t)) } : { effect: clean(c.effect) }),
+    };
+  }
+  d.key = fidOf(d);
+  return d;
+}
+
+/** Everything that makes two printings play the same, minus ids/art. */
+function rulesFingerprint(d: CardData): unknown {
+  if (d.category === "Pokemon") {
+    return [d.hp, d.types, d.stage, d.evolveFrom ?? "", d.suffix ?? "", d.retreat, d.weaknesses, d.resistances,
+      d.abilities.map((a) => [a.name, a.type, a.effect]), d.attacks.map((a) => [a.name, a.cost, a.damage, a.effect ?? ""])];
+  }
+  if (d.category === "Trainer") return [d.trainerType, d.aceSpec, d.effect];
+  return [d.energyType, d.provides ?? "", d.effect ?? ""];
+}
+
+/** Functional id: "fire-energy" for basic Energy, else "<name>-<hash6>". */
+export function fidOf(d: CardData): string {
+  if (d.category === "Energy" && d.energyType === "Basic") return slug(d.nameEn);
+  // Whitespace-insensitive, so text from build-decks and from ingest agree.
+  const text = JSON.stringify(rulesFingerprint(d), (_, v) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim() : v));
+  return `${slug(d.nameEn)}-${hash6(text)}`;
+}
+
+// ------------------------------------------------------------ text units
+
+/**
+ * The pieces of printed text that need a script (plan §4): each Ability, each
+ * attack with effect text or a +/× damage, the Trainer / Tool / Stadium text,
+ * and a Special Energy's text. Labels match what coverage reports.
+ */
+export function textUnits(c: CardData): { label: string; covered: (sc: CardScript | undefined) => boolean }[] {
+  const out: { label: string; covered: (sc: CardScript | undefined) => boolean }[] = [];
+  if (c.category === "Pokemon") {
+    for (const a of c.abilities) out.push({ label: `ability ${a.name}`, covered: (sc) => !!sc?.abilities?.some((d) => d.name === a.name) });
+    c.attacks.forEach((a, i) => {
+      if (!a.effect && !/[+×]$/.test(a.damage)) return;
+      out.push({ label: `attack ${a.name}`, covered: (sc) => !!sc?.attacks?.[i] });
+    });
+  } else if (c.category === "Trainer") {
+    const t = c.trainerType;
+    out.push({
+      label: `${t} text`,
+      covered: (sc) => (t === "Tool" ? !!sc?.tool : t === "Stadium" ? !!sc?.stadium : !!sc?.trainer),
+    });
+  } else if (c.energyType === "Special") {
+    out.push({ label: "energy text", covered: (sc) => !!sc?.energy });
+  }
+  return out;
+}
+
+/** Text units the script leaves out. */
+export const uncoveredUnits = (c: CardData, sc: CardScript | undefined) =>
+  textUnits(c).filter((u) => !u.covered(sc)).map((u) => u.label);
+
+/** The printed text a drafter / reviewer reads, one line per unit. */
+export function cardText(c: CardData): string[] {
+  if (c.category === "Pokemon") {
+    const head = `${c.nameEn} — ${c.stage}${c.evolveFrom ? ` (evolves from ${c.evolveFrom})` : ""}${c.suffix ? ` ${c.suffix}` : ""}, ${c.hp} HP, ${c.types.join("/")}`;
+    return [
+      head,
+      ...c.abilities.map((a) => `[${a.type}] ${a.name}: ${a.effect}`),
+      ...c.attacks.map((a, i) => `[attack ${i}] ${a.name} {${a.cost.map((t) => t[0]).join("")}} ${a.damage}${a.effect ? `: ${a.effect}` : ""}`),
+      `weakness ${c.weaknesses.map((w) => `${w.type}${w.value}`).join(",") || "-"}; resistance ${c.resistances.map((w) => `${w.type}${w.value}`).join(",") || "-"}; retreat ${c.retreat}`,
+    ];
+  }
+  if (c.category === "Trainer") return [`${c.nameEn} — ${c.trainerType}${c.aceSpec ? " (ACE SPEC)" : ""}`, c.effect];
+  return [`${c.nameEn} — ${c.energyType} Energy`, ...(c.effect ? [c.effect] : [])];
+}
+
+// ------------------------------------------------------------ the pool
+
+/** Pool status for a record from its parts (verification decides drafted vs verified). */
+export function statusOf(r: PoolRecord): PoolStatus {
+  if (!textUnits(r.data).length) return "vanilla";
+  if (r.builtin) return "reviewed";
+  if (r.status === "reviewed" && r.script) return "reviewed";
+  if (!r.script) return r.verdict ? "unsupported" : "missing"; // drafted, but nothing expressible
+  const v = r.verify;
+  const clean = v && !v.l0.length && !v.l1.length && !v.l3.length && !uncoveredUnits(r.data, r.script).length;
+  return clean && r.verdict === "full" ? "verified" : "drafted";
+}
+
+/**
+ * One entry per fid across all sets: the record holding a script (or the first
+ * printing). Reprints in later sets don't need drafting again.
+ */
+export function canonical(sets: SetFile[]): Map<string, PoolRecord> {
+  const out = new Map<string, PoolRecord>();
+  for (const f of sets) {
+    for (const r of f.cards) {
+      const have = out.get(r.fid);
+      if (!have || (!have.script && !have.builtin && (r.script || r.builtin))) out.set(r.fid, r);
+    }
+  }
+  return out;
+}
+
+/** Regulation marks still legal in Standard (H/I/J, 2026). */
+export const STANDARD_MARKS = ["H", "I", "J"];
