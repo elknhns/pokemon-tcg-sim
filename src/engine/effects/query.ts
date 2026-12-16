@@ -10,7 +10,7 @@ import { inPlay, topCard, type Ctx } from "../core";
 import { flipCoin } from "../rng";
 import { other, type DamagePart, type Frame, type GameState, type InPlay, type PlayerId } from "../types";
 import { SCRIPTS } from "./cards";
-import type { AbilityDef, Amount, CardSource, Cond, Filter, Modifier, PokemonScope, PokemonSource, Who } from "./types";
+import type { AbilityDef, Amount, CardScript, CardSource, Cond, Filter, Modifier, PokemonScope, PokemonSource, Who } from "./types";
 
 // ------------------------------------------------------------------ filters
 
@@ -87,6 +87,11 @@ export function ownerOfMon(s: GameState, mon: InPlay): PlayerId {
 // ------------------------------------------------------- abilities & tools
 
 export const scriptOf = (key: string) => SCRIPTS[key];
+
+/** Add scripts beyond the hand-written ones (a pinned card pack, C4). A key that already exists is replaced. */
+export function registerScripts(scripts: Record<string, CardScript>): void {
+  Object.assign(SCRIPTS, scripts);
+}
 
 export function abilityDefs(s: GameState, mon: InPlay): AbilityDef[] {
   return scriptOf(topCard(s, mon).key)?.abilities ?? [];

@@ -12,7 +12,12 @@ import type { Action, ActiveEffect, InPlay, PlayerId, PlayerView } from "@/engin
 const ART = new Map<string, { image: string; small: string }>();
 for (const id of DECK_IDS) for (const e of deck(id).entries) if (!ART.has(e.cardKey)) ART.set(e.cardKey, { image: e.image, small: e.imageSmall });
 
-/** Official Indonesian card image for a card key, or null (render a tile). */
+/** Art for cards beyond the official decks (a custom deck's pinned cards, C4). */
+export function registerArt(art: Record<string, { image: string; small: string }>): void {
+  for (const [k, a] of Object.entries(art)) ART.set(k, a);
+}
+
+/** Card image for a card key (official Indonesian art, or a pool card's TCGdex art), or null (render a tile). */
 export const cardArt = (key: string, big = false) => {
   const a = ART.get(key);
   return a ? (big ? a.image : a.small) : null;

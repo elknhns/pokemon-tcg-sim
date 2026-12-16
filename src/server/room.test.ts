@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { DECK_IDS, type Action, type PlayerId } from "@/engine";
+import { randomDeck } from "@/engine/platform/cardpack";
+import { mulberry } from "@/engine/simulate";
 import { CHAT_MAX, type ServerMsg } from "./protocol";
-import { CHAT_GAP_MS, FORFEIT_MS, handleMessage, LOBBY_SEAT_TTL_MS, newRoom, nextAlarm, onAlarm, seatDisconnected, type Outgoing, type RoomEnv, type RoomState } from "./room";
+import { CHAT_GAP_MS, FORFEIT_MS, handleMessage, PACK, LOBBY_SEAT_TTL_MS, newRoom, nextAlarm, onAlarm, seatDisconnected, type Outgoing, type RoomEnv, type RoomState } from "./room";
 
 let t = 1_000;
 let tok = 0;
@@ -249,5 +251,65 @@ describe("random deck", () => {
     expect(r.phase).toBe("playing");
     expect(DECK_IDS).toContain(r.seats[0]!.deck);
     expect(last(inbox["1"], "room")!.room.seats[0]!.deck).toBe(r.seats[0]!.deck);
+  });
+});
+
+describe("custom deck (C4)", () => {
+  const rnd = mulberry(11);
+  const legal = { ...randomDeck(PACK, rnd), name: "Deck Ana" };
+  const setup = () => {
+    const g = twoPlayers();
+    const send = (seat: PlayerId, msg: unknown) => deliver(handleMessage(g.r, seat, msg, env()).out, seat, g.inbox);
+    return { ...g, send };
+  };
+
+  it("refuses a list the pack doesn't hold or that breaks the deck rules", () => {
+    const { inbox, send } = setup();
+    send(0, { t: "pickDeck", deck: "custom", list: { name: "x", cards: [{ key: "nope", qty: 60 }] } });
+    expect(last(inbox["0"], "error")!.reason).toBe("Deck belum legal: kartu tidak tersedia: nope");
+    send(0, { t: "pickDeck", deck: "custom", list: { name: "x", cards: [{ key: "ultra-ball", qty: 4 }] } });
+    expect(last(inbox["0"], "error")!.reason).toMatch(/^Deck belum legal: deck berisi 4 kartu/);
+    send(0, { t: "pickDeck", deck: "custom", list: "garbage" });
+    expect(last(inbox["0"], "error")!.reason).toBe("Daftar deck tidak valid");
+  });
+
+  it("keeps the deck's name secret until the start, then pins and sends the cards before the game", () => {
+    const { r, inbox, send } = setup();
+    send(0, { t: "pickDeck", deck: "custom", list: legal });
+    send(1, { t: "pickDeck", deck: "sharpedo" });
+    expect(last(inbox["0"], "room")!.room.seats[0]).toMatchObject({ hasDeck: true, custom: { name: "Deck Ana" } });
+    expect(DECK_IDS).toContain(last(inbox["0"], "room")!.room.seats[0]!.deck);
+    expect(last(inbox["1"], "room")!.room.seats[0]!.custom).toBeUndefined();
+
+    send(0, { t: "ready", ready: true });
+    send(1, { t: "ready", ready: true });
+    expect(r.phase).toBe("playing");
+    expect(r.pinned!.version).toBe(PACK.version);
+    expect(last(inbox["1"], "room")!.room.seats[0]!.custom).toEqual({ name: "Deck Ana" });
+    for (const p of ["0", "1"]) {
+      const msgs = inbox[p].map((m) => m.t);
+      expect(msgs.indexOf("cards")).toBeGreaterThan(-1);
+      expect(msgs.indexOf("cards")).toBeLessThan(msgs.indexOf("game"));
+    }
+    // Scripted pool cards play under their content-addressed key.
+    const keys = new Set(Object.values(r.game!.cards).filter((c) => c.owner === 0).map((c) => c.key));
+    expect([...keys].some((k) => k.includes("@"))).toBe(true);
+    expect(r.game!.players[0].deckName).toBe("Deck Ana");
+    expect(last(inbox["1"], "game")!.view.players[0].deckName).toBe("Deck Ana");
+  });
+
+  it("gives a reconnecting seat the pinned cards again, from stored state", () => {
+    const { r, tokens, send } = setup();
+    send(0, { t: "pickDeck", deck: "custom", list: legal });
+    send(1, { t: "pickDeck", deck: "custom", list: { ...randomDeck(PACK, rnd), name: "Budi" } });
+    send(0, { t: "ready", ready: true });
+    send(1, { t: "ready", ready: true });
+    const stored = JSON.parse(JSON.stringify(r)) as RoomState; // what the Durable Object keeps
+    const res = handleMessage(stored, null, { t: "hello", name: "Budi", token: tokens[1] }, env());
+    const sent = res.out.filter((o) => o.to === "sender").map((o) => o.msg.t);
+    expect(sent.indexOf("cards")).toBeGreaterThan(-1);
+    expect(sent.indexOf("cards")).toBeLessThan(sent.indexOf("game"));
+    const cards = res.out.find((o) => o.msg.t === "cards")!.msg as Extract<ServerMsg, { t: "cards" }>;
+    expect(cards.cards.length).toBe(stored.pinned!.cards.length);
   });
 });

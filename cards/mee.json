@@ -1,0 +1,243 @@
+{
+ "set": {
+  "id": "mee",
+  "name": "Mega Evolution Energy",
+  "releaseDate": "2025-09-25"
+ },
+ "cards": [
+  {
+   "id": "mee-001",
+   "fid": "grass-energy",
+   "data": {
+    "key": "grass-energy",
+    "tcgdexId": "mee-001",
+    "nameEn": "Grass Energy",
+    "nameId": "Grass Energy",
+    "category": "Energy",
+    "energyType": "Basic",
+    "provides": "Grass"
+   },
+   "status": "vanilla"
+  },
+  {
+   "id": "mee-002",
+   "fid": "fire-energy",
+   "data": {
+    "key": "fire-energy",
+    "tcgdexId": "mee-002",
+    "nameEn": "Fire Energy",
+    "nameId": "Fire Energy",
+    "category": "Energy",
+    "energyType": "Basic",
+    "provides": "Fire"
+   },
+   "status": "vanilla",
+   "builtin": "fire-energy"
+  },
+  {
+   "id": "mee-003",
+   "fid": "water-energy",
+   "data": {
+    "key": "water-energy",
+    "tcgdexId": "mee-003",
+    "nameEn": "Water Energy",
+    "nameId": "Water Energy",
+    "category": "Energy",
+    "energyType": "Basic",
+    "provides": "Water"
+   },
+   "status": "vanilla",
+   "builtin": "water-energy"
+  },
+  {
+   "id": "mee-004",
+   "fid": "lightning-energy",
+   "data": {
+    "key": "lightning-energy",
+    "tcgdexId": "mee-004",
+    "nameEn": "Lightning Energy",
+    "nameId": "Lightning Energy",
+    "category": "Energy",
+    "energyType": "Basic",
+    "provides": "Lightning"
+   },
+   "status": "vanilla",
+   "builtin": "lightning-energy"
+  },
+  {
+   "id": "mee-005",
+   "fid": "psychic-energy",
+   "data": {
+    "key": "psychic-energy",
+    "tcgdexId": "mee-005",
+    "nameEn": "Psychic Energy",
+    "nameId": "Psychic Energy",
+    "category": "Energy",
+    "energyType": "Basic",
+    "provides": "Psychic"
+   },
+   "status": "vanilla",
+   "builtin": "psychic-energy"
+  },
+  {
+   "id": "mee-006",
+   "fid": "fighting-energy",
+   "data": {
+    "key": "fighting-energy",
+    "tcgdexId": "mee-006",
+    "nameEn": "Fighting Energy",
+    "nameId": "Fighting Energy",
+    "category": "Energy",
+    "energyType": "Basic",
+    "provides": "Fighting"
+   },
+   "status": "vanilla"
+  },
+  {
+   "id": "mee-007",
+   "fid": "darkness-energy",
+   "data": {
+    "key": "darkness-energy",
+    "tcgdexId": "mee-007",
+    "nameEn": "Darkness Energy",
+    "nameId": "Darkness Energy",
+    "category": "Energy",
+    "energyType": "Basic",
+    "provides": "Darkness"
+   },
+   "status": "vanilla",
+   "builtin": "darkness-energy"
+  },
+  {
+   "id": "mee-008",
+   "fid": "metal-energy",
+   "data": {
+    "key": "metal-energy",
+    "tcgdexId": "mee-008",
+    "nameEn": "Metal Energy",
+    "nameId": "Metal Energy",
+    "category": "Energy",
+    "energyType": "Basic",
+    "provides": "Metal"
+   },
+   "status": "vanilla"
+  },
+  {
+   "id": "mee-009",
+   "fid": "grass-energy",
+   "data": {
+    "key": "grass-energy",
+    "tcgdexId": "mee-009",
+    "nameEn": "Grass Energy",
+    "nameId": "Basic Grass Energy",
+    "category": "Energy",
+    "energyType": "Basic",
+    "provides": "Grass"
+   },
+   "status": "vanilla"
+  },
+  {
+   "id": "mee-010",
+   "fid": "fire-energy",
+   "data": {
+    "key": "fire-energy",
+    "tcgdexId": "mee-010",
+    "nameEn": "Fire Energy",
+    "nameId": "Basic Fire Energy",
+    "category": "Energy",
+    "energyType": "Basic",
+    "provides": "Fire"
+   },
+   "status": "vanilla",
+   "builtin": "fire-energy"
+  },
+  {
+   "id": "mee-011",
+   "fid": "water-energy",
+   "data": {
+    "key": "water-energy",
+    "tcgdexId": "mee-011",
+    "nameEn": "Water Energy",
+    "nameId": "Basic Water Energy",
+    "category": "Energy",
+    "energyType": "Basic",
+    "provides": "Water"
+   },
+   "status": "vanilla",
+   "builtin": "water-energy"
+  },
+  {
+   "id": "mee-012",
+   "fid": "lightning-energy",
+   "data": {
+    "key": "lightning-energy",
+    "tcgdexId": "mee-012",
+    "nameEn": "Lightning Energy",
+    "nameId": "Basic Lightning Energy",
+    "category": "Energy",
+    "energyType": "Basic",
+    "provides": "Lightning"
+   },
+   "status": "vanilla",
+   "builtin": "lightning-energy"
+  },
+  {
+   "id": "mee-013",
+   "fid": "psychic-energy",
+   "data": {
+    "key": "psychic-energy",
+    "tcgdexId": "mee-013",
+    "nameEn": "Psychic Energy",
+    "nameId": "Basic Psychic Energy",
+    "category": "Energy",
+    "energyType": "Basic",
+    "provides": "Psychic"
+   },
+   "status": "vanilla",
+   "builtin": "psychic-energy"
+  },
+  {
+   "id": "mee-014",
+   "fid": "fighting-energy",
+   "data": {
+    "key": "fighting-energy",
+    "tcgdexId": "mee-014",
+    "nameEn": "Fighting Energy",
+    "nameId": "Basic Fighting Energy",
+    "category": "Energy",
+    "energyType": "Basic",
+    "provides": "Fighting"
+   },
+   "status": "vanilla"
+  },
+  {
+   "id": "mee-015",
+   "fid": "darkness-energy",
+   "data": {
+    "key": "darkness-energy",
+    "tcgdexId": "mee-015",
+    "nameEn": "Darkness Energy",
+    "nameId": "Basic Darkness Energy",
+    "category": "Energy",
+    "energyType": "Basic",
+    "provides": "Darkness"
+   },
+   "status": "vanilla",
+   "builtin": "darkness-energy"
+  },
+  {
+   "id": "mee-016",
+   "fid": "metal-energy",
+   "data": {
+    "key": "metal-energy",
+    "tcgdexId": "mee-016",
+    "nameEn": "Metal Energy",
+    "nameId": "Basic Metal Energy",
+    "category": "Energy",
+    "energyType": "Basic",
+    "provides": "Metal"
+   },
+   "status": "vanilla"
+  }
+ ]
+}

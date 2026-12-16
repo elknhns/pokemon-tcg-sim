@@ -5,6 +5,7 @@
  */
 import { motion, useReducedMotion } from "motion/react";
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useSyncExternalStore } from "react";
 import { savedName, saveName } from "@/client/net/room-client";
@@ -151,6 +152,7 @@ function RoomForm() {
           Gabung
         </button>
       </form>
+      <Link href="/deck" className="text-center text-sm font-semibold text-[#A7B0C6] hover:text-[#F5C443]">Buat deck sendiri dari 1.400+ kartu →</Link>
     </>
   );
 }

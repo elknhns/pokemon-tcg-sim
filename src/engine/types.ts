@@ -36,7 +36,10 @@ export interface InPlay {
 }
 
 export interface PlayerState {
+  /** Official deck, or the one whose art a custom deck borrows. */
   deckId: DeckId;
+  /** A custom deck's name (C4); absent for the official decks. */
+  deckName?: string;
   deck: string[]; // top = index 0
   hand: string[];
   discard: string[];

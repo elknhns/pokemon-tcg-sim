@@ -4,8 +4,8 @@
  * The policy RNG is separate from the game RNG so games stay reproducible.
  */
 
-import type { DeckId } from "@/data/card-data";
 import { inPlay } from "./core";
+import type { DeckSpec } from "./deck";
 import { applyAction, createGame, legalActions } from "./index";
 import type { Action, GameState, PlayerId } from "./types";
 
@@ -18,7 +18,7 @@ export interface SimResult {
   used: Record<string, number>;
 }
 
-function mulberry(seed: number) {
+export function mulberry(seed: number) {
   let a = seed >>> 0;
   return () => {
     a = (a + 0x6d2b79f5) >>> 0;
@@ -46,7 +46,7 @@ export function invariants(s: GameState): string[] {
   return v;
 }
 
-export function playRandomGame(opts: { decks: [DeckId, DeckId]; seed: number; maxActions?: number }): SimResult {
+export function playRandomGame(opts: { decks: [DeckSpec, DeckSpec]; seed: number; maxActions?: number }): SimResult {
   const rnd = mulberry(opts.seed ^ 0x9e3779b9);
   let { state } = createGame({ decks: opts.decks, seed: opts.seed });
   const violations: string[] = [];

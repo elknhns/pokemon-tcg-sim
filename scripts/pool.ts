@@ -8,6 +8,7 @@
  *   npm run pool -- verify [setId…]        re-run L0–L3 on every drafted card
  *   npm run pool -- review <fid> approve | reject <need…>   human verdict (L5)
  *   npm run pool -- report                 cards/REPORT.md: coverage + ranked primitive backlog
+ *   npm run pool -- pack                   src/data/generated/cardpack.json: the playable cards (C4)
  *
  * Card scripts live once per functional id (fid): a reprint in a later set
  * reuses the script of the first printing that has one.
@@ -19,6 +20,9 @@ import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { CardData } from "@/data/card-data";
 import cardsJson from "@/data/generated/cards.json";
+import decksJson from "@/data/generated/decks.json";
+import type { DeckData } from "@/data/card-data";
+import { buildPack } from "../src/engine/platform/cardpack";
 import { SCRIPTS } from "../src/engine/effects/cards";
 import { cardScriptSchema } from "../src/engine/effects/registry";
 import type { CardScript } from "../src/engine/effects/types";
@@ -35,7 +39,7 @@ const TCGDEX = "https://api.tcgdex.net/v2/en";
 /** Sets with H/I/J cards, oldest first (release order decides which printing holds a script). */
 const DEFAULT_SETS = [
   "svp", "sv05", "sv06", "sv06.5", "sv07", "sv08", "sv08.5", "sv09", "sv10",
-  "sv10.5w", "sv10.5b", "me01", "mep", "me02", "me02.5", "me03", "me04", "me05", "me06", "30th",
+  "sv10.5w", "sv10.5b", "me01", "mep", "me02", "me02.5", "me03", "me04", "me05", "me06", "30th", "mee",
 ];
 
 // ------------------------------------------------------------------ I/O
@@ -387,6 +391,47 @@ async function report() {
   console.log(`… written to cards/REPORT.md`);
 }
 
+// ------------------------------------------------------------------ pack
+
+const PACK = path.join(ROOT, "src/data/generated/cardpack.json");
+
+/** TCGdex printing id → image base URL, from the ingest cache (some printings have no art). */
+async function printingImages(): Promise<Map<string, string>> {
+  const dir = path.join(CACHE, "http");
+  const out = new Map<string, string>();
+  if (!existsSync(dir)) return out;
+  for (const f of await readdir(dir)) {
+    const txt = await readFile(path.join(dir, f), "utf8");
+    if (!txt.includes('"image"')) continue;
+    try {
+      const c = JSON.parse(txt) as { id?: string; image?: string };
+      if (c.id && c.image) out.set(c.id, c.image);
+    } catch { /* not a card */ }
+  }
+  return out;
+}
+
+async function pack() {
+  const sets = await loadAll();
+  const images = await printingImages();
+  const builtin = new Map<string, { image: string; small: string }>();
+  for (const d of decksJson as unknown as DeckData[]) {
+    for (const e of d.entries) if (!builtin.has(e.cardKey)) builtin.set(e.cardKey, { image: e.image, small: e.imageSmall });
+  }
+  const p = buildPack(sets, {
+    marks: STANDARD_MARKS,
+    builtinArt: (key) => builtin.get(key),
+    printingArt: (id) => {
+      const base = images.get(id);
+      return base ? { image: `${base}/high.webp`, small: `${base}/low.webp` } : undefined;
+    },
+  });
+  await writeFile(PACK, JSON.stringify(p) + "\n");
+  const by = (s: string) => p.cards.filter((c) => c.status === s).length;
+  const noArt = p.cards.filter((c) => !c.art).length;
+  console.log(`card pack ${p.version}: ${p.cards.length} cards (${by("reviewed")} reviewed, ${by("verified")} verified, ${by("vanilla")} vanilla), ${noArt} without art → ${path.relative(ROOT, PACK)}`);
+}
+
 // ------------------------------------------------------------------ main
 
 async function main() {
@@ -398,7 +443,8 @@ async function main() {
   if (cmd === "verify") return verifyCmd(args);
   if (cmd === "report") return report();
   if (cmd === "review") return review(args[0], args[1], args.slice(2));
-  console.log("usage: npm run pool -- ingest [set…] | prompt <set> [size] | check <file…> | import <file…> | verify [set…] | review <fid> approve|reject <need…> | report");
+  if (cmd === "pack") return pack();
+  console.log("usage: npm run pool -- ingest [set…] | prompt <set> [size] | check <file…> | import <file…> | verify [set…] | review <fid> approve|reject <need…> | report | pack");
   process.exit(1);
 }
 

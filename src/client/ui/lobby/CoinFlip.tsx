@@ -41,7 +41,8 @@ export function CoinFlip({ snap, client, code }: { snap: RoomSnapshot; client: R
   const choose = (goFirst: boolean) => client.act({ type: "resolvePrompt", promptId: pr.id, choice: { kind: "chooseFirst", goFirst } });
 
   if (intro) {
-    const deckOf = (p: PlayerId) => (seats[p]?.deck ? DECK_META[seats[p]!.deck!] : null);
+    // A custom deck borrows an official deck's art but keeps its own name.
+    const deckOf = (p: PlayerId) => (seats[p]?.deck ? { ...DECK_META[seats[p]!.deck!], ...(seats[p]!.custom ? { name: seats[p]!.custom!.name } : {}) } : null);
     return <DeckVs me={{ name: name(v.you), deck: deckOf(v.you) }} opp={{ name: name((1 - v.you) as PlayerId), deck: deckOf((1 - v.you) as PlayerId) }} />;
   }
 

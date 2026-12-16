@@ -6,6 +6,8 @@
  */
 import PartySocket from "partysocket";
 import type { Action, GameEvent, PlayerId, PlayerView } from "@/engine";
+import { registerCards } from "@/engine/catalog";
+import { registerArt } from "@/client/ui/game/model";
 import { PROTOCOL, type ChatLine, type ClientMsg, type EmoteId, type RoomView, type ServerMsg } from "@/server/protocol";
 
 export const PARTY_HOST = process.env.NEXT_PUBLIC_PARTY_HOST ?? "localhost:8799";
@@ -177,6 +179,11 @@ export class RoomClient {
           : [...this.snapshot.log, ...replayed(missed, m.view), ...m.events.map((e) => ({ e, v: m.view, prev: cur?.view ?? null }))].slice(-LOG_MAX);
         return this.set({ game: { version: m.version, view: m.view, legal: m.legal }, log });
       }
+      case "cards":
+        // A custom deck's cards: the board looks them up by key like the built-in ones.
+        registerCards(m.cards);
+        registerArt(m.art);
+        return;
       case "chat":
         return this.set({ chat: m.reset ? m.lines : [...this.snapshot.chat, ...m.lines].slice(-LOG_MAX) });
       case "error":

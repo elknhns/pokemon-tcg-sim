@@ -6,8 +6,15 @@
  */
 
 import type { DeckId } from "@/data/card-data";
+import packJson from "@/data/generated/cardpack.json";
 import { applyAction, DECK_IDS, createGame, eventsFor, legalActions, viewFor, type Action, type GameEvent, type GameState, type PlayerId } from "@/engine";
+import { cleanDeckList, lookFor, type DeckList, type DeckSpec } from "@/engine/deck";
+import { checkDeck, mergeDefs, packIndex, pinDeck, registerPinned, type CardPack, type PinnedDefs } from "@/engine/platform/cardpack";
 import { CHAT_MAX, EMOTES, PROTOCOL, type ChatLine, type ClientMsg, type RoomPhase, type RoomView, type ServerMsg } from "./protocol";
+
+/** The card pack custom decks are checked against and pinned from (C4). */
+export const PACK = packJson as unknown as CardPack;
+const PACK_INDEX = packIndex(PACK);
 
 /** A disconnected player forfeits after this long (playing only). */
 export const FORFEIT_MS = 5 * 60_000;
@@ -22,6 +29,8 @@ export interface Seat {
   deck: DeckId | null;
   /** Picked "random": `deck` is drawn when each game starts. */
   random?: boolean;
+  /** Picked their own list (C4): `deck` is the official deck whose art it borrows. */
+  custom?: DeckList;
   ready: boolean;
   /** When the last socket of this seat closed; null while connected. */
   disconnectedAt: number | null;
@@ -40,6 +49,8 @@ export interface RoomState {
   chat?: ChatLine[];
   /** When each seat last chatted, to slow down spam. */
   chatAt?: [number, number];
+  /** Card definitions the running game's custom decks use, copied from the pack at the start (pinned). */
+  pinned?: PinnedDefs;
 }
 
 /** Chat lines kept for reconnects. */
@@ -97,6 +108,7 @@ export function roomView(r: RoomState, you: PlayerId | null): RoomView {
         ready: s.ready,
         deck: started || i === you ? s.deck : null,
         ...(i === you && !started && s.random ? { random: true } : {}),
+        ...((started || i === you) && s.custom ? { custom: { name: s.custom.name } } : {}),
       }) as RoomView["seats"],
     rematch: r.rematch,
     forfeitAt: r.seats.map((s) =>
@@ -123,10 +135,19 @@ function broadcast(r: RoomState, events?: GameEvent[], actor?: { seat: PlayerId;
   return out;
 }
 
+/** The pinned cards, for pages that need them to draw the game. */
+const cardsMsg = (d: PinnedDefs): ServerMsg => ({ t: "cards", cards: d.cards, art: d.art });
+
+/** Make the room's pinned cards known to this isolate (after a wake-up or deploy). Idempotent. */
+function hydrate(r: RoomState): void {
+  if (r.pinned) registerPinned(r.pinned);
+}
+
 /** Everything a (re)connecting socket needs to render the room. */
 function snapshot(r: RoomState, seat: PlayerId): Outgoing[] {
   const out: Outgoing[] = [{ to: "sender", msg: { t: "room", room: roomView(r, seat) } }];
   out.push({ to: "sender", msg: { t: "chat", lines: r.chat ?? [], reset: true } });
+  if (r.game && r.pinned) out.push({ to: "sender", msg: cardsMsg(r.pinned) });
   if (r.game) out.push({ to: "sender", msg: gameMsg(r.game, seat, [], undefined, r.history ?? []) });
   return out;
 }
@@ -145,6 +166,7 @@ const error = (reason: string, seq?: number): HandleResult => ({
 export function handleMessage(r: RoomState, seat: PlayerId | null, raw: unknown, env: RoomEnv): HandleResult {
   const msg = raw as ClientMsg;
   if (!msg || typeof msg !== "object" || typeof msg.t !== "string") return error("Pesan tidak valid");
+  hydrate(r);
   if (msg.t === "hello") return hello(r, msg, env);
   if (seat === null) return error("Kirim hello dulu");
   r.lastActivity = env.now;
@@ -152,9 +174,20 @@ export function handleMessage(r: RoomState, seat: PlayerId | null, raw: unknown,
   switch (msg.t) {
     case "pickDeck": {
       if (r.phase !== "lobby") return error("Deck hanya bisa dipilih di lobby");
-      if (msg.deck !== "random" && !DECK_IDS.includes(msg.deck)) return error("Deck tidak dikenal");
       const s = r.seats[seat]!;
       if (s.ready) return error("Batalkan siap dulu untuk ganti deck");
+      if (msg.deck === "custom") {
+        const list = cleanDeckList(msg.list);
+        if (!list) return error("Daftar deck tidak valid");
+        const problems = checkDeck(PACK, list, PACK_INDEX);
+        if (problems.length) return error(`Deck belum legal: ${problems[0]}`);
+        s.custom = list;
+        s.random = false;
+        s.deck = lookFor(list.cards.map((e) => ({ card: PACK_INDEX.get(e.key)!.data, qty: e.qty })));
+        return { out: broadcast(r), dirty: true };
+      }
+      if (msg.deck !== "random" && !DECK_IDS.includes(msg.deck)) return error("Deck tidak dikenal");
+      delete s.custom;
       s.random = msg.deck === "random";
       s.deck = msg.deck === "random" ? null : msg.deck;
       return { out: broadcast(r), dirty: true };
@@ -256,14 +289,31 @@ function hello(r: RoomState, msg: Extract<ClientMsg, { t: "hello" }>, env: RoomE
 
 function startGame(r: RoomState, env: RoomEnv): HandleResult {
   for (const s of r.seats) if (s?.random) s.deck = DECK_IDS[env.newSeed() % DECK_IDS.length];
-  const decks = [r.seats[0]!.deck!, r.seats[1]!.deck!] as [DeckId, DeckId];
+  // Custom decks are checked again: the pack may have changed since they were picked.
+  const pins = r.seats.map((s) => {
+    if (!s?.custom) return null;
+    return checkDeck(PACK, s.custom, PACK_INDEX).length ? null : pinDeck(PACK, s.custom, PACK_INDEX);
+  });
+  const bad = SEATS.find((p) => r.seats[p]?.custom && !pins[p]);
+  if (bad !== undefined) {
+    const s = r.seats[bad]!;
+    delete s.custom;
+    s.deck = null;
+    s.ready = false;
+    return { out: [...broadcast(r), { to: bad, msg: { t: "error", reason: "Deck-mu tidak legal lagi dengan kartu terbaru. Pilih ulang." } }], dirty: true };
+  }
+  const decks = SEATS.map((p) => pins[p]?.spec ?? r.seats[p]!.deck!) as [DeckSpec, DeckSpec];
+  const defs = pins.filter((x) => !!x).map((x) => x.defs);
+  r.pinned = defs.length ? defs.reduce(mergeDefs) : undefined;
+  hydrate(r);
   const { state, events } = createGame({ decks, seed: env.newSeed() });
   r.game = state;
   r.phase = "playing";
   r.rematch = [false, false];
   r.history = [];
   record(r, events);
-  return { out: broadcast(r, events), dirty: true };
+  const cards: Outgoing[] = r.pinned ? SEATS.filter((p) => r.seats[p]).map((p) => ({ to: p, msg: cardsMsg(r.pinned!) })) : [];
+  return { out: [...cards, ...broadcast(r, events)], dirty: true };
 }
 
 // --------------------------------------------------------- connections
@@ -296,6 +346,7 @@ export interface AlarmResult {
 
 /** Forfeit players who stayed away too long; expire idle rooms. */
 export function onAlarm(r: RoomState, now: number, anyoneConnected: boolean): AlarmResult {
+  hydrate(r);
   if (!anyoneConnected && now - r.lastActivity >= ROOM_TTL_MS) return { out: [], dirty: false, expired: true };
   if (r.phase !== "playing" || !r.game) return { out: [], dirty: false, expired: false };
   for (const p of SEATS) {

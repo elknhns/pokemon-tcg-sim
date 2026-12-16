@@ -3,8 +3,9 @@
  * rule function mutates that clone through a Ctx, appending events.
  */
 
-import type { DeckId, PokemonData } from "@/data/card-data";
+import type { PokemonData } from "@/data/card-data";
 import { card, deck, isPokemon } from "./catalog";
+import type { DeckSpec } from "./deck";
 import { flipCoin, shuffle } from "./rng";
 import type {
   CardInstance, GameEvent, GameState, InPlay, PlayerId, PlayerState, Prompt, TurnFlags, WinReason,
@@ -24,19 +25,24 @@ export const OPENING_HAND = 7;
 export const PRIZE_COUNT = 6;
 export const BENCH_SIZE = 5;
 
-function buildPlayer(s: GameState, owner: PlayerId, deckId: DeckId): PlayerState {
+function buildPlayer(s: GameState, owner: PlayerId, spec: DeckSpec): PlayerState {
+  const entries = typeof spec === "string"
+    ? deck(spec).entries.map((e) => ({ no: e.no, key: e.cardKey, qty: e.qty }))
+    : spec.cards.map((e, i) => ({ no: String(i + 1).padStart(3, "0"), key: card(e.key).key, qty: e.qty }));
   const uids: string[] = [];
-  for (const e of deck(deckId).entries) {
+  for (const e of entries) {
     for (let i = 0; i < e.qty; i++) {
       const uid = `${owner}-${e.no}-${i}`;
-      const inst: CardInstance = { uid, key: e.cardKey, owner };
+      const inst: CardInstance = { uid, key: e.key, owner };
       s.cards[uid] = inst;
       uids.push(uid);
     }
   }
   shuffle(s, uids);
   return {
-    deckId, deck: uids, hand: [], discard: [], prizes: [], active: null, bench: [],
+    deckId: typeof spec === "string" ? spec : spec.look,
+    ...(typeof spec === "string" ? {} : { deckName: spec.name }),
+    deck: uids, hand: [], discard: [], prizes: [], active: null, bench: [],
     mulligans: 0, setupDone: false,
   };
 }
@@ -45,7 +51,7 @@ function buildPlayer(s: GameState, owner: PlayerId, deckId: DeckId): PlayerState
  * New game: decks shuffled, coin flipped (player 0 calls heads), and the coin
  * winner is asked whether to go first.
  */
-export function createGame(opts: { decks: [DeckId, DeckId]; seed: number }): { state: GameState; events: GameEvent[] } {
+export function createGame(opts: { decks: [DeckSpec, DeckSpec]; seed: number }): { state: GameState; events: GameEvent[] } {
   const s: GameState = {
     version: 0, rng: opts.seed >>> 0, cards: {},
     players: undefined as unknown as [PlayerState, PlayerState],
