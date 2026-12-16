@@ -1,60 +1,59 @@
 "use client";
 /**
- * Evolution and ex entrances as a big moment: the board dims and the card comes
- * to the centre of the screen. For an evolution, the Pokémon it evolves from
- * sits there first and the new card drops onto it; then a burst (white flash,
- * shockwave rings, light rays, sparks) and the new card's name. A Basic
- * Pokémon ex played to the Bench gets the same burst as it arrives.
+ * A Pokémon ex (or Mega) coming into play is a big moment: the board dims, the
+ * card flies from the hand to the centre of the screen, bursts there (white
+ * flash, shockwave rings, light rays, sparks), then flies on to its place on the
+ * board. An evolution into one gets the same; any other evolution is just a card
+ * flight onto the Pokémon (flights.ts), with no centre stage.
  *
- * Every timed part is a CSS animation with a delay, so it runs on the compositor
- * and keeps its timing while the page is busy. It ends when its own fade-out
- * ends (`onEnd`), not on a timer: a page that stalls right after the move (Arc
- * on a busy Mac) would otherwise drop it before it was ever painted. A tap skips it.
+ * The card's own path is a card flight (flights.ts, `stage`), since that's what
+ * knows where it leaves from and lands; this overlay is the backdrop and burst,
+ * on the same clock (`EVO_*`). Every timed part is a CSS animation with a delay,
+ * so it runs on the compositor and keeps its timing while the page is busy. It
+ * ends when its own fade-out ends (`onEnd`), not on a timer: a page that stalls
+ * right after the move (Arc on a busy Mac) would otherwise drop it before it was
+ * ever painted. A tap skips it.
  */
 import type { CSSProperties } from "react";
 import type { LogEntry } from "@/client/net/room-client";
 import type { PlayerId } from "@/engine";
 import { card, isPokemon } from "@/engine/catalog";
-import { CardFace } from "./CardFace";
 
 export interface EvoBatch {
   at: number;
   kind: "evolve" | "ex";
   player: PlayerId;
-  /** The card played (uid; the flights skip it, this overlay brings it in). */
+  /** The card played (uid): its flight takes the centre-stage path. */
   card: string;
   key: string;
-  /** The card it evolves onto (the old top of the stack). */
-  baseKey: string | null;
   mega: boolean;
-  ex: boolean;
 }
 
-/** The latest evolution, or Basic Pokémon ex put onto the Bench, in the log. */
+/**
+ * The latest evolution or Basic Pokémon put into play, if it's an ex or Mega (null for any other: the
+ * latest one decides, so an older ex isn't picked up again).
+ */
 export function evoBatch(log: LogEntry[]): EvoBatch | null {
   for (let i = log.length - 1; i >= 0; i--) {
     const { e, v, prev } = log[i];
     if (e.t !== "evolve" && e.t !== "playBasic") continue;
     const key = v.cards[e.card] ?? prev?.cards[e.card];
-    if (!key) continue;
+    if (!key) return null;
     const c = card(key);
-    if (!isPokemon(c)) continue;
-    const ex = c.suffix === "ex" || c.mega;
-    if (e.t === "playBasic") {
-      if (!ex) continue;
-      return { at: v.version, kind: "ex", player: e.player, card: e.card, key, baseKey: null, mega: c.mega, ex };
-    }
-    const was = prev && [...prev.players.flatMap((p) => [p.active, ...p.bench])].find((m) => m?.id === e.target);
-    const top = was?.stack.at(-1);
-    return { at: v.version, kind: "evolve", player: e.player, card: e.card, key, baseKey: top ? prev!.cards[top] ?? null : null, mega: c.mega, ex };
+    if (!isPokemon(c) || !(c.suffix === "ex" || c.mega)) return null;
+    return { at: v.version, kind: e.t === "evolve" ? "evolve" : "ex", player: e.player, card: e.card, key, mega: c.mega };
   }
   return null;
 }
 
+/** The timeline (ms from the start): the card reaches the centre, bursts, leaves for the board, and it all ends. */
+export const EVO_ARRIVE = 480;
+export const EVO_BOOM = 520;
+export const EVO_LEAVE = 1820;
+export const EVO_MS = 2400;
 /** How long it plays; the board holds prompts and this update's other flights for it. */
-export const evoMs = (b: EvoBatch) => (b.kind === "evolve" ? 2700 : 2200);
-/** When the burst goes off (ms from the start). */
-const boomAt = (b: EvoBatch) => (b.kind === "evolve" ? 1000 : 450);
+export const evoMs = (b: EvoBatch | null) => (b ? EVO_MS : 0);
+export const evoGlow = (b: EvoBatch) => (b.mega ? "#F472B6" : "#F5C443");
 
 const SPARKS = Array.from({ length: 16 }, (_, k) => {
   const a = (k / 16) * Math.PI * 2 + (k % 2 ? 0.2 : 0);
@@ -63,21 +62,20 @@ const SPARKS = Array.from({ length: 16 }, (_, k) => {
 });
 
 export function EvoFx({ b, mine, who, onSkip, onEnd }: { b: EvoBatch; mine: boolean; who: string; onSkip: () => void; onEnd: () => void }) {
-  const total = evoMs(b), boom = boomAt(b);
+  const boom = EVO_BOOM;
   const c = card(b.key);
-  const glow = b.mega ? "#F472B6" : b.ex ? "#F5C443" : "#A5F3FC";
+  const glow = evoGlow(b);
   const t = (ms: number) => `${ms}ms`;
   const anim = (name: string, dur: number, delay: number, extra = "both"): CSSProperties => ({ animation: `${name} ${t(dur)} ${t(delay)} ${extra}` });
-  const title = b.mega ? "Mega Evolusi!" : b.kind === "evolve" ? "Berevolusi!" : "Pokémon ex!";
-  const sub = b.kind === "evolve" ? `${mine ? "Pokémon-mu" : `Pokémon ${who}`} berevolusi menjadi ${c.nameId}` : `${mine ? "Kamu" : who} memainkan ${c.nameId}`;
+  const label = b.kind === "evolve" ? `${mine ? "Pokémon-mu" : `Pokémon ${who}`} berevolusi menjadi ${c.nameId}` : `${mine ? "Kamu" : who} memainkan ${c.nameId}`;
   return (
-    <div role="status" aria-live="polite" aria-label={`${title} ${sub}`} onClick={onSkip}
+    <div role="status" aria-live="polite" aria-label={label} onClick={onSkip}
       onAnimationEnd={(e) => { if (e.target === e.currentTarget && e.animationName === "evo-shade") onEnd(); }}
-      className="fixed inset-0 z-[60] overflow-hidden" style={{ ...anim("evo-shade", total, 0), ["--glow" as string]: glow }}>
+      className="fixed inset-0 z-[60] overflow-hidden" style={anim("evo-shade", EVO_MS, 0)}>
       <div className="absolute inset-0 bg-[#04060e]/80" />
-      {/* Light rays turning behind the card, from the burst on. */}
+      {/* Light rays turning behind the card, from the burst until it leaves. */}
       <div className="absolute top-1/2 left-1/2 size-[150vmax] rounded-full opacity-0"
-        style={{ background: `repeating-conic-gradient(from 0deg, ${glow}55 0deg 6deg, transparent 6deg 18deg)`, maskImage: "radial-gradient(circle, black 0%, transparent 60%)", ...anim("evo-rays", total - boom, boom) }} />
+        style={{ background: `repeating-conic-gradient(from 0deg, ${glow}55 0deg 6deg, transparent 6deg 18deg)`, maskImage: "radial-gradient(circle, black 0%, transparent 60%)", ...anim("evo-rays", EVO_LEAVE - boom + 200, boom) }} />
       {/* Shockwaves. */}
       {[0, 160, 320].map((d) => (
         <div key={d} className="absolute top-1/2 left-1/2 size-[30vmin] rounded-full border-[6px] opacity-0"
@@ -87,28 +85,7 @@ export function EvoFx({ b, mine, who, onSkip, onEnd }: { b: EvoBatch; mine: bool
         <span key={k} className="absolute top-1/2 left-1/2 rounded-full opacity-0"
           style={{ width: p.s, height: p.s, background: "#fff", boxShadow: `0 0 12px 4px ${glow}`, ["--dx" as string]: p.dx, ["--dy" as string]: p.dy, ...anim("evo-spark", 800, boom + (k % 3) * 40, "both") }} />
       ))}
-
-      <div className="absolute top-1/2 left-1/2 -translate-1/2 [--evo-w:min(56vw,34dvh,260px)]">
-        {/* The card it evolves from, waiting in the middle; gone in the flash. */}
-        {b.baseKey && (
-          <div className="absolute inset-0" style={anim("evo-base", boom + 60, 0)}>
-            <CardFace cardKey={b.baseKey} width="var(--evo-w)" />
-          </div>
-        )}
-        <div style={anim(b.kind === "evolve" ? "evo-drop" : "evo-rise", boom + 500, b.kind === "evolve" ? 350 : 0)}>
-          <div className="rounded-[6%]" style={anim("evo-glowcard", total - boom, boom)}>
-            <CardFace cardKey={b.key} width="var(--evo-w)" />
-          </div>
-        </div>
-      </div>
-
       <div className="absolute inset-0 bg-white opacity-0" style={anim("evo-flash", 420, boom)} />
-
-      <div className="pointer-events-none absolute inset-x-0 bottom-[10%] flex flex-col items-center gap-1 text-center opacity-0" style={anim("evo-title", total - boom - 100, boom + 100)}>
-        <p className="m-0 font-[family-name:var(--font-display)] text-4xl font-bold tracking-wide md:text-5xl"
-          style={{ color: glow, textShadow: `0 0 24px ${glow}, 0 3px 0 rgba(0,0,0,.6)` }}>{title}</p>
-        <p className="m-0 px-6 text-sm font-semibold text-slate-200">{sub}</p>
-      </div>
     </div>
   );
 }

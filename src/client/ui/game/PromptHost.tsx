@@ -93,7 +93,8 @@ function Body({ v, pr, resolve }: { v: PlayerView; pr: Prompt; resolve: (c: Extr
     case "effectChoose":
       if (pr.zone === "energy" && pr.options.length) return <EnergyPick v={v} pr={pr} resolve={resolve} />;
       // "Up to X" cards (X > 1, more than one to choose from): slots to fill, so taking fewer is a visible choice.
-      if (pr.zone !== "pokemon" && pr.max > 1 && pr.options.length > 1 && !pr.about) return <SlotPick v={v} pr={pr} resolve={resolve} />;
+      // An exact count (a discard cost, "choose 2") is a plain pick.
+      if (pr.zone !== "pokemon" && pr.max > 1 && pr.min < pr.max && pr.options.length > 1 && !pr.about) return <SlotPick v={v} pr={pr} resolve={resolve} />;
       return <Choose v={v} pr={pr} resolve={resolve} />;
     case "takePrize":
       return <TakePrize slots={v.players[v.you].prizeSlots} count={pr.count} resolve={resolve} />;

@@ -102,17 +102,56 @@ function part(b: Box, l: Loc): Box {
  * `at`: ms before it takes off. `wait`: while waiting it stays where it starts
  * (a card still in the hand) instead of being invisible (a card still in the deck).
  */
-interface Plan { from: Box; to: Box; key: string | null; hide?: HTMLElement | null; at: number; wait?: boolean }
+interface Plan {
+  from: Box; to: Box; key: string | null; hide?: HTMLElement | null; at: number; wait?: boolean;
+  /** Centre stage on the way (an ex coming into play): up above the EvoFx backdrop, through `via`. */
+  stage?: Stage & { via: Box };
+}
+
+/**
+ * A card that stops at the centre of the screen on its way (EvoFx draws the burst around it): it gets
+ * there by `arrive`, pops at `boom`, glows, leaves at `leave` and lands by `ms` less a beat (ms from the start).
+ */
+export interface Stage { uid: string; glow: string; arrive: number; boom: number; leave: number; ms: number }
+
+function layer(id: string, z: number): HTMLElement {
+  let el = document.getElementById(id);
+  if (!el) {
+    el = document.createElement("div");
+    el.id = id;
+    el.setAttribute("aria-hidden", "true");
+    el.style.cssText = `position:fixed;inset:0;pointer-events:none;z-index:${z}`;
+    document.body.appendChild(el);
+  }
+  return el;
+}
+
+/** The centre-stage path: hand → centre (big) → pop → hold, glowing → its place on the board. */
+function stageFrames(f: Plan & { stage: NonNullable<Plan["stage"]> }, w: number, h: number): Keyframe[] {
+  const { via, glow, arrive, boom, leave, ms } = f.stage;
+  const land = ms - 120;
+  const at = (x: number, y: number, k: number) => `translate(${x}px,${y}px) scale(${k})`;
+  const x0 = f.from.x, y0 = f.from.y + (f.from.h - h) / 2;
+  const sc = via.w / w, xc = via.x, yc = via.y + (via.h - h * sc) / 2;
+  const s1 = f.to.w / w, x1 = f.to.x, y1 = f.to.y + (f.to.h - h * s1) / 2;
+  const ease = "cubic-bezier(.3,.7,.25,1)";
+  const shadow = "0 8px 18px rgba(0,0,0,.55)";
+  // The pop scales about the card's centre: shift by half the growth so it stays put.
+  const pop = sc * 1.1, px = xc - (w * (pop - sc)) / 2, py = yc - (h * (pop - sc)) / 2;
+  // The clone starts at opacity 0 (fly's base style): every frame says 1.
+  const frames: Keyframe[] = [
+    { offset: 0, transform: at(x0, y0, 1), boxShadow: shadow, easing: ease },
+    { offset: arrive / ms, transform: at(xc, yc, sc), boxShadow: `0 0 0 0 ${glow}`, easing: "ease-out" },
+    { offset: (boom + 90) / ms, transform: at(px, py, pop), boxShadow: `0 0 70px 22px ${glow}`, easing: "ease-in-out" },
+    { offset: (boom + 360) / ms, transform: at(xc, yc, sc), boxShadow: `0 0 34px 8px ${glow}` },
+    { offset: leave / ms, transform: at(xc, yc, sc), boxShadow: `0 0 26px 6px ${glow}`, easing: ease },
+    { offset: land / ms, transform: at(x1, y1, s1), boxShadow: shadow },
+    { offset: 1, transform: at(x1, y1, s1), boxShadow: shadow },
+  ];
+  return frames.map((k) => ({ ...k, opacity: 1 }));
+}
 
 function fly(plans: Plan[]) {
-  let layer = document.getElementById("card-flights");
-  if (!layer) {
-    layer = document.createElement("div");
-    layer.id = "card-flights";
-    layer.setAttribute("aria-hidden", "true");
-    layer.style.cssText = "position:fixed;inset:0;pointer-events:none;z-index:45";
-    document.body.appendChild(layer);
-  }
   plans.forEach((f) => {
     // Always a card's shape: sized by width and centred on each box, never stretched to fit one.
     const w = f.from.w, h = w * CARD_H;
@@ -121,12 +160,16 @@ function fly(plans: Plan[]) {
     const x1 = f.to.x, y1 = f.to.y + (f.to.h - h * s) / 2;
     const el = document.createElement("div");
     const art = f.key ? cardArt(f.key) : null;
+    // Over the ex backdrop (z 60) for centre stage; under the overlays otherwise.
+    const into = f.stage ? layer("card-stage", 61) : layer("card-flights", 45);
     el.className = art ? "" : "card-back";
     el.style.cssText = `position:absolute;left:0;top:0;width:${w}px;height:${h}px;border-radius:6%;box-shadow:0 8px 18px rgba(0,0,0,.55);background-size:cover;background-position:center;will-change:transform;opacity:0`;
     if (art) el.style.backgroundImage = `url("${art}")`;
-    layer!.appendChild(el);
+    into.appendChild(el);
     if (f.hide) f.hide.style.visibility = "hidden";
-    const a = el.animate(
+    const a = f.stage
+      ? el.animate(stageFrames(f as Plan & { stage: NonNullable<Plan["stage"]> }, w, h), { duration: f.stage.ms, delay: f.at, fill: "forwards" })
+      : el.animate(
       [
         { transform: `translate(${x0}px,${y0}px) scale(1)`, opacity: 1 },
         { transform: `translate(${(x0 + x1) / 2}px,${Math.min(y0, y1) - 24}px) scale(${(1 + s) / 2})`, opacity: 1, offset: 0.5 },
@@ -153,6 +196,8 @@ export interface FlightOpts {
   played?: string | null;
   /** Everything in this update waits this long first (an Ability's spotlight plays before its cards move). */
   holdMs?: number;
+  /** A card that takes the centre-stage path (an ex coming into play); it doesn't wait for `holdMs`. */
+  stage?: Stage | null;
 }
 
 /**
@@ -161,7 +206,7 @@ export interface FlightOpts {
  */
 export function useCardFlights(v: PlayerView, events: GameEvent[], skip: Set<string>, opts: FlightOpts = {}) {
   const prev = useRef<{ v: PlayerView; played: string | null; locs: Map<string, Loc>; boxes: Map<string, Box> } | null>(null);
-  const { quiet = false, turnDrawAt = 0, played = null, holdMs = 0 } = opts;
+  const { quiet = false, turnDrawAt = 0, played = null, holdMs = 0, stage = null } = opts;
 
   useLayoutEffect(() => {
     const before = prev.current;
@@ -171,13 +216,14 @@ export function useCardFlights(v: PlayerView, events: GameEvent[], skip: Set<str
     // A new view, or the same one with the played Trainer leaving the field for the discard pile.
     if (before && (before.v !== v || before.played !== played) && before.v.you === v.you && !reduce && !quiet) {
       // Event-only flights (hidden cards) once per server update, not again for each Knock Out ghost step.
-      fly(plan(before, v, locs, before.v.version !== v.version ? events : [], skip, turnDrawAt).map((f) => (holdMs ? { ...f, at: f.at + holdMs, wait: true } : f)));
+      fly(plan(before, v, locs, before.v.version !== v.version ? events : [], skip, turnDrawAt, stage)
+        .map((f) => (holdMs && !f.stage ? { ...f, at: f.at + holdMs, wait: true } : f)));
     }
     prev.current = { v, played, locs, boxes: measure() };
     // Motion's own layout animations (hand fanning out, bench reordering) settle after this; measure again then.
     const t = setTimeout(() => prev.current && prev.current.v === v && (prev.current.boxes = measure()), 700);
     return () => clearTimeout(t);
-  }, [v, events, skip, quiet, turnDrawAt, played, holdMs]);
+  }, [v, events, skip, quiet, turnDrawAt, played, holdMs, stage]);
 
   useLayoutEffect(() => {
     const re = () => prev.current && (prev.current.boxes = measure());
@@ -202,7 +248,7 @@ export function shuffleAt(events: GameEvent[], p: PlayerId): number {
 
 function plan(
   before: { v: PlayerView; locs: Map<string, Loc>; boxes: Map<string, Box> },
-  v: PlayerView, locs: Map<string, Loc>, events: GameEvent[], skip: Set<string>, turnDrawAt: number,
+  v: PlayerView, locs: Map<string, Loc>, events: GameEvent[], skip: Set<string>, turnDrawAt: number, stage: Stage | null,
 ): Plan[] {
   const me = v.you;
   const opp = (1 - me) as PlayerId;
@@ -296,6 +342,17 @@ function plan(
     if (skip.has(u)) continue;
     if (oppWasHidden && ownerOf(u) === opp && !before.locs.has(u)) continue;
     const a = before.locs.get(u), b = locs.get(u);
+    // An ex coming into play: from the hand (theirs: the strip along the top) to the centre, then onto the board.
+    if (stage?.uid === u && b?.z === "mon" && locKey(a) !== locKey(b)) {
+      const from = a?.z === "hand" ? old.get(`card:${u}`) ?? handStrip(me) : hand(opp) ?? undefined;
+      const el = document.querySelector<HTMLElement>(`[data-mon="${b.id}"]`);
+      const to = box(el);
+      const vw = window.innerWidth, vh = window.innerHeight;
+      const w = Math.min(vw * 0.56, vh * 0.34, 260), h = w * CARD_H;
+      // The Pokémon stays hidden until the card lands on it (an evolution's old card would show through the backdrop).
+      if (from && to) plans.push({ from, to, key: key(u), hide: el, at: 0, stage: { ...stage, via: { x: (vw - w) / 2, y: (vh - h) / 2, w, h } } });
+      continue;
+    }
     if (locKey(a) === locKey(b)) {
       // In the hand before and after, but it went through the deck: into the deck, then dealt back out.
       if (a?.z === "hand" && toDeckAt.has(u)) {

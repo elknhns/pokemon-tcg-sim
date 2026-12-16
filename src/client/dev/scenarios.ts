@@ -109,6 +109,14 @@ export const SCENARIOS: Record<string, { label: string; decks: [DeckId, DeckId];
       { active: "ralts" },
     ],
   },
+  nothing: {
+    label: "Searches that find nothing: Tatsugiri's Ability and Ultra Ball into a deck of Energy only (both players are told)",
+    decks: ["dragonite", "gardevoir"],
+    sides: [
+      { active: "tatsugiri", bench: ["dratini"], hand: ["ultra-ball", "water-energy", "water-energy"], deck: Array(10).fill("water-energy") },
+      { active: "ralts" },
+    ],
+  },
   tatsugiri: {
     label: "Tatsugiri — Attract Customers with no Supporter in the top 6 (still shows the 6 cards)",
     decks: ["dragonite", "gardevoir"],

@@ -87,6 +87,13 @@ export const WIN_REASON: Record<string, string> = {
   prizes: "semua Prize diambil", noPokemon: "tidak ada Pokémon tersisa", deckOut: "deck habis", concede: "menyerah / terputus",
 };
 
+/** "No card it can use in your deck" — an effect that found nothing to take (both players see it). */
+export function nothingText(v: { you: PlayerId }, e: { player: PlayerId; owner: PlayerId; zone: "deck" | "discard" }): string {
+  const where = e.zone === "deck" ? "deck" : "Trash";
+  const whose = e.owner === e.player ? "" : e.owner === v.you ? " kamu" : " lawan";
+  return `tidak ada kartu yang bisa diambil di ${where}${whose}`;
+}
+
 /** One line per event; null for events not worth a line. */
 export function eventText(e: GameEvent, v: ViewCtx): string | null {
   switch (e.t) {
@@ -120,6 +127,7 @@ export function eventText(e: GameEvent, v: ViewCtx): string | null {
       return `${who(v, e.player)}: ${e.cards.length} kartu ${ZONE[e.from] ?? e.from} → ${ZONE[e.to] ?? e.to}${shown}`;
     }
     case "switch": return `${who(v, e.player)} menukar ${monName(v, e.from)} ↔ ${monName(v, e.to)}`;
+    case "nothingFound": return `${who(v, e.player)}: ${nothingText(v, e)}`;
     case "heal": return `${monName(v, e.target)} pulih ${e.amount} HP`;
     case "gameOver": return e.winner === "draw" ? "Seri!" : `${who(v, e.winner)} menang (${WIN_REASON[e.reason]})`;
     default: return null;
