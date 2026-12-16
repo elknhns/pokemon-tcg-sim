@@ -8,7 +8,7 @@
 import { routePartykitRequest, Server, type Connection, type WSMessage } from "partyserver";
 import { handleAccount } from "@/server/accounts";
 import { D1AccountStore } from "./accounts-d1";
-import { handleMessage, newRoom, nextAlarm, onAlarm, seatDisconnected, type Member, type Outgoing, type RoomState } from "@/server/room";
+import { handleMessage, newRoom, nextAlarm, onAlarm, seatDisconnected, setWatchers, type Member, type Outgoing, type RoomState } from "@/server/room";
 
 interface Env {
   // Binding name decides the URL: "Room" → /parties/room/<code>.
@@ -28,6 +28,8 @@ export class GameRoom extends Server<Env> {
 
   async onStart() {
     this.room = (await this.ctx.storage.get<RoomState>(KEY)) ?? null;
+    // Woken from hibernation: the sockets are still there, the stored count may not match them.
+    if (this.room) this.room.watchers = [...this.getConnections<ConnState>()].filter((c) => c.state?.seat === "watch").length;
     this.ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
   }
 
@@ -51,11 +53,20 @@ export class GameRoom extends Server<Env> {
     if (res.seat !== undefined) conn.setState({ seat: res.seat });
     if (res.dirty) await this.save();
     this.deliver(res.out, conn);
+    if (res.seat === "watch") this.countWatchers();
+  }
+
+  /** Spectators are counted from the open sockets, so the number can't drift (a restart drops them all). */
+  private countWatchers(leaving?: string) {
+    if (!this.room) return;
+    const n = [...this.getConnections<ConnState>()].filter((c) => c.id !== leaving && c.state?.seat === "watch").length;
+    this.deliver(setWatchers(this.room, n));
   }
 
   async onClose(conn: Connection<ConnState>) {
     const seat = conn.state?.seat;
-    if (seat == null || seat === "watch" || !this.room) return;
+    if (seat === "watch") return this.countWatchers(conn.id);
+    if (seat == null || !this.room) return;
     for (const c of this.getConnections<ConnState>()) if (c.id !== conn.id && c.state?.seat === seat) return;
     const out = seatDisconnected(this.room, seat, Date.now());
     await this.save();

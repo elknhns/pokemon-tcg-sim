@@ -3,7 +3,7 @@ import { DECK_IDS, type Action, type PlayerId } from "@/engine";
 import { randomDeck } from "@/engine/platform/cardpack";
 import { mulberry } from "@/engine/simulate";
 import { CHAT_MAX, type ServerMsg } from "./protocol";
-import { CHAT_GAP_MS, CLOCK_MS, FORFEIT_MS, handleMessage, PACK, LOBBY_SEAT_TTL_MS, newRoom, nextAlarm, onAlarm, seatDisconnected, type Member, type Outgoing, type RoomEnv, type RoomState } from "./room";
+import { CHAT_GAP_MS, CLOCK_MS, FORFEIT_MS, handleMessage, PACK, LOBBY_SEAT_TTL_MS, newRoom, nextAlarm, onAlarm, seatDisconnected, setWatchers, type Member, type Outgoing, type RoomEnv, type RoomState } from "./room";
 
 let t = 1_000;
 let tok = 0;
@@ -225,6 +225,14 @@ describe("spectator", () => {
     const before = JSON.stringify(r.game);
     expect(handleMessage(r, "watch", { t: "action", seq: 1, action: { type: "concede" } }, env()).out[0].msg).toMatchObject({ t: "error" });
     expect(JSON.stringify(r.game)).toBe(before);
+  });
+
+  it("players see how many are watching", () => {
+    const { r, inbox } = watching();
+    deliver(setWatchers(r, 2), "x", inbox);
+    expect(last(inbox["0"], "room")!.room.watchers).toBe(2);
+    expect(last(inbox.watch, "room")!.room.watchers).toBe(2);
+    expect(setWatchers(r, 2)).toEqual([]);
   });
 
   it("reads the chat but can't write", () => {

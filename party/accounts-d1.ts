@@ -49,6 +49,22 @@ export class D1AccountStore implements AccountStore {
       : { id: r.id, updatedAt: r.updated_at, name: r.name, cards: JSON.parse(r.cards) });
   }
 
+  async loginFailures(key: string, since: number) {
+    const r = await this.db.prepare("SELECT COUNT(*) AS n FROM login_failures WHERE key = ? AND at > ?").bind(key, since).first<{ n: number }>();
+    return r?.n ?? 0;
+  }
+
+  async addLoginFailure(key: string, at: number, keepSince: number) {
+    await this.db.batch([
+      this.db.prepare("DELETE FROM login_failures WHERE key = ? AND at <= ?").bind(key, keepSince),
+      this.db.prepare("INSERT INTO login_failures (key, at) VALUES (?, ?)").bind(key, at),
+    ]);
+  }
+
+  async clearLoginFailures(key: string) {
+    await this.db.prepare("DELETE FROM login_failures WHERE key = ?").bind(key).run();
+  }
+
   async mergeDecks(userId: string, decks: DeckRecord[]) {
     if (!decks.length) return;
     const stmt = this.db.prepare(

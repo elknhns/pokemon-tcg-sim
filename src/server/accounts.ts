@@ -39,6 +39,11 @@ export interface AccountStore {
   decks(userId: string): Promise<DeckRecord[]>;
   /** Store each record unless the stored one with that id is as new or newer. */
   mergeDecks(userId: string, decks: DeckRecord[]): Promise<void>;
+  /** Failed logins for this username key after `since`. */
+  loginFailures(key: string, since: number): Promise<number>;
+  /** Record a failed login (and drop this key's records older than `keepSince`). */
+  addLoginFailure(key: string, at: number, keepSince: number): Promise<void>;
+  clearLoginFailures(key: string): Promise<void>;
 }
 
 export const SESSION_COOKIE = "tcg_session";
@@ -46,6 +51,9 @@ export const SESSION_MS = 30 * 24 * 60 * 60_000;
 /** Workers cap PBKDF2 at 100k iterations. */
 export const PBKDF2_ITERATIONS = 100_000;
 export const MAX_DECKS = 100;
+/** This many wrong passwords for one username within LOGIN_WINDOW_MS locks that username's logins until the window passes. */
+export const LOGIN_MAX_FAILURES = 5;
+export const LOGIN_WINDOW_MS = 15 * 60_000;
 const USERNAME = /^[A-Za-z0-9_]{3,20}$/;
 const PASSWORD_MIN = 8;
 const PASSWORD_MAX = 200;
@@ -181,10 +189,21 @@ export async function handleAccount(req: Request, env: AccountEnv): Promise<Resp
       const b = await body(req);
       const username = typeof b?.username === "string" ? b.username.trim() : "";
       const password = typeof b?.password === "string" ? b.password.slice(0, PASSWORD_MAX) : "";
-      const user = USERNAME.test(username) ? await env.store.userByKey(username.toLowerCase()) : null;
+      const key = username.toLowerCase();
+      // Per username, not per IP: behind the page's rewrite every request comes from the same proxy.
+      // Counted for unknown names too, so a lockout doesn't reveal which names exist.
+      const since = env.now - LOGIN_WINDOW_MS;
+      if (USERNAME.test(username) && (await env.store.loginFailures(key, since)) >= LOGIN_MAX_FAILURES) {
+        return fail(429, `Terlalu banyak percobaan untuk nama ini. Coba lagi dalam ${LOGIN_WINDOW_MS / 60_000} menit.`);
+      }
+      const user = USERNAME.test(username) ? await env.store.userByKey(key) : null;
       // Hash even when there's no such user, so the answer takes as long either way.
       const ok = await verifyPassword(password, user?.passwordHash ?? DUMMY_HASH);
-      if (!user || !ok) return fail(401, "Nama pengguna atau kata sandi salah.");
+      if (!user || !ok) {
+        if (USERNAME.test(username)) await env.store.addLoginFailure(key, env.now, since);
+        return fail(401, "Nama pengguna atau kata sandi salah.");
+      }
+      await env.store.clearLoginFailures(key);
       return startSession(req, env, user);
     }
     case "POST /api/auth/logout": {
@@ -226,6 +245,17 @@ export class MemoryAccountStore implements AccountStore {
   users = new Map<string, User>();
   sessions = new Map<string, { userId: string; expiresAt: number }>();
   deckRows = new Map<string, Map<string, DeckRecord>>();
+  failures = new Map<string, number[]>();
+
+  async loginFailures(key: string, since: number) {
+    return (this.failures.get(key) ?? []).filter((t) => t > since).length;
+  }
+  async addLoginFailure(key: string, at: number, keepSince: number) {
+    this.failures.set(key, [...(this.failures.get(key) ?? []).filter((t) => t > keepSince), at]);
+  }
+  async clearLoginFailures(key: string) {
+    this.failures.delete(key);
+  }
 
   async createUser(u: User) {
     if (this.users.has(u.key)) return false;
