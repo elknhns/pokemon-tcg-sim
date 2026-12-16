@@ -1,0 +1,706 @@
+/**
+ * Registry of the effect DSL's primitives (DESIGN-card-platform §13.5, C1).
+ *
+ * Every primitive — each Step op, Amount, Cond, Modifier and TimedEffect
+ * kind — is registered here with:
+ * - `schema`: the JSON Schema of its script shape. Together they make
+ *   `cardScriptSchema()`, which an LLM drafting card scripts is given and
+ *   which every draft is validated against (`validateScript`).
+ * - `describe()`: renders the script back into English card-like text, for
+ *   the L2 check "does the script say what the card says?" (`describeScript`).
+ * - `example`: one valid use, so tests can exercise every primitive.
+ *
+ * The registries are typed as complete maps over the DSL unions, so adding a
+ * primitive to types.ts without registering it here is a compile error.
+ * Execution stays in interpreter.ts / query.ts (an exhaustive switch there).
+ */
+
+import type { EnergyType } from "@/data/card-data";
+import type { SpecialCondition } from "../types";
+import { SCRIPTS } from "./cards";
+import { anyOf, arr, bool, int, lit, obj, oneOfValues, ref, str, validate, type JsonSchema } from "./schema";
+import type {
+  AbilityDef, Amount, CardScript, Cond, Filter, Modifier, PokemonScope, Source, Step, TimedEffect,
+} from "./types";
+
+// ------------------------------------------------------------- describer
+
+/** What a primitive's describe() can use to render its parts. */
+export interface Describer {
+  amount(a: Amount): string;
+  cond(c: Cond): string;
+  steps(steps: Step[]): string;
+  /** Noun phrase for cards/Pokémon matching a filter ("Basic Fire Pokémon"). */
+  filter(f: Filter | undefined, noun?: string): string;
+  source(src: Source): string;
+  /** "this Pokémon", or what a variable holds ("the chosen Pokémon"). */
+  ref(r: "this" | { var: string }): string;
+  /** Remember what a variable holds, for later references to it. */
+  bind(name: string, noun: string): void;
+}
+
+export interface Primitive<T> {
+  schema: JsonSchema;
+  describe(x: T, d: Describer): string;
+  example: T;
+}
+
+const ENERGY_TYPES: EnergyType[] = ["Grass", "Fire", "Water", "Lightning", "Psychic", "Fighting", "Darkness", "Metal", "Dragon", "Colorless"];
+const CONDITIONS: SpecialCondition[] = ["Asleep", "Burned", "Confused", "Paralyzed", "Poisoned"];
+const SCOPES: PokemonScope[] = ["this", "myActive", "myBench", "myAll", "oppActive", "oppBench", "oppAll"];
+
+const SCOPE_TEXT: Record<PokemonScope, string> = {
+  this: "this Pokémon", myActive: "your Active Pokémon", myBench: "your Benched Pokémon", myAll: "your Pokémon",
+  oppActive: "your opponent's Active Pokémon", oppBench: "your opponent's Benched Pokémon", oppAll: "your opponent's Pokémon",
+};
+
+const whose = (who: "self" | "opp" | undefined) => (who === "opp" ? "your opponent's" : "your");
+
+/** "exactly 6" / "4 or fewer" / "at least 2" / "fewer than 3", joined. */
+function cmpText(o: { eq?: number; lte?: number; gte?: number; lt?: number }): string {
+  const parts: string[] = [];
+  if (o.eq !== undefined) parts.push(`exactly ${o.eq}`);
+  if (o.gte !== undefined) parts.push(`at least ${o.gte}`);
+  if (o.lte !== undefined) parts.push(`${o.lte} or fewer`);
+  if (o.lt !== undefined) parts.push(`fewer than ${o.lt}`);
+  return parts.join(" and ") || "any number of";
+}
+
+function countText(min: number, max: string): string {
+  if (max === String(min)) return max;
+  if (/^\d+$/.test(max) && Number(max) >= 60) return min === 0 ? "any number of" : `${min} or more`;
+  const m = max.includes(" ") ? `(${max})` : max;
+  if (min === 0) return `up to ${m}`;
+  return `${min} to ${m}`;
+}
+
+const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+const sentence = (t: string) => (/[.!?]\)?$/.test(t) ? t : `${t}.`);
+/** "1 card" / "3 cards" (amount text). */
+const cards = (n: string) => (n === "1" ? "1 card" : `${n} cards`);
+/** "Choose 1 of your Benched Pokémon" reads better than "Choose 1 your Benched Pokémon". */
+const ofScope = (src: string) => (/^your /.test(src) ? `of ${src}` : src);
+
+// ---------------------------------------------------------- shared schemas
+
+const VAR = obj({ var: str }, "A variable set by an earlier choose/select/flip step.");
+const MON_REF = anyOf(lit("this"), VAR);
+const CMP = { "eq?": int, "lte?": int, "gte?": int, "lt?": int };
+
+const SHARED_DEFS: Record<string, JsonSchema> = {
+  EnergyType: oneOfValues(ENERGY_TYPES),
+  Who: oneOfValues(["self", "opp"]),
+  PokemonScope: oneOfValues(SCOPES),
+  SpecialCondition: oneOfValues(CONDITIONS),
+  Var: VAR,
+  Filter: obj({
+    "category?": oneOfValues(["Pokemon", "Trainer", "Energy"]),
+    "stage?": oneOfValues(["Basic", "Stage1", "Stage2", "Evolution"]),
+    "type?": ref("EnergyType"),
+    "maxHp?": int,
+    "ruleBox?": bool,
+    "ex?": bool,
+    "mega?": bool,
+    "trainerType?": oneOfValues(["Item", "Supporter", "Tool"]),
+    "basicEnergy?": anyOf(bool, ref("EnergyType")),
+    "anyOf?": arr(ref("Filter")),
+    "notKey?": str,
+    "hasEnergy?": anyOf(bool, ref("EnergyType")),
+    "damaged?": bool,
+  }, "Predicate over a card, or over a Pokémon in play (its top card). All given fields must match."),
+  CardSource: obj({
+    zone: oneOfValues(["hand", "deck", "discard", "deckTop"]),
+    "who?": ref("Who"),
+    "filter?": ref("Filter"),
+    "count?": int,
+  }, "Cards in a zone. deckTop = the top `count` cards of the deck."),
+  PokemonSource: obj({ pokemon: ref("PokemonScope"), "filter?": ref("Filter") }, "Pokémon in play."),
+  Source: anyOf(
+    ref("CardSource"),
+    ref("PokemonSource"),
+    obj({ attachedTo: anyOf(ref("PokemonScope"), VAR), "energy?": ref("EnergyType") }, "Energy cards attached to Pokémon."),
+    obj({ rareCandyBasic: lit(true) }),
+    obj({ rareCandyStage2For: str }),
+    VAR,
+  ),
+};
+
+// ------------------------------------------------------------------ amounts
+
+type Tagged<U, K extends PropertyKey> = Extract<U, Record<K, unknown>>;
+type AmountTag =
+  | "count" | "min" | "benchSpace" | "num" | "counters" | "times" | "plus" | "countPokemon" | "countEnergy"
+  | "prizesTaken" | "flipsUntilTails" | "heads" | "ifThen";
+type CondTag =
+  | "all" | "not" | "prizesLeft" | "benchCount" | "handCount" | "has" | "deckCount" | "inPlay" | "thisIs"
+  | "thisMatches" | "thisMovedToActiveTurn" | "thisExtraEnergy" | "koDuringOpponentsLastTurn" | "varNotEmpty"
+  | "heads" | "canRareCandy";
+
+// Compile-time completeness: every object Amount/Cond must carry one of the tags above.
+type Uncovered<U, T extends PropertyKey> = Exclude<U, { [K in T]: Record<K, unknown> }[T]>;
+const amountsCovered: [Uncovered<Exclude<Amount, number>, AmountTag>] extends [never] ? true : never = true;
+const condsCovered: [Uncovered<Cond, CondTag>] extends [never] ? true : never = true;
+void amountsCovered;
+void condsCovered;
+
+export const AMOUNTS: { [K in AmountTag]: Primitive<Tagged<Amount, K>> } = {
+  count: { schema: obj({ count: str }), describe: (a, d) => `the number of ${d.ref({ var: a.count })}`, example: { count: "d" } },
+  min: {
+    schema: obj({ min: arr(ref("Amount")) }),
+    describe: (a, d) => `the smallest of ${a.min.map((x) => d.amount(x)).join(" and ")}`,
+    example: { min: [2, { benchSpace: "self" }] },
+  },
+  benchSpace: { schema: obj({ benchSpace: ref("Who") }), describe: (a) => `the open spaces on ${whose(a.benchSpace)} Bench`, example: { benchSpace: "self" } },
+  num: { schema: obj({ num: str }), describe: () => "the chosen number", example: { num: "n" } },
+  counters: { schema: obj({ counters: str }), describe: (a, d) => `the number of damage counters on ${d.ref({ var: a.counters })}`, example: { counters: "from" } },
+  times: {
+    schema: obj({ times: arr(ref("Amount")) }, "Product of exactly 2 amounts."),
+    describe: (a, d) => a.times.map((x) => (typeof x === "object" && "plus" in x ? `(${d.amount(x)})` : d.amount(x))).join(" × "),
+    example: { times: [50, { countEnergy: "myAll", energy: "Psychic" }] },
+  },
+  plus: { schema: obj({ plus: arr(ref("Amount")) }), describe: (a, d) => a.plus.map((x) => d.amount(x)).join(" + "), example: { plus: [30, 90] } },
+  countPokemon: {
+    schema: obj({ countPokemon: ref("PokemonScope"), "filter?": ref("Filter") }),
+    describe: (a, d) => `the number of ${a.filter ? `${d.filter(a.filter)} among ` : ""}${SCOPE_TEXT[a.countPokemon]}`,
+    example: { countPokemon: "myBench" },
+  },
+  countEnergy: {
+    schema: obj({ countEnergy: ref("PokemonScope"), "energy?": ref("EnergyType") }),
+    describe: (a) => `the number of ${a.energy ? `${a.energy} ` : ""}Energy attached to ${SCOPE_TEXT[a.countEnergy]}`,
+    example: { countEnergy: "myAll", energy: "Psychic" },
+  },
+  prizesTaken: {
+    schema: obj({ prizesTaken: ref("Who") }),
+    describe: (a) => `the number of Prize cards ${a.prizesTaken === "opp" ? "your opponent has" : "you have"} taken`,
+    example: { prizesTaken: "opp" },
+  },
+  flipsUntilTails: {
+    schema: obj({ flipsUntilTails: lit(true) }, "Flips right when evaluated. Prefer a flip step with untilTails + { heads }."),
+    describe: () => "the number of heads (flip a coin until you get tails)",
+    example: { flipsUntilTails: true },
+  },
+  heads: { schema: obj({ heads: str }, "Heads counted by a flip step."), describe: () => "the number of heads", example: { heads: "c" } },
+  ifThen: {
+    schema: obj({ ifThen: ref("Cond"), then: ref("Amount"), else: ref("Amount") }),
+    describe: (a, d) => `${d.amount(a.then)} if ${d.cond(a.ifThen)}, otherwise ${d.amount(a.else)}`,
+    example: { ifThen: { prizesLeft: "self", eq: 6 }, then: 8, else: 6 },
+  },
+};
+
+// --------------------------------------------------------------- conditions
+
+export const CONDS: { [K in CondTag]: Primitive<Tagged<Cond, K>> } = {
+  all: { schema: obj({ all: arr(ref("Cond")) }), describe: (c, d) => c.all.map((x) => d.cond(x)).join(" and "), example: { all: [{ thisIs: "active" }, { deckCount: "self", gte: 1 }] } },
+  not: { schema: obj({ not: ref("Cond") }), describe: (c, d) => `not (${d.cond(c.not)})`, example: { not: { thisIs: "active" } } },
+  prizesLeft: {
+    schema: obj({ prizesLeft: ref("Who"), "eq?": int, "lte?": int }),
+    describe: (c) => `${c.prizesLeft === "opp" ? "your opponent has" : "you have"} ${cmpText(c)} Prize cards remaining`,
+    example: { prizesLeft: "opp", lte: 3 },
+  },
+  benchCount: {
+    schema: obj({ benchCount: ref("Who"), "lte?": int, "gte?": int }),
+    describe: (c) => `${c.benchCount === "opp" ? "your opponent has" : "you have"} ${cmpText(c)} Benched Pokémon`,
+    example: { benchCount: "self", lte: 4 },
+  },
+  handCount: {
+    schema: obj({ handCount: ref("Who"), "gte?": int, "lt?": int }, "Hand size, not counting the Trainer being played."),
+    describe: (c) => `${c.handCount === "opp" ? "your opponent has" : "you have"} ${cmpText(c)} other cards in hand`,
+    example: { handCount: "self", gte: 2 },
+  },
+  has: {
+    schema: obj({ has: anyOf(ref("CardSource"), ref("PokemonSource")), "gte?": int }),
+    describe: (c, d) => `there ${(c.gte ?? 1) === 1 ? "is at least 1" : `are at least ${c.gte}`} ${ofScope(d.source(c.has))}`,
+    example: { has: { pokemon: "oppBench" } },
+  },
+  deckCount: { schema: obj({ deckCount: ref("Who"), gte: int }), describe: (c) => `${whose(c.deckCount)} deck has at least ${cards(String(c.gte))}`, example: { deckCount: "self", gte: 1 } },
+  inPlay: {
+    schema: obj({ inPlay: ref("Who"), filter: ref("Filter") }),
+    describe: (c, d) => `${c.inPlay === "opp" ? "your opponent has" : "you have"} ${d.filter(c.filter, "Pokémon")} in play`,
+    example: { inPlay: "self", filter: { type: "Fire", mega: true, ex: true } },
+  },
+  thisIs: { schema: obj({ thisIs: lit("active") }), describe: () => "this Pokémon is in the Active Spot", example: { thisIs: "active" } },
+  thisMatches: {
+    schema: obj({ thisMatches: ref("Filter") }),
+    describe: (c, d) => {
+      const f = d.filter(c.thisMatches, "Pokémon");
+      // "Pokémon with no Energy attached" → "this Pokémon has no Energy attached".
+      if (f.startsWith("Pokémon ")) return `this Pokémon ${f.slice(8).replace(/^with /, "has ").replace(/^that /, "")}`;
+      return `this Pokémon is ${f}`;
+    }, example: { thisMatches: { damaged: true } } },
+  thisMovedToActiveTurn: {
+    schema: obj({ thisMovedToActiveTurn: lit(true) }),
+    describe: () => "this Pokémon moved from your Bench to the Active Spot this turn",
+    example: { thisMovedToActiveTurn: true },
+  },
+  thisExtraEnergy: {
+    schema: obj({ thisExtraEnergy: int }),
+    describe: (c) => `this Pokémon has at least ${c.thisExtraEnergy} more Energy attached than this attack's cost`,
+    example: { thisExtraEnergy: 2 },
+  },
+  koDuringOpponentsLastTurn: {
+    schema: obj({ koDuringOpponentsLastTurn: lit(true) }),
+    describe: () => "any of your Pokémon were Knocked Out during your opponent's last turn",
+    example: { koDuringOpponentsLastTurn: true },
+  },
+  varNotEmpty: { schema: obj({ varNotEmpty: str }), describe: (c, d) => `there is at least 1 of ${d.ref({ var: c.varNotEmpty })}`, example: { varNotEmpty: "e" } },
+  heads: {
+    schema: obj({ heads: str, ...CMP }, "Heads from a flip step. One coin: heads = { gte: 1 }, tails = { eq: 0 }."),
+    describe: (c) => {
+      const only = (k: string) => Object.keys(c).filter((x) => x !== "heads").join() === k;
+      if (only("gte") && c.gte === 1) return "heads";
+      if (only("eq") && c.eq === 0) return "tails";
+      return `the number of heads is ${cmpText(c)}`;
+    },
+    example: { heads: "c", gte: 1 },
+  },
+  canRareCandy: { schema: obj({ canRareCandy: lit(true) }), describe: () => "you can evolve a Basic Pokémon with Rare Candy", example: { canRareCandy: true } },
+};
+
+// ------------------------------------------------------------ timed effects
+
+export const TIMED: { [K in TimedEffect["kind"]]: Primitive<Extract<TimedEffect, { kind: K }>> } = {
+  damageBoost: {
+    schema: obj({ kind: lit("damageBoost"), amount: int, "vsEx?": bool, duration: lit("thisTurn") }),
+    describe: (e) => `during this turn, your Pokémon's attacks do ${e.amount} more damage to your opponent's Active ${e.vsEx ? "Pokémon ex" : "Pokémon"} (before applying Weakness and Resistance)`,
+    example: { kind: "damageBoost", amount: 40, vsEx: true, duration: "thisTurn" },
+  },
+  itemLock: {
+    schema: obj({ kind: lit("itemLock"), duration: lit("oppNextTurn") }),
+    describe: () => "during your opponent's next turn, they can't play any Item cards from their hand",
+    example: { kind: "itemLock", duration: "oppNextTurn" },
+  },
+  cantAttack: {
+    schema: obj({ kind: lit("cantAttack"), duration: lit("myNextTurn") }),
+    describe: () => "during your next turn, this Pokémon can't attack",
+    example: { kind: "cantAttack", duration: "myNextTurn" },
+  },
+  damageShield: {
+    schema: obj({ kind: lit("damageShield"), "amount?": int, "from?": ref("Filter"), duration: lit("oppNextTurn") },
+      "On this Pokémon. amount = takes N less damage; no amount = prevent all damage. from = only attacks from matching Pokémon."),
+    describe: (e, d) => {
+      const from = e.from ? ` from your opponent's ${d.filter(e.from, "Pokémon")}` : "";
+      return e.amount === undefined
+        ? `during your opponent's next turn, prevent all damage done to this Pokémon by attacks${from}`
+        : `during your opponent's next turn, this Pokémon takes ${e.amount} less damage from attacks${from} (after applying Weakness and Resistance)`;
+    },
+    example: { kind: "damageShield", amount: 30, duration: "oppNextTurn" },
+  },
+};
+
+// ---------------------------------------------------------------- modifiers
+
+const IF_COND = { "if?": ref("Cond") };
+const ifText = (c: Cond | undefined, d: Describer) => (c ? ` as long as ${d.cond(c)}` : "");
+
+export const MODIFIERS: { [K in Modifier["mod"]]: Primitive<Extract<Modifier, { mod: K }>> } = {
+  retreatDelta: {
+    schema: obj({ mod: lit("retreatDelta"), amount: int }),
+    describe: (m) => `this Pokémon's Retreat Cost is ${m.amount < 0 ? `${-m.amount} less` : `${m.amount} more`}`,
+    example: { mod: "retreatDelta", amount: -2 },
+  },
+  retreatZero: {
+    schema: obj({ mod: lit("retreatZero"), scope: oneOfValues(["self", "ownPokemon"]), "filter?": ref("Filter"), ...IF_COND }),
+    describe: (m, d) => (m.scope === "self"
+      ? `this Pokémon has no Retreat Cost${ifText(m.if, d)}`
+      : `your ${d.filter(m.filter, "Pokémon")} in play have no Retreat Cost${ifText(m.if, d)}`),
+    example: { mod: "retreatZero", scope: "ownPokemon", filter: { stage: "Basic" } },
+  },
+  hp: { schema: obj({ mod: lit("hp"), amount: int }), describe: (m) => `this Pokémon gets +${m.amount} HP`, example: { mod: "hp", amount: 100 } },
+  damageDealt: {
+    schema: obj({ mod: lit("damageDealt"), amount: int, "vsEx?": bool, ...IF_COND }),
+    describe: (m, d) => `this Pokémon's attacks do ${m.amount} more damage to your opponent's Active ${m.vsEx ? "Pokémon ex" : "Pokémon"} (before applying Weakness and Resistance)${ifText(m.if, d)}`,
+    example: { mod: "damageDealt", amount: 50, vsEx: true },
+  },
+  damageTaken: {
+    schema: obj({ mod: lit("damageTaken"), amount: int }),
+    describe: (m) => `this Pokémon takes ${m.amount} less damage from attacks (after applying Weakness and Resistance)`,
+    example: { mod: "damageTaken", amount: 30 },
+  },
+  weaknessOverride: {
+    schema: obj({ mod: lit("weaknessOverride"), filter: ref("Filter"), to: ref("EnergyType") }),
+    describe: (m, d) => `your opponent's ${d.filter(m.filter, "Pokémon")} in play have ${m.to} Weakness instead`,
+    example: { mod: "weaknessOverride", filter: { type: "Dragon" }, to: "Psychic" },
+  },
+  itemLock: {
+    schema: obj({ mod: lit("itemLock"), tools: bool }),
+    describe: (m) => `as long as this Pokémon is in the Active Spot, your opponent can't play Item${m.tools ? " or Pokémon Tool" : ""} cards from their hand`,
+    example: { mod: "itemLock", tools: true },
+  },
+  counterOnDamaged: {
+    schema: obj({ mod: lit("counterOnDamaged"), counters: int, "filter?": ref("Filter") }),
+    describe: (m, d) => `if this Pokémon${m.filter ? ` (${d.filter(m.filter, "Pokémon")})` : ""} is in the Active Spot and is damaged by an attack from your opponent's Pokémon, put ${m.counters} damage counters on the Attacking Pokémon`,
+    example: { mod: "counterOnDamaged", counters: 4, filter: { type: "Darkness" } },
+  },
+};
+
+// -------------------------------------------------------------------- steps
+
+const DEST_TEXT: Record<Extract<Step, { op: "move" }>["to"], string> = {
+  hand: "into your hand", deck: "into your deck", deckBottom: "on the bottom of your deck", discard: "in the discard pile", bench: "onto your Bench",
+};
+
+export const STEPS: { [K in Step["op"]]: Primitive<Extract<Step, { op: K }>> } = {
+  choose: {
+    schema: obj({
+      op: lit("choose"), as: str, from: ref("Source"), min: int, max: ref("Amount"), "chooser?": ref("Who"), label: str, "about?": VAR,
+    }, "The player picks min..max options; stored in vars[as]. If min ≥ 1 and it's among a Trainer's first steps, the Trainer can't be played without options."),
+    describe: (x, d) => {
+      const src = d.source(x.from);
+      d.bind(x.as, `the chosen ${nounOf(x.from, d)}`);
+      const who = x.chooser === "opp" ? "Your opponent chooses" : "Choose";
+      return `${who} ${countText(x.min, d.amount(x.max))} ${ofScope(src)}`;
+    },
+    example: { op: "choose", as: "t", from: { pokemon: "myBench" }, min: 1, max: 1, label: "Pick a Benched Pokémon" },
+  },
+  chooseNumber: {
+    schema: obj({ op: lit("chooseNumber"), as: str, min: int, max: ref("Amount"), label: str }),
+    describe: (x, d) => {
+      d.bind(x.as, "the chosen number");
+      return `Choose a number from ${x.min} to ${d.amount(x.max)}`;
+    },
+    example: { op: "chooseNumber", as: "n", min: 1, max: 3, label: "How many?" },
+  },
+  select: {
+    schema: obj({ op: lit("select"), as: str, from: ref("Source") }, "Every option, no decision."),
+    describe: (x, d) => {
+      const src = d.source(x.from);
+      d.bind(x.as, src);
+      return `Take every one ${ofScope(src)}`;
+    },
+    example: { op: "select", as: "bench", from: { pokemon: "myBench" } },
+  },
+  confirm: {
+    schema: obj({ op: lit("confirm"), label: str }, "\"You may …\": when declined, the rest of this block is skipped."),
+    describe: () => "You may do the following",
+    example: { op: "confirm", label: "Use it?" },
+  },
+  move: {
+    schema: obj({ op: lit("move"), cards: anyOf(VAR, ref("CardSource")), to: oneOfValues(Object.keys(DEST_TEXT)), "who?": ref("Who"), "reveal?": bool }),
+    describe: (x, d) => {
+      const cards = "var" in x.cards ? d.ref(x.cards) : d.source(x.cards);
+      if (x.to === "discard") return `Discard ${cards}`;
+      return `Put ${cards} ${DEST_TEXT[x.to]}${x.reveal ? " (reveal them)" : ""}`;
+    },
+    example: { op: "move", cards: { var: "found" }, to: "hand", reveal: true },
+  },
+  draw: {
+    schema: obj({ op: lit("draw"), n: ref("Amount"), "who?": ref("Who") }),
+    describe: (x, d) => `${x.who === "opp" ? "Your opponent draws" : "Draw"} ${cards(d.amount(x.n))}`,
+    example: { op: "draw", n: 2 },
+  },
+  drawUntil: {
+    schema: obj({ op: lit("drawUntil"), n: int, "who?": ref("Who") }),
+    describe: (x) => `${x.who === "opp" ? "Your opponent draws" : "Draw"} cards until ${x.who === "opp" ? "they have" : "you have"} ${x.n} cards in hand`,
+    example: { op: "drawUntil", n: 6 },
+  },
+  shuffleDeck: {
+    schema: obj({ op: lit("shuffleDeck"), "who?": ref("Who") }),
+    describe: (x) => `Shuffle ${whose(x.who)} deck`,
+    example: { op: "shuffleDeck" },
+  },
+  shuffleHandIntoDeck: {
+    schema: obj({ op: lit("shuffleHandIntoDeck"), "who?": ref("Who"), "bottom?": bool, "as?": str }),
+    describe: (x, d) => {
+      if (x.as) d.bind(x.as, "the cards from that hand");
+      return x.bottom
+        ? `${x.who === "opp" ? "Your opponent shuffles their" : "Shuffle your"} hand and puts it on the bottom of their deck`
+        : `${x.who === "opp" ? "Your opponent shuffles their" : "Shuffle your"} hand into ${x.who === "opp" ? "their" : "your"} deck`;
+    },
+    example: { op: "shuffleHandIntoDeck", who: "opp", bottom: true, as: "r" },
+  },
+  attach: {
+    schema: obj({ op: lit("attach"), cards: VAR, to: MON_REF }),
+    describe: (x, d) => `Attach ${d.ref(x.cards)} to ${d.ref(x.to)}`,
+    example: { op: "attach", cards: { var: "e" }, to: { var: "t" } },
+  },
+  discardAllEnergy: {
+    schema: obj({ op: lit("discardAllEnergy"), from: lit("this") }),
+    describe: () => "Discard all Energy from this Pokémon",
+    example: { op: "discardAllEnergy", from: "this" },
+  },
+  mainDamage: {
+    schema: obj({ op: lit("mainDamage"), amount: ref("Amount"), "target?": VAR, "ignoreDefenderEffects?": bool },
+      "The attack's own damage (default target: the opponent's Active). Weakness/Resistance apply to the Active only."),
+    describe: (x, d) => {
+      const to = x.target ? ` to ${d.ref(x.target)}` : "";
+      const ignore = x.ignoreDefenderEffects ? ". This attack's damage isn't affected by any effects on your opponent's Active Pokémon" : "";
+      return `This attack does ${d.amount(x.amount)} damage${to}${ignore}`;
+    },
+    example: { op: "mainDamage", amount: 120 },
+  },
+  benchDamage: {
+    schema: obj({ op: lit("benchDamage"), targets: anyOf(VAR, oneOfValues(["myBench", "oppBench"])), amount: ref("Amount") },
+      "Attack damage to Benched Pokémon: no Weakness/Resistance or attacker boosts; effects on the damaged Pokémon apply."),
+    describe: (x, d) => {
+      const to = typeof x.targets === "string" ? `each of ${SCOPE_TEXT[x.targets]}` : d.ref(x.targets);
+      return `This attack also does ${d.amount(x.amount)} damage to ${to}. (Don't apply Weakness and Resistance for Benched Pokémon.)`;
+    },
+    example: { op: "benchDamage", targets: "oppBench", amount: 20 },
+  },
+  flip: {
+    schema: obj({ op: lit("flip"), as: str, "count?": ref("Amount"), "untilTails?": bool },
+      "Flip coins; the number of heads goes to vars[as], read with Amount { heads } / Cond { heads }."),
+    describe: (x, d) => {
+      d.bind(x.as, "heads");
+      if (x.untilTails) return "Flip a coin until you get tails";
+      if (x.count === undefined || x.count === 1) return "Flip a coin";
+      return `Flip ${d.amount(x.count)} coins`;
+    },
+    example: { op: "flip", as: "c", count: 3 },
+  },
+  rawDamage: {
+    schema: obj({ op: lit("rawDamage"), target: MON_REF, amount: ref("Amount") }, "Damage that ignores Weakness, Resistance and every effect (e.g. damage to itself)."),
+    describe: (x, d) => (x.target === "this"
+      ? `This Pokémon also does ${d.amount(x.amount)} damage to itself`
+      : `Do ${d.amount(x.amount)} damage to ${d.ref(x.target)} (ignoring Weakness, Resistance and all effects)`),
+    example: { op: "rawDamage", target: "this", amount: 10 },
+  },
+  placeCounters: {
+    schema: obj({ op: lit("placeCounters"), target: MON_REF, n: ref("Amount") }),
+    describe: (x, d) => `Put ${d.amount(x.n)} damage counters on ${d.ref(x.target)}`,
+    example: { op: "placeCounters", target: { var: "t" }, n: 2 },
+  },
+  moveCounters: {
+    schema: obj({ op: lit("moveCounters"), from: VAR, to: VAR, n: ref("Amount") }),
+    describe: (x, d) => `Move ${d.amount(x.n)} damage counters from ${d.ref(x.from)} to ${d.ref(x.to)}`,
+    example: { op: "moveCounters", from: { var: "from" }, to: { var: "to" }, n: { num: "n" } },
+  },
+  heal: {
+    schema: obj({ op: lit("heal"), target: MON_REF, amount: int }),
+    describe: (x, d) => `Heal ${x.amount} damage from ${d.ref(x.target)}`,
+    example: { op: "heal", target: "this", amount: 10 },
+  },
+  condition: {
+    schema: obj({ op: lit("condition"), target: anyOf(lit("this"), lit("oppActive"), VAR), condition: ref("SpecialCondition") }),
+    describe: (x, d) => `${cap(x.target === "oppActive" ? SCOPE_TEXT.oppActive : d.ref(x.target))} is now ${x.condition}`,
+    example: { op: "condition", target: "oppActive", condition: "Confused" },
+  },
+  switchActive: {
+    schema: obj({ op: lit("switchActive"), with: VAR }),
+    describe: (x, d) => `Switch your Active Pokémon with ${d.ref(x.with)}`,
+    example: { op: "switchActive", with: { var: "t" } },
+  },
+  gust: {
+    schema: obj({ op: lit("gust"), target: VAR }),
+    describe: (x, d) => `Switch ${d.ref(x.target)} with your opponent's Active Pokémon`,
+    example: { op: "gust", target: { var: "t" } },
+  },
+  returnToHand: {
+    schema: obj({ op: lit("returnToHand"), target: lit("this") }),
+    describe: () => "Put this Pokémon and all attached cards into your hand",
+    example: { op: "returnToHand", target: "this" },
+  },
+  evolveSkip: {
+    schema: obj({ op: lit("evolveSkip"), basic: VAR, stage2: VAR }),
+    describe: (x, d) => `Evolve ${d.ref(x.basic)} into ${d.ref(x.stage2)}, skipping the Stage 1`,
+    example: { op: "evolveSkip", basic: { var: "b" }, stage2: { var: "s2" } },
+  },
+  addEffect: {
+    schema: obj({ op: lit("addEffect"), effect: ref("TimedEffect") }),
+    describe: (x, d) => cap(describeTimed(x.effect, d)),
+    example: { op: "addEffect", effect: { kind: "damageShield", duration: "oppNextTurn" } },
+  },
+  if: {
+    schema: obj({ op: lit("if"), cond: ref("Cond"), then: arr(ref("Step")), "else?": arr(ref("Step")) }),
+    describe: (x, d) => {
+      const then = x.then.length === 1 && x.then[0].op === "stop" ? "nothing else happens." : d.steps(x.then);
+      return `If ${d.cond(x.cond)}: ${then}${x.else?.length ? ` Otherwise: ${d.steps(x.else)}` : ""}`;
+    },
+    example: { op: "if", cond: { heads: "c", gte: 1 }, then: [{ op: "condition", target: "oppActive", condition: "Paralyzed" }] },
+  },
+  forEach: {
+    schema: obj({ op: lit("forEach"), in: VAR, as: str, do: arr(ref("Step")) }),
+    describe: (x, d) => {
+      d.bind(x.as, "that Pokémon");
+      return `For each of ${d.ref(x.in)}: ${d.steps(x.do)}`;
+    },
+    example: { op: "forEach", in: { var: "bench" }, as: "t", do: [{ op: "heal", target: { var: "t" }, amount: 20 }] },
+  },
+  stop: { schema: obj({ op: lit("stop") }, "Stop resolving: nothing else happens."), describe: () => "Nothing else happens", example: { op: "stop" } },
+  markUsed: {
+    schema: obj({ op: lit("markUsed"), keys: arr(str) }, "Internal (engine-generated); card scripts don't use it."),
+    describe: () => "(mark the Ability as used)",
+    example: { op: "markUsed", keys: ["x"] },
+  },
+};
+
+// ------------------------------------------------------------- dispatchers
+
+function tagOf<T extends string>(o: object, registry: Record<T, unknown>): T {
+  const t = Object.keys(o).find((k) => k in registry);
+  if (!t) throw new Error(`Unknown primitive ${JSON.stringify(o)}`);
+  return t as T;
+}
+
+function describeTimed(e: TimedEffect, d: Describer): string {
+  return (TIMED[e.kind] as Primitive<TimedEffect>).describe(e, d);
+}
+
+function describeFilter(f: Filter | undefined, noun = "card"): string {
+  if (!f) return noun === "card" ? "cards" : noun;
+  if (f.anyOf) return f.anyOf.map((g) => describeFilter({ ...f, anyOf: undefined, ...g }, noun)).join(" or ");
+  const pre: string[] = [];
+  const post: string[] = [];
+  let head = noun;
+  if (f.basicEnergy) head = `Basic ${typeof f.basicEnergy === "string" ? `${f.basicEnergy} ` : ""}Energy`;
+  else if (f.trainerType) head = f.trainerType === "Tool" ? "Pokémon Tool" : f.trainerType;
+  else if (f.category === "Energy") head = "Energy";
+  else if (f.category === "Trainer") head = "Trainer";
+  else if (f.category === "Pokemon" || f.stage || f.type || f.ex !== undefined || f.mega !== undefined || noun === "Pokémon") head = "Pokémon";
+  if (f.stage) pre.push(f.stage === "Stage1" ? "Stage 1" : f.stage === "Stage2" ? "Stage 2" : f.stage);
+  if (f.type) pre.push(f.type);
+  if (f.mega) pre.push("Mega Evolution");
+  if (f.ex) head += " ex";
+  if (f.ex === false) post.push("that isn't a Pokémon ex");
+  if (f.maxHp !== undefined) post.push(`with ${f.maxHp} HP or less`);
+  if (f.ruleBox === false) post.push("that doesn't have a Rule Box");
+  if (f.ruleBox === true) post.push("that has a Rule Box");
+  if (f.hasEnergy === true) post.push("with Energy attached");
+  if (f.hasEnergy === false) post.push("with no Energy attached");
+  if (typeof f.hasEnergy === "string") post.push(`with ${f.hasEnergy} Energy attached`);
+  if (f.damaged === true) post.push("that has damage counters on it");
+  if (f.damaged === false) post.push("with no damage counters");
+  if (f.notKey) post.push(`other than ${f.notKey}`);
+  return [...pre, head, ...post].join(" ");
+}
+
+/** Short noun for what a choice picks ("Basic Lightning Energy", "Benched Pokémon"), for later references. */
+function nounOf(src: Source, d: Describer): string {
+  if ("var" in src) return d.ref(src).replace(/^the chosen /, "");
+  if ("zone" in src) return describeFilter(src.filter, "card");
+  if ("pokemon" in src) return src.filter ? describeFilter(src.filter, "Pokémon") : SCOPE_TEXT[src.pokemon].replace(/^(your opponent's|your) /, "");
+  if ("attachedTo" in src) return `${src.energy ? `${src.energy} ` : ""}Energy`;
+  return "rareCandyBasic" in src ? "Basic Pokémon" : "Stage 2 card";
+}
+
+function describeSource(src: Source, d: Describer): string {
+  if ("var" in src) return d.ref(src);
+  if ("zone" in src) {
+    const what = describeFilter(src.filter);
+    const w = whose(src.who);
+    switch (src.zone) {
+      case "hand": return `${what} from ${w} hand`;
+      case "deck": return `${what} from ${w} deck`;
+      case "discard": return `${what} from ${w} discard pile`;
+      case "deckTop": return `${what} from the top ${src.count ?? 1} cards of ${w} deck`;
+    }
+  }
+  if ("pokemon" in src) {
+    if (!src.filter) return SCOPE_TEXT[src.pokemon];
+    return `${describeFilter(src.filter, "Pokémon")} among ${SCOPE_TEXT[src.pokemon]}`;
+  }
+  if ("attachedTo" in src) {
+    const on = typeof src.attachedTo === "string" ? SCOPE_TEXT[src.attachedTo] : d.ref(src.attachedTo);
+    return `${src.energy ? `${src.energy} ` : ""}Energy attached to ${on}`;
+  }
+  if ("rareCandyBasic" in src) return "Basic Pokémon in play that a Stage 2 card in your hand evolves from";
+  return `Stage 2 card from your hand that evolves from ${d.ref({ var: src.rareCandyStage2For })}`;
+}
+
+function newDescriber(): Describer {
+  const names = new Map<string, string>();
+  const d: Describer = {
+    amount: (a) => (typeof a === "number" ? String(a) : (AMOUNTS[tagOf(a, AMOUNTS)] as Primitive<Amount>).describe(a, d)),
+    cond: (c) => (CONDS[tagOf(c, CONDS)] as Primitive<Cond>).describe(c, d),
+    steps: (steps) => steps.map((x) => sentence((STEPS[x.op] as Primitive<Step>).describe(x, d))).join(" "),
+    filter: describeFilter,
+    source: (src) => describeSource(src, d),
+    ref: (r) => (r === "this" ? "this Pokémon" : names.get(r.var) ?? `[${r.var}]`),
+    bind: (name, noun) => void names.set(name, noun),
+  };
+  return d;
+}
+
+/** One primitive, alone (for tests and the drafting prompt's primitive list). */
+export function describeStep(step: Step): string {
+  return newDescriber().steps([step]);
+}
+
+function describeAbility(a: AbilityDef, d: Describer): string {
+  const kind = a.kind === "passive" ? "" : a.kind === "onBench"
+    ? "When you play this Pokémon from your hand onto your Bench during your turn, you may use this Ability. "
+    : a.oncePerTurn === false ? "As often as you like during your turn, you may use this Ability. " : "Once during your turn, you may use this Ability. ";
+  const limit = a.sharedLimit ? `You can't use more than 1 "${a.sharedLimit}" Ability each turn. ` : "";
+  const cond = a.cond ? `Only if ${d.cond(a.cond)}. ` : "";
+  const mods = (a.modifiers ?? []).map((m) => sentence(cap((MODIFIERS[m.mod] as Primitive<Modifier>).describe(m, d)))).join(" ");
+  return `Ability ${a.name}: ${kind}${limit}${cond}${d.steps(a.steps ?? [])}${mods}`.trim();
+}
+
+/** The script rendered back to English card text, one line per piece (L2 verification). */
+export function describeScript(sc: CardScript): string[] {
+  const out: string[] = [];
+  for (const a of sc.abilities ?? []) out.push(describeAbility(a, newDescriber()));
+  for (const [i, atk] of Object.entries(sc.attacks ?? {})) out.push(`Attack ${Number(i) + 1}: ${newDescriber().steps(atk.steps)}`);
+  if (sc.trainer) {
+    const d = newDescriber();
+    out.push(`Trainer: ${sc.trainer.cond ? `You can play this card only if ${d.cond(sc.trainer.cond)}. ` : ""}${d.steps(sc.trainer.steps)}`);
+  }
+  if (sc.tool) {
+    const d = newDescriber();
+    out.push(`Tool: The Pokémon this card is attached to: ${sc.tool.modifiers.map((m) => sentence((MODIFIERS[m.mod] as Primitive<Modifier>).describe(m, d))).join(" ")}`);
+  }
+  if (sc.energy?.onAttachFromHand) {
+    const d = newDescriber();
+    const on = sc.energy.onAttachFromHand;
+    out.push(`Energy: When you attach this card from your hand to ${on.if ? `a ${describeFilter(on.if, "Pokémon")}` : "a Pokémon"}: ${d.steps(on.steps)}`);
+  }
+  return out;
+}
+
+/** describeScript for a scripted card key. */
+export const describeCard = (key: string): string[] => (SCRIPTS[key] ? describeScript(SCRIPTS[key]) : []);
+
+// ------------------------------------------------------------------- schema
+
+const union = (reg: Record<string, Primitive<unknown>>) => ({ oneOf: Object.values(reg).map((p) => p.schema) });
+
+/** JSON Schema for a CardScript: every registered primitive, nothing else. */
+export function cardScriptSchema(): JsonSchema {
+  const stepsWithoutInternal = Object.fromEntries(Object.entries(STEPS).filter(([op]) => op !== "markUsed"));
+  return {
+    $schema: "https://json-schema.org/draft/2020-12/schema",
+    $defs: {
+      ...SHARED_DEFS,
+      Amount: { anyOf: [int, union(AMOUNTS as Record<string, Primitive<unknown>>)] },
+      Cond: union(CONDS as Record<string, Primitive<unknown>>),
+      Step: union(stepsWithoutInternal as Record<string, Primitive<unknown>>),
+      TimedEffect: union(TIMED as Record<string, Primitive<unknown>>),
+      Modifier: union(MODIFIERS as Record<string, Primitive<unknown>>),
+      AbilityDef: obj({
+        name: str,
+        kind: oneOfValues(["activated", "onBench", "passive"]),
+        "oncePerTurn?": bool,
+        "sharedLimit?": str,
+        "cond?": ref("Cond"),
+        "steps?": arr(ref("Step")),
+        "modifiers?": arr(ref("Modifier")),
+        "quick?": obj({ card: str, target: str }),
+      }),
+      CardScript: obj({
+        "attacks?": { type: "object", description: "Attack index (\"0\", \"1\") → { steps }." },
+        "abilities?": arr(ref("AbilityDef")),
+        "trainer?": obj({ "cond?": ref("Cond"), steps: arr(ref("Step")) }),
+        "tool?": obj({ modifiers: arr(ref("Modifier")) }),
+        "energy?": obj({ "onAttachFromHand?": obj({ "if?": ref("Filter"), steps: arr(ref("Step")) }) }),
+      }),
+    },
+    $ref: "#/$defs/CardScript",
+  };
+}
+
+const SCHEMA = cardScriptSchema();
+const ATTACK_SCHEMA = obj({ steps: arr(ref("Step")) });
+
+/** Problems with a drafted script (empty = it fits the DSL). */
+export function validateScript(sc: unknown): string[] {
+  const errors = validate(SCHEMA, sc);
+  // `attacks` is keyed by index: check each value against { steps } with the same $defs.
+  const attacks = (sc as { attacks?: Record<string, unknown> } | null)?.attacks;
+  if (attacks && typeof attacks === "object") {
+    for (const [i, a] of Object.entries(attacks)) {
+      if (!/^\d+$/.test(i)) errors.push(`$.attacks: key "${i}" is not an attack index`);
+      errors.push(...validate({ ...ATTACK_SCHEMA, $defs: SCHEMA.$defs }, a).map((e) => e.replace(/^\$/, `$.attacks.${i}`)));
+    }
+  }
+  return errors;
+}

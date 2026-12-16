@@ -6,9 +6,10 @@
 import { isBasicPokemon, isEnergy, isPokemon } from "./catalog";
 import { finishTurn } from "./combat";
 import {
-  assert, BENCH_SIZE, cardOf, draw, endGame, findInPlay, newFlags, newInPlay, removeFromHand, topCard, type Ctx,
+  assert, BENCH_SIZE, cardOf, draw, endGame, findInPlay, leaveActiveEffects, newFlags, newInPlay, removeFromHand, topCard, type Ctx,
 } from "./core";
 import { optionsFor, pushFrame } from "./effects/interpreter";
+import { missingRequiredChoice } from "./effects/playability";
 import { abilityDefs, evalCond, itemLockReason, matchMon, retreatCost, scriptOf } from "./effects/query";
 import type { AbilityDef, Step } from "./effects/types";
 import { other, type GameState, type InPlay, type PlayerId } from "./types";
@@ -92,6 +93,7 @@ export function evolve(ctx: Ctx, p: PlayerId, uid: string, targetId: string): vo
   target.stack.push(uid);
   target.evolvedTurn = s.turn;
   target.conditions = []; // evolving removes Special Conditions
+  leaveActiveEffects(s, target.id);
   ctx.ev.push({ t: "evolve", player: p, card: uid, target: targetId });
 }
 
@@ -112,6 +114,7 @@ export function retreat(ctx: Ctx, p: PlayerId, benchIndex: number, energy: strin
   active.energy = active.energy.filter((e) => !energy.includes(e));
   pl.discard.push(...energy);
   active.conditions = []; // moving to the Bench removes Special Conditions
+  leaveActiveEffects(s, active.id);
   pl.bench[benchIndex] = active;
   pl.active = to;
   to.movedToActiveTurn = s.turn;
@@ -140,6 +143,8 @@ export function trainerBlocked(s: GameState, p: PlayerId, uid: string): string |
   const script = scriptOf(c.key)?.trainer;
   if (!script) return `${c.nameId} belum didukung`;
   if (script.cond && !evalCond({ s, self: p, thisId: null, source: uid }, script.cond)) return `${c.nameId} belum bisa dipakai sekarang`;
+  // General rule: not when a choice the card requires has nothing to pick.
+  if (missingRequiredChoice(s, p, script.steps, uid)) return `${c.nameId} belum bisa dipakai sekarang`;
   return null;
 }
 

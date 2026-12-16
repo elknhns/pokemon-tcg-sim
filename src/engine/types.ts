@@ -5,7 +5,7 @@
  */
 
 import type { DeckId, EnergyType } from "@/data/card-data";
-import type { Step } from "./effects/types";
+import type { Filter, Step } from "./effects/types";
 
 export type PlayerId = 0 | 1;
 export const other = (p: PlayerId): PlayerId => (p === 0 ? 1 : 0);
@@ -74,7 +74,9 @@ export type DamagePart =
 export type ActiveEffect =
   | { kind: "damageBoost"; player: PlayerId; turn: number; amount: number; vsEx?: boolean; source?: string /* card key */ }
   | { kind: "itemLock"; player: PlayerId; turn: number }
-  | { kind: "cantAttack"; player: PlayerId; turn: number; mon: string };
+  | { kind: "cantAttack"; player: PlayerId; turn: number; mon: string }
+  /** Damage from attacks to Pokémon `mon` (owned by `player`) is reduced by `amount`, or prevented (no amount); see TimedEffect. */
+  | { kind: "damageShield"; player: PlayerId; turn: number; mon: string; amount?: number; from?: Filter; source?: string /* card key */ };
 
 /** One nested list of steps being executed (if-branches and forEach bodies push blocks). */
 export interface Block {

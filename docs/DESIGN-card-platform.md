@@ -216,10 +216,24 @@ Catatan jujur: angka golden adalah **batas atas**. DSL dibuat persis untuk 64 ka
 | | Isi |
 |---|---|
 | M3 | Room server (tidak berubah) |
-| C1 | Registry primitif + `describe()` + JSON Schema; aturan playability umum (§13.3.3); op bench-damage, coin flip, timed defensive effects (paling sering di `missing`) |
+| C1 ✅ | Registry primitif + `describe()` + JSON Schema; aturan playability umum (§13.3.3); op bench-damage, coin flip, timed defensive effects (paling sering di `missing`) — lihat §13.6 |
 | C2 | Engine §6 (event bus, layers/suppression, Stadium) |
 | C3 | Pipeline §13.4 untuk seluruh H/I/J; laporan cakupan + backlog primitif |
 | C4 | Card pack berversi + deck builder "playable only" |
 | C5+ | Kerjakan backlog primitif menurut peringkat meta |
 
 Perkiraan kasar setelah C1: kartu yang langsung playable ≈ vanilla + yang tidak butuh primitif baru ≈ 40–50% pool. Sisanya bergantung pada backlog primitif; urutan meta (§9) menentukan seberapa cepat deck nyata bisa dimainkan.
+
+### 13.6 Status C1 (2026-12-16) ✅
+
+- **Registry** `src/engine/effects/registry.ts`: setiap primitif (`STEPS`, `AMOUNTS`, `CONDS`, `TIMED`, `MODIFIERS`) terdaftar dengan `schema` (JSON Schema), `describe()` (render balik ke teks EN mirip kartu) dan `example`. Peta registry di-type lengkap terhadap union DSL → menambah primitif di `types.ts` tanpa mendaftarkannya = error compile.
+  - `cardScriptSchema()` = skema lengkap untuk prompt LLM; `validateScript(draft)` memeriksa draf dengan validator subset JSON Schema kecil (`schema.ts`, tanpa dependensi), error berpath (`$.trainer.steps[0]: missing "n"`). `markUsed` (internal) tidak ditawarkan ke draf.
+  - `describeScript` / `describeCard` = bahan L2: 64 kartu ter-render tanpa referensi variabel yang tak terselesaikan. Contoh: Switch → *"Choose 1 of your Benched Pokémon. Switch your Active Pokémon with the chosen Benched Pokémon."*
+- **Aturan playability umum** `effects/playability.ts` (dipanggil `trainerBlocked`): Trainer tidak bisa dimainkan kalau salah satu `choose` wajib (`min ≥ 1`) di awal skrip — sebelum step pertama yang mengubah game — punya opsi < `min` (kartu yang dimainkan tidak dihitung; `max` yang tak mencapai `min`, mis. Bangku penuh, juga memblokir). `cond` tulis-tangan dihapus dari Boss's Orders, Switch, Prime Catcher, Energy Retrieval, Energy Recycler, Night Stretcher, Rare Candy, Iris's Fighting Spirit, Ultra Ball, Wondrous Patch. Yang tetap: syarat yang bukan "pilihan kosong" (Special Red Card, Naveen, Poffin/Trolley dengan `min 0`).
+- **Primitif baru**:
+  - `benchDamage { targets: "oppBench" | "myBench" | {var}, amount }` — damage serangan ke Bangku lewat `dealAttackDamage`: tanpa W/R dan bonus penyerang, tapi efek di defender berlaku (Diamond Coat, shield). Target yang ada di Arena dilewati. Menggantikan pola salah `rawDamage` dari spike.
+  - `flip { as, count?, untilTails? }` + Amount `{ heads }` + Cond `{ heads, eq/gte/lte }` — N koin, "sampai tails", cabang heads/tails; event `coin` per lemparan; preview damage jadi "N+".
+  - TimedEffect `damageShield { amount?, from?: Filter, duration: "oppNextTurn" }` — kurangi N atau cegah semua damage serangan ke Pokémon ini selama giliran lawan berikutnya, opsional hanya dari penyerang yang cocok ("from Basic Pokémon"). Dihitung sesudah W/R (masuk preview dan rincian log), berakhir saat Pokémon meninggalkan Arena atau berevolusi (`leaveActiveEffects`). Chip di `Buffs.tsx`.
+- Test: `effects/primitives.test.ts` (25 test: contoh tiap primitif valid + ter-render, validasi draf salah, aturan playability, ketiga primitif lewat engine penuh). Harness test dipindah ke `effects/testkit.ts`. 199 test lulus, coverage 64/64, `npm run sim -- 20` tanpa pelanggaran.
+- Belum (kandidat C2/C5): efek bertahan lain dari `missing` (`cantRetreat`, "prevent all effects of attacks"), dan `cantAttack` lama masih tidak berakhir saat Pokémon mundur (aturan resmi: berakhir).
+

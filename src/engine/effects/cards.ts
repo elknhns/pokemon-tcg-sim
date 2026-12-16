@@ -320,7 +320,6 @@ export const SCRIPTS: Record<string, CardScript> = {
   },
   "bosss-orders": {
     trainer: {
-      cond: { has: { pokemon: "oppBench" } },
       steps: [
         { op: "choose", as: "t", from: { pokemon: "oppBench" }, min: 1, max: 1, label: "Tukar dengan Pokémon di Bangku lawan yang mana?" },
         { op: "gust", target: { var: "t" } },
@@ -342,7 +341,6 @@ export const SCRIPTS: Record<string, CardScript> = {
   },
   "energy-recycler": {
     trainer: {
-      cond: { has: { zone: "discard", filter: { basicEnergy: true } } },
       steps: [
         { op: "choose", as: "e", from: { zone: "discard", filter: { basicEnergy: true } }, min: 1, max: 5, label: "Pilih hingga 5 Energi Dasar" },
         { op: "move", cards: { var: "e" }, to: "deck" },
@@ -352,7 +350,6 @@ export const SCRIPTS: Record<string, CardScript> = {
   },
   "energy-retrieval": {
     trainer: {
-      cond: { has: { zone: "discard", filter: { basicEnergy: true } } },
       steps: [
         { op: "choose", as: "e", from: { zone: "discard", filter: { basicEnergy: true } }, min: 1, max: 2, label: "Pilih hingga 2 Energi Dasar" },
         { op: "move", cards: { var: "e" }, to: "hand" },
@@ -373,7 +370,6 @@ export const SCRIPTS: Record<string, CardScript> = {
   },
   "iriss-fighting-spirit": {
     trainer: {
-      cond: { handCount: "self", gte: 1 },
       steps: [
         { op: "choose", as: "d", from: { zone: "hand" }, min: 1, max: 1, label: "Buang 1 kartu dari tanganmu" },
         { op: "move", cards: { var: "d" }, to: "discard" },
@@ -401,7 +397,6 @@ export const SCRIPTS: Record<string, CardScript> = {
   },
   "night-stretcher": {
     trainer: {
-      cond: { has: { zone: "discard", filter: { anyOf: [{ category: "Pokemon" }, { basicEnergy: true }] } } },
       steps: [
         { op: "choose", as: "c", from: { zone: "discard", filter: { anyOf: [{ category: "Pokemon" }, { basicEnergy: true }] } }, min: 1, max: 1, label: "Pilih 1 Pokémon atau Energi Dasar" },
         { op: "move", cards: { var: "c" }, to: "hand" },
@@ -416,7 +411,6 @@ export const SCRIPTS: Record<string, CardScript> = {
   },
   "prime-catcher": {
     trainer: {
-      cond: { has: { pokemon: "oppBench" } },
       steps: [
         { op: "choose", as: "t", from: { pokemon: "oppBench" }, min: 1, max: 1, label: "Tukar dengan Pokémon di Bangku lawan yang mana?" },
         { op: "gust", target: { var: "t" } },
@@ -429,7 +423,6 @@ export const SCRIPTS: Record<string, CardScript> = {
   },
   "rare-candy": {
     trainer: {
-      cond: { canRareCandy: true },
       steps: [
         { op: "choose", as: "b", from: { rareCandyBasic: true }, min: 1, max: 1, label: "Pilih Pokémon Dasar yang akan berevolusi" },
         { op: "choose", as: "s2", from: { rareCandyStage2For: "b" }, min: 1, max: 1, label: "Pilih kartu Tahap 2" },
@@ -448,13 +441,11 @@ export const SCRIPTS: Record<string, CardScript> = {
   },
   switch: {
     trainer: {
-      cond: { has: { pokemon: "myBench" } },
       steps: [chooseMyBench("t", "Tukar dengan Pokémon di Bangku yang mana?"), { op: "switchActive", with: { var: "t" } }],
     },
   },
   "ultra-ball": {
     trainer: {
-      cond: { handCount: "self", gte: 2 },
       steps: [
         { op: "choose", as: "d", from: { zone: "hand" }, min: 2, max: 2, label: "Buang 2 kartu dari tanganmu" },
         { op: "move", cards: { var: "d" }, to: "discard" },
@@ -465,12 +456,6 @@ export const SCRIPTS: Record<string, CardScript> = {
   },
   "wondrous-patch": {
     trainer: {
-      cond: {
-        all: [
-          { has: { zone: "discard", filter: { basicEnergy: "Psychic" } } },
-          { has: { pokemon: "myBench", filter: { type: "Psychic" } } },
-        ],
-      },
       steps: [
         { op: "choose", as: "e", from: { zone: "discard", filter: { basicEnergy: "Psychic" } }, min: 1, max: 1, label: "Pilih 1 Energi Psikis Dasar" },
         chooseMyBench("t", "Pasang ke Pokémon Psikis di Bangku yang mana?", { type: "Psychic" }),

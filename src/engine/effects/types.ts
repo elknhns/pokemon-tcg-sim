@@ -80,7 +80,10 @@ export type Amount =
   | { countPokemon: PokemonScope; filter?: Filter }
   | { countEnergy: PokemonScope; energy?: EnergyType }
   | { prizesTaken: Who }
+  /** Flips a coin until tails, right when it's evaluated; the number of heads. Prefer a `flip` step + `{ heads }`. */
   | { flipsUntilTails: true }
+  /** The number of heads stored by a `flip` step. */
+  | { heads: string }
   | { ifThen: Cond; then: Amount; else: Amount };
 
 // ------------------------------------------------------------- conditions
@@ -102,6 +105,8 @@ export type Cond =
   | { thisExtraEnergy: number } // energy attached beyond the current attack's cost
   | { koDuringOpponentsLastTurn: true }
   | { varNotEmpty: string }
+  /** Heads from a `flip` step: one coin "if heads" = { gte: 1 }, "if tails" = { eq: 0 }. */
+  | { heads: string; eq?: number; gte?: number; lte?: number }
   | { canRareCandy: true };
 
 // ------------------------------------------------------------------ steps
@@ -130,6 +135,18 @@ export type Step =
   | { op: "discardAllEnergy"; from: "this" }
   /** The attack's own damage. Target defaults to the opponent's Active. */
   | { op: "mainDamage"; amount: Amount; target?: { var: string }; ignoreDefenderEffects?: boolean }
+  /**
+   * Attack damage to Benched Pokémon ("also does 30 damage to each of your
+   * opponent's Benched Pokémon"): no Weakness/Resistance or attacker boosts,
+   * but effects on the damaged Pokémon apply (Diamond Coat, damage shields).
+   * Targets that are in the Active Spot are skipped.
+   */
+  | { op: "benchDamage"; targets: { var: string } | "myBench" | "oppBench"; amount: Amount }
+  /**
+   * Flip `count` coins (default 1), or until tails with `untilTails`; the
+   * number of heads goes to vars[as], read with { heads } / cond { heads }.
+   */
+  | { op: "flip"; as: string; count?: Amount; untilTails?: boolean }
   /** Damage that ignores Weakness/Resistance/boosts, e.g. "does 10 damage to itself". */
   | { op: "rawDamage"; target: "this" | { var: string }; amount: Amount }
   | { op: "placeCounters"; target: "this" | { var: string }; n: Amount }
@@ -155,7 +172,15 @@ export type Step =
 export type TimedEffect =
   | { kind: "damageBoost"; amount: number; vsEx?: boolean; duration: "thisTurn" }
   | { kind: "itemLock"; duration: "oppNextTurn" }
-  | { kind: "cantAttack"; duration: "myNextTurn" };
+  | { kind: "cantAttack"; duration: "myNextTurn" }
+  /**
+   * "During your opponent's next turn, this Pokémon takes N less damage from
+   * attacks" (`amount`), or "prevent all damage done to this Pokémon by
+   * attacks" (no `amount`); optionally only from attackers matching `from`
+   * ("from Basic Pokémon"). Applied after Weakness and Resistance. Ends when
+   * the Pokémon leaves the Active Spot or evolves.
+   */
+  | { kind: "damageShield"; amount?: number; from?: Filter; duration: "oppNextTurn" };
 
 // -------------------------------------------------------------- modifiers
 

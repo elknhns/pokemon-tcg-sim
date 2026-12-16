@@ -119,3 +119,11 @@ export function endGame(ctx: Ctx, winner: PlayerId | "draw", reason: WinReason):
   ctx.s.continuation = null;
   ctx.ev.push({ t: "gameOver", winner, reason });
 }
+
+/**
+ * Effects of attacks on a Pokémon end when it leaves the Active Spot or
+ * evolves: drop the lasting effects bound to it that follow that rule.
+ */
+export function leaveActiveEffects(s: GameState, monId: string): void {
+  s.effects = s.effects.filter((e) => !(e.kind === "damageShield" && e.mon === monId));
+}

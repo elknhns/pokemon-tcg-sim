@@ -183,6 +183,17 @@ export function defenderReduction(s: GameState, defender: InPlay): DamagePart[] 
   return sourcedMods(s, defender).flatMap(({ m, card, ability }) => (m.mod === "damageTaken" ? [{ k: "minus" as const, n: m.amount, card, ...(ability ? { ability } : {}) }] : []));
 }
 
+/**
+ * Lasting shields on the defending Pokémon against this attacker (after
+ * W/R): a reduction (`amount`) or full prevention (no amount).
+ */
+export function damageShields(s: GameState, defender: InPlay, attacker: InPlay): { amount?: number; card: string }[] {
+  return s.effects.flatMap((e) =>
+    e.kind === "damageShield" && e.mon === defender.id && e.turn === s.turn && (!e.from || matchMon(s, attacker, e.from))
+      ? [{ ...(e.amount !== undefined ? { amount: e.amount } : {}), card: e.source ?? "" }]
+      : []);
+}
+
 /** Counters placed on the attacker when this Pokémon is damaged in the Active Spot (Punk Helmet), per card that places them. */
 export function retaliation(s: GameState, defender: InPlay): { counters: number; card: string; ability?: string }[] {
   return sourcedMods(s, defender).flatMap(({ m, card, ability }) =>
@@ -229,6 +240,7 @@ export function evalCond(env: Env, c: Cond): boolean {
   }
   if ("koDuringOpponentsLastTurn" in c) return s.turn > 1 && s.koTurn[self] === s.turn - 1;
   if ("varNotEmpty" in c) return (env.frame?.vars[c.varNotEmpty]?.length ?? 0) > 0;
+  if ("heads" in c) return cmp(Number(env.frame?.vars[c.heads]?.[0] ?? 0), c);
   if ("canRareCandy" in c) return rareCandyBasics(s, self).length > 0;
   throw new Error(`Unknown condition ${JSON.stringify(c)}`);
 }
@@ -252,6 +264,7 @@ export function evalAmount(env: Env, a: Amount): number {
   if ("times" in a) return evalAmount(env, a.times[0]) * evalAmount(env, a.times[1]);
   if ("plus" in a) return a.plus.reduce<number>((n, x) => n + evalAmount(env, x), 0);
   if ("num" in a) return Number(env.frame?.vars[a.num]?.[0] ?? 0);
+  if ("heads" in a) return Number(env.frame?.vars[a.heads]?.[0] ?? 0);
   if ("benchSpace" in a) return 5 - s.players[whoIs(self, a.benchSpace)].bench.length;
   if ("counters" in a) {
     const id = env.frame?.vars[a.counters]?.[0];
@@ -287,7 +300,7 @@ export function evalAmount(env: Env, a: Amount): number {
  */
 export function peekAmount(env: Env, a: Amount): { n: number; more: boolean } | null {
   if (typeof a === "number") return { n: a, more: false };
-  if ("count" in a || "num" in a || "counters" in a || "flipsUntilTails" in a) return null;
+  if ("count" in a || "num" in a || "counters" in a || "flipsUntilTails" in a || "heads" in a) return null;
   if ("plus" in a) {
     const parts = a.plus.map((x) => peekAmount(env, x));
     if (parts.every((x) => !x)) return null;

@@ -8,13 +8,13 @@
 
 import { card, isPokemon } from "../catalog";
 import { dealAttackDamage, finishTurn, resolveKnockOuts } from "../combat";
-import { assert, draw, findInPlay, inPlay, newInPlay, pushPrompt, removeFromHand, topCard, BENCH_SIZE, type Ctx } from "../core";
-import { shuffle } from "../rng";
+import { assert, draw, findInPlay, inPlay, leaveActiveEffects, newInPlay, pushPrompt, removeFromHand, topCard, BENCH_SIZE, type Ctx } from "../core";
+import { flipCoin, shuffle } from "../rng";
 import {
   other, type Frame, type GameState, type InPlay, type PlayerId, type Prompt, type PromptChoice, type SpecialCondition,
 } from "../types";
 import {
-  evalAmount, evalCond, findAnywhere, matchCard, matchMon, monsIn, provides, rareCandyBasics, skipsFrom, whoIs, type Env,
+  evalAmount, evalCond, findAnywhere, matchCard, matchMon, monsIn, ownerOfMon, provides, rareCandyBasics, skipsFrom, whoIs, type Env,
 } from "./query";
 import type { Destination, Source, Step } from "./types";
 
@@ -226,6 +226,7 @@ export function switchIn(ctx: Ctx, p: PlayerId, benchId: string): void {
   const outgoing = pl.active;
   if (outgoing) {
     outgoing.conditions = []; // going to the Bench removes Special Conditions
+    leaveActiveEffects(s, outgoing.id);
     pl.bench[i] = outgoing;
   } else {
     pl.bench.splice(i, 1);
@@ -344,6 +345,29 @@ function exec(ctx: Ctx, f: Frame, step: Step): void {
       }
       return;
     }
+    case "benchDamage": {
+      const attacker = monVar(f, s, "this");
+      if (!attacker) return;
+      const n = evalAmount(env, step.amount);
+      const ids = typeof step.targets === "string" ? optionsFor(env, { pokemon: step.targets }).options : (f.vars[step.targets.var] ?? []);
+      for (const id of ids) {
+        const mon = findAnywhere(s, id);
+        if (mon && s.players[ownerOfMon(s, mon)].bench.includes(mon)) dealAttackDamage(ctx, p, attacker, mon, n, false);
+      }
+      return;
+    }
+    case "flip": {
+      const n = step.untilTails ? Infinity : evalAmount(env, step.count ?? 1);
+      let heads = 0;
+      for (let i = 0; i < n && i < 100; i++) {
+        const h = flipCoin(s);
+        ctx.ev.push({ t: "coin", player: p, heads: h, reason: "effect" });
+        if (h) heads++;
+        else if (step.untilTails) break;
+      }
+      f.vars[step.as] = [String(heads)];
+      return;
+    }
     case "rawDamage": {
       const mon = monVar(f, s, step.target);
       const n = evalAmount(env, step.amount);
@@ -413,6 +437,7 @@ function exec(ctx: Ctx, f: Frame, step: Step): void {
       basic.stack.push(st2);
       basic.evolvedTurn = s.turn;
       basic.conditions = [];
+      leaveActiveEffects(s, basic.id);
       ctx.ev.push({ t: "evolve", player: p, card: st2, target: basic.id });
       return;
     }
@@ -420,7 +445,14 @@ function exec(ctx: Ctx, f: Frame, step: Step): void {
       const e = step.effect;
       if (e.kind === "damageBoost") s.effects.push({ kind: "damageBoost", player: p, turn: s.turn, amount: e.amount, vsEx: e.vsEx, source: s.cards[f.source]?.key });
       else if (e.kind === "itemLock") s.effects.push({ kind: "itemLock", player: other(p), turn: s.turn + 1 });
-      else if (f.thisId) s.effects.push({ kind: "cantAttack", player: p, turn: s.turn + 2, mon: f.thisId });
+      else if (e.kind === "damageShield") {
+        if (f.thisId) {
+          s.effects.push({
+            kind: "damageShield", player: p, turn: s.turn + 1, mon: f.thisId,
+            ...(e.amount !== undefined ? { amount: e.amount } : {}), ...(e.from ? { from: e.from } : {}), source: s.cards[f.source]?.key,
+          });
+        }
+      } else if (f.thisId) s.effects.push({ kind: "cantAttack", player: p, turn: s.turn + 2, mon: f.thisId });
       return;
     }
     case "if": {

@@ -8,7 +8,7 @@ import type { EnergyType } from "@/data/card-data";
 import { card, energyProvides, isEnergy, printedDamage, prizeValue } from "./catalog";
 import { pushFrame } from "./effects/interpreter";
 import {
-  attackerBonus, cantAttackReason, defenderReduction, maxHp, peekAmount, retaliation, scriptOf, weaknessesOf,
+  attackerBonus, cantAttackReason, damageShields, defenderReduction, maxHp, peekAmount, retaliation, scriptOf, weaknessesOf,
 } from "./effects/query";
 import { assert, endGame, inPlay, pushPrompt, topCard, type Ctx } from "./core";
 import { flipCoin } from "./rng";
@@ -66,7 +66,9 @@ export function canAttack(s: GameState, p: PlayerId, index: number): string | nu
  * Damage from an attack. Against the opponent's Active: attacker bonuses
  * (Tools, Abilities, Black Belt's Training) → Weakness ×2 → Resistance −30.
  * Benched targets skip all of that. Then the defender's own reductions
- * (Diamond Coat) unless the attack ignores effects on the defender.
+ * (Diamond Coat) and lasting shields from its attacks ("takes 30 less damage
+ * during your opponent's next turn", "prevent all damage") unless the attack
+ * ignores effects on the defender.
  */
 export function dealAttackDamage(
   ctx: Ctx, p: PlayerId, attacker: InPlay, target: InPlay, base: number, ignoreDefenderEffects: boolean,
@@ -119,6 +121,17 @@ export function attackAmount(
     for (const m of defenderReduction(s, target)) {
       if (m.k === "minus") amount -= m.n;
       parts.push(m);
+    }
+    const shields = damageShields(s, target, attacker);
+    for (const sh of shields) {
+      if (sh.amount === undefined) continue;
+      amount -= sh.amount;
+      parts.push({ k: "minus", n: sh.amount, card: sh.card });
+    }
+    const prevent = shields.find((sh) => sh.amount === undefined);
+    if (prevent && amount > 0) {
+      parts.push({ k: "minus", n: amount, card: prevent.card });
+      amount = 0;
     }
   }
   return { amount: Math.max(0, amount), weak, resisted, parts };
