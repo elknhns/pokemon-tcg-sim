@@ -12,30 +12,50 @@ import { createPortal } from "react-dom";
 export function Riffle({ delay, lift = 1, shift = 0, duration = 0.9, passes = 2, glow = false }: {
   delay: number; lift?: number; shift?: number; duration?: number; passes?: number; glow?: boolean;
 }) {
-  // Out and back in, each pass a little narrower than the last.
-  const out = Array.from({ length: passes }, (_, i) => 1 - i * 0.15);
-  const times = Array.from({ length: passes * 2 + 1 }, (_, i) => i / (passes * 2));
-  const t = { duration, delay, times, ease: "easeInOut" as const };
-  const half = (dir: 1 | -1) => (
-    <motion.div className="card-back absolute inset-0 rounded-[5px] shadow-[0_4px_10px_rgba(0,0,0,.5)]"
-      initial={false}
-      animate={{
-        x: ["0%", ...out.flatMap((k) => [`${dir * SWING * k * 100}%`, "0%"])],
-        y: ["0%", ...out.flatMap((k) => [`${-8 * k}%`, "0%"])],
-        rotate: [0, ...out.flatMap((k) => [dir * 10 * k, 0])],
-      }}
-      transition={t} />
-  );
+  const box = useRef<HTMLDivElement>(null);
+  const glowRef = useRef<HTMLDivElement>(null);
+  const left = useRef<HTMLDivElement>(null);
+  const right = useRef<HTMLDivElement>(null);
+
+  // Plain Web Animations, not motion's per-frame JS: transforms and opacity run on the
+  // compositor, so a busy main thread (the board re-rendering after a deck search) can't
+  // freeze the halves in place and leave only the glow.
+  useLayoutEffect(() => {
+    const timing = { duration: duration * 1000, delay: delay * 1000, fill: "both" as const };
+    const ease = "ease-in-out";
+    // Out and back in, each pass a little narrower than the last.
+    const out = Array.from({ length: passes }, (_, i) => 1 - i * 0.15);
+    const halfFrames = (dir: 1 | -1): Keyframe[] => [
+      { transform: "translate(0%, 0%) rotate(0deg)", easing: ease },
+      ...out.flatMap((k) => [
+        { transform: `translate(${dir * SWING * k * 100}%, ${-8 * k}%) rotate(${dir * 10 * k}deg)`, easing: ease },
+        { transform: "translate(0%, 0%) rotate(0deg)", easing: ease },
+      ]),
+    ];
+    const rest = "translateX(0px) scale(1)", up = `translateX(${shift}px) scale(${lift})`;
+    const anims = [
+      box.current?.animate([
+        { transform: rest, offset: 0, easing: ease }, { transform: up, offset: 0.1 },
+        { transform: up, offset: 0.88, easing: ease }, { transform: rest, offset: 1 },
+      ], timing),
+      glowRef.current?.animate([
+        { opacity: 0, offset: 0 }, { opacity: 1, offset: 0.12 }, { opacity: 1, offset: 0.85 }, { opacity: 0, offset: 1 },
+      ], timing),
+      left.current?.animate(halfFrames(-1), timing),
+      right.current?.animate(halfFrames(1), timing),
+    ];
+    return () => anims.forEach((a) => a?.cancel());
+  }, [delay, lift, shift, duration, passes]);
+
+  const half = "card-back absolute inset-0 rounded-[5px] shadow-[0_4px_10px_rgba(0,0,0,.5)] will-change-transform";
   return (
-    <motion.div className="pointer-events-none absolute inset-0 z-[5]" aria-hidden
-      initial={false} animate={{ scale: [1, lift, lift, 1], x: [0, shift, shift, 0] }} transition={{ duration, delay, times: [0, 0.1, 0.88, 1] }}>
+    <div ref={box} className="pointer-events-none absolute inset-0 z-[5] will-change-transform" aria-hidden>
       {glow && (
-        <motion.div className="absolute -inset-[35%] rounded-full bg-[radial-gradient(closest-side,rgba(245,196,67,.45),transparent)]"
-          initial={{ opacity: 0 }} animate={{ opacity: [0, 1, 1, 0] }} transition={{ duration, delay, times: [0, 0.12, 0.85, 1] }} />
+        <div ref={glowRef} className="absolute -inset-[35%] rounded-full bg-[radial-gradient(closest-side,rgba(245,196,67,.45),transparent)] opacity-0" />
       )}
-      {half(-1)}
-      {half(1)}
-    </motion.div>
+      <div ref={left} className={half} />
+      <div ref={right} className={half} />
+    </div>
   );
 }
 
