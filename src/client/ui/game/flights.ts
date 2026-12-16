@@ -16,6 +16,7 @@
 import { useLayoutEffect, useRef } from "react";
 import type { GameEvent, PlayerId, PlayerView } from "@/engine";
 import { cardArt } from "./model";
+import { shake } from "./shake";
 
 type Box = { x: number; y: number; w: number; h: number };
 /** "played": a Trainer shown on the field while it resolves (it's already in the discard pile in the view). */
@@ -106,6 +107,8 @@ interface Plan {
   from: Box; to: Box; key: string | null; hide?: HTMLElement | null; at: number; wait?: boolean;
   /** Centre stage on the way (an ex coming into play): up above the EvoFx backdrop, through `via`. */
   stage?: Stage & { via: Box };
+  /** An evolution landing on its Pokémon: the board jolts. */
+  jolt?: boolean;
 }
 
 /**
@@ -182,7 +185,12 @@ function fly(plans: Plan[]) {
       el.remove();
       if (f.hide) release(f.hide);
     };
-    a.onfinish = done;
+    // The ex's burst at the centre jolts the board hard; a plain evolution, softly as it lands.
+    if (f.stage) shake("hard", f.at + f.stage.boom);
+    a.onfinish = () => {
+      done();
+      if (f.jolt) shake("soft");
+    };
     a.oncancel = done;
   });
 }
@@ -192,10 +200,10 @@ function fly(plans: Plan[]) {
  * not an inline style: motion's layout projection rewrites inline `visibility` on `layoutId` cards (the hand),
  * and a card held by two flights (into the deck, then back) must stay hidden until the last one lands.
  */
-function hold(el: HTMLElement) {
+export function hold(el: HTMLElement) {
   el.dataset.flying = String(Number(el.dataset.flying ?? 0) + 1);
 }
-function release(el: HTMLElement) {
+export function release(el: HTMLElement) {
   const n = Number(el.dataset.flying ?? 1) - 1;
   if (n > 0) el.dataset.flying = String(n);
   else delete el.dataset.flying;
@@ -399,6 +407,7 @@ function plan(
     // Where to (new layout).
     let to: Box | null | undefined;
     let hide: HTMLElement | null = null;
+    let jolt = false;
     if (!b) to = toHint.get(u) ?? (ownerOf(u) === me ? deck(me) : hand(opp));
     else if (b.z === "hand") {
       hide = document.querySelector<HTMLElement>(`[data-card="${u}"]`);
@@ -418,11 +427,12 @@ function plan(
       const el = document.querySelector<HTMLElement>(`[data-mon="${b.id}"]`);
       to = box(el);
       if (!prevMons.has(b.id)) hide = el; // a new Pokémon: show it once its card lands
+      else if (a?.z === "hand") jolt = true; // an evolution
     }
     if (!to) continue;
     // Timed by the events when it's part of a sequence; otherwise with the rest, staggered.
     const at = toDeckAt.get(u) ?? drawAt.get(u) ?? n++ * STAGGER;
-    plans.push({ from, to, key: key(u), hide, at, wait: !!a });
+    plans.push({ from, to, key: key(u), hide, at, wait: !!a, ...(jolt ? { jolt } : {}) });
   }
   return plans;
 }

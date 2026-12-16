@@ -36,6 +36,7 @@ import { MulliganHost, openingBatch } from "./MulliganHost";
 import { ChatBubbles, ChatButton, useChat } from "./Chat";
 import { Clock } from "./Clock";
 import { AttackFx, IMPACT_MS, attackBatch, attackFxMs, counterHitMs } from "./AttackFx";
+import { AttackCall, CALL_MS, callBatch } from "./AttackCall";
 import { LastPrize, lastPrizeBatch, lastPrizeMs } from "./LastPrize";
 import { TurnBanner, BANNER_DRAW_MS, BANNER_MS } from "./TurnBanner";
 import { shuffleAt, useCardFlights, type Stage } from "./flights";
@@ -117,6 +118,18 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
     return () => clearTimeout(t);
   }, [fxLive, ab]);
 
+  // An attack is called first: its Pokémon lifts to the centre with the attack's name and slams back (AttackCall).
+  const call = useMemo(() => callBatch(fresh, version), [fresh, version]);
+  const [callDone, setCallDone] = useState(-1);
+  const callLive = !!call && call.at > mountAt && callDone !== call.at;
+  // It ends with its own animation; this is only a backstop for a tab hidden while it plays.
+  useEffect(() => {
+    if (!callLive || !call) return;
+    const at = call.at;
+    const t = setTimeout(() => setCallDone(at), CALL_MS + 6000);
+    return () => clearTimeout(t);
+  }, [callLive, call]);
+
   // A new turn: "Your Turn" / "<name>'s Turn", after whatever the same update shows first.
   const turnAt = useMemo(() => {
     for (let i = fresh.length - 1; i >= 0; i--) {
@@ -130,8 +143,9 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
     const here = fresh.filter((x) => x.v.version === turnAt.at);
     const coins = here.filter((x) => x.e.t === "coin" && x.e.reason !== "firstPlayer").length;
     const hit = ab && ab.at === turnAt.at ? attackFxMs(ab) : 0;
-    return Math.max(hit, coins ? tossMs(coins) : 0);
-  }, [fresh, turnAt, ab]);
+    const lead = call && call.at === turnAt.at ? CALL_MS : 0;
+    return Math.max(hit, lead + (coins ? tossMs(coins) : 0));
+  }, [fresh, turnAt, ab, call]);
   const [turnStage, setTurnStage] = useState({ at: -1, show: false, done: false });
   const turnGate = !!turnAt && turnAt.at > mountAt && !(turnStage.at === turnAt.at && turnStage.done) && !koLive && !openLive && !revealLive;
   useEffect(() => {
@@ -201,7 +215,7 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
   const [nothingDone, setNothingDone] = useState(-1);
   const nothingLive = !!nothing && nothing.at > mountAt && nothingDone !== nothing.at && !spotNote;
 
-  const busy = koLive || openLive || revealLive || turnGate || fxLive || lpLive || spotLive || evoLive;
+  const busy = koLive || openLive || revealLive || turnGate || fxLive || lpLive || spotLive || evoLive || callLive;
   const legal = useMemo(() => (busy ? [] : liveLegal), [busy, liveLegal]);
 
   // Every other card that changes zone flies there (Knock Outs have their own flights; the opening deal has its own overlay).
@@ -240,7 +254,7 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
   // The ex card flies hand → centre → board around EvoFx's burst; everything else in that update waits for it.
   const evoHere = evoLive && evo?.at === version ? evo : null;
   const stage = useMemo((): Stage | null => (evoHere ? { uid: evoHere.card, glow: evoGlow(evoHere), arrive: EVO_ARRIVE, boom: EVO_BOOM, leave: EVO_LEAVE, ms: EVO_MS } : null), [evoHere]);
-  const holdMs = Math.max(spotLive && spotNow?.at === version ? spotFor : 0, evoMs(evoHere));
+  const holdMs = Math.max(spotLive && spotNow?.at === version ? spotFor : 0, evoMs(evoHere), callLive && call?.at === version ? CALL_MS : 0);
   useCardFlights(v, nowEvents, koCards, { quiet: ob?.at === version, turnDrawAt, played, holdMs, stage });
 
   const opp = (1 - v.you) as PlayerId;
@@ -454,7 +468,7 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
 
   return (
     <DndContext sensors={sensors} collisionDetection={collide} onDragStart={onDragStart} onDragEnd={onDragEnd} onDragCancel={onDragCancel}>
-      <div className="flex h-dvh w-full gap-4 overflow-clip bg-[#0B1020] text-[#EEF1F8] [--active-w:clamp(72px,calc((100dvh_-_443px)*0.357),132px)] [--bench-w:52px] [--hand-w:74px] [--pile-w:40px] [--prize-w:22px]
+      <div data-shake className="flex h-dvh w-full gap-4 overflow-clip bg-[#0B1020] text-[#EEF1F8] [--active-w:clamp(72px,calc((100dvh_-_443px)*0.357),132px)] [--bench-w:52px] [--hand-w:74px] [--pile-w:40px] [--prize-w:22px]
         md:[--active-w:clamp(84px,calc((100dvh_-_482px)*0.357),150px)] md:[--bench-w:66px] md:[--hand-w:90px] md:[--pile-w:50px] md:[--prize-w:24px]
         board-size lg:px-4 lg:pt-3">
 
@@ -635,6 +649,10 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
       {koLive && koStep === 3 && <KoFlights key={`ko-${kb.at}`} flights={koRun.flights} />}
       {openLive && <MulliganHost key={`open-${ob.at}`} batch={ob} v={v} names={[snap.room?.seats[0]?.name || "Pemain 1", snap.room?.seats[1]?.name || "Pemain 2"]}
         onDealt={() => setOpenDealt(ob.at)} onDone={() => setOpenDone(ob.at)} />}
+      {callLive && call && (
+        <AttackCall key={`call-${call.at}`} b={call} mine={call.player === v.you && !snap.spectator}
+          who={snap.room?.seats[call.player]?.name || "Lawan"} onEnd={() => setCallDone(call.at)} />
+      )}
       {ab && <AttackFx key={`fx-${ab.at}`} b={ab} />}
       {lpShow && lp && <LastPrize key={`prize-${lp.at}`} b={lp} mine={lp.player === v.you} name={snap.room?.seats[lp.player]?.name || "Lawan"} />}
       {bannerOn && turnAt && <TurnBanner key={`turn-${turnAt.at}`} mine={turnAt.player === v.you && !snap.spectator} name={snap.room?.seats[turnAt.player]?.name || "Lawan"} turn={turnAt.turn} />}
