@@ -24,6 +24,7 @@ import cardsJson from "@/data/generated/cards.json";
 import decksJson from "@/data/generated/decks.json";
 import type { DeckData } from "@/data/card-data";
 import { buildPack } from "../src/engine/platform/cardpack";
+import { idMatcher, type IdCard } from "../src/engine/platform/id-match";
 import { SCRIPTS } from "../src/engine/effects/cards";
 import { cardScriptSchema } from "../src/engine/effects/registry";
 import type { CardScript } from "../src/engine/effects/types";
@@ -439,8 +440,31 @@ async function printingImages(): Promise<Map<string, string>> {
   return out;
 }
 
+/**
+ * fid → the Indonesian printing the pack shows: a regular one (number within
+ * the set count, not a secret rare) from the newest product.
+ */
+async function indonesianPrintings(sets: SetFile[]): Promise<Map<string, IdCard>> {
+  const { loadIdProducts, loadNames, PRODUCT_ORDER: order } = await import("./id-cards");
+  const match = idMatcher(canonical(sets).values(), await loadNames());
+  const secret = (c: IdCard) => { const [n, of] = c.collector.split("/").map(Number); return !(n <= of); };
+  // Regular before secret rare, then the newer product.
+  const better = (a: IdCard, b: IdCard) => secret(a) !== secret(b) ? !secret(a) : order.indexOf(a.product) > order.indexOf(b.product);
+  const out = new Map<string, IdCard>();
+  for (const f of await loadIdProducts()) {
+    for (const c of f.cards as IdCard[]) {
+      const fid = match(c).fid;
+      if (!fid) continue;
+      const had = out.get(fid);
+      if (!had || better(c, had)) out.set(fid, c);
+    }
+  }
+  return out;
+}
+
 async function pack() {
   const sets = await loadAll();
+  const printed = existsSync(path.join(ROOT, "cards/id")) ? await indonesianPrintings(sets) : undefined;
   const images = await printingImages();
   const builtin = new Map<string, { image: string; small: string }>();
   for (const d of decksJson as unknown as DeckData[]) {
@@ -453,10 +477,16 @@ async function pack() {
       const base = images.get(id);
       return base ? { image: `${base}/high.webp`, small: `${base}/low.webp` } : undefined;
     },
+    printed,
+    // TCGdex serves two sizes; the official site one PNG (next/image resizes it).
+    printedArt: (c) => !c.image ? undefined
+      : c.image.endsWith("/high.webp") ? { image: c.image, small: c.image.replace(/\/high\.webp$/, "/low.webp") }
+      : { image: c.image, small: c.image },
   });
   await writeFile(PACK, JSON.stringify(p) + "\n");
   const by = (s: string) => p.cards.filter((c) => c.status === s).length;
   const noArt = p.cards.filter((c) => !c.art).length;
+  if (printed) console.log(`Indonesian printings: ${printed.size} pool cards printed in Indonesia`);
   console.log(`card pack ${p.version}: ${p.cards.length} cards (${by("reviewed")} reviewed, ${by("verified")} verified, ${by("vanilla")} vanilla), ${noArt} without art → ${path.relative(ROOT, PACK)}`);
 }
 

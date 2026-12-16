@@ -1,0 +1,688 @@
+{
+ "code": "MAAF",
+ "cards": [
+  {
+   "id": 17493,
+   "product": "MAAF",
+   "name": "Bulbasaur",
+   "kind": "basic",
+   "hp": 80,
+   "types": [
+    "Grass"
+   ],
+   "skills": [
+    {
+     "name": "Menjerat",
+     "ability": false,
+     "cost": [
+      "Grass"
+     ],
+     "damage": "10",
+     "effect": "Pada giliran lawan berikutnya, Pokémon yang menerima serangan ini tidak dapat Mundur."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "I",
+   "collector": "001/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00017493.png"
+  },
+  {
+   "id": 17494,
+   "product": "MAAF",
+   "name": "Ivysaur",
+   "kind": "Stage 1",
+   "hp": 110,
+   "types": [
+    "Grass"
+   ],
+   "skills": [
+    {
+     "name": "Daun Pemotong",
+     "ability": false,
+     "cost": [
+      "Grass",
+      "Grass"
+     ],
+     "damage": "60",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 3,
+   "mark": "I",
+   "collector": "002/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00017494.png"
+  },
+  {
+   "id": 17495,
+   "product": "MAAF",
+   "name": "Mega Venusaur ex",
+   "kind": "Stage 2",
+   "hp": 380,
+   "types": [
+    "Grass"
+   ],
+   "skills": [
+    {
+     "name": "Solar Transfer",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Dapat digunakan berkali-kali pada giliran sendiri. Pilih 1 Energi Dasar {Daun} yang dikenakan pada Pokémon di Arena sendiri, lalu pindahkan ke Pokémon sendiri lainnya."
+    },
+    {
+     "name": "Jungle Dump",
+     "ability": false,
+     "cost": [
+      "Grass",
+      "Grass",
+      "Grass",
+      "Grass"
+     ],
+     "damage": "240",
+     "effect": "Pulihkan HP Pokémon ini sejumlah 30."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 4,
+   "mark": "I",
+   "collector": "003/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00017495.png"
+  },
+  {
+   "id": 17496,
+   "product": "MAAF",
+   "name": "Chikorita",
+   "kind": "basic",
+   "hp": 70,
+   "types": [
+    "Grass"
+   ],
+   "skills": [
+    {
+     "name": "Daun Pemotong",
+     "ability": false,
+     "cost": [
+      "Grass"
+     ],
+     "damage": "20",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "I",
+   "collector": "004/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00017496.png"
+  },
+  {
+   "id": 17497,
+   "product": "MAAF",
+   "name": "Bayleef",
+   "kind": "Stage 1",
+   "hp": 110,
+   "types": [
+    "Grass"
+   ],
+   "skills": [
+    {
+     "name": "Mendorong Kuat",
+     "ability": false,
+     "cost": [
+      "Grass",
+      "Colorless"
+     ],
+     "damage": "50",
+     "effect": "Tukar Pokémon Bertarung lawan dengan Pokémon Cadangan. [Pokémon yang akan dimasukkan ke Arena Bertarung dipilih oleh lawan.]"
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "I",
+   "collector": "005/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00017497.png"
+  },
+  {
+   "id": 17498,
+   "product": "MAAF",
+   "name": "Meganium",
+   "kind": "Stage 2",
+   "hp": 160,
+   "types": [
+    "Grass"
+   ],
+   "skills": [
+    {
+     "name": "Tumbuh Lebat",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Selama Pokémon ini ada di Arena, Energi Dasar {Daun} yang dikenakan pada semua Pokémon sendiri masing-masing menjadi berlaku sebagai 2 Energi {Daun}. Efek Ability ini tidak berlaku kelipatan."
+    },
+    {
+     "name": "Solar Beam",
+     "ability": false,
+     "cost": [
+      "Grass",
+      "Grass",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "140",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "I",
+   "collector": "006/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00017498.png"
+  },
+  {
+   "id": 17499,
+   "product": "MAAF",
+   "name": "Celebi",
+   "kind": "basic",
+   "hp": 80,
+   "types": [
+    "Grass"
+   ],
+   "skills": [
+    {
+     "name": "Mengumpulkan",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "",
+     "effect": "Ambil 1 kartu dari atas Deck sendiri."
+    },
+    {
+     "name": "Leaf Step",
+     "ability": false,
+     "cost": [
+      "Grass"
+     ],
+     "damage": "30",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "007/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00017499.png"
+  },
+  {
+   "id": 17500,
+   "product": "MAAF",
+   "name": "Shroomish",
+   "kind": "basic",
+   "hp": 60,
+   "types": [
+    "Grass"
+   ],
+   "skills": [
+    {
+     "name": "Tubrukan Menggelinding",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "30",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "I",
+   "collector": "008/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00017500.png"
+  },
+  {
+   "id": 17501,
+   "product": "MAAF",
+   "name": "Breloom",
+   "kind": "Stage 1",
+   "hp": 120,
+   "types": [
+    "Grass"
+   ],
+   "skills": [
+    {
+     "name": "Damage Rush",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "30+",
+     "effect": "Lempar koin hingga hasilnya sisi belakang. Kerusakan yang diberikan bertambah sejumlah 50 untuk tiap lemparan dengan hasil sisi depan."
+    },
+    {
+     "name": "Mega Drain",
+     "ability": false,
+     "cost": [
+      "Grass",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "90",
+     "effect": "Pulihkan HP Pokémon ini sejumlah 30."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "I",
+   "collector": "009/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00017501.png"
+  },
+  {
+   "id": 17502,
+   "product": "MAAF",
+   "name": "Tapu Bulu",
+   "kind": "basic",
+   "hp": 140,
+   "types": [
+    "Grass"
+   ],
+   "skills": [
+    {
+     "name": "Wood Hammer",
+     "ability": false,
+     "cost": [
+      "Grass",
+      "Grass",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "220",
+     "effect": "Pokémon ini juga menerima kerusakan sejumlah 30."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 3,
+   "mark": "H",
+   "collector": "010/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00017502.png"
+  },
+  {
+   "id": 17503,
+   "product": "MAAF",
+   "name": "Ogerpon Topeng Teal",
+   "kind": "basic",
+   "hp": 110,
+   "types": [
+    "Grass"
+   ],
+   "skills": [
+    {
+     "name": "Pertunjukan Spiritual Daun",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "",
+     "effect": "Pilih 1 lembar Energi Dasar {Daun} dari Deck sendiri, lalu kenakan pada Pokémon sendiri. Kemudian, kocok Deck."
+    },
+    {
+     "name": "Palu Oni",
+     "ability": false,
+     "cost": [
+      "Grass",
+      "Grass",
+      "Colorless"
+     ],
+     "damage": "120",
+     "effect": "Pada giliran sendiri berikutnya, Pokémon ini tidak dapat menggunakan Palu Oni."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "I",
+   "collector": "011/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00017503.png"
+  },
+  {
+   "id": 17504,
+   "product": "MAAF",
+   "name": "Obat Luka",
+   "kind": "Item",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Pulihkan HP 1 Pokémon sendiri sejumlah 30."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "J",
+   "collector": "012/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00017504.png"
+  },
+  {
+   "id": 17505,
+   "product": "MAAF",
+   "name": "Bola Ultra",
+   "kind": "Item",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Kartu ini dapat digunakan jika pemain membuang 2 lembar Kartu Pegangan sendiri ke Trash.\nPilih 1 lembar Pokémon dari Deck sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan. Kemudian, kocok Deck."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "I",
+   "collector": "013/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00017505.png"
+  },
+  {
+   "id": 17506,
+   "product": "MAAF",
+   "name": "Permen Langka",
+   "kind": "Item",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Pilih 1 lembar Pokémon Stage 2 dari Kartu Pegangan sendiri, lalu letakkan ke Pokémon Basic di Arena sendiri yang berevolusi menjadi Pokémon tersebut, lakukan evolusi tanpa perlu melakukan evolusi Stage 1. (Tidak dapat digunakan pada giliran pertama pemain dan pada Pokémon yang baru dimasukkan.)"
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "I",
+   "collector": "014/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00017506.png"
+  },
+  {
+   "id": 17507,
+   "product": "MAAF",
+   "name": "PokéPad",
+   "kind": "Item",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Pilih 1 lembar Pokémon (selain Pokémon yang memiliki Peraturan) dari Deck sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan. Kemudian, kocok Deck."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "J",
+   "collector": "015/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00017507.png"
+  },
+  {
+   "id": 17508,
+   "product": "MAAF",
+   "name": "Tukar Pokémon",
+   "kind": "Item",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Tukar Pokémon Bertarung sendiri dengan Pokémon Cadangan."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "I",
+   "collector": "016/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00017508.png"
+  },
+  {
+   "id": 17509,
+   "product": "MAAF",
+   "name": "Pokémon Catcher",
+   "kind": "Item",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Lempar koin 1 kali. Jika hasilnya sisi depan, pilih 1 Pokémon Cadangan lawan, lalu tukar dengan Pokémon Bertarung."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "J",
+   "collector": "017/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00017509.png"
+  },
+  {
+   "id": 17510,
+   "product": "MAAF",
+   "name": "Set Penangkap Serangga",
+   "kind": "Item",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Lihat 7 kartu dari atas Deck sendiri, pilih paling banyak total 2 lembar Pokémon {Daun} dan Energi Dasar {Daun} di antaranya, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan. Kocok kembali sisa kartu ke Deck."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "H",
+   "collector": "018/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00017510.png"
+  },
+  {
+   "id": 17511,
+   "product": "MAAF",
+   "name": "Bola Pokémon",
+   "kind": "Item",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Lempar koin 1 kali. Jika hasilnya sisi depan, pilih 1 lembar Pokémon dari Deck sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan. Kemudian, kocok Deck."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "J",
+   "collector": "019/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00017511.png"
+  },
+  {
+   "id": 17512,
+   "product": "MAAF",
+   "name": "Semangat Tarung Iris",
+   "kind": "Supporter",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Kartu ini dapat digunakan jika pemain membuang 1 lembar Kartu Pegangan sendiri ke Trash.\nAmbil kartu dari atas Deck hingga jumlah Kartu Pegangan sendiri menjadi 6 lembar."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "I",
+   "collector": "020/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00017512.png"
+  },
+  {
+   "id": 17513,
+   "product": "MAAF",
+   "name": "Urbain",
+   "kind": "Supporter",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Ambil 3 kartu dari atas Deck sendiri."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "J",
+   "collector": "021/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00017513.png"
+  },
+  {
+   "id": 17514,
+   "product": "MAAF",
+   "name": "Dawn",
+   "kind": "Supporter",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Pilih Pokémon Basic, Pokémon Stage 1, dan Pokémon Stage 2 masing-masing 1 lembar dari Deck sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan. Kemudian, kocok Deck."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "I",
+   "collector": "022/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00017514.png"
+  },
+  {
+   "id": 17515,
+   "product": "MAAF",
+   "name": "Ketetapan Hati Lillie",
+   "kind": "Supporter",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Kocok kembali semua Kartu Pegangan sendiri ke Deck. Setelah itu, ambil 6 kartu dari atas Deck. Jika sisa Kartu Point sendiri adalah 6 lembar, jumlah kartu yang diambil menjadi 8 lembar."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "I",
+   "collector": "023/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00017515.png"
+  },
+  {
+   "id": 17516,
+   "product": "MAAF",
+   "name": "Energi Dasar {Daun}",
+   "kind": "Energi Dasar",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": ""
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "J",
+   "collector": "GRA",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00017516.png"
+  }
+ ]
+}

@@ -1,0 +1,716 @@
+{
+ "code": "MATK",
+ "cards": [
+  {
+   "id": 19071,
+   "product": "MATK",
+   "name": "Keldeo ex",
+   "kind": "basic",
+   "hp": 210,
+   "types": [
+    "Water"
+   ],
+   "skills": [
+    {
+     "name": "Tusukan Angin Ribut",
+     "ability": false,
+     "cost": [
+      "Water",
+      "Colorless"
+     ],
+     "damage": "30+",
+     "effect": "Jika pada giliran ini, Pokémon ini masuk dari Cadangan ke Arena Bertarung, kerusakan yang diberikan bertambah sejumlah 90."
+    },
+    {
+     "name": "Sonic Edge",
+     "ability": false,
+     "cost": [
+      "Water",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "120",
+     "effect": "Kerusakan akibat serangan ini tidak terpengaruh oleh efek yang sedang dialami Pokémon Bertarung lawan."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Lightning",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "I",
+   "collector": "001/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019071.png"
+  },
+  {
+   "id": 19072,
+   "product": "MATK",
+   "name": "Emolga",
+   "kind": "basic",
+   "hp": 70,
+   "types": [
+    "Lightning"
+   ],
+   "skills": [
+    {
+     "name": "Tugas Kecil",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "",
+     "effect": "Pilih paling banyak 2 lembar Energi Dasar dari Deck sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan. Kemudian, kocok Deck."
+    },
+    {
+     "name": "Sky Return",
+     "ability": false,
+     "cost": [
+      "Lightning"
+     ],
+     "damage": "30",
+     "effect": "Kembalikan Pokémon ini dan semua kartu yang dikenakannya ke Kartu Pegangan."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "002/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019072.png"
+  },
+  {
+   "id": 19073,
+   "product": "MATK",
+   "name": "Tynamo",
+   "kind": "basic",
+   "hp": 40,
+   "types": [
+    "Lightning"
+   ],
+   "skills": [
+    {
+     "name": "Tidak Bergerak",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "",
+     "effect": "Pulihkan HP Pokémon ini sejumlah 10."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 0,
+   "mark": "I",
+   "collector": "003/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019073.png"
+  },
+  {
+   "id": 19074,
+   "product": "MATK",
+   "name": "Eelektrik",
+   "kind": "Stage 1",
+   "hp": 90,
+   "types": [
+    "Lightning"
+   ],
+   "skills": [
+    {
+     "name": "Electric Dynamo",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Dapat digunakan 1 kali pada giliran sendiri. Pilih 1 lembar Energi Dasar {Listrik} dari Trash sendiri, lalu kenakan pada Pokémon Cadangan."
+    },
+    {
+     "name": "Lightning Ball",
+     "ability": false,
+     "cost": [
+      "Lightning",
+      "Lightning",
+      "Colorless"
+     ],
+     "damage": "50",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "I",
+   "collector": "004/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019074.png"
+  },
+  {
+   "id": 19075,
+   "product": "MATK",
+   "name": "Zeraora",
+   "kind": "basic",
+   "hp": 100,
+   "types": [
+    "Lightning"
+   ],
+   "skills": [
+    {
+     "name": "Mencakar",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "20",
+     "effect": ""
+    },
+    {
+     "name": "Thunder Blitz",
+     "ability": false,
+     "cost": [
+      "Lightning",
+      "Lightning",
+      "Lightning"
+     ],
+     "damage": "",
+     "effect": "Buang semua Energi yang dikenakan pada Pokémon ini ke Trash, serangan ini memberikan kerusakan sejumlah 210 kepada 1 Pokémon {ex} di Cadangan lawan. [Kelemahan dan Resistansi Pokémon Cadangan tidak mempengaruhi jumlah kerusakan.]"
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "I",
+   "collector": "005/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019075.png"
+  },
+  {
+   "id": 19076,
+   "product": "MATK",
+   "name": "Dratini",
+   "kind": "basic",
+   "hp": 80,
+   "types": [
+    "Dragon"
+   ],
+   "skills": [
+    {
+     "name": "Tandukan Kepala",
+     "ability": false,
+     "cost": [
+      "Water",
+      "Lightning"
+     ],
+     "damage": "30",
+     "effect": ""
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "I",
+   "collector": "006/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019076.png"
+  },
+  {
+   "id": 19077,
+   "product": "MATK",
+   "name": "Dragonair",
+   "kind": "Stage 1",
+   "hp": 100,
+   "types": [
+    "Dragon"
+   ],
+   "skills": [
+    {
+     "name": "Tuntunan Evolusi",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Dapat digunakan 1 kali pada giliran sendiri jika Pokémon ini mengenakan Energi. Pilih 1 lembar Pokémon Evolusi dari Deck sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan. Kemudian, kocok Deck."
+    },
+    {
+     "name": "Cambuk Ekor",
+     "ability": false,
+     "cost": [
+      "Water",
+      "Lightning"
+     ],
+     "damage": "60",
+     "effect": ""
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "I",
+   "collector": "007/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019077.png"
+  },
+  {
+   "id": 19078,
+   "product": "MATK",
+   "name": "Mega Dragonite ex",
+   "kind": "Stage 2",
+   "hp": 370,
+   "types": [
+    "Dragon"
+   ],
+   "skills": [
+    {
+     "name": "Sky Carry",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Dapat digunakan 1 kali pada giliran sendiri. Tukar Pokémon Bertarung sendiri dengan Pokémon Cadangan."
+    },
+    {
+     "name": "Luncuran Naga",
+     "ability": false,
+     "cost": [
+      "Water",
+      "Lightning",
+      "Lightning"
+     ],
+     "damage": "330",
+     "effect": "Pilih 2 Energi yang dikenakan pada Pokémon ini, lalu buang ke Trash."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "I",
+   "collector": "008/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019078.png"
+  },
+  {
+   "id": 19079,
+   "product": "MATK",
+   "name": "Tatsugiri",
+   "kind": "basic",
+   "hp": 70,
+   "types": [
+    "Dragon"
+   ],
+   "skills": [
+    {
+     "name": "Memanggil Pelanggan",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Dapat digunakan 1 kali pada giliran sendiri jika Pokémon ini ada di Arena Bertarung. Lihat 6 kartu dari atas Deck sendiri, pilih 1 lembar Supporter di antaranya, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan. Kocok kembali sisa kartu ke Deck."
+    },
+    {
+     "name": "Berselancar",
+     "ability": false,
+     "cost": [
+      "Fire",
+      "Water"
+     ],
+     "damage": "50",
+     "effect": ""
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "009/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019079.png"
+  },
+  {
+   "id": 19080,
+   "product": "MATK",
+   "name": "Meowth ex",
+   "kind": "basic",
+   "hp": 170,
+   "types": [
+    "Colorless"
+   ],
+   "skills": [
+    {
+     "name": "Tangkapan Pemungkas",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Dapat digunakan 1 kali pada giliran sendiri saat memasukkan kartu ini dari Kartu Pegangan ke Cadangan. Pilih 1 lembar Supporter dari Deck sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan. Kemudian, kocok Deck. Jika pada giliran ini, Ability yang pada namanya terdapat kata Pemungkas telah digunakan, Ability ini tidak dapat digunakan."
+    },
+    {
+     "name": "Minggat Kabur",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "60",
+     "effect": "Kembalikan Pokémon ini dan semua kartu yang dikenakannya ke Kartu Pegangan."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "010/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019080.png"
+  },
+  {
+   "id": 19081,
+   "product": "MATK",
+   "name": "Mega Kangaskhan ex",
+   "kind": "basic",
+   "hp": 300,
+   "types": [
+    "Colorless"
+   ],
+   "skills": [
+    {
+     "name": "Lari Kencang Bertugas",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Dapat digunakan 1 kali pada giliran sendiri jika Pokémon ini ada di Arena Bertarung. Ambil 2 kartu dari atas Deck sendiri. Pada giliran Lari Kencang Bertugas lainnya telah digunakan, Ability ini tidak dapat digunakan."
+    },
+    {
+     "name": "Machinegun Combo",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "200+",
+     "effect": "Lempar koin hingga hasilnya sisi belakang. Kerusakan yang diberikan bertambah sejumlah 50 untuk tiap lemparan dengan hasil sisi depan."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 3,
+   "mark": "I",
+   "collector": "011/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019081.png"
+  },
+  {
+   "id": 19082,
+   "product": "MATK",
+   "name": "Kartu Merah Spesial",
+   "kind": "Item",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Kartu ini hanya dapat digunakan saat sisa Kartu Point lawan adalah 3 lembar atau kurang.\nLawan mengocok semua Kartu Pegangannya dengan sisi depan menghadap ke bawah, lalu mengembalikannya ke bawah Deck. Setelah itu, lawan mengambil 3 kartu dari atas Deck."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "J",
+   "collector": "012/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019082.png"
+  },
+  {
+   "id": 19083,
+   "product": "MATK",
+   "name": "Poffin Bersahabat",
+   "kind": "Item",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Pilih paling banyak 2 lembar Pokémon Basic dengan HP 70 atau kurang dari Deck sendiri, lalu masukkan ke Cadangan. Kemudian, kocok Deck."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "H",
+   "collector": "013/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019083.png"
+  },
+  {
+   "id": 19084,
+   "product": "MATK",
+   "name": "Bola Ultra",
+   "kind": "Item",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Kartu ini dapat digunakan jika pemain membuang 2 lembar Kartu Pegangan sendiri ke Trash.\nPilih 1 lembar Pokémon dari Deck sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan. Kemudian, kocok Deck."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "I",
+   "collector": "014/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019084.png"
+  },
+  {
+   "id": 19085,
+   "product": "MATK",
+   "name": "Permen Langka",
+   "kind": "Item",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Pilih 1 lembar Pokémon Stage 2 dari Kartu Pegangan sendiri, lalu letakkan ke Pokémon Basic di Arena sendiri yang berevolusi menjadi Pokémon tersebut, lakukan evolusi tanpa perlu melakukan evolusi Stage 1. (Tidak dapat digunakan pada giliran pertama pemain dan pada Pokémon yang baru dimasukkan.)"
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "I",
+   "collector": "015/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019085.png"
+  },
+  {
+   "id": 19086,
+   "product": "MATK",
+   "name": "PokéPad",
+   "kind": "Item",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Pilih 1 lembar Pokémon (selain Pokémon yang memiliki Peraturan) dari Deck sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan. Kemudian, kocok Deck."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "J",
+   "collector": "016/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019086.png"
+  },
+  {
+   "id": 19087,
+   "product": "MATK",
+   "name": "Balon",
+   "kind": "Pokémon Tool",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Energi yang dibutuhkan oleh Pokémon yang mengenakan kartu ini untuk Mundur berkurang 2."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "I",
+   "collector": "017/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019087.png"
+  },
+  {
+   "id": 19088,
+   "product": "MATK",
+   "name": "Sabuk Maksimum",
+   "kind": "Pokémon Tool",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Kerusakan akibat serangan yang digunakan oleh Pokémon yang mengenakan kartu ini kepada Pokémon {ex} di Arena Bertarung lawan bertambah sejumlah 50."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "H",
+   "collector": "018/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019088.png"
+  },
+  {
+   "id": 19089,
+   "product": "MATK",
+   "name": "Semangat Tarung Iris",
+   "kind": "Supporter",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Kartu ini dapat digunakan jika pemain membuang 1 lembar Kartu Pegangan sendiri ke Trash.\nAmbil kartu dari atas Deck hingga jumlah Kartu Pegangan sendiri menjadi 6 lembar."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "I",
+   "collector": "019/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019089.png"
+  },
+  {
+   "id": 19090,
+   "product": "MATK",
+   "name": "Gemblengan Ahli Karate",
+   "kind": "Supporter",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Pada giliran ini, kerusakan akibat serangan yang digunakan oleh Pokémon sendiri kepada Pokémon {ex} di Arena Bertarung lawan bertambah sejumlah 40."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "H",
+   "collector": "020/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019090.png"
+  },
+  {
+   "id": 19091,
+   "product": "MATK",
+   "name": "Murneau",
+   "kind": "Supporter",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Ambil kartu dari atas Deck hingga jumlah Kartu Pegangan sendiri menjadi 5 lembar. Sebelum mengambil kartu dari atas Deck, pemain dapat membuang sesukanya Kartu Pegangan sendiri ke Trash."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "J",
+   "collector": "021/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019091.png"
+  },
+  {
+   "id": 19092,
+   "product": "MATK",
+   "name": "Perintah Bos (Corvin)",
+   "kind": "Supporter",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Pilih 1 Pokémon Cadangan lawan, lalu tukar dengan Pokémon Bertarung."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "I",
+   "collector": "022/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019092.png"
+  },
+  {
+   "id": 19093,
+   "product": "MATK",
+   "name": "Ketetapan Hati Lillie",
+   "kind": "Supporter",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Kocok kembali semua Kartu Pegangan sendiri ke Deck. Setelah itu, ambil 6 kartu dari atas Deck. Jika sisa Kartu Point sendiri adalah 6 lembar, jumlah kartu yang diambil menjadi 8 lembar."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "I",
+   "collector": "023/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019093.png"
+  },
+  {
+   "id": 19095,
+   "product": "MATK",
+   "name": "Energi Dasar {Listrik}",
+   "kind": "Energi Dasar",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": ""
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "J",
+   "collector": "LIG",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019095.png"
+  },
+  {
+   "id": 19094,
+   "product": "MATK",
+   "name": "Energi Dasar {Air}",
+   "kind": "Energi Dasar",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": ""
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "J",
+   "collector": "WAT",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019094.png"
+  }
+ ]
+}

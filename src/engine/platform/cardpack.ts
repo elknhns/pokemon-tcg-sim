@@ -14,6 +14,7 @@ import { card, registerCards } from "../catalog";
 import { deckProblems, lookFor, type DeckList, type DeckSpec } from "../deck";
 import { registerScripts } from "../effects/query";
 import type { CardScript } from "../effects/types";
+import { printingOf, withIdText, type IdCard } from "./id-match";
 import { canonical, hash6, statusOf, type SetFile } from "./pool";
 
 export type PackStatus = "reviewed" | "verified" | "vanilla";
@@ -26,7 +27,7 @@ export interface PackCard {
   status: PackStatus;
   /** Card art: large and small URLs, when there is any. */
   art?: { image: string; small: string };
-  /** The printing the data came from, e.g. "sv08-002". */
+  /** The printing the data came from: "sv08-002" (pool), or "SV9s 006/139" (Indonesian product + number). */
   printing: string;
   /** A hand-written card: data and script ship with the code. */
   builtin?: true;
@@ -52,22 +53,34 @@ const PLAYABLE: ReadonlySet<string> = new Set<PackStatus>(["reviewed", "verified
 /**
  * The pack from the stored sets: one entry per distinct card whose status is
  * playable. Built-ins use the hand-written card (Indonesian name and art).
+ *
+ * With `printed` (fid → its Indonesian printing), the pack holds only cards
+ * printed in Indonesia, with the printing's Indonesian name, text and image;
+ * built-ins (the official Indonesian decks) are always in.
  */
 export function buildPack(
   sets: SetFile[],
-  opts: { marks: string[]; builtinArt: (key: string) => PackCard["art"]; printingArt: (id: string) => PackCard["art"] },
+  opts: {
+    marks: string[];
+    builtinArt: (key: string) => PackCard["art"];
+    printingArt: (id: string) => PackCard["art"];
+    printed?: Map<string, IdCard>;
+    printedArt?: (c: IdCard) => PackCard["art"];
+  },
 ): CardPack {
   const cards: PackCard[] = [];
   const seen = new Set<string>();
   for (const r of canonical(sets).values()) {
     const status = statusOf(r);
     if (!PLAYABLE.has(status)) continue;
-    const data = r.builtin ? card(r.builtin) : r.data;
+    const id = opts.printed?.get(r.fid);
+    if (opts.printed && !id && !r.builtin) continue; // not printed in Indonesia
+    const data = r.builtin ? card(r.builtin) : id ? withIdText(r.data, id) : r.data;
     if (seen.has(data.key)) continue;
     seen.add(data.key);
-    const art = (r.builtin && opts.builtinArt(r.builtin)) || opts.printingArt(r.id);
+    const art = (r.builtin && opts.builtinArt(r.builtin)) || (id && opts.printedArt?.(id)) || (!opts.printed ? opts.printingArt(r.id) : undefined);
     cards.push({
-      data, status: status as PackStatus, printing: r.id,
+      data, status: status as PackStatus, printing: id && !r.builtin ? printingOf(id) : r.id,
       ...(r.builtin ? { builtin: true as const } : {}),
       ...(!r.builtin && r.script ? { script: r.script } : {}),
       ...(art ? { art } : {}),

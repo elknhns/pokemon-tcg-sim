@@ -287,5 +287,5 @@ const limitBadge = (c: PackCard) => (isAce(c) ? "ACE SPEC maks 1" : `Maks ${COPY
 /** Why "add" is off, for the detail sheet and the tile tooltip. */
 const limitText = (c: PackCard) => isAce(c)
   ? "Deck hanya boleh berisi 1 kartu ACE SPEC."
-  : `Sudah ${COPY_LIMIT} kopi "${c.data.nameEn}" (semua versi dihitung bersama).`;
+  : `Sudah ${COPY_LIMIT} kopi "${c.data.nameId}" (semua versi dihitung bersama).`;
 

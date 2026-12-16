@@ -220,6 +220,7 @@ Catatan jujur: angka golden adalah **batas atas**. DSL dibuat persis untuk 64 ka
 | C2 ✅ | Engine §6 (event bus, layers/suppression, Stadium) — lihat §13.7 |
 | C3 ✅ | Pipeline §13.4 untuk seluruh H/I/J; laporan cakupan + backlog primitif — pipeline, ingest, dan draft LLM seluruh 20 set ✅: 64% Standard playable (1.457/2.291), lihat §13.8 |
 | C4 ✅ | Card pack berversi + deck builder "playable only" — pack 1.457 kartu, pin per room, deck builder `/deck`, L4 fuzz; lihat §13.9 |
+| C5b ✅ | Pack hanya kartu terbitan Indonesia, dengan nama/teks/gambar Indonesia — lihat §13.11 |
 | C5+ | Kerjakan backlog primitif menurut peringkat meta — gelombang 1 ✅: 71% Standard playable (1.628/2.288), lihat §13.10 |
 
 Perkiraan kasar setelah C1: kartu yang langsung playable ≈ vanilla + yang tidak butuh primitif baru ≈ 40–50% pool. Sisanya bergantung pada backlog primitif; urutan meta (§9) menentukan seberapa cepat deck nyata bisa dimainkan.
@@ -334,4 +335,20 @@ Backlog `missing` dikelompokkan per keluarga (nama 128 kartu, prevent 78, kondis
 Pipeline: perintah baru `npm run pool -- redraft <regex> [size]` memilih kartu partial/unsupported yang `missing`-nya cocok, dan menyertakan frasa lama sebagai petunjuk. Instruksi drafter diperbarui untuk tiap primitif. 300 kartu di-draft ulang (6 drafter Sonnet, 12 batch): **+179 playable**, dari 1.457 (63% seluruh pool) menjadi 1.636 (71%); Standard 64% → 71%. Spot-review 23 kartu (1–2 per primitif baru) cocok dengan teksnya; tetap berstatus `verified` (L5 tetap langkah manusia). Pack `dc326e`: 1.636 kartu, Worker 225 KiB gzip.
 
 Puncak backlog berikutnya (`cards/REPORT.md`): filter Pokémon V, abaikan {C} di biaya serangan, kebal kondisi khusus, mencegah efek Ability, buka kartu bawah deck, "evolved from X this turn", "memainkan Supporter bernama X giliran ini", perbandingan ukuran tangan, Tool ganda.
+
+### 13.11 Status C5b: pack kartu Indonesia (2026-12-16) ✅
+
+Keputusan user: pack deck builder hanya berisi kartu yang **terbit di Indonesia**, seragam dengan deck inisial, dan ditampilkan dengan **nama, teks, dan gambar cetakan Indonesia**. Era MEGA diambil dari situs resmi.
+
+- **Sumber cetakan Indonesia** (`scripts/id-cards.ts`, `npm run id-cards -- crawl|match`, hasil di `cards/id/<produk>.json`, 24 produk, 3.767 cetakan):
+  - TCGdex bahasa `id` untuk SVHK, SVHM, SV7s, SV8s, SV8a, SV9s (JSON terstruktur, tanpa beban ke situs resmi).
+  - Situs resmi `asia.pokemon-card.com/id` (halaman detail card-search) untuk SV5s, SV6s (di TCGdex tanpa gambar), SV10s, SV11s, dan seluruh era MEGA (MA1–MA7, MAAF/MAAL, Deck Taktik MAT*, promo M-P). Situs ini memblokir burst (HTTP 403 setelah ±350 permintaan beruntun): crawler kini satu permintaan per 1,5 detik, berhenti seketika saat 403, semua respons di-cache di `.cache/id-cards`.
+  - Produk SV yang hanya mencetak ulang kartu booster (SVT*, SVI, SVK, SVM) dilewati; produk mark G ke bawah tidak di-crawl.
+- **Pencocokan ke pool** (`src/engine/platform/id-match.ts`, 7 test): Pokémon menurut mekanik (HP, tipe, jumlah Ability, biaya dan damage tiap serangan) **plus nama**. Nama pemilik diterjemahkan (`Bellibolt <Mistika> ex` → Iono's Bellibolt ex; Tim Roket, Dafin → Larry, Arvin → Arven). Nama bentuk yang diterjemahkan ("Ogerpon Topeng Teal ex") boleh asal nama spesiesnya ada. Mekanik sama dengan nama lain **ditolak** (Xatu ≠ Brambleghast), dan pemilik bagian dari kartu (Gible ≠ Cynthia's Gible). Kotak aturan "Terastal" yang ditulis situs seperti serangan dibuang. Trainer/Energi Spesial lewat kamus `cards/id/names.json` (290 nama Indonesia → Inggris, dibuat 2 drafter dengan membandingkan teks efek, tipe Trainer harus sama; 24 null = kartu tanpa padanan di pool). Reprint Inggris dengan teks baru = fid lain untuk kartu yang sama: dipilih yang statusnya paling bisa dipakai.
+- **Pack** (`buildPack(..., { printed })`): hanya fid yang punya cetakan Indonesia (+ built-in 4 deck resmi), data diberi `nameId`, `nameId`/`effectId` tiap serangan/Ability, `effectId` Trainer; gambar dari cetakan Indonesia (cetakan reguler dari produk terbaru, bukan secret rare). UI deck builder dan game sudah memakai `nameOf`/`textOf` (ID dulu, EN cadangan); pencarian tetap mencakup nama Inggris. `next.config.ts`: `remotePatterns` untuk `assets.tcgdex.net/id/**` dan `asia.pokemon-card.com/id/card-img/**`.
+- Hasil: 3.533/3.767 cetakan Indonesia (94%) cocok ke kartu pool. Pack `d44585`: **1.400 kartu** (57 reviewed, 1.093 verified, 250 vanilla), semua bergambar Indonesia; sebelumnya 1.636 kartu internasional. Worker 246 KiB gzip.
+
+Belum / berikutnya:
+- Cetakan Indonesia yang belum cocok (6%): cetak ulang yang cetakan Inggrisnya ada di set mark G (sv01–sv04.5) yang belum di-ingest: Iono, Nest Ball, Earthen Vessel, Professor's Research, Jet Energy, dan Pokémon SV8a; reprint kartu lama di MA6; kartu khusus Asia di MA7 dan promo. Perlu ingest + draft set itu.
+- Deck tersimpan yang memakai kartu non-Indonesia sekarang ditandai "kartu tidak tersedia" di builder dan ditolak room.
 

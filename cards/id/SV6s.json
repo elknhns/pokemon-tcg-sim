@@ -1,0 +1,8700 @@
+{
+ "code": "SV6s",
+ "cards": [
+  {
+   "id": 13622,
+   "product": "SV6s",
+   "name": "Tangela",
+   "kind": "basic",
+   "hp": 80,
+   "types": [
+    "Grass"
+   ],
+   "skills": [
+    {
+     "name": "Menepuk",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "10",
+     "effect": ""
+    },
+    {
+     "name": "Pukulan Sulur",
+     "ability": false,
+     "cost": [
+      "Grass",
+      "Colorless"
+     ],
+     "damage": "30",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "H",
+   "collector": "001/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013622.png"
+  },
+  {
+   "id": 13623,
+   "product": "SV6s",
+   "name": "Tangrowth",
+   "kind": "Stage 1",
+   "hp": 150,
+   "types": [
+    "Grass"
+   ],
+   "skills": [
+    {
+     "name": "Tubuh Hutan",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Kerusakan akibat serangan yang diterima Pokémon ini berkurang sejumlah 30."
+    },
+    {
+     "name": "Menyelungkupi",
+     "ability": false,
+     "cost": [
+      "Grass",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "150-",
+     "effect": "Kerusakan akibat serangan ini berkurang sejumlah 10 untuk tiap Token Kerusakan yang dimiliki Pokémon ini."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 4,
+   "mark": "H",
+   "collector": "002/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013623.png"
+  },
+  {
+   "id": 13624,
+   "product": "SV6s",
+   "name": "Pinsir",
+   "kind": "basic",
+   "hp": 110,
+   "types": [
+    "Grass"
+   ],
+   "skills": [
+    {
+     "name": "Slow Crunch",
+     "ability": false,
+     "cost": [
+      "Grass",
+      "Colorless"
+     ],
+     "damage": "",
+     "effect": "Buang semua Energi yang dikenakan pada Pokémon ini ke Trash. Pada akhir giliran lawan berikutnya, Pokémon yang menerima serangan ini KO."
+    },
+    {
+     "name": "Tanduk Tenaga Super",
+     "ability": false,
+     "cost": [
+      "Grass",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "100",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "H",
+   "collector": "003/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013624.png"
+  },
+  {
+   "id": 13625,
+   "product": "SV6s",
+   "name": "Spinarak",
+   "kind": "basic",
+   "hp": 60,
+   "types": [
+    "Grass"
+   ],
+   "skills": [
+    {
+     "name": "Gigitan Serangga",
+     "ability": false,
+     "cost": [
+      "Grass"
+     ],
+     "damage": "20",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "004/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013625.png"
+  },
+  {
+   "id": 13626,
+   "product": "SV6s",
+   "name": "Ariados",
+   "kind": "Stage 1",
+   "hp": 90,
+   "types": [
+    "Grass"
+   ],
+   "skills": [
+    {
+     "name": "Big Net",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Selama Pokémon ini ada di Arena, Energi yang dibutuhkan oleh Pokémon Evolusi di Arena Bertarung lawan untuk Mundur bertambah 1."
+    },
+    {
+     "name": "Belitan Benang",
+     "ability": false,
+     "cost": [
+      "Grass"
+     ],
+     "damage": "10+",
+     "effect": "Kerusakan yang diberikan bertambah sejumlah 30 untuk tiap Energi yang dibutuhkan oleh Pokémon Bertarung lawan untuk Mundur."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "005/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013626.png"
+  },
+  {
+   "id": 13627,
+   "product": "SV6s",
+   "name": "Sunkern",
+   "kind": "basic",
+   "hp": 40,
+   "types": [
+    "Grass"
+   ],
+   "skills": [
+    {
+     "name": "Peluru Biji",
+     "ability": false,
+     "cost": [
+      "Grass"
+     ],
+     "damage": "10×",
+     "effect": "Lempar koin 4 kali. Serangan ini memberikan kerusakan sejumlah 10 untuk tiap lemparan dengan hasil sisi depan."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "006/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013627.png"
+  },
+  {
+   "id": 13628,
+   "product": "SV6s",
+   "name": "Sunflora",
+   "kind": "Stage 1",
+   "hp": 100,
+   "types": [
+    "Grass"
+   ],
+   "skills": [
+    {
+     "name": "Serangan Balik Pancaran Matahari",
+     "ability": false,
+     "cost": [
+      "Grass"
+     ],
+     "damage": "60×",
+     "effect": "Serangan ini memberikan kerusakan sejumlah 60 untuk tiap Energi {Api} yang dikenakan pada semua Pokémon lawan."
+    },
+    {
+     "name": "Mega Drain",
+     "ability": false,
+     "cost": [
+      "Grass",
+      "Colorless"
+     ],
+     "damage": "50",
+     "effect": "Pulihkan HP Pokémon ini sejumlah 30."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "007/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013628.png"
+  },
+  {
+   "id": 13629,
+   "product": "SV6s",
+   "name": "Heracross",
+   "kind": "basic",
+   "hp": 120,
+   "types": [
+    "Grass"
+   ],
+   "skills": [
+    {
+     "name": "Menindih",
+     "ability": false,
+     "cost": [
+      "Grass",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "60",
+     "effect": "Lempar koin 1 kali. Jika hasilnya sisi depan, ubah kondisi Pokémon Bertarung lawan menjadi Lumpuh."
+    },
+    {
+     "name": "Bantingan Keras",
+     "ability": false,
+     "cost": [
+      "Grass",
+      "Colorless",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "130",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "H",
+   "collector": "008/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013629.png"
+  },
+  {
+   "id": 13630,
+   "product": "SV6s",
+   "name": "Volbeat",
+   "kind": "basic",
+   "hp": 70,
+   "types": [
+    "Grass"
+   ],
+   "skills": [
+    {
+     "name": "Fast Sign",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "",
+     "effect": "Serangan ini juga dapat digunakan pada giliran pertama Pemain Pertama. Pilih paling banyak 2 lembar Pokémon Basic dari Deck sendiri, lalu masukkan ke Cadangan. Kemudian, kocok Deck."
+    },
+    {
+     "name": "Serangan Kerja Sama",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "20+",
+     "effect": "Jika ada Illumise di Cadangan sendiri, kerusakan yang diberikan bertambah sejumlah 60."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "009/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013630.png"
+  },
+  {
+   "id": 13631,
+   "product": "SV6s",
+   "name": "Illumise",
+   "kind": "basic",
+   "hp": 70,
+   "types": [
+    "Grass"
+   ],
+   "skills": [
+    {
+     "name": "Slow Perfume",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "",
+     "effect": "Serangan ini hanya dapat digunakan pada giliran pertama Pemain Kedua. Pilih 1 Pokémon Cadangan lawan, lalu kocok kembali Pokémon tersebut dan semua kartu yang dikenakannya ke Deck lawan."
+    },
+    {
+     "name": "Melayang Rendah",
+     "ability": false,
+     "cost": [
+      "Grass",
+      "Colorless"
+     ],
+     "damage": "30",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "010/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013631.png"
+  },
+  {
+   "id": 13632,
+   "product": "SV6s",
+   "name": "Leafeon",
+   "kind": "Stage 1",
+   "hp": 120,
+   "types": [
+    "Grass"
+   ],
+   "skills": [
+    {
+     "name": "Berkah Daun Muda",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "",
+     "effect": "Pilih 1 lembar Energi Dasar {Daun} dari Kartu Pegangan sendiri, lalu kenakan pada Pokémon Cadangan. Setelah itu, pulihkan HP Pokémon yang telah dikenakan Energi sepenuhnya."
+    },
+    {
+     "name": "Solar Beam",
+     "ability": false,
+     "cost": [
+      "Grass",
+      "Colorless"
+     ],
+     "damage": "70",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "011/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013632.png"
+  },
+  {
+   "id": 13633,
+   "product": "SV6s",
+   "name": "Phantump",
+   "kind": "basic",
+   "hp": 70,
+   "types": [
+    "Grass"
+   ],
+   "skills": [
+    {
+     "name": "Bibit Parasit",
+     "ability": false,
+     "cost": [
+      "Grass",
+      "Colorless"
+     ],
+     "damage": "20",
+     "effect": "Pulihkan HP Pokémon ini sejumlah 20."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "H",
+   "collector": "012/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013633.png"
+  },
+  {
+   "id": 13634,
+   "product": "SV6s",
+   "name": "Trevenant",
+   "kind": "Stage 1",
+   "hp": 120,
+   "types": [
+    "Grass"
+   ],
+   "skills": [
+    {
+     "name": "Giga Drain",
+     "ability": false,
+     "cost": [
+      "Grass",
+      "Colorless"
+     ],
+     "damage": "50",
+     "effect": "Pulihkan HP Pokémon ini sejumlah kerusakan yang diberikan kepada Pokémon Bertarung lawan."
+    },
+    {
+     "name": "Forest Dump",
+     "ability": false,
+     "cost": [
+      "Grass",
+      "Grass",
+      "Colorless"
+     ],
+     "damage": "130",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 3,
+   "mark": "H",
+   "collector": "013/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013634.png"
+  },
+  {
+   "id": 13635,
+   "product": "SV6s",
+   "name": "Grookey",
+   "kind": "basic",
+   "hp": 70,
+   "types": [
+    "Grass"
+   ],
+   "skills": [
+    {
+     "name": "Tendangan Penghempas",
+     "ability": false,
+     "cost": [
+      "Grass"
+     ],
+     "damage": "10",
+     "effect": ""
+    },
+    {
+     "name": "Tusukan Ranting",
+     "ability": false,
+     "cost": [
+      "Grass",
+      "Grass"
+     ],
+     "damage": "30",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "014/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013635.png"
+  },
+  {
+   "id": 13636,
+   "product": "SV6s",
+   "name": "Thwackey",
+   "kind": "Stage 1",
+   "hp": 100,
+   "types": [
+    "Grass"
+   ],
+   "skills": [
+    {
+     "name": "Gendang Dung Dung Dung",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Dapat digunakan 1 kali pada giliran sendiri jika Pokémon Bertarung sendiri adalah Pokémon yang memiliki Ability Orkes Festival. Pilih 1 kartu sesukanya dari Deck sendiri, lalu tambahkan ke Kartu Pegangan. Kemudian, kocok Deck."
+    },
+    {
+     "name": "Menghantam",
+     "ability": false,
+     "cost": [
+      "Grass",
+      "Grass"
+     ],
+     "damage": "50",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "H",
+   "collector": "015/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013636.png"
+  },
+  {
+   "id": 13637,
+   "product": "SV6s",
+   "name": "Rillaboom",
+   "kind": "Stage 2",
+   "hp": 180,
+   "types": [
+    "Grass"
+   ],
+   "skills": [
+    {
+     "name": "Drum Beating",
+     "ability": false,
+     "cost": [
+      "Grass"
+     ],
+     "damage": "60",
+     "effect": "Pada giliran lawan berikutnya, Energi yang dibutuhkan oleh Pokémon yang menerima serangan ini untuk menggunakan serangan dan Mundur masing-masing bertambah 1 Energi {Bening}."
+    },
+    {
+     "name": "Wood Hammer",
+     "ability": false,
+     "cost": [
+      "Grass",
+      "Grass"
+     ],
+     "damage": "180",
+     "effect": "Pokémon ini juga menerima kerusakan sejumlah 50."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 4,
+   "mark": "H",
+   "collector": "016/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013637.png"
+  },
+  {
+   "id": 13638,
+   "product": "SV6s",
+   "name": "Applin",
+   "kind": "basic",
+   "hp": 40,
+   "types": [
+    "Grass"
+   ],
+   "skills": [
+    {
+     "name": "Rolling Attack",
+     "ability": false,
+     "cost": [
+      "Grass"
+     ],
+     "damage": "10+",
+     "effect": "Lempar koin 1 kali. Jika hasilnya sisi depan, kerusakan yang diberikan bertambah sejumlah 20."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "017/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013638.png"
+  },
+  {
+   "id": 13639,
+   "product": "SV6s",
+   "name": "Dipplin",
+   "kind": "Stage 1",
+   "hp": 80,
+   "types": [
+    "Grass"
+   ],
+   "skills": [
+    {
+     "name": "Orkes Festival",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Jika ada Lokasi Festival di Arena, Pokémon ini dapat menggunakan serangan yang dimiliki 2 kali berturut-turut. (Jika Pokémon Bertarung lawan KO akibat serangan pertama, gunakan serangan kedua setelah Pokémon Bertarung berikutnya masuk.)"
+    },
+    {
+     "name": "Lingkaran Teman",
+     "ability": false,
+     "cost": [
+      "Grass"
+     ],
+     "damage": "20×",
+     "effect": "Serangan ini memberikan kerusakan sejumlah 20 untuk tiap Pokémon Cadangan sendiri."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "H",
+   "collector": "018/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013639.png"
+  },
+  {
+   "id": 13640,
+   "product": "SV6s",
+   "name": "Iron Leaves",
+   "kind": "basic",
+   "hp": 120,
+   "types": [
+    "Grass"
+   ],
+   "skills": [
+    {
+     "name": "Recover Net",
+     "ability": false,
+     "cost": [
+      "Grass"
+     ],
+     "damage": "",
+     "effect": "Pilih paling banyak 2 lembar Pokémon dari Trash sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan."
+    },
+    {
+     "name": "Avenge Edge",
+     "ability": false,
+     "cost": [
+      "Grass",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "100+",
+     "effect": "Jika pada giliran lawan sebelumnya, ada Pokémon sendiri yang KO karena kerusakan akibat serangan, kerusakan yang diberikan bertambah sejumlah 60."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "019/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013640.png"
+  },
+  {
+   "id": 13641,
+   "product": "SV6s",
+   "name": "Poltchageist",
+   "kind": "basic",
+   "hp": 30,
+   "types": [
+    "Grass"
+   ],
+   "skills": [
+    {
+     "name": "Gudang Persembunyian",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Selama Pokémon ini ada di Cadangan, Pokémon ini tidak menerima kerusakan dan efek akibat serangan dari Pokémon lawan."
+    },
+    {
+     "name": "Mengait",
+     "ability": false,
+     "cost": [
+      "Grass"
+     ],
+     "damage": "10",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "020/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013641.png"
+  },
+  {
+   "id": 13642,
+   "product": "SV6s",
+   "name": "Poltchageist",
+   "kind": "basic",
+   "hp": 40,
+   "types": [
+    "Grass"
+   ],
+   "skills": [
+    {
+     "name": "Menyediakan Teh",
+     "ability": false,
+     "cost": [
+      "Grass"
+     ],
+     "damage": "",
+     "effect": "Pilih 1 lembar Energi Dasar {Daun} dari Trash sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan."
+    },
+    {
+     "name": "Serangan Kejutan",
+     "ability": false,
+     "cost": [
+      "Grass"
+     ],
+     "damage": "30",
+     "effect": "Lempar koin 1 kali. Jika hasilnya sisi belakang, serangan ini gagal."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "021/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013642.png"
+  },
+  {
+   "id": 13643,
+   "product": "SV6s",
+   "name": "Sinistcha",
+   "kind": "Stage 1",
+   "hp": 70,
+   "types": [
+    "Grass"
+   ],
+   "skills": [
+    {
+     "name": "Tetesan Kutukan",
+     "ability": false,
+     "cost": [
+      "Grass"
+     ],
+     "damage": "",
+     "effect": "Letakkan sejumlah 4 Token Kerusakan pada Pokémon lawan sesukanya."
+    },
+    {
+     "name": "Menghamburkan Teh",
+     "ability": false,
+     "cost": [
+      "Grass"
+     ],
+     "damage": "70×",
+     "effect": "Buang paling banyak 3 lembar Energi {Daun} yang dikenakan pada Pokémon di Arena sendiri ke Trash, serangan ini memberikan kerusakan sejumlah 70 untuk tiap lembarnya."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "022/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013643.png"
+  },
+  {
+   "id": 13644,
+   "product": "SV6s",
+   "name": "Sinistcha ex",
+   "kind": "Stage 1",
+   "hp": 240,
+   "types": [
+    "Grass"
+   ],
+   "skills": [
+    {
+     "name": "Menyeduh Balik",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "",
+     "effect": "Perlihatkan semua Energi Dasar {Daun} yang ada di Trash sendiri ke lawan, letakkan 2 Token Kerusakan untuk tiap lembarnya pada 1 Pokémon lawan. Setelah itu, kocok kembali Energi yang telah diperlihatkan ke Deck."
+    },
+    {
+     "name": "Matcha Splash",
+     "ability": false,
+     "cost": [
+      "Grass",
+      "Colorless"
+     ],
+     "damage": "120",
+     "effect": "Pulihkan HP semua Pokémon sendiri masing-masing sejumlah 30."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "023/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013644.png"
+  },
+  {
+   "id": 13645,
+   "product": "SV6s",
+   "name": "Ogerpon Topeng Teal",
+   "kind": "basic",
+   "hp": 110,
+   "types": [
+    "Grass"
+   ],
+   "skills": [
+    {
+     "name": "Jalan-jalan Gunung",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "",
+     "effect": "Pilih paling banyak 2 lembar Energi Dasar dari Deck sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan. Kemudian, kocok Deck."
+    },
+    {
+     "name": "Serangan Balik Oni",
+     "ability": false,
+     "cost": [
+      "Grass",
+      "Colorless"
+     ],
+     "damage": "20+",
+     "effect": "Kerusakan yang diberikan bertambah sejumlah 20 untuk tiap Pokémon Cadangan lawan."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "024/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013645.png"
+  },
+  {
+   "id": 13646,
+   "product": "SV6s",
+   "name": "Ogerpon Topeng Teal ex",
+   "kind": "basic",
+   "hp": 210,
+   "types": [
+    "Grass"
+   ],
+   "skills": [
+    {
+     "name": "Terastal",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Selama Pokémon ini ada di Cadangan, Pokémon ini tidak menerima kerusakan akibat serangan."
+    },
+    {
+     "name": "Tarian Teal",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Dapat digunakan 1 kali pada giliran sendiri. Pilih 1 lembar Energi Dasar {Daun} dari Kartu Pegangan sendiri, lalu kenakan pada Pokémon ini. Setelah itu, ambil 1 kartu dari atas Deck sendiri."
+    },
+    {
+     "name": "Hujan Ribuan Daun",
+     "ability": false,
+     "cost": [
+      "Grass",
+      "Grass",
+      "Grass"
+     ],
+     "damage": "30+",
+     "effect": "Kerusakan yang diberikan bertambah sejumlah 30 untuk tiap Energi yang dikenakan pada Pokémon Bertarung kedua pemain."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "025/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013646.png"
+  },
+  {
+   "id": 13647,
+   "product": "SV6s",
+   "name": "Vulpix",
+   "kind": "basic",
+   "hp": 70,
+   "types": [
+    "Fire"
+   ],
+   "skills": [
+    {
+     "name": "Nyala Api",
+     "ability": false,
+     "cost": [
+      "Fire",
+      "Fire"
+     ],
+     "damage": "40",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Water",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "026/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013647.png"
+  },
+  {
+   "id": 13648,
+   "product": "SV6s",
+   "name": "Ninetales",
+   "kind": "Stage 1",
+   "hp": 120,
+   "types": [
+    "Fire"
+   ],
+   "skills": [
+    {
+     "name": "Cahaya Api Membingungkan",
+     "ability": false,
+     "cost": [
+      "Fire",
+      "Fire"
+     ],
+     "damage": "90",
+     "effect": "Ubah kondisi Pokémon Bertarung lawan menjadi Luka Bakar dan Pusing."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Water",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "H",
+   "collector": "027/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013648.png"
+  },
+  {
+   "id": 13649,
+   "product": "SV6s",
+   "name": "Slugma",
+   "kind": "basic",
+   "hp": 80,
+   "types": [
+    "Fire"
+   ],
+   "skills": [
+    {
+     "name": "Magma Panas",
+     "ability": false,
+     "cost": [
+      "Fire",
+      "Colorless"
+     ],
+     "damage": "20",
+     "effect": "Ubah kondisi Pokémon Bertarung lawan menjadi Luka Bakar."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Water",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 3,
+   "mark": "H",
+   "collector": "028/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013649.png"
+  },
+  {
+   "id": 13650,
+   "product": "SV6s",
+   "name": "Magcargo ex",
+   "kind": "Stage 1",
+   "hp": 270,
+   "types": [
+    "Fire"
+   ],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": ""
+    },
+    {
+     "name": "Magma Panas",
+     "ability": false,
+     "cost": [
+      "Fire",
+      "Colorless"
+     ],
+     "damage": "70",
+     "effect": "Ubah kondisi Pokémon Bertarung lawan menjadi Luka Bakar."
+    },
+    {
+     "name": "Ground Burn",
+     "ability": false,
+     "cost": [
+      "Fire",
+      "Fire",
+      "Colorless"
+     ],
+     "damage": "140+",
+     "effect": "Buang kartu masing-masing 1 lembar dari atas Deck kedua pemain ke Trash, kerusakan yang diberikan bertambah sejumlah 140 untuk tiap lembar Energi yang ada di antaranya."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Water",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 3,
+   "mark": "H",
+   "collector": "029/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013650.png"
+  },
+  {
+   "id": 13651,
+   "product": "SV6s",
+   "name": "Torkoal",
+   "kind": "basic",
+   "hp": 130,
+   "types": [
+    "Fire"
+   ],
+   "skills": [
+    {
+     "name": "Serudukan Tempurung",
+     "ability": false,
+     "cost": [
+      "Fire",
+      "Colorless"
+     ],
+     "damage": "30",
+     "effect": "Pada giliran lawan berikutnya, kerusakan akibat serangan yang diterima Pokémon ini berkurang sejumlah 30."
+    },
+    {
+     "name": "Pusaran Api",
+     "ability": false,
+     "cost": [
+      "Fire",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "110",
+     "effect": "Pilih 2 Energi yang dikenakan pada Pokémon ini, lalu buang ke Trash."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Water",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 3,
+   "mark": "H",
+   "collector": "030/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013651.png"
+  },
+  {
+   "id": 13652,
+   "product": "SV6s",
+   "name": "Chimchar",
+   "kind": "basic",
+   "hp": 60,
+   "types": [
+    "Fire"
+   ],
+   "skills": [
+    {
+     "name": "Meniupkan Api",
+     "ability": false,
+     "cost": [
+      "Fire",
+      "Colorless"
+     ],
+     "damage": "20+",
+     "effect": "Lempar koin 1 kali. Jika hasilnya sisi depan, kerusakan yang diberikan bertambah sejumlah 20."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Water",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "031/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013652.png"
+  },
+  {
+   "id": 13653,
+   "product": "SV6s",
+   "name": "Monferno",
+   "kind": "Stage 1",
+   "hp": 90,
+   "types": [
+    "Fire"
+   ],
+   "skills": [
+    {
+     "name": "Chop",
+     "ability": false,
+     "cost": [
+      "Fire",
+      "Colorless"
+     ],
+     "damage": "40",
+     "effect": ""
+    },
+    {
+     "name": "Heat Blow",
+     "ability": false,
+     "cost": [
+      "Fire",
+      "Fire",
+      "Colorless"
+     ],
+     "damage": "80",
+     "effect": "Pilih 1 Energi yang dikenakan pada Pokémon ini, lalu buang ke Trash."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Water",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "032/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013653.png"
+  },
+  {
+   "id": 13654,
+   "product": "SV6s",
+   "name": "Infernape",
+   "kind": "Stage 2",
+   "hp": 140,
+   "types": [
+    "Fire"
+   ],
+   "skills": [
+    {
+     "name": "Tarian Lidah Api",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Dapat digunakan 1 kali pada giliran sendiri. Pilih Energi Dasar {Api} dan Energi Dasar {Petarung} masing-masing paling banyak 1 lembar dari Kartu Pegangan sendiri, lalu kenakan sesukanya pada Pokémon sendiri."
+    },
+    {
+     "name": "Burn Out",
+     "ability": false,
+     "cost": [
+      "Fire",
+      "Fire",
+      "Colorless"
+     ],
+     "damage": "200",
+     "effect": "Pilih 1 Energi yang dikenakan pada Pokémon ini, lalu buang ke Trash."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Water",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "033/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013654.png"
+  },
+  {
+   "id": 13655,
+   "product": "SV6s",
+   "name": "Darumaka",
+   "kind": "basic",
+   "hp": 80,
+   "types": [
+    "Fire"
+   ],
+   "skills": [
+    {
+     "name": "Tenaga Super",
+     "ability": false,
+     "cost": [
+      "Fire"
+     ],
+     "damage": "10",
+     "effect": ""
+    },
+    {
+     "name": "Serudukan Api",
+     "ability": false,
+     "cost": [
+      "Fire",
+      "Fire"
+     ],
+     "damage": "50",
+     "effect": "Pokémon ini juga menerima kerusakan sejumlah 20."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Water",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "H",
+   "collector": "034/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013655.png"
+  },
+  {
+   "id": 13656,
+   "product": "SV6s",
+   "name": "Darmanitan",
+   "kind": "Stage 1",
+   "hp": 140,
+   "types": [
+    "Fire"
+   ],
+   "skills": [
+    {
+     "name": "Tubrukan Menggelinding",
+     "ability": false,
+     "cost": [
+      "Fire",
+      "Fire"
+     ],
+     "damage": "60",
+     "effect": ""
+    },
+    {
+     "name": "Terjangan Kobar Api",
+     "ability": false,
+     "cost": [
+      "Fire",
+      "Fire",
+      "Fire"
+     ],
+     "damage": "210",
+     "effect": "Pokémon ini juga menerima kerusakan sejumlah 70."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Water",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 3,
+   "mark": "H",
+   "collector": "035/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013656.png"
+  },
+  {
+   "id": 13657,
+   "product": "SV6s",
+   "name": "Litwick",
+   "kind": "basic",
+   "hp": 60,
+   "types": [
+    "Fire"
+   ],
+   "skills": [
+    {
+     "name": "Memanggil Teman",
+     "ability": false,
+     "cost": [
+      "Fire"
+     ],
+     "damage": "",
+     "effect": "Pilih 1 lembar Pokémon Basic dari Deck sendiri, lalu masukkan ke Cadangan. Kemudian, kocok Deck."
+    },
+    {
+     "name": "Nyala Api",
+     "ability": false,
+     "cost": [
+      "Fire",
+      "Colorless"
+     ],
+     "damage": "20",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Water",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "036/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013657.png"
+  },
+  {
+   "id": 13658,
+   "product": "SV6s",
+   "name": "Lampent",
+   "kind": "Stage 1",
+   "hp": 80,
+   "types": [
+    "Fire"
+   ],
+   "skills": [
+    {
+     "name": "Nyala Api",
+     "ability": false,
+     "cost": [
+      "Fire"
+     ],
+     "damage": "20",
+     "effect": ""
+    },
+    {
+     "name": "Berkobar Habis",
+     "ability": false,
+     "cost": [
+      "Fire",
+      "Colorless"
+     ],
+     "damage": "60",
+     "effect": "Buang semua Energi yang dikenakan pada Pokémon ini ke Trash."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Water",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "037/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013658.png"
+  },
+  {
+   "id": 13659,
+   "product": "SV6s",
+   "name": "Chandelure",
+   "kind": "Stage 2",
+   "hp": 130,
+   "types": [
+    "Fire"
+   ],
+   "skills": [
+    {
+     "name": "Penerangan Penjerat",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Dapat digunakan 1 kali pada giliran sendiri. Kedua pemain masing-masing mengambil 1 kartu dari atas Deck."
+    },
+    {
+     "name": "Mind Ruler",
+     "ability": false,
+     "cost": [
+      "Fire"
+     ],
+     "damage": "30×",
+     "effect": "Serangan ini memberikan kerusakan sejumlah 30 untuk tiap lembar Kartu Pegangan lawan."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Water",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "H",
+   "collector": "038/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013659.png"
+  },
+  {
+   "id": 13660,
+   "product": "SV6s",
+   "name": "Chi-Yu",
+   "kind": "basic",
+   "hp": 110,
+   "types": [
+    "Fire"
+   ],
+   "skills": [
+    {
+     "name": "Mengambil",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "",
+     "effect": "Ambil 2 kartu dari atas Deck sendiri."
+    },
+    {
+     "name": "Ground Melt",
+     "ability": false,
+     "cost": [
+      "Fire",
+      "Colorless"
+     ],
+     "damage": "60+",
+     "effect": "Jika ada Stadium di Arena, kerusakan yang diberikan bertambah sejumlah 60. Setelah itu, buang Stadium tersebut ke Trash."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Water",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "039/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013660.png"
+  },
+  {
+   "id": 13661,
+   "product": "SV6s",
+   "name": "Ogerpon Topeng Tungku ex",
+   "kind": "basic",
+   "hp": 210,
+   "types": [
+    "Fire"
+   ],
+   "skills": [
+    {
+     "name": "Terastal",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Selama Pokémon ini ada di Cadangan, Pokémon ini tidak menerima kerusakan akibat serangan."
+    },
+    {
+     "name": "Tungku Kemarahan",
+     "ability": false,
+     "cost": [
+      "Fire",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "20×",
+     "effect": "Serangan ini memberikan kerusakan sejumlah 20 untuk tiap Token Kerusakan yang dimiliki Pokémon ini."
+    },
+    {
+     "name": "Dynamic Blaze",
+     "ability": false,
+     "cost": [
+      "Fire",
+      "Fire",
+      "Fire"
+     ],
+     "damage": "140+",
+     "effect": "Jika Pokémon Bertarung lawan adalah Pokémon Evolusi, kerusakan yang diberikan bertambah sejumlah 140. Pada kondisi tersebut, buang semua Energi yang dikenakan pada Pokémon ini ke Trash."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Water",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "040/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013661.png"
+  },
+  {
+   "id": 13662,
+   "product": "SV6s",
+   "name": "Poliwag",
+   "kind": "basic",
+   "hp": 60,
+   "types": [
+    "Water"
+   ],
+   "skills": [
+    {
+     "name": "Menginjak",
+     "ability": false,
+     "cost": [
+      "Water"
+     ],
+     "damage": "10",
+     "effect": ""
+    },
+    {
+     "name": "Tamparan Ekor",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "20×",
+     "effect": "Lempar koin 2 kali. Serangan ini memberikan kerusakan sejumlah 20 untuk tiap lemparan dengan hasil sisi depan."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Lightning",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "041/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013662.png"
+  },
+  {
+   "id": 13663,
+   "product": "SV6s",
+   "name": "Poliwhirl",
+   "kind": "Stage 1",
+   "hp": 100,
+   "types": [
+    "Water"
+   ],
+   "skills": [
+    {
+     "name": "Hipnotis",
+     "ability": false,
+     "cost": [
+      "Water"
+     ],
+     "damage": "",
+     "effect": "Ubah kondisi Pokémon Bertarung lawan menjadi Tidur."
+    },
+    {
+     "name": "Tamparan Ganda",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "30×",
+     "effect": "Lempar koin 2 kali. Serangan ini memberikan kerusakan sejumlah 30 untuk tiap lemparan dengan hasil sisi depan."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Lightning",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "H",
+   "collector": "042/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013663.png"
+  },
+  {
+   "id": 13664,
+   "product": "SV6s",
+   "name": "Poliwrath",
+   "kind": "Stage 2",
+   "hp": 170,
+   "types": [
+    "Water"
+   ],
+   "skills": [
+    {
+     "name": "Hipnotis",
+     "ability": false,
+     "cost": [
+      "Water"
+     ],
+     "damage": "",
+     "effect": "Ubah kondisi Pokémon Bertarung lawan menjadi Tidur."
+    },
+    {
+     "name": "Jumping Uppercut",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "120+",
+     "effect": "Pemain dapat membuat kerusakan yang diberikan bertambah sejumlah 120. Jika dilakukan, kocok kembali Pokémon ini dan semua kartu yang dikenakannya ke Deck sendiri."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Lightning",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 3,
+   "mark": "H",
+   "collector": "043/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013664.png"
+  },
+  {
+   "id": 13665,
+   "product": "SV6s",
+   "name": "Goldeen",
+   "kind": "basic",
+   "hp": 50,
+   "types": [
+    "Water"
+   ],
+   "skills": [
+    {
+     "name": "Orkes Festival",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Jika ada Lokasi Festival di Arena, Pokémon ini dapat menggunakan serangan yang dimiliki 2 kali berturut-turut. (Jika Pokémon Bertarung lawan KO akibat serangan pertama, gunakan serangan kedua setelah Pokémon Bertarung berikutnya masuk.)"
+    },
+    {
+     "name": "Pusaran Air",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "10",
+     "effect": "Lempar koin 1 kali. Jika hasilnya sisi depan, pilih 1 Energi yang dikenakan pada Pokémon Bertarung lawan, lalu buang ke Trash."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Lightning",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "044/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013665.png"
+  },
+  {
+   "id": 13666,
+   "product": "SV6s",
+   "name": "Seaking",
+   "kind": "Stage 1",
+   "hp": 90,
+   "types": [
+    "Water"
+   ],
+   "skills": [
+    {
+     "name": "Mematuk Jatuh",
+     "ability": false,
+     "cost": [
+      "Water"
+     ],
+     "damage": "50",
+     "effect": "Sebelum memberikan kerusakan, buang Pokémon Tool yang dikenakan pada Pokémon Bertarung lawan ke Trash."
+    },
+    {
+     "name": "Bor Tanduk",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "90",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Lightning",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "045/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013666.png"
+  },
+  {
+   "id": 13667,
+   "product": "SV6s",
+   "name": "Jynx",
+   "kind": "basic",
+   "hp": 90,
+   "types": [
+    "Water"
+   ],
+   "skills": [
+    {
+     "name": "Ciuman Mengundang",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "",
+     "effect": "Pilih 1 lembar Pokémon Basic dari Deck sendiri, lalu masukkan ke Cadangan. Kemudian, kocok Deck. Setelah itu, pilih 1 Energi yang dikenakan pada Pokémon ini, lalu pindahkan ke Pokémon yang baru dimasukkan."
+    },
+    {
+     "name": "Snow Ice",
+     "ability": false,
+     "cost": [
+      "Water"
+     ],
+     "damage": "30",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Metal",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "046/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013667.png"
+  },
+  {
+   "id": 13668,
+   "product": "SV6s",
+   "name": "Corphish",
+   "kind": "basic",
+   "hp": 80,
+   "types": [
+    "Water"
+   ],
+   "skills": [
+    {
+     "name": "Capitan Keras",
+     "ability": false,
+     "cost": [
+      "Water",
+      "Water",
+      "Colorless"
+     ],
+     "damage": "60",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Lightning",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "H",
+   "collector": "047/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013668.png"
+  },
+  {
+   "id": 13669,
+   "product": "SV6s",
+   "name": "Crawdaunt",
+   "kind": "Stage 1",
+   "hp": 130,
+   "types": [
+    "Water"
+   ],
+   "skills": [
+    {
+     "name": "Gunting Gunting",
+     "ability": false,
+     "cost": [
+      "Water",
+      "Colorless"
+     ],
+     "damage": "40",
+     "effect": "Lempar koin 2 kali. Buang kartu dari atas Deck lawan ke Trash untuk tiap lemparan dengan hasil sisi depan."
+    },
+    {
+     "name": "Palu Mengamuk",
+     "ability": false,
+     "cost": [
+      "Water",
+      "Water",
+      "Colorless"
+     ],
+     "damage": "180",
+     "effect": "Pada giliran sendiri berikutnya, Pokémon ini tidak dapat menggunakan serangan."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Lightning",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 3,
+   "mark": "H",
+   "collector": "048/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013669.png"
+  },
+  {
+   "id": 13670,
+   "product": "SV6s",
+   "name": "Feebas",
+   "kind": "basic",
+   "hp": 30,
+   "types": [
+    "Water"
+   ],
+   "skills": [
+    {
+     "name": "Berontak",
+     "ability": false,
+     "cost": [
+      "Water"
+     ],
+     "damage": "10×",
+     "effect": "Serangan ini memberikan kerusakan sejumlah 10 untuk tiap Token Kerusakan yang dimiliki Pokémon ini."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Lightning",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "049/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013670.png"
+  },
+  {
+   "id": 13671,
+   "product": "SV6s",
+   "name": "Milotic",
+   "kind": "Stage 1",
+   "hp": 120,
+   "types": [
+    "Water"
+   ],
+   "skills": [
+    {
+     "name": "Kondisi Kalem",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Selama Pokémon ini ada di Arena, Pokémon di Arena lawan dan semua kartu yang dikenakan Pokémon tersebut tidak dapat dikembalikan ke Kartu Pegangan."
+    },
+    {
+     "name": "Hydro Splash",
+     "ability": false,
+     "cost": [
+      "Water",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "100",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Lightning",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "050/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013671.png"
+  },
+  {
+   "id": 13672,
+   "product": "SV6s",
+   "name": "Snorunt",
+   "kind": "basic",
+   "hp": 60,
+   "types": [
+    "Water"
+   ],
+   "skills": [
+    {
+     "name": "Mengejutkan",
+     "ability": false,
+     "cost": [
+      "Water",
+      "Colorless"
+     ],
+     "damage": "20",
+     "effect": "Pilih 1 kartu dari Kartu Pegangan lawan tanpa melihat sisi depan, lihat sisi depan kartu tersebut, lalu kocok kembali ke Deck lawan."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Metal",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "051/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013672.png"
+  },
+  {
+   "id": 13673,
+   "product": "SV6s",
+   "name": "Glalie",
+   "kind": "Stage 1",
+   "hp": 120,
+   "types": [
+    "Water"
+   ],
+   "skills": [
+    {
+     "name": "Damage Beat",
+     "ability": false,
+     "cost": [
+      "Water"
+     ],
+     "damage": "20×",
+     "effect": "Serangan ini memberikan kerusakan sejumlah 20 untuk tiap Token Kerusakan yang dimiliki Pokémon Bertarung lawan."
+    },
+    {
+     "name": "Crazy Head",
+     "ability": false,
+     "cost": [
+      "Water",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "140",
+     "effect": "Pilih 1 Energi yang dikenakan pada Pokémon ini, lalu buang ke Trash."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Metal",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "H",
+   "collector": "052/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013673.png"
+  },
+  {
+   "id": 13674,
+   "product": "SV6s",
+   "name": "Froslass",
+   "kind": "Stage 1",
+   "hp": 90,
+   "types": [
+    "Water"
+   ],
+   "skills": [
+    {
+     "name": "Tudung Pembeku",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Selama Pokémon ini ada di Arena, tiap kali Pokémon Check, letakkan masing-masing sejumlah 1 Token Kerusakan pada semua Pokémon kedua pemain yang memiliki Ability (selain Froslass)."
+    },
+    {
+     "name": "Frost Smash",
+     "ability": false,
+     "cost": [
+      "Water",
+      "Colorless"
+     ],
+     "damage": "60",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Metal",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "053/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013674.png"
+  },
+  {
+   "id": 13675,
+   "product": "SV6s",
+   "name": "Glaceon",
+   "kind": "Stage 1",
+   "hp": 120,
+   "types": [
+    "Water"
+   ],
+   "skills": [
+    {
+     "name": "Hawa Dingin Meresap",
+     "ability": false,
+     "cost": [
+      "Water"
+     ],
+     "damage": "30",
+     "effect": "Pada akhir giliran lawan berikutnya, letakkan 9 Token Kerusakan pada Pokémon yang menerima serangan ini."
+    },
+    {
+     "name": "Misil Pilar Es",
+     "ability": false,
+     "cost": [
+      "Water",
+      "Colorless"
+     ],
+     "damage": "70",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Metal",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "054/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013675.png"
+  },
+  {
+   "id": 13676,
+   "product": "SV6s",
+   "name": "Phione",
+   "kind": "basic",
+   "hp": 70,
+   "types": [
+    "Water"
+   ],
+   "skills": [
+    {
+     "name": "Memanggil Mendekat",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "",
+     "effect": "Pilih 1 lembar Supporter dari Trash sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan."
+    },
+    {
+     "name": "Tekanan Energi",
+     "ability": false,
+     "cost": [
+      "Water"
+     ],
+     "damage": "20×",
+     "effect": "Serangan ini memberikan kerusakan sejumlah 20 untuk tiap Energi yang dikenakan pada Pokémon Bertarung lawan."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Lightning",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "055/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013676.png"
+  },
+  {
+   "id": 13677,
+   "product": "SV6s",
+   "name": "Froakie",
+   "kind": "basic",
+   "hp": 60,
+   "types": [
+    "Water"
+   ],
+   "skills": [
+    {
+     "name": "Menggerombol",
+     "ability": false,
+     "cost": [
+      "Water"
+     ],
+     "damage": "",
+     "effect": "Pilih paling banyak 2 lembar Froakie dari Deck sendiri, lalu masukkan ke Cadangan. Kemudian, kocok Deck."
+    },
+    {
+     "name": "Melompat Berkeliling",
+     "ability": false,
+     "cost": [
+      "Water"
+     ],
+     "damage": "10",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Lightning",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "056/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013677.png"
+  },
+  {
+   "id": 13678,
+   "product": "SV6s",
+   "name": "Frogadier",
+   "kind": "Stage 1",
+   "hp": 90,
+   "types": [
+    "Water"
+   ],
+   "skills": [
+    {
+     "name": "Air Pelumpuh",
+     "ability": false,
+     "cost": [
+      "Water"
+     ],
+     "damage": "20",
+     "effect": "Lempar koin 1 kali. Jika hasilnya sisi depan, ubah kondisi Pokémon Bertarung lawan menjadi Lumpuh."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Lightning",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "057/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013678.png"
+  },
+  {
+   "id": 13679,
+   "product": "SV6s",
+   "name": "Cramorant",
+   "kind": "basic",
+   "hp": 110,
+   "types": [
+    "Water"
+   ],
+   "skills": [
+    {
+     "name": "Pistol Air",
+     "ability": false,
+     "cost": [
+      "Water"
+     ],
+     "damage": "20",
+     "effect": ""
+    },
+    {
+     "name": "Spit Shoot",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "",
+     "effect": "Buang semua Energi yang dikenakan pada Pokémon ini ke Trash, serangan ini memberikan kerusakan sejumlah 120 kepada 1 Pokémon lawan. [Kelemahan dan Resistansi Pokémon Cadangan tidak mempengaruhi jumlah kerusakan.]"
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Lightning",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "058/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013679.png"
+  },
+  {
+   "id": 13680,
+   "product": "SV6s",
+   "name": "Finizen",
+   "kind": "basic",
+   "hp": 70,
+   "types": [
+    "Water"
+   ],
+   "skills": [
+    {
+     "name": "Aqua Slash",
+     "ability": false,
+     "cost": [
+      "Water"
+     ],
+     "damage": "30",
+     "effect": "Pada giliran sendiri berikutnya, Pokémon ini tidak dapat menggunakan serangan."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Lightning",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "059/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013680.png"
+  },
+  {
+   "id": 13681,
+   "product": "SV6s",
+   "name": "Palafin",
+   "kind": "Stage 1",
+   "hp": 100,
+   "types": [
+    "Water"
+   ],
+   "skills": [
+    {
+     "name": "Menjadi Perkasa",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Dapat digunakan 1 kali pada giliran sendiri saat Pokémon ini kembali dari Arena Bertarung ke Cadangan. Pilih 1 lembar Palafin {ex} dari Deck sendiri, lalu tukar dengan kartu ini (Semua kartu yang dikenakan, Token Kerusakan, Kondisi Khusus, efek yang dialami, dan lainnya diteruskan ke Pokémon tersebut). Jika ditukar, kembalikan kartu ini ke Deck. Kemudian, kocok Deck."
+    },
+    {
+     "name": "Splash",
+     "ability": false,
+     "cost": [
+      "Water",
+      "Colorless"
+     ],
+     "damage": "30",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Lightning",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "060/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013681.png"
+  },
+  {
+   "id": 13682,
+   "product": "SV6s",
+   "name": "Palafin ex",
+   "kind": "Stage 1",
+   "hp": 340,
+   "types": [
+    "Water"
+   ],
+   "skills": [
+    {
+     "name": "Jiwa Perkasa",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Kartu ini hanya dapat dimasukkan ke Arena menggunakan efek dari Ability Menjadi Perkasa Palafin."
+    },
+    {
+     "name": "Giga Impact",
+     "ability": false,
+     "cost": [
+      "Water"
+     ],
+     "damage": "250",
+     "effect": "Pada giliran sendiri berikutnya, Pokémon ini tidak dapat menggunakan serangan."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Lightning",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "H",
+   "collector": "061/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013682.png"
+  },
+  {
+   "id": 13683,
+   "product": "SV6s",
+   "name": "Iron Bundle",
+   "kind": "basic",
+   "hp": 90,
+   "types": [
+    "Water"
+   ],
+   "skills": [
+    {
+     "name": "Interjet",
+     "ability": false,
+     "cost": [
+      "Water",
+      "Colorless"
+     ],
+     "damage": "60",
+     "effect": "Tukar Pokémon ini dengan Pokémon Cadangan. Setelah itu, lawan menukar Pokémon Bertarungnya dengan Pokémon Cadangan."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Lightning",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "062/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013683.png"
+  },
+  {
+   "id": 13684,
+   "product": "SV6s",
+   "name": "Walking Wake",
+   "kind": "basic",
+   "hp": 130,
+   "types": [
+    "Water"
+   ],
+   "skills": [
+    {
+     "name": "Aurora Gain",
+     "ability": false,
+     "cost": [
+      "Water"
+     ],
+     "damage": "20",
+     "effect": "Pulihkan HP Pokémon ini sejumlah 20."
+    },
+    {
+     "name": "Merobek Mengombak",
+     "ability": false,
+     "cost": [
+      "Water",
+      "Water",
+      "Colorless"
+     ],
+     "damage": "20×",
+     "effect": "Letakkan paling banyak 9 Token Kerusakan pada Pokémon ini, serangan ini memberikan kerusakan sejumlah 20 untuk tiap Token Kerusakan yang diletakkan."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Lightning",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "063/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013684.png"
+  },
+  {
+   "id": 13685,
+   "product": "SV6s",
+   "name": "Ogerpon Topeng Sumur ex",
+   "kind": "basic",
+   "hp": 210,
+   "types": [
+    "Water"
+   ],
+   "skills": [
+    {
+     "name": "Terastal",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Selama Pokémon ini ada di Cadangan, Pokémon ini tidak menerima kerusakan akibat serangan."
+    },
+    {
+     "name": "Menangis Sesenggukan",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "20",
+     "effect": "Pada giliran lawan berikutnya, Pokémon yang menerima serangan ini tidak dapat Mundur."
+    },
+    {
+     "name": "Pompa Arus Deras",
+     "ability": false,
+     "cost": [
+      "Water",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "100",
+     "effect": "Pemain dapat memilih 3 Energi yang dikenakan pada Pokémon ini, lalu mengocoknya kembali ke Deck. Jika dilakukan, serangan ini juga memberikan kerusakan sejumlah 120 kepada 1 Pokémon Cadangan lawan. [Kelemahan dan Resistansi Pokémon Cadangan tidak mempengaruhi jumlah kerusakan.]"
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Lightning",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "064/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013685.png"
+  },
+  {
+   "id": 13686,
+   "product": "SV6s",
+   "name": "Zapdos",
+   "kind": "basic",
+   "hp": 120,
+   "types": [
+    "Lightning"
+   ],
+   "skills": [
+    {
+     "name": "Gelombang Elektromagnetik",
+     "ability": false,
+     "cost": [
+      "Lightning"
+     ],
+     "damage": "",
+     "effect": "Lempar koin 1 kali. Jika hasilnya sisi depan, ubah kondisi Pokémon Bertarung lawan menjadi Lumpuh."
+    },
+    {
+     "name": "Ledakan Listrik",
+     "ability": false,
+     "cost": [
+      "Lightning",
+      "Lightning",
+      "Colorless"
+     ],
+     "damage": "190",
+     "effect": "Buang semua Energi yang dikenakan pada Pokémon ini ke Trash."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Lightning",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Fighting",
+     "value": "-30"
+    }
+   ],
+   "retreat": 2,
+   "mark": "H",
+   "collector": "065/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013686.png"
+  },
+  {
+   "id": 13687,
+   "product": "SV6s",
+   "name": "Shinx",
+   "kind": "basic",
+   "hp": 60,
+   "types": [
+    "Lightning"
+   ],
+   "skills": [
+    {
+     "name": "Rasa Ingin Tahu",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "",
+     "effect": "Lihat Kartu Pegangan lawan."
+    },
+    {
+     "name": "Berpijar-pijar",
+     "ability": false,
+     "cost": [
+      "Lightning",
+      "Lightning"
+     ],
+     "damage": "30",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "066/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013687.png"
+  },
+  {
+   "id": 13688,
+   "product": "SV6s",
+   "name": "Luxio",
+   "kind": "Stage 1",
+   "hp": 90,
+   "types": [
+    "Lightning"
+   ],
+   "skills": [
+    {
+     "name": "Menggerogoti Erat-erat",
+     "ability": false,
+     "cost": [
+      "Lightning",
+      "Lightning"
+     ],
+     "damage": "60",
+     "effect": "Pada giliran lawan berikutnya, Pokémon yang menerima serangan ini tidak dapat Mundur."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "067/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013688.png"
+  },
+  {
+   "id": 13689,
+   "product": "SV6s",
+   "name": "Luxray ex",
+   "kind": "Stage 2",
+   "hp": 310,
+   "types": [
+    "Lightning"
+   ],
+   "skills": [
+    {
+     "name": "Mata Bersinar Menusuk",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "120",
+     "effect": "Lihat Kartu Pegangan lawan, pilih 1 kartu di antaranya, lalu buang ke Trash."
+    },
+    {
+     "name": "Bolt Strike",
+     "ability": false,
+     "cost": [
+      "Lightning",
+      "Lightning"
+     ],
+     "damage": "250",
+     "effect": "Buang semua Energi yang dikenakan pada Pokémon ini ke Trash."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "068/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013689.png"
+  },
+  {
+   "id": 13690,
+   "product": "SV6s",
+   "name": "Emolga",
+   "kind": "basic",
+   "hp": 60,
+   "types": [
+    "Lightning"
+   ],
+   "skills": [
+    {
+     "name": "Sky Wave",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "10",
+     "effect": "Serangan ini juga memberikan kerusakan masing-masing sejumlah 10 kepada semua Pokémon Cadangan kedua pemain. [Kelemahan dan Resistansi Pokémon Cadangan tidak mempengaruhi jumlah kerusakan.]"
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 0,
+   "mark": "H",
+   "collector": "069/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013690.png"
+  },
+  {
+   "id": 13691,
+   "product": "SV6s",
+   "name": "Helioptile",
+   "kind": "basic",
+   "hp": 60,
+   "types": [
+    "Lightning"
+   ],
+   "skills": [
+    {
+     "name": "Mengumpulkan",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "",
+     "effect": "Ambil 1 kartu dari atas Deck sendiri."
+    },
+    {
+     "name": "Berpijar-pijar",
+     "ability": false,
+     "cost": [
+      "Lightning"
+     ],
+     "damage": "10",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "070/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013691.png"
+  },
+  {
+   "id": 13692,
+   "product": "SV6s",
+   "name": "Heliolisk",
+   "kind": "Stage 1",
+   "hp": 100,
+   "types": [
+    "Lightning"
+   ],
+   "skills": [
+    {
+     "name": "Wild Volt",
+     "ability": false,
+     "cost": [
+      "Lightning"
+     ],
+     "damage": "70",
+     "effect": "Pokémon ini juga menerima kerusakan sejumlah 20."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "071/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013692.png"
+  },
+  {
+   "id": 13693,
+   "product": "SV6s",
+   "name": "Morpeko",
+   "kind": "basic",
+   "hp": 70,
+   "types": [
+    "Lightning"
+   ],
+   "skills": [
+    {
+     "name": "Mencari Kudapan",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Dapat digunakan 1 kali pada giliran sendiri. Lihat 1 kartu dari atas Deck sendiri, lalu kembalikan ke posisi semula. Pemain dapat membuang kartu tersebut ke Trash."
+    },
+    {
+     "name": "Memungut dan Mengenakan",
+     "ability": false,
+     "cost": [
+      "Lightning"
+     ],
+     "damage": "",
+     "effect": "Pilih paling banyak 2 lembar Energi Dasar dari Trash sendiri, lalu kenakan sesukanya pada Pokémon sendiri."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "072/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013693.png"
+  },
+  {
+   "id": 13694,
+   "product": "SV6s",
+   "name": "Tadbulb",
+   "kind": "basic",
+   "hp": 50,
+   "types": [
+    "Lightning"
+   ],
+   "skills": [
+    {
+     "name": "Serudukan",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "10",
+     "effect": ""
+    },
+    {
+     "name": "Electro Ball",
+     "ability": false,
+     "cost": [
+      "Lightning",
+      "Colorless"
+     ],
+     "damage": "20",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "073/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013694.png"
+  },
+  {
+   "id": 13695,
+   "product": "SV6s",
+   "name": "Bellibolt",
+   "kind": "Stage 1",
+   "hp": 140,
+   "types": [
+    "Lightning"
+   ],
+   "skills": [
+    {
+     "name": "Sengatan Listrik",
+     "ability": false,
+     "cost": [
+      "Lightning",
+      "Colorless"
+     ],
+     "damage": "50",
+     "effect": "Lempar koin 1 kali. Jika hasilnya sisi depan, ubah kondisi Pokémon Bertarung lawan menjadi Lumpuh."
+    },
+    {
+     "name": "Lightning Ball",
+     "ability": false,
+     "cost": [
+      "Lightning",
+      "Lightning",
+      "Colorless"
+     ],
+     "damage": "130",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 3,
+   "mark": "H",
+   "collector": "074/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013695.png"
+  },
+  {
+   "id": 13696,
+   "product": "SV6s",
+   "name": "Wattrel",
+   "kind": "basic",
+   "hp": 60,
+   "types": [
+    "Lightning"
+   ],
+   "skills": [
+    {
+     "name": "Sengatan Listrik",
+     "ability": false,
+     "cost": [
+      "Lightning"
+     ],
+     "damage": "10",
+     "effect": "Lempar koin 1 kali. Jika hasilnya sisi depan, ubah kondisi Pokémon Bertarung lawan menjadi Lumpuh."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Lightning",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Fighting",
+     "value": "-30"
+    }
+   ],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "075/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013696.png"
+  },
+  {
+   "id": 13697,
+   "product": "SV6s",
+   "name": "Kilowattrel",
+   "kind": "Stage 1",
+   "hp": 120,
+   "types": [
+    "Lightning"
+   ],
+   "skills": [
+    {
+     "name": "Muatan Tenaga Angin",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "10",
+     "effect": "Pada giliran sendiri berikutnya, kerusakan akibat serangan yang digunakan oleh Pokémon ini kepada Pokémon Bertarung lawan bertambah sejumlah 120."
+    },
+    {
+     "name": "Strong Volt",
+     "ability": false,
+     "cost": [
+      "Lightning",
+      "Colorless"
+     ],
+     "damage": "100",
+     "effect": "Pilih 1 Energi yang dikenakan pada Pokémon ini, lalu buang ke Trash."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Lightning",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Fighting",
+     "value": "-30"
+    }
+   ],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "076/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013697.png"
+  },
+  {
+   "id": 13698,
+   "product": "SV6s",
+   "name": "Iron Thorns ex",
+   "kind": "basic",
+   "hp": 230,
+   "types": [
+    "Lightning"
+   ],
+   "skills": [
+    {
+     "name": "Initialize",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Selama Pokémon ini ada di Arena Bertarung, Pokémon yang memiliki Peraturan (selain Pokémon Futur) di Arena kedua pemain menjadi tidak memiliki Ability."
+    },
+    {
+     "name": "Bolt Cyclone",
+     "ability": false,
+     "cost": [
+      "Lightning",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "140",
+     "effect": "Pilih 1 Energi yang dikenakan pada Pokémon ini, lalu pindahkan ke Pokémon Cadangan."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 4,
+   "mark": "H",
+   "collector": "077/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013698.png"
+  },
+  {
+   "id": 13699,
+   "product": "SV6s",
+   "name": "Clefairy",
+   "kind": "basic",
+   "hp": 60,
+   "types": [
+    "Psychic"
+   ],
+   "skills": [
+    {
+     "name": "Moon Kick",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "40",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Metal",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "078/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013699.png"
+  },
+  {
+   "id": 13700,
+   "product": "SV6s",
+   "name": "Clefable",
+   "kind": "Stage 1",
+   "hp": 120,
+   "types": [
+    "Psychic"
+   ],
+   "skills": [
+    {
+     "name": "Goyang Jari",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "",
+     "effect": "Pilih 1 serangan yang dimiliki Pokémon Bertarung lawan, lalu gunakan sebagai serangan ini."
+    },
+    {
+     "name": "Magical Shot",
+     "ability": false,
+     "cost": [
+      "Psychic",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "100",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Metal",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "H",
+   "collector": "079/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013700.png"
+  },
+  {
+   "id": 13701,
+   "product": "SV6s",
+   "name": "Abra",
+   "kind": "basic",
+   "hp": 40,
+   "types": [
+    "Psychic"
+   ],
+   "skills": [
+    {
+     "name": "Teleporter",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Dapat digunakan 1 kali pada giliran sendiri jika Pokémon ini ada di Arena Bertarung. Kocok kembali Pokémon ini dan semua kartu yang dikenakannya ke Deck sendiri."
+    },
+    {
+     "name": "Beam",
+     "ability": false,
+     "cost": [
+      "Psychic"
+     ],
+     "damage": "10",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Darkness",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Fighting",
+     "value": "-30"
+    }
+   ],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "080/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013701.png"
+  },
+  {
+   "id": 13702,
+   "product": "SV6s",
+   "name": "Kadabra",
+   "kind": "Stage 1",
+   "hp": 80,
+   "types": [
+    "Psychic"
+   ],
+   "skills": [
+    {
+     "name": "Psikis",
+     "ability": false,
+     "cost": [
+      "Psychic"
+     ],
+     "damage": "10+",
+     "effect": "Kerusakan yang diberikan bertambah sejumlah 30 untuk tiap Energi yang dikenakan pada Pokémon Bertarung lawan."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Darkness",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Fighting",
+     "value": "-30"
+    }
+   ],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "081/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013702.png"
+  },
+  {
+   "id": 13703,
+   "product": "SV6s",
+   "name": "Alakazam",
+   "kind": "Stage 2",
+   "hp": 140,
+   "types": [
+    "Psychic"
+   ],
+   "skills": [
+    {
+     "name": "Strange Hack",
+     "ability": false,
+     "cost": [
+      "Psychic"
+     ],
+     "damage": "",
+     "effect": "Ubah kondisi Pokémon Bertarung lawan menjadi Pusing. Pilih sesukanya Token Kerusakan yang dimiliki Pokémon di Arena lawan, lalu pindahkan sesukanya ke Pokémon di Arena lawan."
+    },
+    {
+     "name": "Psikis",
+     "ability": false,
+     "cost": [
+      "Psychic"
+     ],
+     "damage": "10+",
+     "effect": "Kerusakan yang diberikan bertambah sejumlah 50 untuk tiap Energi yang dikenakan pada Pokémon Bertarung lawan."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Darkness",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Fighting",
+     "value": "-30"
+    }
+   ],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "082/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013703.png"
+  },
+  {
+   "id": 13704,
+   "product": "SV6s",
+   "name": "Girafarig",
+   "kind": "basic",
+   "hp": 100,
+   "types": [
+    "Psychic"
+   ],
+   "skills": [
+    {
+     "name": "Yang Mana Pun Kepala",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "30",
+     "effect": "Serangan ini juga memberikan kerusakan sejumlah 10 kepada 1 Pokémon Cadangan sendiri. [Kelemahan dan Resistansi Pokémon Cadangan tidak mempengaruhi jumlah kerusakan.]"
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Darkness",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Fighting",
+     "value": "-30"
+    }
+   ],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "083/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013704.png"
+  },
+  {
+   "id": 13705,
+   "product": "SV6s",
+   "name": "Farigiraf",
+   "kind": "Stage 1",
+   "hp": 140,
+   "types": [
+    "Psychic"
+   ],
+   "skills": [
+    {
+     "name": "Midrumble",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "40×",
+     "effect": "Serangan ini memberikan kerusakan sejumlah 40 untuk tiap Pokémon Stage 1 di Arena sendiri."
+    },
+    {
+     "name": "Telepati Menyeramkan",
+     "ability": false,
+     "cost": [
+      "Psychic",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "80",
+     "effect": "Ubah kondisi Pokémon Bertarung lawan menjadi Pusing."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Darkness",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Fighting",
+     "value": "-30"
+    }
+   ],
+   "retreat": 2,
+   "mark": "H",
+   "collector": "084/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013705.png"
+  },
+  {
+   "id": 13706,
+   "product": "SV6s",
+   "name": "Chimecho",
+   "kind": "basic",
+   "hp": 70,
+   "types": [
+    "Psychic"
+   ],
+   "skills": [
+    {
+     "name": "Hyper Voice",
+     "ability": false,
+     "cost": [
+      "Psychic"
+     ],
+     "damage": "20",
+     "effect": ""
+    },
+    {
+     "name": "Bunyi Lonceng Pulang",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "",
+     "effect": "Pilih 1 Pokémon Cadangan sendiri, lalu kocok kembali Pokémon tersebut dan semua kartu yang dikenakannya ke Deck."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Darkness",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Fighting",
+     "value": "-30"
+    }
+   ],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "085/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013706.png"
+  },
+  {
+   "id": 13707,
+   "product": "SV6s",
+   "name": "Flabébé",
+   "kind": "basic",
+   "hp": 40,
+   "types": [
+    "Psychic"
+   ],
+   "skills": [
+    {
+     "name": "Memulihkan Luka",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "",
+     "effect": "Pulihkan HP 1 Pokémon sendiri sejumlah 30."
+    },
+    {
+     "name": "Angin Peri",
+     "ability": false,
+     "cost": [
+      "Psychic"
+     ],
+     "damage": "10",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Metal",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "086/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013707.png"
+  },
+  {
+   "id": 13708,
+   "product": "SV6s",
+   "name": "Floette",
+   "kind": "Stage 1",
+   "hp": 70,
+   "types": [
+    "Psychic"
+   ],
+   "skills": [
+    {
+     "name": "Tugas Kecil",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "",
+     "effect": "Pilih paling banyak 3 lembar Energi Dasar dari Deck sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan. Kemudian, kocok Deck."
+    },
+    {
+     "name": "Serangan Berputar",
+     "ability": false,
+     "cost": [
+      "Psychic",
+      "Colorless"
+     ],
+     "damage": "40",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Metal",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "087/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013708.png"
+  },
+  {
+   "id": 13709,
+   "product": "SV6s",
+   "name": "Florges",
+   "kind": "Stage 2",
+   "hp": 140,
+   "types": [
+    "Psychic"
+   ],
+   "skills": [
+    {
+     "name": "Jeratan Menggoda",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Dapat digunakan 1 kali pada giliran sendiri. Lempar koin 1 kali. Jika hasilnya sisi depan, pilih 1 Pokémon Cadangan lawan, lalu tukar dengan Pokémon Bertarung. Setelah itu, ubah kondisi Pokémon Bertarung yang baru menjadi Pusing."
+    },
+    {
+     "name": "Magical Shot",
+     "ability": false,
+     "cost": [
+      "Psychic",
+      "Colorless"
+     ],
+     "damage": "120",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Metal",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "H",
+   "collector": "088/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013709.png"
+  },
+  {
+   "id": 13710,
+   "product": "SV6s",
+   "name": "Swirlix",
+   "kind": "basic",
+   "hp": 50,
+   "types": [
+    "Psychic"
+   ],
+   "skills": [
+    {
+     "name": "Orkes Festival",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Jika ada Lokasi Festival di Arena, Pokémon ini dapat menggunakan serangan yang dimiliki 2 kali berturut-turut. (Jika Pokémon Bertarung lawan KO akibat serangan pertama, gunakan serangan kedua setelah Pokémon Bertarung berikutnya masuk.)"
+    },
+    {
+     "name": "Letakkan Diam-diam",
+     "ability": false,
+     "cost": [
+      "Psychic"
+     ],
+     "damage": "",
+     "effect": "Letakkan 2 Token Kerusakan pada 1 Pokémon lawan."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Metal",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "089/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013710.png"
+  },
+  {
+   "id": 13711,
+   "product": "SV6s",
+   "name": "Slurpuff",
+   "kind": "Stage 1",
+   "hp": 120,
+   "types": [
+    "Psychic"
+   ],
+   "skills": [
+    {
+     "name": "Jilat-jilat",
+     "ability": false,
+     "cost": [
+      "Psychic",
+      "Colorless"
+     ],
+     "damage": "90×",
+     "effect": "Lempar koin 2 kali. Serangan ini memberikan kerusakan sejumlah 90 untuk tiap lemparan dengan hasil sisi depan. Jika semuanya sisi belakang, ubah kondisi Pokémon Bertarung lawan menjadi Pusing."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Metal",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "H",
+   "collector": "090/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013711.png"
+  },
+  {
+   "id": 13712,
+   "product": "SV6s",
+   "name": "Sandygast",
+   "kind": "basic",
+   "hp": 90,
+   "types": [
+    "Psychic"
+   ],
+   "skills": [
+    {
+     "name": "Semprotan Pasir",
+     "ability": false,
+     "cost": [
+      "Psychic"
+     ],
+     "damage": "10",
+     "effect": "Pada giliran lawan berikutnya, saat Pokémon yang menerima serangan ini menggunakan serangan, lawan melempar koin 1 kali. Jika hasilnya sisi belakang, serangan tersebut gagal."
+    },
+    {
+     "name": "Hollow Shot",
+     "ability": false,
+     "cost": [
+      "Psychic",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "30",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Darkness",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Fighting",
+     "value": "-30"
+    }
+   ],
+   "retreat": 3,
+   "mark": "H",
+   "collector": "091/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013712.png"
+  },
+  {
+   "id": 13713,
+   "product": "SV6s",
+   "name": "Palossand",
+   "kind": "Stage 1",
+   "hp": 150,
+   "types": [
+    "Psychic"
+   ],
+   "skills": [
+    {
+     "name": "Semprotan Pasir",
+     "ability": false,
+     "cost": [
+      "Psychic",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "60",
+     "effect": "Pada giliran lawan berikutnya, saat Pokémon yang menerima serangan ini menggunakan serangan, lawan melempar koin 1 kali. Jika hasilnya sisi belakang, serangan tersebut gagal."
+    },
+    {
+     "name": "Sand Hollow",
+     "ability": false,
+     "cost": [
+      "Psychic",
+      "Colorless",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "150",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Darkness",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Fighting",
+     "value": "-30"
+    }
+   ],
+   "retreat": 4,
+   "mark": "H",
+   "collector": "092/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013713.png"
+  },
+  {
+   "id": 13714,
+   "product": "SV6s",
+   "name": "Enamorus",
+   "kind": "basic",
+   "hp": 120,
+   "types": [
+    "Psychic"
+   ],
+   "skills": [
+    {
+     "name": "Heart Sign",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "30",
+     "effect": ""
+    },
+    {
+     "name": "Love Resonance",
+     "ability": false,
+     "cost": [
+      "Psychic",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "80+",
+     "effect": "Jika di Arena sendiri ada Pokémon yang memiliki tipe yang sama dengan Pokémon di Arena lawan, kerusakan yang diberikan bertambah sejumlah 120."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Metal",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "093/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013714.png"
+  },
+  {
+   "id": 13715,
+   "product": "SV6s",
+   "name": "Scream Tail ex",
+   "kind": "basic",
+   "hp": 190,
+   "types": [
+    "Psychic"
+   ],
+   "skills": [
+    {
+     "name": "Jeritan",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "",
+     "effect": "Serangan ini hanya dapat digunakan pada giliran pertama Pemain Kedua. Pada giliran lawan berikutnya, lawan tidak dapat memainkan Supporter dari Kartu Pegangan."
+    },
+    {
+     "name": "Mengunyah",
+     "ability": false,
+     "cost": [
+      "Psychic",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "120",
+     "effect": "Pilih 1 Energi yang dikenakan pada Pokémon Bertarung lawan, lalu buang ke Trash."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Darkness",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Fighting",
+     "value": "-30"
+    }
+   ],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "094/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013715.png"
+  },
+  {
+   "id": 13716,
+   "product": "SV6s",
+   "name": "Munkidori",
+   "kind": "basic",
+   "hp": 110,
+   "types": [
+    "Psychic"
+   ],
+   "skills": [
+    {
+     "name": "Adrenaline Brain",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Dapat digunakan 1 kali pada giliran sendiri jika Pokémon ini mengenakan Energi {Kegelapan}. Pilih paling banyak 3 Token Kerusakan yang dimiliki 1 Pokémon di Arena sendiri, lalu pindahkan ke 1 Pokémon di Arena lawan."
+    },
+    {
+     "name": "Psychotrip",
+     "ability": false,
+     "cost": [
+      "Psychic",
+      "Colorless"
+     ],
+     "damage": "60",
+     "effect": "Ubah kondisi Pokémon Bertarung lawan menjadi Pusing."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Darkness",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Fighting",
+     "value": "-30"
+    }
+   ],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "095/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013716.png"
+  },
+  {
+   "id": 13717,
+   "product": "SV6s",
+   "name": "Fezandipiti",
+   "kind": "basic",
+   "hp": 120,
+   "types": [
+    "Psychic"
+   ],
+   "skills": [
+    {
+     "name": "Adrenaline Pheromone",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Jika Pokémon ini mengenakan Energi {Kegelapan}, saat Pokémon ini menerima kerusakan akibat serangan, pemain melempar koin 1 kali. Jika hasilnya sisi depan, Pokémon ini tidak menerima kerusakan tersebut."
+    },
+    {
+     "name": "Energy Feather",
+     "ability": false,
+     "cost": [
+      "Psychic"
+     ],
+     "damage": "30×",
+     "effect": "Serangan ini memberikan kerusakan sejumlah 30 untuk tiap Energi yang dikenakan pada Pokémon ini."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Metal",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "096/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013717.png"
+  },
+  {
+   "id": 13718,
+   "product": "SV6s",
+   "name": "Sandshrew",
+   "kind": "basic",
+   "hp": 60,
+   "types": [
+    "Fighting"
+   ],
+   "skills": [
+    {
+     "name": "Menggelinding",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "10",
+     "effect": ""
+    },
+    {
+     "name": "Cakaran Ganda",
+     "ability": false,
+     "cost": [
+      "Fighting",
+      "Colorless"
+     ],
+     "damage": "20×",
+     "effect": "Lempar koin 2 kali. Serangan ini memberikan kerusakan sejumlah 20 untuk tiap lemparan dengan hasil sisi depan."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Grass",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "097/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013718.png"
+  },
+  {
+   "id": 13719,
+   "product": "SV6s",
+   "name": "Sandslash",
+   "kind": "Stage 1",
+   "hp": 120,
+   "types": [
+    "Fighting"
+   ],
+   "skills": [
+    {
+     "name": "Memasang Cakar",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "30",
+     "effect": ""
+    },
+    {
+     "name": "Gempa",
+     "ability": false,
+     "cost": [
+      "Fighting",
+      "Colorless"
+     ],
+     "damage": "120",
+     "effect": "Serangan ini juga memberikan kerusakan masing-masing sejumlah 10 kepada semua Pokémon Cadangan sendiri. [Kelemahan dan Resistansi Pokémon Cadangan tidak mempengaruhi jumlah kerusakan.]"
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Grass",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "098/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013719.png"
+  },
+  {
+   "id": 13720,
+   "product": "SV6s",
+   "name": "Hisuian Growlithe",
+   "kind": "basic",
+   "hp": 80,
+   "types": [
+    "Fighting"
+   ],
+   "skills": [
+    {
+     "name": "Bakar Bulat-bulat",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Buang Stadium yang ada di Arena ke Trash."
+    },
+    {
+     "name": "Menerjang",
+     "ability": false,
+     "cost": [
+      "Fighting",
+      "Colorless"
+     ],
+     "damage": "40",
+     "effect": "Pokémon ini juga menerima kerusakan sejumlah 10."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Grass",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "H",
+   "collector": "099/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013720.png"
+  },
+  {
+   "id": 13721,
+   "product": "SV6s",
+   "name": "Hisuian Arcanine",
+   "kind": "Stage 1",
+   "hp": 130,
+   "types": [
+    "Fighting"
+   ],
+   "skills": [
+    {
+     "name": "Pride Fang",
+     "ability": false,
+     "cost": [],
+     "damage": "30+",
+     "effect": "Jika Pokémon Cadangan sendiri memiliki Token Kerusakan, kerusakan yang diberikan bertambah sejumlah 90."
+    },
+    {
+     "name": "Kobaran Api Penghangus",
+     "ability": false,
+     "cost": [
+      "Fighting",
+      "Fighting",
+      "Colorless"
+     ],
+     "damage": "90",
+     "effect": "Ubah kondisi Pokémon Bertarung lawan menjadi Luka Bakar."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Grass",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "H",
+   "collector": "100/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013721.png"
+  },
+  {
+   "id": 13722,
+   "product": "SV6s",
+   "name": "Nosepass",
+   "kind": "basic",
+   "hp": 80,
+   "types": [
+    "Fighting"
+   ],
+   "skills": [
+    {
+     "name": "Power Rush",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "60",
+     "effect": "Lempar koin 1 kali. Jika hasilnya sisi belakang, pada giliran sendiri berikutnya, Pokémon ini tidak dapat menggunakan serangan."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Grass",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 3,
+   "mark": "H",
+   "collector": "101/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013722.png"
+  },
+  {
+   "id": 13723,
+   "product": "SV6s",
+   "name": "Probopass",
+   "kind": "Stage 1",
+   "hp": 140,
+   "types": [
+    "Fighting"
+   ],
+   "skills": [
+    {
+     "name": "Assault Laser",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "80+",
+     "effect": "Jika Pokémon Bertarung lawan mengenakan Pokémon Tool, kerusakan yang diberikan bertambah sejumlah 80."
+    },
+    {
+     "name": "Land Crush",
+     "ability": false,
+     "cost": [
+      "Fighting",
+      "Colorless",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "120",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Grass",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 3,
+   "mark": "H",
+   "collector": "102/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013723.png"
+  },
+  {
+   "id": 13724,
+   "product": "SV6s",
+   "name": "Timburr",
+   "kind": "basic",
+   "hp": 80,
+   "types": [
+    "Fighting"
+   ],
+   "skills": [
+    {
+     "name": "Pukulan Sekuat Tenaga",
+     "ability": false,
+     "cost": [
+      "Fighting"
+     ],
+     "damage": "40",
+     "effect": "Lempar koin 1 kali. Jika hasilnya sisi belakang, serangan ini gagal."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Psychic",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "H",
+   "collector": "103/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013724.png"
+  },
+  {
+   "id": 13725,
+   "product": "SV6s",
+   "name": "Gurdurr",
+   "kind": "Stage 1",
+   "hp": 100,
+   "types": [
+    "Fighting"
+   ],
+   "skills": [
+    {
+     "name": "Kepalan Tinju",
+     "ability": false,
+     "cost": [
+      "Fighting"
+     ],
+     "damage": "20",
+     "effect": ""
+    },
+    {
+     "name": "Kekuatan Super",
+     "ability": false,
+     "cost": [
+      "Fighting",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "50+",
+     "effect": "Pemain dapat membuat kerusakan yang diberikan bertambah sejumlah 30. Jika dilakukan, Pokémon ini juga menerima kerusakan sejumlah 30."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Psychic",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "H",
+   "collector": "104/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013725.png"
+  },
+  {
+   "id": 13726,
+   "product": "SV6s",
+   "name": "Conkeldurr",
+   "kind": "Stage 2",
+   "hp": 180,
+   "types": [
+    "Fighting"
+   ],
+   "skills": [
+    {
+     "name": "Mengamuk",
+     "ability": false,
+     "cost": [
+      "Fighting"
+     ],
+     "damage": "80",
+     "effect": "Ubah kondisi Pokémon ini menjadi Pusing."
+    },
+    {
+     "name": "Guts Swing",
+     "ability": false,
+     "cost": [
+      "Fighting",
+      "Colorless",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "250",
+     "effect": "Jika Pokémon ini mengalami Kondisi Khusus, serangan ini dapat digunakan meskipun Pokémon ini tidak mengenakan Energi yang dibutuhkan untuk menggunakan serangan ini."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Psychic",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 3,
+   "mark": "H",
+   "collector": "105/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013726.png"
+  },
+  {
+   "id": 13727,
+   "product": "SV6s",
+   "name": "Greninja ex",
+   "kind": "Stage 2",
+   "hp": 310,
+   "types": [
+    "Fighting"
+   ],
+   "skills": [
+    {
+     "name": "Terastal",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Selama Pokémon ini ada di Cadangan, Pokémon ini tidak menerima kerusakan akibat serangan."
+    },
+    {
+     "name": "Pisau Shinobi",
+     "ability": false,
+     "cost": [
+      "Water"
+     ],
+     "damage": "170",
+     "effect": "Pemain dapat memilih 1 kartu sesukanya dari Deck sendiri, lalu menambahkannya ke Kartu Pegangan. Kemudian, kocok Deck."
+    },
+    {
+     "name": "Pukulan Beruntun Mengganda",
+     "ability": false,
+     "cost": [
+      "Water",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "",
+     "effect": "Buang 2 Energi yang dikenakan pada Pokémon ini ke Trash, serangan ini memberikan kerusakan masing-masing sejumlah 120 kepada 2 Pokémon lawan. [Kelemahan dan Resistansi Pokémon Cadangan tidak mempengaruhi jumlah kerusakan.]"
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Psychic",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "106/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013727.png"
+  },
+  {
+   "id": 13728,
+   "product": "SV6s",
+   "name": "Hawlucha",
+   "kind": "basic",
+   "hp": 70,
+   "types": [
+    "Fighting"
+   ],
+   "skills": [
+    {
+     "name": "Side Counter",
+     "ability": false,
+     "cost": [
+      "Fighting",
+      "Fighting"
+     ],
+     "damage": "50+",
+     "effect": "Jika sisa Kartu Point sendiri lebih banyak dari sisa Kartu Point lawan, kerusakan yang diberikan bertambah sejumlah 90."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Psychic",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "107/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013728.png"
+  },
+  {
+   "id": 13729,
+   "product": "SV6s",
+   "name": "Glimmet",
+   "kind": "basic",
+   "hp": 60,
+   "types": [
+    "Fighting"
+   ],
+   "skills": [
+    {
+     "name": "Rock Shot",
+     "ability": false,
+     "cost": [
+      "Fighting"
+     ],
+     "damage": "30",
+     "effect": "Pilih 1 Energi yang dikenakan pada Pokémon ini, lalu buang ke Trash."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Grass",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "108/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013729.png"
+  },
+  {
+   "id": 13730,
+   "product": "SV6s",
+   "name": "Glimmora",
+   "kind": "Stage 1",
+   "hp": 130,
+   "types": [
+    "Fighting"
+   ],
+   "skills": [
+    {
+     "name": "Racun Syaraf",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "",
+     "effect": "Lempar koin 1 kali. Jika hasilnya sisi depan, ubah kondisi Pokémon Bertarung lawan menjadi Racun dan Lumpuh."
+    },
+    {
+     "name": "Venoshock",
+     "ability": false,
+     "cost": [
+      "Fighting"
+     ],
+     "damage": "30+",
+     "effect": "Jika Pokémon Bertarung lawan mengalami kondisi Racun, kerusakan yang diberikan bertambah sejumlah 100."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Grass",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 3,
+   "mark": "H",
+   "collector": "109/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013730.png"
+  },
+  {
+   "id": 13731,
+   "product": "SV6s",
+   "name": "Ting-Lu",
+   "kind": "basic",
+   "hp": 140,
+   "types": [
+    "Fighting"
+   ],
+   "skills": [
+    {
+     "name": "Ground Crack",
+     "ability": false,
+     "cost": [
+      "Fighting"
+     ],
+     "damage": "30",
+     "effect": "Jika ada Stadium di Arena, serangan ini juga memberikan kerusakan masing-masing sejumlah 30 kepada semua Pokémon Cadangan lawan, lalu buang Stadium tersebut ke Trash. [Kelemahan dan Resistansi Pokémon Cadangan tidak mempengaruhi jumlah kerusakan.]"
+    },
+    {
+     "name": "Hantaman Penuh Tenaga",
+     "ability": false,
+     "cost": [
+      "Fighting",
+      "Fighting",
+      "Colorless"
+     ],
+     "damage": "110",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Grass",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 3,
+   "mark": "H",
+   "collector": "110/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013731.png"
+  },
+  {
+   "id": 13732,
+   "product": "SV6s",
+   "name": "Okidogi",
+   "kind": "basic",
+   "hp": 130,
+   "types": [
+    "Fighting"
+   ],
+   "skills": [
+    {
+     "name": "Adrenaline Power",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Jika Pokémon ini mengenakan Energi {Kegelapan}, HP maksimal Pokémon ini bertambah sejumlah 100 dan kerusakan akibat serangan yang digunakan oleh Pokémon ini kepada Pokémon Bertarung lawan bertambah sejumlah 100."
+    },
+    {
+     "name": "Good Punch",
+     "ability": false,
+     "cost": [
+      "Fighting",
+      "Fighting"
+     ],
+     "damage": "70",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Psychic",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "H",
+   "collector": "111/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013732.png"
+  },
+  {
+   "id": 13733,
+   "product": "SV6s",
+   "name": "Ogerpon Topeng Fondasi ex",
+   "kind": "basic",
+   "hp": 210,
+   "types": [
+    "Fighting"
+   ],
+   "skills": [
+    {
+     "name": "Terastal",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Selama Pokémon ini ada di Cadangan, Pokémon ini tidak menerima kerusakan akibat serangan."
+    },
+    {
+     "name": "Kuda-kuda Fondasi",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Pokémon ini tidak menerima kerusakan akibat serangan dari Pokémon lawan yang memiliki Ability."
+    },
+    {
+     "name": "Memecah Penuh Tenaga",
+     "ability": false,
+     "cost": [
+      "Fighting",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "140",
+     "effect": "Kerusakan akibat serangan ini tidak terpengaruh oleh Kelemahan, Resistansi, dan efek yang sedang dialami Pokémon Bertarung lawan."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Grass",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "112/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013733.png"
+  },
+  {
+   "id": 13734,
+   "product": "SV6s",
+   "name": "Poochyena",
+   "kind": "basic",
+   "hp": 70,
+   "types": [
+    "Darkness"
+   ],
+   "skills": [
+    {
+     "name": "Step Beruntun",
+     "ability": false,
+     "cost": [
+      "Darkness"
+     ],
+     "damage": "10×",
+     "effect": "Lempar koin hingga hasilnya sisi belakang. Serangan ini memberikan kerusakan sejumlah 10 untuk tiap lemparan dengan hasil sisi depan."
+    },
+    {
+     "name": "Taring Kegelapan",
+     "ability": false,
+     "cost": [
+      "Darkness",
+      "Colorless"
+     ],
+     "damage": "20",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Grass",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "113/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013734.png"
+  },
+  {
+   "id": 13735,
+   "product": "SV6s",
+   "name": "Mightyena",
+   "kind": "Stage 1",
+   "hp": 120,
+   "types": [
+    "Darkness"
+   ],
+   "skills": [
+    {
+     "name": "Berburu Menggerombol",
+     "ability": false,
+     "cost": [
+      "Darkness"
+     ],
+     "damage": "30+",
+     "effect": "Jika ada Mightyena di Cadangan sendiri, kerusakan yang diberikan bertambah sejumlah 90."
+    },
+    {
+     "name": "Memojokkan",
+     "ability": false,
+     "cost": [
+      "Darkness",
+      "Colorless"
+     ],
+     "damage": "60",
+     "effect": "Pada giliran lawan berikutnya, Pokémon yang menerima serangan ini tidak dapat Mundur."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Grass",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "114/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013735.png"
+  },
+  {
+   "id": 13736,
+   "product": "SV6s",
+   "name": "Venipede",
+   "kind": "basic",
+   "hp": 80,
+   "types": [
+    "Darkness"
+   ],
+   "skills": [
+    {
+     "name": "Cairan Racun",
+     "ability": false,
+     "cost": [
+      "Darkness"
+     ],
+     "damage": "",
+     "effect": "Ubah kondisi Pokémon Bertarung lawan menjadi Racun."
+    },
+    {
+     "name": "Serangan Berputar",
+     "ability": false,
+     "cost": [
+      "Darkness",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "40",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 3,
+   "mark": "H",
+   "collector": "115/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013736.png"
+  },
+  {
+   "id": 13737,
+   "product": "SV6s",
+   "name": "Whirlipede",
+   "kind": "Stage 1",
+   "hp": 100,
+   "types": [
+    "Darkness"
+   ],
+   "skills": [
+    {
+     "name": "Poison Circle",
+     "ability": false,
+     "cost": [
+      "Darkness"
+     ],
+     "damage": "",
+     "effect": "Ubah kondisi Pokémon Bertarung lawan menjadi Racun. Pada giliran lawan berikutnya, Pokémon yang menerima serangan ini tidak dapat Mundur."
+    },
+    {
+     "name": "Serangan Berputar",
+     "ability": false,
+     "cost": [
+      "Darkness",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "60",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 3,
+   "mark": "H",
+   "collector": "116/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013737.png"
+  },
+  {
+   "id": 13738,
+   "product": "SV6s",
+   "name": "Scolipede",
+   "kind": "Stage 2",
+   "hp": 170,
+   "types": [
+    "Darkness"
+   ],
+   "skills": [
+    {
+     "name": "Satu Tikaman Kejam",
+     "ability": false,
+     "cost": [
+      "Darkness",
+      "Colorless"
+     ],
+     "damage": "",
+     "effect": "Letakkan Token Kerusakan hingga sisa HP Pokémon Bertarung lawan menjadi sejumlah 10."
+    },
+    {
+     "name": "Bom Limbah",
+     "ability": false,
+     "cost": [
+      "Darkness",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "160",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 3,
+   "mark": "H",
+   "collector": "117/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013738.png"
+  },
+  {
+   "id": 13739,
+   "product": "SV6s",
+   "name": "Brute Bonnet",
+   "kind": "basic",
+   "hp": 120,
+   "types": [
+    "Darkness"
+   ],
+   "skills": [
+    {
+     "name": "Menyemprotkan Racun",
+     "ability": false,
+     "cost": [
+      "Darkness"
+     ],
+     "damage": "",
+     "effect": "Ubah kondisi Pokémon Bertarung lawan menjadi Racun."
+    },
+    {
+     "name": "Memukul Tanpa Henti",
+     "ability": false,
+     "cost": [
+      "Darkness",
+      "Darkness",
+      "Darkness"
+     ],
+     "damage": "50+",
+     "effect": "Kerusakan yang diberikan bertambah sejumlah 50 untuk tiap Token Kerusakan yang dimiliki Pokémon Bertarung lawan."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Grass",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 3,
+   "mark": "H",
+   "collector": "118/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013739.png"
+  },
+  {
+   "id": 13740,
+   "product": "SV6s",
+   "name": "Skarmory",
+   "kind": "basic",
+   "hp": 120,
+   "types": [
+    "Metal"
+   ],
+   "skills": [
+    {
+     "name": "Cutter Wind",
+     "ability": false,
+     "cost": [
+      "Metal"
+     ],
+     "damage": "30",
+     "effect": ""
+    },
+    {
+     "name": "Badai Besar",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "90",
+     "effect": "Buang Stadium yang ada di Arena ke Trash."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Lightning",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Fighting",
+     "value": "-30"
+    }
+   ],
+   "retreat": 2,
+   "mark": "H",
+   "collector": "119/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013740.png"
+  },
+  {
+   "id": 13741,
+   "product": "SV6s",
+   "name": "Aron",
+   "kind": "basic",
+   "hp": 70,
+   "types": [
+    "Metal"
+   ],
+   "skills": [
+    {
+     "name": "Serudukan Nekat",
+     "ability": false,
+     "cost": [
+      "Metal"
+     ],
+     "damage": "20",
+     "effect": "Pokémon ini juga menerima kerusakan sejumlah 10."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Grass",
+     "value": "-30"
+    }
+   ],
+   "retreat": 2,
+   "mark": "H",
+   "collector": "120/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013741.png"
+  },
+  {
+   "id": 13742,
+   "product": "SV6s",
+   "name": "Lairon",
+   "kind": "Stage 1",
+   "hp": 110,
+   "types": [
+    "Metal"
+   ],
+   "skills": [
+    {
+     "name": "Serudukan Baja",
+     "ability": false,
+     "cost": [
+      "Metal"
+     ],
+     "damage": "40",
+     "effect": "Pokémon ini juga menerima kerusakan sejumlah 20."
+    },
+    {
+     "name": "Metal Claw",
+     "ability": false,
+     "cost": [
+      "Metal",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "60",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Grass",
+     "value": "-30"
+    }
+   ],
+   "retreat": 3,
+   "mark": "H",
+   "collector": "121/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013742.png"
+  },
+  {
+   "id": 13743,
+   "product": "SV6s",
+   "name": "Aggron",
+   "kind": "Stage 2",
+   "hp": 180,
+   "types": [
+    "Metal"
+   ],
+   "skills": [
+    {
+     "name": "Angry Slam",
+     "ability": false,
+     "cost": [
+      "Metal"
+     ],
+     "damage": "50×",
+     "effect": "Serangan ini memberikan kerusakan sejumlah 50 untuk tiap Pokémon yang memiliki Token Kerusakan di Arena sendiri."
+    },
+    {
+     "name": "Guard Claw",
+     "ability": false,
+     "cost": [
+      "Metal",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "120",
+     "effect": "Pada giliran lawan berikutnya, kerusakan akibat serangan yang diterima Pokémon ini berkurang sejumlah 50."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Grass",
+     "value": "-30"
+    }
+   ],
+   "retreat": 3,
+   "mark": "H",
+   "collector": "122/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013743.png"
+  },
+  {
+   "id": 13744,
+   "product": "SV6s",
+   "name": "Heatran",
+   "kind": "basic",
+   "hp": 140,
+   "types": [
+    "Metal"
+   ],
+   "skills": [
+    {
+     "name": "Tubuh Berpijar",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Saat Pokémon ini ada di Arena Bertarung dan menerima kerusakan akibat serangan dari Pokémon lawan, ubah kondisi Pokémon yang telah menggunakan serangan menjadi Luka Bakar."
+    },
+    {
+     "name": "Steel Burst",
+     "ability": false,
+     "cost": [
+      "Metal",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "50×",
+     "effect": "Buang semua Energi {Logam} yang dikenakan pada Pokémon ini ke Trash, serangan ini memberikan kerusakan sejumlah 50 untuk tiap lembarnya."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Grass",
+     "value": "-30"
+    }
+   ],
+   "retreat": 4,
+   "mark": "H",
+   "collector": "123/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013744.png"
+  },
+  {
+   "id": 13745,
+   "product": "SV6s",
+   "name": "Varoom",
+   "kind": "basic",
+   "hp": 70,
+   "types": [
+    "Metal"
+   ],
+   "skills": [
+    {
+     "name": "Metal Coating",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "",
+     "effect": "Pilih 1 lembar Energi Dasar {Logam} dari Trash sendiri, lalu kenakan pada Pokémon ini."
+    },
+    {
+     "name": "Menyeruduk",
+     "ability": false,
+     "cost": [
+      "Metal",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "50",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Grass",
+     "value": "-30"
+    }
+   ],
+   "retreat": 2,
+   "mark": "H",
+   "collector": "124/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013745.png"
+  },
+  {
+   "id": 13746,
+   "product": "SV6s",
+   "name": "Revavroom",
+   "kind": "Stage 1",
+   "hp": 140,
+   "types": [
+    "Metal"
+   ],
+   "skills": [
+    {
+     "name": "Unggul Kembali",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "30+",
+     "effect": "Jika pada giliran lawan sebelumnya, ada Pokémon sendiri yang KO karena kerusakan akibat serangan, kerusakan yang diberikan bertambah sejumlah 90."
+    },
+    {
+     "name": "Berlari",
+     "ability": false,
+     "cost": [
+      "Metal",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "100×",
+     "effect": "Lempar koin hingga hasilnya sisi belakang. Serangan ini memberikan kerusakan sejumlah 100 untuk tiap lemparan dengan hasil sisi depan."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Grass",
+     "value": "-30"
+    }
+   ],
+   "retreat": 2,
+   "mark": "H",
+   "collector": "125/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013746.png"
+  },
+  {
+   "id": 13747,
+   "product": "SV6s",
+   "name": "Applin",
+   "kind": "basic",
+   "hp": 40,
+   "types": [
+    "Dragon"
+   ],
+   "skills": [
+    {
+     "name": "Mencari Teman",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "",
+     "effect": "Pilih 1 lembar Pokémon dari Deck sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan. Kemudian, kocok Deck."
+    },
+    {
+     "name": "Tubrukan Menggelinding",
+     "ability": false,
+     "cost": [
+      "Grass",
+      "Fire"
+     ],
+     "damage": "30",
+     "effect": ""
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "126/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013747.png"
+  },
+  {
+   "id": 13748,
+   "product": "SV6s",
+   "name": "Dipplin",
+   "kind": "Stage 1",
+   "hp": 80,
+   "types": [
+    "Dragon"
+   ],
+   "skills": [
+    {
+     "name": "Sirop Nektar Penangkap",
+     "ability": false,
+     "cost": [
+      "Grass",
+      "Fire"
+     ],
+     "damage": "",
+     "effect": "Pilih 1 Pokémon Cadangan lawan, lalu tukar dengan Pokémon Bertarung. Setelah itu, berikan kerusakan sejumlah 70 kepada Pokémon Bertarung yang baru."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "H",
+   "collector": "127/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013748.png"
+  },
+  {
+   "id": 13749,
+   "product": "SV6s",
+   "name": "Dreepy",
+   "kind": "basic",
+   "hp": 70,
+   "types": [
+    "Dragon"
+   ],
+   "skills": [
+    {
+     "name": "Mendendam Sedikit",
+     "ability": false,
+     "cost": [
+      "Psychic"
+     ],
+     "damage": "10",
+     "effect": ""
+    },
+    {
+     "name": "Menggigit",
+     "ability": false,
+     "cost": [
+      "Fire",
+      "Psychic"
+     ],
+     "damage": "40",
+     "effect": ""
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "128/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013749.png"
+  },
+  {
+   "id": 13750,
+   "product": "SV6s",
+   "name": "Drakloak",
+   "kind": "Stage 1",
+   "hp": 90,
+   "types": [
+    "Dragon"
+   ],
+   "skills": [
+    {
+     "name": "Perintah Rekonaisans",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Dapat digunakan 1 kali pada giliran sendiri. Lihat 2 kartu dari atas Deck sendiri, pilih salah satu, lalu tambahkan ke Kartu Pegangan. Kembalikan sisa kartu ke bawah Deck."
+    },
+    {
+     "name": "Sundulan Naga",
+     "ability": false,
+     "cost": [
+      "Fire",
+      "Psychic"
+     ],
+     "damage": "70",
+     "effect": ""
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "129/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013750.png"
+  },
+  {
+   "id": 13751,
+   "product": "SV6s",
+   "name": "Dragapult ex",
+   "kind": "Stage 2",
+   "hp": 320,
+   "types": [
+    "Dragon"
+   ],
+   "skills": [
+    {
+     "name": "Terastal",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Selama Pokémon ini ada di Cadangan, Pokémon ini tidak menerima kerusakan akibat serangan."
+    },
+    {
+     "name": "Jet Head",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "70",
+     "effect": ""
+    },
+    {
+     "name": "Phantom Dive",
+     "ability": false,
+     "cost": [
+      "Fire",
+      "Psychic"
+     ],
+     "damage": "200",
+     "effect": "Letakkan sejumlah 6 Token Kerusakan pada Pokémon Cadangan lawan sesukanya."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "130/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013751.png"
+  },
+  {
+   "id": 13752,
+   "product": "SV6s",
+   "name": "Tatsugiri",
+   "kind": "basic",
+   "hp": 70,
+   "types": [
+    "Dragon"
+   ],
+   "skills": [
+    {
+     "name": "Memanggil Pelanggan",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Dapat digunakan 1 kali pada giliran sendiri jika Pokémon ini ada di Arena Bertarung. Lihat 6 kartu dari atas Deck sendiri, pilih 1 lembar Supporter di antaranya, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan. Kocok kembali sisa kartu ke Deck."
+    },
+    {
+     "name": "Berselancar",
+     "ability": false,
+     "cost": [
+      "Fire",
+      "Water"
+     ],
+     "damage": "50",
+     "effect": ""
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "131/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013752.png"
+  },
+  {
+   "id": 13753,
+   "product": "SV6s",
+   "name": "Farfetch'd",
+   "kind": "basic",
+   "hp": 70,
+   "types": [
+    "Colorless"
+   ],
+   "skills": [
+    {
+     "name": "Memanggul Masuk Spontan",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Dapat digunakan 1 kali pada giliran sendiri saat memasukkan kartu ini dari Kartu Pegangan ke Cadangan. Pilih 1 lembar Pokémon Tool dari Deck sendiri, lalu kenakan pada Pokémon ini. Kemudian, kocok Deck."
+    },
+    {
+     "name": "Sabetan Berkecepatan Suara",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "30",
+     "effect": "Pilih 1 Energi Spesial yang dikenakan pada Pokémon Bertarung lawan, lalu buang ke Trash."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Lightning",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Fighting",
+     "value": "-30"
+    }
+   ],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "132/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013753.png"
+  },
+  {
+   "id": 13754,
+   "product": "SV6s",
+   "name": "Chansey",
+   "kind": "basic",
+   "hp": 120,
+   "types": [
+    "Colorless"
+   ],
+   "skills": [
+    {
+     "name": "Lucky Attach",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "",
+     "effect": "Pilih 1 lembar Energi Dasar dari Kartu Pegangan sendiri, lalu kenakan pada Pokémon sendiri."
+    },
+    {
+     "name": "Kekuatan Laten",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "80",
+     "effect": "Pada giliran sendiri berikutnya, Pokémon ini tidak dapat menggunakan serangan."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "H",
+   "collector": "133/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013754.png"
+  },
+  {
+   "id": 13755,
+   "product": "SV6s",
+   "name": "Blissey ex",
+   "kind": "Stage 1",
+   "hp": 300,
+   "types": [
+    "Colorless"
+   ],
+   "skills": [
+    {
+     "name": "Happy Switch",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Dapat digunakan 1 kali pada giliran sendiri. Pilih 1 Energi Dasar yang dikenakan pada Pokémon di Arena sendiri, lalu pindahkan ke Pokémon sendiri lainnya."
+    },
+    {
+     "name": "Membalas Budi",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "180",
+     "effect": "Pemain dapat mengambil kartu dari atas Deck hingga jumlah Kartu Pegangan sendiri menjadi 6 lembar."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 4,
+   "mark": "H",
+   "collector": "134/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013755.png"
+  },
+  {
+   "id": 13756,
+   "product": "SV6s",
+   "name": "Eevee",
+   "kind": "basic",
+   "hp": 50,
+   "types": [
+    "Colorless"
+   ],
+   "skills": [
+    {
+     "name": "Kebangkitan",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "",
+     "effect": "Pilih 1 kartu dari Deck sendiri yang merupakan evolusi dari Pokémon ini, lalu letakkan pada Pokémon ini untuk melakukan evolusi. Kemudian, kocok Deck."
+    },
+    {
+     "name": "Serangan Cepat",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "20+",
+     "effect": "Lempar koin 1 kali. Jika hasilnya sisi depan, kerusakan yang diberikan bertambah sejumlah 20."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "135/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013756.png"
+  },
+  {
+   "id": 13757,
+   "product": "SV6s",
+   "name": "Snorlax",
+   "kind": "basic",
+   "hp": 160,
+   "types": [
+    "Colorless"
+   ],
+   "skills": [
+    {
+     "name": "Mengisi Perut",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "",
+     "effect": "Pilih 1 lembar Energi dari Kartu Pegangan sendiri, lalu kenakan pada Pokémon ini. Setelah itu, pulihkan HP Pokémon ini sejumlah 60."
+    },
+    {
+     "name": "Heavy Impact",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless",
+      "Colorless",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "160",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 4,
+   "mark": "H",
+   "collector": "136/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013757.png"
+  },
+  {
+   "id": 13758,
+   "product": "SV6s",
+   "name": "Aipom",
+   "kind": "basic",
+   "hp": 60,
+   "types": [
+    "Colorless"
+   ],
+   "skills": [
+    {
+     "name": "Bergantung",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "10",
+     "effect": ""
+    },
+    {
+     "name": "Tendangan Nakal",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "20",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "137/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013758.png"
+  },
+  {
+   "id": 13759,
+   "product": "SV6s",
+   "name": "Ambipom",
+   "kind": "Stage 1",
+   "hp": 110,
+   "types": [
+    "Colorless"
+   ],
+   "skills": [
+    {
+     "name": "Ekor Tega",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Dapat digunakan 1 kali pada giliran sendiri saat memasukkan kartu ini dari Kartu Pegangan untuk melakukan evolusi. Lempar koin 2 kali. Pilih kartu dari Kartu Pegangan lawan tanpa melihat sisi depan untuk tiap lemparan dengan hasil sisi depan, lihat sisi depan kartu tersebut, lalu kocok kembali ke Deck lawan."
+    },
+    {
+     "name": "Menepuk",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "100",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "138/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013759.png"
+  },
+  {
+   "id": 13760,
+   "product": "SV6s",
+   "name": "Ducklett",
+   "kind": "basic",
+   "hp": 60,
+   "types": [
+    "Colorless"
+   ],
+   "skills": [
+    {
+     "name": "Double Draw",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "",
+     "effect": "Ambil 2 kartu dari atas Deck sendiri."
+    },
+    {
+     "name": "Bulu Tajam",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "20",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Lightning",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Fighting",
+     "value": "-30"
+    }
+   ],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "139/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013760.png"
+  },
+  {
+   "id": 13761,
+   "product": "SV6s",
+   "name": "Swanna",
+   "kind": "Stage 1",
+   "hp": 110,
+   "types": [
+    "Colorless"
+   ],
+   "skills": [
+    {
+     "name": "Sayap Semangat Petarung",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "20+",
+     "effect": "Jika Pokémon Bertarung lawan adalah Pokémon {ex}/{V}, kerusakan yang diberikan bertambah sejumlah 90."
+    },
+    {
+     "name": "Embusan Angin",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "70",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Lightning",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Fighting",
+     "value": "-30"
+    }
+   ],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "140/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013761.png"
+  },
+  {
+   "id": 13762,
+   "product": "SV6s",
+   "name": "Ursaluna Bulan Merah ex",
+   "kind": "basic",
+   "hp": 260,
+   "types": [
+    "Colorless"
+   ],
+   "skills": [
+    {
+     "name": "Jurus Terlatih",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Energi {Bening} yang dibutuhkan oleh Pokémon ini untuk menggunakan Bulan Darah berkurang untuk tiap lembar Kartu Point yang telah diambil lawan."
+    },
+    {
+     "name": "Bulan Darah",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless",
+      "Colorless",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "240",
+     "effect": "Pada giliran sendiri berikutnya, Pokémon ini tidak dapat menggunakan serangan."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 3,
+   "mark": "H",
+   "collector": "141/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013762.png"
+  },
+  {
+   "id": 13763,
+   "product": "SV6s",
+   "name": "Unfair Stamp",
+   "kind": "Item",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Kartu ini dapat digunakan jika pada giliran lawan sebelumnya, ada Pokémon sendiri yang KO.\nKedua pemain masing-masing mengocok kembali semua Kartu Pegangan ke Deck. Setelah itu, pemain mengambil 5 kartu, sedangkan lawan mengambil 2 kartu dari atas Deck."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "H",
+   "collector": "142/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013763.png"
+  },
+  {
+   "id": 13764,
+   "product": "SV6s",
+   "name": "Topeng Oni",
+   "kind": "Item",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Pilih 1 lembar Pokémon {ex} yang pada namanya terdapat kata Ogerpon dari Trash sendiri, lalu tukar dengan 1 Pokémon {ex} yang pada namanya terdapat kata Ogerpon di Arena sendiri (Semua kartu yang dikenakan, Token Kerusakan, Kondisi Khusus, efek yang dialami, dan lainnya diteruskan ke Pokémon tersebut). Pokémon yang ditukar dibuang ke Trash."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "H",
+   "collector": "143/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013764.png"
+  },
+  {
+   "id": 13765,
+   "product": "SV6s",
+   "name": "Seruling Musik Tradisional",
+   "kind": "Item",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Balikkan 5 kartu dari atas Deck lawan sehingga sisi depannya menjadi menghadap ke atas, pilih sesukanya Pokémon Basic di antaranya, lalu masukkan ke Cadangan lawan. Kocok kembali sisa kartu ke Deck."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "H",
+   "collector": "144/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013765.png"
+  },
+  {
+   "id": 13766,
+   "product": "SV6s",
+   "name": "Palu Luar Biasa",
+   "kind": "Item",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Pilih 1 Energi Spesial yang dikenakan pada Pokémon di Arena lawan, lalu buang ke Trash."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "H",
+   "collector": "145/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013766.png"
+  },
+  {
+   "id": 13767,
+   "product": "SV6s",
+   "name": "Kotak Rahasia",
+   "kind": "Item",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Kartu ini dapat digunakan jika pemain membuang 3 lembar Kartu Pegangan sendiri ke Trash.\nPilih Item, Pokémon Tool, Supporter, dan Stadium masing-masing 1 lembar dari Deck sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan. Kemudian, kocok Deck."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "H",
+   "collector": "146/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013767.png"
+  },
+  {
+   "id": 13768,
+   "product": "SV6s",
+   "name": "Aroma Hiper",
+   "kind": "Item",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Pilih paling banyak 3 lembar Pokémon Stage 1 dari Deck sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan. Kemudian, kocok Deck."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "H",
+   "collector": "147/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013768.png"
+  },
+  {
+   "id": 13769,
+   "product": "SV6s",
+   "name": "Tukar Pokémon",
+   "kind": "Item",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Tukar Pokémon Bertarung sendiri dengan Pokémon Cadangan."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "I",
+   "collector": "148/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013769.png"
+  },
+  {
+   "id": 13770,
+   "product": "SV6s",
+   "name": "Siklon Pengangkat Pokémon",
+   "kind": "Item",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Pilih 1 Pokémon di Arena sendiri, lalu kembalikan Pokémon tersebut dan semua kartu yang dikenakannya ke Kartu Pegangan."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "H",
+   "collector": "149/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013770.png"
+  },
+  {
+   "id": 13771,
+   "product": "SV6s",
+   "name": "Pokémon Catcher",
+   "kind": "Item",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Lempar koin 1 kali. Jika hasilnya sisi depan, pilih 1 Pokémon Cadangan lawan, lalu tukar dengan Pokémon Bertarung."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "J",
+   "collector": "150/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013771.png"
+  },
+  {
+   "id": 13772,
+   "product": "SV6s",
+   "name": "Set Penangkap Serangga",
+   "kind": "Item",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Lihat 7 kartu dari atas Deck sendiri, pilih paling banyak total 2 lembar Pokémon {Daun} dan Energi Dasar {Daun} di antaranya, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan. Kocok kembali sisa kartu ke Deck."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "H",
+   "collector": "151/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013772.png"
+  },
+  {
+   "id": 13773,
+   "product": "SV6s",
+   "name": "Bola Love",
+   "kind": "Item",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Pilih 1 lembar Pokémon yang memiliki nama yang sama dengan Pokémon di Arena lawan dari Deck sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan. Kemudian, kocok Deck."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "H",
+   "collector": "152/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013773.png"
+  },
+  {
+   "id": 13774,
+   "product": "SV6s",
+   "name": "Penyokong Bertahan Hidup",
+   "kind": "Pokémon Tool",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Saat Pokémon yang mengenakan kartu ini KO karena menerima kerusakan akibat serangan dari Pokémon lawan ketika HP masih penuh, Pokémon tersebut tidak KO dan tetap berada di Arena dengan kondisi sisa HP sejumlah 10. Setelah itu, buang kartu ini ke Trash."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "H",
+   "collector": "153/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013774.png"
+  },
+  {
+   "id": 13775,
+   "product": "SV6s",
+   "name": "Handy Circulator",
+   "kind": "Pokémon Tool",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Saat Pokémon yang mengenakan kartu ini ada di Arena Bertarung dan menerima kerusakan akibat serangan dari Pokémon lawan, pilih 1 Energi yang dikenakan pada Pokémon yang telah menggunakan serangan, lalu pindahkan ke Pokémon Cadangan lawan."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "H",
+   "collector": "154/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013775.png"
+  },
+  {
+   "id": 13776,
+   "product": "SV6s",
+   "name": "Helm Keberuntungan",
+   "kind": "Pokémon Tool",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Saat Pokémon yang mengenakan kartu ini ada di Arena Bertarung dan menerima kerusakan akibat serangan dari Pokémon lawan, ambil 2 kartu dari atas Deck sendiri."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "H",
+   "collector": "155/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013776.png"
+  },
+  {
+   "id": 13777,
+   "product": "SV6s",
+   "name": "Pengurus",
+   "kind": "Supporter",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Ambil 2 kartu dari atas Deck sendiri. Setelah itu, jika ada Balai Kota di Arena, Pengurus ini tidak dibuang ke Trash, tapi dikocok kembali ke Deck."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "H",
+   "collector": "156/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013777.png"
+  },
+  {
+   "id": 13778,
+   "product": "SV6s",
+   "name": "Lucian",
+   "kind": "Supporter",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Kedua pemain masing-masing mengocok semua Kartu Pegangan sendiri dengan sisi depan menghadap ke bawah, lalu mengembalikannya ke bawah Deck. Setelah itu, kedua pemain masing-masing melempar koin 1 kali. Jika hasilnya sisi depan, ambil 6 kartu, jika hasilnya sisi belakang, ambil 3 kartu dari atas Deck."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "H",
+   "collector": "157/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013778.png"
+  },
+  {
+   "id": 13779,
+   "product": "SV6s",
+   "name": "Gravel",
+   "kind": "Supporter",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Pilih paling banyak 2 lembar Pokémon dari Kartu Pegangan sendiri, perlihatkan ke lawan, lalu kembalikan ke Deck. Setelah itu, pilih Pokémon dari Deck sendiri paling banyak sejumlah kartu yang telah dikembalikan, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan. Kemudian, kocok Deck."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "H",
+   "collector": "158/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013779.png"
+  },
+  {
+   "id": 13780,
+   "product": "SV6s",
+   "name": "Pelayanan Lana",
+   "kind": "Supporter",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Pilih paling banyak total 3 lembar Pokémon (selain Pokémon yang memiliki Peraturan) dan Energi Dasar dari Trash sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "H",
+   "collector": "159/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013780.png"
+  },
+  {
+   "id": 13781,
+   "product": "SV6s",
+   "name": "Suguri",
+   "kind": "Supporter",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Kartu ini digunakan dengan memilih salah satu dari dua efek berikut.\n◆ Tukar Pokémon Bertarung sendiri dengan Pokémon Cadangan.\n◆ Pada giliran ini, kerusakan akibat serangan yang digunakan oleh Pokémon sendiri kepada Pokémon {ex}/{V} di Arena Bertarung lawan bertambah sejumlah 30."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "H",
+   "collector": "160/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013781.png"
+  },
+  {
+   "id": 13782,
+   "product": "SV6s",
+   "name": "Seile",
+   "kind": "Supporter",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Kartu ini juga dapat digunakan pada giliran pertama Pemain Pertama.\nBuang semua Kartu Pegangan sendiri ke Trash, lalu ambil 5 kartu dari atas Deck."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "H",
+   "collector": "161/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013782.png"
+  },
+  {
+   "id": 13783,
+   "product": "SV6s",
+   "name": "Haskev",
+   "kind": "Supporter",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Kartu ini dapat digunakan jika pada giliran lawan sebelumnya, ada Pokémon sendiri yang KO.\nLihat 8 kartu dari atas Deck sendiri, pilih paling banyak 3 kartu di antaranya, lalu tambahkan ke Kartu Pegangan. Kocok kembali sisa kartu ke Deck."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "H",
+   "collector": "162/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013783.png"
+  },
+  {
+   "id": 13784,
+   "product": "SV6s",
+   "name": "Lokasi Festival",
+   "kind": "Stadium",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Semua Pokémon kedua pemain yang mengenakan Energi tidak akan menjadi Kondisi Khusus dan jika ada yang sedang mengalami Kondisi Khusus, pulihkan semua Kondisi Khusus yang dialami Pokémon tersebut."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "H",
+   "collector": "163/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013784.png"
+  },
+  {
+   "id": 13785,
+   "product": "SV6s",
+   "name": "Balai Kota",
+   "kind": "Stadium",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Pemain yang pada giliran ini telah memainkan Supporter dari Kartu Pegangan 1 kali pada tiap gilirannya sendiri dapat memulihkan HP semua Pokémon sendiri masing-masing sejumlah 10."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "H",
+   "collector": "164/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013785.png"
+  },
+  {
+   "id": 13786,
+   "product": "SV6s",
+   "name": "Menara Pengacak",
+   "kind": "Stadium",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Semua Pokémon Tool yang dikenakan pada semua Pokémon kedua pemain menjadi tidak memiliki efek."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "H",
+   "collector": "165/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013786.png"
+  },
+  {
+   "id": 13787,
+   "product": "SV6s",
+   "name": "Energi Bumerang",
+   "kind": "Energi Spesial",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Kartu ini berlaku sebagai 1 Energi {Bening} selama dikenakan pada Pokémon.\nJika kartu ini dibuang ke Trash akibat efek serangan yang digunakan oleh Pokémon yang mengenakan kartu ini, setelah kerusakan dan efek akibat serangan, kenakan kembali kartu ini pada Pokémon semula."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "H",
+   "collector": "166/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013787.png"
+  },
+  {
+   "id": 13788,
+   "product": "SV6s",
+   "name": "Energi Legasi",
+   "kind": "Energi Spesial",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Kartu ini berlaku sebagai 1 Energi semua tipe selama dikenakan pada Pokémon.\nSaat Pokémon yang mengenakan kartu ini KO karena menerima kerusakan akibat serangan dari Pokémon lawan, Kartu Point yang diambil lawan berkurang 1 lembar. Efek ini yang berjalan berkat Energi Legasi sendiri hanya berjalan 1 kali dalam sebuah permainan."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "H",
+   "collector": "167/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013788.png"
+  },
+  {
+   "id": 13789,
+   "product": "SV6s",
+   "name": "Pinsir",
+   "kind": "basic",
+   "hp": 110,
+   "types": [
+    "Grass"
+   ],
+   "skills": [
+    {
+     "name": "Slow Crunch",
+     "ability": false,
+     "cost": [
+      "Grass",
+      "Colorless"
+     ],
+     "damage": "",
+     "effect": "Buang semua Energi yang dikenakan pada Pokémon ini ke Trash. Pada akhir giliran lawan berikutnya, Pokémon yang menerima serangan ini KO."
+    },
+    {
+     "name": "Tanduk Tenaga Super",
+     "ability": false,
+     "cost": [
+      "Grass",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "100",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "H",
+   "collector": "168/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013789.png"
+  },
+  {
+   "id": 13790,
+   "product": "SV6s",
+   "name": "Sunflora",
+   "kind": "Stage 1",
+   "hp": 100,
+   "types": [
+    "Grass"
+   ],
+   "skills": [
+    {
+     "name": "Serangan Balik Pancaran Matahari",
+     "ability": false,
+     "cost": [
+      "Grass"
+     ],
+     "damage": "60×",
+     "effect": "Serangan ini memberikan kerusakan sejumlah 60 untuk tiap Energi {Api} yang dikenakan pada semua Pokémon lawan."
+    },
+    {
+     "name": "Mega Drain",
+     "ability": false,
+     "cost": [
+      "Grass",
+      "Colorless"
+     ],
+     "damage": "50",
+     "effect": "Pulihkan HP Pokémon ini sejumlah 30."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "169/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013790.png"
+  },
+  {
+   "id": 13791,
+   "product": "SV6s",
+   "name": "Dipplin",
+   "kind": "Stage 1",
+   "hp": 80,
+   "types": [
+    "Grass"
+   ],
+   "skills": [
+    {
+     "name": "Orkes Festival",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Jika ada Lokasi Festival di Arena, Pokémon ini dapat menggunakan serangan yang dimiliki 2 kali berturut-turut. (Jika Pokémon Bertarung lawan KO akibat serangan pertama, gunakan serangan kedua setelah Pokémon Bertarung berikutnya masuk.)"
+    },
+    {
+     "name": "Lingkaran Teman",
+     "ability": false,
+     "cost": [
+      "Grass"
+     ],
+     "damage": "20×",
+     "effect": "Serangan ini memberikan kerusakan sejumlah 20 untuk tiap Pokémon Cadangan sendiri."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "H",
+   "collector": "170/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013791.png"
+  },
+  {
+   "id": 13792,
+   "product": "SV6s",
+   "name": "Poltchageist",
+   "kind": "basic",
+   "hp": 30,
+   "types": [
+    "Grass"
+   ],
+   "skills": [
+    {
+     "name": "Gudang Persembunyian",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Selama Pokémon ini ada di Cadangan, Pokémon ini tidak menerima kerusakan dan efek akibat serangan dari Pokémon lawan."
+    },
+    {
+     "name": "Mengait",
+     "ability": false,
+     "cost": [
+      "Grass"
+     ],
+     "damage": "10",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "171/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013792.png"
+  },
+  {
+   "id": 13793,
+   "product": "SV6s",
+   "name": "Torkoal",
+   "kind": "basic",
+   "hp": 130,
+   "types": [
+    "Fire"
+   ],
+   "skills": [
+    {
+     "name": "Serudukan Tempurung",
+     "ability": false,
+     "cost": [
+      "Fire",
+      "Colorless"
+     ],
+     "damage": "30",
+     "effect": "Pada giliran lawan berikutnya, kerusakan akibat serangan yang diterima Pokémon ini berkurang sejumlah 30."
+    },
+    {
+     "name": "Pusaran Api",
+     "ability": false,
+     "cost": [
+      "Fire",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "110",
+     "effect": "Pilih 2 Energi yang dikenakan pada Pokémon ini, lalu buang ke Trash."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Water",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 3,
+   "mark": "H",
+   "collector": "172/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013793.png"
+  },
+  {
+   "id": 13794,
+   "product": "SV6s",
+   "name": "Infernape",
+   "kind": "Stage 2",
+   "hp": 140,
+   "types": [
+    "Fire"
+   ],
+   "skills": [
+    {
+     "name": "Tarian Lidah Api",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Dapat digunakan 1 kali pada giliran sendiri. Pilih Energi Dasar {Api} dan Energi Dasar {Petarung} masing-masing paling banyak 1 lembar dari Kartu Pegangan sendiri, lalu kenakan sesukanya pada Pokémon sendiri."
+    },
+    {
+     "name": "Burn Out",
+     "ability": false,
+     "cost": [
+      "Fire",
+      "Fire",
+      "Colorless"
+     ],
+     "damage": "200",
+     "effect": "Pilih 1 Energi yang dikenakan pada Pokémon ini, lalu buang ke Trash."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Water",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "173/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013794.png"
+  },
+  {
+   "id": 13795,
+   "product": "SV6s",
+   "name": "Froslass",
+   "kind": "Stage 1",
+   "hp": 90,
+   "types": [
+    "Water"
+   ],
+   "skills": [
+    {
+     "name": "Tudung Pembeku",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Selama Pokémon ini ada di Arena, tiap kali Pokémon Check, letakkan masing-masing sejumlah 1 Token Kerusakan pada semua Pokémon kedua pemain yang memiliki Ability (selain Froslass)."
+    },
+    {
+     "name": "Frost Smash",
+     "ability": false,
+     "cost": [
+      "Water",
+      "Colorless"
+     ],
+     "damage": "60",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Metal",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "174/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013795.png"
+  },
+  {
+   "id": 13796,
+   "product": "SV6s",
+   "name": "Phione",
+   "kind": "basic",
+   "hp": 70,
+   "types": [
+    "Water"
+   ],
+   "skills": [
+    {
+     "name": "Memanggil Mendekat",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "",
+     "effect": "Pilih 1 lembar Supporter dari Trash sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan."
+    },
+    {
+     "name": "Tekanan Energi",
+     "ability": false,
+     "cost": [
+      "Water"
+     ],
+     "damage": "20×",
+     "effect": "Serangan ini memberikan kerusakan sejumlah 20 untuk tiap Energi yang dikenakan pada Pokémon Bertarung lawan."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Lightning",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "175/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013796.png"
+  },
+  {
+   "id": 13797,
+   "product": "SV6s",
+   "name": "Cramorant",
+   "kind": "basic",
+   "hp": 110,
+   "types": [
+    "Water"
+   ],
+   "skills": [
+    {
+     "name": "Pistol Air",
+     "ability": false,
+     "cost": [
+      "Water"
+     ],
+     "damage": "20",
+     "effect": ""
+    },
+    {
+     "name": "Spit Shoot",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "",
+     "effect": "Buang semua Energi yang dikenakan pada Pokémon ini ke Trash, serangan ini memberikan kerusakan sejumlah 120 kepada 1 Pokémon lawan. [Kelemahan dan Resistansi Pokémon Cadangan tidak mempengaruhi jumlah kerusakan.]"
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Lightning",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "176/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013797.png"
+  },
+  {
+   "id": 13798,
+   "product": "SV6s",
+   "name": "Heliolisk",
+   "kind": "Stage 1",
+   "hp": 100,
+   "types": [
+    "Lightning"
+   ],
+   "skills": [
+    {
+     "name": "Wild Volt",
+     "ability": false,
+     "cost": [
+      "Lightning"
+     ],
+     "damage": "70",
+     "effect": "Pokémon ini juga menerima kerusakan sejumlah 20."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "177/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013798.png"
+  },
+  {
+   "id": 13799,
+   "product": "SV6s",
+   "name": "Wattrel",
+   "kind": "basic",
+   "hp": 60,
+   "types": [
+    "Lightning"
+   ],
+   "skills": [
+    {
+     "name": "Sengatan Listrik",
+     "ability": false,
+     "cost": [
+      "Lightning"
+     ],
+     "damage": "10",
+     "effect": "Lempar koin 1 kali. Jika hasilnya sisi depan, ubah kondisi Pokémon Bertarung lawan menjadi Lumpuh."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Lightning",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Fighting",
+     "value": "-30"
+    }
+   ],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "178/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013799.png"
+  },
+  {
+   "id": 13800,
+   "product": "SV6s",
+   "name": "Chimecho",
+   "kind": "basic",
+   "hp": 70,
+   "types": [
+    "Psychic"
+   ],
+   "skills": [
+    {
+     "name": "Hyper Voice",
+     "ability": false,
+     "cost": [
+      "Psychic"
+     ],
+     "damage": "20",
+     "effect": ""
+    },
+    {
+     "name": "Bunyi Lonceng Pulang",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "",
+     "effect": "Pilih 1 Pokémon Cadangan sendiri, lalu kocok kembali Pokémon tersebut dan semua kartu yang dikenakannya ke Deck."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Darkness",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Fighting",
+     "value": "-30"
+    }
+   ],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "179/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013800.png"
+  },
+  {
+   "id": 13801,
+   "product": "SV6s",
+   "name": "Enamorus",
+   "kind": "basic",
+   "hp": 120,
+   "types": [
+    "Psychic"
+   ],
+   "skills": [
+    {
+     "name": "Heart Sign",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "30",
+     "effect": ""
+    },
+    {
+     "name": "Love Resonance",
+     "ability": false,
+     "cost": [
+      "Psychic",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "80+",
+     "effect": "Jika di Arena sendiri ada Pokémon yang memiliki tipe yang sama dengan Pokémon di Arena lawan, kerusakan yang diberikan bertambah sejumlah 120."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Metal",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "180/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013801.png"
+  },
+  {
+   "id": 13802,
+   "product": "SV6s",
+   "name": "Munkidori",
+   "kind": "basic",
+   "hp": 110,
+   "types": [
+    "Psychic"
+   ],
+   "skills": [
+    {
+     "name": "Adrenaline Brain",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Dapat digunakan 1 kali pada giliran sendiri jika Pokémon ini mengenakan Energi {Kegelapan}. Pilih paling banyak 3 Token Kerusakan yang dimiliki 1 Pokémon di Arena sendiri, lalu pindahkan ke 1 Pokémon di Arena lawan."
+    },
+    {
+     "name": "Psychotrip",
+     "ability": false,
+     "cost": [
+      "Psychic",
+      "Colorless"
+     ],
+     "damage": "60",
+     "effect": "Ubah kondisi Pokémon Bertarung lawan menjadi Pusing."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Darkness",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Fighting",
+     "value": "-30"
+    }
+   ],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "181/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013802.png"
+  },
+  {
+   "id": 13803,
+   "product": "SV6s",
+   "name": "Fezandipiti",
+   "kind": "basic",
+   "hp": 120,
+   "types": [
+    "Psychic"
+   ],
+   "skills": [
+    {
+     "name": "Adrenaline Pheromone",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Jika Pokémon ini mengenakan Energi {Kegelapan}, saat Pokémon ini menerima kerusakan akibat serangan, pemain melempar koin 1 kali. Jika hasilnya sisi depan, Pokémon ini tidak menerima kerusakan tersebut."
+    },
+    {
+     "name": "Energy Feather",
+     "ability": false,
+     "cost": [
+      "Psychic"
+     ],
+     "damage": "30×",
+     "effect": "Serangan ini memberikan kerusakan sejumlah 30 untuk tiap Energi yang dikenakan pada Pokémon ini."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Metal",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "182/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013803.png"
+  },
+  {
+   "id": 13804,
+   "product": "SV6s",
+   "name": "Hisuian Growlithe",
+   "kind": "basic",
+   "hp": 80,
+   "types": [
+    "Fighting"
+   ],
+   "skills": [
+    {
+     "name": "Bakar Bulat-bulat",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Buang Stadium yang ada di Arena ke Trash."
+    },
+    {
+     "name": "Menerjang",
+     "ability": false,
+     "cost": [
+      "Fighting",
+      "Colorless"
+     ],
+     "damage": "40",
+     "effect": "Pokémon ini juga menerima kerusakan sejumlah 10."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Grass",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "H",
+   "collector": "183/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013804.png"
+  },
+  {
+   "id": 13805,
+   "product": "SV6s",
+   "name": "Probopass",
+   "kind": "Stage 1",
+   "hp": 140,
+   "types": [
+    "Fighting"
+   ],
+   "skills": [
+    {
+     "name": "Assault Laser",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "80+",
+     "effect": "Jika Pokémon Bertarung lawan mengenakan Pokémon Tool, kerusakan yang diberikan bertambah sejumlah 80."
+    },
+    {
+     "name": "Land Crush",
+     "ability": false,
+     "cost": [
+      "Fighting",
+      "Colorless",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "120",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Grass",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 3,
+   "mark": "H",
+   "collector": "184/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013805.png"
+  },
+  {
+   "id": 13806,
+   "product": "SV6s",
+   "name": "Timburr",
+   "kind": "basic",
+   "hp": 80,
+   "types": [
+    "Fighting"
+   ],
+   "skills": [
+    {
+     "name": "Pukulan Sekuat Tenaga",
+     "ability": false,
+     "cost": [
+      "Fighting"
+     ],
+     "damage": "40",
+     "effect": "Lempar koin 1 kali. Jika hasilnya sisi belakang, serangan ini gagal."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Psychic",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "H",
+   "collector": "185/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013806.png"
+  },
+  {
+   "id": 13807,
+   "product": "SV6s",
+   "name": "Okidogi",
+   "kind": "basic",
+   "hp": 130,
+   "types": [
+    "Fighting"
+   ],
+   "skills": [
+    {
+     "name": "Adrenaline Power",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Jika Pokémon ini mengenakan Energi {Kegelapan}, HP maksimal Pokémon ini bertambah sejumlah 100 dan kerusakan akibat serangan yang digunakan oleh Pokémon ini kepada Pokémon Bertarung lawan bertambah sejumlah 100."
+    },
+    {
+     "name": "Good Punch",
+     "ability": false,
+     "cost": [
+      "Fighting",
+      "Fighting"
+     ],
+     "damage": "70",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Psychic",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "H",
+   "collector": "186/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013807.png"
+  },
+  {
+   "id": 13808,
+   "product": "SV6s",
+   "name": "Lairon",
+   "kind": "Stage 1",
+   "hp": 110,
+   "types": [
+    "Metal"
+   ],
+   "skills": [
+    {
+     "name": "Serudukan Baja",
+     "ability": false,
+     "cost": [
+      "Metal"
+     ],
+     "damage": "40",
+     "effect": "Pokémon ini juga menerima kerusakan sejumlah 20."
+    },
+    {
+     "name": "Metal Claw",
+     "ability": false,
+     "cost": [
+      "Metal",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "60",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Grass",
+     "value": "-30"
+    }
+   ],
+   "retreat": 3,
+   "mark": "H",
+   "collector": "187/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013808.png"
+  },
+  {
+   "id": 13809,
+   "product": "SV6s",
+   "name": "Applin",
+   "kind": "basic",
+   "hp": 40,
+   "types": [
+    "Dragon"
+   ],
+   "skills": [
+    {
+     "name": "Mencari Teman",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "",
+     "effect": "Pilih 1 lembar Pokémon dari Deck sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan. Kemudian, kocok Deck."
+    },
+    {
+     "name": "Tubrukan Menggelinding",
+     "ability": false,
+     "cost": [
+      "Grass",
+      "Fire"
+     ],
+     "damage": "30",
+     "effect": ""
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "188/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013809.png"
+  },
+  {
+   "id": 13810,
+   "product": "SV6s",
+   "name": "Tatsugiri",
+   "kind": "basic",
+   "hp": 70,
+   "types": [
+    "Dragon"
+   ],
+   "skills": [
+    {
+     "name": "Memanggil Pelanggan",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Dapat digunakan 1 kali pada giliran sendiri jika Pokémon ini ada di Arena Bertarung. Lihat 6 kartu dari atas Deck sendiri, pilih 1 lembar Supporter di antaranya, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan. Kocok kembali sisa kartu ke Deck."
+    },
+    {
+     "name": "Berselancar",
+     "ability": false,
+     "cost": [
+      "Fire",
+      "Water"
+     ],
+     "damage": "50",
+     "effect": ""
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "189/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013810.png"
+  },
+  {
+   "id": 13811,
+   "product": "SV6s",
+   "name": "Chansey",
+   "kind": "basic",
+   "hp": 120,
+   "types": [
+    "Colorless"
+   ],
+   "skills": [
+    {
+     "name": "Lucky Attach",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "",
+     "effect": "Pilih 1 lembar Energi Dasar dari Kartu Pegangan sendiri, lalu kenakan pada Pokémon sendiri."
+    },
+    {
+     "name": "Kekuatan Laten",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "80",
+     "effect": "Pada giliran sendiri berikutnya, Pokémon ini tidak dapat menggunakan serangan."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "H",
+   "collector": "190/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013811.png"
+  },
+  {
+   "id": 13812,
+   "product": "SV6s",
+   "name": "Eevee",
+   "kind": "basic",
+   "hp": 50,
+   "types": [
+    "Colorless"
+   ],
+   "skills": [
+    {
+     "name": "Kebangkitan",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "",
+     "effect": "Pilih 1 kartu dari Deck sendiri yang merupakan evolusi dari Pokémon ini, lalu letakkan pada Pokémon ini untuk melakukan evolusi. Kemudian, kocok Deck."
+    },
+    {
+     "name": "Serangan Cepat",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "20+",
+     "effect": "Lempar koin 1 kali. Jika hasilnya sisi depan, kerusakan yang diberikan bertambah sejumlah 20."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "191/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013812.png"
+  },
+  {
+   "id": 13813,
+   "product": "SV6s",
+   "name": "Sinistcha ex",
+   "kind": "Stage 1",
+   "hp": 240,
+   "types": [
+    "Grass"
+   ],
+   "skills": [
+    {
+     "name": "Menyeduh Balik",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "",
+     "effect": "Perlihatkan semua Energi Dasar {Daun} yang ada di Trash sendiri ke lawan, letakkan 2 Token Kerusakan untuk tiap lembarnya pada 1 Pokémon lawan. Setelah itu, kocok kembali Energi yang telah diperlihatkan ke Deck."
+    },
+    {
+     "name": "Matcha Splash",
+     "ability": false,
+     "cost": [
+      "Grass",
+      "Colorless"
+     ],
+     "damage": "120",
+     "effect": "Pulihkan HP semua Pokémon sendiri masing-masing sejumlah 30."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "192/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013813.png"
+  },
+  {
+   "id": 13814,
+   "product": "SV6s",
+   "name": "Ogerpon Topeng Teal ex",
+   "kind": "basic",
+   "hp": 210,
+   "types": [
+    "Grass"
+   ],
+   "skills": [
+    {
+     "name": "Terastal",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Selama Pokémon ini ada di Cadangan, Pokémon ini tidak menerima kerusakan akibat serangan."
+    },
+    {
+     "name": "Tarian Teal",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Dapat digunakan 1 kali pada giliran sendiri. Pilih 1 lembar Energi Dasar {Daun} dari Kartu Pegangan sendiri, lalu kenakan pada Pokémon ini. Setelah itu, ambil 1 kartu dari atas Deck sendiri."
+    },
+    {
+     "name": "Hujan Ribuan Daun",
+     "ability": false,
+     "cost": [
+      "Grass",
+      "Grass",
+      "Grass"
+     ],
+     "damage": "30+",
+     "effect": "Kerusakan yang diberikan bertambah sejumlah 30 untuk tiap Energi yang dikenakan pada Pokémon Bertarung kedua pemain."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "193/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013814.png"
+  },
+  {
+   "id": 13815,
+   "product": "SV6s",
+   "name": "Magcargo ex",
+   "kind": "Stage 1",
+   "hp": 270,
+   "types": [
+    "Fire"
+   ],
+   "skills": [
+    {
+     "name": "Terastal",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Selama Pokémon ini ada di Cadangan, Pokémon ini tidak menerima kerusakan akibat serangan."
+    },
+    {
+     "name": "Magma Panas",
+     "ability": false,
+     "cost": [
+      "Fire",
+      "Colorless"
+     ],
+     "damage": "70",
+     "effect": "Ubah kondisi Pokémon Bertarung lawan menjadi Luka Bakar."
+    },
+    {
+     "name": "Ground Burn",
+     "ability": false,
+     "cost": [
+      "Fire",
+      "Fire",
+      "Colorless"
+     ],
+     "damage": "140+",
+     "effect": "Buang kartu masing-masing 1 lembar dari atas Deck kedua pemain ke Trash, kerusakan yang diberikan bertambah sejumlah 140 untuk tiap lembar Energi yang ada di antaranya."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Water",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 3,
+   "mark": "H",
+   "collector": "194/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013815.png"
+  },
+  {
+   "id": 13816,
+   "product": "SV6s",
+   "name": "Ogerpon Topeng Tungku ex",
+   "kind": "basic",
+   "hp": 210,
+   "types": [
+    "Fire"
+   ],
+   "skills": [
+    {
+     "name": "Terastal",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Selama Pokémon ini ada di Cadangan, Pokémon ini tidak menerima kerusakan akibat serangan."
+    },
+    {
+     "name": "Tungku Kemarahan",
+     "ability": false,
+     "cost": [
+      "Fire",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "20×",
+     "effect": "Serangan ini memberikan kerusakan sejumlah 20 untuk tiap Token Kerusakan yang dimiliki Pokémon ini."
+    },
+    {
+     "name": "Dynamic Blaze",
+     "ability": false,
+     "cost": [
+      "Fire",
+      "Fire",
+      "Fire"
+     ],
+     "damage": "140+",
+     "effect": "Jika Pokémon Bertarung lawan adalah Pokémon Evolusi, kerusakan yang diberikan bertambah sejumlah 140. Pada kondisi tersebut, buang semua Energi yang dikenakan pada Pokémon ini ke Trash."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Water",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "195/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013816.png"
+  },
+  {
+   "id": 13817,
+   "product": "SV6s",
+   "name": "Palafin ex",
+   "kind": "Stage 1",
+   "hp": 340,
+   "types": [
+    "Water"
+   ],
+   "skills": [
+    {
+     "name": "Jiwa Perkasa",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Kartu ini hanya dapat dimasukkan ke Arena menggunakan efek dari Ability Menjadi Perkasa Palafin."
+    },
+    {
+     "name": "Giga Impact",
+     "ability": false,
+     "cost": [
+      "Water"
+     ],
+     "damage": "250",
+     "effect": "Pada giliran sendiri berikutnya, Pokémon ini tidak dapat menggunakan serangan."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Lightning",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "H",
+   "collector": "196/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013817.png"
+  },
+  {
+   "id": 13818,
+   "product": "SV6s",
+   "name": "Ogerpon Topeng Sumur ex",
+   "kind": "basic",
+   "hp": 210,
+   "types": [
+    "Water"
+   ],
+   "skills": [
+    {
+     "name": "Terastal",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Selama Pokémon ini ada di Cadangan, Pokémon ini tidak menerima kerusakan akibat serangan."
+    },
+    {
+     "name": "Menangis Sesenggukan",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "20",
+     "effect": "Pada giliran lawan berikutnya, Pokémon yang menerima serangan ini tidak dapat Mundur."
+    },
+    {
+     "name": "Pompa Arus Deras",
+     "ability": false,
+     "cost": [
+      "Water",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "100",
+     "effect": "Pemain dapat memilih 3 Energi yang dikenakan pada Pokémon ini, lalu mengocoknya kembali ke Deck. Jika dilakukan, serangan ini juga memberikan kerusakan sejumlah 120 kepada 1 Pokémon Cadangan lawan. [Kelemahan dan Resistansi Pokémon Cadangan tidak mempengaruhi jumlah kerusakan.]"
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Lightning",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "197/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013818.png"
+  },
+  {
+   "id": 13819,
+   "product": "SV6s",
+   "name": "Luxray ex",
+   "kind": "Stage 2",
+   "hp": 310,
+   "types": [
+    "Lightning"
+   ],
+   "skills": [
+    {
+     "name": "Mata Bersinar Menusuk",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "120",
+     "effect": "Lihat Kartu Pegangan lawan, pilih 1 kartu di antaranya, lalu buang ke Trash."
+    },
+    {
+     "name": "Bolt Strike",
+     "ability": false,
+     "cost": [
+      "Lightning",
+      "Lightning"
+     ],
+     "damage": "250",
+     "effect": "Buang semua Energi yang dikenakan pada Pokémon ini ke Trash."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "198/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013819.png"
+  },
+  {
+   "id": 13820,
+   "product": "SV6s",
+   "name": "Iron Thorns ex",
+   "kind": "basic",
+   "hp": 230,
+   "types": [
+    "Lightning"
+   ],
+   "skills": [
+    {
+     "name": "Initialize",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Selama Pokémon ini ada di Arena Bertarung, Pokémon yang memiliki Peraturan (selain Pokémon Futur) di Arena kedua pemain menjadi tidak memiliki Ability."
+    },
+    {
+     "name": "Bolt Cyclone",
+     "ability": false,
+     "cost": [
+      "Lightning",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "140",
+     "effect": "Pilih 1 Energi yang dikenakan pada Pokémon ini, lalu pindahkan ke Pokémon Cadangan."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 4,
+   "mark": "H",
+   "collector": "199/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013820.png"
+  },
+  {
+   "id": 13821,
+   "product": "SV6s",
+   "name": "Scream Tail ex",
+   "kind": "basic",
+   "hp": 190,
+   "types": [
+    "Psychic"
+   ],
+   "skills": [
+    {
+     "name": "Jeritan",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "",
+     "effect": "Serangan ini hanya dapat digunakan pada giliran pertama Pemain Kedua. Pada giliran lawan berikutnya, lawan tidak dapat memainkan Supporter dari Kartu Pegangan."
+    },
+    {
+     "name": "Mengunyah",
+     "ability": false,
+     "cost": [
+      "Psychic",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "120",
+     "effect": "Pilih 1 Energi yang dikenakan pada Pokémon Bertarung lawan, lalu buang ke Trash."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Darkness",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Fighting",
+     "value": "-30"
+    }
+   ],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "200/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013821.png"
+  },
+  {
+   "id": 13822,
+   "product": "SV6s",
+   "name": "Greninja ex",
+   "kind": "Stage 2",
+   "hp": 310,
+   "types": [
+    "Fighting"
+   ],
+   "skills": [
+    {
+     "name": "Terastal",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Selama Pokémon ini ada di Cadangan, Pokémon ini tidak menerima kerusakan akibat serangan."
+    },
+    {
+     "name": "Pisau Shinobi",
+     "ability": false,
+     "cost": [
+      "Water"
+     ],
+     "damage": "170",
+     "effect": "Pemain dapat memilih 1 kartu sesukanya dari Deck sendiri, lalu menambahkannya ke Kartu Pegangan. Kemudian, kocok Deck."
+    },
+    {
+     "name": "Pukulan Beruntun Mengganda",
+     "ability": false,
+     "cost": [
+      "Water",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "",
+     "effect": "Buang 2 Energi yang dikenakan pada Pokémon ini ke Trash, serangan ini memberikan kerusakan masing-masing sejumlah 120 kepada 2 Pokémon lawan. [Kelemahan dan Resistansi Pokémon Cadangan tidak mempengaruhi jumlah kerusakan.]"
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Psychic",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "201/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013822.png"
+  },
+  {
+   "id": 13823,
+   "product": "SV6s",
+   "name": "Ogerpon Topeng Fondasi ex",
+   "kind": "basic",
+   "hp": 210,
+   "types": [
+    "Fighting"
+   ],
+   "skills": [
+    {
+     "name": "Terastal",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Selama Pokémon ini ada di Cadangan, Pokémon ini tidak menerima kerusakan akibat serangan."
+    },
+    {
+     "name": "Kuda-kuda Fondasi",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Pokémon ini tidak menerima kerusakan akibat serangan dari Pokémon lawan yang memiliki Ability."
+    },
+    {
+     "name": "Memecah Penuh Tenaga",
+     "ability": false,
+     "cost": [
+      "Fighting",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "140",
+     "effect": "Kerusakan akibat serangan ini tidak terpengaruh oleh Kelemahan, Resistansi, dan efek yang sedang dialami Pokémon Bertarung lawan."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Grass",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "202/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013823.png"
+  },
+  {
+   "id": 13824,
+   "product": "SV6s",
+   "name": "Dragapult ex",
+   "kind": "Stage 2",
+   "hp": 320,
+   "types": [
+    "Dragon"
+   ],
+   "skills": [
+    {
+     "name": "Terastal",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Selama Pokémon ini ada di Cadangan, Pokémon ini tidak menerima kerusakan akibat serangan."
+    },
+    {
+     "name": "Jet Head",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "70",
+     "effect": ""
+    },
+    {
+     "name": "Phantom Dive",
+     "ability": false,
+     "cost": [
+      "Fire",
+      "Psychic"
+     ],
+     "damage": "200",
+     "effect": "Letakkan sejumlah 6 Token Kerusakan pada Pokémon Cadangan lawan sesukanya."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "203/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013824.png"
+  },
+  {
+   "id": 13825,
+   "product": "SV6s",
+   "name": "Blissey ex",
+   "kind": "Stage 1",
+   "hp": 300,
+   "types": [
+    "Colorless"
+   ],
+   "skills": [
+    {
+     "name": "Happy Switch",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Dapat digunakan 1 kali pada giliran sendiri. Pilih 1 Energi Dasar yang dikenakan pada Pokémon di Arena sendiri, lalu pindahkan ke Pokémon sendiri lainnya."
+    },
+    {
+     "name": "Membalas Budi",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "180",
+     "effect": "Pemain dapat mengambil kartu dari atas Deck hingga jumlah Kartu Pegangan sendiri menjadi 6 lembar."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 4,
+   "mark": "H",
+   "collector": "204/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013825.png"
+  },
+  {
+   "id": 13826,
+   "product": "SV6s",
+   "name": "Ursaluna Bulan Merah ex",
+   "kind": "basic",
+   "hp": 260,
+   "types": [
+    "Colorless"
+   ],
+   "skills": [
+    {
+     "name": "Jurus Terlatih",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Energi {Bening} yang dibutuhkan oleh Pokémon ini untuk menggunakan Bulan Darah berkurang untuk tiap lembar Kartu Point yang telah diambil lawan."
+    },
+    {
+     "name": "Bulan Darah",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless",
+      "Colorless",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "240",
+     "effect": "Pada giliran sendiri berikutnya, Pokémon ini tidak dapat menggunakan serangan."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 3,
+   "mark": "H",
+   "collector": "205/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013826.png"
+  },
+  {
+   "id": 13827,
+   "product": "SV6s",
+   "name": "Pengurus",
+   "kind": "Supporter",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Ambil 2 kartu dari atas Deck sendiri. Setelah itu, jika ada Balai Kota di Arena, Pengurus ini tidak dibuang ke Trash, tapi dikocok kembali ke Deck."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "H",
+   "collector": "206/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013827.png"
+  },
+  {
+   "id": 13828,
+   "product": "SV6s",
+   "name": "Lucian",
+   "kind": "Supporter",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Kedua pemain masing-masing mengocok semua Kartu Pegangan sendiri dengan sisi depan menghadap ke bawah, lalu mengembalikannya ke bawah Deck. Setelah itu, kedua pemain masing-masing melempar koin 1 kali. Jika hasilnya sisi depan, ambil 6 kartu, jika hasilnya sisi belakang, ambil 3 kartu dari atas Deck."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "H",
+   "collector": "207/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013828.png"
+  },
+  {
+   "id": 13829,
+   "product": "SV6s",
+   "name": "Gravel",
+   "kind": "Supporter",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Pilih paling banyak 2 lembar Pokémon dari Kartu Pegangan sendiri, perlihatkan ke lawan, lalu kembalikan ke Deck. Setelah itu, pilih Pokémon dari Deck sendiri paling banyak sejumlah kartu yang telah dikembalikan, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan. Kemudian, kocok Deck."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "H",
+   "collector": "208/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013829.png"
+  },
+  {
+   "id": 13830,
+   "product": "SV6s",
+   "name": "Pelayanan Lana",
+   "kind": "Supporter",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Pilih paling banyak total 3 lembar Pokémon (selain Pokémon yang memiliki Peraturan) dan Energi Dasar dari Trash sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "H",
+   "collector": "209/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013830.png"
+  },
+  {
+   "id": 13831,
+   "product": "SV6s",
+   "name": "Suguri",
+   "kind": "Supporter",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Kartu ini digunakan dengan memilih salah satu dari dua efek berikut.\n◆ Tukar Pokémon Bertarung sendiri dengan Pokémon Cadangan.\n◆ Pada giliran ini, kerusakan akibat serangan yang digunakan oleh Pokémon sendiri kepada Pokémon {ex}/{V} di Arena Bertarung lawan bertambah sejumlah 30."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "H",
+   "collector": "210/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013831.png"
+  },
+  {
+   "id": 13832,
+   "product": "SV6s",
+   "name": "Seile",
+   "kind": "Supporter",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Kartu ini juga dapat digunakan pada giliran pertama Pemain Pertama.\nBuang semua Kartu Pegangan sendiri ke Trash, lalu ambil 5 kartu dari atas Deck."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "H",
+   "collector": "211/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013832.png"
+  },
+  {
+   "id": 13833,
+   "product": "SV6s",
+   "name": "Haskev",
+   "kind": "Supporter",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Kartu ini dapat digunakan jika pada giliran lawan sebelumnya, ada Pokémon sendiri yang KO.\nLihat 8 kartu dari atas Deck sendiri, pilih paling banyak 3 kartu di antaranya, lalu tambahkan ke Kartu Pegangan. Kocok kembali sisa kartu ke Deck."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "H",
+   "collector": "212/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013833.png"
+  },
+  {
+   "id": 13834,
+   "product": "SV6s",
+   "name": "Sinistcha ex",
+   "kind": "Stage 1",
+   "hp": 240,
+   "types": [
+    "Grass"
+   ],
+   "skills": [
+    {
+     "name": "Menyeduh Balik",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "",
+     "effect": "Perlihatkan semua Energi Dasar {Daun} yang ada di Trash sendiri ke lawan, letakkan 2 Token Kerusakan untuk tiap lembarnya pada 1 Pokémon lawan. Setelah itu, kocok kembali Energi yang telah diperlihatkan ke Deck."
+    },
+    {
+     "name": "Matcha Splash",
+     "ability": false,
+     "cost": [
+      "Grass",
+      "Colorless"
+     ],
+     "damage": "120",
+     "effect": "Pulihkan HP semua Pokémon sendiri masing-masing sejumlah 30."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "213/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013834.png"
+  },
+  {
+   "id": 13835,
+   "product": "SV6s",
+   "name": "Ogerpon Topeng Teal ex",
+   "kind": "basic",
+   "hp": 210,
+   "types": [
+    "Grass"
+   ],
+   "skills": [
+    {
+     "name": "Terastal",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Selama Pokémon ini ada di Cadangan, Pokémon ini tidak menerima kerusakan akibat serangan."
+    },
+    {
+     "name": "Tarian Teal",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Dapat digunakan 1 kali pada giliran sendiri. Pilih 1 lembar Energi Dasar {Daun} dari Kartu Pegangan sendiri, lalu kenakan pada Pokémon ini. Setelah itu, ambil 1 kartu dari atas Deck sendiri."
+    },
+    {
+     "name": "Hujan Ribuan Daun",
+     "ability": false,
+     "cost": [
+      "Grass",
+      "Grass",
+      "Grass"
+     ],
+     "damage": "30+",
+     "effect": "Kerusakan yang diberikan bertambah sejumlah 30 untuk tiap Energi yang dikenakan pada Pokémon Bertarung kedua pemain."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "214/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013835.png"
+  },
+  {
+   "id": 13836,
+   "product": "SV6s",
+   "name": "Ogerpon Topeng Tungku ex",
+   "kind": "basic",
+   "hp": 210,
+   "types": [
+    "Fire"
+   ],
+   "skills": [
+    {
+     "name": "Terastal",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Selama Pokémon ini ada di Cadangan, Pokémon ini tidak menerima kerusakan akibat serangan."
+    },
+    {
+     "name": "Tungku Kemarahan",
+     "ability": false,
+     "cost": [
+      "Fire",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "20×",
+     "effect": "Serangan ini memberikan kerusakan sejumlah 20 untuk tiap Token Kerusakan yang dimiliki Pokémon ini."
+    },
+    {
+     "name": "Dynamic Blaze",
+     "ability": false,
+     "cost": [
+      "Fire",
+      "Fire",
+      "Fire"
+     ],
+     "damage": "140+",
+     "effect": "Jika Pokémon Bertarung lawan adalah Pokémon Evolusi, kerusakan yang diberikan bertambah sejumlah 140. Pada kondisi tersebut, buang semua Energi yang dikenakan pada Pokémon ini ke Trash."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Water",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "215/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013836.png"
+  },
+  {
+   "id": 13837,
+   "product": "SV6s",
+   "name": "Ogerpon Topeng Sumur ex",
+   "kind": "basic",
+   "hp": 210,
+   "types": [
+    "Water"
+   ],
+   "skills": [
+    {
+     "name": "Terastal",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Selama Pokémon ini ada di Cadangan, Pokémon ini tidak menerima kerusakan akibat serangan."
+    },
+    {
+     "name": "Menangis Sesenggukan",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "20",
+     "effect": "Pada giliran lawan berikutnya, Pokémon yang menerima serangan ini tidak dapat Mundur."
+    },
+    {
+     "name": "Pompa Arus Deras",
+     "ability": false,
+     "cost": [
+      "Water",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "100",
+     "effect": "Pemain dapat memilih 3 Energi yang dikenakan pada Pokémon ini, lalu mengocoknya kembali ke Deck. Jika dilakukan, serangan ini juga memberikan kerusakan sejumlah 120 kepada 1 Pokémon Cadangan lawan. [Kelemahan dan Resistansi Pokémon Cadangan tidak mempengaruhi jumlah kerusakan.]"
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Lightning",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "216/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013837.png"
+  },
+  {
+   "id": 13838,
+   "product": "SV6s",
+   "name": "Greninja ex",
+   "kind": "Stage 2",
+   "hp": 310,
+   "types": [
+    "Fighting"
+   ],
+   "skills": [
+    {
+     "name": "Terastal",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Selama Pokémon ini ada di Cadangan, Pokémon ini tidak menerima kerusakan akibat serangan."
+    },
+    {
+     "name": "Pisau Shinobi",
+     "ability": false,
+     "cost": [
+      "Water"
+     ],
+     "damage": "170",
+     "effect": "Pemain dapat memilih 1 kartu sesukanya dari Deck sendiri, lalu menambahkannya ke Kartu Pegangan. Kemudian, kocok Deck."
+    },
+    {
+     "name": "Pukulan Beruntun Mengganda",
+     "ability": false,
+     "cost": [
+      "Water",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "",
+     "effect": "Buang 2 Energi yang dikenakan pada Pokémon ini ke Trash, serangan ini memberikan kerusakan masing-masing sejumlah 120 kepada 2 Pokémon lawan. [Kelemahan dan Resistansi Pokémon Cadangan tidak mempengaruhi jumlah kerusakan.]"
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Psychic",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "217/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013838.png"
+  },
+  {
+   "id": 13839,
+   "product": "SV6s",
+   "name": "Ogerpon Topeng Fondasi ex",
+   "kind": "basic",
+   "hp": 210,
+   "types": [
+    "Fighting"
+   ],
+   "skills": [
+    {
+     "name": "Terastal",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Selama Pokémon ini ada di Cadangan, Pokémon ini tidak menerima kerusakan akibat serangan."
+    },
+    {
+     "name": "Kuda-kuda Fondasi",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Pokémon ini tidak menerima kerusakan akibat serangan dari Pokémon lawan yang memiliki Ability."
+    },
+    {
+     "name": "Memecah Penuh Tenaga",
+     "ability": false,
+     "cost": [
+      "Fighting",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "140",
+     "effect": "Kerusakan akibat serangan ini tidak terpengaruh oleh Kelemahan, Resistansi, dan efek yang sedang dialami Pokémon Bertarung lawan."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Grass",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "218/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013839.png"
+  },
+  {
+   "id": 13840,
+   "product": "SV6s",
+   "name": "Ursaluna Bulan Merah ex",
+   "kind": "basic",
+   "hp": 260,
+   "types": [
+    "Colorless"
+   ],
+   "skills": [
+    {
+     "name": "Jurus Terlatih",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Energi {Bening} yang dibutuhkan oleh Pokémon ini untuk menggunakan Bulan Darah berkurang untuk tiap lembar Kartu Point yang telah diambil lawan."
+    },
+    {
+     "name": "Bulan Darah",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless",
+      "Colorless",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "240",
+     "effect": "Pada giliran sendiri berikutnya, Pokémon ini tidak dapat menggunakan serangan."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 3,
+   "mark": "H",
+   "collector": "219/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013840.png"
+  },
+  {
+   "id": 13841,
+   "product": "SV6s",
+   "name": "Gravel",
+   "kind": "Supporter",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Pilih paling banyak 2 lembar Pokémon dari Kartu Pegangan sendiri, perlihatkan ke lawan, lalu kembalikan ke Deck. Setelah itu, pilih Pokémon dari Deck sendiri paling banyak sejumlah kartu yang telah dikembalikan, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan. Kemudian, kocok Deck."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "H",
+   "collector": "220/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013841.png"
+  },
+  {
+   "id": 13842,
+   "product": "SV6s",
+   "name": "Pelayanan Lana",
+   "kind": "Supporter",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Pilih paling banyak total 3 lembar Pokémon (selain Pokémon yang memiliki Peraturan) dan Energi Dasar dari Trash sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "H",
+   "collector": "221/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013842.png"
+  },
+  {
+   "id": 13843,
+   "product": "SV6s",
+   "name": "Suguri",
+   "kind": "Supporter",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Kartu ini digunakan dengan memilih salah satu dari dua efek berikut.\n◆ Tukar Pokémon Bertarung sendiri dengan Pokémon Cadangan.\n◆ Pada giliran ini, kerusakan akibat serangan yang digunakan oleh Pokémon sendiri kepada Pokémon {ex}/{V} di Arena Bertarung lawan bertambah sejumlah 30."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "H",
+   "collector": "222/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013843.png"
+  },
+  {
+   "id": 13844,
+   "product": "SV6s",
+   "name": "Seile",
+   "kind": "Supporter",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Kartu ini juga dapat digunakan pada giliran pertama Pemain Pertama.\nBuang semua Kartu Pegangan sendiri ke Trash, lalu ambil 5 kartu dari atas Deck."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "H",
+   "collector": "223/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00013844.png"
+  },
+  {
+   "id": 17458,
+   "product": "SV6s",
+   "name": "Ogerpon Topeng Teal ex",
+   "kind": "basic",
+   "hp": 210,
+   "types": [
+    "Grass"
+   ],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": ""
+    },
+    {
+     "name": "Tarian Teal",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Dapat digunakan 1 kali pada giliran sendiri. Pilih 1 lembar Energi Dasar {Daun} dari Kartu Pegangan sendiri, lalu kenakan pada Pokémon ini. Setelah itu, ambil 1 kartu dari atas Deck sendiri."
+    },
+    {
+     "name": "Hujan Ribuan Daun",
+     "ability": false,
+     "cost": [
+      "Grass",
+      "Grass",
+      "Grass"
+     ],
+     "damage": "30+",
+     "effect": "Kerusakan yang diberikan bertambah sejumlah 30 untuk tiap Energi yang dikenakan pada Pokémon Bertarung kedua pemain."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "224/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00017458.png"
+  },
+  {
+   "id": 17459,
+   "product": "SV6s",
+   "name": "Ursaluna Bulan Merah ex",
+   "kind": "basic",
+   "hp": 260,
+   "types": [
+    "Colorless"
+   ],
+   "skills": [
+    {
+     "name": "Jurus Terlatih",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Energi {Bening} yang dibutuhkan oleh Pokémon ini untuk menggunakan Bulan Darah berkurang untuk tiap lembar Kartu Point yang telah diambil lawan."
+    },
+    {
+     "name": "Bulan Darah",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless",
+      "Colorless",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "240",
+     "effect": "Pada giliran sendiri berikutnya, Pokémon ini tidak dapat menggunakan serangan."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 3,
+   "mark": "H",
+   "collector": "225/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00017459.png"
+  },
+  {
+   "id": 17460,
+   "product": "SV6s",
+   "name": "Palu Luar Biasa",
+   "kind": "Item",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Pilih 1 Energi Spesial yang dikenakan pada Pokémon di Arena lawan, lalu buang ke Trash."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "H",
+   "collector": "226/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00017460.png"
+  },
+  {
+   "id": 17461,
+   "product": "SV6s",
+   "name": "Poffin Bersahabat",
+   "kind": "Item",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Pilih paling banyak 2 lembar Pokémon Basic dengan HP 70 atau kurang dari Deck sendiri, lalu masukkan ke Cadangan. Kemudian, kocok Deck."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "H",
+   "collector": "227/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00017461.png"
+  },
+  {
+   "id": 17462,
+   "product": "SV6s",
+   "name": "Emergency Board",
+   "kind": "Pokémon Tool",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Energi yang dibutuhkan oleh Pokémon yang mengenakan kartu ini untuk Mundur berkurang 1. Jika sisa HP Pokémon tersebut adalah 30 atau kurang, Pokémon tersebut menjadi tidak membutuhkan Energi untuk Mundur."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "H",
+   "collector": "228/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00017462.png"
+  },
+  {
+   "id": 17463,
+   "product": "SV6s",
+   "name": "Energi Luminans",
+   "kind": "Energi Spesial",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Kartu ini berlaku sebagai 1 Energi semua tipe selama dikenakan pada Pokémon.\nJika Pokémon yang mengenakan kartu ini mengenakan Energi Spesial selain kartu ini, kartu ini berlaku sebagai 1 Energi {Bening}."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "G",
+   "collector": "229/167",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00017463.png"
+  }
+ ]
+}

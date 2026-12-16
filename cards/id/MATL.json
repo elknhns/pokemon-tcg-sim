@@ -1,0 +1,646 @@
+{
+ "code": "MATL",
+ "cards": [
+  {
+   "id": 19002,
+   "product": "MATL",
+   "name": "Charmander",
+   "kind": "basic",
+   "hp": 80,
+   "types": [
+    "Fire"
+   ],
+   "skills": [
+    {
+     "name": "Tubuh Ringan",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Jika Pokémon ini tidak mengenakan Energi, Pokémon ini menjadi tidak membutuhkan Energi untuk Mundur."
+    },
+    {
+     "name": "Nyala Api",
+     "ability": false,
+     "cost": [
+      "Fire"
+     ],
+     "damage": "20",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Water",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "I",
+   "collector": "001/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019002.png"
+  },
+  {
+   "id": 19003,
+   "product": "MATL",
+   "name": "Charmeleon",
+   "kind": "Stage 1",
+   "hp": 110,
+   "types": [
+    "Fire"
+   ],
+   "skills": [
+    {
+     "name": "Memuntahkan Api",
+     "ability": false,
+     "cost": [
+      "Fire"
+     ],
+     "damage": "40",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Water",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "I",
+   "collector": "002/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019003.png"
+  },
+  {
+   "id": 19004,
+   "product": "MATL",
+   "name": "Mega Charizard X ex",
+   "kind": "Stage 2",
+   "hp": 360,
+   "types": [
+    "Fire"
+   ],
+   "skills": [
+    {
+     "name": "Inferno X",
+     "ability": false,
+     "cost": [
+      "Fire",
+      "Fire"
+     ],
+     "damage": "90×",
+     "effect": "Buang sesukanya Energi {Api} yang dikenakan pada Pokémon di Arena sendiri ke Trash, serangan ini memberikan kerusakan sejumlah 90 untuk tiap lembarnya."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Water",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "I",
+   "collector": "003/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019004.png"
+  },
+  {
+   "id": 19005,
+   "product": "MATL",
+   "name": "Victini",
+   "kind": "basic",
+   "hp": 80,
+   "types": [
+    "Fire"
+   ],
+   "skills": [
+    {
+     "name": "V Force",
+     "ability": false,
+     "cost": [
+      "Fire",
+      "Fire"
+     ],
+     "damage": "120",
+     "effect": "Jika jumlah Pokémon Cadangan sendiri 4 atau kurang, serangan ini gagal."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Water",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "I",
+   "collector": "004/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019005.png"
+  },
+  {
+   "id": 19006,
+   "product": "MATL",
+   "name": "Heatmor",
+   "kind": "basic",
+   "hp": 120,
+   "types": [
+    "Fire"
+   ],
+   "skills": [
+    {
+     "name": "Jilat-jilat Menangkap",
+     "ability": false,
+     "cost": [
+      "Fire"
+     ],
+     "damage": "",
+     "effect": "Pilih paling banyak total 3 lembar Pokémon {Api} dan Energi Dasar {Api} dari Deck sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan. Kemudian, kocok Deck."
+    },
+    {
+     "name": "Cakar Api",
+     "ability": false,
+     "cost": [
+      "Fire",
+      "Fire"
+     ],
+     "damage": "60",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Water",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "I",
+   "collector": "005/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019006.png"
+  },
+  {
+   "id": 19007,
+   "product": "MATL",
+   "name": "Reshiram",
+   "kind": "basic",
+   "hp": 130,
+   "types": [
+    "Fire"
+   ],
+   "skills": [
+    {
+     "name": "Lidah Api",
+     "ability": false,
+     "cost": [
+      "Fire"
+     ],
+     "damage": "30",
+     "effect": ""
+    },
+    {
+     "name": "Burning Flare",
+     "ability": false,
+     "cost": [
+      "Fire",
+      "Fire",
+      "Fire",
+      "Fire"
+     ],
+     "damage": "240",
+     "effect": "Pokémon ini juga menerima kerusakan sejumlah 60."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Water",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "I",
+   "collector": "006/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019007.png"
+  },
+  {
+   "id": 19008,
+   "product": "MATL",
+   "name": "Oricorio ex",
+   "kind": "basic",
+   "hp": 190,
+   "types": [
+    "Fire"
+   ],
+   "skills": [
+    {
+     "name": "Excite Turbo",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Dapat digunakan berkali-kali pada giliran sendiri jika ada Pokémon Evolusi Mega {ex} tipe {Api} di Arena sendiri. Pilih 1 lembar Energi Dasar {Api} dari Kartu Pegangan sendiri, lalu kenakan pada Pokémon {Api} di Cadangan."
+    },
+    {
+     "name": "Sayap Api",
+     "ability": false,
+     "cost": [
+      "Fire",
+      "Fire",
+      "Colorless"
+     ],
+     "damage": "110",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Water",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "I",
+   "collector": "007/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019008.png"
+  },
+  {
+   "id": 19009,
+   "product": "MATL",
+   "name": "Fezandipiti ex",
+   "kind": "basic",
+   "hp": 210,
+   "types": [
+    "Darkness"
+   ],
+   "skills": [
+    {
+     "name": "Kesempatan dalam Kesempitan",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Dapat digunakan 1 kali pada giliran sendiri jika pada giliran lawan sebelumnya, ada Pokémon sendiri yang KO. Ambil 3 kartu dari atas Deck sendiri. Jika pada giliran ini, Kesempatan dalam Kesempitan lainnya telah digunakan, Ability ini tidak dapat digunakan."
+    },
+    {
+     "name": "Cruel Arrow",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "",
+     "effect": "Serangan ini memberikan kerusakan sejumlah 100 kepada 1 Pokémon lawan. [Kelemahan dan Resistansi Pokémon Cadangan tidak mempengaruhi jumlah kerusakan.]"
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "008/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019009.png"
+  },
+  {
+   "id": 19010,
+   "product": "MATL",
+   "name": "Pemulihan Energi",
+   "kind": "Item",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Pilih paling banyak 2 lembar Energi Dasar dari Trash sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "I",
+   "collector": "009/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019010.png"
+  },
+  {
+   "id": 19011,
+   "product": "MATL",
+   "name": "Energi Recycle",
+   "kind": "Item",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Pilih paling banyak 5 lembar Energi Dasar dari Trash sendiri, perlihatkan ke lawan, lalu kocok kembali ke Deck."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "I",
+   "collector": "010/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019011.png"
+  },
+  {
+   "id": 19012,
+   "product": "MATL",
+   "name": "Kartu Merah Spesial",
+   "kind": "Item",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Kartu ini hanya dapat digunakan saat sisa Kartu Point lawan adalah 3 lembar atau kurang.\nLawan mengocok semua Kartu Pegangannya dengan sisi depan menghadap ke bawah, lalu mengembalikannya ke bawah Deck. Setelah itu, lawan mengambil 3 kartu dari atas Deck."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "J",
+   "collector": "011/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019012.png"
+  },
+  {
+   "id": 19013,
+   "product": "MATL",
+   "name": "Bola Ultra",
+   "kind": "Item",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Kartu ini dapat digunakan jika pemain membuang 2 lembar Kartu Pegangan sendiri ke Trash.\nPilih 1 lembar Pokémon dari Deck sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan. Kemudian, kocok Deck."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "I",
+   "collector": "012/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019013.png"
+  },
+  {
+   "id": 19014,
+   "product": "MATL",
+   "name": "Permen Langka",
+   "kind": "Item",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Pilih 1 lembar Pokémon Stage 2 dari Kartu Pegangan sendiri, lalu letakkan ke Pokémon Basic di Arena sendiri yang berevolusi menjadi Pokémon tersebut, lakukan evolusi tanpa perlu melakukan evolusi Stage 1. (Tidak dapat digunakan pada giliran pertama pemain dan pada Pokémon yang baru dimasukkan.)"
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "I",
+   "collector": "013/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019014.png"
+  },
+  {
+   "id": 19015,
+   "product": "MATL",
+   "name": "Troli Berharga",
+   "kind": "Item",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Pilih sesukanya Pokémon Basic dari Deck sendiri, lalu masukkan ke Cadangan. Kemudian, kocok Deck."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "H",
+   "collector": "014/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019015.png"
+  },
+  {
+   "id": 19016,
+   "product": "MATL",
+   "name": "PokéPad",
+   "kind": "Item",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Pilih 1 lembar Pokémon (selain Pokémon yang memiliki Peraturan) dari Deck sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan. Kemudian, kocok Deck."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "J",
+   "collector": "015/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019016.png"
+  },
+  {
+   "id": 19017,
+   "product": "MATL",
+   "name": "Tukar Pokémon",
+   "kind": "Item",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Tukar Pokémon Bertarung sendiri dengan Pokémon Cadangan."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "I",
+   "collector": "016/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019017.png"
+  },
+  {
+   "id": 19018,
+   "product": "MATL",
+   "name": "Tandu Malam",
+   "kind": "Item",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Pilih 1 lembar Pokémon atau Energi Dasar dari Trash sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "H",
+   "collector": "017/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019018.png"
+  },
+  {
+   "id": 19019,
+   "product": "MATL",
+   "name": "Balon",
+   "kind": "Pokémon Tool",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Energi yang dibutuhkan oleh Pokémon yang mengenakan kartu ini untuk Mundur berkurang 2."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "I",
+   "collector": "018/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019019.png"
+  },
+  {
+   "id": 19020,
+   "product": "MATL",
+   "name": "Semangat Tarung Iris",
+   "kind": "Supporter",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Kartu ini dapat digunakan jika pemain membuang 1 lembar Kartu Pegangan sendiri ke Trash.\nAmbil kartu dari atas Deck hingga jumlah Kartu Pegangan sendiri menjadi 6 lembar."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "I",
+   "collector": "019/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019020.png"
+  },
+  {
+   "id": 19021,
+   "product": "MATL",
+   "name": "Dawn",
+   "kind": "Supporter",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Pilih Pokémon Basic, Pokémon Stage 1, dan Pokémon Stage 2 masing-masing 1 lembar dari Deck sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan. Kemudian, kocok Deck."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "I",
+   "collector": "020/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019021.png"
+  },
+  {
+   "id": 19022,
+   "product": "MATL",
+   "name": "Lelaki Peniup Api",
+   "kind": "Supporter",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Pilih paling banyak 7 lembar Energi Dasar {Api} dari Deck sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan. Kemudian, kocok Deck."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "I",
+   "collector": "021/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019022.png"
+  },
+  {
+   "id": 19023,
+   "product": "MATL",
+   "name": "Perintah Bos (Corvin)",
+   "kind": "Supporter",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Pilih 1 Pokémon Cadangan lawan, lalu tukar dengan Pokémon Bertarung."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "I",
+   "collector": "022/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019023.png"
+  },
+  {
+   "id": 19024,
+   "product": "MATL",
+   "name": "Ketetapan Hati Lillie",
+   "kind": "Supporter",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Kocok kembali semua Kartu Pegangan sendiri ke Deck. Setelah itu, ambil 6 kartu dari atas Deck. Jika sisa Kartu Point sendiri adalah 6 lembar, jumlah kartu yang diambil menjadi 8 lembar."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "I",
+   "collector": "023/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019024.png"
+  },
+  {
+   "id": 19025,
+   "product": "MATL",
+   "name": "Energi Dasar {Api}",
+   "kind": "Energi Dasar",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": ""
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "J",
+   "collector": "FIR",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019025.png"
+  }
+ ]
+}

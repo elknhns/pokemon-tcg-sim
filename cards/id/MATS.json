@@ -1,0 +1,721 @@
+{
+ "code": "MATS",
+ "cards": [
+  {
+   "id": 19047,
+   "product": "MATS",
+   "name": "Clefairy <Lillie> ex",
+   "kind": "basic",
+   "hp": 190,
+   "types": [
+    "Psychic"
+   ],
+   "skills": [
+    {
+     "name": "Fairy Zone",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Selama Pokémon ini ada di Arena, Kelemahan semua Pokémon {Naga} di Arena lawan menjadi tipe {Psychic}. [Perhitungan kerusakan dari tipe yang menjadi Kelemahan adalah 2 kali lipat.]"
+    },
+    {
+     "name": "Full Moon Rondo",
+     "ability": false,
+     "cost": [
+      "Psychic",
+      "Colorless"
+     ],
+     "damage": "20+",
+     "effect": "Kerusakan yang diberikan bertambah sejumlah 20 untuk tiap Pokémon Cadangan kedua pemain."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Metal",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "I",
+   "collector": "001/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019047.png"
+  },
+  {
+   "id": 19048,
+   "product": "MATS",
+   "name": "Ralts",
+   "kind": "basic",
+   "hp": 70,
+   "types": [
+    "Psychic"
+   ],
+   "skills": [
+    {
+     "name": "Mengumpulkan",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "",
+     "effect": "Ambil 1 kartu dari atas Deck sendiri."
+    },
+    {
+     "name": "Tandukan Kepala",
+     "ability": false,
+     "cost": [
+      "Psychic"
+     ],
+     "damage": "10",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Darkness",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Fighting",
+     "value": "-30"
+    }
+   ],
+   "retreat": 1,
+   "mark": "I",
+   "collector": "002/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019048.png"
+  },
+  {
+   "id": 19049,
+   "product": "MATS",
+   "name": "Kirlia",
+   "kind": "Stage 1",
+   "hp": 100,
+   "types": [
+    "Psychic"
+   ],
+   "skills": [
+    {
+     "name": "Call Sign",
+     "ability": false,
+     "cost": [
+      "Psychic"
+     ],
+     "damage": "",
+     "effect": "Pilih paling banyak 3 lembar Pokémon dari Deck sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan. Kemudian, kocok Deck."
+    },
+    {
+     "name": "Psyshot",
+     "ability": false,
+     "cost": [
+      "Psychic"
+     ],
+     "damage": "30",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Darkness",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Fighting",
+     "value": "-30"
+    }
+   ],
+   "retreat": 1,
+   "mark": "I",
+   "collector": "003/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019049.png"
+  },
+  {
+   "id": 19050,
+   "product": "MATS",
+   "name": "Mega Gardevoir ex",
+   "kind": "Stage 2",
+   "hp": 360,
+   "types": [
+    "Psychic"
+   ],
+   "skills": [
+    {
+     "name": "Harapan Melimpah",
+     "ability": false,
+     "cost": [
+      "Psychic"
+     ],
+     "damage": "",
+     "effect": "Kenakan Energi Dasar {Psychic} masing-masing 1 lembar dari Deck pada semua Pokémon Cadangan sendiri. Kemudian, kocok Deck."
+    },
+    {
+     "name": "Mega Symphonia",
+     "ability": false,
+     "cost": [
+      "Psychic"
+     ],
+     "damage": "50×",
+     "effect": "Serangan ini memberikan kerusakan sejumlah 50 untuk tiap Energi {Psychic} yang dikenakan pada semua Pokémon sendiri."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Darkness",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Fighting",
+     "value": "-30"
+    }
+   ],
+   "retreat": 2,
+   "mark": "I",
+   "collector": "004/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019050.png"
+  },
+  {
+   "id": 19051,
+   "product": "MATS",
+   "name": "Latias ex",
+   "kind": "basic",
+   "hp": 210,
+   "types": [
+    "Psychic"
+   ],
+   "skills": [
+    {
+     "name": "Skyline",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Selama Pokémon ini ada di Arena, semua Pokémon Basic sendiri menjadi tidak membutuhkan Energi untuk Mundur."
+    },
+    {
+     "name": "Pisau Eon",
+     "ability": false,
+     "cost": [
+      "Psychic",
+      "Psychic",
+      "Colorless"
+     ],
+     "damage": "200",
+     "effect": "Pada giliran sendiri berikutnya, Pokémon ini tidak dapat menggunakan serangan."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Darkness",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Fighting",
+     "value": "-30"
+    }
+   ],
+   "retreat": 2,
+   "mark": "H",
+   "collector": "005/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019051.png"
+  },
+  {
+   "id": 19052,
+   "product": "MATS",
+   "name": "Frillish",
+   "kind": "basic",
+   "hp": 80,
+   "types": [
+    "Psychic"
+   ],
+   "skills": [
+    {
+     "name": "Bayangan Laut",
+     "ability": false,
+     "cost": [
+      "Psychic"
+     ],
+     "damage": "20",
+     "effect": "Pada giliran lawan berikutnya, lawan tidak dapat memainkan Item dari Kartu Pegangan."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Darkness",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Fighting",
+     "value": "-30"
+    }
+   ],
+   "retreat": 3,
+   "mark": "I",
+   "collector": "006/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019052.png"
+  },
+  {
+   "id": 19053,
+   "product": "MATS",
+   "name": "Jellicent ex",
+   "kind": "Stage 1",
+   "hp": 270,
+   "types": [
+    "Psychic"
+   ],
+   "skills": [
+    {
+     "name": "Kutukan Laut",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Selama Pokémon ini ada di Arena Bertarung, lawan tidak dapat memainkan Item maupun mengenakan Pokémon Tool dari Kartu Pegangan."
+    },
+    {
+     "name": "Power Press",
+     "ability": false,
+     "cost": [
+      "Psychic",
+      "Colorless"
+     ],
+     "damage": "80+",
+     "effect": "Jika dikenakan 2 Energi lebih banyak dari Energi yang dibutuhkan untuk menggunakan serangan ini, kerusakan yang diberikan bertambah sejumlah 80."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Darkness",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Fighting",
+     "value": "-30"
+    }
+   ],
+   "retreat": 3,
+   "mark": "I",
+   "collector": "007/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019053.png"
+  },
+  {
+   "id": 19054,
+   "product": "MATS",
+   "name": "Mega Diancie ex",
+   "kind": "basic",
+   "hp": 270,
+   "types": [
+    "Psychic"
+   ],
+   "skills": [
+    {
+     "name": "Diamond Coat",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Kerusakan akibat serangan yang diterima Pokémon ini berkurang sejumlah 30."
+    },
+    {
+     "name": "Garland Ray",
+     "ability": false,
+     "cost": [
+      "Psychic",
+      "Psychic"
+     ],
+     "damage": "120×",
+     "effect": "Buang paling banyak 2 lembar Energi yang dikenakan pada Pokémon ini ke Trash, serangan ini memberikan kerusakan sejumlah 120 untuk tiap lembarnya."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Metal",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "I",
+   "collector": "008/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019054.png"
+  },
+  {
+   "id": 19055,
+   "product": "MATS",
+   "name": "Tatsugiri",
+   "kind": "basic",
+   "hp": 70,
+   "types": [
+    "Dragon"
+   ],
+   "skills": [
+    {
+     "name": "Memanggil Pelanggan",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Dapat digunakan 1 kali pada giliran sendiri jika Pokémon ini ada di Arena Bertarung. Lihat 6 kartu dari atas Deck sendiri, pilih 1 lembar Supporter di antaranya, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan. Kocok kembali sisa kartu ke Deck."
+    },
+    {
+     "name": "Berselancar",
+     "ability": false,
+     "cost": [
+      "Fire",
+      "Water"
+     ],
+     "damage": "50",
+     "effect": ""
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "009/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019055.png"
+  },
+  {
+   "id": 19056,
+   "product": "MATS",
+   "name": "Meowth ex",
+   "kind": "basic",
+   "hp": 170,
+   "types": [
+    "Colorless"
+   ],
+   "skills": [
+    {
+     "name": "Tangkapan Pemungkas",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Dapat digunakan 1 kali pada giliran sendiri saat memasukkan kartu ini dari Kartu Pegangan ke Cadangan. Pilih 1 lembar Supporter dari Deck sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan. Kemudian, kocok Deck. Jika pada giliran ini, Ability yang pada namanya terdapat kata Pemungkas telah digunakan, Ability ini tidak dapat digunakan."
+    },
+    {
+     "name": "Minggat Kabur",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "60",
+     "effect": "Kembalikan Pokémon ini dan semua kartu yang dikenakannya ke Kartu Pegangan."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "010/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019056.png"
+  },
+  {
+   "id": 19057,
+   "product": "MATS",
+   "name": "Kartu Merah Spesial",
+   "kind": "Item",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Kartu ini hanya dapat digunakan saat sisa Kartu Point lawan adalah 3 lembar atau kurang.\nLawan mengocok semua Kartu Pegangannya dengan sisi depan menghadap ke bawah, lalu mengembalikannya ke bawah Deck. Setelah itu, lawan mengambil 3 kartu dari atas Deck."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "J",
+   "collector": "011/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019057.png"
+  },
+  {
+   "id": 19058,
+   "product": "MATS",
+   "name": "Bola Ultra",
+   "kind": "Item",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Kartu ini dapat digunakan jika pemain membuang 2 lembar Kartu Pegangan sendiri ke Trash.\nPilih 1 lembar Pokémon dari Deck sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan. Kemudian, kocok Deck."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "I",
+   "collector": "012/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019058.png"
+  },
+  {
+   "id": 19059,
+   "product": "MATS",
+   "name": "Permen Langka",
+   "kind": "Item",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Pilih 1 lembar Pokémon Stage 2 dari Kartu Pegangan sendiri, lalu letakkan ke Pokémon Basic di Arena sendiri yang berevolusi menjadi Pokémon tersebut, lakukan evolusi tanpa perlu melakukan evolusi Stage 1. (Tidak dapat digunakan pada giliran pertama pemain dan pada Pokémon yang baru dimasukkan.)"
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "I",
+   "collector": "013/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019059.png"
+  },
+  {
+   "id": 19060,
+   "product": "MATS",
+   "name": "PokéPad",
+   "kind": "Item",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Pilih 1 lembar Pokémon (selain Pokémon yang memiliki Peraturan) dari Deck sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan. Kemudian, kocok Deck."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "J",
+   "collector": "014/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019060.png"
+  },
+  {
+   "id": 19061,
+   "product": "MATS",
+   "name": "Tandu Malam",
+   "kind": "Item",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Pilih 1 lembar Pokémon atau Energi Dasar dari Trash sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "H",
+   "collector": "015/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019061.png"
+  },
+  {
+   "id": 19062,
+   "product": "MATS",
+   "name": "Wonder Patch",
+   "kind": "Item",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Pilih 1 lembar Energi Dasar {Psychic} dari Trash sendiri, lalu kenakan pada Pokémon {Psychic} di Cadangan."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "I",
+   "collector": "016/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019062.png"
+  },
+  {
+   "id": 19063,
+   "product": "MATS",
+   "name": "Hero Mantle",
+   "kind": "Pokémon Tool",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "HP maksimal Pokémon yang mengenakan kartu ini bertambah sejumlah 100."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "H",
+   "collector": "017/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019063.png"
+  },
+  {
+   "id": 19064,
+   "product": "MATS",
+   "name": "Balon",
+   "kind": "Pokémon Tool",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Energi yang dibutuhkan oleh Pokémon yang mengenakan kartu ini untuk Mundur berkurang 2."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "I",
+   "collector": "018/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019064.png"
+  },
+  {
+   "id": 19065,
+   "product": "MATS",
+   "name": "Semangat Tarung Iris",
+   "kind": "Supporter",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Kartu ini dapat digunakan jika pemain membuang 1 lembar Kartu Pegangan sendiri ke Trash.\nAmbil kartu dari atas Deck hingga jumlah Kartu Pegangan sendiri menjadi 6 lembar."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "I",
+   "collector": "019/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019065.png"
+  },
+  {
+   "id": 19066,
+   "product": "MATS",
+   "name": "Hilda",
+   "kind": "Supporter",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Pilih Pokémon Evolusi dan Energi masing-masing 1 lembar dari Deck sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan. Kemudian, kocok Deck."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "I",
+   "collector": "020/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019066.png"
+  },
+  {
+   "id": 19067,
+   "product": "MATS",
+   "name": "Perintah Bos (Corvin)",
+   "kind": "Supporter",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Pilih 1 Pokémon Cadangan lawan, lalu tukar dengan Pokémon Bertarung."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "I",
+   "collector": "021/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019067.png"
+  },
+  {
+   "id": 19068,
+   "product": "MATS",
+   "name": "Ketetapan Hati Lillie",
+   "kind": "Supporter",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Kocok kembali semua Kartu Pegangan sendiri ke Deck. Setelah itu, ambil 6 kartu dari atas Deck. Jika sisa Kartu Point sendiri adalah 6 lembar, jumlah kartu yang diambil menjadi 8 lembar."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "I",
+   "collector": "022/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019068.png"
+  },
+  {
+   "id": 19069,
+   "product": "MATS",
+   "name": "Energi {Psychic} Telepati",
+   "kind": "Energi Spesial",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Kartu ini berlaku sebagai 1 Energi {Psychic} selama dikenakan pada Pokémon.\nSaat kartu ini dikenakan dari Kartu Pegangan pada Pokémon {Psychic}, pilih paling banyak 2 lembar Pokémon Basic tipe {Psychic} dari Deck sendiri, lalu masukkan ke Cadangan. Kemudian, kocok Deck."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "J",
+   "collector": "023/023",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019069.png"
+  },
+  {
+   "id": 19070,
+   "product": "MATS",
+   "name": "Energi Dasar {Psychic}",
+   "kind": "Energi Dasar",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": ""
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "J",
+   "collector": "PSY",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019070.png"
+  }
+ ]
+}

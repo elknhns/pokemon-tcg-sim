@@ -1,0 +1,6429 @@
+{
+ "code": "MA7",
+ "cards": [
+  {
+   "id": 19924,
+   "product": "MA7",
+   "name": "Bellsprout",
+   "kind": "basic",
+   "hp": 60,
+   "types": [
+    "Grass"
+   ],
+   "skills": [
+    {
+     "name": "Mencari Teman",
+     "ability": false,
+     "cost": [
+      "Grass"
+     ],
+     "damage": "",
+     "effect": "Pilih 1 lembar Pokémon dari Deck sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan. Kemudian, kocok Deck."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "001/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019924.png"
+  },
+  {
+   "id": 19925,
+   "product": "MA7",
+   "name": "Weepinbell",
+   "kind": "Stage 1",
+   "hp": 90,
+   "types": [
+    "Grass"
+   ],
+   "skills": [
+    {
+     "name": "Daun Pemotong",
+     "ability": false,
+     "cost": [
+      "Grass",
+      "Grass"
+     ],
+     "damage": "60",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "J",
+   "collector": "002/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019925.png"
+  },
+  {
+   "id": 19926,
+   "product": "MA7",
+   "name": "Victreebel",
+   "kind": "Stage 2",
+   "hp": 150,
+   "types": [
+    "Grass"
+   ],
+   "skills": [
+    {
+     "name": "Acid Trap",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Dapat digunakan 1 kali pada giliran sendiri jika ada Stadium sendiri di Arena. Ubah kondisi Pokémon Bertarung lawan menjadi Racun dan Luka Bakar."
+    },
+    {
+     "name": "Leaf Drain",
+     "ability": false,
+     "cost": [
+      "Grass",
+      "Grass",
+      "Colorless"
+     ],
+     "damage": "120",
+     "effect": "Pulihkan HP Pokémon ini sejumlah 30."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 3,
+   "mark": "J",
+   "collector": "003/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019926.png"
+  },
+  {
+   "id": 19927,
+   "product": "MA7",
+   "name": "Yanma",
+   "kind": "basic",
+   "hp": 60,
+   "types": [
+    "Grass"
+   ],
+   "skills": [
+    {
+     "name": "Menyeruduk",
+     "ability": false,
+     "cost": [
+      "Grass"
+     ],
+     "damage": "10",
+     "effect": ""
+    },
+    {
+     "name": "Embusan Angin",
+     "ability": false,
+     "cost": [
+      "Grass",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "40",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Lightning",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Fighting",
+     "value": "-30"
+    }
+   ],
+   "retreat": 0,
+   "mark": "J",
+   "collector": "004/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019927.png"
+  },
+  {
+   "id": 19928,
+   "product": "MA7",
+   "name": "Yanmega",
+   "kind": "Stage 1",
+   "hp": 130,
+   "types": [
+    "Grass"
+   ],
+   "skills": [
+    {
+     "name": "Damage Beat",
+     "ability": false,
+     "cost": [
+      "Grass"
+     ],
+     "damage": "20×",
+     "effect": "Serangan ini memberikan kerusakan sejumlah 20 untuk tiap Token Kerusakan yang dimiliki Pokémon Bertarung lawan."
+    },
+    {
+     "name": "Dengungan Serangga",
+     "ability": false,
+     "cost": [
+      "Grass",
+      "Colorless",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "140",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Lightning",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Fighting",
+     "value": "-30"
+    }
+   ],
+   "retreat": 0,
+   "mark": "J",
+   "collector": "005/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019928.png"
+  },
+  {
+   "id": 19929,
+   "product": "MA7",
+   "name": "Heracross",
+   "kind": "basic",
+   "hp": 130,
+   "types": [
+    "Grass"
+   ],
+   "skills": [
+    {
+     "name": "Spike Draw",
+     "ability": false,
+     "cost": [
+      "Grass"
+     ],
+     "damage": "20",
+     "effect": "Ambil 2 kartu dari atas Deck sendiri."
+    },
+    {
+     "name": "Daya Kuda Besar",
+     "ability": false,
+     "cost": [
+      "Grass",
+      "Grass",
+      "Colorless"
+     ],
+     "damage": "130",
+     "effect": "Pokémon ini juga menerima kerusakan sejumlah 30."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 3,
+   "mark": "J",
+   "collector": "006/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019929.png"
+  },
+  {
+   "id": 19930,
+   "product": "MA7",
+   "name": "Treecko",
+   "kind": "basic",
+   "hp": 70,
+   "types": [
+    "Grass"
+   ],
+   "skills": [
+    {
+     "name": "Bersembunyi",
+     "ability": false,
+     "cost": [
+      "Grass"
+     ],
+     "damage": "",
+     "effect": "Lempar koin 1 kali. Jika hasilnya sisi depan, pada giliran lawan berikutnya, Pokémon ini tidak menerima kerusakan dan efek akibat serangan."
+    },
+    {
+     "name": "Potongan Iai",
+     "ability": false,
+     "cost": [
+      "Grass"
+     ],
+     "damage": "10",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "007/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019930.png"
+  },
+  {
+   "id": 19931,
+   "product": "MA7",
+   "name": "Grovyle",
+   "kind": "Stage 1",
+   "hp": 90,
+   "types": [
+    "Grass"
+   ],
+   "skills": [
+    {
+     "name": "Surya Pemotong",
+     "ability": false,
+     "cost": [
+      "Grass"
+     ],
+     "damage": "40",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "008/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019931.png"
+  },
+  {
+   "id": 19932,
+   "product": "MA7",
+   "name": "Sceptile ex",
+   "kind": "Stage 2",
+   "hp": 310,
+   "types": [
+    "Grass"
+   ],
+   "skills": [
+    {
+     "name": "Cakar Beracun",
+     "ability": false,
+     "cost": [
+      "Grass"
+     ],
+     "damage": "40",
+     "effect": "Ubah kondisi Pokémon Bertarung lawan menjadi Racun."
+    },
+    {
+     "name": "Assassin Blade",
+     "ability": false,
+     "cost": [
+      "Grass",
+      "Grass"
+     ],
+     "damage": "160+",
+     "effect": "Kerusakan yang diberikan bertambah sejumlah 50 untuk tiap Kondisi Khusus yang sedang dialami Pokémon Bertarung lawan."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "009/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019932.png"
+  },
+  {
+   "id": 19933,
+   "product": "MA7",
+   "name": "Surskit",
+   "kind": "basic",
+   "hp": 50,
+   "types": [
+    "Grass"
+   ],
+   "skills": [
+    {
+     "name": "Bertambah",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "",
+     "effect": "Pilih paling banyak 2 lembar Surskit dari Deck sendiri, lalu masukkan ke Cadangan. Kemudian, kocok Deck."
+    },
+    {
+     "name": "Gigitan Serangga",
+     "ability": false,
+     "cost": [
+      "Grass"
+     ],
+     "damage": "10",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "010/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019933.png"
+  },
+  {
+   "id": 19934,
+   "product": "MA7",
+   "name": "Masquerain",
+   "kind": "Stage 1",
+   "hp": 110,
+   "types": [
+    "Grass"
+   ],
+   "skills": [
+    {
+     "name": "Pola Garang",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "30",
+     "effect": "Pada giliran lawan berikutnya, Pokémon yang menerima serangan ini tidak dapat menggunakan serangan."
+    },
+    {
+     "name": "Bug Panic",
+     "ability": false,
+     "cost": [
+      "Grass"
+     ],
+     "damage": "50×",
+     "effect": "Balikkan 7 kartu dari bawah Deck sendiri sehingga sisi depannya menjadi menghadap ke atas, serangan ini memberikan kerusakan sejumlah 50 untuk tiap lembar Pokémon yang memiliki serangan Bug Panic yang ada di antaranya. Balikkan Pokémon yang sisi depannya dijadikan menghadap ke atas menjadi menghadap ke bawah, lalu kocok kembali ke Deck. Buang sisa kartu ke Trash."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "011/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019934.png"
+  },
+  {
+   "id": 19935,
+   "product": "MA7",
+   "name": "Cacnea",
+   "kind": "basic",
+   "hp": 70,
+   "types": [
+    "Grass"
+   ],
+   "skills": [
+    {
+     "name": "Menghempaskan",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "10+",
+     "effect": "Lempar koin 1 kali. Jika hasilnya sisi depan, kerusakan yang diberikan bertambah sejumlah 10."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "J",
+   "collector": "012/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019935.png"
+  },
+  {
+   "id": 19936,
+   "product": "MA7",
+   "name": "Cacturne",
+   "kind": "Stage 1",
+   "hp": 130,
+   "types": [
+    "Grass"
+   ],
+   "skills": [
+    {
+     "name": "Serangan Linear",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "",
+     "effect": "Serangan ini memberikan kerusakan sejumlah 30 kepada 1 Pokémon lawan. [Kelemahan dan Resistansi Pokémon Cadangan tidak mempengaruhi jumlah kerusakan.]"
+    },
+    {
+     "name": "Punish Needle",
+     "ability": false,
+     "cost": [
+      "Grass"
+     ],
+     "damage": "10+",
+     "effect": "Kerusakan yang diberikan bertambah sejumlah 50 untuk tiap Pokémon yang memiliki Ability di Arena lawan."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "J",
+   "collector": "013/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019936.png"
+  },
+  {
+   "id": 19937,
+   "product": "MA7",
+   "name": "Combee",
+   "kind": "basic",
+   "hp": 50,
+   "types": [
+    "Grass"
+   ],
+   "skills": [
+    {
+     "name": "Menghilang Mendadak",
+     "ability": false,
+     "cost": [
+      "Grass"
+     ],
+     "damage": "10",
+     "effect": "Kembalikan Pokémon ini dan semua kartu yang dikenakannya ke Kartu Pegangan."
+    },
+    {
+     "name": "Bug Panic",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "50×",
+     "effect": "Balikkan 7 kartu dari bawah Deck sendiri sehingga sisi depannya menjadi menghadap ke atas, serangan ini memberikan kerusakan sejumlah 50 untuk tiap lembar Pokémon yang memiliki serangan Bug Panic yang ada di antaranya. Balikkan Pokémon yang sisi depannya dijadikan menghadap ke atas menjadi menghadap ke bawah, lalu kocok kembali ke Deck. Buang sisa kartu ke Trash."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "014/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019937.png"
+  },
+  {
+   "id": 19938,
+   "product": "MA7",
+   "name": "Vespiquen",
+   "kind": "Stage 1",
+   "hp": 120,
+   "types": [
+    "Grass"
+   ],
+   "skills": [
+    {
+     "name": "Melubangi",
+     "ability": false,
+     "cost": [
+      "Grass"
+     ],
+     "damage": "40",
+     "effect": ""
+    },
+    {
+     "name": "Clean Hit",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "80+",
+     "effect": "Jika Pokémon Bertarung lawan adalah Pokémon Evolusi, kerusakan yang diberikan bertambah sejumlah 80."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "015/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019938.png"
+  },
+  {
+   "id": 19939,
+   "product": "MA7",
+   "name": "Shaymin",
+   "kind": "basic",
+   "hp": 80,
+   "types": [
+    "Grass"
+   ],
+   "skills": [
+    {
+     "name": "Lari Melewati",
+     "ability": false,
+     "cost": [
+      "Grass"
+     ],
+     "damage": "20",
+     "effect": "Serangan ini juga memberikan kerusakan sejumlah 20 kepada 1 Pokémon Cadangan lawan. [Kelemahan dan Resistansi Pokémon Cadangan tidak mempengaruhi jumlah kerusakan.]"
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "016/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019939.png"
+  },
+  {
+   "id": 19940,
+   "product": "MA7",
+   "name": "Karrablast",
+   "kind": "basic",
+   "hp": 70,
+   "types": [
+    "Grass"
+   ],
+   "skills": [
+    {
+     "name": "Menggerogot",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "20",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "017/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019940.png"
+  },
+  {
+   "id": 19941,
+   "product": "MA7",
+   "name": "Shelmet",
+   "kind": "basic",
+   "hp": 70,
+   "types": [
+    "Grass"
+   ],
+   "skills": [
+    {
+     "name": "Serangan Kejutan",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "30",
+     "effect": "Lempar koin 1 kali. Jika hasilnya sisi belakang, serangan ini gagal."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 3,
+   "mark": "J",
+   "collector": "018/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019941.png"
+  },
+  {
+   "id": 19942,
+   "product": "MA7",
+   "name": "Accelgor",
+   "kind": "Stage 1",
+   "hp": 100,
+   "types": [
+    "Grass"
+   ],
+   "skills": [
+    {
+     "name": "Sabetan Shinobi",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "50×",
+     "effect": "Serangan ini memberikan kerusakan sejumlah 50 untuk tiap Pokémon Evolusi di Arena lawan."
+    },
+    {
+     "name": "Menginvasi",
+     "ability": false,
+     "cost": [
+      "Grass",
+      "Grass"
+     ],
+     "damage": "70",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "019/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019942.png"
+  },
+  {
+   "id": 19943,
+   "product": "MA7",
+   "name": "Virizion",
+   "kind": "basic",
+   "hp": 120,
+   "types": [
+    "Grass"
+   ],
+   "skills": [
+    {
+     "name": "Double Draw",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "",
+     "effect": "Ambil 2 kartu dari atas Deck sendiri."
+    },
+    {
+     "name": "Solar Beam",
+     "ability": false,
+     "cost": [
+      "Grass",
+      "Grass",
+      "Colorless"
+     ],
+     "damage": "110",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "020/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019943.png"
+  },
+  {
+   "id": 19944,
+   "product": "MA7",
+   "name": "Wimpod",
+   "kind": "basic",
+   "hp": 70,
+   "types": [
+    "Grass"
+   ],
+   "skills": [
+    {
+     "name": "Pesimis",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Jika ada Pokémon {ex} di Arena lawan, Pokémon ini menjadi tidak membutuhkan Energi untuk Mundur."
+    },
+    {
+     "name": "Menyeruduk",
+     "ability": false,
+     "cost": [
+      "Grass"
+     ],
+     "damage": "10",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 3,
+   "mark": "J",
+   "collector": "021/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019944.png"
+  },
+  {
+   "id": 19945,
+   "product": "MA7",
+   "name": "Mega Golisopod ex",
+   "kind": "Stage 1",
+   "hp": 340,
+   "types": [
+    "Grass"
+   ],
+   "skills": [
+    {
+     "name": "Menghabisi",
+     "ability": false,
+     "cost": [
+      "Grass"
+     ],
+     "damage": "60+",
+     "effect": "Jika Pokémon Bertarung lawan memiliki Token Kerusakan, kerusakan yang diberikan bertambah sejumlah 160."
+    },
+    {
+     "name": "Quatro Hold",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "160",
+     "effect": "Pada giliran lawan berikutnya, Pokémon yang menerima serangan ini tidak dapat Mundur."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 3,
+   "mark": "J",
+   "collector": "022/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019945.png"
+  },
+  {
+   "id": 19946,
+   "product": "MA7",
+   "name": "Smoliv",
+   "kind": "basic",
+   "hp": 60,
+   "types": [
+    "Grass"
+   ],
+   "skills": [
+    {
+     "name": "Menyemprotkan Getah",
+     "ability": false,
+     "cost": [
+      "Grass"
+     ],
+     "damage": "20",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "023/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019946.png"
+  },
+  {
+   "id": 19947,
+   "product": "MA7",
+   "name": "Dolliv",
+   "kind": "Stage 1",
+   "hp": 90,
+   "types": [
+    "Grass"
+   ],
+   "skills": [
+    {
+     "name": "Leaf Step",
+     "ability": false,
+     "cost": [
+      "Grass"
+     ],
+     "damage": "40",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "024/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019947.png"
+  },
+  {
+   "id": 19948,
+   "product": "MA7",
+   "name": "Arboliva",
+   "kind": "Stage 2",
+   "hp": 150,
+   "types": [
+    "Grass"
+   ],
+   "skills": [
+    {
+     "name": "Oil Slip",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Dapat digunakan 1 kali pada giliran sendiri. Tukar Pokémon Bertarung lawan dengan Pokémon Cadangan. [Pokémon yang akan dimasukkan ke Arena Bertarung dipilih oleh lawan.]"
+    },
+    {
+     "name": "Mega Drain",
+     "ability": false,
+     "cost": [
+      "Grass",
+      "Colorless"
+     ],
+     "damage": "100",
+     "effect": "Pulihkan HP Pokémon ini sejumlah 30."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "J",
+   "collector": "025/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019948.png"
+  },
+  {
+   "id": 19949,
+   "product": "MA7",
+   "name": "Vulpix",
+   "kind": "basic",
+   "hp": 70,
+   "types": [
+    "Fire"
+   ],
+   "skills": [
+    {
+     "name": "Step Beruntun",
+     "ability": false,
+     "cost": [
+      "Fire"
+     ],
+     "damage": "20×",
+     "effect": "Lempar koin hingga hasilnya sisi belakang. Serangan ini memberikan kerusakan sejumlah 20 untuk tiap lemparan dengan hasil sisi depan."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Water",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "026/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019949.png"
+  },
+  {
+   "id": 19950,
+   "product": "MA7",
+   "name": "Ninetales",
+   "kind": "Stage 1",
+   "hp": 110,
+   "types": [
+    "Fire"
+   ],
+   "skills": [
+    {
+     "name": "Tipu Daya",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Jika jumlah Kartu Pegangan sendiri adalah 5 lembar, meskipun Pokémon ini KO, lawan tidak dapat mengambil Kartu Point."
+    },
+    {
+     "name": "Kobaran Api Penghangus",
+     "ability": false,
+     "cost": [
+      "Fire"
+     ],
+     "damage": "40",
+     "effect": "Ubah kondisi Pokémon Bertarung lawan menjadi Luka Bakar."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Water",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "027/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019950.png"
+  },
+  {
+   "id": 19951,
+   "product": "MA7",
+   "name": "Growlithe",
+   "kind": "basic",
+   "hp": 80,
+   "types": [
+    "Fire"
+   ],
+   "skills": [
+    {
+     "name": "Auman",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "",
+     "effect": "Tukar Pokémon Bertarung lawan dengan Pokémon Cadangan. [Pokémon yang akan dimasukkan ke Arena Bertarung dipilih oleh lawan.]"
+    },
+    {
+     "name": "Tendangan Belakang",
+     "ability": false,
+     "cost": [
+      "Fire",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "50",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Water",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "J",
+   "collector": "028/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019951.png"
+  },
+  {
+   "id": 19952,
+   "product": "MA7",
+   "name": "Arcanine",
+   "kind": "Stage 1",
+   "hp": 150,
+   "types": [
+    "Fire"
+   ],
+   "skills": [
+    {
+     "name": "Taring Antusias",
+     "ability": false,
+     "cost": [
+      "Fire",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "90+",
+     "effect": "Jika sisa Kartu Point lawan adalah 4 lembar atau kurang, kerusakan yang diberikan bertambah sejumlah 90."
+    },
+    {
+     "name": "Heat Tackle",
+     "ability": false,
+     "cost": [
+      "Fire",
+      "Fire",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "200",
+     "effect": "Pokémon ini juga menerima kerusakan sejumlah 50."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Water",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 4,
+   "mark": "J",
+   "collector": "029/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019952.png"
+  },
+  {
+   "id": 19953,
+   "product": "MA7",
+   "name": "Magmar",
+   "kind": "basic",
+   "hp": 90,
+   "types": [
+    "Fire"
+   ],
+   "skills": [
+    {
+     "name": "Mengumpulkan Kekuatan",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "",
+     "effect": "Pilih paling banyak 2 lembar Energi Dasar dari Deck sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan. Kemudian, kocok Deck."
+    },
+    {
+     "name": "Lidah Api",
+     "ability": false,
+     "cost": [
+      "Fire",
+      "Colorless"
+     ],
+     "damage": "30",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Water",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "J",
+   "collector": "030/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019953.png"
+  },
+  {
+   "id": 19954,
+   "product": "MA7",
+   "name": "Magmortar",
+   "kind": "Stage 1",
+   "hp": 140,
+   "types": [
+    "Fire"
+   ],
+   "skills": [
+    {
+     "name": "Buddy Boost",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Dapat digunakan 1 kali pada giliran sendiri. Pilih Energi Dasar {Api} dan Energi Dasar {Listrik} masing-masing paling banyak 1 lembar dari Kartu Pegangan sendiri, lalu kenakan sesukanya pada Electivire atau Magmortar sendiri."
+    },
+    {
+     "name": "Heat Stamp",
+     "ability": false,
+     "cost": [
+      "Fire",
+      "Fire",
+      "Colorless"
+     ],
+     "damage": "80",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Water",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 3,
+   "mark": "J",
+   "collector": "031/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019954.png"
+  },
+  {
+   "id": 19955,
+   "product": "MA7",
+   "name": "Torkoal",
+   "kind": "basic",
+   "hp": 130,
+   "types": [
+    "Fire"
+   ],
+   "skills": [
+    {
+     "name": "Kobaran Api Penghangus",
+     "ability": false,
+     "cost": [
+      "Fire",
+      "Colorless"
+     ],
+     "damage": "30",
+     "effect": "Ubah kondisi Pokémon Bertarung lawan menjadi Luka Bakar."
+    },
+    {
+     "name": "Ledakan Lidah Api",
+     "ability": false,
+     "cost": [
+      "Fire",
+      "Fire",
+      "Colorless"
+     ],
+     "damage": "120",
+     "effect": "Pada giliran sendiri berikutnya, Pokémon ini tidak dapat menggunakan Ledakan Lidah Api."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Water",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 3,
+   "mark": "J",
+   "collector": "032/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019955.png"
+  },
+  {
+   "id": 19956,
+   "product": "MA7",
+   "name": "Rotom Panas ex",
+   "kind": "basic",
+   "hp": 190,
+   "types": [
+    "Fire"
+   ],
+   "skills": [
+    {
+     "name": "Memanaskan Ulang",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "30×",
+     "effect": "Perlihatkan semua Energi Dasar {Api} yang ada di Trash sendiri ke lawan, serangan ini memberikan kerusakan sejumlah 30 untuk tiap lembarnya. Setelah itu, kocok kembali Energi yang telah diperlihatkan ke Deck."
+    },
+    {
+     "name": "Strong Flare",
+     "ability": false,
+     "cost": [
+      "Fire",
+      "Fire",
+      "Colorless"
+     ],
+     "damage": "170",
+     "effect": "Pilih 2 Energi yang dikenakan pada Pokémon ini, lalu buang ke Trash."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Water",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "033/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019956.png"
+  },
+  {
+   "id": 19957,
+   "product": "MA7",
+   "name": "Heatmor",
+   "kind": "basic",
+   "hp": 110,
+   "types": [
+    "Fire"
+   ],
+   "skills": [
+    {
+     "name": "Api Penghancur",
+     "ability": false,
+     "cost": [
+      "Fire"
+     ],
+     "damage": "30",
+     "effect": "Lempar koin 1 kali. Jika hasilnya sisi depan, pilih 1 Energi yang dikenakan pada Pokémon Bertarung lawan, lalu buang ke Trash."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Water",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "034/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019957.png"
+  },
+  {
+   "id": 19958,
+   "product": "MA7",
+   "name": "Squirtle",
+   "kind": "basic",
+   "hp": 80,
+   "types": [
+    "Water"
+   ],
+   "skills": [
+    {
+     "name": "Lontaran Air",
+     "ability": false,
+     "cost": [
+      "Water"
+     ],
+     "damage": "",
+     "effect": "Serangan ini memberikan kerusakan sejumlah 10 kepada 1 Pokémon lawan. [Kelemahan dan Resistansi Pokémon Cadangan tidak mempengaruhi jumlah kerusakan.]"
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Lightning",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "J",
+   "collector": "035/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019958.png"
+  },
+  {
+   "id": 19959,
+   "product": "MA7",
+   "name": "Wartortle",
+   "kind": "Stage 1",
+   "hp": 110,
+   "types": [
+    "Water"
+   ],
+   "skills": [
+    {
+     "name": "Sinar Gelembung",
+     "ability": false,
+     "cost": [
+      "Water",
+      "Water"
+     ],
+     "damage": "50",
+     "effect": "Lempar koin 1 kali. Jika hasilnya sisi depan, ubah kondisi Pokémon Bertarung lawan menjadi Lumpuh."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Lightning",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "J",
+   "collector": "036/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019959.png"
+  },
+  {
+   "id": 19960,
+   "product": "MA7",
+   "name": "Blastoise",
+   "kind": "Stage 2",
+   "hp": 170,
+   "types": [
+    "Water"
+   ],
+   "skills": [
+    {
+     "name": "Pompa Penambah Air",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Selama Pokémon ini ada di Arena, kerusakan akibat serangan yang digunakan oleh Pokémon {Air} sendiri kepada Pokémon Cadangan lawan bertambah sejumlah 30. Efek Ability ini tidak berlaku kelipatan."
+    },
+    {
+     "name": "Heavy Splash",
+     "ability": false,
+     "cost": [
+      "Water",
+      "Water",
+      "Water"
+     ],
+     "damage": "140",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Lightning",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 3,
+   "mark": "J",
+   "collector": "037/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019960.png"
+  },
+  {
+   "id": 19961,
+   "product": "MA7",
+   "name": "Wooper",
+   "kind": "basic",
+   "hp": 70,
+   "types": [
+    "Water"
+   ],
+   "skills": [
+    {
+     "name": "Tandukan Kepala",
+     "ability": false,
+     "cost": [
+      "Water"
+     ],
+     "damage": "20",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Lightning",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "038/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019961.png"
+  },
+  {
+   "id": 19962,
+   "product": "MA7",
+   "name": "Quagsire",
+   "kind": "Stage 1",
+   "hp": 130,
+   "types": [
+    "Water"
+   ],
+   "skills": [
+    {
+     "name": "Sundulan Semangat Membara",
+     "ability": false,
+     "cost": [
+      "Water"
+     ],
+     "damage": "20+",
+     "effect": "Pemain dapat memilih 1 lembar Semangat Membara Wake dari Kartu Pegangan sendiri, lalu memperlihatkannya ke lawan. Jika dilakukan, kerusakan yang diberikan bertambah sejumlah 120."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Lightning",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 3,
+   "mark": "J",
+   "collector": "039/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019962.png"
+  },
+  {
+   "id": 19963,
+   "product": "MA7",
+   "name": "Mantine",
+   "kind": "basic",
+   "hp": 110,
+   "types": [
+    "Water"
+   ],
+   "skills": [
+    {
+     "name": "Membangkitkan Ombak",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "",
+     "effect": "Kedua pemain masing-masing mengocok kembali semua Kartu Pegangan ke Deck. Setelah itu, kedua pemain masing-masing mengambil 4 kartu dari atas Deck."
+    },
+    {
+     "name": "Bubble Drain",
+     "ability": false,
+     "cost": [
+      "Water",
+      "Colorless"
+     ],
+     "damage": "30",
+     "effect": "Pulihkan HP Pokémon ini sejumlah 30."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Lightning",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "040/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019963.png"
+  },
+  {
+   "id": 19964,
+   "product": "MA7",
+   "name": "Kyogre",
+   "kind": "basic",
+   "hp": 150,
+   "types": [
+    "Water"
+   ],
+   "skills": [
+    {
+     "name": "Melawan Arus",
+     "ability": false,
+     "cost": [
+      "Water",
+      "Colorless"
+     ],
+     "damage": "40",
+     "effect": ""
+    },
+    {
+     "name": "Pusaran Mencamuk",
+     "ability": false,
+     "cost": [
+      "Water",
+      "Water",
+      "Colorless"
+     ],
+     "damage": "100",
+     "effect": "Jika Stadium yang pada namanya terdapat kata Legendaris ada di Arena, serangan ini juga memberikan kerusakan masing-masing sejumlah 50 kepada semua Pokémon Cadangan lawan. [Kelemahan dan Resistansi Pokémon Cadangan tidak mempengaruhi jumlah kerusakan.]"
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Lightning",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 3,
+   "mark": "J",
+   "collector": "041/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019964.png"
+  },
+  {
+   "id": 19965,
+   "product": "MA7",
+   "name": "Buizel",
+   "kind": "basic",
+   "hp": 70,
+   "types": [
+    "Water"
+   ],
+   "skills": [
+    {
+     "name": "Menuntun",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "",
+     "effect": "Pilih 1 lembar Supporter dari Deck sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan. Kemudian, kocok Deck."
+    },
+    {
+     "name": "Menggigit",
+     "ability": false,
+     "cost": [
+      "Water"
+     ],
+     "damage": "10",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Lightning",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "042/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019965.png"
+  },
+  {
+   "id": 19966,
+   "product": "MA7",
+   "name": "Floatzel ex",
+   "kind": "Stage 1",
+   "hp": 260,
+   "types": [
+    "Water"
+   ],
+   "skills": [
+    {
+     "name": "Hustle Screw",
+     "ability": false,
+     "cost": [
+      "Water",
+      "Colorless"
+     ],
+     "damage": "40+",
+     "effect": "Perlihatkan sesukanya Semangat Membara Wake dari Kartu Pegangan sendiri ke lawan, kerusakan yang diberikan bertambah sejumlah 100 untuk tiap lembarnya. Setelah itu, kocok kembali Semangat Membara Wake yang telah diperlihatkan ke Deck."
+    },
+    {
+     "name": "Melawan Arus",
+     "ability": false,
+     "cost": [
+      "Water",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "150",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Lightning",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "043/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019966.png"
+  },
+  {
+   "id": 19967,
+   "product": "MA7",
+   "name": "Frillish",
+   "kind": "basic",
+   "hp": 80,
+   "types": [
+    "Water"
+   ],
+   "skills": [
+    {
+     "name": "Mengait",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "10",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Lightning",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "J",
+   "collector": "044/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019967.png"
+  },
+  {
+   "id": 19968,
+   "product": "MA7",
+   "name": "Jellicent",
+   "kind": "Stage 1",
+   "hp": 120,
+   "types": [
+    "Water"
+   ],
+   "skills": [
+    {
+     "name": "Ambil ke Laut Dalam",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Dapat digunakan 1 kali pada giliran sendiri. Ambil 1 kartu dari atas Deck sendiri. Setelah itu, pemain dapat memilih 1 lembar Kartu Pegangan sendiri, lalu mengembalikannya ke bawah Deck."
+    },
+    {
+     "name": "Menepuk",
+     "ability": false,
+     "cost": [
+      "Water",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "100",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Lightning",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "J",
+   "collector": "045/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019968.png"
+  },
+  {
+   "id": 19969,
+   "product": "MA7",
+   "name": "Cryogonal",
+   "kind": "basic",
+   "hp": 90,
+   "types": [
+    "Water"
+   ],
+   "skills": [
+    {
+     "name": "Hujan Es",
+     "ability": false,
+     "cost": [
+      "Water",
+      "Water"
+     ],
+     "damage": "",
+     "effect": "Serangan ini memberikan kerusakan masing-masing sejumlah 20 kepada semua Pokémon lawan. [Kelemahan dan Resistansi Pokémon Cadangan tidak mempengaruhi jumlah kerusakan.]"
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Metal",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "046/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019969.png"
+  },
+  {
+   "id": 19970,
+   "product": "MA7",
+   "name": "Wishiwashi ex",
+   "kind": "basic",
+   "hp": 260,
+   "types": [
+    "Water"
+   ],
+   "skills": [
+    {
+     "name": "Ocean Gain",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Dapat digunakan 1 kali pada giliran sendiri jika Pokémon ini ada di Arena Bertarung. Pulihkan HP Pokémon ini sejumlah 50."
+    },
+    {
+     "name": "Hydro Splash",
+     "ability": false,
+     "cost": [
+      "Water",
+      "Water",
+      "Water",
+      "Colorless"
+     ],
+     "damage": "220",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Lightning",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 3,
+   "mark": "J",
+   "collector": "047/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019970.png"
+  },
+  {
+   "id": 19971,
+   "product": "MA7",
+   "name": "Electabuzz",
+   "kind": "basic",
+   "hp": 90,
+   "types": [
+    "Lightning"
+   ],
+   "skills": [
+    {
+     "name": "Memanggil Teman",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "",
+     "effect": "Pilih paling banyak 2 lembar Pokémon Basic dari Deck sendiri, lalu masukkan ke Cadangan. Kemudian, kocok Deck."
+    },
+    {
+     "name": "Tandukan Kepala",
+     "ability": false,
+     "cost": [
+      "Lightning",
+      "Lightning",
+      "Colorless"
+     ],
+     "damage": "60",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "J",
+   "collector": "048/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019971.png"
+  },
+  {
+   "id": 19972,
+   "product": "MA7",
+   "name": "Electivire",
+   "kind": "Stage 1",
+   "hp": 140,
+   "types": [
+    "Lightning"
+   ],
+   "skills": [
+    {
+     "name": "Menindih",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "30",
+     "effect": "Lempar koin 1 kali. Jika hasilnya sisi depan, ubah kondisi Pokémon Bertarung lawan menjadi Lumpuh."
+    },
+    {
+     "name": "Voltage Hammer",
+     "ability": false,
+     "cost": [
+      "Lightning",
+      "Lightning",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "60×",
+     "effect": "Buang sesukanya Energi Dasar yang dikenakan pada Pokémon ini ke Trash, serangan ini memberikan kerusakan sejumlah 60 untuk tiap lembarnya."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 3,
+   "mark": "J",
+   "collector": "049/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019972.png"
+  },
+  {
+   "id": 19973,
+   "product": "MA7",
+   "name": "Jolteon",
+   "kind": "Stage 1",
+   "hp": 110,
+   "types": [
+    "Lightning"
+   ],
+   "skills": [
+    {
+     "name": "Serudukan",
+     "ability": false,
+     "cost": [
+      "Lightning"
+     ],
+     "damage": "30",
+     "effect": ""
+    },
+    {
+     "name": "Ledakan Listrik",
+     "ability": false,
+     "cost": [
+      "Lightning",
+      "Lightning",
+      "Lightning"
+     ],
+     "damage": "220",
+     "effect": "Buang semua Energi yang dikenakan pada Pokémon ini ke Trash."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 0,
+   "mark": "J",
+   "collector": "050/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019973.png"
+  },
+  {
+   "id": 19974,
+   "product": "MA7",
+   "name": "Raikou ex",
+   "kind": "basic",
+   "hp": 200,
+   "types": [
+    "Lightning"
+   ],
+   "skills": [
+    {
+     "name": "Mengenakan Halilintar",
+     "ability": false,
+     "cost": [
+      "Lightning"
+     ],
+     "damage": "",
+     "effect": "Serangan ini juga dapat digunakan pada giliran pertama Pemain Pertama. Pilih 1 lembar Energi dari Deck sendiri, lalu kenakan pada Pokémon ini. Kemudian, kocok Deck."
+    },
+    {
+     "name": "Power Rush",
+     "ability": false,
+     "cost": [
+      "Lightning",
+      "Lightning",
+      "Colorless"
+     ],
+     "damage": "200",
+     "effect": "Lempar koin 1 kali. Jika hasilnya sisi belakang, pada giliran sendiri berikutnya, Pokémon ini tidak dapat menggunakan serangan."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 0,
+   "mark": "J",
+   "collector": "051/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019974.png"
+  },
+  {
+   "id": 19975,
+   "product": "MA7",
+   "name": "Rotom",
+   "kind": "basic",
+   "hp": 80,
+   "types": [
+    "Lightning"
+   ],
+   "skills": [
+    {
+     "name": "Sengatan Listrik",
+     "ability": false,
+     "cost": [
+      "Lightning",
+      "Colorless"
+     ],
+     "damage": "50",
+     "effect": "Lempar koin 1 kali. Jika hasilnya sisi depan, ubah kondisi Pokémon Bertarung lawan menjadi Lumpuh."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "052/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019975.png"
+  },
+  {
+   "id": 19976,
+   "product": "MA7",
+   "name": "Thundurus",
+   "kind": "basic",
+   "hp": 120,
+   "types": [
+    "Lightning"
+   ],
+   "skills": [
+    {
+     "name": "Inkarnasi Bersatu Padu",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Jika ada Tornadus, Thundurus, Landorus, dan Enamorus di Arena sendiri, Pokémon ini menjadi tidak membutuhkan Energi {Bening} untuk menggunakan serangan."
+    },
+    {
+     "name": "Thunder Edge",
+     "ability": false,
+     "cost": [
+      "Lightning",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "90",
+     "effect": "Kerusakan akibat serangan ini tidak terpengaruh oleh efek yang sedang dialami Pokémon Bertarung lawan."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "053/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019976.png"
+  },
+  {
+   "id": 19977,
+   "product": "MA7",
+   "name": "Oricorio",
+   "kind": "basic",
+   "hp": 90,
+   "types": [
+    "Lightning"
+   ],
+   "skills": [
+    {
+     "name": "Tarian Sambutan",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "",
+     "effect": "Lihat Kartu Pegangan lawan, pilih paling banyak 3 lembar Pokémon Basic di antaranya, lalu masukkan ke Cadangan lawan."
+    },
+    {
+     "name": "Berpijar-pijar",
+     "ability": false,
+     "cost": [
+      "Lightning"
+     ],
+     "damage": "30",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "054/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019977.png"
+  },
+  {
+   "id": 19978,
+   "product": "MA7",
+   "name": "Pincurchin",
+   "kind": "basic",
+   "hp": 80,
+   "types": [
+    "Lightning"
+   ],
+   "skills": [
+    {
+     "name": "Energy Crush",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "20×",
+     "effect": "Serangan ini memberikan kerusakan sejumlah 20 untuk tiap Energi yang dikenakan pada semua Pokémon lawan."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "055/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019978.png"
+  },
+  {
+   "id": 19979,
+   "product": "MA7",
+   "name": "Pawmi",
+   "kind": "basic",
+   "hp": 50,
+   "types": [
+    "Lightning"
+   ],
+   "skills": [
+    {
+     "name": "Quick Draw",
+     "ability": false,
+     "cost": [
+      "Lightning",
+      "Lightning"
+     ],
+     "damage": "30",
+     "effect": "Ambil 1 kartu dari atas Deck sendiri."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "056/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019979.png"
+  },
+  {
+   "id": 19980,
+   "product": "MA7",
+   "name": "Pawmi",
+   "kind": "basic",
+   "hp": 60,
+   "types": [
+    "Lightning"
+   ],
+   "skills": [
+    {
+     "name": "Serangan Cepat",
+     "ability": false,
+     "cost": [
+      "Lightning"
+     ],
+     "damage": "10+",
+     "effect": "Lempar koin 1 kali. Jika hasilnya sisi depan, kerusakan yang diberikan bertambah sejumlah 20."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "057/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019980.png"
+  },
+  {
+   "id": 19981,
+   "product": "MA7",
+   "name": "Pawmo",
+   "kind": "Stage 1",
+   "hp": 90,
+   "types": [
+    "Lightning"
+   ],
+   "skills": [
+    {
+     "name": "Electro Ball",
+     "ability": false,
+     "cost": [
+      "Lightning"
+     ],
+     "damage": "40",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "058/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019981.png"
+  },
+  {
+   "id": 19982,
+   "product": "MA7",
+   "name": "Pawmo",
+   "kind": "Stage 1",
+   "hp": 90,
+   "types": [
+    "Lightning"
+   ],
+   "skills": [
+    {
+     "name": "Assault Bolt",
+     "ability": false,
+     "cost": [
+      "Lightning",
+      "Lightning"
+     ],
+     "damage": "50+",
+     "effect": "Jika Pokémon Bertarung lawan mengenakan Pokémon Tool, kerusakan yang diberikan bertambah sejumlah 80."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "059/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019982.png"
+  },
+  {
+   "id": 19983,
+   "product": "MA7",
+   "name": "Pawmot",
+   "kind": "Stage 2",
+   "hp": 130,
+   "types": [
+    "Lightning"
+   ],
+   "skills": [
+    {
+     "name": "Dua Serangan Beruntun",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Pokémon ini dapat menggunakan serangan 2 kali berturut-turut. (Jika Pokémon Bertarung lawan KO akibat serangan pertama, gunakan serangan kedua setelah Pokémon Bertarung berikutnya masuk.)"
+    },
+    {
+     "name": "Mach Bolt",
+     "ability": false,
+     "cost": [
+      "Lightning",
+      "Lightning"
+     ],
+     "damage": "100",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "060/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019983.png"
+  },
+  {
+   "id": 19984,
+   "product": "MA7",
+   "name": "Pawmot",
+   "kind": "Stage 2",
+   "hp": 150,
+   "types": [
+    "Lightning"
+   ],
+   "skills": [
+    {
+     "name": "Sentuhan Pembangkit Listrik",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Dapat digunakan 1 kali pada giliran sendiri. Pilih 1 lembar Energi Dasar {Listrik} dari Trash sendiri, lalu kenakan pada Pokémon sendiri."
+    },
+    {
+     "name": "Pukulan Listrik",
+     "ability": false,
+     "cost": [
+      "Lightning",
+      "Colorless"
+     ],
+     "damage": "100",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "061/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019984.png"
+  },
+  {
+   "id": 19985,
+   "product": "MA7",
+   "name": "Wattrel",
+   "kind": "basic",
+   "hp": 60,
+   "types": [
+    "Lightning"
+   ],
+   "skills": [
+    {
+     "name": "Gerakan Cepat",
+     "ability": false,
+     "cost": [
+      "Lightning"
+     ],
+     "damage": "10",
+     "effect": "Lempar koin 1 kali. Jika hasilnya sisi depan, pada giliran lawan berikutnya, Pokémon ini tidak menerima kerusakan dan efek akibat serangan."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Lightning",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Fighting",
+     "value": "-30"
+    }
+   ],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "062/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019985.png"
+  },
+  {
+   "id": 19986,
+   "product": "MA7",
+   "name": "Kilowattrel",
+   "kind": "Stage 1",
+   "hp": 120,
+   "types": [
+    "Lightning"
+   ],
+   "skills": [
+    {
+     "name": "Menggempur",
+     "ability": false,
+     "cost": [
+      "Lightning"
+     ],
+     "damage": "30+",
+     "effect": "Jika pada giliran ini, Pokémon ini berevolusi dari Wattrel, kerusakan yang diberikan bertambah sejumlah 90."
+    },
+    {
+     "name": "Terbang Cepat",
+     "ability": false,
+     "cost": [
+      "Lightning",
+      "Colorless"
+     ],
+     "damage": "70",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Lightning",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Fighting",
+     "value": "-30"
+    }
+   ],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "063/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019986.png"
+  },
+  {
+   "id": 19987,
+   "product": "MA7",
+   "name": "Miraidon",
+   "kind": "basic",
+   "hp": 120,
+   "types": [
+    "Lightning"
+   ],
+   "skills": [
+    {
+     "name": "Cakar Penyayat",
+     "ability": false,
+     "cost": [
+      "Lightning",
+      "Colorless"
+     ],
+     "damage": "50",
+     "effect": ""
+    },
+    {
+     "name": "Flash Bolt",
+     "ability": false,
+     "cost": [
+      "Lightning",
+      "Lightning",
+      "Colorless"
+     ],
+     "damage": "120",
+     "effect": "Pada giliran sendiri berikutnya, Pokémon ini tidak dapat menggunakan Flash Bolt."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "064/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019987.png"
+  },
+  {
+   "id": 19988,
+   "product": "MA7",
+   "name": "Drowzee",
+   "kind": "basic",
+   "hp": 80,
+   "types": [
+    "Psychic"
+   ],
+   "skills": [
+    {
+     "name": "Tumbuk",
+     "ability": false,
+     "cost": [
+      "Psychic"
+     ],
+     "damage": "20",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Darkness",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Fighting",
+     "value": "-30"
+    }
+   ],
+   "retreat": 2,
+   "mark": "J",
+   "collector": "065/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019988.png"
+  },
+  {
+   "id": 19989,
+   "product": "MA7",
+   "name": "Hypno",
+   "kind": "Stage 1",
+   "hp": 120,
+   "types": [
+    "Psychic"
+   ],
+   "skills": [
+    {
+     "name": "Mind Ruler",
+     "ability": false,
+     "cost": [
+      "Psychic"
+     ],
+     "damage": "20×",
+     "effect": "Serangan ini memberikan kerusakan sejumlah 20 untuk tiap lembar Kartu Pegangan lawan."
+    },
+    {
+     "name": "Aura Hipnotis",
+     "ability": false,
+     "cost": [
+      "Psychic",
+      "Colorless"
+     ],
+     "damage": "50",
+     "effect": "Ubah kondisi Pokémon Bertarung lawan menjadi Tidur."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Darkness",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Fighting",
+     "value": "-30"
+    }
+   ],
+   "retreat": 2,
+   "mark": "J",
+   "collector": "066/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019989.png"
+  },
+  {
+   "id": 19990,
+   "product": "MA7",
+   "name": "Natu",
+   "kind": "basic",
+   "hp": 50,
+   "types": [
+    "Psychic"
+   ],
+   "skills": [
+    {
+     "name": "Pandangan Garang",
+     "ability": false,
+     "cost": [
+      "Psychic"
+     ],
+     "damage": "",
+     "effect": "Pada giliran lawan berikutnya, kerusakan akibat serangan yang digunakan oleh Pokémon yang menerima serangan ini berkurang sejumlah 30."
+    },
+    {
+     "name": "Mengepak",
+     "ability": false,
+     "cost": [
+      "Psychic"
+     ],
+     "damage": "10",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Darkness",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Fighting",
+     "value": "-30"
+    }
+   ],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "067/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019990.png"
+  },
+  {
+   "id": 19991,
+   "product": "MA7",
+   "name": "Xatu",
+   "kind": "Stage 1",
+   "hp": 100,
+   "types": [
+    "Psychic"
+   ],
+   "skills": [
+    {
+     "name": "Energy Leap",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Dapat digunakan 1 kali pada giliran sendiri saat memasukkan kartu ini dari Kartu Pegangan untuk melakukan evolusi. Lihat Kartu Pegangan lawan, pilih 1 lembar Energi di antaranya, lalu kenakan pada Pokémon lawan."
+    },
+    {
+     "name": "Psikis",
+     "ability": false,
+     "cost": [
+      "Psychic",
+      "Colorless"
+     ],
+     "damage": "20+",
+     "effect": "Kerusakan yang diberikan bertambah sejumlah 40 untuk tiap Energi yang dikenakan pada Pokémon Bertarung lawan."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Darkness",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Fighting",
+     "value": "-30"
+    }
+   ],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "068/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019991.png"
+  },
+  {
+   "id": 19992,
+   "product": "MA7",
+   "name": "Meditite",
+   "kind": "basic",
+   "hp": 70,
+   "types": [
+    "Psychic"
+   ],
+   "skills": [
+    {
+     "name": "Chop",
+     "ability": false,
+     "cost": [
+      "Psychic"
+     ],
+     "damage": "20",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Darkness",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Fighting",
+     "value": "-30"
+    }
+   ],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "069/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019992.png"
+  },
+  {
+   "id": 19993,
+   "product": "MA7",
+   "name": "Medicham",
+   "kind": "Stage 1",
+   "hp": 120,
+   "types": [
+    "Psychic"
+   ],
+   "skills": [
+    {
+     "name": "Kekuatan Yoga",
+     "ability": false,
+     "cost": [
+      "Psychic"
+     ],
+     "damage": "",
+     "effect": "Letakkan sejumlah 3 Token Kerusakan pada Pokémon lawan sesukanya."
+    },
+    {
+     "name": "Guts Fight",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "140",
+     "effect": "Pokémon ini juga menerima kerusakan sejumlah 20."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Darkness",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Fighting",
+     "value": "-30"
+    }
+   ],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "070/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019993.png"
+  },
+  {
+   "id": 19994,
+   "product": "MA7",
+   "name": "Mega Absol Z ex",
+   "kind": "basic",
+   "hp": 270,
+   "types": [
+    "Psychic"
+   ],
+   "skills": [
+    {
+     "name": "Bloody Fear",
+     "ability": false,
+     "cost": [
+      "Psychic",
+      "Psychic",
+      "Colorless"
+     ],
+     "damage": "160",
+     "effect": "Pada giliran lawan berikutnya, lawan tidak dapat mengenakan Energi Spesial maupun memasukkan Stadium dari Kartu Pegangan."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Darkness",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Fighting",
+     "value": "-30"
+    }
+   ],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "071/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019994.png"
+  },
+  {
+   "id": 19995,
+   "product": "MA7",
+   "name": "Giratina",
+   "kind": "basic",
+   "hp": 130,
+   "types": [
+    "Psychic"
+   ],
+   "skills": [
+    {
+     "name": "Chaos Crawler",
+     "ability": false,
+     "cost": [
+      "Psychic",
+      "Psychic",
+      "Colorless"
+     ],
+     "damage": "120",
+     "effect": "Pada giliran lawan berikutnya, Pokémon ini tidak menerima kerusakan akibat serangan. Jika pada giliran sendiri sebelumnya, Pokémon sendiri telah menggunakan Chaos Crawler, serangan ini tidak dapat digunakan."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Darkness",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Fighting",
+     "value": "-30"
+    }
+   ],
+   "retreat": 3,
+   "mark": "J",
+   "collector": "072/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019995.png"
+  },
+  {
+   "id": 19996,
+   "product": "MA7",
+   "name": "Sigilyph ex",
+   "kind": "basic",
+   "hp": 210,
+   "types": [
+    "Psychic"
+   ],
+   "skills": [
+    {
+     "name": "Mega Protector",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Pokémon ini tidak menerima kerusakan akibat serangan dari Pokémon Evolusi Mega {ex} lawan."
+    },
+    {
+     "name": "Power Cyclone",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "140",
+     "effect": "Pilih 1 Energi yang dikenakan pada Pokémon ini, lalu pindahkan ke Pokémon Cadangan."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Darkness",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Fighting",
+     "value": "-30"
+    }
+   ],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "073/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019996.png"
+  },
+  {
+   "id": 19997,
+   "product": "MA7",
+   "name": "Golett",
+   "kind": "basic",
+   "hp": 90,
+   "types": [
+    "Psychic"
+   ],
+   "skills": [
+    {
+     "name": "Memukul",
+     "ability": false,
+     "cost": [
+      "Psychic",
+      "Psychic"
+     ],
+     "damage": "50",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Darkness",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Fighting",
+     "value": "-30"
+    }
+   ],
+   "retreat": 3,
+   "mark": "J",
+   "collector": "074/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019997.png"
+  },
+  {
+   "id": 19998,
+   "product": "MA7",
+   "name": "Mega Golurk ex",
+   "kind": "Stage 1",
+   "hp": 350,
+   "types": [
+    "Psychic"
+   ],
+   "skills": [
+    {
+     "name": "Batasan Aktivasi",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Pokémon ini hanya dapat menggunakan serangan saat Kartu Pegangan sendiri jumlahnya 10 lembar atau lebih."
+    },
+    {
+     "name": "Goliath Punch",
+     "ability": false,
+     "cost": [
+      "Psychic",
+      "Psychic"
+     ],
+     "damage": "300",
+     "effect": "Pokémon ini juga menerima kerusakan sejumlah 30."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Darkness",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Fighting",
+     "value": "-30"
+    }
+   ],
+   "retreat": 3,
+   "mark": "J",
+   "collector": "075/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019998.png"
+  },
+  {
+   "id": 19999,
+   "product": "MA7",
+   "name": "Meloetta",
+   "kind": "basic",
+   "hp": 90,
+   "types": [
+    "Psychic"
+   ],
+   "skills": [
+    {
+     "name": "Nyanyian Sambutan",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "",
+     "effect": "Pilih paling banyak 3 lembar Pokémon Basic dari Deck sendiri, lalu masukkan ke Cadangan. Kemudian, kocok Deck."
+    },
+    {
+     "name": "Mengecoh",
+     "ability": false,
+     "cost": [
+      "Psychic",
+      "Colorless"
+     ],
+     "damage": "30",
+     "effect": "Ubah kondisi Pokémon Bertarung lawan menjadi Pusing."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Darkness",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Fighting",
+     "value": "-30"
+    }
+   ],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "076/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019999.png"
+  },
+  {
+   "id": 20000,
+   "product": "MA7",
+   "name": "Oranguru",
+   "kind": "basic",
+   "hp": 120,
+   "types": [
+    "Psychic"
+   ],
+   "skills": [
+    {
+     "name": "Tumbangkan",
+     "ability": false,
+     "cost": [
+      "Psychic"
+     ],
+     "damage": "20",
+     "effect": ""
+    },
+    {
+     "name": "Perintah Bijaksana",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "60×",
+     "effect": "Serangan ini memberikan kerusakan sejumlah 60 untuk tiap Pokémon Evolusi Mega {ex} di Cadangan sendiri."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Darkness",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Fighting",
+     "value": "-30"
+    }
+   ],
+   "retreat": 2,
+   "mark": "J",
+   "collector": "077/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020000.png"
+  },
+  {
+   "id": 20001,
+   "product": "MA7",
+   "name": "Hatenna",
+   "kind": "basic",
+   "hp": 60,
+   "types": [
+    "Psychic"
+   ],
+   "skills": [
+    {
+     "name": "Penglihatan Masa Depan",
+     "ability": false,
+     "cost": [
+      "Psychic"
+     ],
+     "damage": "",
+     "effect": "Lihat 3 kartu dari atas Deck sendiri atau lawan, tukar urutan kartu sesukanya, lalu kembalikan ke atas Deck."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Darkness",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Fighting",
+     "value": "-30"
+    }
+   ],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "078/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020001.png"
+  },
+  {
+   "id": 20002,
+   "product": "MA7",
+   "name": "Hattrem",
+   "kind": "Stage 1",
+   "hp": 90,
+   "types": [
+    "Psychic"
+   ],
+   "skills": [
+    {
+     "name": "Menampar Dua Kali",
+     "ability": false,
+     "cost": [
+      "Psychic"
+     ],
+     "damage": "30×",
+     "effect": "Lempar koin 2 kali. Serangan ini memberikan kerusakan sejumlah 30 untuk tiap lemparan dengan hasil sisi depan."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Darkness",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Fighting",
+     "value": "-30"
+    }
+   ],
+   "retreat": 2,
+   "mark": "J",
+   "collector": "079/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020002.png"
+  },
+  {
+   "id": 20003,
+   "product": "MA7",
+   "name": "Hatterene",
+   "kind": "Stage 2",
+   "hp": 150,
+   "types": [
+    "Psychic"
+   ],
+   "skills": [
+    {
+     "name": "Sinar Psikedelik",
+     "ability": false,
+     "cost": [
+      "Psychic"
+     ],
+     "damage": "40",
+     "effect": "Ubah kondisi Pokémon Bertarung lawan menjadi Pusing."
+    },
+    {
+     "name": "Magic Tentacle",
+     "ability": false,
+     "cost": [
+      "Psychic",
+      "Psychic"
+     ],
+     "damage": "100+",
+     "effect": "Buang kartu masing-masing 1 lembar dari atas Deck kedua pemain ke Trash, kerusakan yang diberikan bertambah sejumlah 100 untuk tiap lembar Trainer yang ada di antaranya."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Darkness",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Fighting",
+     "value": "-30"
+    }
+   ],
+   "retreat": 2,
+   "mark": "J",
+   "collector": "080/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020003.png"
+  },
+  {
+   "id": 20004,
+   "product": "MA7",
+   "name": "Enamorus",
+   "kind": "basic",
+   "hp": 120,
+   "types": [
+    "Psychic"
+   ],
+   "skills": [
+    {
+     "name": "Inkarnasi Bersatu Padu",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Jika ada Tornadus, Thundurus, Landorus, dan Enamorus di Arena sendiri, Pokémon ini menjadi tidak membutuhkan Energi {Bening} untuk menggunakan serangan."
+    },
+    {
+     "name": "Rising Heart",
+     "ability": false,
+     "cost": [
+      "Psychic",
+      "Psychic",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "100+",
+     "effect": "Jika Pokémon Bertarung lawan adalah Pokémon {ex}, kerusakan yang diberikan bertambah sejumlah 100."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Metal",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "081/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020004.png"
+  },
+  {
+   "id": 20005,
+   "product": "MA7",
+   "name": "Sandshrew",
+   "kind": "basic",
+   "hp": 60,
+   "types": [
+    "Fighting"
+   ],
+   "skills": [
+    {
+     "name": "Kebangkitan",
+     "ability": false,
+     "cost": [
+      "Fighting"
+     ],
+     "damage": "",
+     "effect": "Pilih 1 kartu dari Deck sendiri yang merupakan evolusi dari Pokémon ini, lalu letakkan pada Pokémon ini untuk melakukan evolusi. Kemudian, kocok Deck."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Grass",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "082/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020005.png"
+  },
+  {
+   "id": 20006,
+   "product": "MA7",
+   "name": "Sandslash",
+   "kind": "Stage 1",
+   "hp": 110,
+   "types": [
+    "Fighting"
+   ],
+   "skills": [
+    {
+     "name": "Jarum Serangan Balasan",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Saat Pokémon ini ada di Arena Bertarung dan menerima kerusakan akibat serangan dari Pokémon lawan, letakkan 3 Token Kerusakan pada Pokémon yang telah menggunakan serangan."
+    },
+    {
+     "name": "Cakar Penggali Lubang",
+     "ability": false,
+     "cost": [
+      "Fighting"
+     ],
+     "damage": "60",
+     "effect": "Buang 1 kartu dari atas Deck lawan ke Trash."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Grass",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "083/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020006.png"
+  },
+  {
+   "id": 20007,
+   "product": "MA7",
+   "name": "Machop",
+   "kind": "basic",
+   "hp": 80,
+   "types": [
+    "Fighting"
+   ],
+   "skills": [
+    {
+     "name": "Memukul",
+     "ability": false,
+     "cost": [
+      "Fighting"
+     ],
+     "damage": "10",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Psychic",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "J",
+   "collector": "084/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020007.png"
+  },
+  {
+   "id": 20008,
+   "product": "MA7",
+   "name": "Machoke",
+   "kind": "Stage 1",
+   "hp": 110,
+   "types": [
+    "Fighting"
+   ],
+   "skills": [
+    {
+     "name": "Kepalan Tinju",
+     "ability": false,
+     "cost": [
+      "Fighting"
+     ],
+     "damage": "30",
+     "effect": ""
+    },
+    {
+     "name": "Hantaman Penuh Tenaga",
+     "ability": false,
+     "cost": [
+      "Fighting",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "80",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Psychic",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 3,
+   "mark": "J",
+   "collector": "085/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020008.png"
+  },
+  {
+   "id": 20009,
+   "product": "MA7",
+   "name": "Machamp",
+   "kind": "Stage 2",
+   "hp": 180,
+   "types": [
+    "Fighting"
+   ],
+   "skills": [
+    {
+     "name": "Lengan Terlatih",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Kerusakan akibat serangan yang digunakan oleh Pokémon ini tidak terpengaruh oleh Resistansi dan efek yang sedang dialami Pokémon Bertarung lawan."
+    },
+    {
+     "name": "Guts Fight",
+     "ability": false,
+     "cost": [
+      "Fighting",
+      "Colorless",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "250",
+     "effect": "Pokémon ini juga menerima kerusakan sejumlah 20."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Psychic",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 3,
+   "mark": "J",
+   "collector": "086/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020009.png"
+  },
+  {
+   "id": 20010,
+   "product": "MA7",
+   "name": "Onix",
+   "kind": "basic",
+   "hp": 120,
+   "types": [
+    "Fighting"
+   ],
+   "skills": [
+    {
+     "name": "Guard Press",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "80",
+     "effect": "Pada giliran lawan berikutnya, kerusakan akibat serangan yang diterima Pokémon ini berkurang sejumlah 30."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Grass",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 4,
+   "mark": "J",
+   "collector": "087/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020010.png"
+  },
+  {
+   "id": 20011,
+   "product": "MA7",
+   "name": "Steelix",
+   "kind": "Stage 1",
+   "hp": 190,
+   "types": [
+    "Fighting"
+   ],
+   "skills": [
+    {
+     "name": "Armor Berkepadatan Tinggi",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Jika HP Pokémon ini masih penuh, kerusakan akibat serangan dari Pokémon lawan yang diterima Pokémon ini berkurang sejumlah 60."
+    },
+    {
+     "name": "Hard Swing",
+     "ability": false,
+     "cost": [
+      "Fighting",
+      "Fighting",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "150",
+     "effect": "Kerusakan akibat serangan ini tidak terpengaruh oleh Resistansi."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Grass",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 4,
+   "mark": "J",
+   "collector": "088/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020011.png"
+  },
+  {
+   "id": 20012,
+   "product": "MA7",
+   "name": "Hitmontop",
+   "kind": "basic",
+   "hp": 100,
+   "types": [
+    "Fighting"
+   ],
+   "skills": [
+    {
+     "name": "Tendangan Tidak Teratur",
+     "ability": false,
+     "cost": [
+      "Fighting"
+     ],
+     "damage": "10×",
+     "effect": "Lempar koin 3 kali. Serangan ini memberikan kerusakan sejumlah 10 untuk tiap lemparan dengan hasil sisi depan."
+    },
+    {
+     "name": "Guts Fight",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "60",
+     "effect": "Pokémon ini juga menerima kerusakan sejumlah 20."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Psychic",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "089/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020012.png"
+  },
+  {
+   "id": 20013,
+   "product": "MA7",
+   "name": "Trapinch",
+   "kind": "basic",
+   "hp": 70,
+   "types": [
+    "Fighting"
+   ],
+   "skills": [
+    {
+     "name": "Menggerogoti Gunung",
+     "ability": false,
+     "cost": [
+      "Fighting",
+      "Colorless"
+     ],
+     "damage": "20",
+     "effect": "Buang 1 kartu dari atas Deck lawan ke Trash."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Grass",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "090/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020013.png"
+  },
+  {
+   "id": 20014,
+   "product": "MA7",
+   "name": "Barboach",
+   "kind": "basic",
+   "hp": 60,
+   "types": [
+    "Fighting"
+   ],
+   "skills": [
+    {
+     "name": "Melompat Berkeliling",
+     "ability": false,
+     "cost": [
+      "Fighting"
+     ],
+     "damage": "20",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Grass",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "091/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020014.png"
+  },
+  {
+   "id": 20015,
+   "product": "MA7",
+   "name": "Whiscash",
+   "kind": "Stage 1",
+   "hp": 130,
+   "types": [
+    "Fighting"
+   ],
+   "skills": [
+    {
+     "name": "Guncangan Besar",
+     "ability": false,
+     "cost": [
+      "Fighting",
+      "Colorless"
+     ],
+     "damage": "180",
+     "effect": "Buang Stadium yang ada di Arena ke Trash. Jika tidak dapat membuangnya ke Trash, serangan ini gagal."
+    },
+    {
+     "name": "Mud Shot",
+     "ability": false,
+     "cost": [
+      "Fighting",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "100",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Grass",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 3,
+   "mark": "J",
+   "collector": "092/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020015.png"
+  },
+  {
+   "id": 20016,
+   "product": "MA7",
+   "name": "Groudon",
+   "kind": "basic",
+   "hp": 150,
+   "types": [
+    "Fighting"
+   ],
+   "skills": [
+    {
+     "name": "Tenaga Super",
+     "ability": false,
+     "cost": [
+      "Fighting",
+      "Colorless"
+     ],
+     "damage": "40",
+     "effect": ""
+    },
+    {
+     "name": "Daratan Mencamuk",
+     "ability": false,
+     "cost": [
+      "Fighting",
+      "Fighting",
+      "Colorless"
+     ],
+     "damage": "100+",
+     "effect": "Jika Stadium yang pada namanya terdapat kata Legendaris ada di Arena, kerusakan yang diberikan bertambah sejumlah 170."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Grass",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 4,
+   "mark": "J",
+   "collector": "093/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020016.png"
+  },
+  {
+   "id": 20017,
+   "product": "MA7",
+   "name": "Riolu",
+   "kind": "basic",
+   "hp": 80,
+   "types": [
+    "Fighting"
+   ],
+   "skills": [
+    {
+     "name": "Tendangan Belakang",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "30",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Psychic",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "J",
+   "collector": "094/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020017.png"
+  },
+  {
+   "id": 20018,
+   "product": "MA7",
+   "name": "Throh",
+   "kind": "basic",
+   "hp": 130,
+   "types": [
+    "Fighting"
+   ],
+   "skills": [
+    {
+     "name": "Lemparan Melingkar",
+     "ability": false,
+     "cost": [
+      "Fighting"
+     ],
+     "damage": "20",
+     "effect": "Tukar Pokémon Bertarung lawan dengan Pokémon Cadangan. [Pokémon yang akan dimasukkan ke Arena Bertarung dipilih oleh lawan.]"
+    },
+    {
+     "name": "Guts Fight",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "110",
+     "effect": "Pokémon ini juga menerima kerusakan sejumlah 20."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Psychic",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 3,
+   "mark": "J",
+   "collector": "095/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020018.png"
+  },
+  {
+   "id": 20019,
+   "product": "MA7",
+   "name": "Landorus",
+   "kind": "basic",
+   "hp": 130,
+   "types": [
+    "Fighting"
+   ],
+   "skills": [
+    {
+     "name": "Inkarnasi Bersatu Padu",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Jika ada Tornadus, Thundurus, Landorus, dan Enamorus di Arena sendiri, Pokémon ini menjadi tidak membutuhkan Energi {Bening} untuk menggunakan serangan."
+    },
+    {
+     "name": "Gaia Crush",
+     "ability": false,
+     "cost": [
+      "Fighting",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "110",
+     "effect": "Buang Stadium yang ada di Arena ke Trash."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Grass",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "J",
+   "collector": "096/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020019.png"
+  },
+  {
+   "id": 20020,
+   "product": "MA7",
+   "name": "Hawlucha",
+   "kind": "basic",
+   "hp": 80,
+   "types": [
+    "Fighting"
+   ],
+   "skills": [
+    {
+     "name": "Dukungan Bergejolak",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Selama Pokémon ini ada di Arena, Energi yang dibutuhkan oleh Pokémon sendiri untuk menggunakan serangan Guts Fight berkurang 1 Energi {Bening}."
+    },
+    {
+     "name": "Menohok",
+     "ability": false,
+     "cost": [
+      "Fighting",
+      "Colorless"
+     ],
+     "damage": "40",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Psychic",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "097/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020020.png"
+  },
+  {
+   "id": 20021,
+   "product": "MA7",
+   "name": "Falinks",
+   "kind": "basic",
+   "hp": 90,
+   "types": [
+    "Fighting"
+   ],
+   "skills": [
+    {
+     "name": "Formasi Bersatu Padu",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Dapat digunakan 1 kali pada giliran sendiri jika Pokémon ini ada di Arena Bertarung. Kenakan Energi Dasar {Petarung} masing-masing 1 lembar dari Deck pada semua Pokémon Cadangan sendiri yang pada namanya terdapat kata Falinks. Kemudian, kocok Deck."
+    },
+    {
+     "name": "Strong Attack",
+     "ability": false,
+     "cost": [
+      "Fighting",
+      "Fighting",
+      "Fighting"
+     ],
+     "damage": "120",
+     "effect": "Pilih 1 Energi yang dikenakan pada Pokémon ini, lalu buang ke Trash."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Psychic",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "098/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020021.png"
+  },
+  {
+   "id": 20022,
+   "product": "MA7",
+   "name": "Kubfu",
+   "kind": "basic",
+   "hp": 80,
+   "types": [
+    "Fighting"
+   ],
+   "skills": [
+    {
+     "name": "Jab",
+     "ability": false,
+     "cost": [
+      "Fighting",
+      "Colorless"
+     ],
+     "damage": "50",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Psychic",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "J",
+   "collector": "099/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020022.png"
+  },
+  {
+   "id": 20023,
+   "product": "MA7",
+   "name": "Urshifu <Serangan Tunggal>",
+   "kind": "Stage 1",
+   "hp": 140,
+   "types": [
+    "Fighting"
+   ],
+   "skills": [
+    {
+     "name": "Pukulan Kuat Hitam Pekat",
+     "ability": false,
+     "cost": [
+      "Fighting",
+      "Fighting",
+      "Colorless"
+     ],
+     "damage": "120+",
+     "effect": "Pemain dapat memilih 1 Energi {Kegelapan} yang dikenakan pada Pokémon ini, lalu membuangnya ke Trash. Jika dilakukan, kerusakan yang diberikan bertambah sejumlah 140."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Psychic",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "J",
+   "collector": "100/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020023.png"
+  },
+  {
+   "id": 20024,
+   "product": "MA7",
+   "name": "Urshifu <Serangan Beruntun>",
+   "kind": "Stage 1",
+   "hp": 140,
+   "types": [
+    "Fighting"
+   ],
+   "skills": [
+    {
+     "name": "Pukulan Bertubi-tubi Aliran Air",
+     "ability": false,
+     "cost": [
+      "Fighting",
+      "Fighting",
+      "Colorless"
+     ],
+     "damage": "120",
+     "effect": "Pemain dapat memilih 1 Energi {Air} yang dikenakan pada Pokémon ini, lalu membuangnya ke Trash. Jika dilakukan, serangan ini juga memberikan kerusakan masing-masing sejumlah 40 kepada semua Pokémon Cadangan lawan. [Kelemahan dan Resistansi Pokémon Cadangan tidak mempengaruhi jumlah kerusakan.]"
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Psychic",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "J",
+   "collector": "101/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020024.png"
+  },
+  {
+   "id": 20025,
+   "product": "MA7",
+   "name": "Nidoran♀",
+   "kind": "basic",
+   "hp": 60,
+   "types": [
+    "Darkness"
+   ],
+   "skills": [
+    {
+     "name": "Mencari Teman",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "",
+     "effect": "Pilih 1 lembar Pokémon dari Deck sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan. Kemudian, kocok Deck."
+    },
+    {
+     "name": "Menggerogot",
+     "ability": false,
+     "cost": [
+      "Darkness"
+     ],
+     "damage": "10",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "102/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020025.png"
+  },
+  {
+   "id": 20026,
+   "product": "MA7",
+   "name": "Nidorina",
+   "kind": "Stage 1",
+   "hp": 90,
+   "types": [
+    "Darkness"
+   ],
+   "skills": [
+    {
+     "name": "Serudukan",
+     "ability": false,
+     "cost": [
+      "Darkness",
+      "Colorless"
+     ],
+     "damage": "60",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "J",
+   "collector": "103/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020026.png"
+  },
+  {
+   "id": 20027,
+   "product": "MA7",
+   "name": "Nidoqueen",
+   "kind": "Stage 2",
+   "hp": 170,
+   "types": [
+    "Darkness"
+   ],
+   "skills": [
+    {
+     "name": "Jeratan Ibu",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Dapat digunakan 1 kali pada giliran sendiri. Lempar koin 1 kali. Jika hasilnya sisi depan, pilih 1 Pokémon Cadangan lawan, lalu tukar dengan Pokémon Bertarung."
+    },
+    {
+     "name": "Giga Impact",
+     "ability": false,
+     "cost": [
+      "Darkness",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "150",
+     "effect": "Pada giliran sendiri berikutnya, Pokémon ini tidak dapat menggunakan serangan."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 3,
+   "mark": "J",
+   "collector": "104/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020027.png"
+  },
+  {
+   "id": 20028,
+   "product": "MA7",
+   "name": "Spinarak",
+   "kind": "basic",
+   "hp": 60,
+   "types": [
+    "Darkness"
+   ],
+   "skills": [
+    {
+     "name": "Jarum Beracun",
+     "ability": false,
+     "cost": [
+      "Darkness"
+     ],
+     "damage": "",
+     "effect": "Ubah kondisi Pokémon Bertarung lawan menjadi Racun."
+    },
+    {
+     "name": "Bug Panic",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "50×",
+     "effect": "Balikkan 7 kartu dari bawah Deck sendiri sehingga sisi depannya menjadi menghadap ke atas, serangan ini memberikan kerusakan sejumlah 50 untuk tiap lembar Pokémon yang memiliki serangan Bug Panic yang ada di antaranya. Balikkan Pokémon yang sisi depannya dijadikan menghadap ke atas menjadi menghadap ke bawah, lalu kocok kembali ke Deck. Buang sisa kartu ke Trash."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "105/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020028.png"
+  },
+  {
+   "id": 20029,
+   "product": "MA7",
+   "name": "Ariados",
+   "kind": "Stage 1",
+   "hp": 100,
+   "types": [
+    "Darkness"
+   ],
+   "skills": [
+    {
+     "name": "Racun Sangat Menyakitkan",
+     "ability": false,
+     "cost": [
+      "Darkness"
+     ],
+     "damage": "",
+     "effect": "Ubah kondisi Pokémon Bertarung lawan menjadi Racun. Jumlah Token Kerusakan yang diletakkan akibat kondisi Racun ini adalah 4."
+    },
+    {
+     "name": "Jarum Gaib",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "80",
+     "effect": "Pada giliran lawan berikutnya, Pokémon ini tidak menerima kerusakan akibat serangan dari Pokémon Basic."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "106/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020029.png"
+  },
+  {
+   "id": 20030,
+   "product": "MA7",
+   "name": "Sableye",
+   "kind": "basic",
+   "hp": 80,
+   "types": [
+    "Darkness"
+   ],
+   "skills": [
+    {
+     "name": "Memancing Keluar",
+     "ability": false,
+     "cost": [
+      "Darkness"
+     ],
+     "damage": "",
+     "effect": "Balikkan 5 kartu dari atas Deck lawan sehingga sisi depannya menjadi menghadap ke atas, pilih sesukanya Pokémon Basic di antaranya, lalu masukkan ke Cadangan lawan. Kocok kembali sisa kartu ke Deck."
+    },
+    {
+     "name": "Mata Pembawa Sial",
+     "ability": false,
+     "cost": [
+      "Darkness",
+      "Colorless"
+     ],
+     "damage": "",
+     "effect": "Letakkan 5 Token Kerusakan pada 1 Pokémon lawan."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Grass",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "107/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020030.png"
+  },
+  {
+   "id": 20031,
+   "product": "MA7",
+   "name": "Carvanha",
+   "kind": "basic",
+   "hp": 70,
+   "types": [
+    "Darkness"
+   ],
+   "skills": [
+    {
+     "name": "Menyergap",
+     "ability": false,
+     "cost": [
+      "Darkness",
+      "Colorless"
+     ],
+     "damage": "20+",
+     "effect": "Lempar koin 1 kali. Jika hasilnya sisi depan, kerusakan yang diberikan bertambah sejumlah 20."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Grass",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "108/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020031.png"
+  },
+  {
+   "id": 20032,
+   "product": "MA7",
+   "name": "Sharpedo",
+   "kind": "Stage 1",
+   "hp": 120,
+   "types": [
+    "Darkness"
+   ],
+   "skills": [
+    {
+     "name": "Mengunyah",
+     "ability": false,
+     "cost": [
+      "Darkness",
+      "Colorless"
+     ],
+     "damage": "60",
+     "effect": "Lempar koin 1 kali. Jika hasilnya sisi depan, pilih 1 Energi yang dikenakan pada Pokémon Bertarung lawan, lalu buang ke Trash."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Grass",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "109/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020032.png"
+  },
+  {
+   "id": 20033,
+   "product": "MA7",
+   "name": "Darkrai",
+   "kind": "basic",
+   "hp": 120,
+   "types": [
+    "Darkness"
+   ],
+   "skills": [
+    {
+     "name": "Mengenakan Bayangan",
+     "ability": false,
+     "cost": [
+      "Darkness"
+     ],
+     "damage": "",
+     "effect": "Pilih paling banyak 2 lembar Energi Dasar {Kegelapan} dari Deck sendiri, lalu kenakan pada Pokémon ini. Kemudian, kocok Deck."
+    },
+    {
+     "name": "Kegelapan Pemotong",
+     "ability": false,
+     "cost": [
+      "Darkness",
+      "Darkness",
+      "Colorless"
+     ],
+     "damage": "110",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Grass",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "J",
+   "collector": "110/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020033.png"
+  },
+  {
+   "id": 20034,
+   "product": "MA7",
+   "name": "Purrloin",
+   "kind": "basic",
+   "hp": 60,
+   "types": [
+    "Darkness"
+   ],
+   "skills": [
+    {
+     "name": "Memasang Cakar",
+     "ability": false,
+     "cost": [
+      "Darkness"
+     ],
+     "damage": "20",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Grass",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "111/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020034.png"
+  },
+  {
+   "id": 20035,
+   "product": "MA7",
+   "name": "Liepard",
+   "kind": "Stage 1",
+   "hp": 110,
+   "types": [
+    "Darkness"
+   ],
+   "skills": [
+    {
+     "name": "Cakar Serangan Lanjutan",
+     "ability": false,
+     "cost": [
+      "Darkness"
+     ],
+     "damage": "20×",
+     "effect": "Serangan ini memberikan kerusakan sejumlah 20 untuk tiap Token Kerusakan yang dimiliki Pokémon Bertarung lawan."
+    },
+    {
+     "name": "Menyayat",
+     "ability": false,
+     "cost": [
+      "Darkness",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "90",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Grass",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "112/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020035.png"
+  },
+  {
+   "id": 20036,
+   "product": "MA7",
+   "name": "Inkay",
+   "kind": "basic",
+   "hp": 60,
+   "types": [
+    "Darkness"
+   ],
+   "skills": [
+    {
+     "name": "Tumbuk Jatuh",
+     "ability": false,
+     "cost": [
+      "Darkness"
+     ],
+     "damage": "10",
+     "effect": "Pilih 1 kartu dari Kartu Pegangan lawan tanpa melihat sisi depan, lalu buang ke Trash."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Grass",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "113/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020036.png"
+  },
+  {
+   "id": 20037,
+   "product": "MA7",
+   "name": "Inkay",
+   "kind": "basic",
+   "hp": 60,
+   "types": [
+    "Darkness"
+   ],
+   "skills": [
+    {
+     "name": "Mematuk",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "10",
+     "effect": ""
+    },
+    {
+     "name": "Serudukan",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "20",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Grass",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "114/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020037.png"
+  },
+  {
+   "id": 20038,
+   "product": "MA7",
+   "name": "Malamar",
+   "kind": "Stage 1",
+   "hp": 110,
+   "types": [
+    "Darkness"
+   ],
+   "skills": [
+    {
+     "name": "Skill Control",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "",
+     "effect": "Pilih 1 serangan yang dimiliki Pokémon Evolusi Mega {ex} di Arena Bertarung lawan, lalu gunakan sebagai serangan ini."
+    },
+    {
+     "name": "Menepuk",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "80",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Grass",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "J",
+   "collector": "115/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020038.png"
+  },
+  {
+   "id": 20039,
+   "product": "MA7",
+   "name": "Mega Malamar ex",
+   "kind": "Stage 1",
+   "hp": 320,
+   "types": [
+    "Darkness"
+   ],
+   "skills": [
+    {
+     "name": "Psychic Marionette",
+     "ability": false,
+     "cost": [
+      "Darkness",
+      "Darkness"
+     ],
+     "damage": "70×",
+     "effect": "Serangan ini memberikan kerusakan sejumlah 70 untuk tiap Pokémon Cadangan lawan."
+    },
+    {
+     "name": "Telepati Menyeramkan",
+     "ability": false,
+     "cost": [
+      "Darkness",
+      "Darkness",
+      "Darkness"
+     ],
+     "damage": "200",
+     "effect": "Ubah kondisi Pokémon Bertarung lawan menjadi Pusing."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Grass",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "J",
+   "collector": "116/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020039.png"
+  },
+  {
+   "id": 20040,
+   "product": "MA7",
+   "name": "Morpeko",
+   "kind": "basic",
+   "hp": 80,
+   "types": [
+    "Darkness"
+   ],
+   "skills": [
+    {
+     "name": "Memanggil Teman",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "",
+     "effect": "Pilih paling banyak 2 lembar Pokémon Basic dari Deck sendiri, lalu masukkan ke Cadangan. Kemudian, kocok Deck."
+    },
+    {
+     "name": "Menampar",
+     "ability": false,
+     "cost": [
+      "Darkness"
+     ],
+     "damage": "30",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Grass",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "117/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020040.png"
+  },
+  {
+   "id": 20041,
+   "product": "MA7",
+   "name": "Zarude",
+   "kind": "basic",
+   "hp": 130,
+   "types": [
+    "Darkness"
+   ],
+   "skills": [
+    {
+     "name": "Menohok",
+     "ability": false,
+     "cost": [
+      "Darkness"
+     ],
+     "damage": "20",
+     "effect": ""
+    },
+    {
+     "name": "Cambuk Mematikan",
+     "ability": false,
+     "cost": [
+      "Darkness",
+      "Colorless"
+     ],
+     "damage": "50+",
+     "effect": "Lempar koin 2 kali. Jika semuanya sisi depan, kerusakan yang diberikan bertambah sejumlah 150."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Grass",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "J",
+   "collector": "118/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020041.png"
+  },
+  {
+   "id": 20042,
+   "product": "MA7",
+   "name": "Glimmet",
+   "kind": "basic",
+   "hp": 70,
+   "types": [
+    "Darkness"
+   ],
+   "skills": [
+    {
+     "name": "Menyemprotkan Racun",
+     "ability": false,
+     "cost": [
+      "Darkness"
+     ],
+     "damage": "10",
+     "effect": "Ubah kondisi Pokémon Bertarung lawan menjadi Racun."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "J",
+   "collector": "119/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020042.png"
+  },
+  {
+   "id": 20043,
+   "product": "MA7",
+   "name": "Mega Glimmora ex",
+   "kind": "Stage 1",
+   "hp": 320,
+   "types": [
+    "Darkness"
+   ],
+   "skills": [
+    {
+     "name": "Toxic Gem",
+     "ability": false,
+     "cost": [
+      "Darkness",
+      "Darkness"
+     ],
+     "damage": "",
+     "effect": "Letakkan Token Kerusakan pada 2 Pokémon lawan hingga sisa HP masing-masing Pokémon tersebut menjadi sejumlah 60."
+    },
+    {
+     "name": "Putaran Besar",
+     "ability": false,
+     "cost": [
+      "Darkness",
+      "Darkness",
+      "Colorless"
+     ],
+     "damage": "250",
+     "effect": "Pada giliran sendiri berikutnya, Pokémon ini tidak dapat menggunakan serangan."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 3,
+   "mark": "J",
+   "collector": "120/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020043.png"
+  },
+  {
+   "id": 20044,
+   "product": "MA7",
+   "name": "Ting-Lu",
+   "kind": "basic",
+   "hp": 140,
+   "types": [
+    "Darkness"
+   ],
+   "skills": [
+    {
+     "name": "Pukul Hancur",
+     "ability": false,
+     "cost": [
+      "Darkness",
+      "Darkness",
+      "Colorless"
+     ],
+     "damage": "80",
+     "effect": ""
+    },
+    {
+     "name": "Heavy Bomber",
+     "ability": false,
+     "cost": [
+      "Darkness",
+      "Darkness",
+      "Darkness",
+      "Colorless"
+     ],
+     "damage": "250-",
+     "effect": "Kerusakan akibat serangan ini berkurang sejumlah 50 untuk tiap Energi yang dibutuhkan oleh Pokémon Bertarung lawan untuk Mundur."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Grass",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 4,
+   "mark": "J",
+   "collector": "121/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020044.png"
+  },
+  {
+   "id": 20045,
+   "product": "MA7",
+   "name": "Mawile",
+   "kind": "basic",
+   "hp": 90,
+   "types": [
+    "Metal"
+   ],
+   "skills": [
+    {
+     "name": "Rahang Besar",
+     "ability": false,
+     "cost": [
+      "Metal",
+      "Metal",
+      "Metal"
+     ],
+     "damage": "30×",
+     "effect": "Serangan ini memberikan kerusakan sejumlah 30 untuk tiap lembar Kartu Pegangan lawan."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Grass",
+     "value": "-30"
+    }
+   ],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "122/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020045.png"
+  },
+  {
+   "id": 20046,
+   "product": "MA7",
+   "name": "Mega Lucario Z ex",
+   "kind": "Stage 1",
+   "hp": 330,
+   "types": [
+    "Metal"
+   ],
+   "skills": [
+    {
+     "name": "Penelusur Aura",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Dapat digunakan 1 kali pada giliran sendiri jika Pokémon ini ada di Arena Bertarung. Pilih 1 lembar Supporter dari Deck sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan. Kemudian, kocok Deck."
+    },
+    {
+     "name": "Dancing Fist",
+     "ability": false,
+     "cost": [
+      "Metal",
+      "Metal"
+     ],
+     "damage": "120+",
+     "effect": "Jika Pokémon Bertarung lawan adalah Pokémon {ex}, kerusakan yang diberikan bertambah sejumlah 120."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Grass",
+     "value": "-30"
+    }
+   ],
+   "retreat": 2,
+   "mark": "J",
+   "collector": "123/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020046.png"
+  },
+  {
+   "id": 20047,
+   "product": "MA7",
+   "name": "Escavalier",
+   "kind": "Stage 1",
+   "hp": 120,
+   "types": [
+    "Metal"
+   ],
+   "skills": [
+    {
+     "name": "Tusukan Kavaleri",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "50×",
+     "effect": "Serangan ini memberikan kerusakan sejumlah 50 untuk tiap Pokémon Basic di Arena lawan."
+    },
+    {
+     "name": "Iron Lance",
+     "ability": false,
+     "cost": [
+      "Metal",
+      "Metal",
+      "Colorless"
+     ],
+     "damage": "120",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Grass",
+     "value": "-30"
+    }
+   ],
+   "retreat": 2,
+   "mark": "J",
+   "collector": "124/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020047.png"
+  },
+  {
+   "id": 20048,
+   "product": "MA7",
+   "name": "Togedemaru ex",
+   "kind": "basic",
+   "hp": 170,
+   "types": [
+    "Metal"
+   ],
+   "skills": [
+    {
+     "name": "Tipe Ganda",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Selama Pokémon ini ada di Arena, Pokémon ini menjadi 2 tipe yaitu {Listrik} dan {Logam}."
+    },
+    {
+     "name": "Jarum Sekuat Tenaga",
+     "ability": false,
+     "cost": [
+      "Metal",
+      "Metal",
+      "Colorless"
+     ],
+     "damage": "180",
+     "effect": "Pada giliran sendiri berikutnya, kerusakan akibat Jarum Sekuat Tenaga Pokémon ini menjadi 60."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Grass",
+     "value": "-30"
+    }
+   ],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "125/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020048.png"
+  },
+  {
+   "id": 20049,
+   "product": "MA7",
+   "name": "Varoom",
+   "kind": "basic",
+   "hp": 80,
+   "types": [
+    "Metal"
+   ],
+   "skills": [
+    {
+     "name": "Menginjak",
+     "ability": false,
+     "cost": [
+      "Metal"
+     ],
+     "damage": "20",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Grass",
+     "value": "-30"
+    }
+   ],
+   "retreat": 2,
+   "mark": "J",
+   "collector": "126/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020049.png"
+  },
+  {
+   "id": 20050,
+   "product": "MA7",
+   "name": "Revavroom",
+   "kind": "Stage 1",
+   "hp": 140,
+   "types": [
+    "Metal"
+   ],
+   "skills": [
+    {
+     "name": "Gas yang Menyelimuti",
+     "ability": false,
+     "cost": [
+      "Metal"
+     ],
+     "damage": "30",
+     "effect": ""
+    },
+    {
+     "name": "Long Drive",
+     "ability": false,
+     "cost": [
+      "Metal",
+      "Metal",
+      "Metal"
+     ],
+     "damage": "100",
+     "effect": "Buang semua Energi yang dikenakan pada Pokémon ini ke Trash, serangan ini juga memberikan kerusakan sejumlah 100 kepada 1 Pokémon Cadangan lawan. [Kelemahan dan Resistansi Pokémon Cadangan tidak mempengaruhi jumlah kerusakan.]"
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Grass",
+     "value": "-30"
+    }
+   ],
+   "retreat": 2,
+   "mark": "J",
+   "collector": "127/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020050.png"
+  },
+  {
+   "id": 20051,
+   "product": "MA7",
+   "name": "Orthworm",
+   "kind": "basic",
+   "hp": 150,
+   "types": [
+    "Metal"
+   ],
+   "skills": [
+    {
+     "name": "Berbenam Menyuplementasi",
+     "ability": false,
+     "cost": [
+      "Metal"
+     ],
+     "damage": "",
+     "effect": "Tukar Pokémon ini dengan Pokémon Cadangan. Setelah itu, pilih 1 lembar Energi Dasar {Logam} dari Trash sendiri, lalu kenakan pada Pokémon ini."
+    },
+    {
+     "name": "Smash Head",
+     "ability": false,
+     "cost": [
+      "Metal",
+      "Metal",
+      "Metal"
+     ],
+     "damage": "130",
+     "effect": "Pilih 2 Energi yang dikenakan pada Pokémon ini, lalu buang ke Trash."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fire",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Grass",
+     "value": "-30"
+    }
+   ],
+   "retreat": 4,
+   "mark": "J",
+   "collector": "128/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020051.png"
+  },
+  {
+   "id": 20052,
+   "product": "MA7",
+   "name": "Vibrava",
+   "kind": "Stage 1",
+   "hp": 90,
+   "types": [
+    "Dragon"
+   ],
+   "skills": [
+    {
+     "name": "Sayap Bergetar",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Dapat digunakan 1 kali pada giliran sendiri jika kartu ini ada di Kartu Pegangan. Buang kartu ini ke Trash jika menggunakan Ability ini. Lihat 1 kartu dari atas Deck sendiri, lalu kembalikan ke posisi semula."
+    },
+    {
+     "name": "Semburan Pasir",
+     "ability": false,
+     "cost": [
+      "Grass",
+      "Fighting"
+     ],
+     "damage": "60",
+     "effect": ""
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "129/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020052.png"
+  },
+  {
+   "id": 20053,
+   "product": "MA7",
+   "name": "Flygon",
+   "kind": "Stage 2",
+   "hp": 150,
+   "types": [
+    "Dragon"
+   ],
+   "skills": [
+    {
+     "name": "Desert Wind",
+     "ability": false,
+     "cost": [
+      "Grass",
+      "Fighting"
+     ],
+     "damage": "90",
+     "effect": "Pemain dapat memilih 2 Energi yang dikenakan pada Pokémon Bertarung lawan, lalu mengocoknya kembali ke Deck lawan."
+    },
+    {
+     "name": "Terbang Cepat",
+     "ability": false,
+     "cost": [
+      "Grass",
+      "Fighting",
+      "Colorless"
+     ],
+     "damage": "150",
+     "effect": ""
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "130/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020053.png"
+  },
+  {
+   "id": 20054,
+   "product": "MA7",
+   "name": "Gible",
+   "kind": "basic",
+   "hp": 70,
+   "types": [
+    "Dragon"
+   ],
+   "skills": [
+    {
+     "name": "Aura Naga",
+     "ability": false,
+     "cost": [
+      "Water",
+      "Fighting"
+     ],
+     "damage": "40",
+     "effect": "Buang 1 kartu dari atas Deck sendiri ke Trash."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "131/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020054.png"
+  },
+  {
+   "id": 20055,
+   "product": "MA7",
+   "name": "Gabite",
+   "kind": "Stage 1",
+   "hp": 100,
+   "types": [
+    "Dragon"
+   ],
+   "skills": [
+    {
+     "name": "Aura Naga",
+     "ability": false,
+     "cost": [
+      "Water",
+      "Fighting"
+     ],
+     "damage": "90",
+     "effect": "Buang 2 kartu dari atas Deck sendiri ke Trash."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "132/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020055.png"
+  },
+  {
+   "id": 20056,
+   "product": "MA7",
+   "name": "Mega Garchomp Z ex",
+   "kind": "Stage 2",
+   "hp": 360,
+   "types": [
+    "Dragon"
+   ],
+   "skills": [
+    {
+     "name": "Drago Avenger",
+     "ability": false,
+     "cost": [
+      "Water",
+      "Fighting"
+     ],
+     "damage": "30×",
+     "effect": "Serangan ini memberikan kerusakan sejumlah 30 untuk tiap lembar Pokémon {Naga} yang ada di Trash sendiri."
+    },
+    {
+     "name": "Sonic Edge",
+     "ability": false,
+     "cost": [
+      "Water",
+      "Fighting",
+      "Colorless"
+     ],
+     "damage": "240",
+     "effect": "Kerusakan akibat serangan ini tidak terpengaruh oleh efek yang sedang dialami Pokémon Bertarung lawan."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "133/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020056.png"
+  },
+  {
+   "id": 20057,
+   "product": "MA7",
+   "name": "Druddigon",
+   "kind": "basic",
+   "hp": 120,
+   "types": [
+    "Dragon"
+   ],
+   "skills": [
+    {
+     "name": "Seret Pergi",
+     "ability": false,
+     "cost": [
+      "Fire",
+      "Water"
+     ],
+     "damage": "",
+     "effect": "Pilih 1 Pokémon Cadangan lawan, lalu tukar dengan Pokémon Bertarung. Setelah itu, berikan kerusakan sejumlah 40 kepada Pokémon Bertarung yang baru."
+    },
+    {
+     "name": "Cakar Penyayat",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "80",
+     "effect": ""
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "J",
+   "collector": "134/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020057.png"
+  },
+  {
+   "id": 20058,
+   "product": "MA7",
+   "name": "Drampa",
+   "kind": "basic",
+   "hp": 130,
+   "types": [
+    "Dragon"
+   ],
+   "skills": [
+    {
+     "name": "Napas Kekuatan",
+     "ability": false,
+     "cost": [
+      "Fighting"
+     ],
+     "damage": "30",
+     "effect": "Pilih 1 lembar Energi Dasar dari Deck sendiri, lalu kenakan pada Pokémon {Naga} sendiri. Kemudian, kocok Deck."
+    },
+    {
+     "name": "Kekuatan Laten",
+     "ability": false,
+     "cost": [
+      "Water",
+      "Fighting",
+      "Colorless"
+     ],
+     "damage": "150",
+     "effect": "Pada giliran sendiri berikutnya, Pokémon ini tidak dapat menggunakan serangan."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "J",
+   "collector": "135/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020058.png"
+  },
+  {
+   "id": 20059,
+   "product": "MA7",
+   "name": "Jangmo-o",
+   "kind": "basic",
+   "hp": 70,
+   "types": [
+    "Dragon"
+   ],
+   "skills": [
+    {
+     "name": "Kepala Keras",
+     "ability": false,
+     "cost": [
+      "Lightning",
+      "Fighting"
+     ],
+     "damage": "30",
+     "effect": "Pada giliran lawan berikutnya, kerusakan akibat serangan yang diterima Pokémon ini berkurang sejumlah 30."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "136/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020059.png"
+  },
+  {
+   "id": 20060,
+   "product": "MA7",
+   "name": "Hakamo-o",
+   "kind": "Stage 1",
+   "hp": 100,
+   "types": [
+    "Dragon"
+   ],
+   "skills": [
+    {
+     "name": "Double Smash",
+     "ability": false,
+     "cost": [
+      "Lightning",
+      "Fighting"
+     ],
+     "damage": "70×",
+     "effect": "Lempar koin 2 kali. Serangan ini memberikan kerusakan sejumlah 70 untuk tiap lemparan dengan hasil sisi depan."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "J",
+   "collector": "137/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020060.png"
+  },
+  {
+   "id": 20061,
+   "product": "MA7",
+   "name": "Kommo-o",
+   "kind": "Stage 2",
+   "hp": 160,
+   "types": [
+    "Dragon"
+   ],
+   "skills": [
+    {
+     "name": "Scale Beat",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Dapat digunakan 1 kali pada giliran sendiri. Lihat 6 kartu dari atas Deck sendiri, pilih sesukanya Energi Dasar di antaranya, lalu kenakan sesukanya pada Pokémon {Naga} sendiri. Kocok kembali sisa kartu ke Deck."
+    },
+    {
+     "name": "Hantaman Penuh Tenaga",
+     "ability": false,
+     "cost": [
+      "Lightning",
+      "Fighting",
+      "Colorless"
+     ],
+     "damage": "170",
+     "effect": ""
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "J",
+   "collector": "138/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020061.png"
+  },
+  {
+   "id": 20062,
+   "product": "MA7",
+   "name": "Cyclizar",
+   "kind": "basic",
+   "hp": 120,
+   "types": [
+    "Dragon"
+   ],
+   "skills": [
+    {
+     "name": "Menggigit",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "30",
+     "effect": ""
+    },
+    {
+     "name": "Break Through",
+     "ability": false,
+     "cost": [
+      "Grass",
+      "Darkness",
+      "Colorless"
+     ],
+     "damage": "110",
+     "effect": "Serangan ini juga memberikan kerusakan sejumlah 30 kepada 1 Pokémon Cadangan lawan. [Kelemahan dan Resistansi Pokémon Cadangan tidak mempengaruhi jumlah kerusakan.]"
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "139/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020062.png"
+  },
+  {
+   "id": 20063,
+   "product": "MA7",
+   "name": "Meowth",
+   "kind": "basic",
+   "hp": 80,
+   "types": [
+    "Colorless"
+   ],
+   "skills": [
+    {
+     "name": "Koin Kucing",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "10",
+     "effect": "Ambil 1 kartu dari atas Deck sendiri."
+    },
+    {
+     "name": "Mencakar",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "40",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "J",
+   "collector": "140/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020063.png"
+  },
+  {
+   "id": 20064,
+   "product": "MA7",
+   "name": "Persian",
+   "kind": "Stage 1",
+   "hp": 100,
+   "types": [
+    "Colorless"
+   ],
+   "skills": [
+    {
+     "name": "Koin Melimpah Ruah",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Dapat digunakan 1 kali pada giliran sendiri jika ada 2 atau lebih Pokémon yang memiliki serangan Koin Kucing di Arena sendiri. Ambil 2 kartu dari atas Deck sendiri."
+    },
+    {
+     "name": "Tebasan Rakus",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "20×",
+     "effect": "Serangan ini memberikan kerusakan sejumlah 20 untuk tiap lembar Kartu Pegangan sendiri."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "141/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020064.png"
+  },
+  {
+   "id": 20065,
+   "product": "MA7",
+   "name": "Tauros",
+   "kind": "basic",
+   "hp": 130,
+   "types": [
+    "Colorless"
+   ],
+   "skills": [
+    {
+     "name": "Tanduk Kemarahan",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "50+",
+     "effect": "Kerusakan yang diberikan bertambah sejumlah 10 untuk tiap Token Kerusakan yang dimiliki Pokémon ini."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "J",
+   "collector": "142/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020065.png"
+  },
+  {
+   "id": 20066,
+   "product": "MA7",
+   "name": "Eevee",
+   "kind": "basic",
+   "hp": 70,
+   "types": [
+    "Colorless"
+   ],
+   "skills": [
+    {
+     "name": "Tidur Sejenak",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "",
+     "effect": "Pulihkan HP Pokémon ini sejumlah 20."
+    },
+    {
+     "name": "Tandukan Kepala",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "10",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "143/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020066.png"
+  },
+  {
+   "id": 20067,
+   "product": "MA7",
+   "name": "Azurill",
+   "kind": "basic",
+   "hp": 30,
+   "types": [
+    "Colorless"
+   ],
+   "skills": [
+    {
+     "name": "Muatan Berjingkrak-jingkrak",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Pilih 1 lembar Energi dari Deck sendiri, lalu kenakan pada Pokémon Cadangan. Kemudian, kocok Deck."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 0,
+   "mark": "J",
+   "collector": "144/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020067.png"
+  },
+  {
+   "id": 20068,
+   "product": "MA7",
+   "name": "Swablu",
+   "kind": "basic",
+   "hp": 50,
+   "types": [
+    "Colorless"
+   ],
+   "skills": [
+    {
+     "name": "Berlarian",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "",
+     "effect": "Tukar Pokémon ini dengan Pokémon Cadangan."
+    },
+    {
+     "name": "Mematuk",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "20",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Lightning",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Fighting",
+     "value": "-30"
+    }
+   ],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "145/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020068.png"
+  },
+  {
+   "id": 20069,
+   "product": "MA7",
+   "name": "Altaria",
+   "kind": "Stage 1",
+   "hp": 110,
+   "types": [
+    "Colorless"
+   ],
+   "skills": [
+    {
+     "name": "Cotton Carry",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Selama Pokémon ini ada di Arena, semua Pokémon Basic sendiri menjadi tidak membutuhkan Energi untuk Mundur."
+    },
+    {
+     "name": "Mengepak",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "80",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Lightning",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Fighting",
+     "value": "-30"
+    }
+   ],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "146/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020069.png"
+  },
+  {
+   "id": 20070,
+   "product": "MA7",
+   "name": "Kecleon",
+   "kind": "basic",
+   "hp": 80,
+   "types": [
+    "Colorless"
+   ],
+   "skills": [
+    {
+     "name": "Synchrobody",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Selama Pokémon ini ada di Arena, ditambah tipe semula, Pokémon ini juga memiliki tipe yang sama dengan semua Pokémon Cadangan sendiri. (Jika ada 2 tipe Pokémon atau lebih, Pokémon ini juga memiliki tiap-tiap tipe tersebut.)"
+    },
+    {
+     "name": "Menyergap",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "60+",
+     "effect": "Lempar koin 1 kali. Jika hasilnya sisi depan, kerusakan yang diberikan bertambah sejumlah 60."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "147/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020070.png"
+  },
+  {
+   "id": 20071,
+   "product": "MA7",
+   "name": "Kecleon",
+   "kind": "basic",
+   "hp": 90,
+   "types": [
+    "Colorless"
+   ],
+   "skills": [
+    {
+     "name": "Colorful Whip",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "30×",
+     "effect": "Perlihatkan sesukanya Pokémon dari Kartu Pegangan sendiri ke lawan, serangan ini memberikan kerusakan sejumlah 30 untuk tiap tipe Pokémon yang diperlihatkan."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "J",
+   "collector": "148/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020071.png"
+  },
+  {
+   "id": 20072,
+   "product": "MA7",
+   "name": "Mega Rayquaza ex",
+   "kind": "basic",
+   "hp": 280,
+   "types": [
+    "Colorless"
+   ],
+   "skills": [
+    {
+     "name": "Raungan Jawara",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Dapat digunakan 1 kali pada giliran sendiri saat memasukkan kartu ini dari Kartu Pegangan ke Cadangan. Lihat 4 kartu dari atas Deck sendiri, pilih 1 lembar Energi Dasar di antaranya, lalu kenakan pada Pokémon ini. Kocok sisa kartu dengan sisi depan menghadap ke bawah, lalu kembalikan ke bawah Deck."
+    },
+    {
+     "name": "Storm Emeralda",
+     "ability": false,
+     "cost": [
+      "Fire",
+      "Lightning",
+      "Colorless"
+     ],
+     "damage": "50×",
+     "effect": "Serangan ini memberikan kerusakan sejumlah 50 untuk tiap Energi {Api} dan {Listrik} yang dikenakan pada semua Pokémon sendiri."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Lightning",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Fighting",
+     "value": "-30"
+    }
+   ],
+   "retreat": 2,
+   "mark": "J",
+   "collector": "149/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020072.png"
+  },
+  {
+   "id": 20073,
+   "product": "MA7",
+   "name": "Munchlax",
+   "kind": "basic",
+   "hp": 60,
+   "types": [
+    "Colorless"
+   ],
+   "skills": [
+    {
+     "name": "Gerak Jalan Berdebam-debam",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Pilih paling banyak 3 lembar Pokémon yang membutuhkan 4 Energi untuk Mundur dari Deck sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan. Kemudian, kocok Deck."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "150/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020073.png"
+  },
+  {
+   "id": 20074,
+   "product": "MA7",
+   "name": "Regigigas",
+   "kind": "basic",
+   "hp": 160,
+   "types": [
+    "Colorless"
+   ],
+   "skills": [
+    {
+     "name": "Palu Godam Penghancur",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "120+",
+     "effect": "Pemain dapat membuang paling banyak 10 kartu dari atas Deck sendiri ke Trash, kerusakan yang diberikan bertambah sejumlah 10 untuk tiap lembarnya."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 4,
+   "mark": "J",
+   "collector": "151/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020074.png"
+  },
+  {
+   "id": 20075,
+   "product": "MA7",
+   "name": "Tornadus",
+   "kind": "basic",
+   "hp": 110,
+   "types": [
+    "Colorless"
+   ],
+   "skills": [
+    {
+     "name": "Inkarnasi Bersatu Padu",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Jika ada Tornadus, Thundurus, Landorus, dan Enamorus di Arena sendiri, Pokémon ini menjadi tidak membutuhkan Energi {Bening} untuk menggunakan serangan."
+    },
+    {
+     "name": "Screw Dive",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "70",
+     "effect": "Pemain dapat mengambil kartu dari atas Deck hingga jumlah Kartu Pegangan sendiri menjadi 6 lembar."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Lightning",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Fighting",
+     "value": "-30"
+    }
+   ],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "152/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020075.png"
+  },
+  {
+   "id": 20076,
+   "product": "MA7",
+   "name": "Fletchling",
+   "kind": "basic",
+   "hp": 60,
+   "types": [
+    "Colorless"
+   ],
+   "skills": [
+    {
+     "name": "Serangan Kejutan",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "30",
+     "effect": "Lempar koin 1 kali. Jika hasilnya sisi belakang, serangan ini gagal."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Lightning",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Fighting",
+     "value": "-30"
+    }
+   ],
+   "retreat": 1,
+   "mark": "J",
+   "collector": "153/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020076.png"
+  },
+  {
+   "id": 20077,
+   "product": "MA7",
+   "name": "Fletchinder",
+   "kind": "Stage 1",
+   "hp": 80,
+   "types": [
+    "Colorless"
+   ],
+   "skills": [
+    {
+     "name": "Mencengkeram",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "40",
+     "effect": "Pada giliran lawan berikutnya, Pokémon yang menerima serangan ini tidak dapat Mundur."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Lightning",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Fighting",
+     "value": "-30"
+    }
+   ],
+   "retreat": 0,
+   "mark": "J",
+   "collector": "154/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020077.png"
+  },
+  {
+   "id": 20078,
+   "product": "MA7",
+   "name": "Talonflame ex",
+   "kind": "Stage 2",
+   "hp": 280,
+   "types": [
+    "Colorless"
+   ],
+   "skills": [
+    {
+     "name": "Excite Dive",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Dapat digunakan 1 kali pada giliran sendiri jika kartu ini ada di Kartu Pegangan dan ada Pokémon Evolusi Mega {ex} tipe {Bening} di Arena sendiri. Masukkan kartu ini ke Cadangan."
+    },
+    {
+     "name": "Perburuan Cakar Pengait",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "150",
+     "effect": "Pemain dapat memilih paling banyak 2 kartu sesukanya dari Deck sendiri, lalu menambahkannya ke Kartu Pegangan. Kemudian, kocok Deck."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Lightning",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Fighting",
+     "value": "-30"
+    }
+   ],
+   "retreat": 0,
+   "mark": "J",
+   "collector": "155/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020078.png"
+  },
+  {
+   "id": 20079,
+   "product": "MA7",
+   "name": "Nasi Kepal Lezat",
+   "kind": "Item",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Pulihkan HP Pokémon Bertarung sendiri sejumlah 30. HP yang dipulihkan bertambah sejumlah 30 untuk tiap 1 lembar Nasi Kepal Lezat (selain kartu ini) yang ada di Trash sendiri."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "J",
+   "collector": "156/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020079.png"
+  },
+  {
+   "id": 20080,
+   "product": "MA7",
+   "name": "Lentera Petualangan",
+   "kind": "Item",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Pilih Energi Dasar {Api} dan Energi Dasar {Listrik} masing-masing 1 lembar dari Deck sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan. Kemudian, kocok Deck."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "J",
+   "collector": "157/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020080.png"
+  },
+  {
+   "id": 20081,
+   "product": "MA7",
+   "name": "Selempang Ikatan",
+   "kind": "Pokémon Tool",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Saat Pokémon Evolusi Mega {ex} yang mengenakan kartu ini KO karena menerima kerusakan akibat serangan dari Pokémon lawan, pilih 1 kartu sesukanya dari Deck sendiri, lalu tambahkan ke Kartu Pegangan. Kemudian, kocok Deck."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "J",
+   "collector": "158/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020081.png"
+  },
+  {
+   "id": 20082,
+   "product": "MA7",
+   "name": "Rompi Pesanan Khusus",
+   "kind": "Pokémon Tool",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Kerusakan akibat serangan dari Pokémon Evolusi Mega {ex} lawan yang diterima Pokémon yang mengenakan kartu ini (selain Pokémon Evolusi Mega {ex}) berkurang sejumlah 60."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "J",
+   "collector": "159/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020082.png"
+  },
+  {
+   "id": 20083,
+   "product": "MA7",
+   "name": "Topi Mega Rayquaza",
+   "kind": "Pokémon Tool",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Pokémon yang mengenakan kartu ini dapat menggunakan serangan yang tertulis pada kartu ini. [Pemain tetap membutuhkan Energi untuk menggunakan serangan tersebut.]"
+    },
+    {
+     "name": "Delta Gift",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "",
+     "effect": "Kenakan Energi Dasar masing-masing 1 lembar dari Deck pada semua Pokémon sendiri yang mengenakan Topi Mega Rayquaza. Kemudian, kocok Deck."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "J",
+   "collector": "160/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020083.png"
+  },
+  {
+   "id": 20084,
+   "product": "MA7",
+   "name": "MC Pemeriah Acara",
+   "kind": "Supporter",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Ambil 2 kartu dari atas Deck sendiri. Jika sisa Kartu Point lawan adalah 3 lembar atau kurang, ambil lagi 2 kartu tambahan."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "J",
+   "collector": "161/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020084.png"
+  },
+  {
+   "id": 20085,
+   "product": "MA7",
+   "name": "Aarune",
+   "kind": "Supporter",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Pilih paling banyak total 3 lembar Supporter dan Stadium dari Deck sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan. Kemudian, kocok Deck."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "J",
+   "collector": "162/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020085.png"
+  },
+  {
+   "id": 20086,
+   "product": "MA7",
+   "name": "Keseriusan Korrina",
+   "kind": "Supporter",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Pada giliran ini, kerusakan akibat serangan yang digunakan oleh Pokémon Evolusi Mega {ex} sendiri kepada Pokémon Bertarung lawan bertambah sejumlah 20 untuk tiap 1 lembar Kartu Point yang telah diambil lawan."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "J",
+   "collector": "163/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020086.png"
+  },
+  {
+   "id": 20087,
+   "product": "MA7",
+   "name": "Kepercayaan Zinnia",
+   "kind": "Supporter",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Tukar Pokémon Bertarung sendiri dengan Pokémon Cadangan. Setelah itu, pilih 1 Energi yang dikenakan pada Pokémon yang ditukar masuk ke Cadangan, lalu pindahkan ke Pokémon Bertarung yang baru."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "J",
+   "collector": "164/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020087.png"
+  },
+  {
+   "id": 20088,
+   "product": "MA7",
+   "name": "Penataran Tate & Liza",
+   "kind": "Supporter",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Ambil 2 kartu dari atas Deck sendiri. Setelah itu, jika Stadium yang pada namanya terdapat kata Legendaris ada di Arena, Penataran Tate & Liza ini tidak dibuang ke Trash, tapi dikembalikan ke Kartu Pegangan."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "J",
+   "collector": "165/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020088.png"
+  },
+  {
+   "id": 20089,
+   "product": "MA7",
+   "name": "Semangat Membara Wake",
+   "kind": "Supporter",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Pilih 1 Pokémon {Air} di Arena sendiri, lalu kocok kembali Pokémon tersebut dan semua kartu yang dikenakannya ke Deck."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "J",
+   "collector": "166/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020089.png"
+  },
+  {
+   "id": 20090,
+   "product": "MA7",
+   "name": "Reporter",
+   "kind": "Supporter",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Ambil 2 kartu dari atas Deck sendiri. Lihat Kartu Pegangan lawan. Lihat 1 kartu dari atas Deck lawan, lalu kembalikan ke posisi semula."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "J",
+   "collector": "167/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020090.png"
+  },
+  {
+   "id": 20091,
+   "product": "MA7",
+   "name": "Palung Laut Legendaris",
+   "kind": "Stadium",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Saat HP Pokémon kedua pemain dipulihkan, HP yang dipulihkan menjadi 2 kali lipat."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "J",
+   "collector": "168/174,169/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020091.png"
+  },
+  {
+   "id": 20092,
+   "product": "MA7",
+   "name": "Puncak Gunung Legendaris",
+   "kind": "Stadium",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Saat Pokémon {Bening} kedua pemain KO karena menerima kerusakan akibat serangan dari Pokémon lawan, Kartu Point yang diambil lawan berkurang 1 lembar."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "J",
+   "collector": "170/174,171/174,",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020092.png"
+  },
+  {
+   "id": 20093,
+   "product": "MA7",
+   "name": "Gua Lava Legendaris",
+   "kind": "Stadium",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Semua Pokémon Evolusi di Arena kedua pemain menjadi tidak memiliki Ability."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "J",
+   "collector": "172/174,173/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020093.png"
+  },
+  {
+   "id": 20094,
+   "product": "MA7",
+   "name": "Fight Arena",
+   "kind": "Stadium",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Kedua pemain 1 kali pada tiap gilirannya sendiri dapat memulihkan HP semua Pokémon sendiri (selain Pokémon yang memiliki Peraturan) masing-masing sejumlah 20."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "J",
+   "collector": "174/174",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00020094.png"
+  }
+ ]
+}
