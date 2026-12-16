@@ -217,7 +217,7 @@ Catatan jujur: angka golden adalah **batas atas**. DSL dibuat persis untuk 64 ka
 |---|---|
 | M3 | Room server (tidak berubah) |
 | C1 ✅ | Registry primitif + `describe()` + JSON Schema; aturan playability umum (§13.3.3); op bench-damage, coin flip, timed defensive effects (paling sering di `missing`) — lihat §13.6 |
-| C2 | Engine §6 (event bus, layers/suppression, Stadium) |
+| C2 ✅ | Engine §6 (event bus, layers/suppression, Stadium) — lihat §13.7 |
 | C3 | Pipeline §13.4 untuk seluruh H/I/J; laporan cakupan + backlog primitif |
 | C4 | Card pack berversi + deck builder "playable only" |
 | C5+ | Kerjakan backlog primitif menurut peringkat meta |
@@ -236,4 +236,18 @@ Perkiraan kasar setelah C1: kartu yang langsung playable ≈ vanilla + yang tida
   - TimedEffect `damageShield { amount?, from?: Filter, duration: "oppNextTurn" }` — kurangi N atau cegah semua damage serangan ke Pokémon ini selama giliran lawan berikutnya, opsional hanya dari penyerang yang cocok ("from Basic Pokémon"). Dihitung sesudah W/R (masuk preview dan rincian log), berakhir saat Pokémon meninggalkan Arena atau berevolusi (`leaveActiveEffects`). Chip di `Buffs.tsx`.
 - Test: `effects/primitives.test.ts` (25 test: contoh tiap primitif valid + ter-render, validasi draf salah, aturan playability, ketiga primitif lewat engine penuh). Harness test dipindah ke `effects/testkit.ts`. 199 test lulus, coverage 64/64, `npm run sim -- 20` tanpa pelanggaran.
 - Belum (kandidat C2/C5): efek bertahan lain dari `missing` (`cantRetreat`, "prevent all effects of attacks"), dan `cantAttack` lama masih tidak berakhir saat Pokémon mundur (aturan resmi: berakhir).
+
+### 13.7 Status C2 (2026-12-16) ✅
+
+Cakupan: §6.2 (event bus), §6.3 (sebagian: efek yang menempel ke Pokémon), §6.4 (lapisan + suppression), §6.6 (Stadium). §6.5 (indirection attack / TM) dan §6.7 (tag Tera/Ancient/Future) belum.
+
+- **Event bus** `effects/triggers.ts`: Ability `kind: "trigger"` dengan `on` = `evolvedInto` (termasuk Rare Candy) · `energyAttached` (var `energy`) · `damagedByAttack` (di Arena, var `attacker`) · `knockedOut` (hanya oleh damage serangan lawan, var `attacker`) · `checkup`. `optional: true` = "you may" (konfirmasi dulu). Pembatas penggunaan hanya kalau kartu menyebutnya (`oncePerTurn`, `sharedLimit`).
+  - Timing: trigger tidak pernah menyela efek yang memicunya. Frame-nya diselipkan *di bawah* frame yang sedang jalan, jadi mulai setelah serangan/Trainer itu selesai, sesuai urutan kartu.
+  - Knock Out oleh serangan: trigger diselesaikan (setelah Hadiah diambil) **sebelum** Pokémon Checkup. Caranya lewat continuation baru `"checkup"` (`betweenTurns`). Kalau tidak ada trigger, urutan event persis seperti sebelumnya.
+- **Lapisan + suppression**: modifier `suppress { what: "abilities" | "tools", who, filter, whileActive }`. Lapisan 1 = Stadium dan Tool. Lapisan 2 = Ability yang men-suppress, berlaku hanya kalau lapisan 1 tidak mematikannya. Sengaja tanpa fixpoint (dua Ability pengunci tidak saling mematikan), dan Ability tidak pernah mematikan Ability di Pokémon-nya sendiri. Dipakai di semua query modifier (`sourcedMods`), Ability aktif/onBench (pesan "dimatikan oleh …"), dan trigger.
+- **Stadium**: lewat aksi `playTrainer` yang sudah ada. Satu per giliran, tidak boleh nama yang sama dengan yang sedang di arena, tidak terkena Item lock. Stadium lama masuk discard pemiliknya. `GameState.stadium` dan `TurnFlags.stadiumPlayed/stadiumUsed` opsional, jadi state lama di Durable Object tetap terbaca. Skrip `stadium.modifiers[{ to, mod }]` berlaku ke setiap Pokémon yang cocok (kedua pemain). `stadium.activated` = "once during each player's turn" lewat aksi baru `useStadium` (ada di `legalActions`, terkena aturan playability C1). Op `discardStadium` dan cond `stadiumInPlay`. View: `PlayerView.stadium`; chip Stadion di `Buffs.tsx`; teks log di `describe.ts`.
+- **Efek di Pokémon Aktif**: TimedEffect `cantRetreat` (Defending Pokémon, giliran lawan berikutnya). `leaveActiveEffects` sekarang membuang semua efek yang menempel ke Pokémon (shield, `cantAttack`, `cantRetreat`) saat Pokémon itu meninggalkan Arena atau berevolusi. Ini menutup catatan C1 soal `cantAttack`.
+- `catalog.registerCards()` / `allCards()`: data kartu bisa ditambah di luar `cards.json` (test sekarang; card pack C4 nanti). Rare Candy membaca lewat katalog.
+- Test: `effects/rules.test.ts` (18 test) dengan kartu Stadium sintetis. Helper `withScript`/`run` pindah ke `testkit.ts`. Total 217 test lulus, coverage 64/64, `npm run sim -- 20` tanpa pelanggaran.
+- Belum: tombol UI untuk `useStadium` (engine dan `legal` sudah siap; chip hanya menampilkan); sim acak belum menyentuh trigger/Stadium karena 4 deck produk tidak punya kartunya; "prevent all effects of attacks" dan efek berdurasi yang ditaruh di pemain (bukan Pokémon).
 

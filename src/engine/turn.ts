@@ -3,14 +3,15 @@
  * RuleError (→ { ok:false }) before mutating anything.
  */
 
-import { isBasicPokemon, isEnergy, isPokemon } from "./catalog";
+import { card, isBasicPokemon, isEnergy, isPokemon } from "./catalog";
 import { finishTurn } from "./combat";
 import {
   assert, BENCH_SIZE, cardOf, draw, endGame, findInPlay, leaveActiveEffects, newFlags, newInPlay, removeFromHand, topCard, type Ctx,
 } from "./core";
 import { optionsFor, pushFrame } from "./effects/interpreter";
 import { missingRequiredChoice } from "./effects/playability";
-import { abilityDefs, evalCond, itemLockReason, matchMon, retreatCost, scriptOf } from "./effects/query";
+import { abilityDefs, cantRetreatReason, evalCond, itemLockReason, matchMon, retreatCost, scriptOf, stadiumOf, suppressedBy } from "./effects/query";
+import { fireTriggers } from "./effects/triggers";
 import type { AbilityDef, Step } from "./effects/types";
 import { other, type GameState, type InPlay, type PlayerId } from "./types";
 
@@ -71,6 +72,7 @@ export function attachEnergy(ctx: Ctx, p: PlayerId, uid: string, targetId: strin
   if (trigger && (!trigger.if || matchMon(s, target, trigger.if))) {
     pushFrame(ctx, { player: p, kind: "energy", source: uid, thisId: target.id, steps: trigger.steps });
   }
+  fireTriggers(ctx, "energyAttached", target, p, { energy: [uid] });
 }
 
 export function canEvolve(ctx: Ctx | { s: Ctx["s"] }, p: PlayerId, uid: string, target: InPlay): boolean {
@@ -95,6 +97,7 @@ export function evolve(ctx: Ctx, p: PlayerId, uid: string, targetId: string): vo
   target.conditions = []; // evolving removes Special Conditions
   leaveActiveEffects(s, target.id);
   ctx.ev.push({ t: "evolve", player: p, card: uid, target: targetId });
+  fireTriggers(ctx, "evolvedInto", target, p);
 }
 
 export function retreat(ctx: Ctx, p: PlayerId, benchIndex: number, energy: string[]): void {
@@ -104,6 +107,8 @@ export function retreat(ctx: Ctx, p: PlayerId, benchIndex: number, energy: strin
   assert(active, "Kamu tidak punya Pokémon di Arena");
   assert(!s.flags.retreated, "Kamu sudah Mundur giliran ini");
   assert(!active.conditions.some((c) => c === "Asleep" || c === "Paralyzed"), "Pokémon yang Tertidur atau Lumpuh tidak bisa Mundur");
+  const stuck = cantRetreatReason(s, active);
+  assert(!stuck, stuck ?? "");
   const to = pl.bench[benchIndex];
   assert(to, "Pilih Pokémon di Bangku untuk maju ke Arena");
   const cost = retreatCost(s, p, active);
@@ -132,7 +137,8 @@ export function endTurn(ctx: Ctx, p: PlayerId): void {
 export function trainerBlocked(s: GameState, p: PlayerId, uid: string): string | null {
   if (!s.players[p].hand.includes(uid)) return "Kartu itu tidak ada di tanganmu";
   const c = cardOf(s, uid);
-  if (c.category !== "Trainer" || (c.trainerType !== "Item" && c.trainerType !== "Supporter")) return "Kartu itu bukan Barang atau Pendukung";
+  if (c.category === "Trainer" && c.trainerType === "Stadium") return stadiumBlocked(s, uid);
+  if (c.category !== "Trainer" || (c.trainerType !== "Item" && c.trainerType !== "Supporter")) return "Kartu itu bukan Barang, Pendukung, atau Stadion";
   if (c.trainerType === "Item") {
     const lock = itemLockReason(s, p, false);
     if (lock) return lock;
@@ -154,11 +160,61 @@ export function playTrainer(ctx: Ctx, p: PlayerId, uid: string): void {
   assert(!why, why ?? "");
   const c = cardOf(s, uid);
   const pl = s.players[p];
+  if (c.category === "Trainer" && c.trainerType === "Stadium") {
+    playStadium(ctx, p, uid);
+    return;
+  }
   removeFromHand(pl, uid);
   pl.discard.push(uid); // resolves from the discard pile side of the table; it can't affect itself
   if (c.category === "Trainer" && c.trainerType === "Supporter") s.flags.supporterPlayed = true;
   ctx.ev.push({ t: "playTrainer", player: p, card: uid, key: c.key });
   pushFrame(ctx, { player: p, kind: "trainer", source: uid, thisId: null, steps: scriptOf(c.key)!.trainer!.steps });
+}
+
+// -------------------------------------------------------------- Stadiums
+
+/** One Stadium per turn, not one with the same name as the Stadium in play. Item lock doesn't stop it. */
+function stadiumBlocked(s: GameState, uid: string): string | null {
+  const c = cardOf(s, uid);
+  if (s.flags.stadiumPlayed) return "Kamu sudah memainkan Stadion giliran ini";
+  const st = stadiumOf(s);
+  if (st && card(st.key).nameEn === c.nameEn) return "Stadion dengan nama yang sama sudah ada di arena";
+  if (!scriptOf(c.key)?.stadium) return `${c.nameId} belum didukung`;
+  return null;
+}
+
+/** The new Stadium goes into play; the one it replaces goes to its owner's discard pile. */
+function playStadium(ctx: Ctx, p: PlayerId, uid: string): void {
+  const s = ctx.s;
+  removeFromHand(s.players[p], uid);
+  const old = s.stadium ?? null;
+  if (old) s.players[s.cards[old].owner].discard.push(old);
+  s.stadium = uid;
+  s.flags.stadiumPlayed = true;
+  ctx.ev.push({ t: "stadium", player: p, card: uid, key: s.cards[uid].key, ...(old ? { replaced: old } : {}) });
+}
+
+/** Why player p can't use the Stadium's "once during each player's turn" effect now, or null. */
+export function stadiumUseBlocked(s: GameState, p: PlayerId): string | null {
+  const st = stadiumOf(s);
+  if (!st) return "Tidak ada Stadion di arena";
+  const act = scriptOf(st.key)?.stadium?.activated;
+  const name = card(st.key).nameId;
+  if (!act) return `${name} tidak punya efek yang bisa dipakai`;
+  if (s.flags.stadiumUsed) return `${name} sudah dipakai giliran ini`;
+  if (act.cond && !evalCond({ s, self: p, thisId: null }, act.cond)) return `${name} belum bisa dipakai sekarang`;
+  if (missingRequiredChoice(s, p, act.steps, st.uid)) return `${name} belum bisa dipakai sekarang`;
+  return null;
+}
+
+export function activateStadium(ctx: Ctx, p: PlayerId): void {
+  const s = ctx.s;
+  const why = stadiumUseBlocked(s, p);
+  assert(!why, why ?? "");
+  const st = stadiumOf(s)!;
+  s.flags.stadiumUsed = true;
+  ctx.ev.push({ t: "useStadium", player: p, card: st.uid, key: st.key });
+  pushFrame(ctx, { player: p, kind: "stadium", source: st.uid, thisId: null, steps: scriptOf(st.key)!.stadium!.activated!.steps });
 }
 
 export function toolBlocked(s: GameState, p: PlayerId, uid: string, target: InPlay | undefined): string | null {
@@ -197,6 +253,8 @@ function abilityName(s: GameState, mon: InPlay, def: AbilityDef): string {
 }
 
 function abilityBlocked(s: GameState, p: PlayerId, mon: InPlay, def: AbilityDef): string | null {
+  const off = suppressedBy(s, mon, "abilities");
+  if (off) return `${abilityName(s, mon, def)} tidak berfungsi: Kemampuan dimatikan oleh ${card(off).nameId}`;
   if (usageKeys(mon, def).some((k) => s.flags.abilitiesUsed.includes(k))) return `${abilityName(s, mon, def)} sudah dipakai giliran ini`;
   if (def.cond && !evalCond({ s, self: p, thisId: mon.id }, def.cond)) return `${abilityName(s, mon, def)} belum bisa dipakai sekarang`;
   return null;

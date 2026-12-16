@@ -7,8 +7,19 @@ import type { CardData, DeckData, DeckId, EnergyData, EnergyType, PokemonData } 
 import cardsJson from "@/data/generated/cards.json";
 import decksJson from "@/data/generated/decks.json";
 
-const CARDS = cardsJson as unknown as Record<string, CardData>;
+const CARDS: Record<string, CardData> = { ...(cardsJson as unknown as Record<string, CardData>) };
 const DECKS = decksJson as unknown as DeckData[];
+
+/**
+ * Add card data beyond the generated set (tests today; versioned card packs
+ * later, C4). A key that already exists is replaced.
+ */
+export function registerCards(cards: CardData[]): void {
+  for (const c of cards) CARDS[c.key] = c;
+}
+
+/** Every known card. */
+export const allCards = (): CardData[] => Object.values(CARDS);
 
 export function card(key: string): CardData {
   const c = CARDS[key];

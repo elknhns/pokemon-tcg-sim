@@ -5,8 +5,7 @@
  */
 
 import type { CardData, EnergyType, PokemonData } from "@/data/card-data";
-import cardsJson from "@/data/generated/cards.json";
-import { card, energyProvides, isEnergy, isPokemon } from "../catalog";
+import { allCards, card, energyProvides, isEnergy, isPokemon } from "../catalog";
 import { inPlay, topCard, type Ctx } from "../core";
 import { flipCoin } from "../rng";
 import { other, type DamagePart, type Frame, type GameState, type InPlay, type PlayerId } from "../types";
@@ -93,20 +92,94 @@ export function abilityDefs(s: GameState, mon: InPlay): AbilityDef[] {
   return scriptOf(topCard(s, mon).key)?.abilities ?? [];
 }
 
-/** Modifiers from this Pokémon's Abilities and attached Tool. */
+type Sourced = { m: Modifier; card: string; ability?: string };
+
+/** The Stadium in play, if any. */
+export function stadiumOf(s: GameState): { uid: string; key: string; owner: PlayerId } | null {
+  const uid = s.stadium;
+  if (!uid) return null;
+  return { uid, key: s.cards[uid].key, owner: s.cards[uid].owner };
+}
+
+/** Modifiers printed on this Pokémon's Abilities, whether or not they're turned off. */
+function rawAbilityMods(s: GameState, mon: InPlay): Sourced[] {
+  const key = topCard(s, mon).key;
+  return abilityDefs(s, mon).flatMap((a) => (a.modifiers ?? []).map((m) => ({ m, card: key, ability: a.name })));
+}
+
+function rawToolMods(s: GameState, mon: InPlay): Sourced[] {
+  if (!mon.tool) return [];
+  const tool = s.cards[mon.tool].key;
+  return (scriptOf(tool)?.tool?.modifiers ?? []).map((m) => ({ m, card: tool }));
+}
+
+/** The Stadium's modifiers that apply to this Pokémon. */
+function stadiumMods(s: GameState, mon: InPlay): Sourced[] {
+  const st = stadiumOf(s);
+  if (!st) return [];
+  return (scriptOf(st.key)?.stadium?.modifiers ?? []).filter((x) => matchMon(s, mon, x.to)).map((x) => ({ m: x.mod, card: st.key }));
+}
+
+/** Does a suppress modifier from a card owned by `owner` reach `mon`? */
+function reaches(s: GameState, m: Extract<Modifier, { mod: "suppress" }>, owner: PlayerId, mon: InPlay, what: "abilities" | "tools"): boolean {
+  if (m.what !== what) return false;
+  const who = m.who ?? "both";
+  if (who !== "both" && (ownerOfMon(s, mon) === owner) !== (who === "self")) return false;
+  return matchMon(s, mon, m.filter);
+}
+
+/** Layer 1: suppression from the Stadium and from Tools (which no Ability can turn off first). */
+function layer1Suppressor(s: GameState, mon: InPlay, what: "abilities" | "tools"): string | null {
+  const st = stadiumOf(s);
+  if (st) {
+    for (const x of scriptOf(st.key)?.stadium?.modifiers ?? []) {
+      if (x.mod.mod === "suppress" && reaches(s, x.mod, st.owner, mon, what)) return st.key;
+    }
+  }
+  for (const holder of [...inPlay(s.players[0]), ...inPlay(s.players[1])]) {
+    if (holder === mon && what === "tools") continue; // a Tool never turns off Tools on its own Pokémon
+    for (const { m, card: key } of rawToolMods(s, holder)) {
+      if (m.mod === "suppress" && reaches(s, m, ownerOfMon(s, holder), mon, what)) return key;
+    }
+  }
+  return null;
+}
+
+/**
+ * The card that turns off this Pokémon's Abilities (or its Tool), or null.
+ * Layer 1 (Stadium, Tools) first; then Abilities that suppress, counted only
+ * when layer 1 left their own Abilities on. Not a fixpoint on purpose: two
+ * suppressing Abilities don't turn each other off.
+ */
+export function suppressedBy(s: GameState, mon: InPlay, what: "abilities" | "tools"): string | null {
+  const l1 = layer1Suppressor(s, mon, what);
+  if (l1) return l1;
+  for (const p of [0, 1] as PlayerId[]) {
+    for (const holder of inPlay(s.players[p])) {
+      if (holder === mon && what === "abilities") continue; // an Ability never turns off its own Pokémon's Abilities
+      for (const { m, card: key } of rawAbilityMods(s, holder)) {
+        if (m.mod !== "suppress" || (m.whileActive && s.players[p].active !== holder)) continue;
+        if (!reaches(s, m, p, mon, what)) continue;
+        if (layer1Suppressor(s, holder, "abilities")) continue;
+        return key;
+      }
+    }
+  }
+  return null;
+}
+
+/** Modifiers in effect on this Pokémon: its Abilities and Tool (unless turned off), and the Stadium's. */
 function modsOf(s: GameState, mon: InPlay): Modifier[] {
   return sourcedMods(s, mon).map((x) => x.m);
 }
 
 /** The same, with the card (and Ability) each one comes from. */
-function sourcedMods(s: GameState, mon: InPlay): { m: Modifier; card: string; ability?: string }[] {
-  const key = topCard(s, mon).key;
-  const out: { m: Modifier; card: string; ability?: string }[] = abilityDefs(s, mon).flatMap((a) => (a.modifiers ?? []).map((m) => ({ m, card: key, ability: a.name })));
-  if (mon.tool) {
-    const tool = s.cards[mon.tool].key;
-    out.push(...(scriptOf(tool)?.tool?.modifiers ?? []).map((m) => ({ m, card: tool })));
-  }
-  return out;
+function sourcedMods(s: GameState, mon: InPlay): Sourced[] {
+  return [
+    ...(suppressedBy(s, mon, "abilities") ? [] : rawAbilityMods(s, mon)),
+    ...(mon.tool && !suppressedBy(s, mon, "tools") ? rawToolMods(s, mon) : []),
+    ...stadiumMods(s, mon),
+  ];
 }
 
 export function maxHp(s: GameState, mon: InPlay): number {
@@ -142,6 +215,12 @@ export function itemLockReason(s: GameState, p: PlayerId, tool: boolean): string
     }
   }
   return null;
+}
+
+export function cantRetreatReason(s: GameState, mon: InPlay): string | null {
+  return s.effects.some((e) => e.kind === "cantRetreat" && e.mon === mon.id && e.turn === s.turn)
+    ? "Pokémon ini tidak bisa Mundur giliran ini"
+    : null;
 }
 
 export function cantAttackReason(s: GameState, mon: InPlay): string | null {
@@ -242,6 +321,10 @@ export function evalCond(env: Env, c: Cond): boolean {
   if ("varNotEmpty" in c) return (env.frame?.vars[c.varNotEmpty]?.length ?? 0) > 0;
   if ("heads" in c) return cmp(Number(env.frame?.vars[c.heads]?.[0] ?? 0), c);
   if ("canRareCandy" in c) return rareCandyBasics(s, self).length > 0;
+  if ("stadiumInPlay" in c) {
+    const st = stadiumOf(s);
+    return !!st && (c.stadiumInPlay === true || st.owner === whoIs(self, c.stadiumInPlay));
+  }
   throw new Error(`Unknown condition ${JSON.stringify(c)}`);
 }
 
@@ -324,8 +407,7 @@ export function peekAmount(env: Env, a: Amount): { n: number; more: boolean } | 
 
 // --------------------------------------------------------------- Rare Candy
 
-const POKEMON = (Object.values(cardsJson) as unknown as CardData[]).filter(isPokemon);
-const byName = (name: string) => POKEMON.filter((c) => c.nameEn === name);
+const byName = (name: string) => allCards().filter((c): c is PokemonData => isPokemon(c) && c.nameEn === name);
 
 /** Does Stage 2 `stage2` evolve (via its Stage 1) from Basic `basic`? */
 export function skipsFrom(stage2: CardData, basic: PokemonData): boolean {

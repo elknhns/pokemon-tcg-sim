@@ -34,7 +34,8 @@ export function invariants(s: GameState): string[] {
   for (const p of [0, 1] as PlayerId[]) {
     const pl = s.players[p];
     const field = inPlay(pl).flatMap((m) => [...m.stack, ...m.energy, ...(m.tool ? [m.tool] : [])]);
-    const all = [...pl.deck, ...pl.hand, ...pl.discard, ...pl.prizes, ...field];
+    const stadium = s.stadium && s.cards[s.stadium].owner === p ? [s.stadium] : [];
+    const all = [...pl.deck, ...pl.hand, ...pl.discard, ...pl.prizes, ...field, ...stadium];
     if (all.length !== 60) v.push(`p${p} owns ${all.length} cards (want 60)`);
     if (new Set(all).size !== all.length) v.push(`p${p} has a duplicated card`);
     if (all.some((u) => s.cards[u].owner !== p)) v.push(`p${p} holds a card it doesn't own`);
@@ -87,7 +88,7 @@ function pick(options: Action[], rnd: () => number, s: GameState, p: PlayerId): 
     return { ...a, bench: others.slice(0, Math.floor(rnd() * Math.min(5, others.length + 1))) };
   }
   const by = (t: Action["type"]) => options.filter((a) => a.type === t);
-  const develop = [...by("playBasic"), ...by("evolve"), ...by("attachEnergy"), ...by("playTrainer"), ...by("attachTool"), ...by("useAbility")];
+  const develop = [...by("playBasic"), ...by("evolve"), ...by("attachEnergy"), ...by("playTrainer"), ...by("attachTool"), ...by("useAbility"), ...by("useStadium")];
   if (develop.length && rnd() < 0.8) return develop[Math.floor(rnd() * develop.length)];
   const attacks = by("attack");
   if (attacks.length && rnd() < 0.9) return attacks[Math.floor(rnd() * attacks.length)];

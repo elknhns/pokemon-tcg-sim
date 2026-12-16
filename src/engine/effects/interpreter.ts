@@ -8,6 +8,7 @@
 
 import { card, isPokemon } from "../catalog";
 import { dealAttackDamage, finishTurn, resolveKnockOuts } from "../combat";
+import { fireTriggers } from "./triggers";
 import { assert, draw, findInPlay, inPlay, leaveActiveEffects, newInPlay, pushPrompt, removeFromHand, topCard, BENCH_SIZE, type Ctx } from "../core";
 import { flipCoin, shuffle } from "../rng";
 import {
@@ -60,12 +61,13 @@ export function runFrames(ctx: Ctx): void {
 
 function frameDone(ctx: Ctx, f: Frame): void {
   if (f.kind === "attack") {
-    finishTurn(ctx, f.player);
+    finishTurn(ctx, f.player, true);
     return;
   }
   // Effects during the main phase can Knock Out Pokémon (e.g. moved damage counters).
   resolveKnockOuts(ctx);
-  if (ctx.s.phase !== "playing") return;
+  // Between an attack and Checkup (a triggered effect): promoting waits for the usual step after Checkup.
+  if (ctx.s.phase !== "playing" || ctx.s.continuation === "checkup") return;
   for (const q of [other(f.player), f.player]) {
     const pl = ctx.s.players[q];
     if (!pl.active && pl.bench.length && !ctx.s.pending.some((x) => x.kind === "promote" && x.player === q)) {
@@ -439,6 +441,7 @@ function exec(ctx: Ctx, f: Frame, step: Step): void {
       basic.conditions = [];
       leaveActiveEffects(s, basic.id);
       ctx.ev.push({ t: "evolve", player: p, card: st2, target: basic.id });
+      fireTriggers(ctx, "evolvedInto", basic, p);
       return;
     }
     case "addEffect": {
@@ -452,6 +455,9 @@ function exec(ctx: Ctx, f: Frame, step: Step): void {
             ...(e.amount !== undefined ? { amount: e.amount } : {}), ...(e.from ? { from: e.from } : {}), source: s.cards[f.source]?.key,
           });
         }
+      } else if (e.kind === "cantRetreat") {
+        const def = s.players[other(p)].active;
+        if (def) s.effects.push({ kind: "cantRetreat", player: other(p), turn: s.turn + 1, mon: def.id });
       } else if (f.thisId) s.effects.push({ kind: "cantAttack", player: p, turn: s.turn + 2, mon: f.thisId });
       return;
     }
@@ -465,6 +471,15 @@ function exec(ctx: Ctx, f: Frame, step: Step): void {
       if (!items.length) return;
       f.vars[step.as] = [items[0]];
       f.blocks.push({ steps: step.do, pc: 0, loop: { items, i: 0, as: step.as } });
+      return;
+    }
+    case "discardStadium": {
+      const uid = s.stadium;
+      if (!uid) return;
+      const owner = s.cards[uid].owner;
+      s.stadium = null;
+      s.players[owner].discard.push(uid);
+      ctx.ev.push({ t: "stadiumDiscarded", player: owner, card: uid, key: s.cards[uid].key });
       return;
     }
     case "stop":

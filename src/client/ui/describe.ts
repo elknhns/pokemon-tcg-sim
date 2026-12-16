@@ -63,6 +63,7 @@ export function actionLabel(a: Action, v: PlayerView): string {
       const atk = me.active ? monData(v, me.active).attacks[a.index] : null;
       return `Serang: ${atk ? nameOf(atk) : "?"}${atk?.damage ? ` (${atk.damage})` : ""}`;
     }
+    case "useStadium": return `Pakai Stadion ${v.stadium ? cardName(v, v.stadium) : ""}`.trim();
     case "endTurn": return "Akhiri giliran";
     case "concede": return "Menyerah";
     case "resolvePrompt": {
@@ -109,6 +110,9 @@ export function eventText(e: GameEvent, v: ViewCtx): string | null {
     case "playTrainer": return `${who(v, e.player)} memainkan ${card(e.key).nameId}`;
     case "attachTool": return `${who(v, e.player)} memasang ${cardName(v, e.card)}`;
     case "ability": return `${who(v, e.player)} memakai kemampuan ${idName(e.name)}`;
+    case "stadium": return `${who(v, e.player)} memainkan Stadion ${card(e.key).nameId}${e.replaced ? ` (menggantikan ${cardName(v, e.replaced)})` : ""}`;
+    case "stadiumDiscarded": return `Stadion ${card(e.key).nameId} dibuang`;
+    case "useStadium": return `${who(v, e.player)} memakai Stadion ${card(e.key).nameId}`;
     case "move": {
       const names = e.keys.map((k) => (k === "?" ? "?" : card(k).nameId)).join(", ");
       const shown = names && !names.startsWith("?") ? ` (${names})` : "";

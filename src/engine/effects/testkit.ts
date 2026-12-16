@@ -5,7 +5,9 @@
 
 import { isBasicPokemon } from "../catalog";
 import { cardOf, inPlay, newFlags, newInPlay, topCard } from "../core";
-import { applyAction, createGame, type Action, type GameState, type InPlay, type PlayerId, type Prompt } from "../index";
+import { applyAction, createGame, type Action, type GameEvent, type GameState, type InPlay, type PlayerId, type Prompt } from "../index";
+import { SCRIPTS } from "./cards";
+import type { CardScript } from "./types";
 
 // ------------------------------------------------------------ harness
 
@@ -107,3 +109,25 @@ export const play = (s: GameState, key: string, p: PlayerId = 0) => act(s, p, { 
 export const ability = (s: GameState, key: string, p: PlayerId = 0) => act(s, p, { type: "useAbility", pokemon: monOf(s, p, key).id, ability: 0 });
 export const attack = (s: GameState, index: number, p: PlayerId = 0) => act(s, p, { type: "attack", index });
 export const oppActive = (s: GameState, p: PlayerId = 1) => s.players[p].active!;
+
+/** Apply an action and keep the events it produced. */
+export function run(s: GameState, p: PlayerId, a: Action): { s: GameState; ev: GameEvent[] } {
+  const r = applyAction(s, p, a);
+  if (!r.ok) throw new Error(r.error);
+  return { s: r.state, ev: r.events };
+}
+
+// Swap a card's script for one test, so a new primitive runs through the whole engine on a real card.
+const savedScripts = new Map<string, CardScript | undefined>();
+export function withScript(key: string, sc: CardScript): void {
+  if (!savedScripts.has(key)) savedScripts.set(key, SCRIPTS[key]);
+  SCRIPTS[key] = sc;
+}
+/** Put the swapped scripts back (call from afterEach). */
+export function restoreScripts(): void {
+  for (const [k, v] of savedScripts) {
+    if (v) SCRIPTS[k] = v;
+    else delete SCRIPTS[k];
+  }
+  savedScripts.clear();
+}

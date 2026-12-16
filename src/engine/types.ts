@@ -56,6 +56,10 @@ export interface TurnFlags {
   retreated: boolean;
   /** Once-per-turn keys: "<pokemonId>:<ability name>" and "limit:<shared tag>". */
   abilitiesUsed: string[];
+  /** A Stadium was played from hand this turn (optional: states saved before Stadiums existed). */
+  stadiumPlayed?: boolean;
+  /** The Stadium's "once during each player's turn" effect was used this turn. */
+  stadiumUsed?: boolean;
 }
 
 /**
@@ -75,6 +79,8 @@ export type ActiveEffect =
   | { kind: "damageBoost"; player: PlayerId; turn: number; amount: number; vsEx?: boolean; source?: string /* card key */ }
   | { kind: "itemLock"; player: PlayerId; turn: number }
   | { kind: "cantAttack"; player: PlayerId; turn: number; mon: string }
+  /** Pokémon `mon` (owned by `player`) can't retreat during turn `turn`. */
+  | { kind: "cantRetreat"; player: PlayerId; turn: number; mon: string }
   /** Damage from attacks to Pokémon `mon` (owned by `player`) is reduced by `amount`, or prevented (no amount); see TimedEffect. */
   | { kind: "damageShield"; player: PlayerId; turn: number; mon: string; amount?: number; from?: Filter; source?: string /* card key */ };
 
@@ -89,7 +95,7 @@ export interface Block {
 export interface Frame {
   id: number;
   player: PlayerId;
-  kind: "attack" | "ability" | "trainer" | "energy";
+  kind: "attack" | "ability" | "trainer" | "energy" | "stadium";
   /** Card uid whose text is resolving. */
   source: string;
   /** The Pokémon that "this Pokémon" refers to. */
@@ -135,7 +141,8 @@ export type PromptChoice =
   | { kind: "effectConfirm"; yes: boolean };
 
 /** What happens once the pending stack is empty again. */
-export type Continuation = "dealAfterChoice" | "startGame" | "promote" | "nextTurn" | null;
+/** "checkup": the between-turns step, put off until effects triggered by the attack (a Knock Out) have resolved. */
+export type Continuation = "dealAfterChoice" | "startGame" | "checkup" | "promote" | "nextTurn" | null;
 
 export interface GameState {
   version: number;
@@ -159,6 +166,8 @@ export interface GameState {
   effects: ActiveEffect[];
   /** Last turn number in which each player had a Pokémon Knocked Out (-1 = never). */
   koTurn: [number, number];
+  /** The Stadium card in play (uid; its owner is in `cards`). Optional: states saved before Stadiums existed. */
+  stadium?: string | null;
 }
 
 export type Action =
@@ -174,6 +183,8 @@ export type Action =
    * up front (drag & drop of a "quick" Ability). Without it, prompts ask.
    */
   | { type: "useAbility"; pokemon: string; ability: number; picks?: Record<string, string[]> }
+  /** The Stadium in play's "once during each player's turn, that player may …" effect. */
+  | { type: "useStadium" }
   | { type: "attack"; index: number }
   | { type: "endTurn" }
   | { type: "resolvePrompt"; promptId: number; choice: PromptChoice }
@@ -206,6 +217,11 @@ export type GameEvent =
   | { t: "turnEnd"; player: PlayerId }
   | { t: "playTrainer"; player: PlayerId; card: string; key: string }
   | { t: "attachTool"; player: PlayerId; card: string; target: string }
+  /** A Stadium was put into play; `replaced`: the one it sent to its owner's discard pile. */
+  | { t: "stadium"; player: PlayerId; card: string; key: string; replaced?: string }
+  /** The Stadium in play left it (discarded by an effect). */
+  | { t: "stadiumDiscarded"; player: PlayerId; card: string; key: string }
+  | { t: "useStadium"; player: PlayerId; card: string; key: string }
   | { t: "ability"; player: PlayerId; pokemon: string; name: string }
   /**
    * Cards moved by an effect. `hidden`: only the owner may see which cards.

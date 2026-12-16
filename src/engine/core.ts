@@ -52,7 +52,7 @@ export function createGame(opts: { decks: [DeckId, DeckId]; seed: number }): { s
     phase: "chooseFirst", turn: 0, current: 0, first: null,
     flags: newFlags(),
     pending: [], nextPromptId: 1, continuation: null, winner: null, winReason: null,
-    frames: [], effects: [], koTurn: [-1, -1],
+    frames: [], effects: [], koTurn: [-1, -1], stadium: null,
   };
   s.players = [buildPlayer(s, 0, opts.decks[0]), buildPlayer(s, 1, opts.decks[1])];
   const ctx: Ctx = { s, ev: [] };
@@ -122,8 +122,9 @@ export function endGame(ctx: Ctx, winner: PlayerId | "draw", reason: WinReason):
 
 /**
  * Effects of attacks on a Pokémon end when it leaves the Active Spot or
- * evolves: drop the lasting effects bound to it that follow that rule.
+ * evolves: drop the lasting effects bound to it (shields, can't attack,
+ * can't retreat).
  */
 export function leaveActiveEffects(s: GameState, monId: string): void {
-  s.effects = s.effects.filter((e) => !(e.kind === "damageShield" && e.mon === monId));
+  s.effects = s.effects.filter((e) => !("mon" in e && e.mon === monId));
 }

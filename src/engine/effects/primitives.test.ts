@@ -9,36 +9,19 @@
 
 import { afterEach, describe, expect, it } from "vitest";
 import { leaveActiveEffects } from "../core";
-import { applyAction, legalActions, viewFor, type Action, type GameEvent, type GameState, type PlayerId } from "../index";
+import { legalActions, viewFor, type GameEvent, type GameState } from "../index";
 import { SCRIPTS } from "./cards";
 import { missingRequiredChoice } from "./playability";
 import { AMOUNTS, CONDS, MODIFIERS, STEPS, TIMED, cardScriptSchema, describeCard, describeScript, describeStep, validateScript, type Primitive } from "./registry";
 import { validate } from "./schema";
-import { act, attack, board, handUid, oppActive, pick, rejected } from "./testkit";
+import { act, attack, board, handUid, oppActive, pick, rejected, restoreScripts, run, withScript } from "./testkit";
 import type { Amount, CardScript, Cond, Modifier, Step, TimedEffect } from "./types";
 
-const saved = new Map<string, CardScript | undefined>();
-function withScript(key: string, sc: CardScript): void {
-  if (!saved.has(key)) saved.set(key, SCRIPTS[key]);
-  SCRIPTS[key] = sc;
-}
-afterEach(() => {
-  for (const [k, v] of saved) {
-    if (v) SCRIPTS[k] = v;
-    else delete SCRIPTS[k];
-  }
-  saved.clear();
-});
+afterEach(restoreScripts);
 
 const atk = (...steps: Step[]): CardScript => ({ attacks: { 0: { steps } } });
 const coins = (evs: GameEvent[]) => evs.filter((e): e is Extract<GameEvent, { t: "coin" }> => e.t === "coin");
 
-/** Apply an action and keep the events it produced. */
-function run(s: GameState, p: PlayerId, a: Action): { s: GameState; ev: GameEvent[] } {
-  const r = applyAction(s, p, a);
-  if (!r.ok) throw new Error(r.error);
-  return { s: r.state, ev: r.events };
-}
 const attackWithEvents = (s: GameState) => run(s, 0, { type: "attack", index: 0 });
 
 // ----------------------------------------------------------------- registry

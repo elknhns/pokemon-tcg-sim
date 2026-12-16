@@ -107,7 +107,9 @@ export type Cond =
   | { varNotEmpty: string }
   /** Heads from a `flip` step: one coin "if heads" = { gte: 1 }, "if tails" = { eq: 0 }. */
   | { heads: string; eq?: number; gte?: number; lte?: number }
-  | { canRareCandy: true };
+  | { canRareCandy: true }
+  /** A Stadium is in play (true), or one that `self` / `opp` played. */
+  | { stadiumInPlay: true | Who };
 
 // ------------------------------------------------------------------ steps
 
@@ -163,6 +165,8 @@ export type Step =
   | { op: "addEffect"; effect: TimedEffect }
   | { op: "if"; cond: Cond; then: Step[]; else?: Step[] }
   | { op: "forEach"; in: { var: string }; as: string; do: Step[] }
+  /** Discard the Stadium in play (to its owner's discard pile). */
+  | { op: "discardStadium" }
   /** Stop resolving this effect (e.g. "this attack does nothing"). */
   | { op: "stop" }
   /** Internal: record once-per-turn usage keys (used after an optional trigger is accepted). */
@@ -180,7 +184,9 @@ export type TimedEffect =
    * ("from Basic Pokémon"). Applied after Weakness and Resistance. Ends when
    * the Pokémon leaves the Active Spot or evolves.
    */
-  | { kind: "damageShield"; amount?: number; from?: Filter; duration: "oppNextTurn" };
+  | { kind: "damageShield"; amount?: number; from?: Filter; duration: "oppNextTurn" }
+  /** "During your opponent's next turn, the Defending Pokémon can't retreat." Ends when it leaves the Active Spot. */
+  | { kind: "cantRetreat"; target: "oppActive"; duration: "oppNextTurn" };
 
 // -------------------------------------------------------------- modifiers
 
@@ -197,14 +203,42 @@ export type Modifier =
   /** While this Pokémon is Active, the opponent can't play Items (and Tools). */
   | { mod: "itemLock"; tools: boolean }
   /** When this Pokémon (Active, matching filter) is damaged by an opponent's attack. */
-  | { mod: "counterOnDamaged"; counters: number; filter?: Filter };
+  | { mod: "counterOnDamaged"; counters: number; filter?: Filter }
+  /**
+   * Suppression ("… have no Abilities", "Pokémon Tools attached to … have no
+   * effect"): turns off the Abilities or Tools of the Pokémon in play that
+   * match `filter`, of `who` (default both players; seen from this card's
+   * owner). On a Pokémon's Ability it never turns off that Ability itself,
+   * and with `whileActive` it only works while that Pokémon is Active.
+   * Layers: suppression from Stadiums (and Tools) applies first; an
+   * Ability that suppresses only works if that first layer left it on.
+   */
+  | { mod: "suppress"; what: "abilities" | "tools"; who?: "both" | Who; filter?: Filter; whileActive?: boolean };
+
+/**
+ * When a trigger Ability fires. Variables the steps can use:
+ * `attacker` (damagedByAttack, knockedOut), `energy` (energyAttached).
+ * - evolvedInto: you played this card from your hand to evolve a Pokémon (incl. Rare Candy).
+ * - energyAttached: an Energy card was attached from your hand to this Pokémon.
+ * - damagedByAttack: this Pokémon, in the Active Spot, was damaged by an attack from the opponent (even if Knocked Out).
+ * - knockedOut: this Pokémon was Knocked Out by damage from an attack from the opponent.
+ * - checkup: during Pokémon Checkup, while this Pokémon is in play.
+ */
+export type TriggerEvent = "evolvedInto" | "energyAttached" | "damagedByAttack" | "knockedOut" | "checkup";
 
 // -------------------------------------------------------------- card defs
 
 export interface AbilityDef {
   name: string;
-  /** "activated": player uses it; "onBench": offered when played from hand to Bench; "passive": modifiers only. */
-  kind: "activated" | "onBench" | "passive";
+  /**
+   * "activated": player uses it; "onBench": offered when played from hand to Bench; "passive": modifiers only;
+   * "trigger": runs by itself when `on` happens (asks first when `optional`: "you may").
+   */
+  kind: "activated" | "onBench" | "passive" | "trigger";
+  /** trigger: when it fires. */
+  on?: TriggerEvent;
+  /** trigger: "you may use this Ability" — the owner is asked first. */
+  optional?: boolean;
   /** activated/onBench: at most once per turn per Pokémon (default true). */
   oncePerTurn?: boolean;
   /** At most one use per turn across all Pokémon sharing this tag ("Last-Ditch", "Run Errand"…). */
@@ -234,4 +268,13 @@ export interface CardScript {
   tool?: { modifiers: Modifier[] };
   /** Special Energy: runs when attached from hand by the once-per-turn attachment. */
   energy?: { onAttachFromHand?: { if?: Filter; steps: Step[] } };
+  /** Stadium: continuous effects while in play, and an optional "once during each player's turn" effect. */
+  stadium?: StadiumScript;
+}
+
+export interface StadiumScript {
+  /** Each modifier applies to every Pokémon in play (both players') matching `to`, as if that Pokémon had it. */
+  modifiers?: { to?: Filter; mod: Modifier }[];
+  /** "Once during each player's turn, that player may …": `self` in its steps is the player using it. */
+  activated?: { cond?: Cond; steps: Step[] };
 }

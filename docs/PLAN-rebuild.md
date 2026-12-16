@@ -99,6 +99,7 @@ Escape hatch: `custom(fn)` untuk kartu yang belum bisa diekspresikan, dengan tes
 - Aturan tambahan: Supporter 1×/turn dan tidak di turn 1 pemain pertama; once-per-turn per Pokémon + `sharedLimit` ("Last-Ditch", "Run Errand", …); KO di tengah turn (mis. Adrena-Brain) langsung diproses + promote.
 - Hidden info: opsi prompt efek lawan dikosongkan di `viewFor`; kartu deck yang jadi opsi hanya di-reveal ke pemilih; `move` tangan→deck ditandai `hidden`.
 - Batasan yang disengaja: KO saat Checkup dihitung turn yang baru selesai (Flip the Script); Sonic Edge hanya mengabaikan pengurangan damage di defender.
+- C2 (DESIGN-card-platform §13.7): trigger Ability lewat event bus (`effects/triggers.ts`), suppression berlapis (Stadium/Tool lalu Ability), Stadium (`playTrainer`, aksi `useStadium`, `GameState.stadium`), `cantRetreat`; efek di Pokémon Aktif berakhir saat ia meninggalkan Arena.
 - C1 (platform kartu, DESIGN-card-platform §13.6): registry primitif (`effects/registry.ts`: JSON Schema + `describe()`), aturan playability Trainer umum (`effects/playability.ts`), primitif `benchDamage`, `flip` (+ `{ heads }`), efek berjangka `damageShield`.
 
 ### Referensi perilaku: TCGEngine PokeSim

@@ -11,8 +11,8 @@
 import { isBasicPokemon, isEnergy } from "./catalog";
 import { canAttack, prizeSlots } from "./combat";
 import { BENCH_SIZE, cardOf, inPlay, topCard } from "./core";
-import { retreatCost } from "./effects/query";
-import { canEvolve, toolBlocked, trainerBlocked, abilityUseBlocked, quickPicks } from "./turn";
+import { cantRetreatReason, retreatCost } from "./effects/query";
+import { canEvolve, toolBlocked, trainerBlocked, abilityUseBlocked, quickPicks, stadiumUseBlocked } from "./turn";
 import type { Action, GameState, PlayerId, Prompt, PromptChoice } from "./types";
 
 /**
@@ -108,8 +108,10 @@ export function legalActions(s: GameState, p: PlayerId): Action[] {
     });
   }
 
+  if (!stadiumUseBlocked(s, p)) out.push({ type: "useStadium" });
+
   const active = pl.active;
-  if (active && !s.flags.retreated && !active.conditions.some((c) => c === "Asleep" || c === "Paralyzed")) {
+  if (active && !s.flags.retreated && !active.conditions.some((c) => c === "Asleep" || c === "Paralyzed") && !cantRetreatReason(s, active)) {
     const cost = retreatCost(s, p, active);
     if (active.energy.length >= cost) {
       pl.bench.forEach((_, i) => out.push({ type: "retreat", benchIndex: i, energy: active.energy.slice(0, cost) }));

@@ -7,6 +7,7 @@
 import type { EnergyType } from "@/data/card-data";
 import { card, energyProvides, isEnergy, printedDamage, prizeValue } from "./catalog";
 import { pushFrame } from "./effects/interpreter";
+import { fireTriggers } from "./effects/triggers";
 import {
   attackerBonus, cantAttackReason, damageShields, defenderReduction, maxHp, peekAmount, retaliation, scriptOf, weaknessesOf,
 } from "./effects/query";
@@ -80,6 +81,7 @@ export function dealAttackDamage(
   target.damage += amount;
   ctx.ev.push({ t: "damage", target: target.id, amount, weak, resisted, ...(parts.length > 1 ? { parts } : {}) });
   if (s.players[other(p)].active !== target) return;
+  fireTriggers(ctx, "damagedByAttack", target, other(p), { attacker: [attacker.id] });
   for (const r of retaliation(s, target)) {
     attacker.damage += r.counters * 10;
     ctx.ev.push({
@@ -193,14 +195,21 @@ export function attack(ctx: Ctx, p: PlayerId, index: number): void {
   // runFrames (from drain) resolves the steps, then finishTurn.
 }
 
-/** Move every Knocked Out Pokémon to the discard pile and award Prize cards; then check win conditions. */
-export function resolveKnockOuts(ctx: Ctx): void {
+/**
+ * Move every Knocked Out Pokémon to the discard pile and award Prize cards; then check win conditions.
+ * `attackBy`: the player whose attack just ended — their opponent's Pokémon were Knocked Out by its damage.
+ */
+export function resolveKnockOuts(ctx: Ctx, attackBy?: PlayerId): void {
   const s = ctx.s;
   for (const p of [0, 1] as PlayerId[]) {
     const pl = s.players[p];
     for (const mon of inPlay(pl)) {
       const top = topCard(s, mon);
       if (mon.damage < maxHp(s, mon)) continue;
+      if (attackBy === other(p)) {
+        const attacker = s.players[attackBy].active;
+        fireTriggers(ctx, "knockedOut", mon, p, attacker ? { attacker: [attacker.id] } : {});
+      }
       s.koTurn[p] = s.turn;
       pl.discard.push(...mon.stack, ...mon.energy, ...(mon.tool ? [mon.tool] : []));
       if (pl.active === mon) pl.active = null;
@@ -299,16 +308,32 @@ export function checkup(ctx: Ctx, endingPlayer: PlayerId): void {
     }
     if (p === endingPlayer && mon.conditions.includes("Paralyzed")) drop("Paralyzed");
   }
+  for (const p of [endingPlayer, other(endingPlayer)]) {
+    for (const mon of inPlay(s.players[p])) fireTriggers(ctx, "checkup", mon, p);
+  }
 }
 
 /**
  * End of turn (after an attack or "end turn"): KOs → Checkup → KOs → Prizes
  * → each player without an Active promotes one (prompts) → next turn.
+ * `attacked`: the turn ended with this player's attack (its Knock Outs fire
+ * "knockedOut" triggers, which resolve before Checkup).
  */
-export function finishTurn(ctx: Ctx, p: PlayerId): void {
+export function finishTurn(ctx: Ctx, p: PlayerId, attacked = false): void {
   const s = ctx.s;
-  resolveKnockOuts(ctx);
+  resolveKnockOuts(ctx, attacked ? p : undefined);
   if (s.phase !== "playing") return;
+  if (s.frames.length) {
+    s.continuation = "checkup"; // triggered effects first; drain() comes back here
+    return;
+  }
+  betweenTurns(ctx);
+}
+
+/** Pokémon Checkup and what follows it, for the turn player's turn that just ended. */
+export function betweenTurns(ctx: Ctx): void {
+  const s = ctx.s;
+  const p = s.current;
   ctx.ev.push({ t: "turnEnd", player: p });
   checkup(ctx, p);
   resolveKnockOuts(ctx);

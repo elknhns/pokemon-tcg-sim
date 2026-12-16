@@ -4,10 +4,11 @@
  * on the middle line. Your Abilities that let you drag cards from your hand as
  * often as you like (Oricorio ex's Excited Turbo and any other "quick"
  * Ability) and lasting card effects for either side (damage boosts, Item lock,
- * a Pokémon that can't attack).
+ * a Pokémon that can't attack), and the Stadium in play.
  */
 import { AnimatePresence, motion } from "motion/react";
 import type { Action, ActiveEffect, PlayerView } from "@/engine";
+import { card } from "@/engine/catalog";
 import { nameOf, textOf } from "../card-text";
 import { CardFace } from "./CardFace";
 import { findMon } from "./CardZoom";
@@ -28,6 +29,15 @@ export function Buffs({ v, legal }: { v: PlayerView; legal: Action[] }) {
     chips.push({
       key: k, mine: true, title: `✦ ${nameOf(ab)}`, sub: "Seret kartu dari tangan ke Pokémon yang menyala",
       art: v.cards[topUid(m)] ?? null, help: textOf(ab),
+    });
+  }
+  if (v.stadium && v.cards[v.stadium]) {
+    const key = v.cards[v.stadium];
+    const c = card(key);
+    const usable = legal.some((a) => a.type === "useStadium");
+    chips.push({
+      key: `stadium:${v.stadium}`, mine: true, title: `Stadion: ${c.nameId}`, sub: usable ? "bisa dipakai giliran ini" : "berlaku untuk kedua pemain",
+      art: key, help: c.category === "Trainer" ? textOf(c) : undefined,
     });
   }
   v.effects.forEach((e, i) => {
@@ -66,6 +76,10 @@ function effectChip(v: PlayerView, e: ActiveEffect): Omit<Chip, "key"> | null {
     case "cantAttack": {
       const m = findMon(v, e.mon);
       return { mine: !mine, art: m ? v.cards[topUid(m)] ?? null : null, title: `${whose}${m ? monData(v, m).nameId : "Pokémon"} tidak bisa menyerang`, sub: e.turn === v.turn ? "giliran ini" : "giliran berikutnya" };
+    }
+    case "cantRetreat": {
+      const m = findMon(v, e.mon);
+      return { mine: !mine, art: m ? v.cards[topUid(m)] ?? null : null, title: `${whose}${m ? monData(v, m).nameId : "Pokémon"} tidak bisa Mundur`, sub: e.turn === v.turn ? "giliran ini" : "giliran berikutnya" };
     }
     case "damageShield": {
       const m = findMon(v, e.mon);

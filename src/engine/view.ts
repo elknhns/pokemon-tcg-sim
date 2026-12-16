@@ -53,6 +53,8 @@ export interface PlayerView {
    * played face up and sit in the discard pile; the board shows them on the field until they're done.
    */
   resolving: string[];
+  /** The Stadium in play (uid; its key is in `cards`), or null. Optional for views from before Stadiums. */
+  stadium?: string | null;
 }
 
 export function viewFor(s: GameState, you: PlayerId): PlayerView {
@@ -84,6 +86,7 @@ export function viewFor(s: GameState, you: PlayerId): PlayerView {
     };
   };
 
+  if (s.stadium) reveal([s.stadium]);
   // Your own effect options may be cards from your deck: reveal them to you only.
   const pending = s.pending.map((pr) => {
     if (pr.kind !== "effectChoose") return pr;
@@ -99,6 +102,7 @@ export function viewFor(s: GameState, you: PlayerId): PlayerView {
     flags: s.flags, pending, effects: s.effects, winner: s.winner, winReason: s.winReason,
     players: [pub(0), pub(1)], maxHp: hp, attackPreview: preview, cards,
     resolving: s.frames.filter((f) => f.kind === "trainer").map((f) => f.source),
+    stadium: s.stadium ?? null,
   };
 }
 
