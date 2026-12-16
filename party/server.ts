@@ -6,6 +6,8 @@
  * that isn't reloaded in onStart, ping/pong answered without waking the DO.
  */
 import { routePartykitRequest, Server, type Connection, type WSMessage } from "partyserver";
+import { handleAccount } from "@/server/accounts";
+import { D1AccountStore } from "./accounts-d1";
 import { handleMessage, newRoom, nextAlarm, onAlarm, seatDisconnected, type Member, type Outgoing, type RoomState } from "@/server/room";
 
 interface Env {
@@ -13,6 +15,8 @@ interface Env {
   Room: DurableObjectNamespace<GameRoom>;
   /** Comma-separated origins allowed to open sockets; empty = any. */
   ALLOWED_ORIGINS?: string;
+  /** Accounts and saved decks (A1). */
+  DB: D1Database;
 }
 /** The seat this socket holds, "watch" for a spectator, null before hello. */
 type ConnState = { seat: Member | null };
@@ -98,6 +102,10 @@ export default {
     const allowed = env.ALLOWED_ORIGINS?.split(",").map((s) => s.trim()).filter(Boolean) ?? [];
     const origin = req.headers.get("Origin");
     if (allowed.length && origin && !allowed.includes(origin)) return new Response("Forbidden", { status: 403 });
+    // Accounts: the page reaches these through its own origin (a Next.js rewrite), so the session cookie is first-party.
+    if (new URL(req.url).pathname.startsWith("/api/")) {
+      return (await handleAccount(req, { store: new D1AccountStore(env.DB), now: Date.now() }))!;
+    }
     return (await routePartykitRequest(req, env as unknown as Record<string, unknown>)) ?? new Response("Not found", { status: 404 });
   },
 } satisfies ExportedHandler<Env>;

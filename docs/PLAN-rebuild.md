@@ -99,6 +99,9 @@ Escape hatch: `custom(fn)` untuk kartu yang belum bisa diekspresikan, dengan tes
 - Aturan tambahan: Supporter 1×/turn dan tidak di turn 1 pemain pertama; once-per-turn per Pokémon + `sharedLimit` ("Last-Ditch", "Run Errand", …); KO di tengah turn (mis. Adrena-Brain) langsung diproses + promote.
 - Hidden info: opsi prompt efek lawan dikosongkan di `viewFor`; kartu deck yang jadi opsi hanya di-reveal ke pemilih; `move` tangan→deck ditandai `hidden`.
 - Batasan yang disengaja: KO saat Checkup dihitung turn yang baru selesai (Flip the Script); Sonic Edge hanya mengabaikan pengurangan damage di defender.
+- A1 akun: nama pengguna + kata sandi di Worker (`src/server/accounts.ts`, D1 `party/migrations/`, PBKDF2-SHA256 100k, sesi = cookie HttpOnly berisi token acak; yang disimpan hash SHA-256-nya). Next me-rewrite `/api/*` ke Worker supaya cookie first-party. Deck tersinkron per deck (yang `updatedAt`-nya lebih baru menang, hapus = tombstone) lewat `POST /api/decks`; tanpa akun deck tetap di localStorage.
+- Penonton + jam catur (protokol 4): tamu ketiga menonton (`spectate`; papan tanpa tangan siapa pun, draw kedua pemain disamarkan, chat hanya dibaca). Jam 25 menit per pemain, berjalan untuk yang sedang ditunggu game (pemilik prompt, yang belum selesai setup, atau pemain giliran); habis = kalah `timeout` lewat DO alarm.
+- Builder: impor/ekspor teks gaya PTCGL (`deck-text.ts`, cocok lewat cetakan → nama ID → nama EN), statistik, daftar per kategori dengan thumbnail, mulai dari deck resmi, duplikat.
 - C5b (DESIGN-card-platform §13.11): pack hanya kartu terbitan Indonesia (`npm run id-cards -- crawl|match`, `cards/id/`, kamus `cards/id/names.json`), dengan nama/teks/gambar cetakan Indonesia; 1.400 kartu.
 - C5 gelombang 1 (DESIGN-card-platform §13.10): filter nama, `deckTop`, `choose` acak/min Amount/lihat tangan lawan, `cantAttack` per serangan/Pokémon Bertahan/koin, mencegah efek serangan, `weaken`/`vulnerable`, abaikan W/R, `koByAttackTurn`; `pool redraft` → 71% pool playable (1.636).
 - C4 (DESIGN-card-platform §13.9): card pack `src/data/generated/cardpack.json` (`npm run pool -- pack`), deck custom di room (protokol 3, pinning `RoomState.pinned` dengan kunci berbasis isi), deck builder `/deck`, L4 fuzz.
@@ -295,6 +298,6 @@ Kode lama tidak dihapus di awal: sudah dipindah ke `src/legacy/` (import `@/lega
 | M2 ✅ | Effect DSL + interpreter + modifier, semua kartu 4 deck — `src/engine/effects/`, `npm run coverage:cards` | coverage 64/64 (0 custom), 72 test kartu, `npm run sim` 1.600 game acak tanpa pelanggaran invariant |
 | M3 ✅ | Room server + protokol + redaksi view + reconnect — `src/server/`, `party/`, `/r/[code]` | 2 tab browser main sampai selesai, refresh tidak merusak game |
 | M4 ✅ | UI board responsive + DnD + prompt generik + animasi dasar — `src/client/ui/game/` | main penuh di desktop & mobile (375px) |
-| M5 🚧 | Polish: log, rematch, teks ID, animasi, deploy (tanpa timer giliran) | deploy publik, playtest 4 deck × 4 deck (otomatis ✅, manusia belum) |
+| M5 🚧 | Polish: log, rematch, teks ID, animasi, deploy, jam catur 25 menit, penonton, akun (A1) | deploy publik, playtest 4 deck × 4 deck (otomatis ✅, manusia belum) |
 
 Testing: Vitest unit (rules, tiap kartu), pengecekan invariant di simulasi acak `npm run sim` (kartu tidak pernah hilang/duplikat, total 60 terjaga, view tidak bocor hidden info), integration test server (2 client simulasi).

@@ -15,6 +15,7 @@ import { checkDeck, packIndex, type CardPack, type PackCard } from "@/engine/pla
 import { nameOf, RulesText, textOf } from "../card-text";
 import { energyIcon, TYPE_COLOR, TYPE_ID } from "../game/model";
 import { CATEGORY_LABEL, deckStats, deckToText, sortedEntries, textToDeck } from "./deck-text";
+import { AccountButton } from "../AccountButton";
 import { deckCount, deleteDeck, saveDeck, savedDecks, type SavedDeck } from "./saved-decks";
 
 /** The four official decks, as starting points for a new deck. */
@@ -180,6 +181,7 @@ function Builder({ pack }: { pack: CardPack }) {
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden><path d="M15 5l-7 7 7 7" /></svg>
         </Link>
         <h1 className="m-0 font-[family-name:var(--font-dmg)] text-xl font-bold">Deck saya</h1>
+        <AccountButton />
         <div className="ml-auto flex max-w-full gap-2 overflow-x-auto">
           <button type="button" onClick={() => open(null)} className={chip(!editing.id)}>+ Deck baru</button>
           {decks.map((d) => (
