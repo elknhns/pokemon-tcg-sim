@@ -234,6 +234,8 @@ export type GameEvent =
   | { t: "switch"; player: PlayerId; from: string; to: string }
   | { t: "heal"; target: string; amount: number }
   | { t: "shuffle"; player: PlayerId }
+  /** An effect looked in a deck or Trash (`owner`'s) for cards it could use and found none: it does nothing there. */
+  | { t: "nothingFound"; player: PlayerId; owner: PlayerId; zone: "deck" | "discard" }
   | { t: "gameOver"; winner: PlayerId | "draw"; reason: WinReason };
 
 export type ApplyResult =

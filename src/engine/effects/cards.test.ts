@@ -479,7 +479,8 @@ describe("Pokémon", () => {
 describe("Trainers", () => {
   it("Supporters: one per turn, and not on the very first turn", () => {
     let s = board({ hand: ["hilda", "dawn"], deck: ["ralts"] });
-    s = play(s, "hilda"); // nothing to find → resolves without a prompt
+    s = play(s, "hilda"); // nothing to find: the deck is shown anyway (to check the Prize cards), then closed
+    while (s.pending.length) s = pick(s); // its two searches, each looked at and closed
     expect(rejected(s, 0, { type: "playTrainer", card: handUid(s, 0, "dawn") })).toMatch(/sudah/);
     const t1 = board({ hand: ["dawn"] }, {}, 1);
     expect(rejected(t1, 0, { type: "playTrainer", card: handUid(t1, 0, "dawn") })).toMatch(/giliran pertama/);
@@ -665,6 +666,33 @@ describe("Trainers", () => {
     s = pick(s, "mega-diancie-ex");
     expect(keys(s, s.players[0].hand)).toEqual(["mega-diancie-ex"]);
     expect(keys(s, s.players[0].discard)).toEqual(["dawn", "ralts", "ultra-ball"]);
+  });
+
+  it("a search that finds nothing says so (both players are told)", () => {
+    const s = board({ hand: ["ultra-ball", "dawn", "ralts"], deck: ["water-energy", "water-energy"] });
+    const r = applyAction(s, 0, { type: "playTrainer", card: handUid(s, 0, "ultra-ball") });
+    if (!r.ok) throw new Error(r.error);
+    expect(r.events).toContainEqual({ t: "nothingFound", player: 0, owner: 0, zone: "deck" });
+    expect(eventsFor(r.events, 1)).toContainEqual({ t: "nothingFound", player: 0, owner: 0, zone: "deck" });
+    // The whole deck is still shown to its owner (to work out the Prize cards), with nothing to take.
+    const pr = r.state.pending[0];
+    expect(pr).toMatchObject({ kind: "effectChoose", options: [] });
+    expect(pr.kind === "effectChoose" && pr.shown?.length).toBe(2);
+  });
+
+  it("a full deck search shows the whole deck, sorted (not in deck order), takeable cards first", () => {
+    let s = board({ hand: ["ultra-ball", "dawn", "ralts"], deck: ["water-energy", "mega-diancie-ex", "dawn", "latias-ex", "water-energy"] });
+    s = play(s, "ultra-ball");
+    const pr = top(s);
+    if (pr.kind !== "effectChoose") throw new Error("expected a pick");
+    expect(keys(s, pr.options).sort()).toEqual(["latias-ex", "mega-diancie-ex"]);
+    const shown = (pr.shown ?? []).map((u) => keyOf(s, u)); // in the order shown (keys() sorts)
+    expect(shown).toHaveLength(5);
+    expect(shown.slice(0, 2).sort()).toEqual(["latias-ex", "mega-diancie-ex"]);
+    expect(shown.slice(2, 4)).toEqual(["dawn", "water-energy"]); // then by name: Dawn, Energi Dasar Air…
+    // The opponent sees neither the options nor the deck.
+    const theirs = viewFor(s, 1).pending.find((p) => p.kind === "effectChoose");
+    expect(theirs && theirs.kind === "effectChoose" && [theirs.options.length, theirs.shown?.length]).toEqual([0, 0]);
   });
 
   it("Wondrous Patch: Basic Psychic Energy from discard to a Benched Psychic Pokémon", () => {

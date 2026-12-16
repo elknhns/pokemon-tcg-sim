@@ -15,7 +15,7 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react
 import type { RoomClient, RoomSnapshot } from "@/client/net/room-client";
 import type { Action, InPlay, PlayerId, PlayerView, Prompt } from "@/engine";
 import { card, isBasicPokemon } from "@/engine/catalog";
-import { WIN_REASON } from "../describe";
+import { WIN_REASON, nothingText } from "../describe";
 import { idName } from "../card-text";
 import { Buffs } from "./Buffs";
 import { CardFace } from "./CardFace";
@@ -29,7 +29,7 @@ import { PromptHost } from "./PromptHost";
 import { RevealHost, revealMs } from "./RevealHost";
 import { BoardRiffle } from "./Riffle";
 import { AbilitySpot, spotMs } from "./AbilitySpot";
-import { EvoFx, evoBatch, evoMs } from "./EvoFx";
+import { EVO_ARRIVE, EVO_BOOM, EVO_LEAVE, EVO_MS, EvoFx, evoBatch, evoGlow, evoMs } from "./EvoFx";
 import { CoinTossHost } from "./CoinTossHost";
 import { KO_STEPS, KoFlights, cardsOf, ghostView, koBatch, koMs, measureFlights, type Flight } from "./knockout";
 import { MulliganHost, openingBatch } from "./MulliganHost";
@@ -37,7 +37,7 @@ import { ChatBubbles, ChatButton, useChat } from "./Chat";
 import { AttackFx, IMPACT_MS, attackBatch, attackFxMs, counterHitMs } from "./AttackFx";
 import { LastPrize, lastPrizeBatch, lastPrizeMs } from "./LastPrize";
 import { TurnBanner, BANNER_DRAW_MS, BANNER_MS } from "./TurnBanner";
-import { shuffleAt, useCardFlights } from "./flights";
+import { shuffleAt, useCardFlights, type Stage } from "./flights";
 import { tossMs } from "./CoinTossHost";
 import { rectOf, useUi, type Rect } from "./ui-store";
 
@@ -45,6 +45,9 @@ import { rectOf, useUi, type Rect } from "./ui-store";
 const REVEAL_MS = 1500;
 /** A Trainer that needed no choice stays on the field this long after it lands (ms), so it can be read. */
 const PLAYED_LINGER_MS = 2200;
+/** How long "nothing found" stays up on its own; and the extra an Ability's spotlight gets to show it. */
+const NOTHING_MS = 2600;
+const NOTE_EXTRA_MS = 1100;
 
 // Specific beats general: a Pokémon inside the bench zone wins over the bench, which wins over the open mat.
 const PRIORITY = (id: string) => (id.startsWith("mon:") ? 0 : id === "active" ? 1 : id === "bench" ? 2 : 3);
@@ -163,7 +166,17 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
   }, [fresh]);
   const [spotDone, setSpotDone] = useState(-1);
   const spotLive = !!spotNow && spotNow.at > mountAt && spotDone !== spotNow.at;
-  const spotFor = spotNow ? spotMs(spotNow.player === live.you) : 0;
+  // An effect that looked in a deck or Trash and found nothing it could take: both players are told.
+  const nothing = useMemo(() => {
+    for (let i = fresh.length - 1; i >= 0; i--) {
+      const { e, v: after } = fresh[i];
+      if (e.t === "nothingFound") return { at: after.version, text: nothingText(live, e), player: e.player };
+    }
+    return null;
+  }, [fresh, live]);
+  // An Ability that found nothing says so in its own spotlight, which stays up a little longer to be read.
+  const spotNote = spotNow && nothing?.at === spotNow.at ? nothing.text : undefined;
+  const spotFor = spotNow ? spotMs(spotNow.player === live.you) + (spotNote ? NOTE_EXTRA_MS : 0) : 0;
   useEffect(() => {
     if (!spotLive || !spotNow) return;
     const at = spotNow.at;
@@ -171,7 +184,7 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
     return () => clearTimeout(t);
   }, [spotLive, spotNow, spotFor]);
 
-  // An evolution (or a Basic Pokémon ex coming into play) is a big moment: it plays first, at the centre of the screen.
+  // A Pokémon ex coming into play (as a Basic or an evolution) is a big moment: it plays first, at the centre of the screen.
   const evo = useMemo(() => evoBatch(fresh), [fresh]);
   const [evoDone, setEvoDone] = useState(-1);
   const evoLive = !!evo && evo.at > mountAt && evoDone !== evo.at;
@@ -183,6 +196,9 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
     const t = setTimeout(() => setEvoDone(at), evoMs(evo) + 6000);
     return () => clearTimeout(t);
   }, [evoLive, evo]);
+
+  const [nothingDone, setNothingDone] = useState(-1);
+  const nothingLive = !!nothing && nothing.at > mountAt && nothingDone !== nothing.at && !spotNote;
 
   const busy = koLive || openLive || revealLive || turnGate || fxLive || lpLive || spotLive || evoLive;
   const legal = useMemo(() => (busy ? [] : liveLegal), [busy, liveLegal]);
@@ -220,11 +236,11 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
   }, [abilityAt, abilityDone, abilityWaiting, mountAt]);
   const ability = abilityNow && abilityAt > mountAt && abilityDone !== abilityAt && !played && !spotLive ? abilityNow : null;
   const openMon = (id: string, from: Rect) => ui.set({ zoom: { kind: "mon", id, from } });
-  // The evolving card comes in through EvoFx, not a flight; everything else in that update waits for it.
+  // The ex card flies hand → centre → board around EvoFx's burst; everything else in that update waits for it.
   const evoHere = evoLive && evo?.at === version ? evo : null;
-  const flightSkip = useMemo(() => (evoHere ? new Set([...koCards, evoHere.card]) : koCards), [koCards, evoHere]);
-  const holdMs = Math.max(spotLive && spotNow?.at === version ? spotFor : 0, evoHere ? evoMs(evoHere) : 0);
-  useCardFlights(v, nowEvents, flightSkip, { quiet: ob?.at === version, turnDrawAt, played, holdMs });
+  const stage = useMemo((): Stage | null => (evoHere ? { uid: evoHere.card, glow: evoGlow(evoHere), arrive: EVO_ARRIVE, boom: EVO_BOOM, leave: EVO_LEAVE, ms: EVO_MS } : null), [evoHere]);
+  const holdMs = Math.max(spotLive && spotNow?.at === version ? spotFor : 0, evoMs(evoHere));
+  useCardFlights(v, nowEvents, koCards, { quiet: ob?.at === version, turnDrawAt, played, holdMs, stage });
 
   const opp = (1 - v.you) as PlayerId;
   const me = v.players[v.you];
@@ -617,9 +633,13 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
       <AnimatePresence>
         {spotLive && spotNow && (
           <AbilitySpot key={`spot-${spotNow.at}`} v={v} pokemon={spotNow.pokemon} name={spotNow.name} mine={spotNow.player === v.you}
-            who={oppSeat?.name || "Lawan"} ms={spotFor} onSkip={() => setSpotDone(spotNow.at)} onEnd={() => setSpotDone(spotNow.at)} />
+            who={oppSeat?.name || "Lawan"} ms={spotFor} note={spotNote} onSkip={() => setSpotDone(spotNow.at)} onEnd={() => setSpotDone(spotNow.at)} />
         )}
       </AnimatePresence>
+      {nothingLive && nothing && !spotLive && !evoLive && (
+        <NothingNote key={`nothing-${nothing.at}`} text={`${nothing.player === v.you ? "Kamu" : oppSeat?.name || "Lawan"}: ${nothing.text}`}
+          onEnd={() => setNothingDone(nothing.at)} />
+      )}
       {!busy && myPrompt && !boardPick && v.phase !== "finished" && <PromptHost key={`prompt-${myPrompt.id}`} v={v} pr={myPrompt} act={act} />}
       {!busy && v.phase === "finished" && <Result v={v} snap={snap} client={client} />}
 
@@ -772,6 +792,19 @@ function PlayedCard({ uid, v, resolving, onOpen }: { uid: string; v: PlayerView;
         {resolving ? "Berlangsung" : "Dimainkan"}
       </span>
     </button>
+  );
+}
+
+/** "Lawan: tidak ada kartu yang bisa diambil di deck" — on both screens, then gone (ended by its own CSS animation). */
+function NothingNote({ text, onEnd }: { text: string; onEnd: () => void }) {
+  return (
+    <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 top-[38%] z-[59] flex justify-center px-6"
+      style={{ animation: `spot-life ${NOTHING_MS}ms both` }}
+      onAnimationEnd={(e) => { if (e.target === e.currentTarget && e.animationName === "spot-life") onEnd(); }}>
+      <span className="rounded-xl border border-amber-300/60 bg-[#1A1404]/90 px-4 py-2.5 text-center text-sm font-semibold text-amber-100 shadow-2xl">
+        {text}
+      </span>
+    </div>
   );
 }
 

@@ -110,6 +110,12 @@ export function resolveEffectPrompt(ctx: Ctx, prompt: Prompt, choice: PromptChoi
 
 type Zone = Extract<Prompt, { kind: "effectChoose" }>["zone"];
 
+/** A searched deck as the player sees it: what can be taken first, then the rest; like cards together (by name). */
+function sortedForSearch(s: GameState, deck: string[], takeable: Set<string>): string[] {
+  const name = (u: string) => card(s.cards[u].key).nameId;
+  return [...deck].sort((a, b) => Number(takeable.has(b)) - Number(takeable.has(a)) || name(a).localeCompare(name(b)) || s.cards[a].key.localeCompare(s.cards[b].key));
+}
+
 export function optionsFor(env: Env, src: Source): { options: string[]; zone: Zone; shown?: string[] } {
   const { s, self } = env;
   if ("var" in src) {
@@ -119,11 +125,15 @@ export function optionsFor(env: Env, src: Source): { options: string[]; zone: Zo
   if ("zone" in src) {
     const pl = s.players[whoIs(self, src.who)];
     const zone = src.zone === "deckTop" ? pl.deck.slice(0, src.count ?? 1) : pl[src.zone];
+    const options = zone.filter((u) => matchCard(s, u, src.filter));
     return {
-      options: zone.filter((u) => matchCard(s, u, src.filter)),
+      options,
       zone: src.zone === "deckTop" ? "deck" : src.zone,
-      // Looking at the top of the deck: the player sees every card, even the ones they can't take.
+      // Looking at the top of the deck: the player sees those cards, even the ones they can't take.
       ...(src.zone === "deckTop" ? { shown: [...zone] } : {}),
+      // Searching the whole deck: the player sees all of it (to work out what's in the Prize cards), but can
+      // only take what the effect allows. Sorted, not in deck order: the search shows what's there, not where.
+      ...(src.zone === "deck" ? { shown: sortedForSearch(s, zone, new Set(options)) } : {}),
     };
   }
   if ("pokemon" in src) {
@@ -275,6 +285,11 @@ function exec(ctx: Ctx, f: Frame, step: Step): void {
         f.vars[step.as] = [...given];
         delete f.preset![step.as];
         return;
+      }
+      // A deck or Trash with nothing the effect can use: both players are told, not just left wondering.
+      if (!options.length && (zone === "deck" || zone === "discard")) {
+        const owner = "zone" in step.from ? whoIs(p, step.from.who) : p;
+        ctx.ev.push({ t: "nothingFound", player: p, owner, zone });
       }
       const looked = !!shown?.length; // the cards were looked at: show them even when none can be taken
       if (!looked && (max <= 0 || (min === max && max === options.length))) {
