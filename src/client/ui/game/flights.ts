@@ -117,6 +117,9 @@ interface Plan {
  */
 export interface Stage { uid: string; glow: string; arrive: number; boom: number; leave: number; ms: number }
 
+/** When a centre-stage card hits its spot (ms from its start): the board jolts then. */
+const stageLand = (st: Stage) => st.ms - 220;
+
 function layer(id: string, z: number): HTMLElement {
   let el = document.getElementById(id);
   if (!el) {
@@ -129,10 +132,38 @@ function layer(id: string, z: number): HTMLElement {
   return el;
 }
 
+/** Accelerating all the way down (AttackCall's SLAM_EASE): no slowing before the hit. */
+const SLAM_EASE = "cubic-bezier(.55,0,.95,.35)";
+/** Squash on impact, a small rebound, settled: share of the slam ending after the card lands. */
+const SQUASH = 0.9, REBOUND = 1.03;
+
+/**
+ * A card slammed onto its spot: it winds up above it, comes down faster and faster, squashes on
+ * impact and rebounds. Offsets run from `windAt` (wound up) through `landAt` to `endAt` (settled), in 0–1.
+ * Scaled about the card's centre, from its top-left origin: translate makes up the difference.
+ */
+function slamFrames(x1: number, y1: number, s1: number, w: number, h: number, windAt: number, landAt: number, endAt: number, rest: Keyframe = {}): Keyframe[] {
+  const at = (k: number, dy = 0) => `translate(${x1 - (w * s1 * (k - 1)) / 2}px,${y1 - (h * s1 * (k - 1)) / 2 + dy}px) scale(${s1 * k})`;
+  const lift = Math.max(18, h * s1 * 0.35);
+  const span = endAt - landAt;
+  return [
+    { offset: windAt, transform: at(1.12, -lift), boxShadow: "0 26px 40px rgba(0,0,0,.5)", ...rest, easing: SLAM_EASE },
+    { offset: landAt, transform: at(1), boxShadow: "0 3px 8px rgba(0,0,0,.55)", easing: "ease-out" },
+    { offset: landAt + span * 0.35, transform: at(SQUASH), boxShadow: "0 2px 6px rgba(0,0,0,.55)", easing: "ease-in-out" },
+    { offset: landAt + span * 0.75, transform: at(REBOUND), boxShadow: "0 5px 12px rgba(0,0,0,.55)", easing: "ease-out" },
+    { offset: endAt, transform: at(1), boxShadow: "0 8px 18px rgba(0,0,0,.55)" },
+  ];
+}
+
+/** A plain evolution: up from the hand to above its Pokémon, then slammed down on it. */
+const EVOLVE_MS = 700;
+/** When it lands, as a share of EVOLVE_MS (the board jolts then). */
+const EVOLVE_LAND = 0.74;
+
 /** The centre-stage path: hand → centre (big) → pop → hold, glowing → its place on the board. */
 function stageFrames(f: Plan & { stage: NonNullable<Plan["stage"]> }, w: number, h: number): Keyframe[] {
   const { via, glow, arrive, boom, leave, ms } = f.stage;
-  const land = ms - 120;
+  const land = ms - 60;
   const at = (x: number, y: number, k: number) => `translate(${x}px,${y}px) scale(${k})`;
   const x0 = f.from.x, y0 = f.from.y + (f.from.h - h) / 2;
   const sc = via.w / w, xc = via.x, yc = via.y + (via.h - h * sc) / 2;
@@ -142,13 +173,15 @@ function stageFrames(f: Plan & { stage: NonNullable<Plan["stage"]> }, w: number,
   // The pop scales about the card's centre: shift by half the growth so it stays put.
   const pop = sc * 1.1, px = xc - (w * (pop - sc)) / 2, py = yc - (h * (pop - sc)) / 2;
   // The clone starts at opacity 0 (fly's base style): every frame says 1.
+  // From the centre it flies over its spot, winds up there and is slammed down (stageLand: when it hits).
+  const hit = stageLand(f.stage);
   const frames: Keyframe[] = [
     { offset: 0, transform: at(x0, y0, 1), boxShadow: shadow, easing: ease },
     { offset: arrive / ms, transform: at(xc, yc, sc), boxShadow: `0 0 0 0 ${glow}`, easing: "ease-out" },
     { offset: (boom + 90) / ms, transform: at(px, py, pop), boxShadow: `0 0 70px 22px ${glow}`, easing: "ease-in-out" },
     { offset: (boom + 360) / ms, transform: at(xc, yc, sc), boxShadow: `0 0 34px 8px ${glow}` },
     { offset: leave / ms, transform: at(xc, yc, sc), boxShadow: `0 0 26px 6px ${glow}`, easing: ease },
-    { offset: land / ms, transform: at(x1, y1, s1), boxShadow: shadow },
+    ...slamFrames(x1, y1, s1, w, h, (leave + (hit - leave) * 0.6) / ms, hit / ms, Math.min(1, land / ms + 0.04)),
     { offset: 1, transform: at(x1, y1, s1), boxShadow: shadow },
   ];
   return frames.map((k) => ({ ...k, opacity: 1 }));
@@ -172,6 +205,11 @@ function fly(plans: Plan[]) {
     if (f.hide) hold(f.hide);
     const a = f.stage
       ? el.animate(stageFrames(f as Plan & { stage: NonNullable<Plan["stage"]> }, w, h), { duration: f.stage.ms, delay: f.at, fill: "forwards" })
+      : f.jolt
+      ? el.animate([
+        { offset: 0, transform: `translate(${x0}px,${y0}px) scale(1)`, boxShadow: "0 8px 18px rgba(0,0,0,.55)", easing: "cubic-bezier(.3,.7,.25,1)" },
+        ...slamFrames(x1, y1, s, w, h, 0.5, EVOLVE_LAND, 1),
+      ].map((k) => ({ ...k, opacity: 1 })), { duration: EVOLVE_MS, delay: f.at, fill: f.wait ? "both" : "forwards" })
       : el.animate(
       [
         { transform: `translate(${x0}px,${y0}px) scale(1)`, opacity: 1 },
@@ -185,12 +223,13 @@ function fly(plans: Plan[]) {
       el.remove();
       if (f.hide) release(f.hide);
     };
-    // The ex's burst at the centre jolts the board hard; a plain evolution, softly as it lands.
-    if (f.stage) shake("hard", f.at + f.stage.boom);
-    a.onfinish = () => {
-      done();
-      if (f.jolt) shake("soft");
-    };
+    // The ex's burst at the centre jolts the board hard, and again when it's slammed down; a plain evolution as it lands.
+    if (f.stage) {
+      shake("hard", f.at + f.stage.boom);
+      shake("hard", f.at + stageLand(f.stage));
+    }
+    if (f.jolt) shake("medium", f.at + EVOLVE_MS * EVOLVE_LAND);
+    a.onfinish = done;
     a.oncancel = done;
   });
 }
@@ -427,7 +466,11 @@ function plan(
       const el = document.querySelector<HTMLElement>(`[data-mon="${b.id}"]`);
       to = box(el);
       if (!prevMons.has(b.id)) hide = el; // a new Pokémon: show it once its card lands
-      else if (a?.z === "hand") jolt = true; // an evolution
+      else if (a?.z === "hand") {
+        // An evolution: the new card shows once it's slammed down, not before.
+        jolt = true;
+        hide = el;
+      }
     }
     if (!to) continue;
     // Timed by the events when it's part of a sequence; otherwise with the rest, staggered.
