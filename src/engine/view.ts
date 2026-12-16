@@ -12,6 +12,8 @@ import { other, type ActiveEffect, type GameEvent, type GameState, type InPlay, 
 
 export interface PublicPlayer {
   deckId: DeckId;
+  /** A custom deck's name (C4). */
+  deckName?: string;
   deckCount: number;
   /** Own hand uids; null for the opponent. */
   hand: string[] | null;
@@ -76,7 +78,7 @@ export function viewFor(s: GameState, you: PlayerId): PlayerView {
       if (s.phase === "playing") preview[m.id] = previewAttacks(s, p, m);
     }
     return {
-      deckId: pl.deckId, deckCount: pl.deck.length,
+      deckId: pl.deckId, ...(pl.deckName ? { deckName: pl.deckName } : {}), deckCount: pl.deck.length,
       hand: own ? [...pl.hand] : null, handCount: pl.hand.length,
       discard: [...pl.discard], prizeCount: pl.prizes.length, prizeSlots: prizeSlots(pl),
       active: showField ? pl.active : null,

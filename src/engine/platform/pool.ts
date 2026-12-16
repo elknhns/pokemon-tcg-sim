@@ -74,7 +74,7 @@ const normDmg = (d: string | number | undefined) => String(d ?? "").replace(/\s/
 const clean = (t: string | undefined) => (t ?? "").replace(/\s+/g, " ").trim();
 
 /** FNV-1a, 32-bit, as 6 hex chars: short, stable, no crypto import (runs anywhere). */
-function hash6(s: string): string {
+export function hash6(s: string): string {
   let h = 0x811c9dc5;
   for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193) >>> 0;
   return h.toString(16).padStart(8, "0").slice(0, 6);
@@ -103,11 +103,13 @@ export function fromTcgdex(c: TcgdexCard): CardData {
       aceSpec: /ace spec/i.test(c.rarity ?? ""), effect: clean(c.effect),
     };
   } else {
-    // TCGdex says "Normal" for basic and special Energy alike: basic Energy has no rules text.
-    const basic = !c.effect;
+    // TCGdex says "Normal" for basic and special Energy alike. Basic Energy is
+    // "<Type> Energy" (or "Basic <Type> Energy") with no rules text; a Special
+    // Energy whose text TCGdex lacks stays Special, with nothing to play yet.
+    const basicType = !c.effect ? ENERGY_TYPES.find((t) => new RegExp(`^(Basic )?${t} Energy$`).test(c.name)) : undefined;
     d = {
-      ...base, category: "Energy", energyType: basic ? "Basic" : "Special",
-      ...(basic ? { provides: ENERGY_TYPES.find((t) => c.name.startsWith(t)) } : { effect: clean(c.effect) }),
+      ...base, category: "Energy", energyType: basicType ? "Basic" : "Special",
+      ...(basicType ? { nameEn: `${basicType} Energy`, provides: basicType } : { effect: clean(c.effect) }),
     };
   }
   d.key = fidOf(d);
@@ -165,7 +167,9 @@ export function textUnits(c: CardData): { label: string; covered: (sc: CardScrip
  * until a re-ingest brings the text.
  */
 export const hasSourceText = (c: CardData) =>
-  c.category === "Trainer" ? !!c.effect.trim() : c.category === "Pokemon" ? c.attacks.length + c.abilities.length > 0 : true;
+  c.category === "Trainer" ? !!c.effect.trim()
+    : c.category === "Pokemon" ? c.attacks.length + c.abilities.length > 0
+    : c.energyType === "Basic" || !!c.effect?.trim();
 
 /** Text units the script leaves out. */
 export const uncoveredUnits = (c: CardData, sc: CardScript | undefined) =>
@@ -190,6 +194,7 @@ export function cardText(c: CardData): string[] {
 
 /** Pool status for a record from its parts (verification decides drafted vs verified). */
 export function statusOf(r: PoolRecord): PoolStatus {
+  if (!hasSourceText(r.data)) return "missing"; // the source lacks the text: nothing to judge
   if (!textUnits(r.data).length) return "vanilla";
   if (r.builtin) return "reviewed";
   if (r.status === "reviewed" && r.script) return "reviewed";

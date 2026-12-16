@@ -5,10 +5,12 @@
  * `ready` flag. The game starts when both seats are locked.
  */
 import Image from "next/image";
-import { useState } from "react";
+import Link from "next/link";
+import { useState, useSyncExternalStore } from "react";
 import type { DeckId } from "@/data/card-data";
 import { DECK_IDS } from "@/engine";
 import type { RoomClient, RoomSnapshot } from "@/client/net/room-client";
+import { deckCount, savedDecks, type SavedDeck } from "../builder/saved-decks";
 import { DECK_META, type DeckMeta } from "./deck-meta";
 import { BackBar, Shell } from "./parts";
 
@@ -21,18 +23,29 @@ export function DeckSelect({ snap, client, code }: { snap: RoomSnapshot; client:
   // the server's value wins as soon as it catches up or moves on.
   const [wantDeck, setWantDeck] = useState<Choice | null>(null);
   const [wantReady, setWantReady] = useState<boolean | null>(null);
-  const picked: Choice | null = me.random ? "random" : me.deck;
+  const [pickedAt, setPickedAt] = useState(0);
+  const mine = useSyncExternalStore(savedDecks.subscribe, savedDecks.get, savedDecks.getServer);
+  // A custom pick comes back from the server by name only (and `deck` is the art it borrows).
+  const customPick = me.custom ? mine.find((d) => d.name === me.custom!.name) : undefined;
+  const picked: Choice | null = me.random ? "random" : me.custom ? `custom:${customPick?.id ?? "?"}` : me.deck;
   if (wantDeck !== null && wantDeck === picked) setWantDeck(null);
   if (wantReady !== null && wantReady === me.ready) setWantReady(null);
   const deck = wantDeck ?? picked;
   const ready = wantReady ?? me.ready;
   const locking = wantReady !== null && wantReady !== me.ready;
-  const sel = deck && deck !== "random" ? DECK_META[deck] : null;
+  const isCustom = (c: Choice | null): c is `custom:${string}` => !!c?.startsWith("custom:");
+  const sel = deck && deck !== "random" && !isCustom(deck) ? DECK_META[deck] : null;
   const pick = (id: Choice) => {
     if (ready || id === deck) return;
     setWantDeck(id);
-    client.send({ t: "pickDeck", deck: id });
+    setPickedAt(snap.error?.at ?? 0); // a refusal is an error newer than this one
+    if (isCustom(id)) {
+      const d = mine.find((x) => `custom:${x.id}` === id)!;
+      client.send({ t: "pickDeck", deck: "custom", list: { name: d.name, cards: d.cards } });
+    } else client.send({ t: "pickDeck", deck: id });
   };
+  // The server refused the list (not legal with its cards): show the server's pick again.
+  if (wantDeck !== null && isCustom(wantDeck) && snap.error && snap.error.reason.startsWith("Deck belum legal") && snap.error.at > pickedAt) setWantDeck(null);
   const lock = (on: boolean) => {
     setWantReady(on);
     client.send({ t: "ready", ready: on });
@@ -80,7 +93,14 @@ export function DeckSelect({ snap, client, code }: { snap: RoomSnapshot; client:
         {deck === "random" && ready && <span className="rounded-full bg-[#F5C443] px-2 py-0.5 text-[11px] font-bold text-[#1A1404]">Terkunci</span>}
       </button>
 
-      {deck === "random" ? (
+      <MyDecks decks={mine} deck={deck} ready={ready} pick={pick} />
+
+      {isCustom(deck) ? (
+        <section className="flex flex-col gap-2 rounded-[14px] bg-[#151B2E] p-3.5">
+          <span className="text-[15px] font-bold">{me.custom?.name ?? mine.find((d) => `custom:${d.id}` === deck)?.name}</span>
+          <p className="m-0 text-[13px] leading-normal text-[#A7B0C6]">Deck buatanmu. Room memeriksanya dengan kartu terbaru; lawan baru tahu namanya saat game dimulai.</p>
+        </section>
+      ) : deck === "random" ? (
         <section className="flex flex-col gap-2 rounded-[14px] bg-[#151B2E] p-3.5">
           <span className="text-[15px] font-bold">Deck acak</span>
           <p className="m-0 text-[13px] leading-normal text-[#A7B0C6]">Salah satu dari {DECK_IDS.length} deck di atas diundi saat game dimulai. Main lagi? Diundi ulang.</p>
@@ -120,7 +140,34 @@ export function DeckSelect({ snap, client, code }: { snap: RoomSnapshot; client:
   );
 }
 
-type Choice = DeckId | "random";
+type Choice = DeckId | "random" | `custom:${string}`;
+
+/** The player's own decks from the deck builder (only full 60-card ones can be picked). */
+function MyDecks({ decks, deck, ready, pick }: { decks: SavedDeck[]; deck: Choice | null; ready: boolean; pick: (c: Choice) => void }) {
+  return (
+    <section className="flex flex-col gap-2" aria-label="Deck saya">
+      <div className="flex items-baseline justify-between">
+        <h2 className="m-0 text-xs font-semibold tracking-[.08em] text-[#A7B0C6] uppercase">Deck saya</h2>
+        <Link href="/deck" className="py-1 text-[13px] font-semibold text-[#F5C443] hover:text-[#FFD86E]">{decks.length ? "Ubah / buat deck" : "Buat deck sendiri"}</Link>
+      </div>
+      {decks.length > 0 && (
+        <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Deck saya">
+          {decks.map((d) => {
+            const id: Choice = `custom:${d.id}`;
+            const on = deck === id;
+            const n = deckCount(d);
+            return (
+              <button key={d.id} type="button" role="radio" aria-checked={on} disabled={(ready && !on) || n !== 60} onClick={() => pick(id)}
+                className={`flex h-11 items-center gap-2 rounded-xl bg-[#151B2E] px-3.5 text-sm font-semibold transition-[box-shadow,opacity] disabled:opacity-40 ${on ? "shadow-[0_0_0_2.5px_#F5C443]" : "shadow-[0_0_0_1px_#2A3350] hover:shadow-[0_0_0_1px_#4A5577]"}`}>
+                {d.name}<span className="text-xs font-normal text-[#A7B0C6]">{n === 60 ? "60" : `${n}/60`}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </section>
+  );
+}
 
 function Dice() {
   return (

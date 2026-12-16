@@ -1,0 +1,169 @@
+/**
+ * Card pack (C4, DESIGN-card-platform §7): the playable part of the pool as
+ * one versioned file, and pinning a deck to it.
+ *
+ * Pinning: a room copies the definitions its decks use into its own state
+ * when the game starts, under content-addressed keys (`<fid>@<script hash>`).
+ * A later pack with a fixed script gets a different key, so a running game
+ * keeps the rules it started with even when several rooms share one
+ * isolate's catalog.
+ */
+
+import type { CardData } from "@/data/card-data";
+import { card, registerCards } from "../catalog";
+import { deckProblems, lookFor, type DeckList, type DeckSpec } from "../deck";
+import { registerScripts } from "../effects/query";
+import type { CardScript } from "../effects/types";
+import { canonical, hash6, statusOf, type SetFile } from "./pool";
+
+export type PackStatus = "reviewed" | "verified" | "vanilla";
+
+export interface PackCard {
+  /** `key` is the pool fid, or the hand-written card's key for built-ins. */
+  data: CardData;
+  /** The pool script; absent for built-ins (code has theirs) and vanilla cards. */
+  script?: CardScript;
+  status: PackStatus;
+  /** Card art: large and small URLs, when there is any. */
+  art?: { image: string; small: string };
+  /** The printing the data came from, e.g. "sv08-002". */
+  printing: string;
+  /** A hand-written card: data and script ship with the code. */
+  builtin?: true;
+}
+
+export interface CardPack {
+  /** Hash of the content: changes whenever any card, script or status does. */
+  version: string;
+  marks: string[];
+  cards: PackCard[];
+}
+
+/** What a game needs beyond the code: card data, scripts and art, by (pinned) key. */
+export interface PinnedDefs {
+  version: string;
+  cards: CardData[];
+  scripts: Record<string, CardScript>;
+  art: Record<string, { image: string; small: string }>;
+}
+
+const PLAYABLE: ReadonlySet<string> = new Set<PackStatus>(["reviewed", "verified", "vanilla"]);
+
+/**
+ * The pack from the stored sets: one entry per distinct card whose status is
+ * playable. Built-ins use the hand-written card (Indonesian name and art).
+ */
+export function buildPack(
+  sets: SetFile[],
+  opts: { marks: string[]; builtinArt: (key: string) => PackCard["art"]; printingArt: (id: string) => PackCard["art"] },
+): CardPack {
+  const cards: PackCard[] = [];
+  const seen = new Set<string>();
+  for (const r of canonical(sets).values()) {
+    const status = statusOf(r);
+    if (!PLAYABLE.has(status)) continue;
+    const data = r.builtin ? card(r.builtin) : r.data;
+    if (seen.has(data.key)) continue;
+    seen.add(data.key);
+    const art = (r.builtin && opts.builtinArt(r.builtin)) || opts.printingArt(r.id);
+    cards.push({
+      data, status: status as PackStatus, printing: r.id,
+      ...(r.builtin ? { builtin: true as const } : {}),
+      ...(!r.builtin && r.script ? { script: r.script } : {}),
+      ...(art ? { art } : {}),
+    });
+  }
+  return { version: hash6(JSON.stringify(cards)), marks: opts.marks, cards };
+}
+
+export const packIndex = (pack: CardPack) => new Map(pack.cards.map((c) => [c.data.key, c]));
+
+/** Problems with a list against a pack: cards it doesn't hold, then the deck rules. [] when legal. */
+export function checkDeck(pack: CardPack, list: DeckList, index = packIndex(pack)): string[] {
+  const unknown = list.cards.filter((e) => !index.has(e.key));
+  if (unknown.length) return unknown.map((e) => `kartu tidak tersedia: ${e.key}`);
+  return deckProblems(list.cards.map((e) => ({ card: index.get(e.key)!.data, qty: e.qty })));
+}
+
+/** The key a pack card plays under: pool cards with a script carry its hash. */
+const pinnedKey = (c: PackCard) => (c.script ? `${c.data.key}@${hash6(JSON.stringify(c.script)).slice(0, 4)}` : c.data.key);
+
+/** A legal list (checkDeck first) → the game's deck spec and the definitions to pin. */
+export function pinDeck(pack: CardPack, list: DeckList, index = packIndex(pack)): { spec: DeckSpec; defs: PinnedDefs } {
+  const defs: PinnedDefs = { version: pack.version, cards: [], scripts: {}, art: {} };
+  const cards = list.cards.map((e) => {
+    const c = index.get(e.key)!;
+    const key = pinnedKey(c);
+    if (!c.builtin && !defs.cards.some((x) => x.key === key)) {
+      defs.cards.push({ ...c.data, key });
+      if (c.script) defs.scripts[key] = c.script;
+    }
+    if (c.art) defs.art[key] = c.art;
+    return { key, qty: e.qty };
+  });
+  const look = lookFor(list.cards.map((e) => ({ card: index.get(e.key)!.data, qty: e.qty })));
+  return { spec: { look, name: list.name, cards }, defs };
+}
+
+/** Two seats' definitions as one (keys are content-addressed, so they never disagree). */
+export const mergeDefs = (a: PinnedDefs, b: PinnedDefs): PinnedDefs => ({
+  version: a.version,
+  cards: [...a.cards, ...b.cards.filter((c) => !a.cards.some((x) => x.key === c.key))],
+  scripts: { ...a.scripts, ...b.scripts },
+  art: { ...a.art, ...b.art },
+});
+
+/** Make pinned definitions known to this isolate's engine (idempotent). */
+export function registerPinned(defs: PinnedDefs): void {
+  registerCards(defs.cards);
+  registerScripts(defs.scripts);
+}
+
+/**
+ * A random legal deck from the pack (L4 fuzz): a few evolution lines of one
+ * or two types, random Trainers, basic Energy of those types to fill.
+ */
+export function randomDeck(pack: CardPack, rnd: () => number): DeckList {
+  const pick = <T>(xs: T[]) => xs[Math.floor(rnd() * xs.length)];
+  const mons = pack.cards.filter((c) => c.data.category === "Pokemon");
+  const trainers = pack.cards.filter((c) => c.data.category === "Trainer");
+  const energy = pack.cards.filter((c) => c.data.category === "Energy" && c.data.energyType === "Basic");
+  const qty = new Map<string, number>();
+  const byName = new Map<string, number>();
+  let total = 0;
+  let ace = false;
+  const add = (c: PackCard, n: number) => {
+    const basicEnergy = c.data.category === "Energy" && c.data.energyType === "Basic";
+    if (!basicEnergy) n = Math.min(n, 4 - (byName.get(c.data.nameEn) ?? 0));
+    n = Math.min(n, 60 - total);
+    if (n <= 0) return;
+    if (c.data.category === "Trainer" && c.data.aceSpec) {
+      if (ace) return;
+      ace = true;
+      n = 1;
+    }
+    qty.set(c.data.key, (qty.get(c.data.key) ?? 0) + n);
+    byName.set(c.data.nameEn, (byName.get(c.data.nameEn) ?? 0) + n);
+    total += n;
+  };
+  const types = new Set<string>();
+  const basics = mons.filter((c) => c.data.category === "Pokemon" && c.data.stage === "Basic");
+  for (let line = 0; line < 4 && total < 20; line++) {
+    const b = pick(basics);
+    if (b.data.category !== "Pokemon") continue;
+    b.data.types.forEach((t) => types.add(t));
+    add(b, 2 + Math.floor(rnd() * 3));
+    const s1 = mons.filter((c) => c.data.category === "Pokemon" && c.data.evolveFrom === b.data.nameEn);
+    if (s1.length) {
+      const e1 = pick(s1);
+      add(e1, 2 + Math.floor(rnd() * 2));
+      const s2 = mons.filter((c) => c.data.category === "Pokemon" && c.data.evolveFrom === e1.data.nameEn);
+      if (s2.length) add(pick(s2), 1 + Math.floor(rnd() * 2));
+    }
+  }
+  while (total < 40) add(pick(trainers), 1 + Math.floor(rnd() * 4));
+  const fill = energy.filter((c) => c.data.category === "Energy" && c.data.provides && types.has(c.data.provides));
+  const pool = fill.length ? fill : energy;
+  while (total < 60) add(pick(pool), 60 - total);
+  return { name: "Acak", cards: [...qty].map(([key, n]) => ({ key, qty: n })) };
+}

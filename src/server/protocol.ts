@@ -4,7 +4,8 @@
  * the server answers with redacted views. GameState never leaves the server.
  */
 
-import type { DeckId } from "@/data/card-data";
+import type { CardData, DeckId } from "@/data/card-data";
+import type { DeckList } from "@/engine/deck";
 import type { Action, GameEvent, PlayerId, PlayerView } from "@/engine";
 
 /**
@@ -12,7 +13,7 @@ import type { Action, GameEvent, PlayerId, PlayerView } from "@/engine";
  * (a new prompt kind, a new view field it relies on). A page that sees a
  * newer number asks to be reloaded instead of rendering a broken board.
  */
-export const PROTOCOL = 2;
+export const PROTOCOL = 3;
 
 /** Quick reactions, by id (the page picks how each looks). */
 export const EMOTES = ["hi", "nice", "wow", "lol", "think", "sad", "angry", "gg"] as const;
@@ -34,8 +35,11 @@ export type RoomPhase = "lobby" | "playing" | "finished";
 export type ClientMsg =
   /** First message on every (re)connect. `token` reclaims a seat. */
   | { t: "hello"; name: string; token?: string }
-  /** "random": the deck is drawn when the game starts (not even you know it until then). */
-  | { t: "pickDeck"; deck: DeckId | "random" }
+  /**
+   * "random": the deck is drawn when the game starts (not even you know it until then).
+   * "custom": your own `list` from the deck builder, checked against the server's card pack.
+   */
+  | { t: "pickDeck"; deck: DeckId | "random" | "custom"; list?: DeckList }
   /** Lock in (or unlock) the picked deck. The game starts when both seats are ready. */
   | { t: "ready"; ready: boolean }
   /** A game action. `seq` is echoed back in error/game messages. */
@@ -54,6 +58,8 @@ export interface SeatView {
   deck: DeckId | null;
   /** You picked a random deck (your own seat, in the lobby): `deck` is drawn at the start. */
   random?: boolean;
+  /** A custom deck: its name (shown when `deck` is), and `deck` is the official deck whose art it borrows. */
+  custom?: { name: string };
 }
 
 export interface RoomView {
@@ -77,5 +83,10 @@ export type ServerMsg =
    */
   | { t: "game"; version: number; view: PlayerView; events: GameEvent[]; legal: Action[]; seq?: number; history?: { v: number; e: GameEvent }[] }
   | { t: "error"; reason: string; seq?: number }
+  /**
+   * Cards this game uses beyond the page's built-in ones (custom decks, C4),
+   * with their art. Sent before the first game message and on reconnect.
+   */
+  | { t: "cards"; cards: CardData[]; art: Record<string, { image: string; small: string }> }
   /** New chat lines; `reset` (on connect): these are the room's recent chat, replacing what the page had. */
   | { t: "chat"; lines: ChatLine[]; reset?: true };

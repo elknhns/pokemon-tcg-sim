@@ -7,13 +7,13 @@ Playable = reviewed + verified (L0–L3 clean, verdict full) + vanilla.
 
 | | cards | reviewed | verified | drafted | vanilla | unsupported | missing | playable |
 |---|---|---|---|---|---|---|---|---|
-| all | 2291 | 57 | 1078 | 517 | 319 | 306 | 14 | **1454** (63%) |
+| all | 2296 | 57 | 1078 | 517 | 322 | 306 | 16 | **1457** (63%) |
 | Pokemon | 2025 | 32 | 998 | 490 | 314 | 191 | 0 | **1344** (66%) |
 | Trainer | 244 | 24 | 79 | 27 | 0 | 100 | 14 | **103** (42%) |
-| Energy | 22 | 1 | 1 | 0 | 5 | 15 | 0 | **7** (32%) |
+| Energy | 27 | 1 | 1 | 0 | 8 | 15 | 2 | **10** (37%) |
 | mark H | 873 | 12 | 417 | 203 | 126 | 115 | 0 | **555** (64%) |
 | mark I | 803 | 39 | 359 | 186 | 101 | 117 | 1 | **499** (62%) |
-| mark J | 612 | 6 | 302 | 128 | 89 | 74 | 13 | **397** (65%) |
+| mark J | 612 | 6 | 302 | 128 | 87 | 74 | 15 | **395** (65%) |
 
 ## Per set (first printing of each card)
 
@@ -30,6 +30,7 @@ Playable = reviewed + verified (L0–L3 clean, verdict full) + vanilla.
 | sv10 Destined Rivals | 180 | 2 | 72 | 37 | 19 | 50 | 0 | **93** (52%) |
 | sv10.5b Black Bolt | 84 | 2 | 45 | 23 | 8 | 6 | 0 | **55** (65%) |
 | sv10.5w White Flare | 86 | 6 | 43 | 14 | 14 | 9 | 0 | **63** (73%) |
+| mee Mega Evolution Energy | 6 | 0 | 0 | 0 | 6 | 0 | 0 | **6** (100%) |
 | me01 Mega Evolution | 132 | 9 | 54 | 32 | 18 | 19 | 0 | **81** (61%) |
 | mep MEP Black Star Promos | 111 | 1 | 53 | 29 | 22 | 6 | 0 | **76** (68%) |
 | me02 Phantasmal Flames | 95 | 14 | 47 | 18 | 12 | 4 | 0 | **73** (77%) |
@@ -38,7 +39,7 @@ Playable = reviewed + verified (L0–L3 clean, verdict full) + vanilla.
 | me04 Chaos Rising | 85 | 2 | 37 | 19 | 12 | 15 | 0 | **51** (60%) |
 | me05 Pitch Black | 84 | 0 | 34 | 20 | 12 | 18 | 0 | **46** (55%) |
 | 30th 30th Celebration | 126 | 0 | 70 | 18 | 16 | 21 | 1 | **86** (68%) |
-| me06 Delta Reign | 104 | 0 | 47 | 27 | 13 | 4 | 13 | **60** (58%) |
+| me06 Delta Reign | 103 | 0 | 47 | 27 | 10 | 4 | 15 | **57** (55%) |
 
 ## Primitive backlog
 
@@ -893,7 +894,7 @@ From the `missing` lists of 1901 drafted cards; ranked by cards waiting (meta we
 
 ## No text in the source
 
-14 card(s) have no rules text on TCGdex yet (counted as missing; re-ingest to pick it up): Ultra Ball, Aarune, Adventure Lantern, Custom Vest, Emcee's Hype, Grisham, Legendary Pyroduct, Legendary Summit, Legendary Trench, Mega Rayquaza Cap, Tasty Rice Ball, Tate & Liza's Training, Zinnia's Trust, Pokémon Catcher.
+16 card(s) have no rules text on TCGdex yet (counted as missing; re-ingest to pick it up): Ultra Ball, Aarune, Adventure Lantern, Custom Vest, Emcee's Hype, Grisham, Legendary Pyroduct, Legendary Summit, Legendary Trench, Mega Rayquaza Cap, Tasty Rice Ball, Tate & Liza's Training, Zinnia's Trust, Pokémon Catcher, Bubbly Water Energy, Nitro Fire Energy.
 
 ## Failing verification
 

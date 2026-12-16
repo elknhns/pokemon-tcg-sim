@@ -1,0 +1,77 @@
+/**
+ * Decks beyond the four official lists (C4): a player's own 60 cards, and
+ * the rules every deck has to meet.
+ */
+
+import type { CardData, DeckId, EnergyType } from "@/data/card-data";
+
+/** A deck as the builder saves it and the room receives it: card keys and copies. */
+export interface DeckList {
+  name: string;
+  cards: { key: string; qty: number }[];
+}
+
+/** A deck a game is built from: one of the official lists, or a custom one with keys the catalog knows. */
+export type DeckSpec = DeckId | { look: DeckId; name: string; cards: { key: string; qty: number }[] };
+
+export const DECK_SIZE = 60;
+export const DECK_NAME_MAX = 30;
+
+/**
+ * Deck legality for a single deck: returns human-readable problems, [] if legal.
+ * `entries` pairs each card's data with how many copies the deck runs.
+ */
+export function deckProblems(entries: { card: CardData; qty: number }[]): string[] {
+  const problems: string[] = [];
+  const total = entries.reduce((n, e) => n + e.qty, 0);
+  if (total !== DECK_SIZE) problems.push(`deck berisi ${total} kartu (harus ${DECK_SIZE})`);
+
+  // Copy limit counts by card name across printings; basic Energy is exempt.
+  const byName = new Map<string, number>();
+  for (const { card, qty } of entries) {
+    if (card.category === "Energy" && card.energyType === "Basic") continue;
+    byName.set(card.nameEn, (byName.get(card.nameEn) ?? 0) + qty);
+  }
+  for (const [name, n] of byName) if (n > 4) problems.push(`${name}: ${n} kopi (maks 4)`);
+
+  const aceSpec = entries.filter((e) => e.card.category === "Trainer" && e.card.aceSpec);
+  const aceCount = aceSpec.reduce((n, e) => n + e.qty, 0);
+  if (aceCount > 1) problems.push(`ACE SPEC: ${aceCount} kartu (maks 1): ${aceSpec.map((e) => e.card.nameEn).join(", ")}`);
+
+  if (!entries.some((e) => e.card.category === "Pokemon" && e.card.stage === "Basic")) {
+    problems.push("tidak ada Pokémon Basic");
+  }
+  return problems;
+}
+
+/** Which official deck's art (coin, sleeves, colours) a custom deck borrows: by its main Pokémon type. */
+const LOOK: Partial<Record<EnergyType, DeckId>> = {
+  Fire: "charizard", Grass: "charizard", Fighting: "charizard",
+  Psychic: "gardevoir", Metal: "gardevoir",
+  Water: "sharpedo", Darkness: "sharpedo", Lightning: "sharpedo",
+  Dragon: "dragonite", Colorless: "dragonite",
+};
+
+export function lookFor(entries: { card: CardData; qty: number }[]): DeckId {
+  const count = new Map<EnergyType, number>();
+  for (const { card, qty } of entries) {
+    if (card.category !== "Pokemon") continue;
+    for (const t of card.types) count.set(t, (count.get(t) ?? 0) + qty);
+  }
+  const top = [...count].sort((a, b) => b[1] - a[1])[0]?.[0];
+  return (top && LOOK[top]) || "charizard";
+}
+
+/** A list from the network, cleaned up: a trimmed name, whole positive copies, keys merged. Null when it isn't one. */
+export function cleanDeckList(raw: unknown): DeckList | null {
+  if (!raw || typeof raw !== "object") return null;
+  const o = raw as { name?: unknown; cards?: unknown };
+  if (!Array.isArray(o.cards) || o.cards.length > DECK_SIZE) return null;
+  const qty = new Map<string, number>();
+  for (const e of o.cards as { key?: unknown; qty?: unknown }[]) {
+    if (!e || typeof e.key !== "string" || e.key.length > 80 || !Number.isInteger(e.qty) || (e.qty as number) < 1) return null;
+    qty.set(e.key, (qty.get(e.key) ?? 0) + (e.qty as number));
+  }
+  const name = typeof o.name === "string" ? o.name.trim().replace(/\s+/g, " ").slice(0, DECK_NAME_MAX) : "";
+  return { name: name || "Deck saya", cards: [...qty].map(([key, n]) => ({ key, qty: n })) };
+}

@@ -219,7 +219,7 @@ Catatan jujur: angka golden adalah **batas atas**. DSL dibuat persis untuk 64 ka
 | C1 ✅ | Registry primitif + `describe()` + JSON Schema; aturan playability umum (§13.3.3); op bench-damage, coin flip, timed defensive effects (paling sering di `missing`) — lihat §13.6 |
 | C2 ✅ | Engine §6 (event bus, layers/suppression, Stadium) — lihat §13.7 |
 | C3 ✅ | Pipeline §13.4 untuk seluruh H/I/J; laporan cakupan + backlog primitif — pipeline, ingest, dan draft LLM seluruh 20 set ✅: 64% Standard playable (1.457/2.291), lihat §13.8 |
-| C4 | Card pack berversi + deck builder "playable only" |
+| C4 ✅ | Card pack berversi + deck builder "playable only" — pack 1.457 kartu, pin per room, deck builder `/deck`, L4 fuzz; lihat §13.9 |
 | C5+ | Kerjakan backlog primitif menurut peringkat meta |
 
 Perkiraan kasar setelah C1: kartu yang langsung playable ≈ vanilla + yang tidak butuh primitif baru ≈ 40–50% pool. Sisanya bergantung pada backlog primitif; urutan meta (§9) menentukan seberapa cepat deck nyata bisa dimainkan.
@@ -306,3 +306,14 @@ Nuansa engine yang diterima sementara (belum ditolak):
 Backlog primitif: ±850 frase dari `missing[]`, ekor panjang; teratas "prevent effects of attacks" (17), buang kartu acak dari tangan lawan (11), "can't use this attack next turn" (9), filter Pokémon V (6), buka tangan lawan (5+4). Frase belum dinormalisasi.
 
 Belum: review manusia atas ±1.060 kartu `verified` (L5; sejauh ini hanya spot-review); compiler-pemeriksa (§13.4 langkah 3); L4 fuzz dengan deck acak dari pool `verified`; bobot meta dan normalisasi frase di backlog; teks/nama Indonesia (`nameId` = nama EN sementara); tujuan `deckTop` untuk `move`; `choose.min` sebagai Amount.
+
+### 13.9 Status C4 (2026-12-16) ✅
+
+- **Card pack** (`npm run pool -- pack` → `src/data/generated/cardpack.json`, logika di `src/engine/platform/cardpack.ts`): satu entri per kartu berbeda berstatus playable (`reviewed`, `verified`, `vanilla`; keputusan user: kartu `verified` boleh dipakai, ditandai **Beta** di builder). Built-in memakai kunci dan data tulis-tangan (nama dan gambar Indonesia); kartu pool memakai fid + skrip + gambar TCGdex (`assets.tcgdex.net/…/low|high.webp`, 88 kartu tanpa gambar → tile warna). `version` = hash isi. 1.457 kartu (57 reviewed, 1.078 verified, 322 vanilla), 1,2 MB mentah; di Worker total 200 KiB gzip.
+- **Pinning tanpa menyimpan pack lama**: saat game mulai, room menyalin definisi kartu yang dipakai deck custom (data, skrip, gambar) ke `RoomState.pinned` (tersimpan di Durable Object) dengan **kunci berbasis isi** `<fid>@<hash skrip>`. Skrip yang diperbaiki di pack berikutnya mendapat kunci lain, jadi game yang sedang berjalan tetap memakai aturan lamanya walau beberapa room berbagi satu katalog isolate. `hydrate` mendaftarkan ulang definisi itu setiap pesan/alarm (setelah isolate bangun atau deploy). Menyimpang dari §7 (`cardpackHash` di `GameState` + file pack berversi): lebih kecil dan tidak perlu menyimpan pack lama.
+- **Protokol 3**: `pickDeck { deck: "custom", list }` (diperiksa server: `cleanDeckList` + `checkDeck` = kartu ada di pack + `deckProblems`; diperiksa lagi saat mulai), `SeatView.custom { name }` (nama deck lawan rahasia sampai mulai), pesan `cards` (data + gambar kartu pinned, dikirim sebelum pesan `game` pertama dan saat reconnect). Deck custom meminjam seni deck resmi menurut tipe Pokémon terbanyak (`lookFor`) untuk koin/latar; `PlayerState.deckName`/`PublicPlayer.deckName` membawa namanya.
+- **Engine**: `DeckSpec` (deck resmi atau `{ look, name, cards }`), `deckProblems` pindah ke `src/engine/deck.ts`, `registerScripts`. `fromTcgdex`: Energi Dasar hanya "<Tipe> Energy"/"Basic <Tipe> Energy"; Energi Spesial tanpa teks di TCGdex tidak lagi terbaca sebagai Energi Dasar (3 kartu me06 sempat berstatus `vanilla`). Set `mee` (Energi Dasar) ikut di-ingest.
+- **Deck builder** `/deck` (`src/client/ui/builder/`): cari, filter kategori/tipe, "Tanpa Beta", detail kartu (teks + peringatan Beta), daftar deck dengan masalah legalitas langsung (fungsi yang sama dengan server), simpan di localStorage (belum ada akun, A1). Lobby `DeckSelect` punya bagian "Deck saya"; tautan dari beranda.
+- **L4 fuzz** (`cardpack.test.ts`): 24 game acak dengan dua deck legal acak dari pack (`randomDeck`), tanpa pelanggaran invarian atau exception.
+
+Belum: playtest room langsung dengan deck custom di browser (server room tidak jalan saat pengecekan; alurnya tercakup test room); teks/nama Indonesia untuk kartu pool; layar game (Mulligan/CoinToss) masih memakai seni deck pinjaman; ekspor/impor daftar deck (teks PTCGL).
