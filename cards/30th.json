@@ -277,7 +277,7 @@
    "status": "unsupported",
    "verdict": "unsupported",
    "missing": [
-    "apply Weakness as x3 for both Active Pokémon when a named Pokémon is in play"
+    "apply Weakness as x3 for both Active Pokemon when a named Pokemon is in play"
    ],
    "source": "llm"
   },
@@ -407,7 +407,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -427,7 +427,8 @@
           "op": "addEffect",
           "effect": {
            "kind": "damageShield",
-           "duration": "oppNextTurn"
+           "duration": "oppNextTurn",
+           "effects": true
           }
          }
         ]
@@ -436,10 +437,7 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "prevent effects of attacks done to this Pokémon"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -447,7 +445,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: Flip a coin. If heads: During your opponent's next turn, prevent all damage done to this Pokémon by attacks."
+     "Attack 1: Flip a coin. If heads: During your opponent's next turn, prevent all damage and effects of attacks done to this Pokémon."
     ]
    }
   },
@@ -776,8 +774,64 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
+    "abilities": [
+     {
+      "name": "Fiery Flapping",
+      "kind": "activated",
+      "cond": {
+       "all": [
+        {
+         "has": {
+          "pokemon": "myAll",
+          "filter": {
+           "name": "Articuno"
+          }
+         }
+        },
+        {
+         "has": {
+          "pokemon": "myAll",
+          "filter": {
+           "name": "Zapdos"
+          }
+         }
+        },
+        {
+         "has": {
+          "zone": "hand",
+          "filter": {
+           "basicEnergy": "Fire"
+          }
+         }
+        }
+       ]
+      },
+      "steps": [
+       {
+        "op": "choose",
+        "as": "e",
+        "from": {
+         "zone": "hand",
+         "filter": {
+          "basicEnergy": "Fire"
+         }
+        },
+        "min": 1,
+        "max": 1,
+        "label": "Pilih 1 Energi Fire Dasar dari tangan"
+       },
+       {
+        "op": "attach",
+        "cards": {
+         "var": "e"
+        },
+        "to": "this"
+       }
+      ]
+     }
+    ],
     "attacks": {
      "0": {
       "steps": [
@@ -806,20 +860,17 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "require specific named Pokémon in play (Articuno and Zapdos) for an Ability"
-   ],
-   "note": "Ability Fiery Flapping omitted: its condition cannot be expressed.",
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
     "l2": [
-     "no script for ability Fiery Flapping"
+     "ability Fiery Flapping could not run on the smoke board: Fiery Flapping belum bisa dipakai sekarang"
     ],
     "l3": [],
     "rendered": [
+     "Ability Fiery Flapping: Once during your turn, you may use this Ability. Only if there is at least 1 Articuno among your Pokémon and there is at least 1 Zapdos among your Pokémon and there is at least 1 Basic Fire Energy from your hand. Choose 1 Basic Fire Energy from your hand. Attach the chosen Basic Fire Energy to this Pokémon.",
      "Attack 1: This attack does 130 damage. Choose 2 Energy attached to this Pokémon. Discard the chosen Energy."
     ]
    }
@@ -1228,7 +1279,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -1248,7 +1299,8 @@
           "op": "addEffect",
           "effect": {
            "kind": "damageShield",
-           "duration": "oppNextTurn"
+           "duration": "oppNextTurn",
+           "effects": true
           }
          }
         ]
@@ -1257,10 +1309,7 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "prevent effects of attacks done to this Pokémon"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -1268,7 +1317,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: Flip a coin. If heads: During your opponent's next turn, prevent all damage done to this Pokémon by attacks."
+     "Attack 1: Flip a coin. If heads: During your opponent's next turn, prevent all damage and effects of attacks done to this Pokémon."
     ]
    }
   },
@@ -1434,8 +1483,64 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
+    "abilities": [
+     {
+      "name": "Frosty Flapping",
+      "kind": "activated",
+      "cond": {
+       "all": [
+        {
+         "has": {
+          "pokemon": "myAll",
+          "filter": {
+           "name": "Moltres"
+          }
+         }
+        },
+        {
+         "has": {
+          "pokemon": "myAll",
+          "filter": {
+           "name": "Zapdos"
+          }
+         }
+        },
+        {
+         "has": {
+          "zone": "hand",
+          "filter": {
+           "basicEnergy": "Water"
+          }
+         }
+        }
+       ]
+      },
+      "steps": [
+       {
+        "op": "choose",
+        "as": "e",
+        "from": {
+         "zone": "hand",
+         "filter": {
+          "basicEnergy": "Water"
+         }
+        },
+        "min": 1,
+        "max": 1,
+        "label": "Pilih 1 Energi Water Dasar dari tangan"
+       },
+       {
+        "op": "attach",
+        "cards": {
+         "var": "e"
+        },
+        "to": "this"
+       }
+      ]
+     }
+    ],
     "attacks": {
      "0": {
       "steps": [
@@ -1452,20 +1557,17 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "require specific named Pokémon in play (Moltres and Zapdos) for an Ability"
-   ],
-   "note": "Ability Frosty Flapping omitted: its condition cannot be expressed.",
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
     "l2": [
-     "no script for ability Frosty Flapping"
+     "ability Frosty Flapping could not run on the smoke board: Frosty Flapping belum bisa dipakai sekarang"
     ],
     "l3": [],
     "rendered": [
+     "Ability Frosty Flapping: Once during your turn, you may use this Ability. Only if there is at least 1 Moltres among your Pokémon and there is at least 1 Zapdos among your Pokémon and there is at least 1 Basic Water Energy from your hand. Choose 1 Basic Water Energy from your hand. Attach the chosen Basic Water Energy to this Pokémon.",
      "Attack 1: This attack does 30 damage. This attack also does 30 damage to each of your opponent's Benched Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)"
     ]
    }
@@ -2107,12 +2209,37 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "opponent reveals their hand"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "choose",
+        "as": "seen",
+        "from": {
+         "zone": "hand",
+         "who": "opp"
+        },
+        "min": 0,
+        "max": 0,
+        "label": "Lihat tangan lawan"
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: Look at cards from your opponent's hand."
+    ]
+   }
   },
   {
    "id": "30th-027",
@@ -2497,7 +2624,7 @@
    "status": "unsupported",
    "verdict": "unsupported",
    "missing": [
-    "prevent all damage and effects of attacks done to this Pokémon while on the Bench"
+    "prevent all damage and effects of attacks done to this Pokemon only while on the Bench"
    ],
    "source": "llm"
   },
@@ -2539,12 +2666,43 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "count own Pokémon by name (Pikachu and Pikachu ex)"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": {
+         "times": [
+          40,
+          {
+           "countPokemon": "myAll",
+           "filter": {
+            "name": [
+             "Pikachu",
+             "Pikachu ex"
+            ]
+           }
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: This attack does 40 × the number of Pikachu or Pikachu ex among your Pokémon damage."
+    ]
+   }
   },
   {
    "id": "30th-035",
@@ -2940,7 +3098,7 @@
    },
    "verdict": "partial",
    "missing": [
-    "change Defending Pokémon's Weakness type until end of my next turn"
+    "change the Defending Pokemon Weakness type until end of next turn"
    ],
    "source": "llm",
    "verify": {
@@ -3200,7 +3358,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -3224,7 +3382,8 @@
           "op": "addEffect",
           "effect": {
            "kind": "damageShield",
-           "duration": "oppNextTurn"
+           "duration": "oppNextTurn",
+           "effects": true
           }
          }
         ]
@@ -3233,10 +3392,7 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "prevent effects of attacks done to this Pokémon"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -3244,7 +3400,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 10 damage. Flip a coin. If heads: During your opponent's next turn, prevent all damage done to this Pokémon by attacks."
+     "Attack 1: This attack does 10 damage. Flip a coin. If heads: During your opponent's next turn, prevent all damage and effects of attacks done to this Pokémon."
     ]
    }
   },
@@ -4089,8 +4245,64 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
+    "abilities": [
+     {
+      "name": "Flash-Pop Flapping",
+      "kind": "activated",
+      "cond": {
+       "all": [
+        {
+         "has": {
+          "pokemon": "myAll",
+          "filter": {
+           "name": "Moltres"
+          }
+         }
+        },
+        {
+         "has": {
+          "pokemon": "myAll",
+          "filter": {
+           "name": "Articuno"
+          }
+         }
+        },
+        {
+         "has": {
+          "zone": "hand",
+          "filter": {
+           "basicEnergy": "Lightning"
+          }
+         }
+        }
+       ]
+      },
+      "steps": [
+       {
+        "op": "choose",
+        "as": "e",
+        "from": {
+         "zone": "hand",
+         "filter": {
+          "basicEnergy": "Lightning"
+         }
+        },
+        "min": 1,
+        "max": 1,
+        "label": "Pilih 1 Energi Lightning Dasar dari tangan"
+       },
+       {
+        "op": "attach",
+        "cards": {
+         "var": "e"
+        },
+        "to": "this"
+       }
+      ]
+     }
+    ],
     "attacks": {
      "0": {
       "steps": [
@@ -4107,20 +4319,17 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "filter Pokémon in play by name (Moltres and Articuno)"
-   ],
-   "note": "Ability Flash-Pop Flapping omitted: its condition needs name filters.",
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
     "l2": [
-     "no script for ability Flash-Pop Flapping"
+     "ability Flash-Pop Flapping could not run on the smoke board: Flash-Pop Flapping belum bisa dipakai sekarang"
     ],
     "l3": [],
     "rendered": [
+     "Ability Flash-Pop Flapping: Once during your turn, you may use this Ability. Only if there is at least 1 Moltres among your Pokémon and there is at least 1 Articuno among your Pokémon and there is at least 1 Basic Lightning Energy from your hand. Choose 1 Basic Lightning Energy from your hand. Attach the chosen Basic Lightning Energy to this Pokémon.",
      "Attack 1: This attack does 210 damage. This Pokémon also does 60 damage to itself."
     ]
    }
@@ -7279,14 +7488,14 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
       "steps": [
        {
         "op": "flip",
-        "as": "f",
+        "as": "h",
         "count": 3
        },
        {
@@ -7295,11 +7504,13 @@
         "from": {
          "attachedTo": "oppActive"
         },
-        "min": 0,
-        "max": {
-         "heads": "f"
+        "min": {
+         "heads": "h"
         },
-        "label": "Buang Energi dari Pokémon Active lawan (1 per kepala)"
+        "max": {
+         "heads": "h"
+        },
+        "label": "Buang Energi dari Pokémon Aktif lawan"
        },
        {
         "op": "move",
@@ -7312,7 +7523,7 @@
      }
     }
    },
-   "verdict": "partial",
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -7320,13 +7531,9 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: Flip 3 coins. Choose up to (the number of heads) Energy attached to your opponent's Active Pokémon. Discard the chosen Energy."
+     "Attack 1: Flip 3 coins. Choose the number of heads Energy attached to your opponent's Active Pokémon. Discard the chosen Energy."
     ]
-   },
-   "missing": [
-    "chooseMinAmount"
-   ],
-   "note": "review: chooseMinAmount"
+   }
   },
   {
    "id": "30th-100",
@@ -7536,7 +7743,7 @@
     ],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -7552,16 +7759,15 @@
        {
         "op": "mainDamage",
         "amount": 150,
+        "ignoreWeakness": true,
+        "ignoreResistance": true,
         "ignoreDefenderEffects": true
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "ignore Weakness and Resistance for this attack's damage"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -7570,7 +7776,7 @@
     "l3": [],
     "rendered": [
      "Attack 1: Draw cards until you have 7 cards in hand.",
-     "Attack 2: This attack does 150 damage. This attack's damage isn't affected by any effects on your opponent's Active Pokémon."
+     "Attack 2: This attack does 150 damage. This attack's damage isn't affected by any effects on your opponent's Active Pokémon. This attack's damage isn't affected by Weakness or Resistance."
     ]
    }
   },
@@ -8265,12 +8471,34 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "Defending Pokémon takes more damage from attacks during your next turn"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "vulnerable",
+         "amount": 30,
+         "target": "oppActive"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: During your next turn, the Defending Pokémon takes 30 more damage from attacks (after applying Weakness and Resistance)."
+    ]
+   }
   },
   {
    "id": "30th-111",
@@ -9243,12 +9471,144 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "count Pokémon in play by name"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "flip",
+        "as": "h",
+        "count": {
+         "countPokemon": "myAll",
+         "filter": {
+          "name": "Maushold"
+         }
+        }
+       },
+       {
+        "op": "if",
+        "cond": {
+         "heads": "h",
+         "gte": 1
+        },
+        "then": [
+         {
+          "op": "move",
+          "cards": {
+           "zone": "deckTop",
+           "who": "opp",
+           "count": 2
+          },
+          "to": "discard"
+         }
+        ]
+       },
+       {
+        "op": "if",
+        "cond": {
+         "heads": "h",
+         "gte": 2
+        },
+        "then": [
+         {
+          "op": "move",
+          "cards": {
+           "zone": "deckTop",
+           "who": "opp",
+           "count": 2
+          },
+          "to": "discard"
+         }
+        ]
+       },
+       {
+        "op": "if",
+        "cond": {
+         "heads": "h",
+         "gte": 3
+        },
+        "then": [
+         {
+          "op": "move",
+          "cards": {
+           "zone": "deckTop",
+           "who": "opp",
+           "count": 2
+          },
+          "to": "discard"
+         }
+        ]
+       },
+       {
+        "op": "if",
+        "cond": {
+         "heads": "h",
+         "gte": 4
+        },
+        "then": [
+         {
+          "op": "move",
+          "cards": {
+           "zone": "deckTop",
+           "who": "opp",
+           "count": 2
+          },
+          "to": "discard"
+         }
+        ]
+       },
+       {
+        "op": "if",
+        "cond": {
+         "heads": "h",
+         "gte": 5
+        },
+        "then": [
+         {
+          "op": "move",
+          "cards": {
+           "zone": "deckTop",
+           "who": "opp",
+           "count": 2
+          },
+          "to": "discard"
+         }
+        ]
+       },
+       {
+        "op": "if",
+        "cond": {
+         "heads": "h",
+         "gte": 6
+        },
+        "then": [
+         {
+          "op": "move",
+          "cards": {
+           "zone": "deckTop",
+           "who": "opp",
+           "count": 2
+          },
+          "to": "discard"
+         }
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: Flip the number of Maushold among your Pokémon coins. If heads: Discard cards from the top 2 cards of your opponent's deck. If the number of heads is at least 2: Discard cards from the top 2 cards of your opponent's deck. If the number of heads is at least 3: Discard cards from the top 2 cards of your opponent's deck. If the number of heads is at least 4: Discard cards from the top 2 cards of your opponent's deck. If the number of heads is at least 5: Discard cards from the top 2 cards of your opponent's deck. If the number of heads is at least 6: Discard cards from the top 2 cards of your opponent's deck."
+    ]
+   }
   },
   {
    "id": "30th-126",

@@ -58,7 +58,7 @@ export function createGame(opts: { decks: [DeckSpec, DeckSpec]; seed: number }):
     phase: "chooseFirst", turn: 0, current: 0, first: null,
     flags: newFlags(),
     pending: [], nextPromptId: 1, continuation: null, winner: null, winReason: null,
-    frames: [], effects: [], koTurn: [-1, -1], stadium: null,
+    frames: [], effects: [], koTurn: [-1, -1], koByAttackTurn: [-1, -1], stadium: null,
   };
   s.players = [buildPlayer(s, 0, opts.decks[0]), buildPlayer(s, 1, opts.decks[1])];
   const ctx: Ctx = { s, ev: [] };

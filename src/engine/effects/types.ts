@@ -31,6 +31,10 @@ export interface Filter {
   hasEnergy?: boolean | EnergyType;
   /** In-play only: has damage counters. */
   damaged?: boolean;
+  /** The card's English name is exactly this (or one of these), e.g. "Pikachu ex". */
+  name?: string | string[];
+  /** The card's English name contains this, e.g. "Team Rocket's", "Hop's", "Rotom". */
+  nameHas?: string;
 }
 
 // -------------------------------------------------------------- selectors
@@ -113,11 +117,15 @@ export type Cond =
 
 // ------------------------------------------------------------------ steps
 
-export type Destination = "hand" | "deck" | "deckBottom" | "discard" | "bench";
+/** "deck" and "deckBottom" put cards under the deck (shuffle after, for "shuffle into"); "deckTop" puts them on top. */
+export type Destination = "hand" | "deck" | "deckBottom" | "deckTop" | "discard" | "bench";
 
 export type Step =
-  /** Player picks min..max of the options; stored in vars[as]. Auto-resolves when there is no real choice. */
-  | { op: "choose"; as: string; from: Source; min: number; max: Amount; chooser?: Who; label: string; /** The Pokémon this pick is for (shown with the prompt). */ about?: { var: string } }
+  /**
+   * Player picks min..max of the options; stored in vars[as]. Auto-resolves when there is no real choice.
+   * `random`: no one picks; `max` options are taken at random ("discard a random card from your opponent's hand").
+   */
+  | { op: "choose"; as: string; from: Source; min: Amount; max: Amount; chooser?: Who; label: string; random?: boolean; /** The Pokémon this pick is for (shown with the prompt). */ about?: { var: string } }
   /** Pick a number in [min, max]; stored as vars[as] (single-element array of the number as string). */
   | { op: "chooseNumber"; as: string; min: number; max: Amount; label: string }
   /** Every option of a source, no decision (e.g. "for each of your Benched Pokémon"). */
@@ -136,7 +144,7 @@ export type Step =
   | { op: "attach"; cards: { var: string }; to: { var: string } | "this" }
   | { op: "discardAllEnergy"; from: "this" }
   /** The attack's own damage. Target defaults to the opponent's Active. */
-  | { op: "mainDamage"; amount: Amount; target?: { var: string }; ignoreDefenderEffects?: boolean }
+  | { op: "mainDamage"; amount: Amount; target?: { var: string }; ignoreDefenderEffects?: boolean; ignoreWeakness?: boolean; ignoreResistance?: boolean }
   /**
    * Attack damage to Benched Pokémon ("also does 30 damage to each of your
    * opponent's Benched Pokémon"): no Weakness/Resistance or attacker boosts,
@@ -177,7 +185,12 @@ export type Step =
 export type TimedEffect =
   | { kind: "damageBoost"; amount: number; vsEx?: boolean; duration: "thisTurn" }
   | { kind: "itemLock"; duration: "oppNextTurn" }
-  | { kind: "cantAttack"; duration: "myNextTurn" }
+  /**
+   * "During your next turn, this Pokémon can't attack" (or can't use `attack`, by name);
+   * with target "oppActive" (duration "oppNextTurn"): "the Defending Pokémon can't attack",
+   * or with `flip`: "… must flip a coin to attack; if tails, that attack doesn't happen".
+   */
+  | { kind: "cantAttack"; duration: "myNextTurn" | "oppNextTurn"; target?: "oppActive"; attack?: string; flip?: boolean }
   /**
    * "During your opponent's next turn, this Pokémon takes N less damage from
    * attacks" (`amount`), or "prevent all damage done to this Pokémon by
@@ -185,7 +198,14 @@ export type TimedEffect =
    * ("from Basic Pokémon"). Applied after Weakness and Resistance. Ends when
    * the Pokémon leaves the Active Spot or evolves.
    */
-  | { kind: "damageShield"; amount?: number; from?: Filter; duration: "oppNextTurn" }
+  | { kind: "damageShield"; amount?: number; from?: Filter; duration: "oppNextTurn"; /** Also prevent the effects of those attacks. */ effects?: boolean }
+  /** "During your opponent's next turn, the Defending Pokémon's attacks do N less damage (before applying Weakness and Resistance)." */
+  | { kind: "weaken"; amount: number; duration: "oppNextTurn" }
+  /**
+   * Takes N more damage from attacks (after Weakness and Resistance): target "oppActive" = the
+   * Defending Pokémon, during your next turn; "this" = this Pokémon, during your opponent's next turn.
+   */
+  | { kind: "vulnerable"; amount: number; target: "oppActive" | "this" }
   /** "During your opponent's next turn, the Defending Pokémon can't retreat." Ends when it leaves the Active Spot. */
   | { kind: "cantRetreat"; target: "oppActive"; duration: "oppNextTurn" };
 
@@ -203,6 +223,8 @@ export type Modifier =
   | { mod: "weaknessOverride"; filter: Filter; to: EnergyType }
   /** While this Pokémon is Active, the opponent can't play Items (and Tools). */
   | { mod: "itemLock"; tools: boolean }
+  /** "Prevent all effects of attacks used by your opponent's Pokémon done to this Pokémon." Damage is not an effect. */
+  | { mod: "preventAttackEffects" }
   /** When this Pokémon (Active, matching filter) is damaged by an opponent's attack. */
   | { mod: "counterOnDamaged"; counters: number; filter?: Filter }
   /**

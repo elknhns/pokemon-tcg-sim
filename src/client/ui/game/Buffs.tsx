@@ -87,8 +87,15 @@ function effectChip(v: PlayerView, e: ActiveEffect): Omit<Chip, "key"> | null {
       return {
         mine, art: m ? v.cards[topUid(m)] ?? null : null,
         title: `${whose}${name} ${e.amount === undefined ? "kebal damage" : `−${e.amount} damage`}`,
-        sub: `${e.from ? "dari sebagian Pokémon, " : ""}${e.turn === v.turn ? "giliran ini" : "giliran berikutnya"}`,
+        sub: `${e.from ? "dari sebagian Pokémon, " : ""}${e.effects ? "dan efek serangan, " : ""}${e.turn === v.turn ? "giliran ini" : "giliran berikutnya"}`,
       };
+    }
+    case "weaken":
+    case "vulnerable": {
+      const m = findMon(v, e.mon);
+      const name = m ? monData(v, m).nameId : "Pokémon";
+      const title = e.kind === "weaken" ? `${name}: serangan −${e.amount}` : `${name}: menerima +${e.amount} damage`;
+      return { mine: !mine, art: m ? v.cards[topUid(m)] ?? null : null, title: `${whose}${title}`, sub: e.turn === v.turn ? "giliran ini" : "giliran berikutnya" };
     }
   }
 }

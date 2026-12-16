@@ -624,7 +624,7 @@
       "steps": [
        {
         "op": "choose",
-        "as": "found",
+        "as": "f",
         "from": {
          "zone": "deck",
          "filter": {
@@ -646,7 +646,7 @@
        {
         "op": "move",
         "cards": {
-         "var": "found"
+         "var": "f"
         },
         "to": "bench"
        },
@@ -654,24 +654,46 @@
         "op": "shuffleDeck"
        }
       ]
+     },
+     "1": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": {
+         "plus": [
+          20,
+          {
+           "ifThen": {
+            "has": {
+             "pokemon": "myBench",
+             "filter": {
+              "name": "Illumise"
+             }
+            }
+           },
+           "then": 60,
+           "else": 0
+          }
+         ]
+        }
+       }
+      ]
      }
     }
    },
    "verdict": "partial",
    "missing": [
-    "use attack during first turn when going first",
-    "check for a specific named Pokémon (Illumise) on Bench"
+    "use attack during first turn when going first"
    ],
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Coordinated Strike"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: Choose up to (the smallest of 2 and the open spaces on your Bench) Basic Pokémon from your deck. Put the chosen Basic Pokémon onto your Bench. Shuffle your deck."
+     "Attack 1: Choose up to (the smallest of 2 and the open spaces on your Bench) Basic Pokémon from your deck. Put the chosen Basic Pokémon onto your Bench. Shuffle your deck.",
+     "Attack 2: This attack does 20 + 60 if there is at least 1 Illumise among your Benched Pokémon, otherwise 0 damage."
     ]
    }
   },
@@ -1482,9 +1504,8 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
-   "script": {},
-   "verdict": "partial",
+   "status": "unsupported",
+   "verdict": "unsupported",
    "missing": [
     "Ability: prevent all damage and effects of attacks done to this Pokémon while on Bench"
    ],
@@ -3650,30 +3671,29 @@
        },
        {
         "op": "flip",
-        "as": "c",
-        "count": 1
+        "as": "f"
        },
        {
         "op": "if",
         "cond": {
-         "heads": "c",
+         "heads": "f",
          "gte": 1
         },
         "then": [
          {
           "op": "choose",
-          "as": "d",
+          "as": "e",
           "from": {
            "attachedTo": "oppActive"
           },
           "min": 1,
           "max": 1,
-          "label": "Buang 1 Energi dari Pokémon Aktif lawan"
+          "label": "Buang 1 Energi dari Pokémon Active lawan"
          },
          {
           "op": "move",
           "cards": {
-           "var": "d"
+           "var": "e"
           },
           "to": "discard"
          }
@@ -4237,6 +4257,29 @@
        {
         "op": "mainDamage",
         "amount": 20
+       },
+       {
+        "op": "choose",
+        "as": "c",
+        "from": {
+         "zone": "hand",
+         "who": "opp"
+        },
+        "min": 1,
+        "max": 1,
+        "random": true,
+        "label": "Kartu acak dari tangan lawan"
+       },
+       {
+        "op": "move",
+        "cards": {
+         "var": "c"
+        },
+        "to": "deck"
+       },
+       {
+        "op": "shuffleDeck",
+        "who": "opp"
        }
       ]
      }
@@ -4244,18 +4287,16 @@
    },
    "verdict": "partial",
    "missing": [
-    "random card from opponent's hand revealed and shuffled into their deck"
+    "reveal the randomly chosen card from opponent's hand before shuffling it into their deck"
    ],
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "text mentions shuffle, render doesn't"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 20 damage."
+     "Attack 1: This attack does 20 damage. Choose 1 at random cards from your opponent's hand. Put the randomly chosen cards into your deck. Shuffle your opponent's deck."
     ]
    }
   },
@@ -4635,21 +4676,55 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
-   "script": {},
-   "verdict": "partial",
-   "missing": [
-    "search deck by card name"
-   ],
+   "status": "verified",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "choose",
+        "as": "f",
+        "from": {
+         "zone": "deck",
+         "filter": {
+          "name": "Froakie"
+         }
+        },
+        "min": 0,
+        "max": {
+         "min": [
+          2,
+          {
+           "benchSpace": "self"
+          }
+         ]
+        },
+        "label": "Pilih hingga 2 Froakie"
+       },
+       {
+        "op": "move",
+        "cards": {
+         "var": "f"
+        },
+        "to": "bench"
+       },
+       {
+        "op": "shuffleDeck"
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Flock"
-    ],
+    "l2": [],
     "l3": [],
-    "rendered": []
+    "rendered": [
+     "Attack 1: Choose up to (the smallest of 2 and the open spaces on your Bench) Froakie from your deck. Put the chosen Froakie onto your Bench. Shuffle your deck."
+    ]
    }
   },
   {
@@ -5509,21 +5584,36 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
-   "script": {},
-   "verdict": "partial",
-   "missing": [
-    "opponent reveals their hand"
-   ],
+   "status": "verified",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "choose",
+        "as": "h",
+        "from": {
+         "zone": "hand",
+         "who": "opp"
+        },
+        "min": 0,
+        "max": 0,
+        "label": "Lihat tangan lawan"
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Curiosity"
-    ],
+    "l2": [],
     "l3": [],
-    "rendered": []
+    "rendered": [
+     "Attack 1: Look at cards from your opponent's hand."
+    ]
    }
   },
   {
@@ -7451,8 +7541,7 @@
    },
    "verdict": "partial",
    "missing": [
-    "use an attack twice when a named Stadium is in play",
-    "attack again after the opponent's Active is Knocked Out"
+    "Ability: use an attack twice / attack again after a Knock Out when a named Stadium is in play"
    ],
    "source": "llm",
    "verify": {
@@ -9436,6 +9525,8 @@
        {
         "op": "mainDamage",
         "amount": 140,
+        "ignoreWeakness": true,
+        "ignoreResistance": true,
         "ignoreDefenderEffects": true
        }
       ]
@@ -9444,8 +9535,7 @@
    },
    "verdict": "partial",
    "missing": [
-    "prevent damage from attackers that have an Ability",
-    "ignore Weakness and Resistance for attack damage"
+    "prevent damage from attackers that have an Ability"
    ],
    "source": "llm",
    "verify": {
@@ -9456,7 +9546,7 @@
     ],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 140 damage. This attack's damage isn't affected by any effects on your opponent's Active Pokémon."
+     "Attack 1: This attack does 140 damage. This attack's damage isn't affected by any effects on your opponent's Active Pokémon. This attack's damage isn't affected by Weakness or Resistance."
     ]
    }
   },
@@ -11686,23 +11776,72 @@
     "retreat": 1
    },
    "status": "drafted",
-   "script": {},
+   "script": {
+    "abilities": [
+     {
+      "name": "Wicked Tail",
+      "kind": "trigger",
+      "on": "evolvedInto",
+      "optional": true,
+      "steps": [
+       {
+        "op": "flip",
+        "as": "f",
+        "count": 2
+       },
+       {
+        "op": "if",
+        "cond": {
+         "heads": "f",
+         "gte": 1
+        },
+        "then": [
+         {
+          "op": "choose",
+          "as": "c",
+          "from": {
+           "zone": "hand",
+           "who": "opp"
+          },
+          "min": {
+           "heads": "f"
+          },
+          "max": {
+           "heads": "f"
+          },
+          "random": true,
+          "label": "Kartu acak dari tangan lawan"
+         },
+         {
+          "op": "move",
+          "cards": {
+           "var": "c"
+          },
+          "to": "deck"
+         },
+         {
+          "op": "shuffleDeck",
+          "who": "opp"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
    "verdict": "partial",
    "missing": [
-    "choose random cards from opponent's hand"
+    "reveal the randomly chosen cards from opponent's hand before shuffling them into their deck"
    ],
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"1\" from the text is not in the render",
-     "\"2\" from the text is not in the render",
-     "text mentions shuffle, render doesn't",
-     "no script for ability Wicked Tail"
-    ],
+    "l2": [],
     "l3": [],
-    "rendered": []
+    "rendered": [
+     "Ability Wicked Tail: When you play this Pokémon from your hand to evolve 1 of your Pokémon during your turn, you may use this Ability. Flip 2 coins. If heads: Choose the number of heads at random cards from your opponent's hand. Put the randomly chosen cards into your deck. Shuffle your opponent's deck."
+    ]
    }
   },
   {
@@ -12725,7 +12864,6 @@
    "status": "unsupported",
    "verdict": "unsupported",
    "missing": [
-    "filter by Pokémon name",
     "swap Pokémon in play with one from discard pile keeping attached cards"
    ],
    "source": "llm"

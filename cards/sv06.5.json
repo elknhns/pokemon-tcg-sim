@@ -51,8 +51,7 @@
        },
        {
         "op": "flip",
-        "as": "f",
-        "count": 1
+        "as": "f"
        },
        {
         "op": "if",
@@ -65,7 +64,8 @@
           "op": "addEffect",
           "effect": {
            "kind": "damageShield",
-           "duration": "oppNextTurn"
+           "duration": "oppNextTurn",
+           "effects": true
           }
          }
         ]
@@ -75,20 +75,17 @@
     }
    },
    "source": "llm",
-   "verdict": "partial",
-   "missing": [
-    "prevent effects of attacks done to this Pokémon"
-   ],
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 10 damage. Flip a coin. If heads: During your opponent's next turn, prevent all damage done to this Pokémon by attacks."
+     "Attack 1: This attack does 10 damage. Flip a coin. If heads: During your opponent's next turn, prevent all damage and effects of attacks done to this Pokémon."
     ]
    },
-   "status": "drafted"
+   "status": "verified"
   },
   {
    "id": "sv06.5-002",
@@ -289,9 +286,8 @@
     "resistances": [],
     "retreat": 1
    },
-   "script": {},
    "source": "llm",
-   "verdict": "partial",
+   "verdict": "unsupported",
    "missing": [
     "count Pokémon in discard pile by attack name"
    ],
@@ -304,7 +300,7 @@
     "l3": [],
     "rendered": []
    },
-   "status": "drafted"
+   "status": "unsupported"
   },
   {
    "id": "sv06.5-005",
@@ -1207,26 +1203,34 @@
        {
         "op": "mainDamage",
         "amount": 10
+       },
+       {
+        "op": "choose",
+        "as": "h",
+        "from": {
+         "zone": "hand",
+         "who": "opp"
+        },
+        "min": 0,
+        "max": 0,
+        "label": "Lihat tangan lawan"
        }
       ]
      }
     }
    },
    "source": "llm",
-   "verdict": "partial",
-   "missing": [
-    "opponent reveals their hand"
-   ],
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 10 damage."
+     "Attack 1: This attack does 10 damage. Look at cards from your opponent's hand."
     ]
    },
-   "status": "drafted"
+   "status": "verified"
   },
   {
    "id": "sv06.5-017",
@@ -1348,22 +1352,53 @@
     ],
     "retreat": 1
    },
-   "script": {},
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "choose",
+        "as": "d",
+        "from": {
+         "zone": "discard",
+         "filter": {
+          "name": "Duskull"
+         }
+        },
+        "min": 0,
+        "max": {
+         "min": [
+          3,
+          {
+           "benchSpace": "self"
+          }
+         ]
+        },
+        "label": "Pilih hingga 3 Duskull"
+       },
+       {
+        "op": "move",
+        "cards": {
+         "var": "d"
+        },
+        "to": "bench"
+       }
+      ]
+     }
+    }
+   },
    "source": "llm",
-   "verdict": "partial",
-   "missing": [
-    "filter cards by name (Duskull)"
-   ],
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Come and Get You"
-    ],
+    "l2": [],
     "l3": [],
-    "rendered": []
+    "rendered": [
+     "Attack 1: Choose up to (the smallest of 3 and the open spaces on your Bench) Duskull from your discard pile. Put the chosen Duskull onto your Bench."
+    ]
    },
-   "status": "drafted"
+   "status": "verified"
   },
   {
    "id": "sv06.5-019",
@@ -2393,7 +2428,6 @@
     "condition: played a named Supporter this turn",
     "extra damage counters from Poison during Checkup"
    ],
-   "note": "Ability not scripted; Poison Fang lacks the 2-counter Checkup rule.",
    "verify": {
     "l0": [],
     "l1": [],
@@ -2712,12 +2746,58 @@
     "retreat": 3
    },
    "source": "llm",
-   "verdict": "unsupported",
+   "verdict": "partial",
    "missing": [
-    "condition: played a named Supporter this turn",
-    "attack does nothing unless condition"
+    "condition: played a named Supporter this turn; attack does nothing unless condition"
    ],
-   "status": "unsupported"
+   "status": "drafted",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "if",
+        "cond": {
+         "has": {
+          "pokemon": "oppBench"
+         }
+        },
+        "then": [
+         {
+          "op": "choose",
+          "as": "t",
+          "from": {
+           "pokemon": "oppBench"
+          },
+          "min": 1,
+          "max": 1,
+          "label": "Tukar dengan Pokémon di Bangku lawan yang mana?"
+         },
+         {
+          "op": "gust",
+          "target": {
+           "var": "t"
+          }
+         },
+         {
+          "op": "mainDamage",
+          "amount": 120
+         }
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: If there is at least 1 of your opponent's Benched Pokémon: Choose 1 of your opponent's Benched Pokémon. Switch the chosen Benched Pokémon with your opponent's Active Pokémon. This attack does 120 damage."
+    ]
+   }
   },
   {
    "id": "sv06.5-035",
@@ -4217,10 +4297,6 @@
       },
       "steps": [
        {
-        "op": "confirm",
-        "label": "Taruh 1 kartu dari tangan di atas deck?"
-       },
-       {
         "op": "choose",
         "as": "c",
         "from": {
@@ -4228,35 +4304,31 @@
         },
         "min": 1,
         "max": 1,
-        "label": "Pilih 1 kartu dari tanganmu"
+        "label": "Pilih 1 kartu dari tanganmu untuk diletakkan di atas dek"
        },
        {
         "op": "move",
         "cards": {
          "var": "c"
         },
-        "to": "deck"
+        "to": "deckTop"
        }
       ]
      }
     }
    },
    "source": "llm",
-   "verdict": "partial",
-   "missing": [
-    "put a card on top of the deck (move to deck puts it on the bottom)"
-   ],
-   "note": "review: put a card on top of the deck (move to deck puts it on the bottom)",
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
     "l2": [],
     "l3": [],
     "rendered": [
-     "Stadium: Once during each player's turn, that player may use this card if you have at least 1 other cards in hand: You may do the following. Choose 1 cards from your hand. Put the chosen cards into your deck."
+     "Stadium: Once during each player's turn, that player may use this card if you have at least 1 other cards in hand: Choose 1 cards from your hand. Put the chosen cards on top of your deck."
     ]
    },
-   "status": "drafted"
+   "status": "verified"
   },
   {
    "id": "sv06.5-055",

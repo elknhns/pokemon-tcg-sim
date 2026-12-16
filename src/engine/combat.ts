@@ -9,7 +9,7 @@ import { card, energyProvides, isEnergy, printedDamage, prizeValue } from "./cat
 import { pushFrame } from "./effects/interpreter";
 import { fireTriggers } from "./effects/triggers";
 import {
-  attackerBonus, cantAttackReason, damageShields, defenderReduction, maxHp, peekAmount, retaliation, scriptOf, weaknessesOf,
+  attackerBonus, cantAttackReason, damageShields, defenderReduction, maxHp, mustFlipToAttack, peekAmount, retaliation, scriptOf, vulnerability, weaknessesOf,
 } from "./effects/query";
 import { assert, endGame, inPlay, pushPrompt, topCard, type Ctx } from "./core";
 import { flipCoin } from "./rng";
@@ -57,7 +57,7 @@ export function canAttack(s: GameState, p: PlayerId, index: number): string | nu
   if (active.conditions.some((c) => c === "Asleep" || c === "Paralyzed")) return "Pokémon yang Tertidur atau Lumpuh tidak bisa menyerang";
   const atk = topCard(s, active).attacks[index];
   if (!atk) return "Serangan itu tidak ada";
-  const locked = cantAttackReason(s, active);
+  const locked = cantAttackReason(s, active, atk.name);
   if (locked) return locked;
   if (!canPayCost(attachedProvides(s, active), atk.cost)) return "Energinya kurang";
   return null;
@@ -72,11 +72,11 @@ export function canAttack(s: GameState, p: PlayerId, index: number): string | nu
  * ignores effects on the defender.
  */
 export function dealAttackDamage(
-  ctx: Ctx, p: PlayerId, attacker: InPlay, target: InPlay, base: number, ignoreDefenderEffects: boolean,
+  ctx: Ctx, p: PlayerId, attacker: InPlay, target: InPlay, base: number, ignoreDefenderEffects: boolean, wr: WrOptions = {},
 ): void {
   const s = ctx.s;
   if (base <= 0) return;
-  const { amount, weak, resisted, parts } = attackAmount(s, p, attacker, target, base, ignoreDefenderEffects);
+  const { amount, weak, resisted, parts } = attackAmount(s, p, attacker, target, base, ignoreDefenderEffects, wr);
   if (amount <= 0) return;
   target.damage += amount;
   ctx.ev.push({ t: "damage", target: target.id, amount, weak, resisted, ...(parts.length > 1 ? { parts } : {}) });
@@ -91,9 +91,15 @@ export function dealAttackDamage(
   }
 }
 
+/** "This attack's damage isn't affected by Weakness / Resistance." */
+export interface WrOptions {
+  ignoreWeakness?: boolean;
+  ignoreResistance?: boolean;
+}
+
 /** The damage an attack doing `base` deals to `target` (pure: used by the attack and by its preview). */
 export function attackAmount(
-  s: GameState, p: PlayerId, attacker: InPlay, target: InPlay, base: number, ignoreDefenderEffects: boolean,
+  s: GameState, p: PlayerId, attacker: InPlay, target: InPlay, base: number, ignoreDefenderEffects: boolean, wr: WrOptions = {},
 ): { amount: number; weak: boolean; resisted: boolean; parts: DamagePart[] } {
   const isActive = s.players[other(p)].active === target;
   let amount = base;
@@ -103,21 +109,27 @@ export function attackAmount(
   if (isActive) {
     for (const b of attackerBonus(s, p, attacker, target)) {
       if (b.k === "plus") amount += b.n;
+      if (b.k === "minus") amount -= b.n;
       parts.push(b);
     }
+    amount = Math.max(0, amount);
     const types = topCard(s, attacker).types;
-    if (weaknessesOf(s, target, p).some((t) => types.includes(t))) {
+    if (!wr.ignoreWeakness && weaknessesOf(s, target, p).some((t) => types.includes(t))) {
       amount *= 2;
       weak = true;
       parts.push({ k: "weak" });
     }
-    const r = topCard(s, target).resistances.find((x) => types.includes(x.type));
+    const r = wr.ignoreResistance ? undefined : topCard(s, target).resistances.find((x) => types.includes(x.type));
     if (r) {
       const n = Math.abs(parseInt(r.value, 10) || 30);
       amount -= n;
       resisted = true;
       parts.push({ k: "resist", n });
     }
+  }
+  for (const v of vulnerability(s, target)) {
+    amount += v.amount;
+    parts.push({ k: "plus", n: v.amount, card: v.card });
   }
   if (!ignoreDefenderEffects) {
     for (const m of defenderReduction(s, target)) {
@@ -126,7 +138,7 @@ export function attackAmount(
     }
     const shields = damageShields(s, target, attacker);
     for (const sh of shields) {
-      if (sh.amount === undefined) continue;
+      if (!sh.amount) continue; // undefined = prevent all (below); 0 = effects only
       amount -= sh.amount;
       parts.push({ k: "minus", n: sh.amount, card: sh.card });
     }
@@ -163,7 +175,7 @@ export function previewAttacks(s: GameState, p: PlayerId, mon: InPlay): (AttackP
     if (!step || step.op !== "mainDamage" || step.target) return null;
     const base = peekAmount({ s, self: p, thisId: mon.id }, step.amount);
     if (!base) return null;
-    const { amount } = attackAmount(s, p, mon, target, base.n, !!step.ignoreDefenderEffects);
+    const { amount } = attackAmount(s, p, mon, target, base.n, !!step.ignoreDefenderEffects, step);
     return { damage: base.n > 0 ? amount : 0, base: base.n, more: base.more };
   });
 }
@@ -177,6 +189,15 @@ export function attack(ctx: Ctx, p: PlayerId, index: number): void {
   const atk = top.attacks[index];
   ctx.ev.push({ t: "attack", player: p, pokemon: attacker.id, index, name: atk.name });
 
+  // "The Defending Pokémon must flip a coin to attack; if tails, that attack doesn't happen."
+  if (mustFlipToAttack(s, attacker)) {
+    const heads = flipCoin(s);
+    ctx.ev.push({ t: "coin", player: p, heads, reason: "effect" });
+    if (!heads) {
+      finishTurn(ctx, p);
+      return;
+    }
+  }
   if (attacker.conditions.includes("Confused")) {
     const heads = flipCoin(s);
     ctx.ev.push({ t: "coin", player: p, heads, reason: "confusion" });
@@ -211,6 +232,7 @@ export function resolveKnockOuts(ctx: Ctx, attackBy?: PlayerId): void {
         fireTriggers(ctx, "knockedOut", mon, p, attacker ? { attacker: [attacker.id] } : {});
       }
       s.koTurn[p] = s.turn;
+      if (attackBy === other(p)) (s.koByAttackTurn ??= [-1, -1])[p] = s.turn;
       pl.discard.push(...mon.stack, ...mon.energy, ...(mon.tool ? [mon.tool] : []));
       if (pl.active === mon) pl.active = null;
       else pl.bench = pl.bench.filter((b) => b !== mon);

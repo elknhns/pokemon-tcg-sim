@@ -358,7 +358,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -378,7 +378,8 @@
           "op": "addEffect",
           "effect": {
            "kind": "damageShield",
-           "duration": "oppNextTurn"
+           "duration": "oppNextTurn",
+           "effects": true
           }
          }
         ]
@@ -387,10 +388,7 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "prevent effects of attacks done to this Pokémon"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -398,7 +396,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: Flip a coin. If heads: During your opponent's next turn, prevent all damage done to this Pokémon by attacks."
+     "Attack 1: Flip a coin. If heads: During your opponent's next turn, prevent all damage and effects of attacks done to this Pokémon."
     ]
    }
   },
@@ -607,7 +605,7 @@
    "status": "unsupported",
    "verdict": "unsupported",
    "missing": [
-    "evolve during first turn or turn played, conditional on a named Pokémon in play"
+    "evolve during the first turn or the turn played, conditional on a named Pokémon in play"
    ],
    "source": "llm"
   },
@@ -1241,9 +1239,8 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
-   "script": {},
-   "verdict": "partial",
+   "status": "unsupported",
+   "verdict": "unsupported",
    "missing": [
     "count own Pokémon in play that have a named attack"
    ],
@@ -1302,9 +1299,8 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "drafted",
-   "script": {},
-   "verdict": "partial",
+   "status": "unsupported",
+   "verdict": "unsupported",
    "missing": [
     "count own Pokémon in play that have a named attack"
    ],
@@ -1618,7 +1614,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -1626,15 +1622,20 @@
        {
         "op": "mainDamage",
         "amount": 10
+       },
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "cantAttack",
+         "duration": "oppNextTurn",
+         "target": "oppActive"
+        }
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "Defending Pokémon can't attack next turn"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -1642,7 +1643,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 10 damage."
+     "Attack 1: This attack does 10 damage. During your opponent's next turn, the Defending Pokémon can't attack."
     ]
    }
   },
@@ -1689,14 +1690,14 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
       "steps": [
        {
         "op": "flip",
-        "as": "h",
+        "as": "f",
         "untilTails": true
        },
        {
@@ -1705,29 +1706,41 @@
          "times": [
           50,
           {
-           "heads": "h"
+           "heads": "f"
           }
          ]
+        }
+       }
+      ]
+     },
+     "1": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 150
+       },
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "cantAttack",
+         "duration": "oppNextTurn",
+         "target": "oppActive"
         }
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "Defending Pokémon can't attack next turn"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Sheer Cold"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: Flip a coin until you get tails. This attack does 50 × the number of heads damage."
+     "Attack 1: Flip a coin until you get tails. This attack does 50 × the number of heads damage.",
+     "Attack 2: This attack does 150 damage. During your opponent's next turn, the Defending Pokémon can't attack."
     ]
    }
   },
@@ -2570,9 +2583,37 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "choose",
+        "as": "f",
+        "from": {
+         "zone": "deck",
+         "filter": {
+          "name": "Fennel"
+         }
+        },
+        "min": 0,
+        "max": 99,
+        "label": "Pilih sebanyak mungkin kartu Fennel"
+       },
+       {
+        "op": "move",
+        "cards": {
+         "var": "f"
+        },
+        "to": "hand",
+        "reveal": true
+       },
+       {
+        "op": "shuffleDeck"
+       }
+      ]
+     },
      "1": {
       "steps": [
        {
@@ -2588,19 +2629,15 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "search deck for cards by name (Fennel)"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Dream Calling"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Attack 1: Choose any number of Fennel from your deck. Put the chosen Fennel into your hand (reveal them). Shuffle your deck.",
      "Attack 2: This attack does 50 damage. Your opponent's Active Pokémon is now Asleep."
     ]
    }
@@ -3263,7 +3300,7 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -3273,56 +3310,48 @@
         "amount": 60
        },
        {
-        "op": "if",
-        "cond": {
-         "has": {
-          "pokemon": "oppBench",
-          "filter": {
-           "damaged": true
-          }
+        "op": "choose",
+        "as": "t",
+        "from": {
+         "pokemon": "oppBench",
+         "filter": {
+          "damaged": true
          }
         },
-        "then": [
-         {
-          "op": "choose",
-          "as": "t",
-          "from": {
-           "pokemon": "oppBench",
-           "filter": {
-            "damaged": true
-           }
-          },
-          "min": 1,
-          "max": 1,
-          "label": "Pilih Pokémon di Bangku lawan yang punya penanda kerusakan"
-         },
-         {
-          "op": "benchDamage",
-          "targets": {
-           "var": "t"
-          },
-          "amount": 60
-         }
-        ]
+        "min": 1,
+        "max": 1,
+        "label": "Pilih Pokémon Bangku lawan yang terkena kerusakan"
+       },
+       {
+        "op": "benchDamage",
+        "targets": {
+         "var": "t"
+        },
+        "amount": 60
+       }
+      ]
+     },
+     "1": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 200,
+        "ignoreResistance": true
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "ignore Resistance for attack damage"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Rock Tumble"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 60 damage. If there is at least 1 Pokémon that has damage counters on it among your opponent's Benched Pokémon: Choose 1 Pokémon that has damage counters on it among your opponent's Benched Pokémon. This attack also does 60 damage to the chosen Pokémon that has damage counters on it. (Don't apply Weakness and Resistance for Benched Pokémon.)"
+     "Attack 1: This attack does 60 damage. Choose 1 Pokémon that has damage counters on it among your opponent's Benched Pokémon. This attack also does 60 damage to the chosen Pokémon that has damage counters on it. (Don't apply Weakness and Resistance for Benched Pokémon.)",
+     "Attack 2: This attack does 200 damage. This attack's damage isn't affected by Resistance."
     ]
    }
   },
@@ -5149,12 +5178,37 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "reveal opponent's hand"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "choose",
+        "as": "h",
+        "from": {
+         "zone": "hand",
+         "who": "opp"
+        },
+        "min": 0,
+        "max": 0,
+        "label": "Tangan lawan"
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: Look at cards from your opponent's hand."
+    ]
+   }
   },
   {
    "id": "sv10.5b-072",
@@ -5188,15 +5242,14 @@
     "resistances": [],
     "retreat": 0
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
       "steps": [
        {
         "op": "flip",
-        "as": "f",
-        "count": 1
+        "as": "f"
        },
        {
         "op": "if",
@@ -5213,7 +5266,8 @@
           "op": "addEffect",
           "effect": {
            "kind": "damageShield",
-           "duration": "oppNextTurn"
+           "duration": "oppNextTurn",
+           "effects": true
           }
          }
         ]
@@ -5222,10 +5276,7 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "prevent effects of attacks done to this Pokémon"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -5233,7 +5284,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: Flip a coin. If heads: This attack does 40 damage. During your opponent's next turn, prevent all damage done to this Pokémon by attacks."
+     "Attack 1: Flip a coin. If heads: This attack does 40 damage. During your opponent's next turn, prevent all damage and effects of attacks done to this Pokémon."
     ]
    }
   },
@@ -5278,7 +5329,7 @@
     "resistances": [],
     "retreat": 0
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -5297,8 +5348,7 @@
        },
        {
         "op": "flip",
-        "as": "f",
-        "count": 1
+        "as": "f"
        },
        {
         "op": "if",
@@ -5311,7 +5361,8 @@
           "op": "addEffect",
           "effect": {
            "kind": "damageShield",
-           "duration": "oppNextTurn"
+           "duration": "oppNextTurn",
+           "effects": true
           }
          }
         ]
@@ -5320,10 +5371,7 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "prevent effects of attacks done to this Pokémon"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -5332,7 +5380,7 @@
     "l3": [],
     "rendered": [
      "Attack 1: Draw 4 cards.",
-     "Attack 2: This attack does 120 damage. Flip a coin. If heads: During your opponent's next turn, prevent all damage done to this Pokémon by attacks."
+     "Attack 2: This attack does 120 damage. Flip a coin. If heads: During your opponent's next turn, prevent all damage and effects of attacks done to this Pokémon."
     ]
    }
   },
