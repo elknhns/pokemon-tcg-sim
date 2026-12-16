@@ -80,7 +80,7 @@ export function buildPack(
     seen.add(data.key);
     const art = (r.builtin && opts.builtinArt(r.builtin)) || (id && opts.printedArt?.(id)) || (!opts.printed ? opts.printingArt(r.id) : undefined);
     cards.push({
-      data, status: status as PackStatus, printing: id && !r.builtin ? printingOf(id) : r.id,
+      data, status: status as PackStatus, printing: id ? printingOf(id) : r.id,
       ...(r.builtin ? { builtin: true as const } : {}),
       ...(!r.builtin && r.script ? { script: r.script } : {}),
       ...(art ? { art } : {}),

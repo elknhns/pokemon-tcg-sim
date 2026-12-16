@@ -80,12 +80,15 @@ export interface IdMatch { fid?: string; why?: string }
 
 /**
  * Reprints whose English wording changed get their own fid, but they are the
- * same card: take the most usable one (reviewed > verified > vanilla > the
- * rest), then the first by fid so the choice is stable.
+ * same card: take the official decks' own card, then the most usable one
+ * (reviewed > verified > vanilla > the rest), then the first by fid so the
+ * choice is stable.
  */
 const RANK = ["reviewed", "verified", "vanilla", "drafted", "unsupported", "missing"];
 function best(cands: PoolRecord[]): string | undefined {
-  return [...cands].sort((a, b) => RANK.indexOf(statusOf(a)) - RANK.indexOf(statusOf(b)) || a.fid.localeCompare(b.fid))[0]?.fid;
+  return [...cands].sort((a, b) =>
+    Number(!!b.builtin) - Number(!!a.builtin) // the official decks' own card first
+    || RANK.indexOf(statusOf(a)) - RANK.indexOf(statusOf(b)) || a.fid.localeCompare(b.fid))[0]?.fid;
 }
 /** Every candidate is the same card under one English name (a reprint with new wording). */
 const oneCard = (cands: PoolRecord[]) => new Set(cands.map((r) => r.data.nameEn)).size === 1;
