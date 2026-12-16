@@ -1535,7 +1535,7 @@
    },
    "verdict": "partial",
    "missing": [
-    "takes 30 less damage from attacks by opponent's Fire or Water Pokemon (after Weakness and Resistance)"
+    "takes less damage only from attacks by Fire or Water Pokémon"
    ],
    "source": "llm",
    "verify": {
@@ -1549,7 +1549,8 @@
     "rendered": [
      "Attack 1: Flip 2 coins. This attack does 70 × the number of heads damage."
     ]
-   }
+   },
+   "note": "Thick Fat omitted"
   },
   {
    "id": "me02-023",
@@ -2097,7 +2098,7 @@
    },
    "verdict": "partial",
    "missing": [
-    "allow Pokemon with Rotom in name to have 2 Pokemon Tools attached"
+    "allow Pokémon with a name word to have 2 Pokémon Tools attached"
    ],
    "source": "llm",
    "verify": {
@@ -2111,7 +2112,8 @@
     "rendered": [
      "Attack 1: This attack does 130 damage. Discard all Energy from this Pokémon."
     ]
-   }
+   },
+   "note": "Multi Adapter omitted"
   },
   {
    "id": "me02-030",
@@ -3441,9 +3443,28 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": {
+         "times": [
+          40,
+          {
+           "countPokemon": "myAll",
+           "filter": {
+            "nameHas": "Tauros",
+            "damaged": true
+           }
+          }
+         ]
+        }
+       }
+      ]
+     },
      "1": {
       "steps": [
        {
@@ -3459,19 +3480,15 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "count Pokemon by name containing Tauros"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Raging Charge"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Attack 1: This attack does 40 × the number of card that has damage counters on it that has \"Tauros\" in its name among your Pokémon damage.",
      "Attack 2: This attack does 70 damage. This Pokémon also does 20 damage to itself."
     ]
    }
@@ -4888,8 +4905,19 @@
     ],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
+    "abilities": [
+     {
+      "name": "Emperor's Stance",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "preventAttackEffects"
+       }
+      ]
+     }
+    ],
     "attacks": {
      "0": {
       "steps": [
@@ -4909,19 +4937,15 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "prevent all effects of attacks done to this Pokémon (passive)"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for ability Emperor's Stance"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Ability Emperor's Stance: Prevent all effects of attacks used by your opponent's Pokémon done to this Pokémon. (Damage is not an effect.)",
      "Attack 1: This attack does 210 damage. During your opponent's next turn, this Pokémon takes 60 less damage from attacks (after applying Weakness and Resistance)."
     ]
    }
@@ -5530,7 +5554,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -5538,25 +5562,45 @@
        {
         "op": "mainDamage",
         "amount": 20
+       },
+       {
+        "op": "choose",
+        "as": "r",
+        "from": {
+         "zone": "hand",
+         "who": "opp"
+        },
+        "min": 1,
+        "max": 1,
+        "random": true,
+        "label": "Kartu acak dari tangan lawan"
+       },
+       {
+        "op": "move",
+        "cards": {
+         "var": "r"
+        },
+        "to": "deckBottom",
+        "who": "opp",
+        "reveal": true
+       },
+       {
+        "op": "shuffleDeck",
+        "who": "opp"
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "random card from opponent's hand revealed and shuffled into their deck"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "text mentions shuffle, render doesn't"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 20 damage."
+     "Attack 1: This attack does 20 damage. Choose 1 at random cards from your opponent's hand. Put the randomly chosen cards on the bottom of your deck (reveal them). Shuffle your opponent's deck."
     ]
    }
   },
@@ -6297,33 +6341,72 @@
      "steps": [
       {
        "op": "choose",
-       "as": "found",
+       "as": "f",
        "from": {
         "zone": "deckTop",
+        "count": 7,
         "filter": {
-         "category": "Pokemon",
-         "type": "Darkness"
-        },
-        "count": 7
+         "type": "Darkness",
+         "stage": "Basic"
+        }
        },
        "min": 0,
-       "max": 1,
-       "label": "Pilih 1 Pokémon Kegelapan untuk ditaruh di Bangku"
+       "max": {
+        "min": [
+         1,
+         {
+          "benchSpace": "self"
+         }
+        ]
+       },
+       "label": "Pilih 1 Pokémon Kegelapan Dasar"
       },
       {
        "op": "move",
        "cards": {
-        "var": "found"
+        "var": "f"
        },
        "to": "bench"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "varNotEmpty": "f"
+       },
+       "then": [
+        {
+         "op": "select",
+         "as": "rest",
+         "from": {
+          "zone": "deckTop",
+          "count": 6
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "select",
+         "as": "rest",
+         "from": {
+          "zone": "deckTop",
+          "count": 7
+         }
+        }
+       ]
+      },
+      {
+       "op": "move",
+       "cards": {
+        "var": "rest"
+       },
+       "to": "deckBottom"
       }
      ]
     }
    },
    "verdict": "partial",
    "missing": [
-    "shuffle the other looked-at cards and put them on the bottom of the deck",
-    "can't use during first turn"
+    "can't use during the first turn"
    ],
    "source": "llm",
    "verify": {
@@ -6334,7 +6417,7 @@
     ],
     "l3": [],
     "rendered": [
-     "Trainer: Choose up to 1 Darkness Pokémon from the top 7 cards of your deck. Put the chosen Darkness Pokémon onto your Bench."
+     "Trainer: Choose up to (the smallest of 1 and the open spaces on your Bench) Basic Darkness Pokémon from the top 7 cards of your deck. Put the chosen Basic Darkness Pokémon onto your Bench. If there is at least 1 of the chosen Basic Darkness Pokémon: Take every one cards from the top 6 cards of your deck. Otherwise: Take every one cards from the top 7 cards of your deck. Put cards from the top 7 cards of your deck on the bottom of your deck."
     ]
    }
   },

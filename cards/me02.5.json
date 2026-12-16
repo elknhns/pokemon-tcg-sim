@@ -421,12 +421,40 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "count Pokémon in play by name (Erika's Pokémon)"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": {
+         "times": [
+          40,
+          {
+           "countPokemon": "myAll",
+           "filter": {
+            "nameHas": "Erika's"
+           }
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: This attack does 40 × the number of card that has \"Erika's\" in its name among your Pokémon damage."
+    ]
+   }
   },
   {
    "id": "me02.5-007",
@@ -471,8 +499,41 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
+    "abilities": [
+     {
+      "name": "Gathering of Blossoms",
+      "kind": "activated",
+      "steps": [
+       {
+        "op": "choose",
+        "as": "found",
+        "from": {
+         "zone": "deck",
+         "filter": {
+          "category": "Pokemon",
+          "nameHas": "Erika's"
+         }
+        },
+        "min": 0,
+        "max": 1,
+        "label": "Pilih 1 Pokémon Erika"
+       },
+       {
+        "op": "move",
+        "cards": {
+         "var": "found"
+        },
+        "to": "hand",
+        "reveal": true
+       },
+       {
+        "op": "shuffleDeck"
+       }
+      ]
+     }
+    ],
     "attacks": {
      "0": {
       "steps": [
@@ -482,13 +543,13 @@
        },
        {
         "op": "flip",
-        "as": "c",
+        "as": "f",
         "count": 1
        },
        {
         "op": "if",
         "cond": {
-         "heads": "c",
+         "heads": "f",
          "gte": 1
         },
         "then": [
@@ -503,20 +564,15 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "search deck for a card by name/name prefix (Erika's Pokémon)"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "text mentions shuffle, render doesn't",
-     "no script for ability Gathering of Blossoms"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Ability Gathering of Blossoms: Once during your turn, you may use this Ability. Choose up to 1 Pokémon that has \"Erika's\" in its name from your deck. Put the chosen Pokémon that has \"Erika's\" in its name into your hand (reveal them). Shuffle your deck.",
      "Attack 1: This attack does 50 damage. Flip a coin. If heads: Your opponent's Active Pokémon is now Paralyzed."
     ]
    }
@@ -768,12 +824,63 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "search deck for a card by name (Silcoon or Cascoon)"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "abilities": [
+     {
+      "name": "Multiplying Cocoon",
+      "kind": "trigger",
+      "on": "evolvedInto",
+      "optional": true,
+      "steps": [
+       {
+        "op": "choose",
+        "as": "found",
+        "from": {
+         "zone": "deck",
+         "filter": {
+          "name": [
+           "Silcoon",
+           "Cascoon"
+          ]
+         }
+        },
+        "min": 0,
+        "max": {
+         "min": [
+          1,
+          {
+           "benchSpace": "self"
+          }
+         ]
+        },
+        "label": "Pilih 1 Silcoon atau Cascoon"
+       },
+       {
+        "op": "move",
+        "cards": {
+         "var": "found"
+        },
+        "to": "bench"
+       },
+       {
+        "op": "shuffleDeck"
+       }
+      ]
+     }
+    ]
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Ability Multiplying Cocoon: When you play this Pokémon from your hand to evolve 1 of your Pokémon during your turn, you may use this Ability. Choose up to (the smallest of 1 and the open spaces on your Bench) Silcoon or Cascoon from your deck. Put the chosen Silcoon or Cascoon onto your Bench. Shuffle your deck."
+    ]
+   }
   },
   {
    "id": "me02.5-013",
@@ -3143,7 +3250,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "1": {
@@ -3151,15 +3258,20 @@
        {
         "op": "mainDamage",
         "amount": 60
+       },
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "cantAttack",
+         "duration": "oppNextTurn",
+         "target": "oppActive"
+        }
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "opponent's Active Pokémon can't use attacks next turn"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -3167,7 +3279,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 2: This attack does 60 damage."
+     "Attack 2: This attack does 60 damage. During your opponent's next turn, the Defending Pokémon can't attack."
     ]
    }
   },
@@ -3501,7 +3613,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -3511,50 +3623,52 @@
         "amount": 20
        },
        {
-        "op": "if",
-        "cond": {
-         "has": {
-          "pokemon": "oppBench"
-         }
+        "op": "choose",
+        "as": "t",
+        "from": {
+         "pokemon": "oppBench"
         },
-        "then": [
-         {
-          "op": "choose",
-          "as": "t",
-          "from": {
-           "pokemon": "oppBench"
-          },
-          "min": 1,
-          "max": 1,
-          "label": "Pilih 1 Pokémon di Bangku lawan"
-         },
-         {
-          "op": "benchDamage",
-          "targets": {
-           "var": "t"
-          },
-          "amount": 20
-         }
-        ]
+        "min": 1,
+        "max": 1,
+        "label": "Pilih 1 Pokémon di Bangku lawan"
+       },
+       {
+        "op": "benchDamage",
+        "targets": {
+         "var": "t"
+        },
+        "amount": 20
+       }
+      ]
+     },
+     "1": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 130
+       },
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "cantAttack",
+         "duration": "myNextTurn",
+         "attack": "Frosty Typhoon"
+        }
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "this Pokémon can't use one specific attack next turn"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Frosty Typhoon"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 20 damage. If there is at least 1 of your opponent's Benched Pokémon: Choose 1 of your opponent's Benched Pokémon. This attack also does 20 damage to the chosen Benched Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)"
+     "Attack 1: This attack does 20 damage. Choose 1 of your opponent's Benched Pokémon. This attack also does 20 damage to the chosen Benched Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)",
+     "Attack 2: This attack does 130 damage. During your next turn, this Pokémon can't use Frosty Typhoon."
     ]
    }
   },
@@ -4231,7 +4345,7 @@
       "steps": [
        {
         "op": "flip",
-        "as": "h",
+        "as": "f",
         "count": {
          "countEnergy": "this"
         }
@@ -4242,7 +4356,7 @@
          "times": [
           70,
           {
-           "heads": "h"
+           "heads": "f"
           }
          ]
         }
@@ -4268,7 +4382,8 @@
     "rendered": [
      "Attack 1: Flip the number of Energy attached to this Pokémon coins. This attack does 70 × the number of heads damage."
     ]
-   }
+   },
+   "note": "Frilled Generator omitted"
   },
   {
    "id": "me02.5-065",
@@ -5345,19 +5460,20 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
       "steps": [
        {
         "op": "flip",
-        "as": "c"
+        "as": "f",
+        "count": 1
        },
        {
         "op": "if",
         "cond": {
-         "heads": "c",
+         "heads": "f",
          "gte": 1
         },
         "then": [
@@ -5365,7 +5481,8 @@
           "op": "addEffect",
           "effect": {
            "kind": "damageShield",
-           "duration": "oppNextTurn"
+           "duration": "oppNextTurn",
+           "effects": true
           }
          }
         ]
@@ -5374,11 +5491,7 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "prevent effects of attacks done to this Pokémon next turn"
-   ],
-   "note": "damageShield prevents damage only",
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -5386,7 +5499,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: Flip a coin. If heads: During your opponent's next turn, prevent all damage done to this Pokémon by attacks."
+     "Attack 1: Flip a coin. If heads: During your opponent's next turn, prevent all damage and effects of attacks done to this Pokémon."
     ]
    }
   },
@@ -5937,13 +6050,59 @@
     ],
     "retreat": 1
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
+   "status": "drafted",
+   "verdict": "partial",
    "missing": [
-    "search deck by card name (Rotom in name)",
     "count Pokémon Tool cards attached to your Pokémon"
    ],
-   "source": "llm"
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "choose",
+        "as": "found",
+        "from": {
+         "zone": "deck",
+         "filter": {
+          "category": "Pokemon",
+          "stage": "Basic",
+          "nameHas": "Rotom"
+         }
+        },
+        "min": 0,
+        "max": {
+         "benchSpace": "self"
+        },
+        "label": "Pilih Pokémon Rotom"
+       },
+       {
+        "op": "move",
+        "cards": {
+         "var": "found"
+        },
+        "to": "bench"
+       },
+       {
+        "op": "shuffleDeck"
+       }
+      ]
+     }
+    }
+   },
+   "note": "Gadget Show omitted",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [
+     "no script for attack Gadget Show"
+    ],
+    "l3": [],
+    "rendered": [
+     "Attack 1: Choose up to (the open spaces on your Bench) Basic Pokémon that has \"Rotom\" in its name from your deck. Put the chosen Basic Pokémon that has \"Rotom\" in its name onto your Bench. Shuffle your deck."
+    ]
+   }
   },
   {
    "id": "me02.5-093",
@@ -6069,7 +6228,7 @@
     ],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -6080,12 +6239,13 @@
        },
        {
         "op": "flip",
-        "as": "c"
+        "as": "f",
+        "count": 1
        },
        {
         "op": "if",
         "cond": {
-         "heads": "c",
+         "heads": "f",
          "gte": 1
         },
         "then": [
@@ -6093,7 +6253,8 @@
           "op": "addEffect",
           "effect": {
            "kind": "damageShield",
-           "duration": "oppNextTurn"
+           "duration": "oppNextTurn",
+           "effects": true
           }
          }
         ]
@@ -6102,11 +6263,7 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "prevent effects of attacks done to this Pokémon next turn"
-   ],
-   "note": "damageShield prevents damage only",
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -6114,7 +6271,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 10 damage. Flip a coin. If heads: During your opponent's next turn, prevent all damage done to this Pokémon by attacks."
+     "Attack 1: This attack does 10 damage. Flip a coin. If heads: During your opponent's next turn, prevent all damage and effects of attacks done to this Pokémon."
     ]
    }
   },
@@ -6173,25 +6330,6 @@
    "status": "drafted",
    "script": {
     "attacks": {
-     "0": {
-      "steps": [
-       {
-        "op": "mainDamage",
-        "amount": {
-         "plus": [
-          30,
-          {
-           "ifThen": {
-            "koDuringOpponentsLastTurn": true
-           },
-           "then": 100,
-           "else": 0
-          }
-         ]
-        }
-       }
-      ]
-     },
      "1": {
       "steps": [
        {
@@ -6212,17 +6350,18 @@
    },
    "verdict": "partial",
    "missing": [
-    "condition: a Hop's Pokémon (by name) Knocked Out by damage from an attack"
+    "condition: a Hop's Pokémon Knocked Out by damage from an attack (name filter on KO'd Pokémon)"
    ],
-   "note": "koDuringOpponentsLastTurn counts any Pokémon and any Knock Out",
+   "note": "Horrifying Revenge bonus omitted",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [],
+    "l2": [
+     "no script for attack Horrifying Revenge"
+    ],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 30 + 100 if any of your Pokémon were Knocked Out during your opponent's last turn, otherwise 0 damage.",
      "Attack 2: This attack does 90 damage. During your opponent's next turn, the Defending Pokémon can't retreat."
     ]
    }
@@ -7801,7 +7940,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -7828,17 +7967,20 @@
        {
         "op": "mainDamage",
         "amount": 200
+       },
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "cantAttack",
+         "duration": "myNextTurn",
+         "attack": "Impact Blow"
+        }
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "condition: Knocked Out specifically by damage from an attack",
-    "this Pokémon can't use a specific attack next turn"
-   ],
-   "note": "Impact Blow lockout not scripted; koDuringOpponentsLastTurn counts any Knock Out",
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -7846,8 +7988,8 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 50 + 120 if any of your Pokémon were Knocked Out during your opponent's last turn, otherwise 0 damage.",
-     "Attack 2: This attack does 200 damage."
+     "Attack 1: This attack does 50 + 120 if any of your Pokémon were Knocked Out by damage from an attack during your opponent's last turn, otherwise 0 damage.",
+     "Attack 2: This attack does 200 damage. During your next turn, this Pokémon can't use Impact Blow."
     ]
    }
   },
@@ -8154,12 +8296,58 @@
     ],
     "retreat": 1
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "discard cards from hand filtered by card name (Team Rocket in name)"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "choose",
+        "as": "d",
+        "from": {
+         "zone": "hand",
+         "filter": {
+          "trainerType": "Supporter",
+          "nameHas": "Team Rocket"
+         }
+        },
+        "min": 0,
+        "max": 99,
+        "label": "Buang Supporter Team Rocket dari tangan"
+       },
+       {
+        "op": "move",
+        "cards": {
+         "var": "d"
+        },
+        "to": "discard"
+       },
+       {
+        "op": "mainDamage",
+        "amount": {
+         "times": [
+          60,
+          {
+           "count": "d"
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: Choose any number of Supporter that has \"Team Rocket\" in its name from your hand. Discard the chosen Supporter that has \"Team Rocket\" in its name. This attack does 60 × the number of the chosen Supporter that has \"Team Rocket\" in its name damage."
+    ]
+   }
   },
   {
    "id": "me02.5-128",
@@ -8520,7 +8708,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -8528,25 +8716,40 @@
        {
         "op": "mainDamage",
         "amount": 20
+       },
+       {
+        "op": "choose",
+        "as": "r",
+        "from": {
+         "zone": "hand",
+         "who": "opp"
+        },
+        "min": 1,
+        "max": 1,
+        "random": true,
+        "label": "Kartu acak dari tangan lawan"
+       },
+       {
+        "op": "move",
+        "cards": {
+         "var": "r"
+        },
+        "to": "discard",
+        "who": "opp"
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "discard a random card from opponent's hand"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "text mentions discard, render doesn't"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 20 damage."
+     "Attack 1: This attack does 20 damage. Choose 1 at random cards from your opponent's hand. Discard the randomly chosen cards."
     ]
    }
   },
@@ -8596,20 +8799,16 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "abilities": [
      {
       "name": "Counterattacking Crest",
-      "kind": "trigger",
-      "on": "damagedByAttack",
-      "steps": [
+      "kind": "passive",
+      "modifiers": [
        {
-        "op": "placeCounters",
-        "target": {
-         "var": "attacker"
-        },
-        "n": 5
+        "mod": "counterOnDamaged",
+        "counters": 5
        }
       ]
      }
@@ -8620,6 +8819,26 @@
        {
         "op": "mainDamage",
         "amount": 160
+       },
+       {
+        "op": "choose",
+        "as": "r",
+        "from": {
+         "zone": "hand",
+         "who": "opp"
+        },
+        "min": 1,
+        "max": 1,
+        "random": true,
+        "label": "Kartu acak dari tangan lawan"
+       },
+       {
+        "op": "move",
+        "cards": {
+         "var": "r"
+        },
+        "to": "discard",
+        "who": "opp"
        },
        {
         "op": "move",
@@ -8634,11 +8853,7 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "discard a random card from opponent's hand"
-   ],
-   "note": "random hand discard omitted; deck-top discard scripted",
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -8646,8 +8861,8 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Ability Counterattacking Crest: If this Pokémon is in the Active Spot and is damaged by an attack from your opponent's Pokémon. Put 5 damage counters on the Attacking Pokémon.",
-     "Attack 1: This attack does 160 damage. Discard cards from the top 1 cards of your opponent's deck."
+     "Ability Counterattacking Crest: If this Pokémon is in the Active Spot and is damaged by an attack from your opponent's Pokémon, put 5 damage counters on the Attacking Pokémon.",
+     "Attack 1: This attack does 160 damage. Choose 1 at random cards from your opponent's hand. Discard the randomly chosen cards. Discard cards from the top 1 cards of your opponent's deck."
     ]
    }
   },
@@ -8832,7 +9047,7 @@
     ],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -8861,27 +9076,43 @@
        {
         "op": "mainDamage",
         "amount": 160
+       },
+       {
+        "op": "choose",
+        "as": "r",
+        "from": {
+         "zone": "hand",
+         "who": "opp"
+        },
+        "min": 1,
+        "max": 1,
+        "random": true,
+        "label": "Kartu acak dari tangan lawan"
+       },
+       {
+        "op": "move",
+        "cards": {
+         "var": "r"
+        },
+        "to": "discard",
+        "who": "opp"
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "discard a random card from opponent's hand"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
     "l2": [
-     "text mentions Bench, render doesn't",
-     "text mentions discard, render doesn't"
+     "text mentions Bench, render doesn't"
     ],
     "l3": [],
     "rendered": [
      "Attack 1: Choose 1 of your opponent's Pokémon. This attack does 50 damage to the chosen Pokémon.",
-     "Attack 2: This attack does 160 damage."
+     "Attack 2: This attack does 160 damage. Choose 1 at random cards from your opponent's hand. Discard the randomly chosen cards."
     ]
    }
   },
@@ -8931,35 +9162,45 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "1": {
       "steps": [
        {
         "op": "mainDamage",
-        "amount": 80
+        "amount": {
+         "plus": [
+          80,
+          {
+           "ifThen": {
+            "has": {
+             "pokemon": "myBench",
+             "filter": {
+              "name": "Pancham",
+              "damaged": true
+             }
+            }
+           },
+           "then": 120,
+           "else": 0
+          }
+         ]
+        }
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "condition: Benched Pokémon with a specific name (Pancham) have damage counters"
-   ],
-   "note": "bonus damage omitted",
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"120\" from the text is not in the render",
-     "text mentions Bench, render doesn't"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 2: This attack does 80 damage."
+     "Attack 2: This attack does 80 + 120 if there is at least 1 Pancham that has damage counters on it among your Benched Pokémon, otherwise 0 damage."
     ]
    }
   },
@@ -10187,12 +10428,13 @@
        },
        {
         "op": "flip",
-        "as": "c"
+        "as": "f",
+        "count": 1
        },
        {
         "op": "if",
         "cond": {
-         "heads": "c",
+         "heads": "f",
          "gte": 1
         },
         "then": [
@@ -10200,7 +10442,8 @@
           "op": "addEffect",
           "effect": {
            "kind": "damageShield",
-           "duration": "oppNextTurn"
+           "duration": "oppNextTurn",
+           "effects": true
           }
          }
         ]
@@ -10211,10 +10454,9 @@
    },
    "verdict": "partial",
    "missing": [
-    "prevent effects of attacks done to this Pokémon next turn",
     "condition: this Pokémon has a Pokémon Tool attached"
    ],
-   "note": "damageShield prevents damage only; Enhanced Blade bonus omitted",
+   "note": "Enhanced Blade bonus omitted",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -10224,7 +10466,7 @@
     ],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 40 damage. Flip a coin. If heads: During your opponent's next turn, prevent all damage done to this Pokémon by attacks."
+     "Attack 1: This attack does 40 damage. Flip a coin. If heads: During your opponent's next turn, prevent all damage and effects of attacks done to this Pokémon."
     ]
    }
   },
@@ -10453,7 +10695,7 @@
       "steps": [
        {
         "op": "flip",
-        "as": "c",
+        "as": "f",
         "count": 4
        },
        {
@@ -10462,7 +10704,7 @@
          "times": [
           30,
           {
-           "heads": "c"
+           "heads": "f"
           }
          ]
         }
@@ -10473,7 +10715,7 @@
    },
    "verdict": "partial",
    "missing": [
-    "condition: played a Supporter with a given name in its name this turn"
+    "condition: played a Supporter with a given word in its name this turn"
    ],
    "note": "Wicked Impact bonus omitted",
    "source": "llm",
@@ -11551,8 +11793,76 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
+    "abilities": [
+     {
+      "name": "Lethargic Charge",
+      "kind": "activated",
+      "cond": {
+       "all": [
+        {
+         "not": {
+          "thisIs": "active"
+         }
+        },
+        {
+         "has": {
+          "zone": "hand",
+          "filter": {
+           "category": "Energy"
+          }
+         }
+        },
+        {
+         "has": {
+          "pokemon": "myActive",
+          "filter": {
+           "nameHas": "Larry's"
+          }
+         }
+        }
+       ]
+      },
+      "steps": [
+       {
+        "op": "choose",
+        "as": "e",
+        "from": {
+         "zone": "hand",
+         "filter": {
+          "category": "Energy"
+         }
+        },
+        "min": 1,
+        "max": 1,
+        "label": "Pilih 1 Energi dari tangan"
+       },
+       {
+        "op": "choose",
+        "as": "a",
+        "from": {
+         "pokemon": "myActive",
+         "filter": {
+          "nameHas": "Larry's"
+         }
+        },
+        "min": 1,
+        "max": 1,
+        "label": "Pasang ke Pokémon Larry Aktif"
+       },
+       {
+        "op": "attach",
+        "cards": {
+         "var": "e"
+        },
+        "to": {
+         "var": "a"
+        }
+       }
+      ]
+     }
+    ],
     "attacks": {
      "0": {
       "steps": [
@@ -11569,21 +11879,18 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "filter Pokémon by name/owner prefix (Larry's Pokémon)"
-   ],
-   "note": "Ability Lethargic Charge omitted: attaching only to Active Larry's Pokémon can't be restricted.",
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
     "l2": [
      "text mentions Bench, render doesn't",
-     "no script for ability Lethargic Charge"
+     "ability Lethargic Charge could not run on the smoke board: Lethargic Charge belum bisa dipakai sekarang"
     ],
     "l3": [],
     "rendered": [
+     "Ability Lethargic Charge: Once during your turn, you may use this Ability. Only if not (this Pokémon is in the Active Spot) and there is at least 1 Energy from your hand and there is at least 1 Pokémon that has \"Larry's\" in its name among your Active Pokémon. Choose 1 Energy from your hand. Choose 1 Pokémon that has \"Larry's\" in its name among your Active Pokémon. Attach the chosen Energy to the chosen Pokémon that has \"Larry's\" in its name.",
      "Attack 1: This Pokémon is now Asleep. Draw 2 cards."
     ]
    }
@@ -11634,7 +11941,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "1": {
@@ -11642,16 +11949,20 @@
        {
         "op": "mainDamage",
         "amount": 120
+       },
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "cantAttack",
+         "duration": "myNextTurn",
+         "attack": "Dragon Strike"
+        }
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "this Pokémon can't use a specific attack during your next turn"
-   ],
-   "note": "Dragon Strike self-lock omitted.",
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -11659,7 +11970,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 2: This attack does 120 damage."
+     "Attack 2: This attack does 120 damage. During your next turn, this Pokémon can't use Dragon Strike."
     ]
    }
   },
@@ -11853,9 +12164,7 @@
    "status": "unsupported",
    "verdict": "unsupported",
    "missing": [
-    "play condition: specific named Pokémon in play",
-    "take extra Prize cards on Knock Out this turn",
-    "filter attacker by N's Pokémon name"
+    "take extra Prize cards when the opponent's Active is Knocked Out by a named-Pokémon attack this turn"
    ],
    "source": "llm"
   },
@@ -12063,12 +12372,34 @@
     "aceSpec": false,
     "effect": "Attacks used by the Pikachu ex this card is attached to do 50 more damage to your opponent's Active Pokémon ex (before applying Weakness and Resistance)."
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "restrict Tool effect to a named Pokémon (Pikachu ex)"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "tool": {
+     "modifiers": [
+      {
+       "mod": "damageDealt",
+       "amount": 50,
+       "vsEx": true,
+       "if": {
+        "thisMatches": {
+         "name": "Pikachu ex"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Tool: The Pokémon this card is attached to: this Pokémon's attacks do 50 more damage to your opponent's Active Pokémon ex (before applying Weakness and Resistance) as long as this Pokémon is Pikachu ex."
+    ]
+   }
   },
   {
    "id": "me02.5-192",
@@ -12320,9 +12651,8 @@
    "status": "unsupported",
    "verdict": "unsupported",
    "missing": [
-    "Tool trigger when attached Pokémon is damaged by an attack",
-    "filter by Team Rocket's Pokémon name",
-    "apply Special Condition to the attacking Pokémon"
+    "Tool trigger when the attached Pokémon is damaged by an attack",
+    "apply a Special Condition to the attacking Pokémon from a Tool"
    ],
    "source": "llm"
   },

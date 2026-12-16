@@ -313,25 +313,74 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
-   "script": {},
-   "verdict": "partial",
-   "missing": [
-    "Ability condition: a Pokémon with a specific name (Solrock) in play"
-   ],
+   "status": "verified",
+   "script": {
+    "abilities": [
+     {
+      "name": "Lunar Cycle",
+      "kind": "activated",
+      "sharedLimit": "Lunar Cycle",
+      "cond": {
+       "all": [
+        {
+         "has": {
+          "pokemon": "myAll",
+          "filter": {
+           "name": "Solrock"
+          }
+         }
+        },
+        {
+         "has": {
+          "zone": "hand",
+          "filter": {
+           "basicEnergy": "Fighting"
+          }
+         }
+        }
+       ]
+      },
+      "steps": [
+       {
+        "op": "choose",
+        "as": "d",
+        "from": {
+         "zone": "hand",
+         "filter": {
+          "basicEnergy": "Fighting"
+         }
+        },
+        "min": 1,
+        "max": 1,
+        "label": "Buang 1 Energi Petarung Dasar dari tanganmu"
+       },
+       {
+        "op": "move",
+        "cards": {
+         "var": "d"
+        },
+        "to": "discard"
+       },
+       {
+        "op": "draw",
+        "n": 3
+       }
+      ]
+     }
+    ]
+   },
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
     "l2": [
-     "\"3\" from the text is not in the render",
-     "\"1\" from the text is not in the render",
-     "text mentions discard, render doesn't",
-     "text mentions draw, render doesn't",
-     "no script for ability Lunar Cycle"
+     "ability Lunar Cycle could not run on the smoke board: Lunar Cycle belum bisa dipakai sekarang"
     ],
     "l3": [],
-    "rendered": []
+    "rendered": [
+     "Ability Lunar Cycle: Once during your turn, you may use this Ability. You can't use more than 1 \"Lunar Cycle\" Ability each turn. Only if there is at least 1 Solrock among your Pokémon and there is at least 1 Basic Fighting Energy from your hand. Choose 1 Basic Fighting Energy from your hand. Discard the chosen Basic Fighting Energy. Draw 3 cards."
+    ]
    }
   },
   {
@@ -758,7 +807,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -766,15 +815,20 @@
        {
         "op": "mainDamage",
         "amount": 30
+       },
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "cantAttack",
+         "duration": "myNextTurn",
+         "attack": "Accelerating Stab"
+        }
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "this Pokémon can't use a specific attack next turn"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -782,7 +836,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 30 damage."
+     "Attack 1: This attack does 30 damage. During your next turn, this Pokémon can't use Accelerating Stab."
     ]
    }
   },
@@ -877,7 +931,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -897,7 +951,7 @@
         },
         "min": 0,
         "max": 3,
-        "label": "Pilih hingga 3 Energi Bertarung Dasar dari tumpukan buangan"
+        "label": "Pilih hingga 3 Energi Petarung Dasar"
        },
        {
         "op": "forEach",
@@ -914,7 +968,7 @@
           },
           "min": 1,
           "max": 1,
-          "label": "Pasang Energi ini ke Pokémon di Bangku yang mana?"
+          "label": "Pasang Energi ini ke Pokémon Bangku yang mana?"
          },
          {
           "op": "attach",
@@ -934,15 +988,20 @@
        {
         "op": "mainDamage",
         "amount": 270
+       },
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "cantAttack",
+         "duration": "myNextTurn",
+         "attack": "Mega Brave"
+        }
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "this Pokémon can't use a specific attack next turn"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -951,7 +1010,7 @@
     "l3": [],
     "rendered": [
      "Attack 1: This attack does 130 damage. Choose up to 3 Basic Fighting Energy from your discard pile. For each of the chosen Basic Fighting Energy: Choose 1 of your Benched Pokémon. Attach that Pokémon to the chosen Benched Pokémon.",
-     "Attack 2: This attack does 270 damage."
+     "Attack 2: This attack does 270 damage. During your next turn, this Pokémon can't use Mega Brave."
     ]
    }
   },
@@ -4442,7 +4501,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -4464,28 +4523,39 @@
       "steps": [
        {
         "op": "mainDamage",
-        "amount": 100
+        "amount": {
+         "plus": [
+          100,
+          {
+           "ifThen": {
+            "has": {
+             "zone": "discard",
+             "filter": {
+              "name": "Rosa's Encouragement"
+             }
+            },
+            "gte": 1
+           },
+           "then": 150,
+           "else": 0
+          }
+         ]
+        }
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "check for a named card in a discard pile"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"150\" from the text is not in the render",
-     "text mentions discard, render doesn't"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
      "Attack 1: This attack does 20 × the number of your Pokémon damage.",
-     "Attack 2: This attack does 100 damage."
+     "Attack 2: This attack does 100 + 150 if there is at least 1 Rosa's Encouragement from your discard pile, otherwise 0 damage."
     ]
    }
   },
@@ -4734,12 +4804,54 @@
     ],
     "retreat": 2
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "reveal named cards from hand (name filter)"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "choose",
+        "as": "d",
+        "from": {
+         "zone": "hand",
+         "filter": {
+          "name": [
+           "Honedge",
+           "Doublade",
+           "Aegislash"
+          ]
+         }
+        },
+        "min": 0,
+        "max": 99,
+        "label": "Perlihatkan Honedge, Doublade, dan Aegislash dari tanganmu"
+       },
+       {
+        "op": "mainDamage",
+        "amount": {
+         "times": [
+          60,
+          {
+           "count": "d"
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: Choose any number of Honedge or Doublade or Aegislash from your hand. This attack does 60 × the number of the chosen Honedge or Doublade or Aegislash damage."
+    ]
+   }
   },
   {
    "id": "mep-068",
@@ -5426,6 +5538,14 @@
        {
         "op": "mainDamage",
         "amount": 140
+       },
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "cantAttack",
+         "duration": "myNextTurn",
+         "attack": "Flashing Bolt"
+        }
        }
       ]
      }
@@ -5433,8 +5553,7 @@
    },
    "verdict": "partial",
    "missing": [
-    "compare hand sizes of both players",
-    "this Pokémon can't use a specific attack next turn"
+    "compare hand sizes of both players for a passive damage bonus"
    ],
    "source": "llm",
    "verify": {
@@ -5446,7 +5565,7 @@
     ],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 140 damage."
+     "Attack 1: This attack does 140 damage. During your next turn, this Pokémon can't use Flashing Bolt."
     ]
    }
   },
@@ -5498,8 +5617,47 @@
     ],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
+    "abilities": [
+     {
+      "name": "Nighttime Maneuvers",
+      "kind": "activated",
+      "cond": {
+       "all": [
+        {
+         "thisIs": "active"
+        },
+        {
+         "deckCount": "self",
+         "gte": 1
+        }
+       ]
+      },
+      "steps": [
+       {
+        "op": "choose",
+        "as": "c",
+        "from": {
+         "zone": "deck"
+        },
+        "min": 1,
+        "max": 1,
+        "label": "Pilih 1 kartu"
+       },
+       {
+        "op": "shuffleDeck"
+       },
+       {
+        "op": "move",
+        "cards": {
+         "var": "c"
+        },
+        "to": "deckTop"
+       }
+      ]
+     }
+    ],
     "attacks": {
      "0": {
       "steps": [
@@ -5521,20 +5679,15 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "put a card on top of the deck"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "text mentions shuffle, render doesn't",
-     "no script for ability Nighttime Maneuvers"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Ability Nighttime Maneuvers: Once during your turn, you may use this Ability. Only if this Pokémon is in the Active Spot and your deck has at least 1 card. Choose 1 cards from your deck. Shuffle your deck. Put the chosen cards on top of your deck.",
      "Attack 1: This attack does 80 damage. Your opponent's Active Pokémon is now Confused. Your opponent's Active Pokémon is now Poisoned."
     ]
    }
@@ -6232,7 +6385,7 @@
    },
    "verdict": "partial",
    "missing": [
-    "count discarded Pokémon with a named Ability"
+    "count Pokémon in discard pile that have a named Ability"
    ],
    "source": "llm",
    "verify": {
@@ -6247,7 +6400,8 @@
     "rendered": [
      "Attack 1: This attack does 30 damage."
     ]
-   }
+   },
+   "note": "bonus 140 omitted"
   },
   {
    "id": "mep-085",
@@ -6485,31 +6639,21 @@
         "amount": 30
        },
        {
-        "op": "if",
-        "cond": {
-         "has": {
-          "pokemon": "myBench"
-         }
+        "op": "choose",
+        "as": "t",
+        "from": {
+         "pokemon": "myBench"
         },
-        "then": [
-         {
-          "op": "choose",
-          "as": "t",
-          "from": {
-           "pokemon": "myBench"
-          },
-          "min": 1,
-          "max": 1,
-          "label": "Pilih 1 Pokémon di Bangkumu"
-         },
-         {
-          "op": "benchDamage",
-          "targets": {
-           "var": "t"
-          },
-          "amount": 30
-         }
-        ]
+        "min": 1,
+        "max": 1,
+        "label": "Pilih 1 Pokémon di Bangkumu"
+       },
+       {
+        "op": "benchDamage",
+        "targets": {
+         "var": "t"
+        },
+        "amount": 30
        }
       ]
      },
@@ -6525,7 +6669,7 @@
    },
    "verdict": "partial",
    "missing": [
-    "check for a named Special Energy attached to Benched Pokémon"
+    "check for a named Special Energy attached to Pokémon"
    ],
    "source": "llm",
    "verify": {
@@ -6536,10 +6680,11 @@
     ],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 30 damage. If there is at least 1 of your Benched Pokémon: Choose 1 of your Benched Pokémon. This attack also does 30 damage to the chosen Benched Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)",
+     "Attack 1: This attack does 30 damage. Choose 1 of your Benched Pokémon. This attack also does 30 damage to the chosen Benched Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)",
      "Attack 2: This attack does 100 damage."
     ]
-   }
+   },
+   "note": "Shadowy bonus omitted"
   },
   {
    "id": "mep-089",
@@ -7108,8 +7253,64 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
+    "abilities": [
+     {
+      "name": "Fiery Flapping",
+      "kind": "activated",
+      "cond": {
+       "all": [
+        {
+         "has": {
+          "pokemon": "myAll",
+          "filter": {
+           "name": "Articuno"
+          }
+         }
+        },
+        {
+         "has": {
+          "pokemon": "myAll",
+          "filter": {
+           "name": "Zapdos"
+          }
+         }
+        },
+        {
+         "has": {
+          "zone": "hand",
+          "filter": {
+           "basicEnergy": "Fire"
+          }
+         }
+        }
+       ]
+      },
+      "steps": [
+       {
+        "op": "choose",
+        "as": "e",
+        "from": {
+         "zone": "hand",
+         "filter": {
+          "basicEnergy": "Fire"
+         }
+        },
+        "min": 1,
+        "max": 1,
+        "label": "Pilih 1 Energi Fire Dasar dari tangan"
+       },
+       {
+        "op": "attach",
+        "cards": {
+         "var": "e"
+        },
+        "to": "this"
+       }
+      ]
+     }
+    ],
     "attacks": {
      "0": {
       "steps": [
@@ -7138,19 +7339,17 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "condition on named Pokémon being in play"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
     "l2": [
-     "no script for ability Fiery Flapping"
+     "ability Fiery Flapping could not run on the smoke board: Fiery Flapping belum bisa dipakai sekarang"
     ],
     "l3": [],
     "rendered": [
+     "Ability Fiery Flapping: Once during your turn, you may use this Ability. Only if there is at least 1 Articuno among your Pokémon and there is at least 1 Zapdos among your Pokémon and there is at least 1 Basic Fire Energy from your hand. Choose 1 Basic Fire Energy from your hand. Attach the chosen Basic Fire Energy to this Pokémon.",
      "Attack 1: This attack does 130 damage. Choose 2 Energy attached to this Pokémon. Discard the chosen Energy."
     ]
    }
@@ -7199,8 +7398,64 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
+    "abilities": [
+     {
+      "name": "Frosty Flapping",
+      "kind": "activated",
+      "cond": {
+       "all": [
+        {
+         "has": {
+          "pokemon": "myAll",
+          "filter": {
+           "name": "Moltres"
+          }
+         }
+        },
+        {
+         "has": {
+          "pokemon": "myAll",
+          "filter": {
+           "name": "Zapdos"
+          }
+         }
+        },
+        {
+         "has": {
+          "zone": "hand",
+          "filter": {
+           "basicEnergy": "Water"
+          }
+         }
+        }
+       ]
+      },
+      "steps": [
+       {
+        "op": "choose",
+        "as": "e",
+        "from": {
+         "zone": "hand",
+         "filter": {
+          "basicEnergy": "Water"
+         }
+        },
+        "min": 1,
+        "max": 1,
+        "label": "Pilih 1 Energi Water Dasar dari tangan"
+       },
+       {
+        "op": "attach",
+        "cards": {
+         "var": "e"
+        },
+        "to": "this"
+       }
+      ]
+     }
+    ],
     "attacks": {
      "0": {
       "steps": [
@@ -7217,19 +7472,17 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "condition on named Pokémon being in play"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
     "l2": [
-     "no script for ability Frosty Flapping"
+     "ability Frosty Flapping could not run on the smoke board: Frosty Flapping belum bisa dipakai sekarang"
     ],
     "l3": [],
     "rendered": [
+     "Ability Frosty Flapping: Once during your turn, you may use this Ability. Only if there is at least 1 Moltres among your Pokémon and there is at least 1 Zapdos among your Pokémon and there is at least 1 Basic Water Energy from your hand. Choose 1 Basic Water Energy from your hand. Attach the chosen Basic Water Energy to this Pokémon.",
      "Attack 1: This attack does 30 damage. This attack also does 30 damage to each of your opponent's Benched Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)"
     ]
    }
@@ -7279,8 +7532,64 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
+    "abilities": [
+     {
+      "name": "Flash-Pop Flapping",
+      "kind": "activated",
+      "cond": {
+       "all": [
+        {
+         "has": {
+          "pokemon": "myAll",
+          "filter": {
+           "name": "Moltres"
+          }
+         }
+        },
+        {
+         "has": {
+          "pokemon": "myAll",
+          "filter": {
+           "name": "Articuno"
+          }
+         }
+        },
+        {
+         "has": {
+          "zone": "hand",
+          "filter": {
+           "basicEnergy": "Lightning"
+          }
+         }
+        }
+       ]
+      },
+      "steps": [
+       {
+        "op": "choose",
+        "as": "e",
+        "from": {
+         "zone": "hand",
+         "filter": {
+          "basicEnergy": "Lightning"
+         }
+        },
+        "min": 1,
+        "max": 1,
+        "label": "Pilih 1 Energi Lightning Dasar dari tangan"
+       },
+       {
+        "op": "attach",
+        "cards": {
+         "var": "e"
+        },
+        "to": "this"
+       }
+      ]
+     }
+    ],
     "attacks": {
      "0": {
       "steps": [
@@ -7297,19 +7606,17 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "condition on named Pokémon being in play"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
     "l2": [
-     "no script for ability Flash-Pop Flapping"
+     "ability Flash-Pop Flapping could not run on the smoke board: Flash-Pop Flapping belum bisa dipakai sekarang"
     ],
     "l3": [],
     "rendered": [
+     "Ability Flash-Pop Flapping: Once during your turn, you may use this Ability. Only if there is at least 1 Moltres among your Pokémon and there is at least 1 Articuno among your Pokémon and there is at least 1 Basic Lightning Energy from your hand. Choose 1 Basic Lightning Energy from your hand. Attach the chosen Basic Lightning Energy to this Pokémon.",
      "Attack 1: This attack does 210 damage. This Pokémon also does 60 damage to itself."
     ]
    }
@@ -8447,6 +8754,14 @@
        {
         "op": "mainDamage",
         "amount": 30
+       },
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "cantAttack",
+         "duration": "oppNextTurn",
+         "target": "oppActive"
+        }
        }
       ]
      }
@@ -8454,7 +8769,6 @@
    },
    "verdict": "partial",
    "missing": [
-    "opponent's Defending Pokémon can't attack next turn",
     "reveal bottom cards of deck",
     "count revealed Pokémon that have a named attack",
     "shuffle revealed Pokémon back and discard the rest"
@@ -8468,9 +8782,10 @@
     ],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 30 damage."
+     "Attack 1: This attack does 30 damage. During your opponent's next turn, the Defending Pokémon can't attack."
     ]
-   }
+   },
+   "note": "Bug Out unsupported"
   },
   {
    "id": "mep-112",
@@ -8516,13 +8831,131 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "card filter by Pokémon name (Electivire and Magmortar)",
-    "attach Basic Fire and/or Lightning Energy from hand to specific named Pokémon"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "abilities": [
+     {
+      "name": "Buddy Boost",
+      "kind": "activated",
+      "cond": {
+       "has": {
+        "pokemon": "myAll",
+        "filter": {
+         "name": [
+          "Electivire",
+          "Magmortar"
+         ]
+        }
+       }
+      },
+      "steps": [
+       {
+        "op": "choose",
+        "as": "f",
+        "from": {
+         "zone": "hand",
+         "filter": {
+          "basicEnergy": "Fire"
+         }
+        },
+        "min": 0,
+        "max": 1,
+        "label": "Pilih 1 Energi Api Dasar"
+       },
+       {
+        "op": "choose",
+        "as": "l",
+        "from": {
+         "zone": "hand",
+         "filter": {
+          "basicEnergy": "Lightning"
+         }
+        },
+        "min": 0,
+        "max": 1,
+        "label": "Pilih 1 Energi Petir Dasar"
+       },
+       {
+        "op": "if",
+        "cond": {
+         "varNotEmpty": "f"
+        },
+        "then": [
+         {
+          "op": "choose",
+          "as": "tf",
+          "from": {
+           "pokemon": "myAll",
+           "filter": {
+            "name": [
+             "Electivire",
+             "Magmortar"
+            ]
+           }
+          },
+          "min": 1,
+          "max": 1,
+          "label": "Pasang Energi Api ke Pokémon mana?"
+         },
+         {
+          "op": "attach",
+          "cards": {
+           "var": "f"
+          },
+          "to": {
+           "var": "tf"
+          }
+         }
+        ]
+       },
+       {
+        "op": "if",
+        "cond": {
+         "varNotEmpty": "l"
+        },
+        "then": [
+         {
+          "op": "choose",
+          "as": "tl",
+          "from": {
+           "pokemon": "myAll",
+           "filter": {
+            "name": [
+             "Electivire",
+             "Magmortar"
+            ]
+           }
+          },
+          "min": 1,
+          "max": 1,
+          "label": "Pasang Energi Petir ke Pokémon mana?"
+         },
+         {
+          "op": "attach",
+          "cards": {
+           "var": "l"
+          },
+          "to": {
+           "var": "tl"
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Ability Buddy Boost: Once during your turn, you may use this Ability. Only if there is at least 1 Electivire or Magmortar among your Pokémon. Choose up to 1 Basic Fire Energy from your hand. Choose up to 1 Basic Lightning Energy from your hand. If there is at least 1 of the chosen Basic Fire Energy: Choose 1 Electivire or Magmortar among your Pokémon. Attach the chosen Basic Fire Energy to the chosen Electivire or Magmortar. If there is at least 1 of the chosen Basic Lightning Energy: Choose 1 Electivire or Magmortar among your Pokémon. Attach the chosen Basic Lightning Energy to the chosen Electivire or Magmortar."
+    ]
+   }
   },
   {
    "id": "mep-113",
@@ -8940,7 +9373,8 @@
     "rendered": [
      "Attack 2: This attack does 100 damage."
     ]
-   }
+   },
+   "note": "bench damage omitted"
   },
   {
    "id": "mep-120",

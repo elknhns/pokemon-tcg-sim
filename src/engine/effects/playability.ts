@@ -29,12 +29,14 @@ export function missingRequiredChoice(s: GameState, p: PlayerId, steps: Step[], 
   const env: Env = { s, self: p, thisId: null, source };
   for (const step of steps) {
     if (!READ_ONLY.has(step.op)) return null;
-    if (step.op !== "choose" || step.min < 1) continue;
+    if (step.op !== "choose" || step.random) continue;
+    const need = readsVars(step.min) ? 0 : evalAmount(env, step.min);
+    if (need < 1) continue;
     // A source built from an earlier pick (a var, Rare Candy's Stage 2 for the chosen Basic) isn't known yet.
     if ("var" in step.from || "rareCandyStage2For" in step.from) continue;
     const options = optionsFor(env, step.from).options.filter((u) => u !== source);
     const max = readsVars(step.max) ? Infinity : evalAmount(env, step.max);
-    if (Math.min(options.length, max) < step.min) return step.label;
+    if (Math.min(options.length, max) < need) return step.label;
   }
   return null;
 }

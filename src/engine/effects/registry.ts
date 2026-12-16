@@ -107,6 +107,8 @@ const SHARED_DEFS: Record<string, JsonSchema> = {
     "notKey?": str,
     "hasEnergy?": anyOf(bool, ref("EnergyType")),
     "damaged?": bool,
+    "name?": anyOf(str, arr(str)),
+    "nameHas?": str,
   }, "Predicate over a card, or over a Pokémon in play (its top card). All given fields must match."),
   CardSource: obj({
     zone: oneOfValues(["hand", "deck", "discard", "deckTop"]),
@@ -239,7 +241,7 @@ export const CONDS: { [K in CondTag]: Primitive<Tagged<Cond, K>> } = {
   },
   koDuringOpponentsLastTurn: {
     schema: obj({ koDuringOpponentsLastTurn: lit(true) }),
-    describe: () => "any of your Pokémon were Knocked Out during your opponent's last turn",
+    describe: () => "any of your Pokémon were Knocked Out by damage from an attack during your opponent's last turn",
     example: { koDuringOpponentsLastTurn: true },
   },
   varNotEmpty: { schema: obj({ varNotEmpty: str }), describe: (c, d) => `there is at least 1 of ${d.ref({ var: c.varNotEmpty })}`, example: { varNotEmpty: "e" } },
@@ -275,9 +277,17 @@ export const TIMED: { [K in TimedEffect["kind"]]: Primitive<Extract<TimedEffect,
     example: { kind: "itemLock", duration: "oppNextTurn" },
   },
   cantAttack: {
-    schema: obj({ kind: lit("cantAttack"), duration: lit("myNextTurn") }),
-    describe: () => "during your next turn, this Pokémon can't attack",
-    example: { kind: "cantAttack", duration: "myNextTurn" },
+    schema: obj({ kind: lit("cantAttack"), duration: oneOfValues(["myNextTurn", "oppNextTurn"]), "target?": lit("oppActive"), "attack?": str, "flip?": bool },
+      "Default: this Pokémon, during your next turn (attack = only that attack, by name). target oppActive + duration oppNextTurn: the Defending Pokémon (flip = it must flip a coin to attack; tails = the attack doesn't happen)."),
+    describe: (e) => {
+      if (e.target === "oppActive") {
+        return e.flip
+          ? "during your opponent's next turn, if the Defending Pokémon tries to attack, your opponent flips a coin. If tails, that attack doesn't happen"
+          : `during your opponent's next turn, the Defending Pokémon can't ${e.attack ? `use ${e.attack}` : "attack"}`;
+      }
+      return `during your next turn, this Pokémon can't ${e.attack ? `use ${e.attack}` : "attack"}`;
+    },
+    example: { kind: "cantAttack", duration: "myNextTurn", attack: "Giga Impact" },
   },
   cantRetreat: {
     schema: obj({ kind: lit("cantRetreat"), target: lit("oppActive"), duration: lit("oppNextTurn") }),
@@ -285,15 +295,29 @@ export const TIMED: { [K in TimedEffect["kind"]]: Primitive<Extract<TimedEffect,
     example: { kind: "cantRetreat", target: "oppActive", duration: "oppNextTurn" },
   },
   damageShield: {
-    schema: obj({ kind: lit("damageShield"), "amount?": int, "from?": ref("Filter"), duration: lit("oppNextTurn") },
-      "On this Pokémon. amount = takes N less damage; no amount = prevent all damage. from = only attacks from matching Pokémon."),
+    schema: obj({ kind: lit("damageShield"), "amount?": int, "from?": ref("Filter"), duration: lit("oppNextTurn"), "effects?": bool },
+      "On this Pokémon. amount = takes N less damage; no amount = prevent all damage. from = only attacks from matching Pokémon. effects = also prevent the effects of those attacks (\"prevent all damage and effects\")."),
     describe: (e, d) => {
       const from = e.from ? ` from your opponent's ${d.filter(e.from, "Pokémon")}` : "";
+      const what = e.effects ? "all damage and effects of attacks done to this Pokémon" : "all damage done to this Pokémon by attacks";
       return e.amount === undefined
-        ? `during your opponent's next turn, prevent all damage done to this Pokémon by attacks${from}`
-        : `during your opponent's next turn, this Pokémon takes ${e.amount} less damage from attacks${from} (after applying Weakness and Resistance)`;
+        ? `during your opponent's next turn, prevent ${what}${from}`
+        : `during your opponent's next turn, this Pokémon takes ${e.amount} less damage from attacks${from} (after applying Weakness and Resistance)${e.effects ? ", and prevent all effects of those attacks done to it" : ""}`;
     },
     example: { kind: "damageShield", amount: 30, duration: "oppNextTurn" },
+  },
+  weaken: {
+    schema: obj({ kind: lit("weaken"), amount: int, duration: lit("oppNextTurn") }, "The Defending Pokémon's attacks do N less damage during your opponent's next turn (before W/R)."),
+    describe: (e) => `during your opponent's next turn, attacks used by the Defending Pokémon do ${e.amount} less damage (before applying Weakness and Resistance)`,
+    example: { kind: "weaken", amount: 30, duration: "oppNextTurn" },
+  },
+  vulnerable: {
+    schema: obj({ kind: lit("vulnerable"), amount: int, target: oneOfValues(["oppActive", "this"]) },
+      "Takes N more damage from attacks (after W/R): oppActive = the Defending Pokémon during your next turn; this = this Pokémon during your opponent's next turn."),
+    describe: (e) => (e.target === "oppActive"
+      ? `during your next turn, the Defending Pokémon takes ${e.amount} more damage from attacks (after applying Weakness and Resistance)`
+      : `during your opponent's next turn, this Pokémon takes ${e.amount} more damage from attacks (after applying Weakness and Resistance)`),
+    example: { kind: "vulnerable", amount: 30, target: "oppActive" },
   },
 };
 
@@ -348,6 +372,11 @@ export const MODIFIERS: { [K in Modifier["mod"]]: Primitive<Extract<Modifier, { 
     },
     example: { mod: "suppress", what: "abilities", filter: { ruleBox: true } },
   },
+  preventAttackEffects: {
+    schema: obj({ mod: lit("preventAttackEffects") }, "Prevent all effects of attacks used by your opponent's Pokémon done to this Pokémon (damage is not an effect)."),
+    describe: () => "prevent all effects of attacks used by your opponent's Pokémon done to this Pokémon. (Damage is not an effect.)",
+    example: { mod: "preventAttackEffects" },
+  },
   counterOnDamaged: {
     schema: obj({ mod: lit("counterOnDamaged"), counters: int, "filter?": ref("Filter") }),
     describe: (m, d) => `if this Pokémon${m.filter ? ` (${d.filter(m.filter, "Pokémon")})` : ""} is in the Active Spot and is damaged by an attack from your opponent's Pokémon, put ${m.counters} damage counters on the Attacking Pokémon`,
@@ -358,19 +387,22 @@ export const MODIFIERS: { [K in Modifier["mod"]]: Primitive<Extract<Modifier, { 
 // -------------------------------------------------------------------- steps
 
 const DEST_TEXT: Record<Extract<Step, { op: "move" }>["to"], string> = {
-  hand: "into your hand", deck: "into your deck", deckBottom: "on the bottom of your deck", discard: "in the discard pile", bench: "onto your Bench",
+  hand: "into your hand", deck: "into your deck", deckBottom: "on the bottom of your deck", deckTop: "on top of your deck", discard: "in the discard pile", bench: "onto your Bench",
 };
 
 export const STEPS: { [K in Step["op"]]: Primitive<Extract<Step, { op: K }>> } = {
   choose: {
     schema: obj({
-      op: lit("choose"), as: str, from: ref("Source"), min: int, max: ref("Amount"), "chooser?": ref("Who"), label: str, "about?": VAR,
-    }, "The player picks min..max options; stored in vars[as]. If min ≥ 1 and it's among a Trainer's first steps, the Trainer can't be played without options."),
+      op: lit("choose"), as: str, from: ref("Source"), min: ref("Amount"), max: ref("Amount"), "chooser?": ref("Who"), label: str, "random?": bool, "about?": VAR,
+    }, "The player picks min..max options (min and max are clamped to what there is); stored in vars[as]. If min ≥ 1 and it's among a Trainer's first steps, the Trainer can't be played without options. random = no one picks: max options at random."),
     describe: (x, d) => {
       const src = d.source(x.from);
-      d.bind(x.as, `the chosen ${nounOf(x.from, d)}`);
+      d.bind(x.as, `the ${x.random ? "randomly chosen" : "chosen"} ${nounOf(x.from, d)}`);
+      if (x.random) return `Choose ${d.amount(x.max)} at random ${ofScope(src)}`;
+      if (x.max === 0) return `Look at ${src}`; // a reveal: nothing is taken
       const who = x.chooser === "opp" ? "Your opponent chooses" : "Choose";
-      return `${who} ${countText(x.min, d.amount(x.max))} ${ofScope(src)}`;
+      const n = typeof x.min === "number" ? countText(x.min, d.amount(x.max)) : d.amount(x.min) === d.amount(x.max) ? d.amount(x.max) : `${d.amount(x.min)} to ${d.amount(x.max)}`;
+      return `${who} ${n} ${ofScope(src)}`;
     },
     example: { op: "choose", as: "t", from: { pokemon: "myBench" }, min: 1, max: 1, label: "Pick a Benched Pokémon" },
   },
@@ -441,12 +473,13 @@ export const STEPS: { [K in Step["op"]]: Primitive<Extract<Step, { op: K }>> } =
     example: { op: "discardAllEnergy", from: "this" },
   },
   mainDamage: {
-    schema: obj({ op: lit("mainDamage"), amount: ref("Amount"), "target?": VAR, "ignoreDefenderEffects?": bool },
-      "The attack's own damage (default target: the opponent's Active). Weakness/Resistance apply to the Active only."),
+    schema: obj({ op: lit("mainDamage"), amount: ref("Amount"), "target?": VAR, "ignoreDefenderEffects?": bool, "ignoreWeakness?": bool, "ignoreResistance?": bool },
+      "The attack's own damage (default target: the opponent's Active). Weakness/Resistance apply to the Active only, unless ignored."),
     describe: (x, d) => {
       const to = x.target ? ` to ${d.ref(x.target)}` : "";
       const ignore = x.ignoreDefenderEffects ? ". This attack's damage isn't affected by any effects on your opponent's Active Pokémon" : "";
-      return `This attack does ${d.amount(x.amount)} damage${to}${ignore}`;
+      const wr = x.ignoreWeakness && x.ignoreResistance ? "Weakness or Resistance" : x.ignoreWeakness ? "Weakness" : x.ignoreResistance ? "Resistance" : "";
+      return `This attack does ${d.amount(x.amount)} damage${to}${ignore}${wr ? `. This attack's damage isn't affected by ${wr}` : ""}`;
     },
     example: { op: "mainDamage", amount: 120 },
   },
@@ -489,7 +522,7 @@ export const STEPS: { [K in Step["op"]]: Primitive<Extract<Step, { op: K }>> } =
   },
   heal: {
     schema: obj({ op: lit("heal"), target: MON_REF, amount: int }),
-    describe: (x, d) => `Heal ${x.amount} damage from ${d.ref(x.target)}`,
+    describe: (x, d) => (x.amount >= 999 ? `Heal all damage from ${d.ref(x.target)}` : `Heal ${x.amount} damage from ${d.ref(x.target)}`),
     example: { op: "heal", target: "this", amount: 10 },
   },
   condition: {
@@ -588,6 +621,8 @@ function describeFilter(f: Filter | undefined, noun = "card"): string {
   if (f.damaged === true) post.push("that has damage counters on it");
   if (f.damaged === false) post.push("with no damage counters");
   if (f.notKey) post.push(`other than ${f.notKey}`);
+  if (f.name !== undefined) head = typeof f.name === "string" ? f.name : f.name.join(" or ");
+  if (f.nameHas !== undefined) post.push(`that has "${f.nameHas}" in its name`);
   return [...pre, head, ...post].join(" ");
 }
 

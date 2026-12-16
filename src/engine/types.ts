@@ -81,11 +81,16 @@ export type DamagePart =
 export type ActiveEffect =
   | { kind: "damageBoost"; player: PlayerId; turn: number; amount: number; vsEx?: boolean; source?: string /* card key */ }
   | { kind: "itemLock"; player: PlayerId; turn: number }
-  | { kind: "cantAttack"; player: PlayerId; turn: number; mon: string }
+  /** Pokémon `mon` can't attack during turn `turn` (only `attack`, when given; with `flip`, it may try on heads). */
+  | { kind: "cantAttack"; player: PlayerId; turn: number; mon: string; attack?: string; flip?: true }
   /** Pokémon `mon` (owned by `player`) can't retreat during turn `turn`. */
   | { kind: "cantRetreat"; player: PlayerId; turn: number; mon: string }
   /** Damage from attacks to Pokémon `mon` (owned by `player`) is reduced by `amount`, or prevented (no amount); see TimedEffect. */
-  | { kind: "damageShield"; player: PlayerId; turn: number; mon: string; amount?: number; from?: Filter; source?: string /* card key */ };
+  | { kind: "damageShield"; player: PlayerId; turn: number; mon: string; amount?: number; from?: Filter; effects?: true; source?: string /* card key */ }
+  /** Pokémon `mon`'s attacks do `amount` less damage during turn `turn`. */
+  | { kind: "weaken"; player: PlayerId; turn: number; mon: string; amount: number; source?: string }
+  /** Pokémon `mon` takes `amount` more damage from attacks during turn `turn`. */
+  | { kind: "vulnerable"; player: PlayerId; turn: number; mon: string; amount: number; source?: string };
 
 /** One nested list of steps being executed (if-branches and forEach bodies push blocks). */
 export interface Block {
@@ -169,6 +174,8 @@ export interface GameState {
   effects: ActiveEffect[];
   /** Last turn number in which each player had a Pokémon Knocked Out (-1 = never). */
   koTurn: [number, number];
+  /** The same, counting only Knock Outs by damage from an opponent's attack. Optional: older saved states. */
+  koByAttackTurn?: [number, number];
   /** The Stadium card in play (uid; its owner is in `cards`). Optional: states saved before Stadiums existed. */
   stadium?: string | null;
 }

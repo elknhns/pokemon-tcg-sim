@@ -110,6 +110,7 @@ describe("Pokémon", () => {
     let s = board({ active: "fezandipiti-ex", bench: ["fezandipiti-ex"] });
     expect(legalActions(s, 0).some((a) => a.type === "useAbility")).toBe(false);
     s.koTurn[0] = s.turn - 1;
+    s.koByAttackTurn = [s.turn - 1, -1];
     s = ability(s, "fezandipiti-ex");
     expect(s.players[0].hand).toHaveLength(3);
     const benched = s.players[0].bench[0];

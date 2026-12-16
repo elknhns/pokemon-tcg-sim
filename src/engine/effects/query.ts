@@ -18,6 +18,8 @@ export function matchData(c: CardData, f: Filter): boolean {
   if (f.notKey && c.key === f.notKey) return false;
   if (f.anyOf && !f.anyOf.some((g) => matchData(c, g))) return false;
   if (f.category && c.category !== f.category) return false;
+  if (f.name !== undefined && !(typeof f.name === "string" ? [f.name] : f.name).includes(c.nameEn)) return false;
+  if (f.nameHas !== undefined && !c.nameEn.includes(f.nameHas)) return false;
   if (f.stage || f.type || f.maxHp !== undefined || f.ruleBox !== undefined || f.ex !== undefined || f.mega !== undefined) {
     if (!isPokemon(c)) return false;
     if (f.stage === "Evolution" ? c.stage === "Basic" : f.stage && c.stage !== f.stage) return false;
@@ -228,10 +230,26 @@ export function cantRetreatReason(s: GameState, mon: InPlay): string | null {
     : null;
 }
 
-export function cantAttackReason(s: GameState, mon: InPlay): string | null {
-  return s.effects.some((e) => e.kind === "cantAttack" && e.mon === mon.id && e.turn === s.turn)
-    ? "Pokémon ini tidak bisa menyerang giliran ini"
-    : null;
+/** Why this Pokémon can't use an attack now (the attack named `attack`, or any), or null. Coin-flip locks don't stop it here. */
+export function cantAttackReason(s: GameState, mon: InPlay, attack?: string): string | null {
+  const lock = s.effects.find((e) => e.kind === "cantAttack" && e.mon === mon.id && e.turn === s.turn && !e.flip && (!e.attack || e.attack === attack));
+  if (!lock || lock.kind !== "cantAttack") return null;
+  return lock.attack ? `${lock.attack} tidak bisa dipakai giliran ini` : "Pokémon ini tidak bisa menyerang giliran ini";
+}
+
+/** "Must flip a coin to attack; if tails, the attack doesn't happen" is on this Pokémon now. */
+export const mustFlipToAttack = (s: GameState, mon: InPlay) =>
+  s.effects.some((e) => e.kind === "cantAttack" && e.mon === mon.id && e.turn === s.turn && e.flip);
+
+/**
+ * The effects (not the damage) of an attack by `attacker`'s owner can't touch
+ * `mon`: a "prevent all damage and effects" shield from its own attack, or a
+ * card that prevents effects of attacks. Only the opponent's attacks.
+ */
+export function attackEffectsBlocked(s: GameState, attackerOwner: PlayerId, mon: InPlay): boolean {
+  if (ownerOfMon(s, mon) === attackerOwner) return false;
+  if (s.effects.some((e) => e.kind === "damageShield" && e.effects && e.mon === mon.id && e.turn === s.turn)) return true;
+  return modsOf(s, mon).some((m) => m.mod === "preventAttackEffects");
 }
 
 /** Weakness types, after effects like Fairy Zone that the attacker's side applies. */
@@ -258,6 +276,7 @@ export function attackerBonus(s: GameState, p: PlayerId, attacker: InPlay, defen
     if (e.kind === "damageBoost" && e.player === p && e.turn === s.turn && (!e.vsEx || isEx)) {
       out.push({ k: "plus", n: e.amount, card: e.source ?? "" });
     }
+    if (e.kind === "weaken" && e.mon === attacker.id && e.turn === s.turn) out.push({ k: "minus", n: e.amount, card: e.source ?? "" });
   }
   return out;
 }
@@ -276,6 +295,11 @@ export function damageShields(s: GameState, defender: InPlay, attacker: InPlay):
     e.kind === "damageShield" && e.mon === defender.id && e.turn === s.turn && (!e.from || matchMon(s, attacker, e.from))
       ? [{ ...(e.amount !== undefined ? { amount: e.amount } : {}), card: e.source ?? "" }]
       : []);
+}
+
+/** Extra damage this Pokémon takes from attacks now (after W/R), per card that caused it. */
+export function vulnerability(s: GameState, defender: InPlay): { amount: number; card: string }[] {
+  return s.effects.flatMap((e) => (e.kind === "vulnerable" && e.mon === defender.id && e.turn === s.turn ? [{ amount: e.amount, card: e.source ?? "" }] : []));
 }
 
 /** Counters placed on the attacker when this Pokémon is damaged in the Active Spot (Punk Helmet), per card that places them. */
@@ -322,7 +346,7 @@ export function evalCond(env: Env, c: Cond): boolean {
     const atk = topCard(s, me).attacks[attackIndexOf(env.frame)];
     return me.energy.length - (atk?.cost.length ?? 0) >= c.thisExtraEnergy;
   }
-  if ("koDuringOpponentsLastTurn" in c) return s.turn > 1 && s.koTurn[self] === s.turn - 1;
+  if ("koDuringOpponentsLastTurn" in c) return s.turn > 1 && (s.koByAttackTurn ?? s.koTurn)[self] === s.turn - 1;
   if ("varNotEmpty" in c) return (env.frame?.vars[c.varNotEmpty]?.length ?? 0) > 0;
   if ("heads" in c) return cmp(Number(env.frame?.vars[c.heads]?.[0] ?? 0), c);
   if ("canRareCandy" in c) return rareCandyBasics(s, self).length > 0;

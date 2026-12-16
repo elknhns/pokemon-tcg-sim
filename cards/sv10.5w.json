@@ -339,7 +339,7 @@
     "resistances": [],
     "retreat": 0
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -393,6 +393,17 @@
      "1": {
       "steps": [
        {
+        "op": "choose",
+        "as": "h",
+        "from": {
+         "zone": "hand",
+         "who": "opp"
+        },
+        "min": 0,
+        "max": 0,
+        "label": "Tangan lawan"
+       },
+       {
         "op": "select",
         "as": "tr",
         "from": {
@@ -418,10 +429,7 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "reveal opponent's hand"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -430,7 +438,7 @@
     "l3": [],
     "rendered": [
      "Attack 1: Choose up to 3 Basic Energy from your deck. For each of the chosen Basic Energy: Choose 1 of your Pokémon. Attach that Pokémon to the chosen Pokémon. Shuffle your deck.",
-     "Attack 2: Take every one Trainer from your opponent's hand. This attack does 50 × the number of Trainer from your opponent's hand damage."
+     "Attack 2: Look at cards from your opponent's hand. Take every one Trainer from your opponent's hand. This attack does 50 × the number of Trainer from your opponent's hand damage."
     ]
    }
   },
@@ -2728,7 +2736,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -2760,16 +2768,15 @@
         "amount": 70,
         "target": {
          "var": "t"
-        }
+        },
+        "ignoreWeakness": true,
+        "ignoreResistance": true
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "attack damage ignoring Weakness and Resistance on Active target"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -2778,7 +2785,7 @@
     "l3": [],
     "rendered": [
      "Attack 1: During your opponent's next turn, this Pokémon takes 40 less damage from attacks (after applying Weakness and Resistance).",
-     "Attack 2: Choose 1 of your opponent's Pokémon. This attack does 70 damage to the chosen Pokémon."
+     "Attack 2: Choose 1 of your opponent's Pokémon. This attack does 70 damage to the chosen Pokémon. This attack's damage isn't affected by Weakness or Resistance."
     ]
    }
   },
@@ -3407,7 +3414,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "1": {
@@ -3425,7 +3432,9 @@
         "then": [
          {
           "op": "mainDamage",
-          "amount": 90
+          "amount": 90,
+          "ignoreWeakness": true,
+          "ignoreResistance": true
          }
         ]
        }
@@ -3433,10 +3442,7 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "attack damage ignoring Weakness and Resistance"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -3444,7 +3450,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 2: If there is at least 1 Pokémon ex among your opponent's Active Pokémon: This attack does 90 damage."
+     "Attack 2: If there is at least 1 Pokémon ex among your opponent's Active Pokémon: This attack does 90 damage. This attack's damage isn't affected by Weakness or Resistance."
     ]
    }
   },
@@ -3640,23 +3646,21 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "1": {
       "steps": [
        {
         "op": "mainDamage",
-        "amount": 80
+        "amount": 80,
+        "ignoreResistance": true
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "attack damage ignoring Resistance only"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -3664,7 +3668,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 2: This attack does 80 damage."
+     "Attack 2: This attack does 80 damage. This attack's damage isn't affected by Resistance."
     ]
    }
   },
@@ -3854,7 +3858,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -3862,25 +3866,39 @@
        {
         "op": "mainDamage",
         "amount": 50
+       },
+       {
+        "op": "choose",
+        "as": "c",
+        "from": {
+         "zone": "hand",
+         "who": "opp"
+        },
+        "min": 1,
+        "max": 1,
+        "random": true,
+        "label": "Kartu acak dari tangan lawan"
+       },
+       {
+        "op": "move",
+        "cards": {
+         "var": "c"
+        },
+        "to": "discard"
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "discard a random card from opponent's hand"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "text mentions discard, render doesn't"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 50 damage."
+     "Attack 1: This attack does 50 damage. Choose 1 at random cards from your opponent's hand. Discard the randomly chosen cards."
     ]
    }
   },
@@ -5069,7 +5087,7 @@
    },
    "verdict": "partial",
    "missing": [
-    "next turn this Pokémon's named attack has different base damage"
+    "this Pokémon's named attack has different base damage during your next turn"
    ],
    "source": "llm",
    "verify": {

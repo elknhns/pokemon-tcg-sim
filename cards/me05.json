@@ -724,11 +724,21 @@
      "0": {
       "steps": [
        {
-        "op": "move",
-        "cards": {
+        "op": "choose",
+        "as": "t",
+        "from": {
          "zone": "deckTop",
          "who": "opp",
          "count": 1
+        },
+        "min": 1,
+        "max": 1,
+        "label": "Kartu teratas deck lawan"
+       },
+       {
+        "op": "move",
+        "cards": {
+         "var": "t"
         },
         "to": "discard"
        }
@@ -738,8 +748,8 @@
    },
    "verdict": "partial",
    "missing": [
-    "look at / reveal bottom cards of own deck",
-    "count cards by attack name"
+    "reveal bottom cards of own deck",
+    "count revealed Pokemon by attack name"
    ],
    "source": "llm",
    "verify": {
@@ -750,7 +760,7 @@
     ],
     "l3": [],
     "rendered": [
-     "Attack 1: Discard cards from the top 1 cards of your opponent's deck."
+     "Attack 1: Choose 1 cards from the top 1 cards of your opponent's deck. Discard the chosen cards."
     ]
    }
   },
@@ -1287,34 +1297,43 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
       "steps": [
        {
         "op": "mainDamage",
-        "amount": 10
+        "amount": {
+         "plus": [
+          10,
+          {
+           "times": [
+            30,
+            {
+             "countPokemon": "myBench",
+             "filter": {
+              "nameHas": "Antique"
+             }
+            }
+           ]
+          }
+         ]
+        }
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "filter Pokémon by name containing a word (Antique)"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"30\" from the text is not in the render",
-     "text mentions Bench, render doesn't"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 10 damage."
+     "Attack 1: This attack does 10 + 30 × the number of card that has \"Antique\" in its name among your Benched Pokémon damage."
     ]
    }
   },
@@ -1922,7 +1941,7 @@
    },
    "verdict": "partial",
    "missing": [
-    "check for a specific named Special Energy (Voltaic Lightning Energy) attached"
+    "check a specific named Special Energy (Voltaic Lightning Energy) attached to this Pokemon"
    ],
    "source": "llm",
    "verify": {
@@ -2766,12 +2785,56 @@
     ],
     "retreat": 1
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "search/filter cards by name"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "choose",
+        "as": "found",
+        "from": {
+         "zone": "deck",
+         "filter": {
+          "name": "Lampent"
+         }
+        },
+        "min": 0,
+        "max": {
+         "min": [
+          3,
+          {
+           "benchSpace": "self"
+          }
+         ]
+        },
+        "label": "Pilih hingga 3 Lampent"
+       },
+       {
+        "op": "move",
+        "cards": {
+         "var": "found"
+        },
+        "to": "bench"
+       },
+       {
+        "op": "shuffleDeck"
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: Choose up to (the smallest of 3 and the open spaces on your Bench) Lampent from your deck. Put the chosen Lampent onto your Bench. Shuffle your deck."
+    ]
+   }
   },
   {
    "id": "me05-038",
@@ -4170,9 +4233,9 @@
         "from": {
          "pokemon": "myBench"
         },
-        "min": 0,
+        "min": 1,
         "max": 1,
-        "label": "Pilih 1 Pokémon di Bangkumu"
+        "label": "Pilih 1 Pokémon di Bangku-mu"
        },
        {
         "op": "benchDamage",
@@ -4187,9 +4250,8 @@
    },
    "verdict": "partial",
    "missing": [
-    "condition: Benched Pokémon have Shadowy Energy attached (energy by name)"
+    "condition: Benched Pokemon have a specific named Energy (Shadowy Darkness Energy) attached"
    ],
-   "note": "Shadowy Whip (attack 1) not scripted",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -4199,7 +4261,7 @@
     ],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 30 damage. Choose up to 1 of your Benched Pokémon. This attack also does 30 damage to the chosen Benched Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)"
+     "Attack 1: This attack does 30 damage. Choose 1 of your Benched Pokémon. This attack also does 30 damage to the chosen Benched Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)"
     ]
    }
   },
@@ -4354,13 +4416,37 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
+   "status": "drafted",
+   "verdict": "partial",
    "missing": [
-    "condition: this Pokémon has N or more damage counters",
-    "attack damage ignores Weakness"
+    "condition: this Pokemon has N or more damage counters"
    ],
-   "source": "llm"
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 20,
+        "ignoreWeakness": true
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [
+     "\"2\" from the text is not in the render",
+     "\"90\" from the text is not in the render"
+    ],
+    "l3": [],
+    "rendered": [
+     "Attack 1: This attack does 20 damage. This attack's damage isn't affected by Weakness."
+    ]
+   }
   },
   {
    "id": "me05-060",
@@ -4994,20 +5080,19 @@
     ],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
       "steps": [
        {
         "op": "flip",
-        "as": "h",
-        "count": 1
+        "as": "f"
        },
        {
         "op": "if",
         "cond": {
-         "heads": "h",
+         "heads": "f",
          "gte": 1
         },
         "then": [
@@ -5019,7 +5104,8 @@
           "op": "addEffect",
           "effect": {
            "kind": "damageShield",
-           "duration": "oppNextTurn"
+           "duration": "oppNextTurn",
+           "effects": true
           }
          }
         ]
@@ -5028,11 +5114,7 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "prevent effects of attacks done to this Pokémon next turn"
-   ],
-   "note": "damage prevention covered, effect prevention not",
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -5040,7 +5122,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: Flip a coin. If heads: This attack does 30 damage. During your opponent's next turn, prevent all damage done to this Pokémon by attacks."
+     "Attack 1: Flip a coin. If heads: This attack does 30 damage. During your opponent's next turn, prevent all damage and effects of attacks done to this Pokémon."
     ]
    }
   },
@@ -5652,12 +5734,57 @@
     "aceSpec": false,
     "effect": "Once during each player's turn, that player may search their deck for up to 2 Item cards that have \"Antique\" in their name and put them onto their Bench. Then, that player shuffles their deck."
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "filter cards by name containing a word"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "stadium": {
+     "activated": {
+      "steps": [
+       {
+        "op": "choose",
+        "as": "found",
+        "from": {
+         "zone": "deck",
+         "filter": {
+          "trainerType": "Item",
+          "nameHas": "Antique"
+         }
+        },
+        "min": 0,
+        "max": {
+         "min": [
+          2,
+          {
+           "benchSpace": "self"
+          }
+         ]
+        },
+        "label": "Pilih hingga 2 kartu Item Antique"
+       },
+       {
+        "op": "move",
+        "cards": {
+         "var": "found"
+        },
+        "to": "bench"
+       },
+       {
+        "op": "shuffleDeck"
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Stadium: Once during each player's turn, that player may use this card: Choose up to (the smallest of 2 and the open spaces on your Bench) Item that has \"Antique\" in its name from your deck. Put the chosen Item that has \"Antique\" in its name onto your Bench. Shuffle your deck."
+    ]
+   }
   },
   {
    "id": "me05-077",

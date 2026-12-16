@@ -2326,8 +2326,19 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
+    "abilities": [
+     {
+      "name": "Unaware",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "preventAttackEffects"
+       }
+      ]
+     }
+    ],
     "attacks": {
      "0": {
       "steps": [
@@ -2358,19 +2369,15 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "Ability: prevent all effects of attacks (not damage) done to this Pokémon"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for ability Unaware"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Ability Unaware: Prevent all effects of attacks used by your opponent's Pokémon done to this Pokémon. (Damage is not an effect.)",
      "Attack 1: This attack does 60 + 20 × (the number of your Benched Pokémon + the number of your opponent's Benched Pokémon) damage."
     ]
    }
@@ -4485,7 +4492,7 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -4514,15 +4521,20 @@
        {
         "op": "mainDamage",
         "amount": 180
+       },
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "cantAttack",
+         "duration": "myNextTurn",
+         "attack": "Zap Cannon"
+        }
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "this Pokémon can't use a specific attack next turn"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -4531,7 +4543,7 @@
     "l3": [],
     "rendered": [
      "Attack 1: This attack does 80 damage. Your opponent's Active Pokémon is now Confused. During your opponent's next turn, the Defending Pokémon can't retreat.",
-     "Attack 2: This attack does 180 damage."
+     "Attack 2: This attack does 180 damage. During your next turn, this Pokémon can't use Zap Cannon."
     ]
    }
   },
@@ -6012,14 +6024,14 @@
     ],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
       "steps": [
        {
         "op": "choose",
-        "as": "e",
+        "as": "c1",
         "from": {
          "zone": "hand",
          "filter": {
@@ -6027,34 +6039,106 @@
          }
         },
         "min": 0,
-        "max": 2,
-        "label": "Pilih hingga 2 Energi Psikis Dasar"
+        "max": 1,
+        "label": "Pilih 1 Energi {P} Dasar dari tanganmu"
        },
        {
-        "op": "forEach",
-        "in": {
-         "var": "e"
+        "op": "if",
+        "cond": {
+         "varNotEmpty": "c1"
         },
-        "as": "c",
-        "do": [
+        "then": [
          {
           "op": "choose",
-          "as": "t",
+          "as": "t1",
           "from": {
            "pokemon": "myAll"
           },
           "min": 1,
           "max": 1,
-          "label": "Pasang Energi ini ke Pokémon yang mana?"
+          "label": "Pasang ke Pokémon yang mana?"
          },
          {
           "op": "attach",
           "cards": {
-           "var": "c"
+           "var": "c1"
           },
           "to": {
-           "var": "t"
+           "var": "t1"
           }
+         }
+        ]
+       },
+       {
+        "op": "choose",
+        "as": "c2",
+        "from": {
+         "zone": "hand",
+         "filter": {
+          "basicEnergy": "Psychic"
+         }
+        },
+        "min": 0,
+        "max": 1,
+        "label": "Pilih 1 Energi {P} Dasar dari tanganmu"
+       },
+       {
+        "op": "if",
+        "cond": {
+         "varNotEmpty": "c2"
+        },
+        "then": [
+         {
+          "op": "choose",
+          "as": "t2",
+          "from": {
+           "pokemon": "myAll"
+          },
+          "min": 1,
+          "max": 1,
+          "label": "Pasang ke Pokémon yang mana?"
+         },
+         {
+          "op": "attach",
+          "cards": {
+           "var": "c2"
+          },
+          "to": {
+           "var": "t2"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     "1": {
+      "steps": [
+       {
+        "op": "if",
+        "cond": {
+         "all": [
+          {
+           "has": {
+            "pokemon": "myBench",
+            "filter": {
+             "name": "Uxie"
+            }
+           }
+          },
+          {
+           "has": {
+            "pokemon": "myBench",
+            "filter": {
+             "name": "Azelf"
+            }
+           }
+          }
+         ]
+        },
+        "then": [
+         {
+          "op": "mainDamage",
+          "amount": 160
          }
         ]
        }
@@ -6062,20 +6146,16 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "check for specific named Pokémon (Uxie and Azelf) on Bench"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Guardian Burst"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: Choose up to 2 Basic Psychic Energy from your hand. For each of the chosen Basic Psychic Energy: Choose 1 of your Pokémon. Attach that Pokémon to the chosen Pokémon."
+     "Attack 1: Choose up to 1 Basic Psychic Energy from your hand. If there is at least 1 of the chosen Basic Psychic Energy: Choose 1 of your Pokémon. Attach the chosen Basic Psychic Energy to the chosen Pokémon. Choose up to 1 Basic Psychic Energy from your hand. If there is at least 1 of the chosen Basic Psychic Energy: Choose 1 of your Pokémon. Attach the chosen Basic Psychic Energy to the chosen Pokémon.",
+     "Attack 2: If there is at least 1 Uxie among your Benched Pokémon and there is at least 1 Azelf among your Benched Pokémon: This attack does 160 damage."
     ]
    }
   },
@@ -6388,12 +6468,37 @@
     ],
     "retreat": 1
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "reveal opponent's hand"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "choose",
+        "as": "seen",
+        "from": {
+         "zone": "hand",
+         "who": "opp"
+        },
+        "min": 0,
+        "max": 0,
+        "label": "Tangan lawan"
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: Look at cards from your opponent's hand."
+    ]
+   }
   },
   {
    "id": "sv08-085",
@@ -6444,13 +6549,83 @@
     ],
     "retreat": 1
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "card name filter (Chill Teaser Toy)",
-    "switch in opponent's Benched Pokémon as an Ability"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "abilities": [
+     {
+      "name": "Beckoning Tail",
+      "kind": "activated",
+      "cond": {
+       "all": [
+        {
+         "has": {
+          "zone": "hand",
+          "filter": {
+           "name": "Chill Teaser Toy"
+          }
+         }
+        },
+        {
+         "has": {
+          "pokemon": "oppBench"
+         }
+        }
+       ]
+      },
+      "steps": [
+       {
+        "op": "choose",
+        "as": "d",
+        "from": {
+         "zone": "hand",
+         "filter": {
+          "name": "Chill Teaser Toy"
+         }
+        },
+        "min": 1,
+        "max": 1,
+        "label": "Buang 1 Chill Teaser Toy dari tanganmu"
+       },
+       {
+        "op": "move",
+        "cards": {
+         "var": "d"
+        },
+        "to": "discard"
+       },
+       {
+        "op": "choose",
+        "as": "t",
+        "from": {
+         "pokemon": "oppBench"
+        },
+        "min": 1,
+        "max": 1,
+        "label": "Tukar dengan Pokémon di Bangku lawan yang mana?"
+       },
+       {
+        "op": "gust",
+        "target": {
+         "var": "t"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [
+     "ability Beckoning Tail could not run on the smoke board: Beckoning Tail belum bisa dipakai sekarang"
+    ],
+    "l3": [],
+    "rendered": [
+     "Ability Beckoning Tail: Once during your turn, you may use this Ability. Only if there is at least 1 Chill Teaser Toy from your hand and there is at least 1 of your opponent's Benched Pokémon. Choose 1 Chill Teaser Toy from your hand. Discard the chosen Chill Teaser Toy. Choose 1 of your opponent's Benched Pokémon. Switch the chosen Benched Pokémon with your opponent's Active Pokémon."
+    ]
+   }
   },
   {
    "id": "sv08-086",
@@ -7138,7 +7313,7 @@
     ],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -7149,7 +7324,8 @@
        },
        {
         "op": "flip",
-        "as": "f"
+        "as": "f",
+        "count": 1
        },
        {
         "op": "if",
@@ -7162,7 +7338,8 @@
           "op": "addEffect",
           "effect": {
            "kind": "damageShield",
-           "duration": "oppNextTurn"
+           "duration": "oppNextTurn",
+           "effects": true
           }
          }
         ]
@@ -7171,10 +7348,7 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "prevent effects of attacks done to this Pokémon (only damage prevention exists)"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -7182,7 +7356,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 10 damage. Flip a coin. If heads: During your opponent's next turn, prevent all damage done to this Pokémon by attacks."
+     "Attack 1: This attack does 10 damage. Flip a coin. If heads: During your opponent's next turn, prevent all damage and effects of attacks done to this Pokémon."
     ]
    }
   },
@@ -7745,7 +7919,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "1": {
@@ -7753,15 +7927,33 @@
        {
         "op": "mainDamage",
         "amount": 90
+       },
+       {
+        "op": "if",
+        "cond": {
+         "has": {
+          "pokemon": "oppActive",
+          "filter": {
+           "stage": "Basic"
+          }
+         }
+        },
+        "then": [
+         {
+          "op": "addEffect",
+          "effect": {
+           "kind": "cantAttack",
+           "duration": "oppNextTurn",
+           "target": "oppActive"
+          }
+         }
+        ]
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "Defending Basic Pokémon can't attack during opponent's next turn"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -7769,7 +7961,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 2: This attack does 90 damage."
+     "Attack 2: This attack does 90 damage. If there is at least 1 Basic Pokémon among your opponent's Active Pokémon: During your opponent's next turn, the Defending Pokémon can't attack."
     ]
    }
   },
@@ -8058,23 +8250,33 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
-    "attacks": {}
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "vulnerable",
+         "amount": 50,
+         "target": "oppActive"
+        }
+       }
+      ]
+     }
+    }
    },
-   "verdict": "partial",
-   "missing": [
-    "Defending Pokémon takes more damage from attacks during your next turn"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Screech"
-    ],
+    "l2": [],
     "l3": [],
-    "rendered": []
+    "rendered": [
+     "Attack 1: During your next turn, the Defending Pokémon takes 50 more damage from attacks (after applying Weakness and Resistance)."
+    ]
    }
   },
   {
@@ -8165,24 +8367,54 @@
         ]
        }
       ]
+     },
+     "1": {
+      "steps": [
+       {
+        "op": "select",
+        "as": "ts",
+        "from": {
+         "pokemon": "oppAll",
+         "filter": {
+          "ex": true
+         }
+        }
+       },
+       {
+        "op": "forEach",
+        "in": {
+         "var": "ts"
+        },
+        "as": "t",
+        "do": [
+         {
+          "op": "mainDamage",
+          "amount": 100,
+          "target": {
+           "var": "t"
+          },
+          "ignoreWeakness": true,
+          "ignoreResistance": true
+         }
+        ]
+       }
+      ]
      }
     }
    },
    "verdict": "partial",
    "missing": [
-    "filter for Pokémon V",
-    "damage that ignores only Weakness and Resistance on the Active Pokémon"
+    "filter for Pokémon V"
    ],
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Sonic Peridot"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 130 damage. If there is at least 1 of your Benched Pokémon: You may do the following. Choose 1 of your Benched Pokémon. Switch your Active Pokémon with the chosen Benched Pokémon."
+     "Attack 1: This attack does 130 damage. If there is at least 1 of your Benched Pokémon: You may do the following. Choose 1 of your Benched Pokémon. Switch your Active Pokémon with the chosen Benched Pokémon.",
+     "Attack 2: Take every one Pokémon ex among your opponent's Pokémon. For each of Pokémon ex among your opponent's Pokémon: This attack does 100 damage to that Pokémon. This attack's damage isn't affected by Weakness or Resistance."
     ]
    }
   },
@@ -8463,7 +8695,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -8473,37 +8705,24 @@
         "amount": 30
        },
        {
-        "op": "if",
-        "cond": {
-         "has": {
-          "zone": "discard",
-          "filter": {
-           "category": "Energy"
-          }
+        "op": "choose",
+        "as": "e",
+        "from": {
+         "zone": "discard",
+         "filter": {
+          "category": "Energy"
          }
         },
-        "then": [
-         {
-          "op": "choose",
-          "as": "e",
-          "from": {
-           "zone": "discard",
-           "filter": {
-            "category": "Energy"
-           }
-          },
-          "min": 1,
-          "max": 1,
-          "label": "Pilih 1 kartu Energi dari tumpukan buangan"
-         },
-         {
-          "op": "attach",
-          "cards": {
-           "var": "e"
-          },
-          "to": "this"
-         }
-        ]
+        "min": 0,
+        "max": 1,
+        "label": "Pilih 1 kartu Energi dari tumpukan buangan"
+       },
+       {
+        "op": "attach",
+        "cards": {
+         "var": "e"
+        },
+        "to": "this"
        }
       ]
      },
@@ -8511,16 +8730,14 @@
       "steps": [
        {
         "op": "mainDamage",
-        "amount": 130
+        "amount": 130,
+        "ignoreResistance": true
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "damage that ignores only Resistance"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -8528,8 +8745,8 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 30 damage. If there is at least 1 Energy from your discard pile: Choose 1 Energy from your discard pile. Attach the chosen Energy to this Pokémon.",
-     "Attack 2: This attack does 130 damage."
+     "Attack 1: This attack does 30 damage. Choose up to 1 Energy from your discard pile. Attach the chosen Energy to this Pokémon.",
+     "Attack 2: This attack does 130 damage. This attack's damage isn't affected by Resistance."
     ]
    }
   },
@@ -8772,23 +8989,21 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
       "steps": [
        {
         "op": "mainDamage",
-        "amount": 10
+        "amount": 10,
+        "ignoreResistance": true
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "damage that ignores only Resistance"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -8796,7 +9011,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 10 damage."
+     "Attack 1: This attack does 10 damage. This attack's damage isn't affected by Resistance."
     ]
    }
   },
@@ -10141,7 +10356,7 @@
       "steps": [
        {
         "op": "choose",
-        "as": "e",
+        "as": "c1",
         "from": {
          "zone": "discard",
          "filter": {
@@ -10149,19 +10364,18 @@
          }
         },
         "min": 0,
-        "max": 2,
-        "label": "Pilih hingga 2 Energi Metal Dasar dari tumpukan buangan"
+        "max": 1,
+        "label": "Pilih 1 Energi {M} Dasar dari tumpukan buangan"
        },
        {
-        "op": "forEach",
-        "in": {
-         "var": "e"
+        "op": "if",
+        "cond": {
+         "varNotEmpty": "c1"
         },
-        "as": "c",
-        "do": [
+        "then": [
          {
           "op": "choose",
-          "as": "p",
+          "as": "t1",
           "from": {
            "pokemon": "myAll",
            "filter": {
@@ -10170,22 +10384,75 @@
           },
           "min": 1,
           "max": 1,
-          "label": "Pasangkan Energi ke Pokémon Metal yang mana?"
+          "label": "Pasang ke Pokémon yang mana?"
          },
          {
           "op": "attach",
           "cards": {
-           "var": "c"
+           "var": "c1"
           },
           "to": {
-           "var": "p"
+           "var": "t1"
+          }
+         }
+        ]
+       },
+       {
+        "op": "choose",
+        "as": "c2",
+        "from": {
+         "zone": "discard",
+         "filter": {
+          "basicEnergy": "Metal"
+         }
+        },
+        "min": 0,
+        "max": 1,
+        "label": "Pilih 1 Energi {M} Dasar dari tumpukan buangan"
+       },
+       {
+        "op": "if",
+        "cond": {
+         "varNotEmpty": "c2"
+        },
+        "then": [
+         {
+          "op": "choose",
+          "as": "t2",
+          "from": {
+           "pokemon": "myAll",
+           "filter": {
+            "type": "Metal"
+           }
+          },
+          "min": 1,
+          "max": 1,
+          "label": "Pasang ke Pokémon yang mana?"
+         },
+         {
+          "op": "attach",
+          "cards": {
+           "var": "c2"
+          },
+          "to": {
+           "var": "t2"
           }
          }
         ]
        }
       ]
      }
-    ]
+    ],
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 220
+       }
+      ]
+     }
+    }
    },
    "verdict": "partial",
    "missing": [
@@ -10196,11 +10463,12 @@
     "l0": [],
     "l1": [],
     "l2": [
-     "no script for attack Metal Defender"
+     "\"2\" from the text is not in the render"
     ],
     "l3": [],
     "rendered": [
-     "Ability Assemble Alloy: When you play this Pokémon from your hand to evolve 1 of your Pokémon during your turn, you may use this Ability. Choose up to 2 Basic Metal Energy from your discard pile. For each of the chosen Basic Metal Energy: Choose 1 Metal Pokémon among your Pokémon. Attach that Pokémon to the chosen Metal Pokémon."
+     "Ability Assemble Alloy: When you play this Pokémon from your hand to evolve 1 of your Pokémon during your turn, you may use this Ability. Choose up to 1 Basic Metal Energy from your discard pile. If there is at least 1 of the chosen Basic Metal Energy: Choose 1 Metal Pokémon among your Pokémon. Attach the chosen Basic Metal Energy to the chosen Metal Pokémon. Choose up to 1 Basic Metal Energy from your discard pile. If there is at least 1 of the chosen Basic Metal Energy: Choose 1 Metal Pokémon among your Pokémon. Attach the chosen Basic Metal Energy to the chosen Metal Pokémon.",
+     "Attack 1: This attack does 220 damage."
     ]
    }
   },
@@ -10258,7 +10526,24 @@
    },
    "status": "drafted",
    "script": {
-    "attacks": {}
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 30
+       }
+      ]
+     },
+     "1": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 100
+       }
+      ]
+     }
+    }
    },
    "verdict": "partial",
    "missing": [
@@ -10270,11 +10555,14 @@
     "l0": [],
     "l1": [],
     "l2": [
-     "no script for attack Strike It Rich",
-     "no script for attack Surf Back"
+     "\"90\" from the text is not in the render",
+     "text mentions shuffle, render doesn't"
     ],
     "l3": [],
-    "rendered": []
+    "rendered": [
+     "Attack 1: This attack does 30 damage.",
+     "Attack 2: This attack does 100 damage."
+    ]
    }
   },
   {
@@ -10655,23 +10943,63 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
-    "attacks": {}
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "choose",
+        "as": "f",
+        "from": {
+         "zone": "deck"
+        },
+        "min": 2,
+        "max": 2,
+        "label": "Pilih 2 kartu dari dekmu"
+       },
+       {
+        "op": "shuffleDeck"
+       },
+       {
+        "op": "move",
+        "cards": {
+         "var": "f"
+        },
+        "to": "deckTop"
+       },
+       {
+        "op": "choose",
+        "as": "top",
+        "from": {
+         "zone": "deckTop",
+         "count": 2
+        },
+        "min": 1,
+        "max": 1,
+        "label": "Pilih kartu yang diletakkan paling atas"
+       },
+       {
+        "op": "move",
+        "cards": {
+         "var": "top"
+        },
+        "to": "deckTop"
+       }
+      ]
+     }
+    }
    },
-   "verdict": "partial",
-   "missing": [
-    "put cards on top of the deck in any order (no top-of-deck destination)"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Time Manipulation"
-    ],
+    "l2": [],
     "l3": [],
-    "rendered": []
+    "rendered": [
+     "Attack 1: Choose 2 cards from your deck. Shuffle your deck. Put the chosen cards on top of your deck. Choose 1 cards from the top 2 cards of your deck. Put the chosen cards on top of your deck."
+    ]
    }
   },
   {
@@ -11044,9 +11372,25 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 50
+       },
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "cantAttack",
+         "duration": "oppNextTurn",
+         "target": "oppActive"
+        }
+       }
+      ]
+     },
      "1": {
       "steps": [
        {
@@ -11062,19 +11406,15 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "Defending Pokémon can't attack during opponent's next turn"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Melting Sweetness"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Attack 1: This attack does 50 damage. During your opponent's next turn, the Defending Pokémon can't attack.",
      "Attack 2: This attack does 130 damage. This Pokémon also does 20 damage to itself."
     ]
    }
@@ -11593,7 +11933,7 @@
        },
        {
         "op": "choose",
-        "as": "d",
+        "as": "e",
         "from": {
          "attachedTo": "this"
         },
@@ -11604,7 +11944,7 @@
        {
         "op": "move",
         "cards": {
-         "var": "d"
+         "var": "e"
         },
         "to": "discard"
        }
@@ -11614,8 +11954,8 @@
    },
    "verdict": "partial",
    "missing": [
-    "passive can't attack unless opponent has Pokemon ex or Pokemon V in play",
-    "Pokemon V filter"
+    "passive can't attack unless opponent has Pokémon ex or Pokémon V in play",
+    "filter for Pokémon V"
    ],
    "source": "llm",
    "verify": {
@@ -12345,7 +12685,7 @@
    "status": "unsupported",
    "verdict": "unsupported",
    "missing": [
-    "change Defending Pokemon's Weakness type until end of your next turn"
+    "change Defending Pokémon's Weakness type until end of your next turn"
    ],
    "source": "llm"
   },
@@ -12472,9 +12812,46 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "choose",
+        "as": "f",
+        "from": {
+         "zone": "deck",
+         "filter": {
+          "name": [
+           "Maushold",
+           "Maushold ex"
+          ]
+         }
+        },
+        "min": 0,
+        "max": {
+         "min": [
+          2,
+          {
+           "benchSpace": "self"
+          }
+         ]
+        },
+        "label": "Pilih hingga 2 Maushold / Maushold ex"
+       },
+       {
+        "op": "move",
+        "cards": {
+         "var": "f"
+        },
+        "to": "bench"
+       },
+       {
+        "op": "shuffleDeck"
+       }
+      ]
+     },
      "1": {
       "steps": [
        {
@@ -12497,19 +12874,15 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "search deck for Pokemon by card name (Maushold / Maushold ex)"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Familial March"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Attack 1: Choose up to (the smallest of 2 and the open spaces on your Bench) Maushold or Maushold ex from your deck. Put the chosen Maushold or Maushold ex onto your Bench. Shuffle your deck.",
      "Attack 2: Flip 4 coins. This attack does 30 × the number of heads damage."
     ]
    }
@@ -13174,13 +13547,83 @@
     "aceSpec": false,
     "effect": "Look at the top 3 cards of your deck and put them back in any order, or shuffle them and put them on the bottom of your deck."
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
+   "status": "drafted",
+   "verdict": "partial",
    "missing": [
-    "look at top cards and reorder them",
-    "put cards on top of deck"
+    "alternative: shuffle the looked-at cards and put them on the bottom of the deck"
    ],
-   "source": "llm"
+   "source": "llm",
+   "script": {
+    "trainer": {
+     "steps": [
+      {
+       "op": "choose",
+       "as": "c3",
+       "from": {
+        "zone": "deckTop",
+        "count": 3
+       },
+       "min": 1,
+       "max": 1,
+       "label": "Pilih kartu yang akan berada di urutan ke-3"
+      },
+      {
+       "op": "move",
+       "cards": {
+        "var": "c3"
+       },
+       "to": "deckTop"
+      },
+      {
+       "op": "choose",
+       "as": "c2",
+       "from": {
+        "zone": "deckTop",
+        "count": 3
+       },
+       "min": 1,
+       "max": 1,
+       "label": "Pilih kartu yang akan berada di urutan ke-2"
+      },
+      {
+       "op": "move",
+       "cards": {
+        "var": "c2"
+       },
+       "to": "deckTop"
+      },
+      {
+       "op": "choose",
+       "as": "c1",
+       "from": {
+        "zone": "deckTop",
+        "count": 3
+       },
+       "min": 1,
+       "max": 1,
+       "label": "Pilih kartu yang akan berada paling atas"
+      },
+      {
+       "op": "move",
+       "cards": {
+        "var": "c1"
+       },
+       "to": "deckTop"
+      }
+     ]
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [
+     "text mentions shuffle, render doesn't"
+    ],
+    "l3": [],
+    "rendered": [
+     "Trainer: Choose 1 cards from the top 3 cards of your deck. Put the chosen cards on top of your deck. Choose 1 cards from the top 3 cards of your deck. Put the chosen cards on top of your deck. Choose 1 cards from the top 3 cards of your deck. Put the chosen cards on top of your deck."
+    ]
+   }
   },
   {
    "id": "sv08-172",

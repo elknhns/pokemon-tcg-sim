@@ -1382,33 +1382,23 @@
      "0": {
       "steps": [
        {
-        "op": "if",
-        "cond": {
-         "handCount": "opp",
-         "gte": 1
+        "op": "choose",
+        "as": "d",
+        "from": {
+         "zone": "hand",
+         "who": "opp"
         },
-        "then": [
-         {
-          "op": "choose",
-          "as": "x",
-          "from": {
-           "zone": "hand",
-           "who": "opp"
-          },
-          "min": 1,
-          "max": 1,
-          "chooser": "opp",
-          "label": "Buang 1 kartu dari tanganmu"
-         },
-         {
-          "op": "move",
-          "cards": {
-           "var": "x"
-          },
-          "to": "discard",
-          "who": "opp"
-         }
-        ]
+        "min": 1,
+        "max": 1,
+        "chooser": "opp",
+        "label": "Buang 1 kartu dari tanganmu"
+       },
+       {
+        "op": "move",
+        "cards": {
+         "var": "d"
+        },
+        "to": "discard"
        }
       ]
      },
@@ -1420,7 +1410,7 @@
        },
        {
         "op": "choose",
-        "as": "d",
+        "as": "e",
         "from": {
          "attachedTo": "this"
         },
@@ -1431,7 +1421,7 @@
        {
         "op": "move",
         "cards": {
-         "var": "d"
+         "var": "e"
         },
         "to": "discard"
        }
@@ -1441,8 +1431,7 @@
    },
    "verdict": "partial",
    "missing": [
-    "condition: this Pokémon evolved from a named Pokémon this turn",
-    "opponent discards 2 more cards conditionally"
+    "condition: this Pokémon evolved from a named Pokémon this turn; opponent discards 2 more cards conditionally"
    ],
    "source": "llm",
    "verify": {
@@ -1451,7 +1440,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: If your opponent has at least 1 other cards in hand: Your opponent chooses 1 cards from your opponent's hand. Discard the chosen cards.",
+     "Attack 1: Your opponent chooses 1 cards from your opponent's hand. Discard the chosen cards.",
      "Attack 2: This attack does 130 damage. Choose 1 Energy attached to this Pokémon. Discard the chosen Energy."
     ]
    }
@@ -3160,12 +3149,56 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "search deck by card name"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "choose",
+        "as": "f",
+        "from": {
+         "zone": "deck",
+         "filter": {
+          "name": "Charjabug"
+         }
+        },
+        "min": 0,
+        "max": {
+         "min": [
+          3,
+          {
+           "benchSpace": "self"
+          }
+         ]
+        },
+        "label": "Pilih hingga 3 Charjabug"
+       },
+       {
+        "op": "move",
+        "cards": {
+         "var": "f"
+        },
+        "to": "bench"
+       },
+       {
+        "op": "shuffleDeck"
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: Choose up to (the smallest of 3 and the open spaces on your Bench) Charjabug from your deck. Put the chosen Charjabug onto your Bench. Shuffle your deck."
+    ]
+   }
   },
   {
    "id": "sv07-053",
@@ -4413,12 +4446,33 @@
     ],
     "retreat": 3
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
+   "status": "drafted",
+   "verdict": "partial",
    "missing": [
     "compare hand size with opponent's hand size"
    ],
-   "source": "llm"
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 170
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: This attack does 170 damage."
+    ]
+   }
   },
   {
    "id": "sv07-072",
@@ -4532,13 +4586,60 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "reduce damage of Defending Pokémon's attacks next turn",
-    "filter Pokémon by name (Benched Cubone)"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "weaken",
+         "amount": 40,
+         "duration": "oppNextTurn"
+        }
+       }
+      ]
+     },
+     "1": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": {
+         "plus": [
+          60,
+          {
+           "ifThen": {
+            "has": {
+             "pokemon": "myBench",
+             "filter": {
+              "name": "Cubone",
+              "damaged": true
+             }
+            }
+           },
+           "then": 120,
+           "else": 0
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: During your opponent's next turn, attacks used by the Defending Pokémon do 40 less damage (before applying Weakness and Resistance).",
+     "Attack 2: This attack does 60 + 120 if there is at least 1 Cubone that has damage counters on it among your Benched Pokémon, otherwise 0 damage."
+    ]
+   }
   },
   {
    "id": "sv07-074",
@@ -4995,13 +5096,37 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
+   "status": "drafted",
+   "verdict": "partial",
    "missing": [
-    "put damage counters until remaining HP is a set value",
-    "damage ignoring only Weakness and Resistance"
+    "put damage counters until remaining HP is a set value"
    ],
-   "source": "llm"
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "1": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 190,
+        "ignoreWeakness": true,
+        "ignoreResistance": true
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [
+     "no script for attack Chi-Atsu"
+    ],
+    "l3": [],
+    "rendered": [
+     "Attack 2: This attack does 190 damage. This attack's damage isn't affected by Weakness or Resistance."
+    ]
+   }
   },
   {
    "id": "sv07-081",
@@ -5126,7 +5251,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -5134,25 +5259,39 @@
        {
         "op": "mainDamage",
         "amount": 10
+       },
+       {
+        "op": "choose",
+        "as": "d",
+        "from": {
+         "zone": "hand",
+         "who": "opp"
+        },
+        "min": 1,
+        "max": 1,
+        "random": true,
+        "label": "Buang 1 kartu acak dari tangan lawan"
+       },
+       {
+        "op": "move",
+        "cards": {
+         "var": "d"
+        },
+        "to": "discard"
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "discard a random card from opponent's hand"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "text mentions discard, render doesn't"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 10 damage."
+     "Attack 1: This attack does 10 damage. Choose 1 at random cards from your opponent's hand. Discard the randomly chosen cards."
     ]
    }
   },
@@ -7629,7 +7768,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -7640,7 +7779,8 @@
        },
        {
         "op": "flip",
-        "as": "f"
+        "as": "f",
+        "count": 1
        },
        {
         "op": "if",
@@ -7653,7 +7793,8 @@
           "op": "addEffect",
           "effect": {
            "kind": "damageShield",
-           "duration": "oppNextTurn"
+           "duration": "oppNextTurn",
+           "effects": true
           }
          }
         ]
@@ -7662,10 +7803,7 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "prevent effects of attacks done to this Pokémon"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -7673,7 +7811,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 80 damage. Flip a coin. If heads: During your opponent's next turn, prevent all damage done to this Pokémon by attacks."
+     "Attack 1: This attack does 80 damage. Flip a coin. If heads: During your opponent's next turn, prevent all damage and effects of attacks done to this Pokémon."
     ]
    }
   },

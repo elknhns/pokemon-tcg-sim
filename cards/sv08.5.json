@@ -1254,12 +1254,70 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "damage to each opposing ex including the Active, ignoring Weakness and Resistance but not effects"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "select",
+        "as": "ts",
+        "from": {
+         "pokemon": "oppAll",
+         "filter": {
+          "ex": true
+         }
+        }
+       },
+       {
+        "op": "forEach",
+        "in": {
+         "var": "ts"
+        },
+        "as": "t",
+        "do": [
+         {
+          "op": "mainDamage",
+          "amount": 60,
+          "target": {
+           "var": "t"
+          },
+          "ignoreWeakness": true,
+          "ignoreResistance": true
+         }
+        ]
+       }
+      ]
+     },
+     "1": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 280
+       },
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "cantAttack",
+         "duration": "myNextTurn"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: Take every one Pokémon ex among your opponent's Pokémon. For each of Pokémon ex among your opponent's Pokémon: This attack does 60 damage to that Pokémon. This attack's damage isn't affected by Weakness or Resistance.",
+     "Attack 2: This attack does 280 damage. During your next turn, this Pokémon can't attack."
+    ]
+   }
   },
   {
    "id": "sv08.5-024",
@@ -3214,7 +3272,7 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -3237,26 +3295,40 @@
        {
         "op": "mainDamage",
         "amount": 150
+       },
+       {
+        "op": "choose",
+        "as": "d",
+        "from": {
+         "zone": "hand",
+         "who": "opp"
+        },
+        "min": 1,
+        "max": 1,
+        "random": true,
+        "label": "Buang 1 kartu acak dari tangan lawan"
+       },
+       {
+        "op": "move",
+        "cards": {
+         "var": "d"
+        },
+        "to": "discard"
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "discard a random card from opponent's hand"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "text mentions discard, render doesn't"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
      "Attack 1: This attack does 50 × the number of Energy attached to this Pokémon damage.",
-     "Attack 2: This attack does 150 damage."
+     "Attack 2: This attack does 150 damage. Choose 1 at random cards from your opponent's hand. Discard the randomly chosen cards."
     ]
    }
   },
@@ -4222,19 +4294,19 @@
     ],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
       "steps": [
        {
+        "op": "mainDamage",
+        "amount": 140
+       },
+       {
         "op": "flip",
         "as": "h",
         "untilTails": true
-       },
-       {
-        "op": "mainDamage",
-        "amount": 140
        },
        {
         "op": "choose",
@@ -4242,11 +4314,13 @@
         "from": {
          "attachedTo": "oppActive"
         },
-        "min": 0,
+        "min": {
+         "heads": "h"
+        },
         "max": {
          "heads": "h"
         },
-        "label": "Buang 1 Energi dari Pokémon Aktif lawan per koin kepala"
+        "label": "Buang Energi dari Pokémon Aktif lawan"
        },
        {
         "op": "move",
@@ -4259,7 +4333,7 @@
      }
     }
    },
-   "verdict": "partial",
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -4267,13 +4341,9 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: Flip a coin until you get tails. This attack does 140 damage. Choose up to (the number of heads) Energy attached to your opponent's Active Pokémon. Discard the chosen Energy."
+     "Attack 1: This attack does 140 damage. Flip a coin until you get tails. Choose the number of heads Energy attached to your opponent's Active Pokémon. Discard the chosen Energy."
     ]
-   },
-   "missing": [
-    "chooseMinAmount"
-   ],
-   "note": "review: chooseMinAmount"
+   }
   },
   {
    "id": "sv08.5-083",

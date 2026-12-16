@@ -15,7 +15,7 @@ import {
   other, type Frame, type GameState, type InPlay, type PlayerId, type Prompt, type PromptChoice, type SpecialCondition,
 } from "../types";
 import {
-  evalAmount, evalCond, findAnywhere, matchCard, matchMon, monsIn, ownerOfMon, provides, rareCandyBasics, skipsFrom, whoIs, type Env,
+  attackEffectsBlocked, evalAmount, evalCond, findAnywhere, matchCard, matchMon, monsIn, ownerOfMon, provides, rareCandyBasics, skipsFrom, whoIs, type Env,
 } from "./query";
 import type { Destination, Source, Step } from "./types";
 
@@ -131,6 +131,8 @@ export function optionsFor(env: Env, src: Source): { options: string[]; zone: Zo
       zone: src.zone === "deckTop" ? "deck" : src.zone,
       // Looking at the top of the deck: the player sees those cards, even the ones they can't take.
       ...(src.zone === "deckTop" ? { shown: [...zone] } : {}),
+      // Looking at the opponent's hand ("your opponent reveals their hand"): every card is shown.
+      ...(src.zone === "hand" && whoIs(self, src.who) !== self ? { shown: [...zone] } : {}),
       // Searching the whole deck: the player sees all of it (to work out what's in the Prize cards), but can
       // only take what the effect allows. Sorted, not in deck order: the search shows what's there, not where.
       ...(src.zone === "deck" ? { shown: sortedForSearch(s, zone, new Set(options)) } : {}),
@@ -202,6 +204,7 @@ export function moveCards(ctx: Ctx, uids: string[], to: Destination, reveal = fa
     } else {
       from = detach(s, uid);
       if (to === "deck" || to === "deckBottom") pl.deck.push(uid);
+      else if (to === "deckTop") pl.deck.unshift(uid);
       else pl[to].push(uid);
     }
     moved.push(uid);
@@ -210,7 +213,7 @@ export function moveCards(ctx: Ctx, uids: string[], to: Destination, reveal = fa
   ctx.ev.push({
     t: "move", player: owner, cards: moved, keys: moved.map((u) => s.cards[u].key), from, to,
     // Hand → deck, and deck → hand unless the card says "reveal", are secret from the opponent.
-    ...((from === "hand" && (to === "deck" || to === "deckBottom")) || (from === "deck" && to === "hand" && !reveal) ? { hidden: true } : {}),
+    ...((from === "hand" && (to === "deck" || to === "deckBottom" || to === "deckTop")) || (from === "deck" && to === "hand" && !reveal) ? { hidden: true } : {}),
     ...(from === "deck" && to === "hand" && reveal ? { reveal: true } : {}),
   });
 }
@@ -269,6 +272,17 @@ function monVar(f: Frame, s: GameState, ref: "this" | { var: string }): InPlay |
   return id ? findAnywhere(s, id) : undefined;
 }
 
+/** An attack's effect can't touch this opponent's Pokémon (it prevents effects of attacks). */
+const shielded = (s: GameState, f: Frame, mon: InPlay | undefined | null) => !!mon && f.kind === "attack" && attackEffectsBlocked(s, f.player, mon);
+
+/** The Pokémon a card is attached to, if any. */
+function holderOf(s: GameState, uid: string): InPlay | undefined {
+  for (const p of [0, 1] as PlayerId[]) {
+    for (const m of inPlay(s.players[p])) if (m.energy.includes(uid) || m.tool === uid) return m;
+  }
+  return undefined;
+}
+
 function exec(ctx: Ctx, f: Frame, step: Step): void {
   const s = ctx.s;
   const env = envOf(ctx, f);
@@ -277,7 +291,13 @@ function exec(ctx: Ctx, f: Frame, step: Step): void {
     case "choose": {
       const { options, zone, shown } = optionsFor(env, step.from);
       const max = Math.min(evalAmount(env, step.max), options.length);
-      const min = Math.min(step.min, max);
+      const min = Math.min(evalAmount(env, step.min), max);
+      if (step.random) {
+        const pool = [...options];
+        shuffle(s, pool);
+        f.vars[step.as] = pool.slice(0, max);
+        return;
+      }
       const given = f.preset?.[step.as];
       if (given) {
         assert(given.length >= min && given.length <= max && new Set(given).size === given.length && given.every((u) => options.includes(u)),
@@ -321,7 +341,8 @@ function exec(ctx: Ctx, f: Frame, step: Step): void {
       return;
     case "move": {
       const uids = "var" in step.cards ? (f.vars[step.cards.var] ?? []) : optionsFor(env, step.cards).options;
-      moveCards(ctx, [...uids], step.to, step.reveal);
+      // Energy or a Tool on a Pokémon that prevents effects of attacks stays where it is.
+      moveCards(ctx, uids.filter((u) => !shielded(s, f, holderOf(s, u))), step.to, step.reveal);
       return;
     }
     case "draw":
@@ -358,7 +379,7 @@ function exec(ctx: Ctx, f: Frame, step: Step): void {
       const attacker = monVar(f, s, "this");
       const target = step.target ? monVar(f, s, step.target) : s.players[other(p)].active ?? undefined;
       if (attacker && target) {
-        dealAttackDamage(ctx, p, attacker, target, evalAmount(env, step.amount), !!step.ignoreDefenderEffects);
+        dealAttackDamage(ctx, p, attacker, target, evalAmount(env, step.amount), !!step.ignoreDefenderEffects, step);
       }
       return;
     }
@@ -396,13 +417,13 @@ function exec(ctx: Ctx, f: Frame, step: Step): void {
     }
     case "placeCounters": {
       const mon = monVar(f, s, step.target);
-      if (mon) addCounters(ctx, mon, evalAmount(env, step.n));
+      if (mon && !shielded(s, f, mon)) addCounters(ctx, mon, evalAmount(env, step.n));
       return;
     }
     case "moveCounters": {
       const from = monVar(f, s, step.from);
       const to = monVar(f, s, step.to);
-      if (!from || !to) return;
+      if (!from || !to || shielded(s, f, to)) return;
       const n = Math.min(evalAmount(env, step.n), from.damage / 10);
       if (n <= 0) return;
       from.damage -= n * 10;
@@ -422,7 +443,7 @@ function exec(ctx: Ctx, f: Frame, step: Step): void {
     }
     case "condition": {
       const mon = step.target === "oppActive" ? s.players[other(p)].active ?? undefined : monVar(f, s, step.target);
-      if (mon) applyCondition(ctx, mon, step.condition);
+      if (mon && !shielded(s, f, mon)) applyCondition(ctx, mon, step.condition);
       return;
     }
     case "switchActive": {
@@ -461,19 +482,31 @@ function exec(ctx: Ctx, f: Frame, step: Step): void {
     }
     case "addEffect": {
       const e = step.effect;
-      if (e.kind === "damageBoost") s.effects.push({ kind: "damageBoost", player: p, turn: s.turn, amount: e.amount, vsEx: e.vsEx, source: s.cards[f.source]?.key });
+      const source = s.cards[f.source]?.key;
+      const def = s.players[other(p)].active;
+      // Effects on the Defending Pokémon don't land when it prevents effects of attacks.
+      const onDef = def && !shielded(s, f, def) ? def : null;
+      if (e.kind === "damageBoost") s.effects.push({ kind: "damageBoost", player: p, turn: s.turn, amount: e.amount, vsEx: e.vsEx, source });
       else if (e.kind === "itemLock") s.effects.push({ kind: "itemLock", player: other(p), turn: s.turn + 1 });
       else if (e.kind === "damageShield") {
         if (f.thisId) {
           s.effects.push({
             kind: "damageShield", player: p, turn: s.turn + 1, mon: f.thisId,
-            ...(e.amount !== undefined ? { amount: e.amount } : {}), ...(e.from ? { from: e.from } : {}), source: s.cards[f.source]?.key,
+            ...(e.amount !== undefined ? { amount: e.amount } : {}), ...(e.from ? { from: e.from } : {}), ...(e.effects ? { effects: true as const } : {}), source,
           });
         }
       } else if (e.kind === "cantRetreat") {
-        const def = s.players[other(p)].active;
-        if (def) s.effects.push({ kind: "cantRetreat", player: other(p), turn: s.turn + 1, mon: def.id });
-      } else if (f.thisId) s.effects.push({ kind: "cantAttack", player: p, turn: s.turn + 2, mon: f.thisId });
+        if (onDef) s.effects.push({ kind: "cantRetreat", player: other(p), turn: s.turn + 1, mon: onDef.id });
+      } else if (e.kind === "weaken") {
+        if (onDef) s.effects.push({ kind: "weaken", player: other(p), turn: s.turn + 1, mon: onDef.id, amount: e.amount, source });
+      } else if (e.kind === "vulnerable") {
+        if (e.target === "this" && f.thisId) s.effects.push({ kind: "vulnerable", player: p, turn: s.turn + 1, mon: f.thisId, amount: e.amount, source });
+        else if (e.target === "oppActive" && onDef) s.effects.push({ kind: "vulnerable", player: other(p), turn: s.turn + 2, mon: onDef.id, amount: e.amount, source });
+      } else if (e.target === "oppActive") {
+        if (onDef) s.effects.push({ kind: "cantAttack", player: other(p), turn: s.turn + 1, mon: onDef.id, ...(e.attack ? { attack: e.attack } : {}), ...(e.flip ? { flip: true as const } : {}) });
+      } else if (f.thisId) {
+        s.effects.push({ kind: "cantAttack", player: p, turn: s.turn + 2, mon: f.thisId, ...(e.attack ? { attack: e.attack } : {}) });
+      }
       return;
     }
     case "if": {

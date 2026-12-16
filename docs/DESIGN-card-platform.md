@@ -220,7 +220,7 @@ Catatan jujur: angka golden adalah **batas atas**. DSL dibuat persis untuk 64 ka
 | C2 ✅ | Engine §6 (event bus, layers/suppression, Stadium) — lihat §13.7 |
 | C3 ✅ | Pipeline §13.4 untuk seluruh H/I/J; laporan cakupan + backlog primitif — pipeline, ingest, dan draft LLM seluruh 20 set ✅: 64% Standard playable (1.457/2.291), lihat §13.8 |
 | C4 ✅ | Card pack berversi + deck builder "playable only" — pack 1.457 kartu, pin per room, deck builder `/deck`, L4 fuzz; lihat §13.9 |
-| C5+ | Kerjakan backlog primitif menurut peringkat meta |
+| C5+ | Kerjakan backlog primitif menurut peringkat meta — gelombang 1 ✅: 71% Standard playable (1.628/2.288), lihat §13.10 |
 
 Perkiraan kasar setelah C1: kartu yang langsung playable ≈ vanilla + yang tidak butuh primitif baru ≈ 40–50% pool. Sisanya bergantung pada backlog primitif; urutan meta (§9) menentukan seberapa cepat deck nyata bisa dimainkan.
 
@@ -317,3 +317,21 @@ Belum: review manusia atas ±1.060 kartu `verified` (L5; sejauh ini hanya spot-r
 - **L4 fuzz** (`cardpack.test.ts`): 24 game acak dengan dua deck legal acak dari pack (`randomDeck`), tanpa pelanggaran invarian atau exception.
 
 Belum: playtest room langsung dengan deck custom di browser (server room tidak jalan saat pengecekan; alurnya tercakup test room); teks/nama Indonesia untuk kartu pool; layar game (Mulligan/CoinToss) masih memakai seni deck pinjaman; ekspor/impor daftar deck (teks PTCGL).
+
+### 13.10 Status C5 gelombang 1 (2026-12-16) ✅
+
+Backlog `missing` dikelompokkan per keluarga (nama 128 kartu, prevent 78, kondisi 72, hitung 67, Energi 51, tag 44, damage tambahan 34, reduksi 34, Tool 34, "tidak bisa memakai serangan" 31, …); gelombang 1 mengambil yang paling murah per kartu:
+
+- **Filter nama**: `Filter.name` (nama persis, satu atau daftar) dan `nameHas` (substring: "Team Rocket's", "Hop's", "Rotom").
+- **Atas deck**: tujuan `deckTop` (`move` tangan→atas deck tetap tersembunyi).
+- **`choose`**: `min` berupa Amount ("buang Energi sebanyak heads"), `random` (pilih acak tanpa prompt: "buang 1 kartu acak dari tangan lawan"); tangan lawan sebagai sumber **ditampilkan** ke pemilih (`shown`), jadi "lawan memperlihatkan tangannya" = `choose` min/max 0 (di-render "Look at …"). `viewFor` tetap mengosongkannya untuk lawan.
+- **`cantAttack`**: `attack` (satu serangan saja, "can't use Sonic Edge"), `target: "oppActive"` (Pokémon Bertahan, giliran lawan berikutnya), `flip` (lawan melempar koin dulu; tails = serangan gagal, giliran selesai).
+- **Mencegah efek serangan**: `damageShield.effects` (dari serangan, giliran lawan berikutnya; `amount` 0 = efek saja) dan modifier pasif `preventAttackEffects`. Yang diblok: kondisi khusus, counter, pindah counter, efek bertahan, kartu yang ditempel dibuang/dipindah — hanya dari serangan lawan.
+- **`weaken`** (serangan Pokémon Bertahan −N sebelum W/R) dan **`vulnerable`** (+N setelah W/R; `oppActive` di giliranmu berikutnya atau `this` di giliran lawan berikutnya), keduanya tampil sebagai chip di `Buffs`.
+- **`mainDamage.ignoreWeakness` / `ignoreResistance`**; "heal all" = `heal` 999 (di-render "Heal all damage").
+- **KO oleh serangan**: `GameState.koByAttackTurn` (bukan KO karena Poison/Burn) untuk kondisi `koDuringOpponentsLastTurn`.
+
+Pipeline: perintah baru `npm run pool -- redraft <regex> [size]` memilih kartu partial/unsupported yang `missing`-nya cocok, dan menyertakan frasa lama sebagai petunjuk. Instruksi drafter diperbarui untuk tiap primitif. 300 kartu di-draft ulang (6 drafter Sonnet, 12 batch): **+179 playable**, dari 1.457 (63% seluruh pool) menjadi 1.636 (71%); Standard 64% → 71%. Spot-review 23 kartu (1–2 per primitif baru) cocok dengan teksnya; tetap berstatus `verified` (L5 tetap langkah manusia). Pack `dc326e`: 1.636 kartu, Worker 225 KiB gzip.
+
+Puncak backlog berikutnya (`cards/REPORT.md`): filter Pokémon V, abaikan {C} di biaya serangan, kebal kondisi khusus, mencegah efek Ability, buka kartu bawah deck, "evolved from X this turn", "memainkan Supporter bernama X giliran ini", perbandingan ukuran tangan, Tool ganda.
+

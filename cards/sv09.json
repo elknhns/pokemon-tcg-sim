@@ -3420,12 +3420,33 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
+   "status": "drafted",
+   "verdict": "partial",
    "missing": [
-    "count energy attached to all of your Pokémon with a given name (Iono's Pokémon)"
+    "count Energy attached to all of your Pokémon with a given name (Iono's Pokémon)"
    ],
-   "source": "llm"
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 20
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: This attack does 20 damage."
+    ]
+   }
   },
   {
    "id": "sv09-048",
@@ -3614,7 +3635,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -3625,13 +3646,13 @@
        },
        {
         "op": "flip",
-        "as": "h",
+        "as": "f",
         "count": 1
        },
        {
         "op": "if",
         "cond": {
-         "heads": "h",
+         "heads": "f",
          "gte": 1
         },
         "then": [
@@ -3639,7 +3660,8 @@
           "op": "addEffect",
           "effect": {
            "kind": "damageShield",
-           "duration": "oppNextTurn"
+           "duration": "oppNextTurn",
+           "effects": true
           }
          }
         ]
@@ -3648,10 +3670,7 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "prevent effects of attacks done to this Pokémon"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -3659,7 +3678,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 40 damage. Flip a coin. If heads: During your opponent's next turn, prevent all damage done to this Pokémon by attacks."
+     "Attack 1: This attack does 40 damage. Flip a coin. If heads: During your opponent's next turn, prevent all damage and effects of attacks done to this Pokémon."
     ]
    }
   },
@@ -3823,8 +3842,76 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
+    "abilities": [
+     {
+      "name": "Electric Streamer",
+      "kind": "activated",
+      "oncePerTurn": false,
+      "cond": {
+       "all": [
+        {
+         "has": {
+          "zone": "hand",
+          "filter": {
+           "basicEnergy": "Lightning"
+          }
+         }
+        },
+        {
+         "has": {
+          "pokemon": "myAll",
+          "filter": {
+           "nameHas": "Iono's"
+          }
+         }
+        }
+       ]
+      },
+      "quick": {
+       "card": "e",
+       "target": "t"
+      },
+      "steps": [
+       {
+        "op": "choose",
+        "as": "e",
+        "from": {
+         "zone": "hand",
+         "filter": {
+          "basicEnergy": "Lightning"
+         }
+        },
+        "min": 1,
+        "max": 1,
+        "label": "Pilih 1 Energi {L} Dasar dari tanganmu"
+       },
+       {
+        "op": "choose",
+        "as": "t",
+        "from": {
+         "pokemon": "myAll",
+         "filter": {
+          "nameHas": "Iono's"
+         }
+        },
+        "min": 1,
+        "max": 1,
+        "label": "Pasang ke Pokémon Iono yang mana?"
+       },
+       {
+        "op": "attach",
+        "cards": {
+         "var": "e"
+        },
+        "to": {
+         "var": "t"
+        }
+       }
+      ]
+     }
+    ],
     "attacks": {
      "0": {
       "steps": [
@@ -3843,19 +3930,17 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "attach energy only to Pokémon with a given name (Iono's Pokémon)"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
     "l2": [
-     "no script for ability Electric Streamer"
+     "ability Electric Streamer could not run on the smoke board: Electric Streamer belum bisa dipakai sekarang"
     ],
     "l3": [],
     "rendered": [
+     "Ability Electric Streamer: As often as you like during your turn, you may use this Ability. Only if there is at least 1 Basic Lightning Energy from your hand and there is at least 1 Pokémon that has \"Iono's\" in its name among your Pokémon. Choose 1 Basic Lightning Energy from your hand. Choose 1 Pokémon that has \"Iono's\" in its name among your Pokémon. Attach the chosen Basic Lightning Energy to the chosen Pokémon that has \"Iono's\" in its name.",
      "Attack 1: This attack does 230 damage. During your next turn, this Pokémon can't attack."
     ]
    }
@@ -4583,34 +4668,56 @@
     ],
     "retreat": 3
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "1": {
       "steps": [
        {
         "op": "mainDamage",
-        "amount": 130
+        "amount": {
+         "plus": [
+          130,
+          {
+           "ifThen": {
+            "all": [
+             {
+              "has": {
+               "pokemon": "myBench",
+               "filter": {
+                "name": "Beldum"
+               }
+              }
+             },
+             {
+              "has": {
+               "pokemon": "myBench",
+               "filter": {
+                "name": "Metang"
+               }
+              }
+             }
+            ]
+           },
+           "then": 150,
+           "else": 0
+          }
+         ]
+        }
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "check for Pokémon by name on Bench"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"150\" from the text is not in the render",
-     "text mentions Bench, render doesn't"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 2: This attack does 130 damage."
+     "Attack 2: This attack does 130 + 150 if there is at least 1 Beldum among your Benched Pokémon and there is at least 1 Metang among your Benched Pokémon, otherwise 0 damage."
     ]
    }
   },
@@ -4973,9 +5080,40 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "choose",
+        "as": "f",
+        "from": {
+         "zone": "deck",
+         "filter": {
+          "category": "Pokemon",
+          "stage": "Basic",
+          "nameHas": "Lillie's"
+         }
+        },
+        "min": 0,
+        "max": {
+         "benchSpace": "self"
+        },
+        "label": "Pilih Pokémon Dasar Lillie's"
+       },
+       {
+        "op": "move",
+        "cards": {
+         "var": "f"
+        },
+        "to": "bench"
+       },
+       {
+        "op": "shuffleDeck"
+       }
+      ]
+     },
      "1": {
       "steps": [
        {
@@ -4990,19 +5128,15 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "filter cards by name (Lillie's Pokémon)"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Inviting Flowers"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Attack 1: Choose up to (the open spaces on your Bench) Basic Pokémon that has \"Lillie's\" in its name from your deck. Put the chosen Basic Pokémon that has \"Lillie's\" in its name onto your Bench. Shuffle your deck.",
      "Attack 2: This attack does 30 damage. Put this Pokémon and all attached cards into your hand."
     ]
    }
@@ -5984,29 +6118,13 @@
    },
    "status": "drafted",
    "script": {
-    "abilities": [
-     {
-      "name": "Rock Armor",
-      "kind": "passive",
-      "cond": {
-       "thisMatches": {
-        "hasEnergy": true
-       }
-      },
-      "modifiers": [
-       {
-        "mod": "damageTaken",
-        "amount": 30
-       }
-      ]
-     }
-    ],
     "attacks": {
      "0": {
       "steps": [
        {
         "op": "mainDamage",
-        "amount": 120
+        "amount": 120,
+        "ignoreResistance": true
        }
       ]
      }
@@ -6014,17 +6132,19 @@
    },
    "verdict": "partial",
    "missing": [
-    "damage not affected by Resistance"
+    "conditional damage reduction while this Pokémon has Energy attached"
    ],
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [],
+    "l2": [
+     "\"30\" from the text is not in the render",
+     "no script for ability Rock Armor"
+    ],
     "l3": [],
     "rendered": [
-     "Ability Rock Armor: Only if this Pokémon has Energy attached. This Pokémon takes 30 less damage from attacks (after applying Weakness and Resistance).",
-     "Attack 1: This attack does 120 damage."
+     "Attack 1: This attack does 120 damage. This attack's damage isn't affected by Resistance."
     ]
    }
   },
@@ -6239,14 +6359,44 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
+    "abilities": [
+     {
+      "name": "Spike-Clad",
+      "kind": "trigger",
+      "on": "evolvedInto",
+      "optional": true,
+      "steps": [
+       {
+        "op": "choose",
+        "as": "e",
+        "from": {
+         "zone": "discard",
+         "filter": {
+          "name": "Spiky Energy"
+         }
+        },
+        "min": 0,
+        "max": 2,
+        "label": "Pilih hingga 2 Spiky Energy"
+       },
+       {
+        "op": "attach",
+        "cards": {
+         "var": "e"
+        },
+        "to": "this"
+       }
+      ]
+     }
+    ],
     "attacks": {
      "0": {
       "steps": [
        {
         "op": "select",
-        "as": "d",
+        "as": "a",
         "from": {
          "pokemon": "oppActive"
         }
@@ -6260,7 +6410,7 @@
            "times": [
             40,
             {
-             "counters": "d"
+             "counters": "a"
             }
            ]
           }
@@ -6271,21 +6421,15 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "filter cards by name (Spiky Energy)"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"2\" from the text is not in the render",
-     "text mentions discard, render doesn't",
-     "no script for ability Spike-Clad"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Ability Spike-Clad: When you play this Pokémon from your hand to evolve 1 of your Pokémon during your turn, you may use this Ability. Choose up to 2 Spiky Energy from your discard pile. Attach the chosen Spiky Energy to this Pokémon.",
      "Attack 1: Take every one of your opponent's Active Pokémon. This attack does 40 + 40 × the number of damage counters on your opponent's Active Pokémon damage."
     ]
    }
@@ -8208,7 +8352,7 @@
     ],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -8241,15 +8385,20 @@
        {
         "op": "mainDamage",
         "amount": 240
+       },
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "cantAttack",
+         "duration": "myNextTurn",
+         "attack": "Brave Slash"
+        }
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "this Pokémon can't use a specific attack next turn"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -8258,7 +8407,7 @@
     "l3": [],
     "rendered": [
      "Attack 1: This attack does 30 damage. Choose 1 of your opponent's Benched Pokémon. This attack also does 30 damage to the chosen Benched Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)",
-     "Attack 2: This attack does 240 damage."
+     "Attack 2: This attack does 240 damage. During your next turn, this Pokémon can't use Brave Slash."
     ]
    }
   },
@@ -8749,7 +8898,7 @@
    },
    "verdict": "partial",
    "missing": [
-    "damage boost for own Pokémon matching a name/tag (Hop's Pokémon)"
+    "Ability boosting damage of all your Hop's Pokémon (non-stacking)"
    ],
    "source": "llm",
    "verify": {
@@ -9070,7 +9219,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -9081,7 +9230,8 @@
        },
        {
         "op": "flip",
-        "as": "f"
+        "as": "f",
+        "count": 1
        },
        {
         "op": "if",
@@ -9094,7 +9244,8 @@
           "op": "addEffect",
           "effect": {
            "kind": "damageShield",
-           "duration": "oppNextTurn"
+           "duration": "oppNextTurn",
+           "effects": true
           }
          }
         ]
@@ -9103,10 +9254,7 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "prevent effects of attacks done to this Pokémon"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -9114,7 +9262,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 80 damage. Flip a coin. If heads: During your opponent's next turn, prevent all damage done to this Pokémon by attacks."
+     "Attack 1: This attack does 80 damage. Flip a coin. If heads: During your opponent's next turn, prevent all damage and effects of attacks done to this Pokémon."
     ]
    }
   },
@@ -10291,7 +10439,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -10299,25 +10447,42 @@
        {
         "op": "mainDamage",
         "amount": 50
+       },
+       {
+        "op": "flip",
+        "as": "f",
+        "count": 1
+       },
+       {
+        "op": "if",
+        "cond": {
+         "heads": "f",
+         "gte": 1
+        },
+        "then": [
+         {
+          "op": "addEffect",
+          "effect": {
+           "kind": "cantAttack",
+           "duration": "oppNextTurn",
+           "target": "oppActive"
+          }
+         }
+        ]
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "Defending Pokémon can't attack during opponent's next turn (coin flip)"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "text mentions coin flip, render doesn't"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 50 damage."
+     "Attack 1: This attack does 50 damage. Flip a coin. If heads: During your opponent's next turn, the Defending Pokémon can't attack."
     ]
    }
   },
@@ -10598,12 +10763,56 @@
     "aceSpec": false,
     "effect": "Search your deck for up to 2 Basic Hop's Pokémon and put them onto your Bench. Then, shuffle your deck."
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "name/tag filter (Hop's Pokémon)"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "trainer": {
+     "steps": [
+      {
+       "op": "choose",
+       "as": "f",
+       "from": {
+        "zone": "deck",
+        "filter": {
+         "category": "Pokemon",
+         "stage": "Basic",
+         "nameHas": "Hop's"
+        }
+       },
+       "min": 0,
+       "max": {
+        "min": [
+         2,
+         {
+          "benchSpace": "self"
+         }
+        ]
+       },
+       "label": "Pilih hingga 2 Pokémon Dasar Hop's"
+      },
+      {
+       "op": "move",
+       "cards": {
+        "var": "f"
+       },
+       "to": "bench"
+      },
+      {
+       "op": "shuffleDeck"
+      }
+     ]
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Trainer: Choose up to (the smallest of 2 and the open spaces on your Bench) Basic Pokémon that has \"Hop's\" in its name from your deck. Put the chosen Basic Pokémon that has \"Hop's\" in its name onto your Bench. Shuffle your deck."
+    ]
+   }
   },
   {
    "id": "sv09-148",
@@ -10619,13 +10828,36 @@
     "aceSpec": false,
     "effect": "Attacks used by the Hop's Pokémon this card is attached to cost {C} less and do 30 more damage to your opponent's Active Pokémon (before applying Weakness and Resistance)."
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
+   "status": "drafted",
+   "verdict": "partial",
    "missing": [
-    "name/tag filter (Hop's Pokémon)",
     "attack cost reduction"
    ],
-   "source": "llm"
+   "source": "llm",
+   "script": {
+    "tool": {
+     "modifiers": [
+      {
+       "mod": "damageDealt",
+       "amount": 30,
+       "if": {
+        "thisMatches": {
+         "nameHas": "Hop's"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Tool: The Pokémon this card is attached to: this Pokémon's attacks do 30 more damage to your opponent's Active Pokémon (before applying Weakness and Resistance) as long as this Pokémon has \"Hop's\" in its name."
+    ]
+   }
   },
   {
    "id": "sv09-149",
@@ -10724,8 +10956,7 @@
    "status": "unsupported",
    "verdict": "unsupported",
    "missing": [
-    "reduce Prize cards taken on Knock Out",
-    "name/tag filter (Lillie's Pokémon)"
+    "reduce Prize cards taken on Knock Out"
    ],
    "source": "llm"
   },
@@ -10743,12 +10974,33 @@
     "aceSpec": false,
     "effect": "N's Pokémon in play (both yours and your opponent's) have no Retreat Cost."
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "name/tag filter (N's Pokémon)"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "stadium": {
+     "modifiers": [
+      {
+       "to": {
+        "nameHas": "N's"
+       },
+       "mod": {
+        "mod": "retreatZero",
+        "scope": "self"
+       }
+      }
+     ]
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Stadium: Each Pokémon that has \"N's\" in its name in play (both yours and your opponent's): this Pokémon has no Retreat Cost."
+    ]
+   }
   },
   {
    "id": "sv09-153",
@@ -10764,12 +11016,61 @@
     "aceSpec": false,
     "effect": "Attach a Basic Energy card from your discard pile to 1 of your Benched N's Pokémon."
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "name/tag filter (N's Pokémon)"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "trainer": {
+     "steps": [
+      {
+       "op": "choose",
+       "as": "t",
+       "from": {
+        "pokemon": "myBench",
+        "filter": {
+         "nameHas": "N's"
+        }
+       },
+       "min": 1,
+       "max": 1,
+       "label": "Pilih Pokémon N's di Bangku"
+      },
+      {
+       "op": "choose",
+       "as": "e",
+       "from": {
+        "zone": "discard",
+        "filter": {
+         "basicEnergy": true
+        }
+       },
+       "min": 1,
+       "max": 1,
+       "label": "Pilih 1 Energi Dasar dari tumpukan buangan"
+      },
+      {
+       "op": "attach",
+       "cards": {
+        "var": "e"
+       },
+       "to": {
+        "var": "t"
+       }
+      }
+     ]
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [
+     "Item text could not run on the smoke board: N's PP Up belum bisa dipakai sekarang"
+    ],
+    "l3": [],
+    "rendered": [
+     "Trainer: Choose 1 Pokémon that has \"N's\" in its name among your Benched Pokémon. Choose 1 Basic Energy from your discard pile. Attach the chosen Basic Energy to the chosen Pokémon that has \"N's\" in its name."
+    ]
+   }
   },
   {
    "id": "sv09-154",
@@ -10785,13 +11086,33 @@
     "aceSpec": false,
     "effect": "Attacks used by Hop's Pokémon (both yours and your opponent's) do 30 more damage to the opponent's Active Pokémon (before applying Weakness and Resistance)."
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "name/tag filter (Hop's Pokémon)",
-    "stadium damage boost for both players' attackers"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "stadium": {
+     "modifiers": [
+      {
+       "to": {
+        "nameHas": "Hop's"
+       },
+       "mod": {
+        "mod": "damageDealt",
+        "amount": 30
+       }
+      }
+     ]
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Stadium: Each Pokémon that has \"Hop's\" in its name in play (both yours and your opponent's): this Pokémon's attacks do 30 more damage to your opponent's Active Pokémon (before applying Weakness and Resistance)."
+    ]
+   }
   },
   {
    "id": "sv09-156",

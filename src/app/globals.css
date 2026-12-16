@@ -213,3 +213,8 @@
   90% { opacity: 1; }
   100% { opacity: 0; }
 }
+
+/* A card that clones are still flying to (flights.ts): beats the inline styles motion projection writes. */
+[data-flying] {
+  visibility: hidden !important;
+}

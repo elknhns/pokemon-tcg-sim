@@ -49,7 +49,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "1": {
@@ -57,15 +57,20 @@
        {
         "op": "mainDamage",
         "amount": 60
+       },
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "cantAttack",
+         "duration": "myNextTurn",
+         "attack": "Slashing Strike"
+        }
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "this Pokémon can't use a specific attack next turn"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -73,7 +78,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 2: This attack does 60 damage."
+     "Attack 2: This attack does 60 damage. During your next turn, this Pokémon can't use Slashing Strike."
     ]
    }
   },
@@ -1382,12 +1387,56 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "search deck by card name"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "choose",
+        "as": "f",
+        "from": {
+         "zone": "deck",
+         "filter": {
+          "name": "Grubbin"
+         }
+        },
+        "min": 0,
+        "max": {
+         "min": [
+          2,
+          {
+           "benchSpace": "self"
+          }
+         ]
+        },
+        "label": "Pilih hingga 2 Grubbin"
+       },
+       {
+        "op": "move",
+        "cards": {
+         "var": "f"
+        },
+        "to": "bench"
+       },
+       {
+        "op": "shuffleDeck"
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: Choose up to (the smallest of 2 and the open spaces on your Bench) Grubbin from your deck. Put the chosen Grubbin onto your Bench. Shuffle your deck."
+    ]
+   }
   },
   {
    "id": "sv05-019",
@@ -2341,7 +2390,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "1": {
@@ -2349,15 +2398,20 @@
        {
         "op": "mainDamage",
         "amount": 80
+       },
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "cantAttack",
+         "duration": "myNextTurn",
+         "attack": "Flare Strike"
+        }
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "this Pokémon can't use a specific attack next turn"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -2365,7 +2419,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 2: This attack does 80 damage."
+     "Attack 2: This attack does 80 damage. During your next turn, this Pokémon can't use Flare Strike."
     ]
    }
   },
@@ -3017,7 +3071,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -3025,26 +3079,48 @@
        {
         "op": "mainDamage",
         "amount": 50
+       },
+       {
+        "op": "flip",
+        "as": "f",
+        "count": 3
+       },
+       {
+        "op": "choose",
+        "as": "c",
+        "from": {
+         "zone": "hand",
+         "who": "opp"
+        },
+        "min": {
+         "heads": "f"
+        },
+        "max": {
+         "heads": "f"
+        },
+        "random": true,
+        "label": "Kartu acak dari tangan lawan"
+       },
+       {
+        "op": "move",
+        "cards": {
+         "var": "c"
+        },
+        "to": "discard"
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "discard random cards from opponent's hand"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"3\" from the text is not in the render",
-     "text mentions discard, render doesn't"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 50 damage."
+     "Attack 1: This attack does 50 damage. Flip 3 coins. Choose the number of heads at random cards from your opponent's hand. Discard the randomly chosen cards."
     ]
    }
   },
@@ -3985,12 +4061,45 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "count Pokémon by name (Charjabug)"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "1": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": {
+         "plus": [
+          120,
+          {
+           "times": [
+            80,
+            {
+             "countPokemon": "myBench",
+             "filter": {
+              "name": "Charjabug"
+             }
+            }
+           ]
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 2: This attack does 120 + 80 × the number of Charjabug among your Benched Pokémon damage."
+    ]
+   }
   },
   {
    "id": "sv05-057",
@@ -4665,7 +4774,7 @@
    },
    "verdict": "partial",
    "missing": [
-    "reveal opponent's hand and use a Supporter found there as this attack's effect"
+    "use the effect of a Supporter card found in opponent's hand as this attack's effect"
    ],
    "source": "llm",
    "verify": {
@@ -5478,19 +5587,19 @@
     ],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
       "steps": [
        {
         "op": "flip",
-        "as": "c"
+        "as": "f"
        },
        {
         "op": "if",
         "cond": {
-         "heads": "c",
+         "heads": "f",
          "gte": 1
         },
         "then": [
@@ -5498,7 +5607,8 @@
           "op": "addEffect",
           "effect": {
            "kind": "damageShield",
-           "duration": "oppNextTurn"
+           "duration": "oppNextTurn",
+           "effects": true
           }
          }
         ]
@@ -5507,11 +5617,7 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "prevent effects of attacks done to this Pokémon"
-   ],
-   "note": "Script only prevents the damage.",
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -5519,7 +5625,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: Flip a coin. If heads: During your opponent's next turn, prevent all damage done to this Pokémon by attacks."
+     "Attack 1: Flip a coin. If heads: During your opponent's next turn, prevent all damage and effects of attacks done to this Pokémon."
     ]
    }
   },
@@ -5855,50 +5961,62 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
       "steps": [
        {
+        "op": "mainDamage",
+        "amount": 20
+       },
+       {
         "op": "choose",
-        "as": "t",
+        "as": "b",
         "from": {
          "pokemon": "oppBench"
         },
         "min": 1,
         "max": 1,
-        "label": "Pilih 1 Pokémon Bangku lawan"
-       },
-       {
-        "op": "mainDamage",
-        "amount": 20
+        "label": "Pilih 1 Pokémon di Bangku lawan"
        },
        {
         "op": "benchDamage",
         "targets": {
-         "var": "t"
+         "var": "b"
         },
         "amount": 20
+       }
+      ]
+     },
+     "1": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 120
+       },
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "cantAttack",
+         "duration": "myNextTurn",
+         "attack": "Zen Blade"
+        }
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "this Pokémon can't use this specific attack next turn"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Zen Blade"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: Choose 1 of your opponent's Benched Pokémon. This attack does 20 damage. This attack also does 20 damage to the chosen Benched Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)"
+     "Attack 1: This attack does 20 damage. Choose 1 of your opponent's Benched Pokémon. This attack also does 20 damage to the chosen Benched Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)",
+     "Attack 2: This attack does 120 damage. During your next turn, this Pokémon can't use Zen Blade."
     ]
    }
   },
@@ -5951,7 +6069,7 @@
    "status": "unsupported",
    "verdict": "unsupported",
    "missing": [
-    "look at top cards and reorder them on top of deck",
+    "look at top cards and put them back in any order",
     "track Future Supporter played this turn"
    ],
    "source": "llm"
@@ -7287,13 +7405,37 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
+   "status": "drafted",
+   "verdict": "partial",
    "missing": [
-    "compare total Energy in play (3 or more)",
-    "damage not affected by Weakness"
+    "compare total Energy in play (3 or more)"
    ],
-   "source": "llm"
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 20,
+        "ignoreWeakness": true
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [
+     "\"3\" from the text is not in the render",
+     "\"70\" from the text is not in the render"
+    ],
+    "l3": [],
+    "rendered": [
+     "Attack 1: This attack does 20 damage. This attack's damage isn't affected by Weakness."
+    ]
+   }
   },
   {
    "id": "sv05-099",
@@ -9173,7 +9315,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -9199,23 +9341,35 @@
         }
        }
       ]
+     },
+     "1": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 220
+       },
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "cantAttack",
+         "duration": "myNextTurn",
+         "attack": "Cyber Drive"
+        }
+       }
+      ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "can't use a specific attack next turn"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Cyber Drive"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 60 + 100 if there is at least 1 Pokémon that has damage counters on it among your opponent's Active Pokémon, otherwise 0 damage."
+     "Attack 1: This attack does 60 + 100 if there is at least 1 Pokémon that has damage counters on it among your opponent's Active Pokémon, otherwise 0 damage.",
+     "Attack 2: This attack does 220 damage. During your next turn, this Pokémon can't use Cyber Drive."
     ]
    }
   },
@@ -9513,7 +9667,7 @@
     ],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -9521,15 +9675,23 @@
        {
         "op": "mainDamage",
         "amount": 20
+       },
+       {
+        "op": "choose",
+        "as": "h",
+        "from": {
+         "zone": "hand",
+         "who": "opp"
+        },
+        "min": 0,
+        "max": 0,
+        "label": "Lihat tangan lawan"
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "reveal opponent's hand"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -9537,7 +9699,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 20 damage."
+     "Attack 1: This attack does 20 damage. Look at cards from your opponent's hand."
     ]
    }
   },
@@ -9673,7 +9835,7 @@
     "resistances": [],
     "retreat": 0
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "1": {
@@ -9697,7 +9859,8 @@
           "op": "addEffect",
           "effect": {
            "kind": "damageShield",
-           "duration": "oppNextTurn"
+           "duration": "oppNextTurn",
+           "effects": true
           }
          }
         ]
@@ -9706,10 +9869,7 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "prevent effects of attacks done to this Pokémon"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -9717,7 +9877,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 2: This attack does 30 damage. Flip a coin. If heads: During your opponent's next turn, prevent all damage done to this Pokémon by attacks."
+     "Attack 2: This attack does 30 damage. Flip a coin. If heads: During your opponent's next turn, prevent all damage and effects of attacks done to this Pokémon."
     ]
    }
   },
@@ -10100,8 +10260,7 @@
    "verdict": "unsupported",
    "missing": [
     "ability condition on remaining HP",
-    "evolve from deck",
-    "filter by card name"
+    "evolve from deck"
    ],
    "source": "llm"
   },
@@ -10706,12 +10865,62 @@
     "aceSpec": false,
     "effect": "Search your deck for 2 cards, shuffle your deck, then put those cards on top of it in any order."
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "put cards on top of deck in any order"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "trainer": {
+     "steps": [
+      {
+       "op": "choose",
+       "as": "f",
+       "from": {
+        "zone": "deck"
+       },
+       "min": 2,
+       "max": 2,
+       "label": "Pilih 2 kartu"
+      },
+      {
+       "op": "shuffleDeck"
+      },
+      {
+       "op": "move",
+       "cards": {
+        "var": "f"
+       },
+       "to": "deckTop"
+      },
+      {
+       "op": "choose",
+       "as": "top",
+       "from": {
+        "zone": "deckTop",
+        "count": 2
+       },
+       "min": 1,
+       "max": 1,
+       "label": "Pilih kartu yang diletakkan paling atas"
+      },
+      {
+       "op": "move",
+       "cards": {
+        "var": "top"
+       },
+       "to": "deckTop"
+      }
+     ]
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Trainer: Choose 2 cards from your deck. Shuffle your deck. Put the chosen cards on top of your deck. Choose 1 cards from the top 2 cards of your deck. Put the chosen cards on top of your deck."
+    ]
+   }
   },
   {
    "id": "sv05-146",

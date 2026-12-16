@@ -138,11 +138,55 @@
     "retreat": 1
    },
    "source": "llm",
-   "verdict": "unsupported",
-   "missing": [
-    "search deck for cards by name"
-   ],
-   "status": "unsupported"
+   "verdict": "full",
+   "status": "verified",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "choose",
+        "as": "found",
+        "from": {
+         "zone": "deck",
+         "filter": {
+          "name": "Surskit"
+         }
+        },
+        "min": 0,
+        "max": {
+         "min": [
+          2,
+          {
+           "benchSpace": "self"
+          }
+         ]
+        },
+        "label": "Pilih hingga 2 Surskit"
+       },
+       {
+        "op": "move",
+        "cards": {
+         "var": "found"
+        },
+        "to": "bench"
+       },
+       {
+        "op": "shuffleDeck"
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: Choose up to (the smallest of 2 and the open spaces on your Bench) Surskit from your deck. Put the chosen Surskit onto your Bench. Shuffle your deck."
+    ]
+   }
   },
   {
    "id": "me06-003",
@@ -195,6 +239,14 @@
        {
         "op": "mainDamage",
         "amount": 30
+       },
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "cantAttack",
+         "duration": "oppNextTurn",
+         "target": "oppActive"
+        }
        }
       ]
      }
@@ -203,8 +255,8 @@
    "source": "llm",
    "verdict": "partial",
    "missing": [
-    "defending Pokemon can't use attacks next turn",
-    "reveal bottom of deck and count Pokemon with a named attack"
+    "reveal bottom cards of own deck",
+    "count revealed Pokemon by attack name"
    ],
    "verify": {
     "l0": [],
@@ -214,7 +266,7 @@
     ],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 30 damage."
+     "Attack 1: This attack does 30 damage. During your opponent's next turn, the Defending Pokémon can't attack."
     ]
    },
    "status": "drafted"
@@ -449,7 +501,8 @@
    "source": "llm",
    "verdict": "partial",
    "missing": [
-    "reveal bottom of deck and count Pokemon with a named attack"
+    "reveal bottom cards of own deck",
+    "count revealed Pokemon by attack name"
    ],
    "verify": {
     "l0": [],
@@ -1600,12 +1653,155 @@
     "retreat": 3
    },
    "source": "llm",
-   "verdict": "unsupported",
-   "missing": [
-    "attach energy to Pokemon by name",
-    "split energy attachment between named Pokemon"
-   ],
-   "status": "unsupported"
+   "verdict": "full",
+   "status": "verified",
+   "script": {
+    "abilities": [
+     {
+      "name": "Buddy Boost",
+      "kind": "activated",
+      "cond": {
+       "all": [
+        {
+         "has": {
+          "pokemon": "myAll",
+          "filter": {
+           "name": [
+            "Electivire",
+            "Magmortar"
+           ]
+          }
+         }
+        },
+        {
+         "has": {
+          "zone": "hand",
+          "filter": {
+           "anyOf": [
+            {
+             "basicEnergy": "Fire"
+            },
+            {
+             "basicEnergy": "Lightning"
+            }
+           ]
+          }
+         }
+        }
+       ]
+      },
+      "steps": [
+       {
+        "op": "choose",
+        "as": "ef",
+        "from": {
+         "zone": "hand",
+         "filter": {
+          "basicEnergy": "Fire"
+         }
+        },
+        "min": 0,
+        "max": 1,
+        "label": "Pilih hingga 1 Energi Api Dasar"
+       },
+       {
+        "op": "if",
+        "cond": {
+         "varNotEmpty": "ef"
+        },
+        "then": [
+         {
+          "op": "choose",
+          "as": "tf",
+          "from": {
+           "pokemon": "myAll",
+           "filter": {
+            "name": [
+             "Electivire",
+             "Magmortar"
+            ]
+           }
+          },
+          "min": 1,
+          "max": 1,
+          "label": "Pasang Energi Api ke Pokémon mana?",
+          "about": {
+           "var": "ef"
+          }
+         },
+         {
+          "op": "attach",
+          "cards": {
+           "var": "ef"
+          },
+          "to": {
+           "var": "tf"
+          }
+         }
+        ]
+       },
+       {
+        "op": "choose",
+        "as": "el",
+        "from": {
+         "zone": "hand",
+         "filter": {
+          "basicEnergy": "Lightning"
+         }
+        },
+        "min": 0,
+        "max": 1,
+        "label": "Pilih hingga 1 Energi Petir Dasar"
+       },
+       {
+        "op": "if",
+        "cond": {
+         "varNotEmpty": "el"
+        },
+        "then": [
+         {
+          "op": "choose",
+          "as": "tl",
+          "from": {
+           "pokemon": "myAll",
+           "filter": {
+            "name": [
+             "Electivire",
+             "Magmortar"
+            ]
+           }
+          },
+          "min": 1,
+          "max": 1,
+          "label": "Pasang Energi Petir ke Pokémon mana?",
+          "about": {
+           "var": "el"
+          }
+         },
+         {
+          "op": "attach",
+          "cards": {
+           "var": "el"
+          },
+          "to": {
+           "var": "tl"
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Ability Buddy Boost: Once during your turn, you may use this Ability. Only if there is at least 1 Electivire or Magmortar among your Pokémon and there is at least 1 Basic Fire Energy or Basic Lightning Energy from your hand. Choose up to 1 Basic Fire Energy from your hand. If there is at least 1 of the chosen Basic Fire Energy: Choose 1 Electivire or Magmortar among your Pokémon. Attach the chosen Basic Fire Energy to the chosen Electivire or Magmortar. Choose up to 1 Basic Lightning Energy from your hand. If there is at least 1 of the chosen Basic Lightning Energy: Choose 1 Electivire or Magmortar among your Pokémon. Attach the chosen Basic Lightning Energy to the chosen Electivire or Magmortar."
+    ]
+   }
   },
   {
    "id": "me06-022",
@@ -1668,26 +1864,38 @@
         "condition": "Burned"
        }
       ]
+     },
+     "1": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 120
+       },
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "cantAttack",
+         "duration": "myNextTurn",
+         "attack": "Combustion Blast"
+        }
+       }
+      ]
      }
     }
    },
    "source": "llm",
-   "verdict": "partial",
-   "missing": [
-    "this Pokemon can't use a specific attack next turn"
-   ],
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Combustion Blast"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 30 damage. Your opponent's Active Pokémon is now Burned."
+     "Attack 1: This attack does 30 damage. Your opponent's Active Pokémon is now Burned.",
+     "Attack 2: This attack does 120 damage. During your next turn, this Pokémon can't use Combustion Blast."
     ]
    },
-   "status": "drafted"
+   "status": "verified"
   },
   {
    "id": "me06-023",
@@ -2050,34 +2258,20 @@
     "resistances": [],
     "retreat": 3
    },
-   "script": {
-    "attacks": {
-     "1": {
-      "steps": [
-       {
-        "op": "mainDamage",
-        "amount": 100
-       }
-      ]
-     }
-    }
-   },
+   "script": {},
    "source": "llm",
    "verdict": "partial",
    "missing": [
-    "check Stadium by name"
+    "check a Stadium by a word in its name"
    ],
    "verify": {
     "l0": [],
     "l1": [],
     "l2": [
-     "\"50\" from the text is not in the render",
-     "text mentions Bench, render doesn't"
+     "no script for attack Brutal Whirlpool"
     ],
     "l3": [],
-    "rendered": [
-     "Attack 2: This attack does 100 damage."
-    ]
+    "rendered": []
    },
    "status": "drafted"
   },
@@ -2819,8 +3013,7 @@
    "source": "llm",
    "verdict": "partial",
    "missing": [
-    "ignore Colorless Energy in attack costs",
-    "check named Pokemon in play"
+    "ignore Colorless Energy in attack costs when named Pokemon are in play"
    ],
    "verify": {
     "l0": [],
@@ -3189,7 +3382,8 @@
           "op": "addEffect",
           "effect": {
            "kind": "damageShield",
-           "duration": "oppNextTurn"
+           "duration": "oppNextTurn",
+           "effects": true
           }
          }
         ]
@@ -3199,20 +3393,17 @@
     }
    },
    "source": "llm",
-   "verdict": "partial",
-   "missing": [
-    "prevent effects of attacks done to this Pokemon"
-   ],
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 10 damage. Flip a coin. If heads: During your opponent's next turn, prevent all damage done to this Pokémon by attacks."
+     "Attack 1: This attack does 10 damage. Flip a coin. If heads: During your opponent's next turn, prevent all damage and effects of attacks done to this Pokémon."
     ]
    },
-   "status": "drafted"
+   "status": "verified"
   },
   {
    "id": "me06-041",
@@ -3263,33 +3454,20 @@
     ],
     "retreat": 1
    },
-   "script": {
-    "attacks": {
-     "0": {
-      "steps": [
-       {
-        "op": "mainDamage",
-        "amount": 30
-       }
-      ]
-     }
-    }
-   },
+   "script": {},
    "source": "llm",
    "verdict": "partial",
    "missing": [
-    "bonus damage if evolved from a named Pokemon this turn"
+    "bonus damage if this Pokemon evolved from a named Pokemon this turn"
    ],
    "verify": {
     "l0": [],
     "l1": [],
     "l2": [
-     "\"90\" from the text is not in the render"
+     "no script for attack Raid"
     ],
     "l3": [],
-    "rendered": [
-     "Attack 1: This attack does 30 damage."
-    ]
+    "rendered": []
    },
    "status": "drafted"
   },
@@ -3346,26 +3524,31 @@
        {
         "op": "mainDamage",
         "amount": 120
+       },
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "cantAttack",
+         "duration": "myNextTurn",
+         "attack": "Flashing Bolt"
+        }
        }
       ]
      }
     }
    },
    "source": "llm",
-   "verdict": "partial",
-   "missing": [
-    "this Pokemon can't use a specific attack next turn"
-   ],
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 2: This attack does 120 damage."
+     "Attack 2: This attack does 120 damage. During your next turn, this Pokémon can't use Flashing Bolt."
     ]
    },
-   "status": "drafted"
+   "status": "verified"
   },
   {
    "id": "me06-043",
@@ -3703,7 +3886,7 @@
    "source": "llm",
    "verdict": "partial",
    "missing": [
-    "this Pokemon can't attack unless hand size is 10 or more"
+    "this Pokemon can not attack unless hand size is 10 or more"
    ],
    "verify": {
     "l0": [],
@@ -3795,7 +3978,7 @@
    "source": "llm",
    "verdict": "partial",
    "missing": [
-    "ignore Colorless Energy in attack costs when named Pokémon are in play"
+    "ignore Colorless Energy in attack costs when named Pokemon are in play"
    ],
    "verify": {
     "l0": [],
@@ -4058,23 +4241,35 @@
     "resistances": [],
     "retreat": 4
    },
-   "script": {},
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 150,
+        "ignoreResistance": true
+       }
+      ]
+     }
+    }
+   },
    "source": "llm",
    "verdict": "partial",
    "missing": [
-    "damage reduction only while this Pokémon has full HP",
-    "attack damage ignores Resistance"
+    "damage reduction only while this Pokemon has full HP"
    ],
    "verify": {
     "l0": [],
     "l1": [],
     "l2": [
      "\"60\" from the text is not in the render",
-     "no script for ability High Density Armor",
-     "no script for attack Tough Swing"
+     "no script for ability High Density Armor"
     ],
     "l3": [],
-    "rendered": []
+    "rendered": [
+     "Attack 1: This attack does 150 damage. This attack's damage isn't affected by Resistance."
+    ]
    },
    "status": "drafted"
   },
@@ -4124,33 +4319,20 @@
     "resistances": [],
     "retreat": 4
    },
-   "script": {
-    "attacks": {
-     "1": {
-      "steps": [
-       {
-        "op": "mainDamage",
-        "amount": 100
-       }
-      ]
-     }
-    }
-   },
+   "script": {},
    "source": "llm",
    "verdict": "partial",
    "missing": [
-    "bonus damage if a Stadium with a given word in its name is in play"
+    "bonus damage if a Stadium with a word in its name is in play"
    ],
    "verify": {
     "l0": [],
     "l1": [],
     "l2": [
-     "\"170\" from the text is not in the render"
+     "no script for attack Brutal Lands"
     ],
     "l3": [],
-    "rendered": [
-     "Attack 2: This attack does 100 damage."
-    ]
+    "rendered": []
    },
    "status": "drafted"
   },
@@ -4216,7 +4398,7 @@
    "source": "llm",
    "verdict": "partial",
    "missing": [
-    "ignore Colorless Energy in attack costs when named Pokémon are in play"
+    "ignore Colorless Energy in attack costs when named Pokemon are in play"
    ],
    "verify": {
     "l0": [],
@@ -5277,16 +5459,21 @@
        {
         "op": "mainDamage",
         "amount": 210
+       },
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "cantAttack",
+         "duration": "myNextTurn",
+         "attack": "Slashing Strike"
+        }
        }
       ]
      }
     }
    },
    "source": "llm",
-   "verdict": "partial",
-   "missing": [
-    "this Pokémon can't use one specific attack next turn"
-   ],
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
@@ -5294,10 +5481,10 @@
     "l3": [],
     "rendered": [
      "Attack 1: This attack does 20 × the number of your Pokémon damage.",
-     "Attack 2: This attack does 210 damage."
+     "Attack 2: This attack does 210 damage. During your next turn, this Pokémon can't use Slashing Strike."
     ]
    },
-   "status": "drafted"
+   "status": "verified"
   },
   {
    "id": "me06-068",
@@ -5342,28 +5529,42 @@
        {
         "op": "mainDamage",
         "amount": 10
+       },
+       {
+        "op": "choose",
+        "as": "r",
+        "from": {
+         "zone": "hand",
+         "who": "opp"
+        },
+        "min": 1,
+        "max": 1,
+        "random": true,
+        "label": "Buang 1 kartu acak dari tangan lawan"
+       },
+       {
+        "op": "move",
+        "cards": {
+         "var": "r"
+        },
+        "to": "discard"
        }
       ]
      }
     }
    },
    "source": "llm",
-   "verdict": "partial",
-   "missing": [
-    "discard a random card from opponent's hand"
-   ],
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "text mentions discard, render doesn't"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 10 damage."
+     "Attack 1: This attack does 10 damage. Choose 1 at random cards from your opponent's hand. Discard the randomly chosen cards."
     ]
    },
-   "status": "drafted"
+   "status": "verified"
   },
   {
    "id": "me06-069",
@@ -6811,7 +7012,7 @@
        },
        {
         "op": "confirm",
-        "label": "Ambil kartu hingga 6 di tangan?"
+        "label": "Ambil kartu sampai 6 di tangan?"
        },
        {
         "op": "drawUntil",
@@ -6824,7 +7025,7 @@
    "source": "llm",
    "verdict": "partial",
    "missing": [
-    "ignore Colorless Energy in attack costs when named Pokémon are in play"
+    "ignore Colorless Energy in attack costs when named Pokemon are in play"
    ],
    "verify": {
     "l0": [],

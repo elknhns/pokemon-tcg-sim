@@ -3,6 +3,7 @@
  *
  *   npm run pool -- ingest [setId…]        TCGdex → cards/<set>.json (keeps drafts)
  *   npm run pool -- prompt <setId> [size]  batch prompts for undrafted cards → .cache/pool/prompts/
+ *   npm run pool -- redraft <regex> [size] partial/unsupported cards whose missing phrases match → prompts
  *   npm run pool -- check <drafts.json…>   dry run: L0–L3 on drafts, prints the render-back
  *   npm run pool -- import <drafts.json…>  accept LLM drafts, verify them, store them
  *   npm run pool -- verify [setId…]        re-run L0–L3 on every drafted card
@@ -170,7 +171,15 @@ Rules:
 - "Search your deck … Then, shuffle your deck" needs an explicit shuffleDeck step only where the examples use one.
 - Trainers that can't be played without a target are handled by the engine (a leading choose with min ≥ 1 blocks play). Don't add a cond for that.
 - verdict "full" only when every sentence of the card is expressed exactly. If any part needs a primitive that doesn't exist, use "partial" (script covers the rest) or "unsupported" (script null), and list each missing capability in "missing" as a short generic phrase, e.g. "evolve from deck", "prevent damage from Basic Pokémon next turn", "attack copies another attack". Never approximate a missing rule with the "closest" primitive: say partial instead.
-- Known gaps that look expressible but aren't: move "to": "deck" puts cards on the BOTTOM of the deck (there is no top-of-deck destination); card tags like Ancient/Future/Tera and names in filters are only what the Filter schema lists.
+- Known gaps that look expressible but aren't: card tags like Ancient/Future/Tera are only what the Filter schema lists.
+- Names: Filter "name" matches exact card names (one or a list, e.g. ["Pikachu", "Pikachu ex"]); "nameHas" matches a substring ("Team Rocket's", "Hop's", "Rotom"). Use them for search-by-name, count-by-name and "if X is in play".
+- move "to": "deck" puts cards on the BOTTOM of the deck; "deckTop" puts them on top.
+- choose: "min" may be an Amount ("discard as many Energy as heads": min = max = { heads }). "random": true picks max cards at random without asking anyone: "discard a random card from your opponent's hand". To reveal the opponent's hand, choose from { zone: "hand", who: "opp" } (the chooser sees the cards).
+- "This Pokémon can't use <attack> during your next turn" → addEffect cantAttack { duration: "myNextTurn", attack: "<exact attack name>" }. "The Defending Pokémon can't attack during your opponent's next turn" → cantAttack { duration: "oppNextTurn", target: "oppActive" }; "… your opponent flips a coin, if tails that attack does nothing" → same plus "flip": true.
+- "Prevent all effects of attacks (except damage) done to this Pokémon": passive (Ability/Tool, always on) → modifier preventAttackEffects; "during your opponent's next turn" from an attack → damageShield with "effects": true (amount 0 when only effects are prevented, N for "prevent N damage and all effects", no amount for "prevent all damage and effects"). Effects of Abilities are a different thing: still missing.
+- "The Defending Pokémon's attacks do N less damage during your opponent's next turn" → weaken. "The Defending Pokémon takes N more damage from attacks during your next turn" → vulnerable { target: "oppActive" }; "this Pokémon takes N more damage during your opponent's next turn" → vulnerable { target: "this" }.
+- mainDamage "ignoreWeakness" / "ignoreResistance": "This attack's damage isn't affected by Weakness or Resistance".
+- "Heal all damage" → heal with amount 999.
 - "confirm": answering no ends the WHOLE effect (every later step, not just the enclosing block). Only use it where "you may" covers everything after it; an optional extra in the middle of an attack (e.g. "you may do 120 more damage") can't be expressed with it: say partial.
 - Output ONLY a JSON array of these objects, nothing else.`;
 
@@ -183,15 +192,34 @@ async function prompt(setId: string, size: number) {
   const all = f.cards.filter((r) => canon.get(r.fid) === r && !r.builtin && !r.script && !r.verdict && textUnits(r.data).length);
   const todo = all.filter((r) => hasSourceText(r.data));
   if (all.length > todo.length) console.log(`skipped ${all.length - todo.length} card(s) with no text in the source: re-ingest later`);
+  await writePrompts(setId, todo, size);
+}
+
+/**
+ * Cards drafted as partial/unsupported whose `missing` phrases match
+ * `pattern` (case-insensitive): after new primitives land, these get a fresh
+ * draft. Each card carries its old phrases as a hint.
+ */
+async function redraft(pattern: string, size: number) {
+  if (!pattern) throw new Error("redraft needs a pattern for the missing phrases");
+  const re = new RegExp(pattern, "i");
+  const sets = await loadAll();
+  const todo = [...canonical(sets).values()].filter(
+    (r) => !r.builtin && r.verdict && r.verdict !== "full" && hasSourceText(r.data) && r.missing?.some((m) => re.test(m)),
+  );
+  await writePrompts("redraft", todo, size, (r) => `(previous draft was missing: ${r.missing!.join("; ")})`);
+}
+
+async function writePrompts(name: string, todo: PoolRecord[], size: number, hint?: (r: PoolRecord) => string) {
   const schema = JSON.stringify(cardScriptSchema());
   const dir = path.join(CACHE, "prompts");
   await mkdir(dir, { recursive: true });
   const files: string[] = [];
   for (let i = 0; i < todo.length; i += size) {
     const batch = todo.slice(i, i + size);
-    const cards = batch.map((r) => `### fid: ${r.fid}\n${cardText(r.data).join("\n")}`).join("\n\n");
+    const cards = batch.map((r) => [`### fid: ${r.fid}`, ...cardText(r.data), ...(hint ? [hint(r)] : [])].join("\n")).join("\n\n");
     const body = `${INSTRUCTIONS}\n\n## JSON Schema (CardScript)\n\n${schema}\n\n## Examples (hand-written, verified)\n\n${goldenBlock()}\n\n## Cards to translate (${batch.length})\n\n${cards}\n`;
-    const file = path.join(dir, `${setId}-${String(i / size + 1).padStart(2, "0")}.md`);
+    const file = path.join(dir, `${name}-${String(i / size + 1).padStart(2, "0")}.md`);
     await writeFile(file, body);
     files.push(file);
   }
@@ -438,13 +466,14 @@ async function main() {
   const [cmd, ...args] = process.argv.slice(2);
   if (cmd === "ingest") return ingest(args.length ? args : DEFAULT_SETS);
   if (cmd === "prompt") return prompt(args[0], Number(args[1] ?? 25));
+  if (cmd === "redraft") return redraft(args[0], Number(args[1] ?? 25));
   if (cmd === "import") return importDrafts(args);
   if (cmd === "check") return checkDrafts(args);
   if (cmd === "verify") return verifyCmd(args);
   if (cmd === "report") return report();
   if (cmd === "review") return review(args[0], args[1], args.slice(2));
   if (cmd === "pack") return pack();
-  console.log("usage: npm run pool -- ingest [set…] | prompt <set> [size] | check <file…> | import <file…> | verify [set…] | review <fid> approve|reject <need…> | report | pack");
+  console.log("usage: npm run pool -- ingest [set…] | prompt <set> [size] | redraft <pattern> [size] | check <file…> | import <file…> | verify [set…] | review <fid> approve|reject <need…> | report | pack");
   process.exit(1);
 }
 

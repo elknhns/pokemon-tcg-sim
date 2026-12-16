@@ -402,7 +402,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -424,29 +424,38 @@
       "steps": [
        {
         "op": "mainDamage",
-        "amount": 100
+        "amount": {
+         "plus": [
+          100,
+          {
+           "ifThen": {
+            "has": {
+             "zone": "discard",
+             "filter": {
+              "name": "Rosa's Encouragement"
+             }
+            }
+           },
+           "then": 150,
+           "else": 0
+          }
+         ]
+        }
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "condition on a named card being in the discard pile"
-   ],
-   "note": "Solar Coiling bonus 150 needs a card-name check",
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"150\" from the text is not in the render",
-     "text mentions discard, render doesn't"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
      "Attack 1: This attack does 20 × the number of your Pokémon damage.",
-     "Attack 2: This attack does 100 damage."
+     "Attack 2: This attack does 100 + 150 if there is at least 1 Rosa's Encouragement from your discard pile, otherwise 0 damage."
     ]
    }
   },
@@ -524,14 +533,15 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
       "steps": [
        {
         "op": "flip",
-        "as": "f"
+        "as": "f",
+        "count": 1
        },
        {
         "op": "if",
@@ -544,7 +554,8 @@
           "op": "addEffect",
           "effect": {
            "kind": "damageShield",
-           "duration": "oppNextTurn"
+           "duration": "oppNextTurn",
+           "effects": true
           }
          }
         ]
@@ -553,11 +564,7 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "prevent effects of attacks done to this Pokémon"
-   ],
-   "note": "only damage prevention is expressed",
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -565,7 +572,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: Flip a coin. If heads: During your opponent's next turn, prevent all damage done to this Pokémon by attacks."
+     "Attack 1: Flip a coin. If heads: During your opponent's next turn, prevent all damage and effects of attacks done to this Pokémon."
     ]
    }
   },
@@ -1044,24 +1051,61 @@
     ],
     "retreat": 1
    },
-   "status": "drafted",
-   "script": {},
-   "verdict": "partial",
-   "missing": [
-    "discard a random card from opponent's hand"
-   ],
-   "note": "Sky Hunt needs random hand discard",
+   "status": "verified",
+   "script": {
+    "abilities": [
+     {
+      "name": "Sky Hunt",
+      "kind": "activated",
+      "steps": [
+       {
+        "op": "flip",
+        "as": "f",
+        "count": 1
+       },
+       {
+        "op": "if",
+        "cond": {
+         "heads": "f",
+         "gte": 1
+        },
+        "then": [
+         {
+          "op": "choose",
+          "as": "r",
+          "from": {
+           "zone": "hand",
+           "who": "opp"
+          },
+          "min": 1,
+          "max": 1,
+          "random": true,
+          "label": "Kartu acak dari tangan lawan"
+         },
+         {
+          "op": "move",
+          "cards": {
+           "var": "r"
+          },
+          "to": "discard",
+          "who": "opp"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "text mentions coin flip, render doesn't",
-     "text mentions discard, render doesn't",
-     "no script for ability Sky Hunt"
-    ],
+    "l2": [],
     "l3": [],
-    "rendered": []
+    "rendered": [
+     "Ability Sky Hunt: Once during your turn, you may use this Ability. Flip a coin. If heads: Choose 1 at random cards from your opponent's hand. Discard the randomly chosen cards."
+    ]
    }
   },
   {
@@ -1594,7 +1638,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -1611,7 +1655,7 @@
         },
         "min": 1,
         "max": 1,
-        "label": "Pilih 1 Pokémon Bangku lawan"
+        "label": "Pilih 1 Pokémon di Bangku lawan"
        },
        {
         "op": "benchDamage",
@@ -1626,17 +1670,16 @@
       "steps": [
        {
         "op": "mainDamage",
-        "amount": 210
+        "amount": 210,
+        "ignoreWeakness": true,
+        "ignoreResistance": true,
+        "ignoreDefenderEffects": true
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "attack damage ignores Weakness and Resistance"
-   ],
-   "note": "Nebula Beam: ignoreDefenderEffects does not cover Weakness/Resistance, so not used",
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -1645,7 +1688,7 @@
     "l3": [],
     "rendered": [
      "Attack 1: This attack does 120 damage. Choose 1 of your opponent's Benched Pokémon. This attack also does 50 damage to the chosen Benched Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)",
-     "Attack 2: This attack does 210 damage."
+     "Attack 2: This attack does 210 damage. This attack's damage isn't affected by any effects on your opponent's Active Pokémon. This attack's damage isn't affected by Weakness or Resistance."
     ]
    }
   },
@@ -1867,24 +1910,43 @@
     "retreat": 3
    },
    "status": "drafted",
-   "script": {},
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 150
+       },
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "cantAttack",
+         "duration": "oppNextTurn",
+         "target": "oppActive"
+        }
+       }
+      ]
+     }
+    }
+   },
    "verdict": "partial",
    "missing": [
-    "damage reduction for all own Pokémon with Water Energy attached",
-    "Defending Pokémon can't use attacks next turn"
+    "damage reduction for all own Pokémon with a given Energy attached (passive affecting other Pokémon)"
    ],
-   "note": "Tundra Wall and Freezing Chill effect not expressible",
+   "note": "Tundra Wall omitted",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
     "l2": [
      "\"50\" from the text is not in the render",
-     "no script for ability Tundra Wall",
-     "no script for attack Freezing Chill"
+     "no script for ability Tundra Wall"
     ],
     "l3": [],
-    "rendered": []
+    "rendered": [
+     "Attack 1: This attack does 150 damage. During your opponent's next turn, the Defending Pokémon can't attack."
+    ]
    }
   },
   {
@@ -3230,23 +3292,11 @@
     "resistances": [],
     "retreat": 4
    },
-   "status": "drafted",
-   "script": {
-    "attacks": {
-     "0": {
-      "steps": [
-       {
-        "op": "mainDamage",
-        "amount": 80
-       }
-      ]
-     }
-    }
-   },
-   "verdict": "partial",
+   "status": "unsupported",
+   "verdict": "unsupported",
    "missing": [
-    "condition on a named Supporter played from hand this turn",
-    "discard top cards of opponent's deck"
+    "condition: played a named Supporter from hand this turn",
+    "discard top cards of the opponent's deck"
    ],
    "source": "llm",
    "verify": {
@@ -3260,7 +3310,8 @@
     "rendered": [
      "Attack 1: This attack does 80 damage."
     ]
-   }
+   },
+   "note": "Twister Spewing"
   },
   {
    "id": "me03-041",
@@ -3309,9 +3360,18 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 50,
+        "ignoreResistance": true
+       }
+      ]
+     },
      "1": {
       "steps": [
        {
@@ -3326,7 +3386,7 @@
         },
         "min": 1,
         "max": 1,
-        "label": "Pilih 1 Energi"
+        "label": "Pilih 1 Energi untuk diambil ke tangan"
        },
        {
         "op": "move",
@@ -3339,20 +3399,15 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "attack damage ignores Resistance"
-   ],
-   "note": "Rock Tumble printed damage only",
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Rock Tumble"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Attack 1: This attack does 50 damage. This attack's damage isn't affected by Resistance.",
      "Attack 2: This attack does 120 damage. Choose 1 Energy attached to this Pokémon. Put the chosen Energy into your hand."
     ]
    }
@@ -4335,6 +4390,14 @@
        {
         "op": "mainDamage",
         "amount": 210
+       },
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "cantAttack",
+         "duration": "myNextTurn",
+         "attack": "Dark Strike"
+        }
        }
       ]
      }
@@ -4342,8 +4405,7 @@
    },
    "verdict": "partial",
    "missing": [
-    "knock out every opponent Pokémon with remaining HP at or below a threshold",
-    "this Pokémon can't use a specific attack next turn"
+    "knock out every opponent Pokémon with remaining HP at or below a threshold"
    ],
    "source": "llm",
    "verify": {
@@ -4354,9 +4416,10 @@
     ],
     "l3": [],
     "rendered": [
-     "Attack 2: This attack does 210 damage."
+     "Attack 2: This attack does 210 damage. During your next turn, this Pokémon can't use Dark Strike."
     ]
-   }
+   },
+   "note": "Soul Destroyer omitted"
   },
   {
    "id": "me03-054",
@@ -4669,13 +4732,54 @@
     ],
     "retreat": 2
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "filter cards by name (Honedge, Doublade, Aegislash)",
-    "reveal any number of cards from hand and count them"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "choose",
+        "as": "c",
+        "from": {
+         "zone": "hand",
+         "filter": {
+          "name": [
+           "Honedge",
+           "Doublade",
+           "Aegislash"
+          ]
+         }
+        },
+        "min": 0,
+        "max": 99,
+        "label": "Tunjukkan Honedge, Doublade, Aegislash dari tangan"
+       },
+       {
+        "op": "mainDamage",
+        "amount": {
+         "times": [
+          60,
+          {
+           "count": "c"
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: Choose any number of Honedge or Doublade or Aegislash from your hand. This attack does 60 × the number of the chosen Honedge or Doublade or Aegislash damage."
+    ]
+   }
   },
   {
    "id": "me03-058",
@@ -4959,7 +5063,7 @@
    "verdict": "partial",
    "missing": [
     "discard all Pokémon Tools from the opponent's Active Pokémon",
-    "count damage counters on Benched Pokémon by card name"
+    "sum damage counters over several Pokémon (Benched Rattata)"
    ],
    "source": "llm",
    "verify": {
@@ -4973,7 +5077,8 @@
     "rendered": [
      "Attack 1: This attack does 20 damage."
     ]
-   }
+   },
+   "note": "both attack effects omitted"
   },
   {
    "id": "me03-062",
@@ -5347,12 +5452,81 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "discard random cards from the opponent's hand down to a target size"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "select",
+        "as": "h",
+        "from": {
+         "zone": "hand",
+         "who": "opp"
+        }
+       },
+       {
+        "op": "choose",
+        "as": "r",
+        "from": {
+         "var": "h"
+        },
+        "min": {
+         "ifThen": {
+          "handCount": "opp",
+          "gte": 6
+         },
+         "then": {
+          "plus": [
+           {
+            "count": "h"
+           },
+           -5
+          ]
+         },
+         "else": 0
+        },
+        "max": {
+         "ifThen": {
+          "handCount": "opp",
+          "gte": 6
+         },
+         "then": {
+          "plus": [
+           {
+            "count": "h"
+           },
+           -5
+          ]
+         },
+         "else": 0
+        },
+        "random": true,
+        "label": "Kartu acak dari tangan lawan"
+       },
+       {
+        "op": "move",
+        "cards": {
+         "var": "r"
+        },
+        "to": "discard",
+        "who": "opp"
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: Take every one cards from your opponent's hand. Choose the number of cards from your opponent's hand + -5 if your opponent has at least 6 other cards in hand, otherwise 0 at random cards from your opponent's hand. Discard the randomly chosen cards from your opponent's hand."
+    ]
+   }
   },
   {
    "id": "me03-068",
