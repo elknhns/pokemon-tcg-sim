@@ -1,0 +1,135 @@
+"use client";
+/**
+ * An attack is called before it plays: the attacking Pokémon's card lifts off its spot to the
+ * centre of the screen with the attack's name under it, then slams back down (the board shakes),
+ * and only then do its coin flips, its hit (AttackFx) and its Knock Outs play.
+ */
+import { motion, useReducedMotion } from "motion/react";
+import { useEffect, useRef, useState } from "react";
+import type { LogEntry } from "@/client/net/room-client";
+import type { PlayerId } from "@/engine";
+import { idName } from "../card-text";
+import { CardFace } from "./CardFace";
+import { hold, release } from "./flights";
+import { topUid } from "./model";
+import { shake } from "./shake";
+
+/** Card to the centre. */
+const LIFT = 340;
+/** At the centre, with the name. */
+const HOLD = 800;
+/** Back down onto its spot. */
+const SLAM = 190;
+/** A beat after it lands (the shake), before the attack's own effects. */
+const SETTLE = 220;
+/** The whole call: everything else in the attack's update waits this long. */
+export const CALL_MS = LIFT + HOLD + SLAM + SETTLE;
+/** Card height / width. */
+const CARD_H = 88 / 63;
+
+export interface CallBatch { at: number; player: PlayerId; pokemon: string; name: string; key: string | null }
+
+/** The attack declared in this update, if any. */
+export function callBatch(log: LogEntry[], version: number): CallBatch | null {
+  const x = log.find((y) => y.v.version === version && y.e.t === "attack");
+  if (!x || x.e.t !== "attack") return null;
+  const e = x.e;
+  const view = x.prev ?? x.v;
+  const mon = [view.players[e.player].active, ...view.players[e.player].bench].find((m) => m?.id === e.pokemon);
+  return { at: version, player: e.player, pokemon: e.pokemon, name: e.name, key: mon ? view.cards[topUid(mon)] ?? null : null };
+}
+
+/** How long an update's attack call holds the rest of it back. */
+export const callLead = (here: LogEntry[]) => (here.some((x) => x.e.t === "attack") ? CALL_MS : 0);
+
+type Box = { x: number; y: number; w: number; h: number };
+
+export function AttackCall({ b, mine, who, onEnd }: { b: CallBatch; mine: boolean; who: string; onEnd: () => void }) {
+  const reduce = useReducedMotion();
+  // Everything starts together, once the slot is measured (a card that mounts a render later runs behind the rest).
+  // `slot` null: no card to lift (reduced motion, or it isn't on the board), only the name shows.
+  const [geo, setGeo] = useState<{ slot: Box | null } | null>(null);
+  const slotEl = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    // Measured on the next frame, once the board has its new layout.
+    const id = requestAnimationFrame(() => {
+      const el = document.querySelector<HTMLElement>(`[data-mon="${b.pokemon}"]`);
+      const r = el?.getBoundingClientRect();
+      if (!el || !r?.width || reduce) return setGeo({ slot: null });
+      // The real card leaves its spot while the copy is up (counted, so a card flight on it doesn't show it early).
+      hold(el);
+      slotEl.current = el;
+      setGeo({ slot: { x: r.left, y: r.top, w: r.width, h: r.height } });
+    });
+    return () => {
+      cancelAnimationFrame(id);
+      if (slotEl.current) release(slotEl.current);
+      slotEl.current = null;
+    };
+  }, [b, reduce]);
+
+  // It lands: the real card is back and the board jolts.
+  const land = () => {
+    if (slotEl.current) release(slotEl.current);
+    slotEl.current = null;
+    shake("soft");
+  };
+
+  const vw = typeof window === "undefined" ? 400 : window.innerWidth, vh = typeof window === "undefined" ? 800 : window.innerHeight;
+  // Big: the Active spot is near the middle already, so the lift reads as the card growing toward you.
+  const W = Math.min(vw * 0.62, vh * 0.4, 290);
+  const total = CALL_MS / 1000;
+  const t = (ms: number) => ms / CALL_MS;
+  const times = [0, t(LIFT), t(LIFT + HOLD), t(LIFT + HOLD + SLAM), 1];
+  const caption = `${mine ? "Kamu" : who} menyerang dengan`;
+  if (!geo) return null;
+  const { slot } = geo;
+
+  return (
+    <div aria-live="polite" className="pointer-events-none fixed inset-0 z-[58]">
+      <motion.div className="absolute inset-0 bg-black" initial={{ opacity: 0 }}
+        animate={{ opacity: [0, 0.5, 0.5, 0, 0] }} transition={{ duration: total, times }} />
+      {slot && b.key && (() => {
+        const k = W / slot.w;
+        const h = slot.w * CARD_H;
+        const y0 = slot.y + (slot.h - h) / 2;
+        const tx = (vw - W) / 2 - slot.x, ty = (vh - W * CARD_H) / 2 - 36 - y0;
+        return (
+          <motion.div className="absolute" style={{ left: slot.x, top: y0, width: slot.w, transformOrigin: "0 0" }}
+            initial={{ x: 0, y: 0, scale: 1 }}
+            animate={{ x: [0, tx, tx, 0, 0], y: [0, ty, ty - 6, 0, 0], scale: [1, k, k * 1.03, 1, 1] }}
+            transition={{ duration: total, times, ease: ["easeOut", "easeInOut", "easeIn", "linear"] }}>
+            <motion.div className="rounded-[5%]" animate={{ boxShadow: ["0 6px 14px rgba(0,0,0,.5)", "0 0 40px 10px rgba(245,196,67,.55)", "0 0 40px 10px rgba(245,196,67,.55)", "0 6px 14px rgba(0,0,0,.5)", "0 6px 14px rgba(0,0,0,.5)"] }}
+              transition={{ duration: total, times }}>
+              <CardFace cardKey={b.key} width="100%" big />
+            </motion.div>
+            <Lander at={(LIFT + HOLD + SLAM) / 1000} onLand={land} />
+          </motion.div>
+        );
+      })()}
+      <Lander at={total} onLand={onEnd} />
+      {/* The attack's name, under the card while it's up. */}
+      <motion.div className="absolute left-1/2 flex -translate-x-1/2 flex-col items-center gap-1 text-center"
+        style={{ top: `calc(50% + ${(W * CARD_H) / 2 - 36 + 14}px)` }}
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: [0, 1, 1, 0, 0], y: [10, 0, 0, -4, -4] }}
+        transition={{ duration: total, times }}>
+        <span className="text-xs font-semibold text-slate-200 drop-shadow">{caption}</span>
+        <span className="rounded-full bg-[#F5C443] px-5 py-1.5 font-[family-name:var(--font-dmg)] text-xl font-bold whitespace-nowrap text-[#1A1404] shadow-[0_6px_20px_rgba(0,0,0,.6)]">
+          {idName(b.name)}
+        </span>
+      </motion.div>
+    </div>
+  );
+}
+
+/** Calls `onLand` when the slam lands: an animation of nothing, so it keeps time with the card's (a stalled page delays both). */
+function Lander({ at, onLand }: { at: number; onLand: () => void }) {
+  const done = useRef(false);
+  return (
+    <motion.span aria-hidden className="absolute" initial={{ opacity: 0 }} animate={{ opacity: 0.001 }}
+      transition={{ duration: 0.01, delay: at }}
+      onAnimationComplete={() => { if (!done.current) { done.current = true; onLand(); } }} />
+  );
+}

@@ -16,6 +16,8 @@ import { idName } from "../card-text";
 import { tossMs } from "./CoinTossHost";
 import { monData } from "./model";
 import { StrikeSpot, TOOL_SPOT_MS } from "./AbilitySpot";
+import { CALL_MS } from "./AttackCall";
+import { shake } from "./shake";
 
 /** From the effect's start to the hit. */
 export const IMPACT_MS = 380;
@@ -28,7 +30,7 @@ export interface AttackBatch {
   from: string;
   type: EnergyType;
   targets: string[];
-  /** Coin flips for the attack play first. */
+  /** The attack's call (AttackCall) and its coin flips play first. */
   delay: number;
   /**
    * Damage that strikes back at the attacker (Punk Helmet): not the attack's own, so it gets its own
@@ -79,7 +81,9 @@ export function attackBatch(log: LogEntry[], version: number): AttackBatch | nul
   }
   if (!targets.length) return null;
   const flips = here.filter((x) => x.e.t === "coin" && x.e.player === a.player).length;
-  return { at: version, from: a.pokemon, type: monData(view, mon).types[0] ?? "Colorless", targets, delay: flips ? tossMs(flips) : 0, counters };
+  // Called in this update (not one before, where it stopped to ask something first): the call plays before it.
+  const lead = ai >= 0 ? CALL_MS : 0;
+  return { at: version, from: a.pokemon, type: monData(view, mon).types[0] ?? "Colorless", targets, delay: lead + (flips ? tossMs(flips) : 0), counters };
 }
 
 type Impact = "burst" | "splash" | "rings" | "claw" | "void" | "bolt" | "star";
@@ -124,7 +128,9 @@ export function AttackFx({ b }: { b: AttackBatch }) {
         }),
       });
     });
-    return () => cancelAnimationFrame(id);
+    // The board jolts with the hit.
+    const jolt = setTimeout(() => shake("hard"), b.delay + IMPACT_MS);
+    return () => { cancelAnimationFrame(id); clearTimeout(jolt); };
   }, [b]);
   if (!geo || reduce) return null;
   const st = STYLE[b.type];

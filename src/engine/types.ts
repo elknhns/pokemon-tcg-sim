@@ -117,7 +117,7 @@ export interface Frame {
 
 export type Phase = "chooseFirst" | "setup" | "playing" | "finished";
 
-export type WinReason = "prizes" | "noPokemon" | "deckOut" | "concede";
+export type WinReason = "prizes" | "noPokemon" | "deckOut" | "concede" | "timeout";
 
 /** A decision the engine is waiting on. Only the named player may resolve it. */
 export type Prompt =
@@ -198,7 +198,8 @@ export type Action =
   | { type: "attack"; index: number }
   | { type: "endTurn" }
   | { type: "resolvePrompt"; promptId: number; choice: PromptChoice }
-  | { type: "concede" };
+  /** Give up. `timeout` is set only by the server when a player's clock runs out. */
+  | { type: "concede"; timeout?: true };
 
 export type GameEvent =
   | { t: "coin"; player: PlayerId; heads: boolean; reason: string }

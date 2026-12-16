@@ -1,0 +1,602 @@
+{
+ "code": "MATH",
+ "cards": [
+  {
+   "id": 19026,
+   "product": "MATH",
+   "name": "Munkidori",
+   "kind": "basic",
+   "hp": 110,
+   "types": [
+    "Psychic"
+   ],
+   "skills": [
+    {
+     "name": "Adrenaline Brain",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Dapat digunakan 1 kali pada giliran sendiri jika Pokémon ini mengenakan Energi {Kegelapan}. Pilih paling banyak 3 Token Kerusakan yang dimiliki 1 Pokémon di Arena sendiri, lalu pindahkan ke 1 Pokémon di Arena lawan."
+    },
+    {
+     "name": "Psychotrip",
+     "ability": false,
+     "cost": [
+      "Psychic",
+      "Colorless"
+     ],
+     "damage": "60",
+     "effect": "Ubah kondisi Pokémon Bertarung lawan menjadi Pusing."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Darkness",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Fighting",
+     "value": "-30"
+    }
+   ],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "001/020",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019026.png"
+  },
+  {
+   "id": 19027,
+   "product": "MATH",
+   "name": "Carvanha",
+   "kind": "basic",
+   "hp": 70,
+   "types": [
+    "Darkness"
+   ],
+   "skills": [
+    {
+     "name": "Menyerang",
+     "ability": false,
+     "cost": [
+      "Darkness"
+     ],
+     "damage": "30",
+     "effect": "Pokémon ini juga menerima kerusakan sejumlah 10."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Grass",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "I",
+   "collector": "002/020",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019027.png"
+  },
+  {
+   "id": 19028,
+   "product": "MATH",
+   "name": "Mega Sharpedo ex",
+   "kind": "Stage 1",
+   "hp": 330,
+   "types": [
+    "Darkness"
+   ],
+   "skills": [
+    {
+     "name": "Taring Rakus",
+     "ability": false,
+     "cost": [
+      "Darkness"
+     ],
+     "damage": "70",
+     "effect": "Ambil 2 kartu dari atas Deck sendiri."
+    },
+    {
+     "name": "Hungry Jaw",
+     "ability": false,
+     "cost": [
+      "Darkness",
+      "Darkness"
+     ],
+     "damage": "120+",
+     "effect": "Jika Pokémon ini memiliki Token Kerusakan, kerusakan yang diberikan bertambah sejumlah 150."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Grass",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 0,
+   "mark": "I",
+   "collector": "003/020",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019028.png"
+  },
+  {
+   "id": 19029,
+   "product": "MATH",
+   "name": "Seviper",
+   "kind": "basic",
+   "hp": 120,
+   "types": [
+    "Darkness"
+   ],
+   "skills": [
+    {
+     "name": "Excite Power",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Jika ada Pokémon Evolusi Mega {ex} tipe {Kegelapan} di Arena sendiri, kerusakan akibat serangan yang digunakan oleh Pokémon ini kepada Pokémon Bertarung lawan bertambah sejumlah 120."
+    },
+    {
+     "name": "Taring Hitam Kelam",
+     "ability": false,
+     "cost": [
+      "Darkness",
+      "Darkness",
+      "Darkness"
+     ],
+     "damage": "120",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "I",
+   "collector": "004/020",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019029.png"
+  },
+  {
+   "id": 19030,
+   "product": "MATH",
+   "name": "Toxel",
+   "kind": "basic",
+   "hp": 70,
+   "types": [
+    "Darkness"
+   ],
+   "skills": [
+    {
+     "name": "Memanggil Teman",
+     "ability": false,
+     "cost": [
+      "Darkness"
+     ],
+     "damage": "",
+     "effect": "Pilih paling banyak 2 lembar Pokémon Basic dari Deck sendiri, lalu masukkan ke Cadangan. Kemudian, kocok Deck."
+    },
+    {
+     "name": "Tendangan Nakal",
+     "ability": false,
+     "cost": [
+      "Darkness",
+      "Colorless"
+     ],
+     "damage": "20",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "I",
+   "collector": "005/020",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019030.png"
+  },
+  {
+   "id": 19031,
+   "product": "MATH",
+   "name": "Toxtricity",
+   "kind": "Stage 1",
+   "hp": 140,
+   "types": [
+    "Darkness"
+   ],
+   "skills": [
+    {
+     "name": "Bad Upper",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Dapat digunakan 1 kali pada giliran sendiri. Pilih 1 lembar Energi Dasar {Kegelapan} dari Deck sendiri, lalu kenakan pada Pokémon {Kegelapan} di Cadangan. Kemudian, kocok Deck. Setelah itu, letakkan 2 Token Kerusakan pada Pokémon yang telah dikenakan Energi tersebut."
+    },
+    {
+     "name": "Menepuk",
+     "ability": false,
+     "cost": [
+      "Darkness",
+      "Darkness",
+      "Colorless"
+     ],
+     "damage": "100",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "I",
+   "collector": "006/020",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019031.png"
+  },
+  {
+   "id": 19032,
+   "product": "MATH",
+   "name": "Fezandipiti ex",
+   "kind": "basic",
+   "hp": 210,
+   "types": [
+    "Darkness"
+   ],
+   "skills": [
+    {
+     "name": "Kesempatan dalam Kesempitan",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Dapat digunakan 1 kali pada giliran sendiri jika pada giliran lawan sebelumnya, ada Pokémon sendiri yang KO. Ambil 3 kartu dari atas Deck sendiri. Jika pada giliran ini, Kesempatan dalam Kesempitan lainnya telah digunakan, Ability ini tidak dapat digunakan."
+    },
+    {
+     "name": "Cruel Arrow",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "",
+     "effect": "Serangan ini memberikan kerusakan sejumlah 100 kepada 1 Pokémon lawan. [Kelemahan dan Resistansi Pokémon Cadangan tidak mempengaruhi jumlah kerusakan.]"
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "007/020",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019032.png"
+  },
+  {
+   "id": 19033,
+   "product": "MATH",
+   "name": "Pecharunt ex",
+   "kind": "basic",
+   "hp": 190,
+   "types": [
+    "Darkness"
+   ],
+   "skills": [
+    {
+     "name": "Rantai Dominasi",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Dapat digunakan 1 kali pada giliran sendiri. Pilih 1 Pokémon {Kegelapan} (selain Pecharunt {ex}) di Cadangan sendiri, lalu tukar dengan Pokémon Bertarung. Setelah itu, ubah kondisi Pokémon Bertarung yang baru menjadi Racun. Jika pada giliran ini, Rantai Dominasi lainnya telah digunakan, Ability ini tidak dapat digunakan."
+    },
+    {
+     "name": "Ledakan Marah-marah",
+     "ability": false,
+     "cost": [
+      "Darkness",
+      "Darkness"
+     ],
+     "damage": "60×",
+     "effect": "Serangan ini memberikan kerusakan sejumlah 60 untuk tiap lembar Kartu Point yang telah diambil lawan."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "008/020",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019033.png"
+  },
+  {
+   "id": 19034,
+   "product": "MATH",
+   "name": "Kartu Merah Spesial",
+   "kind": "Item",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Kartu ini hanya dapat digunakan saat sisa Kartu Point lawan adalah 3 lembar atau kurang.\nLawan mengocok semua Kartu Pegangannya dengan sisi depan menghadap ke bawah, lalu mengembalikannya ke bawah Deck. Setelah itu, lawan mengambil 3 kartu dari atas Deck."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "J",
+   "collector": "009/020",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019034.png"
+  },
+  {
+   "id": 19035,
+   "product": "MATH",
+   "name": "Poffin Bersahabat",
+   "kind": "Item",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Pilih paling banyak 2 lembar Pokémon Basic dengan HP 70 atau kurang dari Deck sendiri, lalu masukkan ke Cadangan. Kemudian, kocok Deck."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "H",
+   "collector": "010/020",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019035.png"
+  },
+  {
+   "id": 19036,
+   "product": "MATH",
+   "name": "Bola Ultra",
+   "kind": "Item",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Kartu ini dapat digunakan jika pemain membuang 2 lembar Kartu Pegangan sendiri ke Trash.\nPilih 1 lembar Pokémon dari Deck sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan. Kemudian, kocok Deck."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "I",
+   "collector": "011/020",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019036.png"
+  },
+  {
+   "id": 19037,
+   "product": "MATH",
+   "name": "Prime Catcher",
+   "kind": "Item",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Pilih 1 Pokémon Cadangan lawan, lalu tukar dengan Pokémon Bertarung. Setelah itu, tukar Pokémon Bertarung sendiri dengan Pokémon Cadangan."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "H",
+   "collector": "012/020",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019037.png"
+  },
+  {
+   "id": 19038,
+   "product": "MATH",
+   "name": "PokéPad",
+   "kind": "Item",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Pilih 1 lembar Pokémon (selain Pokémon yang memiliki Peraturan) dari Deck sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan. Kemudian, kocok Deck."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "J",
+   "collector": "013/020",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019038.png"
+  },
+  {
+   "id": 19039,
+   "product": "MATH",
+   "name": "Tandu Malam",
+   "kind": "Item",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Pilih 1 lembar Pokémon atau Energi Dasar dari Trash sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "H",
+   "collector": "014/020",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019039.png"
+  },
+  {
+   "id": 19040,
+   "product": "MATH",
+   "name": "Helm Punk",
+   "kind": "Pokémon Tool",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Saat Pokémon {Kegelapan} yang mengenakan kartu ini ada di Arena Bertarung dan menerima kerusakan akibat serangan dari Pokémon lawan, letakkan 4 Token Kerusakan pada Pokémon yang telah menggunakan serangan."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "I",
+   "collector": "015/020",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019040.png"
+  },
+  {
+   "id": 19041,
+   "product": "MATH",
+   "name": "Balon",
+   "kind": "Pokémon Tool",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Energi yang dibutuhkan oleh Pokémon yang mengenakan kartu ini untuk Mundur berkurang 2."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "I",
+   "collector": "016/020",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019041.png"
+  },
+  {
+   "id": 19042,
+   "product": "MATH",
+   "name": "Semangat Tarung Iris",
+   "kind": "Supporter",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Kartu ini dapat digunakan jika pemain membuang 1 lembar Kartu Pegangan sendiri ke Trash.\nAmbil kartu dari atas Deck hingga jumlah Kartu Pegangan sendiri menjadi 6 lembar."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "I",
+   "collector": "017/020",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019042.png"
+  },
+  {
+   "id": 19043,
+   "product": "MATH",
+   "name": "Hilda",
+   "kind": "Supporter",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Pilih Pokémon Evolusi dan Energi masing-masing 1 lembar dari Deck sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan. Kemudian, kocok Deck."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "I",
+   "collector": "018/020",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019043.png"
+  },
+  {
+   "id": 19044,
+   "product": "MATH",
+   "name": "Perintah Bos (Corvin)",
+   "kind": "Supporter",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Pilih 1 Pokémon Cadangan lawan, lalu tukar dengan Pokémon Bertarung."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "I",
+   "collector": "019/020",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019044.png"
+  },
+  {
+   "id": 19045,
+   "product": "MATH",
+   "name": "Ketetapan Hati Lillie",
+   "kind": "Supporter",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Kocok kembali semua Kartu Pegangan sendiri ke Deck. Setelah itu, ambil 6 kartu dari atas Deck. Jika sisa Kartu Point sendiri adalah 6 lembar, jumlah kartu yang diambil menjadi 8 lembar."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "I",
+   "collector": "020/020",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019045.png"
+  },
+  {
+   "id": 19046,
+   "product": "MATH",
+   "name": "Energi Dasar {Kegelapan}",
+   "kind": "Energi Dasar",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": ""
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "J",
+   "collector": "DAR",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00019046.png"
+  }
+ ]
+}

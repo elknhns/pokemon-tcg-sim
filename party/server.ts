@@ -6,16 +6,20 @@
  * that isn't reloaded in onStart, ping/pong answered without waking the DO.
  */
 import { routePartykitRequest, Server, type Connection, type WSMessage } from "partyserver";
-import type { PlayerId } from "@/engine";
-import { handleMessage, newRoom, nextAlarm, onAlarm, seatDisconnected, type Outgoing, type RoomState } from "@/server/room";
+import { handleAccount } from "@/server/accounts";
+import { D1AccountStore } from "./accounts-d1";
+import { handleMessage, newRoom, nextAlarm, onAlarm, seatDisconnected, type Member, type Outgoing, type RoomState } from "@/server/room";
 
 interface Env {
   // Binding name decides the URL: "Room" → /parties/room/<code>.
   Room: DurableObjectNamespace<GameRoom>;
   /** Comma-separated origins allowed to open sockets; empty = any. */
   ALLOWED_ORIGINS?: string;
+  /** Accounts and saved decks (A1). */
+  DB: D1Database;
 }
-type ConnState = { seat: PlayerId | null };
+/** The seat this socket holds, "watch" for a spectator, null before hello. */
+type ConnState = { seat: Member | null };
 const KEY = "room";
 
 export class GameRoom extends Server<Env> {
@@ -51,7 +55,7 @@ export class GameRoom extends Server<Env> {
 
   async onClose(conn: Connection<ConnState>) {
     const seat = conn.state?.seat;
-    if (seat == null || !this.room) return;
+    if (seat == null || seat === "watch" || !this.room) return;
     for (const c of this.getConnections<ConnState>()) if (c.id !== conn.id && c.state?.seat === seat) return;
     const out = seatDisconnected(this.room, seat, Date.now());
     await this.save();
@@ -98,6 +102,10 @@ export default {
     const allowed = env.ALLOWED_ORIGINS?.split(",").map((s) => s.trim()).filter(Boolean) ?? [];
     const origin = req.headers.get("Origin");
     if (allowed.length && origin && !allowed.includes(origin)) return new Response("Forbidden", { status: 403 });
+    // Accounts: the page reaches these through its own origin (a Next.js rewrite), so the session cookie is first-party.
+    if (new URL(req.url).pathname.startsWith("/api/")) {
+      return (await handleAccount(req, { store: new D1AccountStore(env.DB), now: Date.now() }))!;
+    }
     return (await routePartykitRequest(req, env as unknown as Record<string, unknown>)) ?? new Response("Not found", { status: 404 });
   },
 } satisfies ExportedHandler<Env>;

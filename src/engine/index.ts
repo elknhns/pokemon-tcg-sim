@@ -19,7 +19,7 @@ import { other, type Action, type ApplyResult, type GameState, type PlayerId } f
 export { createGame };
 export { DECK_IDS } from "./catalog";
 export { legalActions } from "./legal";
-export { viewFor, eventsFor, type PlayerView } from "./view";
+export { viewFor, eventsFor, type PlayerView, type Viewer } from "./view";
 export * from "./types";
 
 export function applyAction(state: GameState, player: PlayerId, action: Action): ApplyResult {
@@ -40,7 +40,7 @@ function dispatch(ctx: Ctx, p: PlayerId, a: Action): void {
   const s = ctx.s;
   if (a.type === "concede") {
     assert(s.phase !== "finished", "Game sudah selesai");
-    endGame(ctx, other(p), "concede");
+    endGame(ctx, other(p), a.timeout ? "timeout" : "concede");
     return;
   }
   assert(s.phase !== "finished", "Game sudah selesai");

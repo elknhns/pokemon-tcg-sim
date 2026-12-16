@@ -1,0 +1,626 @@
+{
+ "code": "MAAL",
+ "cards": [
+  {
+   "id": 17471,
+   "product": "MAAL",
+   "name": "Meditite",
+   "kind": "basic",
+   "hp": 70,
+   "types": [
+    "Fighting"
+   ],
+   "skills": [
+    {
+     "name": "Menghantam",
+     "ability": false,
+     "cost": [
+      "Fighting"
+     ],
+     "damage": "10",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Psychic",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "001/021",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00017471.png"
+  },
+  {
+   "id": 17472,
+   "product": "MAAL",
+   "name": "Medicham",
+   "kind": "Stage 1",
+   "hp": 110,
+   "types": [
+    "Fighting"
+   ],
+   "skills": [
+    {
+     "name": "Double Smash",
+     "ability": false,
+     "cost": [
+      "Fighting"
+     ],
+     "damage": "40×",
+     "effect": "Lempar koin 2 kali. Serangan ini memberikan kerusakan sejumlah 40 untuk tiap lemparan dengan hasil sisi depan."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Psychic",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "002/021",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00017472.png"
+  },
+  {
+   "id": 17473,
+   "product": "MAAL",
+   "name": "Riolu",
+   "kind": "basic",
+   "hp": 80,
+   "types": [
+    "Fighting"
+   ],
+   "skills": [
+    {
+     "name": "Tusukan Akselerasi",
+     "ability": false,
+     "cost": [
+      "Fighting"
+     ],
+     "damage": "30",
+     "effect": "Pada giliran sendiri berikutnya, Pokémon ini tidak dapat menggunakan Tusukan Akselerasi."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Psychic",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "I",
+   "collector": "003/021",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00017473.png"
+  },
+  {
+   "id": 17474,
+   "product": "MAAL",
+   "name": "Mega Lucario ex",
+   "kind": "Stage 1",
+   "hp": 340,
+   "types": [
+    "Fighting"
+   ],
+   "skills": [
+    {
+     "name": "Tusukan Aura",
+     "ability": false,
+     "cost": [
+      "Fighting"
+     ],
+     "damage": "130",
+     "effect": "Pilih paling banyak 3 lembar Energi Dasar {Petarung} dari Trash sendiri, lalu kenakan sesukanya pada Pokémon Cadangan."
+    },
+    {
+     "name": "Mega Brave",
+     "ability": false,
+     "cost": [
+      "Fighting",
+      "Fighting"
+     ],
+     "damage": "270",
+     "effect": "Pada giliran sendiri berikutnya, Pokémon ini tidak dapat menggunakan Mega Brave."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Psychic",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "I",
+   "collector": "004/021",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00017474.png"
+  },
+  {
+   "id": 17475,
+   "product": "MAAL",
+   "name": "Croagunk",
+   "kind": "basic",
+   "hp": 70,
+   "types": [
+    "Fighting"
+   ],
+   "skills": [
+    {
+     "name": "Tampar",
+     "ability": false,
+     "cost": [
+      "Fighting"
+     ],
+     "damage": "20",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Psychic",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "I",
+   "collector": "005/021",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00017475.png"
+  },
+  {
+   "id": 17476,
+   "product": "MAAL",
+   "name": "Toxicroak",
+   "kind": "Stage 1",
+   "hp": 130,
+   "types": [
+    "Fighting"
+   ],
+   "skills": [
+    {
+     "name": "Menohok",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "50",
+     "effect": ""
+    },
+    {
+     "name": "Clean Hit",
+     "ability": false,
+     "cost": [
+      "Fighting",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "90+",
+     "effect": "Jika Pokémon Bertarung lawan adalah Pokémon Evolusi, kerusakan yang diberikan bertambah sejumlah 90."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Psychic",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "006/021",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00017476.png"
+  },
+  {
+   "id": 17477,
+   "product": "MAAL",
+   "name": "Hawlucha",
+   "kind": "basic",
+   "hp": 70,
+   "types": [
+    "Fighting"
+   ],
+   "skills": [
+    {
+     "name": "Side Counter",
+     "ability": false,
+     "cost": [
+      "Fighting",
+      "Fighting"
+     ],
+     "damage": "50+",
+     "effect": "Jika sisa Kartu Point sendiri lebih banyak dari sisa Kartu Point lawan, kerusakan yang diberikan bertambah sejumlah 90."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Psychic",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "007/021",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00017477.png"
+  },
+  {
+   "id": 17478,
+   "product": "MAAL",
+   "name": "Tropius",
+   "kind": "basic",
+   "hp": 110,
+   "types": [
+    "Colorless"
+   ],
+   "skills": [
+    {
+     "name": "Buah Berbuah",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "",
+     "effect": "Buang 1 lembar Kartu Pegangan sendiri ke Trash. Setelah itu, ambil 3 kartu dari atas Deck sendiri."
+    },
+    {
+     "name": "Embusan Angin",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "50",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Lightning",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Fighting",
+     "value": "-30"
+    }
+   ],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "008/021",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00017478.png"
+  },
+  {
+   "id": 17479,
+   "product": "MAAL",
+   "name": "Stufful",
+   "kind": "basic",
+   "hp": 80,
+   "types": [
+    "Colorless"
+   ],
+   "skills": [
+    {
+     "name": "Menerjang",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "30",
+     "effect": "Pokémon ini juga menerima kerusakan sejumlah 10."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "H",
+   "collector": "009/021",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00017479.png"
+  },
+  {
+   "id": 17480,
+   "product": "MAAL",
+   "name": "Bewear",
+   "kind": "Stage 1",
+   "hp": 130,
+   "types": [
+    "Colorless"
+   ],
+   "skills": [
+    {
+     "name": "Power Charge",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "30",
+     "effect": "Pilih 1 lembar Energi Dasar dari Deck sendiri, lalu kenakan pada Pokémon ini. Kemudian, kocok Deck."
+    },
+    {
+     "name": "Hantaman Penuh Tenaga",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "130",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 3,
+   "mark": "H",
+   "collector": "010/021",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00017480.png"
+  },
+  {
+   "id": 17481,
+   "product": "MAAL",
+   "name": "Bola Ultra",
+   "kind": "Item",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Kartu ini dapat digunakan jika pemain membuang 2 lembar Kartu Pegangan sendiri ke Trash.\nPilih 1 lembar Pokémon dari Deck sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan. Kemudian, kocok Deck."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "I",
+   "collector": "011/021",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00017481.png"
+  },
+  {
+   "id": 17482,
+   "product": "MAAL",
+   "name": "Protein Kekuatan",
+   "kind": "Item",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Pada giliran ini, kerusakan akibat serangan yang digunakan oleh Pokémon {Petarung} sendiri kepada Pokémon Bertarung lawan bertambah sejumlah 30."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "I",
+   "collector": "012/021",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00017482.png"
+  },
+  {
+   "id": 17483,
+   "product": "MAAL",
+   "name": "Fight Gong",
+   "kind": "Item",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Pilih 1 lembar Pokémon Basic tipe {Petarung} atau Energi Dasar {Petarung} dari Deck sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan. Kemudian, kocok Deck."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "I",
+   "collector": "013/021",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00017483.png"
+  },
+  {
+   "id": 17484,
+   "product": "MAAL",
+   "name": "PokéPad",
+   "kind": "Item",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Pilih 1 lembar Pokémon (selain Pokémon yang memiliki Peraturan) dari Deck sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan. Kemudian, kocok Deck."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "J",
+   "collector": "014/021",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00017484.png"
+  },
+  {
+   "id": 17485,
+   "product": "MAAL",
+   "name": "Tukar Pokémon",
+   "kind": "Item",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Tukar Pokémon Bertarung sendiri dengan Pokémon Cadangan."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "I",
+   "collector": "015/021",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00017485.png"
+  },
+  {
+   "id": 17486,
+   "product": "MAAL",
+   "name": "Pokémon Catcher",
+   "kind": "Item",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Lempar koin 1 kali. Jika hasilnya sisi depan, pilih 1 Pokémon Cadangan lawan, lalu tukar dengan Pokémon Bertarung."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "J",
+   "collector": "016/021",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00017486.png"
+  },
+  {
+   "id": 17487,
+   "product": "MAAL",
+   "name": "Bola Pokémon",
+   "kind": "Item",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Lempar koin 1 kali. Jika hasilnya sisi depan, pilih 1 lembar Pokémon dari Deck sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan. Kemudian, kocok Deck."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "J",
+   "collector": "017/021",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00017487.png"
+  },
+  {
+   "id": 17488,
+   "product": "MAAL",
+   "name": "Semangat Tarung Iris",
+   "kind": "Supporter",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Kartu ini dapat digunakan jika pemain membuang 1 lembar Kartu Pegangan sendiri ke Trash.\nAmbil kartu dari atas Deck hingga jumlah Kartu Pegangan sendiri menjadi 6 lembar."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "I",
+   "collector": "018/021",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00017488.png"
+  },
+  {
+   "id": 17489,
+   "product": "MAAL",
+   "name": "Urbain",
+   "kind": "Supporter",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Ambil 3 kartu dari atas Deck sendiri."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "J",
+   "collector": "019/021",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00017489.png"
+  },
+  {
+   "id": 17490,
+   "product": "MAAL",
+   "name": "Judge",
+   "kind": "Supporter",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Kedua pemain masing-masing mengocok kembali semua Kartu Pegangan ke Deck. Setelah itu, kedua pemain masing-masing mengambil 4 kartu dari atas Deck."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "J",
+   "collector": "020/021",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00017490.png"
+  },
+  {
+   "id": 17491,
+   "product": "MAAL",
+   "name": "Ketetapan Hati Lillie",
+   "kind": "Supporter",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Kocok kembali semua Kartu Pegangan sendiri ke Deck. Setelah itu, ambil 6 kartu dari atas Deck. Jika sisa Kartu Point sendiri adalah 6 lembar, jumlah kartu yang diambil menjadi 8 lembar."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "I",
+   "collector": "021/021",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00017491.png"
+  },
+  {
+   "id": 17492,
+   "product": "MAAL",
+   "name": "Energi Dasar {Petarung}",
+   "kind": "Energi Dasar",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": ""
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "J",
+   "collector": "FIG",
+   "image": "https://asia.pokemon-card.com/id/card-img/id00017492.png"
+  }
+ ]
+}

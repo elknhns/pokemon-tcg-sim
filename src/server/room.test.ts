@@ -3,14 +3,14 @@ import { DECK_IDS, type Action, type PlayerId } from "@/engine";
 import { randomDeck } from "@/engine/platform/cardpack";
 import { mulberry } from "@/engine/simulate";
 import { CHAT_MAX, type ServerMsg } from "./protocol";
-import { CHAT_GAP_MS, FORFEIT_MS, handleMessage, PACK, LOBBY_SEAT_TTL_MS, newRoom, nextAlarm, onAlarm, seatDisconnected, type Outgoing, type RoomEnv, type RoomState } from "./room";
+import { CHAT_GAP_MS, CLOCK_MS, FORFEIT_MS, handleMessage, PACK, LOBBY_SEAT_TTL_MS, newRoom, nextAlarm, onAlarm, seatDisconnected, type Member, type Outgoing, type RoomEnv, type RoomState } from "./room";
 
 let t = 1_000;
 let tok = 0;
 const env = (): RoomEnv => ({ now: t, newToken: () => `tok${tok++}`, newSeed: () => 42 });
 
 /** What each socket received. "sender" messages go to the socket that sent. */
-function deliver(out: Outgoing[], sender: PlayerId | "x", inbox: Record<string, ServerMsg[]>) {
+function deliver(out: Outgoing[], sender: Member | "x", inbox: Record<string, ServerMsg[]>) {
   for (const o of out) {
     const k = String(o.to === "sender" ? sender : o.to);
     (inbox[k] ??= []).push(o.msg);
@@ -46,12 +46,14 @@ function startGame() {
 }
 
 describe("lobby", () => {
-  it("seats two players, rejects a third", () => {
+  it("seats two players, a third watches", () => {
     const { r, inbox } = twoPlayers();
     expect(r.seats.map((s) => s?.name)).toEqual(["Ana", "Budi"]);
     expect(last(inbox["0"], "welcome")!.seat).toBe(0);
     const third = handleMessage(r, null, { t: "hello", name: "Cici" }, env());
-    expect(third.out[0].msg).toMatchObject({ t: "error", reason: "Room penuh" });
+    expect(third.seat).toBe("watch");
+    expect(third.out[0].msg).toMatchObject({ t: "spectate" });
+    expect(r.seats.map((s) => s?.name)).toEqual(["Ana", "Budi"]);
   });
 
   it("keeps the opponent's deck secret until the game starts", () => {
@@ -73,7 +75,7 @@ describe("lobby", () => {
     const { r } = twoPlayers();
     seatDisconnected(r, 1, t);
     t += LOBBY_SEAT_TTL_MS - 1;
-    expect(handleMessage(r, null, { t: "hello", name: "Cici" }, env()).out[0].msg).toMatchObject({ reason: "Room penuh" });
+    expect(handleMessage(r, null, { t: "hello", name: "Cici" }, env()).seat).toBe("watch");
     t += 1;
     const res = handleMessage(r, null, { t: "hello", name: "Cici" }, env());
     expect(res.seat).toBe(1);
@@ -196,6 +198,72 @@ describe("game", () => {
       expect(res.out.some((o) => o.msg.t === "error")).toBe(false);
     }
     expect(r.phase).toBe("finished");
+  });
+});
+
+describe("spectator", () => {
+  function watching() {
+    const g = startGame();
+    const res = handleMessage(g.r, null, { t: "hello", name: "Cici" }, env());
+    deliver(res.out, "watch", g.inbox);
+    return g;
+  }
+
+  it("sees the board but neither hand, and can't act", () => {
+    const { r, inbox, send } = watching();
+    const cf = r.game!.pending[0];
+    send(cf.player, { t: "action", seq: 1, action: { type: "resolvePrompt", promptId: cf.id, choice: { kind: "chooseFirst", goFirst: true } } });
+    const g = last(inbox.watch, "game")!;
+    expect(g.view.spectator).toBe(true);
+    expect(g.view.players.map((p) => p.hand)).toEqual([null, null]);
+    expect(g.view.players.every((p) => p.handCount > 0)).toBe(true);
+    expect(g.legal).toEqual([]);
+    const draws = g.events.flatMap((e) => (e.t === "draw" ? e.cards : []));
+    expect(draws.length).toBeGreaterThan(0);
+    expect(draws.every((c) => c === "?")).toBe(true);
+    expect(last(inbox.watch, "room")!.room.you).toBeNull();
+    const before = JSON.stringify(r.game);
+    expect(handleMessage(r, "watch", { t: "action", seq: 1, action: { type: "concede" } }, env()).out[0].msg).toMatchObject({ t: "error" });
+    expect(JSON.stringify(r.game)).toBe(before);
+  });
+
+  it("reads the chat but can't write", () => {
+    const { r, inbox, send } = watching();
+    t += CHAT_GAP_MS;
+    send(0, { t: "chat", text: "halo" });
+    expect(last(inbox.watch, "chat")!.lines[0]).toMatchObject({ from: 0, text: "halo" });
+    expect(handleMessage(r, "watch", { t: "chat", text: "spam" }, env()).out[0].msg).toMatchObject({ t: "error" });
+    expect(r.chat!.map((l) => l.text)).toEqual(["halo"]);
+  });
+});
+
+describe("chess clock", () => {
+  it("runs only the clock of whoever the game waits on", () => {
+    const { r, inbox, send } = startGame();
+    const cf = r.game!.pending[0];
+    expect(r.clock).toMatchObject({ left: [CLOCK_MS, CLOCK_MS], who: cf.player });
+    t += 10_000;
+    send(cf.player, { t: "action", seq: 1, action: { type: "resolvePrompt", promptId: cf.id, choice: { kind: "chooseFirst", goFirst: true } } });
+    expect(r.clock!.left[cf.player]).toBe(CLOCK_MS - 10_000);
+    expect(r.clock!.left[1 - cf.player]).toBe(CLOCK_MS);
+    expect(last(inbox["0"], "room")!.room.clock!.left[cf.player]).toBe(CLOCK_MS - 10_000);
+  });
+
+  it("running out loses on time; a client can't concede \"on time\"", () => {
+    const { r, send } = startGame();
+    send(0, { t: "action", seq: 1, action: { type: "concede", timeout: true } });
+    expect(r.game!.winReason).toBe("concede");
+
+    const g = startGame();
+    const who = g.r.clock!.who!;
+    expect(nextAlarm(g.r)).toBe(t + CLOCK_MS);
+    expect(onAlarm(g.r, t + CLOCK_MS - 1, true).dirty).toBe(false);
+    const res = onAlarm(g.r, t + CLOCK_MS, true);
+    expect(res.dirty).toBe(true);
+    expect(g.r.phase).toBe("finished");
+    expect(g.r.game!.winner).toBe(1 - who);
+    expect(g.r.game!.winReason).toBe("timeout");
+    expect(g.r.clock!.who).toBeNull();
   });
 });
 

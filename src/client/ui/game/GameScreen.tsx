@@ -34,7 +34,9 @@ import { CoinTossHost } from "./CoinTossHost";
 import { KO_STEPS, KoFlights, cardsOf, ghostView, koBatch, koMs, measureFlights, type Flight } from "./knockout";
 import { MulliganHost, openingBatch } from "./MulliganHost";
 import { ChatBubbles, ChatButton, useChat } from "./Chat";
+import { Clock } from "./Clock";
 import { AttackFx, IMPACT_MS, attackBatch, attackFxMs, counterHitMs } from "./AttackFx";
+import { AttackCall, CALL_MS, callBatch } from "./AttackCall";
 import { LastPrize, lastPrizeBatch, lastPrizeMs } from "./LastPrize";
 import { TurnBanner, BANNER_DRAW_MS, BANNER_MS } from "./TurnBanner";
 import { shuffleAt, useCardFlights, type Stage } from "./flights";
@@ -116,6 +118,18 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
     return () => clearTimeout(t);
   }, [fxLive, ab]);
 
+  // An attack is called first: its Pokémon lifts to the centre with the attack's name and slams back (AttackCall).
+  const call = useMemo(() => callBatch(fresh, version), [fresh, version]);
+  const [callDone, setCallDone] = useState(-1);
+  const callLive = !!call && call.at > mountAt && callDone !== call.at;
+  // It ends with its own animation; this is only a backstop for a tab hidden while it plays.
+  useEffect(() => {
+    if (!callLive || !call) return;
+    const at = call.at;
+    const t = setTimeout(() => setCallDone(at), CALL_MS + 6000);
+    return () => clearTimeout(t);
+  }, [callLive, call]);
+
   // A new turn: "Your Turn" / "<name>'s Turn", after whatever the same update shows first.
   const turnAt = useMemo(() => {
     for (let i = fresh.length - 1; i >= 0; i--) {
@@ -129,8 +143,9 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
     const here = fresh.filter((x) => x.v.version === turnAt.at);
     const coins = here.filter((x) => x.e.t === "coin" && x.e.reason !== "firstPlayer").length;
     const hit = ab && ab.at === turnAt.at ? attackFxMs(ab) : 0;
-    return Math.max(hit, coins ? tossMs(coins) : 0);
-  }, [fresh, turnAt, ab]);
+    const lead = call && call.at === turnAt.at ? CALL_MS : 0;
+    return Math.max(hit, lead + (coins ? tossMs(coins) : 0));
+  }, [fresh, turnAt, ab, call]);
   const [turnStage, setTurnStage] = useState({ at: -1, show: false, done: false });
   const turnGate = !!turnAt && turnAt.at > mountAt && !(turnStage.at === turnAt.at && turnStage.done) && !koLive && !openLive && !revealLive;
   useEffect(() => {
@@ -200,7 +215,7 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
   const [nothingDone, setNothingDone] = useState(-1);
   const nothingLive = !!nothing && nothing.at > mountAt && nothingDone !== nothing.at && !spotNote;
 
-  const busy = koLive || openLive || revealLive || turnGate || fxLive || lpLive || spotLive || evoLive;
+  const busy = koLive || openLive || revealLive || turnGate || fxLive || lpLive || spotLive || evoLive || callLive;
   const legal = useMemo(() => (busy ? [] : liveLegal), [busy, liveLegal]);
 
   // Every other card that changes zone flies there (Knock Outs have their own flights; the opening deal has its own overlay).
@@ -239,14 +254,15 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
   // The ex card flies hand → centre → board around EvoFx's burst; everything else in that update waits for it.
   const evoHere = evoLive && evo?.at === version ? evo : null;
   const stage = useMemo((): Stage | null => (evoHere ? { uid: evoHere.card, glow: evoGlow(evoHere), arrive: EVO_ARRIVE, boom: EVO_BOOM, leave: EVO_LEAVE, ms: EVO_MS } : null), [evoHere]);
-  const holdMs = Math.max(spotLive && spotNow?.at === version ? spotFor : 0, evoMs(evoHere));
+  const holdMs = Math.max(spotLive && spotNow?.at === version ? spotFor : 0, evoMs(evoHere), callLive && call?.at === version ? CALL_MS : 0);
   useCardFlights(v, nowEvents, koCards, { quiet: ob?.at === version, turnDrawAt, played, holdMs, stage });
 
   const opp = (1 - v.you) as PlayerId;
   const me = v.players[v.you];
-  const myPrompt = v.pending.find((p) => p.player === v.you);
+  // A spectator decides nothing: no prompt, no board pick, even for the seat the view is drawn from.
+  const myPrompt = snap.spectator ? undefined : v.pending.find((p) => p.player === v.you);
   const oppPrompt = v.pending.find((p) => p.player !== v.you);
-  const settingUp = v.phase === "setup" && !me.setupDone && !myPrompt;
+  const settingUp = v.phase === "setup" && !me.setupDone && !myPrompt && !snap.spectator;
   const [setup, setSetup] = useState<{ active: string | null; bench: string[] }>({ active: null, bench: [] });
   const [pile, setPile] = useState<PlayerId | null>(null);
 
@@ -433,7 +449,7 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
   const endTurn = legal.find((a) => a.type === "endTurn");
   const pickedZone = ui.handPick && !settingUp ? playsFor(legal, ui.handPick).find((p) => p.target.kind !== "mon") : undefined;
   const oppSeat = snap.room?.seats[opp];
-  const chatNames = [0, 1].map((p) => (p === v.you ? "Kamu" : snap.room?.seats[p]?.name || "Lawan")) as [string, string];
+  const chatNames = [0, 1].map((p) => (p === v.you && !snap.spectator ? "Kamu" : snap.room?.seats[p]?.name || (snap.spectator ? `Pemain ${p + 1}` : "Lawan"))) as [string, string];
   const myTurn = v.phase === "playing" && v.current === v.you && !v.pending.length;
 
   // Abilities on your turn: usable now (from `legal`) vs already used this turn (from the turn flags).
@@ -452,7 +468,7 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
 
   return (
     <DndContext sensors={sensors} collisionDetection={collide} onDragStart={onDragStart} onDragEnd={onDragEnd} onDragCancel={onDragCancel}>
-      <div className="flex h-dvh w-full gap-4 overflow-clip bg-[#0B1020] text-[#EEF1F8] [--active-w:clamp(72px,calc((100dvh_-_443px)*0.357),132px)] [--bench-w:52px] [--hand-w:74px] [--pile-w:40px] [--prize-w:22px]
+      <div data-shake className="flex h-dvh w-full gap-4 overflow-clip bg-[#0B1020] text-[#EEF1F8] [--active-w:clamp(72px,calc((100dvh_-_443px)*0.357),132px)] [--bench-w:52px] [--hand-w:74px] [--pile-w:40px] [--prize-w:22px]
         md:[--active-w:clamp(84px,calc((100dvh_-_482px)*0.357),150px)] md:[--bench-w:66px] md:[--hand-w:90px] md:[--pile-w:50px] md:[--prize-w:24px]
         board-size lg:px-4 lg:pt-3">
 
@@ -483,7 +499,7 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
               <Prizes slots={v.players[opp].prizeSlots} who={opp} />
               <BenchRow>
                 {v.players[opp].bench.map((m) => slot(m, false, "bench"))}
-                {!v.players[opp].setupDone && v.players[opp].benchCount === 0 && <span className="self-center text-xs text-emerald-200/70">Lawan sedang menyiapkan…</span>}
+                {!v.players[opp].setupDone && v.players[opp].benchCount === 0 && <span className="self-center text-xs text-emerald-200/70">{snap.spectator ? oppSeat?.name ?? "Pemain 2" : "Lawan"} sedang menyiapkan…</span>}
                 {v.players[opp].bench.length === 0 && v.players[opp].benchCount > 0 && Array.from({ length: v.players[opp].benchCount }, (_, i) => <PlacedBack key={i} i={i + 1} width="var(--bench-w)" />)}
               </BenchRow>
               <Piles p={v.players[opp]} who={opp} v={v} shuffle={shuffles[opp]} onTrash={() => setPile(opp)} hide={played} />
@@ -541,7 +557,7 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
                   onOpen={(uid, from) => ui.set({ zoom: { kind: "card", uid, from } })} />
                   : ability?.player === v.you ? <AbilityNote key={ability.at} id={ability.pokemon} name={ability.name} v={v} waiting={abilityWaiting} onOpen={openMon} />
                   : <span />}
-                <ChatButton chat={chat} names={chatNames} say={(m) => client.say(m)} />
+                <ChatButton chat={chat} names={chatNames} say={snap.spectator ? undefined : (m) => client.say(m)} />
               </div>
               <div className="flex justify-center pt-1 pb-2">
                 {settingUp ? <SetupActive uid={setup.active} v={v} lit={lit.has("active")} onTap={() => ui.handPick && !setup.active ? drop(ui.handPick, "active") : setSetup({ active: null, bench: [] })} />
@@ -571,8 +587,18 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
             )}
 
             <div className="relative z-20 mt-auto">
-              <Hand v={v} playable={playable} picked={ui.handPick} hidden={handHeld ? new Set(me.hand ?? []) : settingUp ? new Set([setup.active, ...setup.bench].filter((x): x is string => !!x)) : undefined}
-                onOpen={(uid, from) => ui.set({ zoom: { kind: "hand", uid, from }, handPick: null, retreat: null })} />
+              {snap.spectator ? (
+                // Watching: player 1's hand as card backs, like the opponent strip (no Hand, so flights never touch it).
+                <div className="relative flex h-[calc(var(--hand-w)*0.6)] justify-center overflow-hidden">
+                  <div className="flex translate-y-1/3">
+                    {Array.from({ length: Math.min(me.handCount, 12) }, (_, i) => (
+                      <CardFace key={i} cardKey={null} width="var(--pile-w)" style={{ marginLeft: i ? "calc(var(--pile-w) * -0.6)" : 0 }} />
+                    ))}
+                  </div>
+                  <span className="num-outline absolute top-0.5 left-1/2 -translate-x-1/2 text-lg font-medium">{me.handCount}</span>
+                </div>
+              ) : <Hand v={v} playable={playable} picked={ui.handPick} hidden={handHeld ? new Set(me.hand ?? []) : settingUp ? new Set([setup.active, ...setup.bench].filter((x): x is string => !!x)) : undefined}
+                onOpen={(uid, from) => ui.set({ zoom: { kind: "hand", uid, from }, handPick: null, retreat: null })} />}
             </div>
           </div>
         </div>
@@ -586,7 +612,7 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
           <div className="flex min-h-0 flex-1 flex-col gap-2 rounded-2xl bg-[#151B2E] p-4">
             <h3 className="text-sm font-bold">Log</h3>
             <GameLog log={snap.log} />
-            <Concede act={act} />
+            {!snap.spectator && <Concede act={act} />}
           </div>
         </aside>
       </div>
@@ -601,7 +627,7 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
               <button type="button" className="text-sm text-slate-400" onClick={() => ui.set({ logOpen: false })}>Tutup</button>
             </div>
             <GameLog log={snap.log} />
-            <Concede act={act} />
+            {!snap.spectator && <Concede act={act} />}
           </motion.div>
         )}
       </AnimatePresence>
@@ -623,9 +649,13 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
       {koLive && koStep === 3 && <KoFlights key={`ko-${kb.at}`} flights={koRun.flights} />}
       {openLive && <MulliganHost key={`open-${ob.at}`} batch={ob} v={v} names={[snap.room?.seats[0]?.name || "Pemain 1", snap.room?.seats[1]?.name || "Pemain 2"]}
         onDealt={() => setOpenDealt(ob.at)} onDone={() => setOpenDone(ob.at)} />}
+      {callLive && call && (
+        <AttackCall key={`call-${call.at}`} b={call} mine={call.player === v.you && !snap.spectator}
+          who={snap.room?.seats[call.player]?.name || "Lawan"} onEnd={() => setCallDone(call.at)} />
+      )}
       {ab && <AttackFx key={`fx-${ab.at}`} b={ab} />}
       {lpShow && lp && <LastPrize key={`prize-${lp.at}`} b={lp} mine={lp.player === v.you} name={snap.room?.seats[lp.player]?.name || "Lawan"} />}
-      {bannerOn && turnAt && <TurnBanner key={`turn-${turnAt.at}`} mine={turnAt.player === v.you} name={snap.room?.seats[turnAt.player]?.name || "Lawan"} turn={turnAt.turn} />}
+      {bannerOn && turnAt && <TurnBanner key={`turn-${turnAt.at}`} mine={turnAt.player === v.you && !snap.spectator} name={snap.room?.seats[turnAt.player]?.name || "Lawan"} turn={turnAt.turn} />}
       {snap.stale && <StaleBanner />}
       {evoLive && evo && (
         <EvoFx key={`evo-${evo.at}`} b={evo} mine={evo.player === v.you} who={oppSeat?.name || "Lawan"} onSkip={() => setEvoDone(evo.at)} onEnd={() => setEvoDone(evo.at)} />
@@ -870,19 +900,22 @@ function TopBar({ code, snap, v, opp, name, myTurn }: { code: string; snap: Room
   const now = useNow();
   const forfeit = snap.room?.forfeitAt[opp];
   const oppDeciding = v.pending.some((p) => p.player !== v.you);
-  const status = v.phase === "finished" ? "Selesai" : oppDeciding ? "Menunggu lawan…" : v.pending.length ? "Pilihanmu"
+  const status = v.phase === "finished" ? "Selesai" : snap.spectator ? (v.phase === "setup" ? "Persiapan" : v.pending.length ? "Menunggu pilihan…" : `Giliran ${snap.room?.seats[v.current]?.name ?? "pemain"}`) : oppDeciding ? "Menunggu lawan…" : v.pending.length ? "Pilihanmu"
     : v.phase === "setup" ? (v.players[v.you].setupDone ? "Menunggu lawan siap…" : "Persiapan") : myTurn ? "Giliranmu" : "Giliran lawan";
   return (
     <div className="relative z-[48] flex h-9 shrink-0 items-center gap-2.5 bg-[#0B1020] px-2.5 lg:h-8 lg:px-0 lg:pb-1.5">
       <span className="flex size-6 items-center justify-center rounded-full bg-[#4A3A7A] text-[11px] font-bold lg:size-7">{name.slice(0, 1).toUpperCase()}</span>
       <span className="truncate text-[13px] font-semibold lg:text-sm">{name}{snap.room?.seats[opp]?.connected === false && <span className="ml-1 text-amber-400">(terputus)</span>}</span>
+      <Clock clock={snap.room?.clock} at={snap.roomAt ?? 0} player={opp} />
       <span className="flex-1" />
+      {snap.spectator && <span className="rounded-md bg-sky-500/20 px-1.5 py-0.5 text-[11px] font-semibold text-sky-300">Menonton</span>}
       {/* Fades in only after 300 ms: on a normal link the answer beats it and nothing flashes. */}
       {snap.sending && <span className="animate-[appear_150ms_300ms_both] text-xs text-sky-300">Mengirim…</span>}
       {forfeit != null && <span className="text-xs text-amber-400">menang otomatis {fmt(Math.max(0, forfeit - now))}</span>}
       <span className={`text-xs ${myTurn ? "font-semibold text-[#F5C443]" : "text-slate-400"}`}>
         <span className="hidden sm:inline">Room {code} · </span>{v.phase === "playing" ? `Giliran ${v.turn} · ` : ""}{status}
       </span>
+      <span className="flex items-center gap-1 text-[11px] text-slate-400">{snap.spectator ? snap.room?.seats[v.you]?.name : "Kamu"}<Clock clock={snap.room?.clock} at={snap.roomAt ?? 0} player={v.you} /></span>
       <span className={`size-2 rounded-full ${snap.status === "open" ? "bg-green-400" : "animate-pulse bg-amber-400"}`} title={snap.status === "open" ? "Tersambung" : "Menyambung ulang…"} />
       <button type="button" aria-label="Log pertandingan" onClick={() => set({ logOpen: true })}
         className="flex size-[30px] items-center justify-center rounded-lg bg-[#151B2E] lg:hidden">

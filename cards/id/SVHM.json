@@ -1,0 +1,697 @@
+{
+ "code": "SVHM",
+ "cards": [
+  {
+   "id": 0,
+   "product": "SVHM",
+   "name": "Lumineon V",
+   "kind": "basic",
+   "hp": 170,
+   "types": [
+    "Water"
+   ],
+   "skills": [
+    {
+     "name": "Luminous Sign",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Dapat digunakan 1 kali pada giliran sendiri saat memasukkan kartu ini dari Kartu Pegangan ke Cadangan. Pilih 1 lembar Supporter dari Deck sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan. Kemudian, kocok Deck."
+    },
+    {
+     "name": "Aqua Return",
+     "ability": false,
+     "cost": [
+      "Water",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "120",
+     "effect": "Kocok kembali Pokémon ini dan semua kartu yang dikenakannya ke Deck sendiri."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Lightning",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "F",
+   "collector": "001/022",
+   "image": "https://assets.tcgdex.net/id/SV/SVHM/001/high.webp"
+  },
+  {
+   "id": 0,
+   "product": "SVHM",
+   "name": "Yamper",
+   "kind": "basic",
+   "hp": 70,
+   "types": [
+    "Lightning"
+   ],
+   "skills": [
+    {
+     "name": "Serudukan Semaunya",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "20",
+     "effect": "Lempar koin 1 kali. Jika hasilnya sisi belakang, serangan ini gagal."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "002/022",
+   "image": "https://assets.tcgdex.net/id/SV/SVHM/002/high.webp"
+  },
+  {
+   "id": 0,
+   "product": "SVHM",
+   "name": "Boltund",
+   "kind": "Stage 1",
+   "hp": 120,
+   "types": [
+    "Lightning"
+   ],
+   "skills": [
+    {
+     "name": "Lari Kencang Mengirim Listrik",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "50",
+     "effect": "Pilih paling banyak 2 lembar Energi Dasar {Listrik} dari Deck sendiri, lalu kenakan sesukanya pada Pokémon Cadangan. Kemudian, kocok Deck."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "003/022",
+   "image": "https://assets.tcgdex.net/id/SV/SVHM/003/high.webp"
+  },
+  {
+   "id": 0,
+   "product": "SVHM",
+   "name": "Iron Hands",
+   "kind": "basic",
+   "hp": 140,
+   "types": [
+    "Lightning"
+   ],
+   "skills": [
+    {
+     "name": "Shock Wave",
+     "ability": false,
+     "cost": [
+      "Lightning",
+      "Colorless"
+     ],
+     "damage": "30",
+     "effect": "Lempar koin 1 kali. Jika hasilnya sisi depan, ubah kondisi Pokémon Bertarung lawan menjadi Lumpuh."
+    },
+    {
+     "name": "Tangan Aloi Super",
+     "ability": false,
+     "cost": [
+      "Lightning",
+      "Lightning",
+      "Colorless"
+     ],
+     "damage": "80+",
+     "effect": "Jika Pokémon Bertarung lawan adalah Pokémon {ex}/{V}, kerusakan yang diberikan bertambah sejumlah 80."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Fighting",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 3,
+   "mark": "H",
+   "collector": "004/022",
+   "image": "https://assets.tcgdex.net/id/SV/SVHM/004/high.webp"
+  },
+  {
+   "id": 0,
+   "product": "SVHM",
+   "name": "Latias",
+   "kind": "basic",
+   "hp": 110,
+   "types": [
+    "Psychic"
+   ],
+   "skills": [
+    {
+     "name": "Mengambil",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "",
+     "effect": "Ambil 2 kartu dari atas Deck sendiri."
+    },
+    {
+     "name": "Lagoon Flight",
+     "ability": false,
+     "cost": [
+      "Psychic",
+      "Colorless"
+     ],
+     "damage": "60",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Darkness",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Fighting",
+     "value": "-30"
+    }
+   ],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "005/022",
+   "image": "https://assets.tcgdex.net/id/SV/SVHM/005/high.webp"
+  },
+  {
+   "id": 0,
+   "product": "SVHM",
+   "name": "Elgyem",
+   "kind": "basic",
+   "hp": 60,
+   "types": [
+    "Psychic"
+   ],
+   "skills": [
+    {
+     "name": "Bersembunyi",
+     "ability": false,
+     "cost": [
+      "Psychic"
+     ],
+     "damage": "",
+     "effect": "Lempar koin 1 kali. Jika hasilnya sisi depan, pada giliran lawan berikutnya, Pokémon ini tidak menerima kerusakan dan efek akibat serangan."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Darkness",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Fighting",
+     "value": "-30"
+    }
+   ],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "006/022",
+   "image": "https://assets.tcgdex.net/id/SV/SVHM/006/high.webp"
+  },
+  {
+   "id": 0,
+   "product": "SVHM",
+   "name": "Beheeyem",
+   "kind": "Stage 1",
+   "hp": 100,
+   "types": [
+    "Psychic"
+   ],
+   "skills": [
+    {
+     "name": "Cosmobeat",
+     "ability": false,
+     "cost": [
+      "Psychic"
+     ],
+     "damage": "20×",
+     "effect": "Serangan ini memberikan kerusakan sejumlah 20 untuk tiap Pokémon di Arena sendiri."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Darkness",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Fighting",
+     "value": "-30"
+    }
+   ],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "007/022",
+   "image": "https://assets.tcgdex.net/id/SV/SVHM/007/high.webp"
+  },
+  {
+   "id": 0,
+   "product": "SVHM",
+   "name": "Iron Valiant",
+   "kind": "basic",
+   "hp": 130,
+   "types": [
+    "Psychic"
+   ],
+   "skills": [
+    {
+     "name": "Gemini Laser",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "20",
+     "effect": "Serangan ini juga memberikan kerusakan sejumlah 20 kepada 1 Pokémon Cadangan lawan. [Kelemahan dan Resistansi Pokémon Cadangan tidak mempengaruhi jumlah kerusakan.]"
+    },
+    {
+     "name": "Pisau Spiritual",
+     "ability": false,
+     "cost": [
+      "Psychic",
+      "Psychic",
+      "Colorless"
+     ],
+     "damage": "120",
+     "effect": "Pada giliran sendiri berikutnya, Pokémon ini tidak dapat menggunakan Pisau Spiritual."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Metal",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "H",
+   "collector": "008/022",
+   "image": "https://assets.tcgdex.net/id/SV/SVHM/008/high.webp"
+  },
+  {
+   "id": 0,
+   "product": "SVHM",
+   "name": "Miraidon ex",
+   "kind": "basic",
+   "hp": 220,
+   "types": [
+    "Dragon"
+   ],
+   "skills": [
+    {
+     "name": "Reject Bolt",
+     "ability": false,
+     "cost": [
+      "Lightning",
+      "Psychic"
+     ],
+     "damage": "60+",
+     "effect": "Jika Pokémon Bertarung lawan memiliki Token Kerusakan, kerusakan yang diberikan bertambah sejumlah 100."
+    },
+    {
+     "name": "Cyberdrive",
+     "ability": false,
+     "cost": [
+      "Lightning",
+      "Psychic",
+      "Colorless"
+     ],
+     "damage": "220",
+     "effect": "Pada giliran sendiri berikutnya, Pokémon ini tidak dapat menggunakan Cyberdrive."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "009/022",
+   "image": "https://assets.tcgdex.net/id/SV/SVHM/009/high.webp"
+  },
+  {
+   "id": 0,
+   "product": "SVHM",
+   "name": "Iron Jugulis",
+   "kind": "basic",
+   "hp": 130,
+   "types": [
+    "Colorless"
+   ],
+   "skills": [
+    {
+     "name": "Automartial",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Saat Pokémon ini ada di Arena Bertarung dan menerima kerusakan akibat serangan dari Pokémon lawan, letakkan 3 Token Kerusakan pada Pokémon yang telah menggunakan serangan."
+    },
+    {
+     "name": "Blast Wind",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "110",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Lightning",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Fighting",
+     "value": "-30"
+    }
+   ],
+   "retreat": 2,
+   "mark": "H",
+   "collector": "010/022",
+   "image": "https://assets.tcgdex.net/id/SV/SVHM/010/high.webp"
+  },
+  {
+   "id": 0,
+   "product": "SVHM",
+   "name": "Techno Radar",
+   "kind": "Item",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Kartu ini dapat digunakan jika pemain membuang 1 lembar Kartu Pegangan sendiri ke Trash. Pilih paling banyak 2 lembar Pokémon Futur dari Deck sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan. Kemudian, kocok Deck."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "G",
+   "collector": "011/022",
+   "image": "https://assets.tcgdex.net/id/SV/SVHM/011/high.webp"
+  },
+  {
+   "id": 0,
+   "product": "SVHM",
+   "name": "Bola Nest",
+   "kind": "Item",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Pilih 1 lembar Pokémon Basic dari Deck sendiri, lalu masukkan ke Cadangan. Kemudian, kocok Deck."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "G",
+   "collector": "012/022",
+   "image": "https://assets.tcgdex.net/id/SV/SVHM/012/high.webp"
+  },
+  {
+   "id": 0,
+   "product": "SVHM",
+   "name": "Bola Ultra",
+   "kind": "Item",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Kartu ini dapat digunakan jika pemain membuang 2 lembar Kartu Pegangan sendiri ke Trash. Pilih 1 lembar Pokémon dari Deck sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan. Kemudian, kocok Deck."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "G",
+   "collector": "013/022",
+   "image": "https://assets.tcgdex.net/id/SV/SVHM/013/high.webp"
+  },
+  {
+   "id": 0,
+   "product": "SVHM",
+   "name": "Tukar Pokémon",
+   "kind": "Item",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Tukar Pokémon Bertarung sendiri dengan Pokémon Cadangan."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "G",
+   "collector": "014/022",
+   "image": "https://assets.tcgdex.net/id/SV/SVHM/014/high.webp"
+  },
+  {
+   "id": 0,
+   "product": "SVHM",
+   "name": "Bola Master",
+   "kind": "Item",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Pilih 1 lembar Pokémon dari Deck sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan. Kemudian, kocok Deck."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "H",
+   "collector": "015/022",
+   "image": "https://assets.tcgdex.net/id/SV/SVHM/015/high.webp"
+  },
+  {
+   "id": 0,
+   "product": "SVHM",
+   "name": "Pemacu Energi Futur",
+   "kind": "Pokémon Tool",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Pokémon Futur yang mengenakan kartu ini menjadi tidak membutuhkan Energi untuk Mundur dan kerusakan akibat serangan yang digunakan oleh Pokémon tersebut kepada Pokémon Bertarung lawan bertambah sejumlah 20."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "G",
+   "collector": "016/022",
+   "image": "https://assets.tcgdex.net/id/SV/SVHM/016/high.webp"
+  },
+  {
+   "id": 0,
+   "product": "SVHM",
+   "name": "Aspirasi Cynthia",
+   "kind": "Supporter",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Ambil kartu dari atas Deck hingga jumlah Kartu Pegangan sendiri menjadi 5 lembar. Jika pada giliran lawan sebelumnya, ada Pokémon sendiri yang KO, ambil kartu hingga jumlah Kartu Pegangan sendiri menjadi 8 lembar."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "F",
+   "collector": "017/022",
+   "image": "https://assets.tcgdex.net/id/SV/SVHM/017/high.webp"
+  },
+  {
+   "id": 0,
+   "product": "SVHM",
+   "name": "Mistika",
+   "kind": "Supporter",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Kedua pemain masing-masing mengocok semua Kartu Pegangan sendiri dengan sisi depan menghadap ke bawah, lalu mengembalikannya ke bawah Deck. Setelah itu, kedua pemain masing-masing mengambil kartu dari atas Deck untuk tiap lembar sisa Kartu Point sendiri."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "G",
+   "collector": "018/022",
+   "image": "https://assets.tcgdex.net/id/SV/SVHM/018/high.webp"
+  },
+  {
+   "id": 0,
+   "product": "SVHM",
+   "name": "Nemola",
+   "kind": "Supporter",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Ambil 3 kartu dari atas Deck sendiri."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "G",
+   "collector": "019/022",
+   "image": "https://assets.tcgdex.net/id/SV/SVHM/019/high.webp"
+  },
+  {
+   "id": 0,
+   "product": "SVHM",
+   "name": "Penelitian Profesor (Profesor Futu)",
+   "kind": "Supporter",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Buang semua Kartu Pegangan sendiri ke Trash, lalu ambil 7 kartu dari atas Deck."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "G",
+   "collector": "020/022",
+   "image": "https://assets.tcgdex.net/id/SV/SVHM/020/high.webp"
+  },
+  {
+   "id": 0,
+   "product": "SVHM",
+   "name": "Skenario Profesor Futu",
+   "kind": "Supporter",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Pilih 1 Pokémon di Arena sendiri, lalu kembalikan ke Kartu Pegangan. (Buang semua kartu selain Pokémon ke Trash.)"
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "G",
+   "collector": "021/022",
+   "image": ""
+  },
+  {
+   "id": 0,
+   "product": "SVHM",
+   "name": "Perintah Bos (Ghetsis)",
+   "kind": "Supporter",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Pilih 1 Pokémon Cadangan lawan, lalu tukar dengan Pokémon Bertarung."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "G",
+   "collector": "022/022",
+   "image": ""
+  },
+  {
+   "id": 0,
+   "product": "SVHM",
+   "name": "Energi Dasar Listrik",
+   "kind": "Energi Dasar",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": ""
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "G",
+   "collector": "LIG/022",
+   "image": ""
+  },
+  {
+   "id": 0,
+   "product": "SVHM",
+   "name": "Energi Dasar Psychic",
+   "kind": "Energi Dasar",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": ""
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "G",
+   "collector": "PSY/022",
+   "image": ""
+  }
+ ]
+}

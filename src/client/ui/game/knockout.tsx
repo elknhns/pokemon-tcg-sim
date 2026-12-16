@@ -9,6 +9,7 @@
 import { motion } from "motion/react";
 import type { LogEntry } from "@/client/net/room-client";
 import type { InPlay, PlayerId, PlayerView } from "@/engine";
+import { callLead } from "./AttackCall";
 import { CardFace } from "./CardFace";
 import { tossMs } from "./CoinTossHost";
 import { rectOf, type Rect } from "./ui-store";
@@ -42,7 +43,7 @@ export function koBatch(log: LogEntry[], version: number): KoBatch | null {
   }
   if (!mons.length) return null;
   const flips = here.filter((x) => x.e.t === "coin" && x.e.reason !== "firstPlayer").length;
-  return { at: version, prev, mons, delay: flips ? tossMs(flips) : 0 };
+  return { at: version, prev, mons, delay: callLead(here) + (flips ? tossMs(flips) : 0) };
 }
 
 export const cardsOf = (m: InPlay) => [...[...m.stack].reverse(), ...m.energy, ...(m.tool ? [m.tool] : [])];

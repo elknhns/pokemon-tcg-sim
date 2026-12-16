@@ -1,0 +1,704 @@
+{
+ "code": "SVHK",
+ "cards": [
+  {
+   "id": 0,
+   "product": "SVHK",
+   "name": "Ponyta",
+   "kind": "basic",
+   "hp": 70,
+   "types": [
+    "Fire"
+   ],
+   "skills": [
+    {
+     "name": "Energy Charge",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "",
+     "effect": "Pilih 1 lembar Energi Dasar dari Deck sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan. Kemudian, kocok Deck."
+    },
+    {
+     "name": "Ekor Api",
+     "ability": false,
+     "cost": [
+      "Fire",
+      "Colorless"
+     ],
+     "damage": "20",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Water",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "001/022",
+   "image": "https://assets.tcgdex.net/id/SV/SVHK/001/high.webp"
+  },
+  {
+   "id": 0,
+   "product": "SVHK",
+   "name": "Rapidash",
+   "kind": "Stage 1",
+   "hp": 110,
+   "types": [
+    "Fire"
+   ],
+   "skills": [
+    {
+     "name": "Lidah Api",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "20",
+     "effect": ""
+    },
+    {
+     "name": "Terjangan Kobar Api",
+     "ability": false,
+     "cost": [
+      "Fire",
+      "Colorless"
+     ],
+     "damage": "120",
+     "effect": "Pokémon ini juga menerima kerusakan sejumlah 30."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Water",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 0,
+   "mark": "H",
+   "collector": "002/022",
+   "image": "https://assets.tcgdex.net/id/SV/SVHK/002/high.webp"
+  },
+  {
+   "id": 0,
+   "product": "SVHK",
+   "name": "Turtonator",
+   "kind": "basic",
+   "hp": 120,
+   "types": [
+    "Fire"
+   ],
+   "skills": [
+    {
+     "name": "Tembakan Muntah",
+     "ability": false,
+     "cost": [
+      "Fire",
+      "Colorless"
+     ],
+     "damage": "",
+     "effect": "Serangan ini memberikan kerusakan sejumlah 40 kepada 1 Pokémon Cadangan lawan. [Kelemahan dan Resistansi Pokémon Cadangan tidak mempengaruhi jumlah kerusakan.]"
+    },
+    {
+     "name": "Meriam Ledakan Panas",
+     "ability": false,
+     "cost": [
+      "Fire",
+      "Fire",
+      "Colorless"
+     ],
+     "damage": "100",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Water",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "H",
+   "collector": "003/022",
+   "image": "https://assets.tcgdex.net/id/SV/SVHK/003/high.webp"
+  },
+  {
+   "id": 0,
+   "product": "SVHK",
+   "name": "Lumineon V",
+   "kind": "basic",
+   "hp": 170,
+   "types": [
+    "Water"
+   ],
+   "skills": [
+    {
+     "name": "Luminous Sign",
+     "ability": true,
+     "cost": [],
+     "damage": "",
+     "effect": "Dapat digunakan 1 kali pada giliran sendiri saat memasukkan kartu ini dari Kartu Pegangan ke Cadangan. Pilih 1 lembar Supporter dari Deck sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan. Kemudian, kocok Deck."
+    },
+    {
+     "name": "Aqua Return",
+     "ability": false,
+     "cost": [
+      "Water",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "120",
+     "effect": "Kocok kembali Pokémon ini dan semua kartu yang dikenakannya ke Deck sendiri."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Lightning",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "F",
+   "collector": "004/022",
+   "image": "https://assets.tcgdex.net/id/SV/SVHK/004/high.webp"
+  },
+  {
+   "id": 0,
+   "product": "SVHK",
+   "name": "Scream Tail",
+   "kind": "basic",
+   "hp": 90,
+   "types": [
+    "Psychic"
+   ],
+   "skills": [
+    {
+     "name": "Menyanyi Memotivasi",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "",
+     "effect": "Pulihkan HP 1 Pokémon Purba di Cadangan sendiri sejumlah 100."
+    },
+    {
+     "name": "Hyper Voice",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "40",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Darkness",
+     "value": "×2"
+    }
+   ],
+   "resistance": [
+    {
+     "type": "Fighting",
+     "value": "-30"
+    }
+   ],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "005/022",
+   "image": "https://assets.tcgdex.net/id/SV/SVHK/005/high.webp"
+  },
+  {
+   "id": 0,
+   "product": "SVHK",
+   "name": "Rockruff",
+   "kind": "basic",
+   "hp": 70,
+   "types": [
+    "Fighting"
+   ],
+   "skills": [
+    {
+     "name": "Pukulan Jabat Tangan",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "10",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Grass",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "006/022",
+   "image": "https://assets.tcgdex.net/id/SV/SVHK/006/high.webp"
+  },
+  {
+   "id": 0,
+   "product": "SVHK",
+   "name": "Lycanroc",
+   "kind": "Stage 1",
+   "hp": 120,
+   "types": [
+    "Fighting"
+   ],
+   "skills": [
+    {
+     "name": "Turbo Edge",
+     "ability": false,
+     "cost": [
+      "Colorless"
+     ],
+     "damage": "50",
+     "effect": "Pilih paling banyak 2 lembar Energi Dasar {Petarung} dari Trash sendiri, lalu kenakan sesukanya pada Pokémon Cadangan."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Grass",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 1,
+   "mark": "H",
+   "collector": "007/022",
+   "image": "https://assets.tcgdex.net/id/SV/SVHK/007/high.webp"
+  },
+  {
+   "id": 0,
+   "product": "SVHK",
+   "name": "Great Tusk",
+   "kind": "basic",
+   "hp": 140,
+   "types": [
+    "Fighting"
+   ],
+   "skills": [
+    {
+     "name": "Mendorong Jatuh",
+     "ability": false,
+     "cost": [
+      "Fighting",
+      "Colorless"
+     ],
+     "damage": "30",
+     "effect": ""
+    },
+    {
+     "name": "Menyerang Murka",
+     "ability": false,
+     "cost": [
+      "Fighting",
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "80+",
+     "effect": "Jika Pokémon Cadangan sendiri memiliki Token Kerusakan, kerusakan yang diberikan bertambah sejumlah 80."
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Psychic",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 4,
+   "mark": "H",
+   "collector": "008/022",
+   "image": "https://assets.tcgdex.net/id/SV/SVHK/008/high.webp"
+  },
+  {
+   "id": 0,
+   "product": "SVHK",
+   "name": "Sandy Shocks",
+   "kind": "basic",
+   "hp": 120,
+   "types": [
+    "Fighting"
+   ],
+   "skills": [
+    {
+     "name": "Runtunan Daerah Magnet",
+     "ability": false,
+     "cost": [
+      "Fighting"
+     ],
+     "damage": "20+",
+     "effect": "Jika ada 3 Energi atau lebih di Arena sendiri, kerusakan yang diberikan bertambah sejumlah 70. Kerusakan akibat serangan ini tidak terpengaruh oleh Kelemahan."
+    },
+    {
+     "name": "Power Gem",
+     "ability": false,
+     "cost": [
+      "Fighting",
+      "Colorless"
+     ],
+     "damage": "60",
+     "effect": ""
+    }
+   ],
+   "weakness": [
+    {
+     "type": "Grass",
+     "value": "×2"
+    }
+   ],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "H",
+   "collector": "009/022",
+   "image": "https://assets.tcgdex.net/id/SV/SVHK/009/high.webp"
+  },
+  {
+   "id": 0,
+   "product": "SVHK",
+   "name": "Koraidon ex",
+   "kind": "basic",
+   "hp": 230,
+   "types": [
+    "Dragon"
+   ],
+   "skills": [
+    {
+     "name": "Palu Godam Ganjaran",
+     "ability": false,
+     "cost": [
+      "Colorless",
+      "Colorless"
+     ],
+     "damage": "20+",
+     "effect": "Kerusakan yang diberikan bertambah sejumlah 10 untuk tiap Token Kerusakan yang dimiliki Pokémon ini."
+    },
+    {
+     "name": "Kaiser Tackle",
+     "ability": false,
+     "cost": [
+      "Fire",
+      "Fighting",
+      "Fighting"
+     ],
+     "damage": "280",
+     "effect": "Pokémon ini juga menerima kerusakan sejumlah 60."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "retreat": 2,
+   "mark": "H",
+   "collector": "010/022",
+   "image": "https://assets.tcgdex.net/id/SV/SVHK/010/high.webp"
+  },
+  {
+   "id": 0,
+   "product": "SVHK",
+   "name": "Wadah Daratan",
+   "kind": "Item",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Kartu ini dapat digunakan jika pemain membuang 1 lembar Kartu Pegangan sendiri ke Trash. Pilih paling banyak 2 lembar Energi Dasar dari Deck sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan. Kemudian, kocok Deck."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "G",
+   "collector": "011/022",
+   "image": "https://assets.tcgdex.net/id/SV/SVHK/011/high.webp"
+  },
+  {
+   "id": 0,
+   "product": "SVHK",
+   "name": "Bola Nest [Item]",
+   "kind": "Item",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Pilih 1 lembar Pokémon Basic dari Deck sendiri, lalu masukkan ke Cadangan. Kemudian, kocok Deck."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "G",
+   "collector": "012/022",
+   "image": "https://assets.tcgdex.net/id/SV/SVHK/012/high.webp"
+  },
+  {
+   "id": 0,
+   "product": "SVHK",
+   "name": "Bola Ultra [Item]",
+   "kind": "Item",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Kartu ini dapat digunakan jika pemain membuang 2 lembar Kartu Pegangan sendiri ke Trash. Pilih 1 lembar Pokémon dari Deck sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan. Kemudian, kocok Deck."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "G",
+   "collector": "013/022",
+   "image": "https://assets.tcgdex.net/id/SV/SVHK/013/high.webp"
+  },
+  {
+   "id": 0,
+   "product": "SVHK",
+   "name": "Tukar Pokémon [Item]",
+   "kind": "Item",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Tukar Pokémon Bertarung sendiri dengan Pokémon Cadangan."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "G",
+   "collector": "014/022",
+   "image": "https://assets.tcgdex.net/id/SV/SVHK/014/high.webp"
+  },
+  {
+   "id": 0,
+   "product": "SVHK",
+   "name": "Bola Master",
+   "kind": "Item",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Pilih 1 lembar Pokémon dari Deck sendiri, perlihatkan ke lawan, lalu tambahkan ke Kartu Pegangan. Kemudian, kocok Deck."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "H",
+   "collector": "015/022",
+   "image": "https://assets.tcgdex.net/id/SV/SVHK/015/high.webp"
+  },
+  {
+   "id": 0,
+   "product": "SVHK",
+   "name": "Pemacu Energi Purba",
+   "kind": "Pokémon Tool",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "HP maksimal Pokémon Purba yang mengenakan kartu ini bertambah sejumlah 60, Pokémon tersebut tidak akan menjadi Kondisi Khusus, dan jika sedang mengalami Kondisi Khusus, pulihkan semua Kondisi Khusus yang dialami Pokémon tersebut."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "G",
+   "collector": "016/022",
+   "image": "https://assets.tcgdex.net/id/SV/SVHK/016/high.webp"
+  },
+  {
+   "id": 0,
+   "product": "SVHK",
+   "name": "Keintensan Profesor Olim",
+   "kind": "Supporter",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Pilih paling banyak 2 Pokémon Purba sendiri, lalu kenakan Energi Dasar masing-masing 1 lembar dari Trash. Setelah itu, ambil 3 kartu dari atas Deck sendiri."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "G",
+   "collector": "017/022",
+   "image": "https://assets.tcgdex.net/id/SV/SVHK/017/high.webp"
+  },
+  {
+   "id": 0,
+   "product": "SVHK",
+   "name": "Aspirasi Cynthia",
+   "kind": "Supporter",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Ambil kartu dari atas Deck hingga jumlah Kartu Pegangan sendiri menjadi 5 lembar. Jika pada giliran lawan sebelumnya, ada Pokémon sendiri yang KO, ambil kartu hingga jumlah Kartu Pegangan sendiri menjadi 8 lembar."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "F",
+   "collector": "018/022",
+   "image": "https://assets.tcgdex.net/id/SV/SVHK/018/high.webp"
+  },
+  {
+   "id": 0,
+   "product": "SVHK",
+   "name": "Mistika",
+   "kind": "Supporter",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Kedua pemain masing-masing mengocok semua Kartu Pegangan sendiri dengan sisi depan menghadap ke bawah, lalu mengembalikannya ke bawah Deck. Setelah itu, kedua pemain masing-masing mengambil kartu dari atas Deck untuk tiap lembar sisa Kartu Point sendiri."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "G",
+   "collector": "019/022",
+   "image": "https://assets.tcgdex.net/id/SV/SVHK/019/high.webp"
+  },
+  {
+   "id": 0,
+   "product": "SVHK",
+   "name": "Nemola",
+   "kind": "Supporter",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Ambil 3 kartu dari atas Deck sendiri."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "G",
+   "collector": "020/022",
+   "image": "https://assets.tcgdex.net/id/SV/SVHK/020/high.webp"
+  },
+  {
+   "id": 0,
+   "product": "SVHK",
+   "name": "Penelitian Profesor (Profesor Olim)",
+   "kind": "Supporter",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Buang semua Kartu Pegangan sendiri ke Trash, lalu ambil 7 kartu dari atas Deck."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "G",
+   "collector": "021/022",
+   "image": ""
+  },
+  {
+   "id": 0,
+   "product": "SVHK",
+   "name": "Perintah Bos (Ghetsis)",
+   "kind": "Supporter",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": "Pilih 1 Pokémon Cadangan lawan, lalu tukar dengan Pokémon Bertarung."
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "G",
+   "collector": "022/022",
+   "image": ""
+  },
+  {
+   "id": 0,
+   "product": "SVHK",
+   "name": "Energi Dasar Petarung",
+   "kind": "Energi Dasar",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": ""
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "G",
+   "collector": "FIG/022",
+   "image": ""
+  },
+  {
+   "id": 0,
+   "product": "SVHK",
+   "name": "Energi Dasar Api",
+   "kind": "Energi Dasar",
+   "types": [],
+   "skills": [
+    {
+     "name": "",
+     "ability": false,
+     "cost": [],
+     "damage": "",
+     "effect": ""
+    }
+   ],
+   "weakness": [],
+   "resistance": [],
+   "mark": "G",
+   "collector": "FIR/022",
+   "image": ""
+  }
+ ]
+}

@@ -49,6 +49,10 @@ export interface RoomSnapshot {
   stale?: boolean;
   /** An action was sent and its answer hasn't arrived yet; further actions are ignored until it does. */
   sending?: boolean;
+  /** Both seats were taken: this tab watches (no hand, can't act or chat). */
+  spectator?: boolean;
+  /** When the latest room message (and its `clock`) arrived, by this page's clock. */
+  roomAt?: number;
 }
 
 // Token per tab (sessionStorage): survives a refresh, but two tabs of the
@@ -133,7 +137,7 @@ export class RoomClient {
    * changed and come back as a confusing error. Returns whether it was sent.
    */
   act(action: Action): boolean {
-    if (this.awaiting !== null) return false;
+    if (this.awaiting !== null || this.snapshot.spectator) return false;
     this.awaiting = ++this.seq;
     this.set({ sending: true });
     this.send({ t: "action", seq: this.seq, action });
@@ -142,6 +146,7 @@ export class RoomClient {
 
   /** Say something to the room: a line of text, or an emote. */
   say(msg: { text: string } | { emote: EmoteId }) {
+    if (this.snapshot.spectator) return;
     this.send({ t: "chat", ...msg });
   }
 
@@ -165,9 +170,15 @@ export class RoomClient {
         this.set({ seat: m.seat, stale: (m.protocol ?? 0) > PROTOCOL, sending: this.awaiting !== null });
         for (const h of this.held.splice(0)) this.send(h);
         return;
+      case "spectate":
+        // Watching: no seat, no token to keep, nothing of ours to send.
+        this.welcomed = true;
+        this.held = [];
+        this.awaiting = null;
+        return this.set({ seat: null, spectator: true, stale: m.protocol > PROTOCOL, sending: false });
       case "room":
         // Back in the lobby (rematch): the old game is gone.
-        return this.set({ room: m.room, ...(m.room.phase === "lobby" ? { game: null, log: [] } : {}) });
+        return this.set({ room: m.room, roomAt: Date.now(), ...(m.room.phase === "lobby" ? { game: null, log: [] } : {}) });
       case "game": {
         const cur = this.snapshot.game;
         this.settle(m.seq);
