@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import packJson from "@/data/generated/cardpack.json";
 import { card } from "../catalog";
 import { createGame } from "../core";
-import { cleanDeckList } from "../deck";
+import { cleanDeckList, copiesLeft } from "../deck";
 import { scriptOf } from "../effects/query";
 import { mulberry, playRandomGame } from "../simulate";
 import { checkDeck, mergeDefs, packIndex, pinDeck, randomDeck, registerPinned, type CardPack } from "./cardpack";
@@ -79,3 +79,33 @@ describe("card pack", () => {
     expect(failures).toEqual([]);
   });
 });
+
+describe("copy limit as you build (copiesLeft)", () => {
+  const pack = packJson as unknown as CardPack;
+  const data = (pred: (c: CardPack["cards"][number]["data"]) => boolean) => pack.cards.find((c) => pred(c.data))!.data;
+  const trainer = data((d) => d.category === "Trainer" && !d.aceSpec);
+  const ace = data((d) => d.category === "Trainer" && d.aceSpec);
+  const ace2 = data((d) => d.category === "Trainer" && d.aceSpec && d.nameEn !== ace.nameEn);
+  const basicEnergy = data((d) => d.category === "Energy" && d.energyType === "Basic");
+
+  it("4 per name, then nothing", () => {
+    expect(copiesLeft([], trainer)).toBe(4);
+    expect(copiesLeft([{ card: trainer, qty: 3 }], trainer)).toBe(1);
+    expect(copiesLeft([{ card: trainer, qty: 4 }], trainer)).toBe(0);
+  });
+
+  it("other printings of the same name share the 4", () => {
+    const reprint = { ...trainer, key: `${trainer.key}-reprint` };
+    expect(copiesLeft([{ card: trainer, qty: 2 }, { card: reprint, qty: 2 }], trainer)).toBe(0);
+  });
+
+  it("one ACE SPEC per deck, whichever it is", () => {
+    expect(copiesLeft([], ace)).toBe(1);
+    expect(copiesLeft([{ card: ace2, qty: 1 }], ace)).toBe(0);
+  });
+
+  it("basic Energy has no limit", () => {
+    expect(copiesLeft([{ card: basicEnergy, qty: 40 }], basicEnergy)).toBe(Infinity);
+  });
+});
+

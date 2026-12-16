@@ -9,7 +9,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import type { CardData, EnergyType } from "@/data/card-data";
-import { DECK_SIZE, DECK_NAME_MAX } from "@/engine/deck";
+import { COPY_LIMIT, DECK_SIZE, DECK_NAME_MAX, copiesLeft } from "@/engine/deck";
 import { checkDeck, packIndex, type CardPack, type PackCard } from "@/engine/platform/cardpack";
 import { nameOf, RulesText, textOf } from "../card-text";
 import { energyIcon, TYPE_COLOR, TYPE_ID } from "../game/model";
@@ -66,8 +66,14 @@ function Builder({ pack }: { pack: CardPack }) {
   const entries = list.cards.map((e) => ({ ...e, c: index.get(e.key) })).filter((e) => e.c)
     .sort((a, b) => ORDER[a.c!.data.category] - ORDER[b.c!.data.category] || a.c!.data.nameEn.localeCompare(b.c!.data.nameEn));
 
+  // The copy rules (4 per name across printings, 1 ACE SPEC, basic Energy free), checked as you add.
+  const left = (c: PackCard | undefined, qty: Record<string, number> = editing.qty) => !c ? 0 : copiesLeft(
+    Object.entries(qty).flatMap(([k, n]) => { const d = index.get(k)?.data; return d && n > 0 ? [{ card: d, qty: n }] : []; }), c.data);
   const add = (key: string, n: number) => {
-    setEditing((e) => ({ ...e, qty: { ...e.qty, [key]: Math.max(0, (e.qty[key] ?? 0) + n) } }));
+    setEditing((e) => {
+      if (n > 0 && left(index.get(key), e.qty) < n) return e; // at the limit: nothing to add
+      return { ...e, qty: { ...e.qty, [key]: Math.max(0, (e.qty[key] ?? 0) + n) } };
+    });
     setDirty(true);
   };
   const open = (d: SavedDeck | null) => {
@@ -108,7 +114,7 @@ function Builder({ pack }: { pack: CardPack }) {
             <button type="button" onClick={() => setDetail(c!)} className="min-w-0 flex-1 truncate text-left hover:text-[#F5C443]">{c!.data.nameId}</button>
             <button type="button" aria-label={`Kurangi ${c!.data.nameId}`} onClick={() => add(key, -1)} className="size-7 rounded-md bg-[#0F1526] font-bold">−</button>
             <span className="w-5 text-center font-[family-name:var(--font-num)] text-base">{qty}</span>
-            <button type="button" aria-label={`Tambah ${c!.data.nameId}`} onClick={() => add(key, 1)} className="size-7 rounded-md bg-[#0F1526] font-bold">+</button>
+            <button type="button" aria-label={`Tambah ${c!.data.nameId}`} onClick={() => add(key, 1)} disabled={!left(c)} className="size-7 rounded-md bg-[#0F1526] font-bold disabled:opacity-30">+</button>
           </li>
         ))}
         {!entries.length && <li className="text-[13px] text-[#7E88A3]">Ketuk kartu di kiri untuk menambahkannya.</li>}
@@ -160,7 +166,7 @@ function Builder({ pack }: { pack: CardPack }) {
           <p className="m-0 text-xs text-[#7E88A3]">{shown.length} kartu · Beta = lolos pemeriksaan otomatis, belum dibaca manusia</p>
           <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 lg:grid-cols-6">
             {shown.slice(0, limit).map((c) => (
-              <Tile key={c.data.key} c={c} qty={editing.qty[c.data.key] ?? 0} add={() => add(c.data.key, 1)} info={() => setDetail(c)} />
+              <Tile key={c.data.key} c={c} qty={editing.qty[c.data.key] ?? 0} full={!left(c)} add={() => add(c.data.key, 1)} info={() => setDetail(c)} />
             ))}
           </div>
           {shown.length > limit && (
@@ -183,7 +189,7 @@ function Builder({ pack }: { pack: CardPack }) {
         </div>
       )}
 
-      {detail && <Detail c={detail} qty={editing.qty[detail.data.key] ?? 0} add={(n) => add(detail.data.key, n)} close={() => setDetail(null)} />}
+      {detail && <Detail c={detail} qty={editing.qty[detail.data.key] ?? 0} full={!left(detail)} add={(n) => add(detail.data.key, n)} close={() => setDetail(null)} />}
     </main>
   );
 }
@@ -202,12 +208,14 @@ function Art({ c, big }: { c: PackCard; big?: boolean }) {
   );
 }
 
-function Tile({ c, qty, add, info }: { c: PackCard; qty: number; add: () => void; info: () => void }) {
+function Tile({ c, qty, full, add, info }: { c: PackCard; qty: number; full: boolean; add: () => void; info: () => void }) {
   return (
     <figure className="group relative m-0">
-      <button type="button" onClick={add} aria-label={`Tambah ${c.data.nameId}`} className="block w-full transition-transform active:scale-[.97]">
+      <button type="button" onClick={add} disabled={full} aria-label={`Tambah ${c.data.nameId}`} title={full ? limitText(c) : undefined}
+        className="block w-full transition-transform active:scale-[.97] disabled:cursor-not-allowed disabled:opacity-45 disabled:active:scale-100">
         <Art c={c} />
       </button>
+      {full && <span className="pointer-events-none absolute inset-x-0 top-1/2 mx-auto w-fit -translate-y-1/2 rounded-md bg-[#0B1020]/90 px-2 py-1 text-[11px] font-bold text-[#EEF1F8]">{limitBadge(c)}</span>}
       {c.status === "verified" && <span className="pointer-events-none absolute top-1 left-1 rounded bg-[#0B1020]/85 px-1.5 py-0.5 text-[10px] font-bold text-[#F5C443]">Beta</span>}
       {qty > 0 && <span className="num-outline pointer-events-none absolute right-1.5 bottom-1 text-2xl font-medium">×{qty}</span>}
       <button type="button" onClick={info} aria-label={`Detail ${c.data.nameId}`}
@@ -216,7 +224,7 @@ function Tile({ c, qty, add, info }: { c: PackCard; qty: number; add: () => void
   );
 }
 
-function Detail({ c, qty, add, close }: { c: PackCard; qty: number; add: (n: number) => void; close: () => void }) {
+function Detail({ c, qty, full, add, close }: { c: PackCard; qty: number; full: boolean; add: (n: number) => void; close: () => void }) {
   const d = c.data;
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 md:items-center" onClick={close}>
@@ -255,7 +263,8 @@ function Detail({ c, qty, add, close }: { c: PackCard; qty: number; add: (n: num
           <div className="mt-auto flex items-center gap-3">
             <button type="button" onClick={() => add(-1)} disabled={!qty} className="size-11 rounded-xl bg-[#0F1526] text-xl font-bold disabled:opacity-40">−</button>
             <span className="w-8 text-center font-[family-name:var(--font-num)] text-2xl">{qty}</span>
-            <button type="button" onClick={() => add(1)} className="size-11 rounded-xl bg-[#F5C443] text-xl font-bold text-[#1A1404]">+</button>
+            <button type="button" onClick={() => add(1)} disabled={full} className="size-11 rounded-xl bg-[#F5C443] text-xl font-bold text-[#1A1404] disabled:bg-[#1B2440] disabled:text-[#7E88A3]">+</button>
+            {full && <span className="text-[12px] text-[#A7B0C6]">{limitText(c)}</span>}
           </div>
         </div>
       </div>
@@ -271,3 +280,12 @@ function summary(d: CardData): string {
   if (d.category === "Trainer") return `${d.trainerType}${d.aceSpec ? " · ACE SPEC" : ""}`;
   return d.energyType === "Basic" ? "Energi Dasar" : "Energi Spesial";
 }
+
+const isAce = (c: PackCard) => c.data.category === "Trainer" && !!c.data.aceSpec;
+/** Short label on a tile that can't take more copies. */
+const limitBadge = (c: PackCard) => (isAce(c) ? "ACE SPEC maks 1" : `Maks ${COPY_LIMIT}`);
+/** Why "add" is off, for the detail sheet and the tile tooltip. */
+const limitText = (c: PackCard) => isAce(c)
+  ? "Deck hanya boleh berisi 1 kartu ACE SPEC."
+  : `Sudah ${COPY_LIMIT} kopi "${c.data.nameEn}" (semua versi dihitung bersama).`;
+

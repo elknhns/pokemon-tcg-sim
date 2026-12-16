@@ -32,8 +32,9 @@ export default function Home() {
           <span className="font-[family-name:var(--font-dmg)] text-lg font-bold tracking-[.04em] md:text-xl">MEGA ARENA</span>
         </header>
 
-        <div className="flex flex-wrap items-center gap-8 md:gap-12">
-          <section className="flex min-w-0 flex-[999_1_520px] flex-col gap-5 md:gap-7">
+        {/* Stacked (under ~1040px: 520 + 380 + gap no longer fit a row) everything centres; side by side it reads left. */}
+        <div className="flex flex-wrap items-center justify-center gap-8 md:gap-12">
+          <section className="flex min-w-0 flex-[999_1_520px] flex-col items-center gap-5 text-center md:gap-7 min-[1040px]:items-start min-[1040px]:text-left">
             <Fan />
             <div className="flex max-w-[600px] flex-col gap-2 md:gap-2.5">
               <h1 className="m-0 font-[family-name:var(--font-dmg)] text-[28px] leading-[1.12] font-bold md:text-5xl md:leading-[1.08]">Deck Taktik Evolusi Mega</h1>

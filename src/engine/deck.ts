@@ -16,6 +16,24 @@ export type DeckSpec = DeckId | { look: DeckId; name: string; cards: { key: stri
 
 export const DECK_SIZE = 60;
 export const DECK_NAME_MAX = 30;
+/** Copies of one card name a deck may run (basic Energy is exempt). */
+export const COPY_LIMIT = 4;
+
+const isBasicEnergy = (card: CardData) => card.category === "Energy" && card.energyType === "Basic";
+const isAceSpec = (card: CardData) => card.category === "Trainer" && !!card.aceSpec;
+
+/**
+ * How many more copies of `card` the deck can take under the copy rules:
+ * 4 per card name (counted across printings), 1 ACE SPEC per deck, no
+ * limit on basic Energy. The deck builder disables "add" at 0.
+ */
+export function copiesLeft(entries: { card: CardData; qty: number }[], card: CardData): number {
+  if (isBasicEnergy(card)) return Infinity;
+  const sum = (match: (c: CardData) => boolean) => entries.reduce((n, e) => n + (match(e.card) ? e.qty : 0), 0);
+  let left = COPY_LIMIT - sum((c) => c.nameEn === card.nameEn);
+  if (isAceSpec(card)) left = Math.min(left, 1 - sum(isAceSpec));
+  return Math.max(0, left);
+}
 
 /**
  * Deck legality for a single deck: returns human-readable problems, [] if legal.
@@ -29,12 +47,12 @@ export function deckProblems(entries: { card: CardData; qty: number }[]): string
   // Copy limit counts by card name across printings; basic Energy is exempt.
   const byName = new Map<string, number>();
   for (const { card, qty } of entries) {
-    if (card.category === "Energy" && card.energyType === "Basic") continue;
+    if (isBasicEnergy(card)) continue;
     byName.set(card.nameEn, (byName.get(card.nameEn) ?? 0) + qty);
   }
-  for (const [name, n] of byName) if (n > 4) problems.push(`${name}: ${n} kopi (maks 4)`);
+  for (const [name, n] of byName) if (n > COPY_LIMIT) problems.push(`${name}: ${n} kopi (maks ${COPY_LIMIT})`);
 
-  const aceSpec = entries.filter((e) => e.card.category === "Trainer" && e.card.aceSpec);
+  const aceSpec = entries.filter((e) => isAceSpec(e.card));
   const aceCount = aceSpec.reduce((n, e) => n + e.qty, 0);
   if (aceCount > 1) problems.push(`ACE SPEC: ${aceCount} kartu (maks 1): ${aceSpec.map((e) => e.card.nameEn).join(", ")}`);
 
