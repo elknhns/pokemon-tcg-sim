@@ -237,3 +237,11 @@
   88% { opacity: 1; }
   100% { opacity: 0; }
 }
+
+/* An Ability's spotlight (AbilitySpot): its whole life, so the fade-out ending is what ends it. */
+@keyframes spot-life {
+  0% { opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { opacity: 0; }
+}
