@@ -88,9 +88,13 @@ export function BoardRiffle({ delay, mine }: { delay: number; mine: boolean }) {
     // The label is wider than the pile: keep it on screen too.
     const labelX = Math.min(Math.max(to, 70), window.innerWidth - 70);
     setBox({ x: r.left, y: r.top, w: r.width, h: r.height, shift: to - c, labelX });
+    // The riffle is the deck while it plays: the real pile (and its count) steps out for exactly
+    // that window. A Web Animation rather than state, so it lines up with the riffle even when
+    // the main thread is busy.
+    const away = pile.animate([{ opacity: 0 }, { opacity: 0 }], { duration: BOARD_RIFFLE_S * 1000, delay: delay * 1000 });
     // Fixed boxes don't follow a scroll: drop the layer once the riffle is over.
     const done = setTimeout(() => setBox(null), (delay + BOARD_RIFFLE_S + 0.1) * 1000);
-    return () => clearTimeout(done);
+    return () => { clearTimeout(done); away.cancel(); };
   }, [delay]);
 
   return (
