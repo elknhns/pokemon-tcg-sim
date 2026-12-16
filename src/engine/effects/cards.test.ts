@@ -302,6 +302,9 @@ describe("Pokémon", () => {
     let s = board({ hand: ["meowth-ex", "meowth-ex"], deck: ["dawn", "switch", "hilda"] });
     s = act(s, 0, { type: "playBasic", card: s.players[0].hand[0] });
     expect(top(s).kind).toBe("effectConfirm");
+    const yes = applyAction(s, 0, { type: "resolvePrompt", promptId: top(s).id, choice: { kind: "effectConfirm", yes: true } });
+    // Saying yes announces it to both players, like an Ability used from the board.
+    expect(yes.ok && yes.events).toContainEqual({ t: "ability", player: 0, pokemon: s.players[0].bench.at(-1)!.id, name: "Last-Ditch Catch" });
     s = confirm(s, true);
     s = pick(s, "hilda");
     expect(keys(s, s.players[0].hand)).toEqual(["hilda", "meowth-ex"]);

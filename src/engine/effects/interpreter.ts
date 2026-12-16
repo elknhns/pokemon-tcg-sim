@@ -487,6 +487,7 @@ function exec(ctx: Ctx, f: Frame, step: Step): void {
       return;
     case "markUsed":
       s.flags.abilitiesUsed.push(...step.keys);
+      if (step.announce && f.thisId) ctx.ev.push({ t: "ability", player: f.player, pokemon: f.thisId, name: step.announce });
       return;
   }
 }

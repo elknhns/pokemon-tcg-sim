@@ -16,6 +16,7 @@ import type { RoomClient, RoomSnapshot } from "@/client/net/room-client";
 import type { Action, InPlay, PlayerId, PlayerView, Prompt } from "@/engine";
 import { card, isBasicPokemon } from "@/engine/catalog";
 import { WIN_REASON } from "../describe";
+import { idName } from "../card-text";
 import { Buffs } from "./Buffs";
 import { CardFace } from "./CardFace";
 import { CardZoom, findMon, type ZoomPlay } from "./CardZoom";
@@ -27,6 +28,8 @@ import { actionForDrop, playsFor, retreatEnergy, targetId, type DropTarget } fro
 import { PromptHost } from "./PromptHost";
 import { RevealHost, revealMs } from "./RevealHost";
 import { BoardRiffle } from "./Riffle";
+import { AbilitySpot, spotMs } from "./AbilitySpot";
+import { EvoFx, evoBatch, evoMs } from "./EvoFx";
 import { CoinTossHost } from "./CoinTossHost";
 import { KO_STEPS, KoFlights, cardsOf, ghostView, koBatch, koMs, measureFlights, type Flight } from "./knockout";
 import { MulliganHost, openingBatch } from "./MulliganHost";
@@ -150,7 +153,36 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
     return () => clearTimeout(t);
   }, [lpShow, lp]);
 
-  const busy = koLive || openLive || revealLive || turnGate || fxLive || lpLive;
+  // An Ability's spotlight plays first: its prompt and its cards' flights wait behind it.
+  const spotNow = useMemo(() => {
+    for (let i = fresh.length - 1; i >= 0; i--) {
+      const { e, v: after } = fresh[i];
+      if (e.t === "ability") return { at: after.version, player: e.player, pokemon: e.pokemon, name: e.name };
+    }
+    return null;
+  }, [fresh]);
+  const [spotDone, setSpotDone] = useState(-1);
+  const spotLive = !!spotNow && spotNow.at > mountAt && spotDone !== spotNow.at;
+  const spotFor = spotNow ? spotMs(spotNow.player === live.you) : 0;
+  useEffect(() => {
+    if (!spotLive || !spotNow) return;
+    const at = spotNow.at;
+    const t = setTimeout(() => setSpotDone(at), spotFor);
+    return () => clearTimeout(t);
+  }, [spotLive, spotNow, spotFor]);
+
+  // An evolution (or a Basic Pokémon ex coming into play) is a big moment: it plays first, at the centre of the screen.
+  const evo = useMemo(() => evoBatch(fresh), [fresh]);
+  const [evoDone, setEvoDone] = useState(-1);
+  const evoLive = !!evo && evo.at > mountAt && evoDone !== evo.at;
+  useEffect(() => {
+    if (!evoLive || !evo) return;
+    const at = evo.at;
+    const t = setTimeout(() => setEvoDone(at), evoMs(evo));
+    return () => clearTimeout(t);
+  }, [evoLive, evo]);
+
+  const busy = koLive || openLive || revealLive || turnGate || fxLive || lpLive || spotLive || evoLive;
   const legal = useMemo(() => (busy ? [] : liveLegal), [busy, liveLegal]);
 
   // Every other card that changes zone flies there (Knock Outs have their own flights; the opening deal has its own overlay).
@@ -172,7 +204,25 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
   }, [lingering, version]);
   const played = live.resolving.at(-1) ?? (lingering ? playedNow : null);
   const playedBy: PlayerId | null = played === null ? null : live.players[0].discard.includes(played) ? 0 : 1;
-  useCardFlights(v, nowEvents, koCards, { quiet: ob?.at === version, turnDrawAt, played });
+  // An Ability is announced before its effect plays: the Pokémon using it shows where a played Trainer
+  // would, with the Ability's name. It stays while its owner makes the choices and a moment after,
+  // so the opponent sees why Energy suddenly moves from the discard pile to the Bench.
+  const abilityNow = spotNow;
+  const abilityAt = abilityNow?.at ?? -1;
+  const abilityWaiting = !!abilityNow && version === abilityAt && live.pending.some((p) => p.player === abilityNow.player);
+  const [abilityDone, setAbilityDone] = useState(-1);
+  useEffect(() => {
+    if (abilityAt <= mountAt || abilityDone === abilityAt || abilityWaiting) return;
+    const t = setTimeout(() => setAbilityDone(abilityAt), PLAYED_LINGER_MS);
+    return () => clearTimeout(t);
+  }, [abilityAt, abilityDone, abilityWaiting, mountAt]);
+  const ability = abilityNow && abilityAt > mountAt && abilityDone !== abilityAt && !played && !spotLive ? abilityNow : null;
+  const openMon = (id: string, from: Rect) => ui.set({ zoom: { kind: "mon", id, from } });
+  // The evolving card comes in through EvoFx, not a flight; everything else in that update waits for it.
+  const evoHere = evoLive && evo?.at === version ? evo : null;
+  const flightSkip = useMemo(() => (evoHere ? new Set([...koCards, evoHere.card]) : koCards), [koCards, evoHere]);
+  const holdMs = Math.max(spotLive && spotNow?.at === version ? spotFor : 0, evoHere ? evoMs(evoHere) : 0);
+  useCardFlights(v, nowEvents, flightSkip, { quiet: ob?.at === version, turnDrawAt, played, holdMs });
 
   const opp = (1 - v.you) as PlayerId;
   const me = v.players[v.you];
@@ -244,8 +294,11 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
     useSensor(TouchSensor, { activationConstraint: { delay: 140, tolerance: 6 } }),
   );
+  // Promoting: a Benched Pokémon dragged up into the empty Active Spot.
+  const [promoting, setPromoting] = useState<string | null>(null);
   const onDragStart = (e: DragStartEvent) => {
-    const data = e.active.data.current as { uid?: string; retreat?: string };
+    const data = e.active.data.current as { uid?: string; retreat?: string; promote?: string };
+    if (data.promote) { setPromoting(data.promote); return; }
     // Dragging your Active: the Bench lights up as retreat targets.
     if (data.retreat) ui.set({ draggingMon: data.retreat, retreat: { energy: [] }, handPick: null, zoom: null });
     else ui.set({ dragging: data.uid ?? null, handPick: null });
@@ -253,6 +306,12 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
   const onDragEnd = (e: DragEndEvent) => {
     const uid = ui.dragging;
     const t = e.over ? parseTarget(String(e.over.id)) : null;
+    if (promoting) {
+      setPromoting(null);
+      const i = me.bench.findIndex((b) => b.id === promoting);
+      if (t === "active" && i >= 0 && boardPick?.kind === "promote") act({ type: "resolvePrompt", promptId: boardPick.id, choice: { kind: "promote", benchIndex: i } });
+      return;
+    }
     if (ui.draggingMon) {
       ui.set({ draggingMon: null, retreat: null });
       const i = t && t !== "active" && t.kind === "mon" ? me.bench.findIndex((b) => b.id === t.id) : -1;
@@ -262,7 +321,10 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
     ui.set({ dragging: null });
     if (uid && t && lit.has(t === "active" ? "active" : targetId(t))) drop(uid, t);
   };
-  const onDragCancel = () => ui.set({ dragging: null, ...(ui.draggingMon ? { draggingMon: null, retreat: null } : {}) });
+  const onDragCancel = () => {
+    setPromoting(null);
+    ui.set({ dragging: null, ...(ui.draggingMon ? { draggingMon: null, retreat: null } : {}) });
+  };
 
   // Retreat: by tapping "Mundur" then a Benched Pokémon, or by dragging the Active onto one.
   const retreatCost = legal.find((a) => a.type === "retreat")?.energy.length ?? 0;
@@ -366,7 +428,7 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
     <MonSlot key={m.id} v={v} m={m} size={size} reveal={revealLive && !mine} ko={ghosts.has(m.id) ? (koStep >= 3 ? "gone" : koStep === 2 ? "ko" : undefined) : undefined}
       lit={lit.has(`mon:${m.id}`) || (retreatPicking && mine && size === "bench") || pickable.has(m.id)} ability={abilityState(m, mine)}
       chosen={picks.includes(m.id)} dim={!!boardPick && !pickable.has(m.id)}
-      drag={mine && size === "active" && canRetreat && !busy}
+      drag={mine && size === "active" && canRetreat && !busy} promote={mine && size === "bench" && boardPick?.kind === "promote"}
       picked={detailMon?.id === m.id} hits={hitsFor(m.id)} onClick={(from) => tapMon(m, mine, from)} />
   );
 
@@ -410,8 +472,9 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
 
               {/* Left of the opponent's Active, low (toward the middle line): the Trainer they're playing. */}
               <div className="flex items-end justify-center self-stretch pb-3">
-                {played && playedBy === opp && <PlayedCard key={played} uid={played} v={v} resolving={live.resolving.includes(played)}
-                  onOpen={(uid, from) => ui.set({ zoom: { kind: "card", uid, from } })} />}
+                {played && playedBy === opp ? <PlayedCard key={played} uid={played} v={v} resolving={live.resolving.includes(played)}
+                  onOpen={(uid, from) => ui.set({ zoom: { kind: "card", uid, from } })} />
+                  : ability?.player === opp && <AbilityNote key={ability.at} id={ability.pokemon} name={ability.name} v={v} waiting={abilityWaiting} onOpen={openMon} />}
               </div>
               <div className="flex justify-center pb-2">
                 {v.players[opp].active ? slot(v.players[opp].active, false, "active")
@@ -424,7 +487,7 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
               {/* Middle line: actions */}
               <div className="col-span-3 flex min-h-12 items-center justify-end gap-2 px-1">
                 {boardPick ? (
-                  <PickBar label={boardPick.kind === "promote" ? "Pilih Pokémon dari Bangku untuk maju ke Arena" : boardPick.label}
+                  <PickBar label={boardPick.kind === "promote" ? "Seret Pokémon dari Bangku ke Arena (atau ketuk lalu Pilih)" : boardPick.label}
                     count={picks.length} min={pickMin} max={pickMax} onDone={confirmPick} />
                 ) : <div className="mr-auto"><Buffs v={v} legal={legal} /></div>}
                 {retreatReady && (
@@ -457,12 +520,15 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
               {/* Above it, near the middle line, the Trainer you're playing. */}
               <div className="flex flex-col items-center justify-between gap-2 self-stretch pt-1 pb-2">
                 {played && playedBy === v.you ? <PlayedCard key={played} uid={played} v={v} resolving={live.resolving.includes(played)}
-                  onOpen={(uid, from) => ui.set({ zoom: { kind: "card", uid, from } })} /> : <span />}
+                  onOpen={(uid, from) => ui.set({ zoom: { kind: "card", uid, from } })} />
+                  : ability?.player === v.you ? <AbilityNote key={ability.at} id={ability.pokemon} name={ability.name} v={v} waiting={abilityWaiting} onOpen={openMon} />
+                  : <span />}
                 <ChatButton chat={chat} names={chatNames} say={(m) => client.say(m)} />
               </div>
               <div className="flex justify-center pt-1 pb-2">
                 {settingUp ? <SetupActive uid={setup.active} v={v} lit={lit.has("active")} onTap={() => ui.handPick && !setup.active ? drop(ui.handPick, "active") : setSetup({ active: null, bench: [] })} />
                   : me.active ? slot(me.active, true, "active")
+                  : boardPick?.kind === "promote" ? <PromoteSpot dragging={!!promoting} />
                   : <div className="aspect-[63/88] rounded-[6%] border-[1.5px] border-dashed border-emerald-400/40" style={{ width: "var(--active-w)" }} />}
               </div>
               <Piles p={me} who={v.you} v={v} shuffle={shuffles[v.you]} onTrash={() => setPile(v.you)} hide={played} />
@@ -543,11 +609,21 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
       {lpShow && lp && <LastPrize key={`prize-${lp.at}`} b={lp} mine={lp.player === v.you} name={snap.room?.seats[lp.player]?.name || "Lawan"} />}
       {bannerOn && turnAt && <TurnBanner key={`turn-${turnAt.at}`} mine={turnAt.player === v.you} name={snap.room?.seats[turnAt.player]?.name || "Lawan"} turn={turnAt.turn} />}
       {snap.stale && <StaleBanner />}
+      {evoLive && evo && (
+        <EvoFx key={`evo-${evo.at}`} b={evo} mine={evo.player === v.you} who={oppSeat?.name || "Lawan"} onSkip={() => setEvoDone(evo.at)} />
+      )}
+      <AnimatePresence>
+        {spotLive && spotNow && (
+          <AbilitySpot key={`spot-${spotNow.at}`} v={v} pokemon={spotNow.pokemon} name={spotNow.name} mine={spotNow.player === v.you}
+            who={oppSeat?.name || "Lawan"} onSkip={() => setSpotDone(spotNow.at)} />
+        )}
+      </AnimatePresence>
       {!busy && myPrompt && !boardPick && v.phase !== "finished" && <PromptHost key={`prompt-${myPrompt.id}`} v={v} pr={myPrompt} act={act} />}
       {!busy && v.phase === "finished" && <Result v={v} snap={snap} client={client} />}
 
       <DragOverlay dropAnimation={null}>
         {ui.dragging ? <CardFace cardKey={v.cards[ui.dragging] ?? null} width="var(--hand-w)" className="rotate-3 shadow-2xl" />
+          : promoting ? <MonDragCard v={v} id={promoting} />
           : ui.draggingMon && me.active ? <CardFace cardKey={v.cards[me.active.stack[me.active.stack.length - 1]] ?? null} width="var(--bench-w)" className="-rotate-3 shadow-2xl" />
           : null}
       </DragOverlay>
@@ -637,6 +713,26 @@ function BenchZone({ lit, onTap, children }: { lit: boolean; onTap: () => void; 
   );
 }
 
+/** The empty Active Spot while a new Active is chosen: drop a Benched Pokémon here. */
+function PromoteSpot({ dragging }: { dragging: boolean }) {
+  const { setNodeRef, isOver } = useDroppable({ id: "active" });
+  return (
+    <motion.div ref={setNodeRef} aria-label="Arena kosong: seret Pokémon dari Bangku ke sini"
+      className={`flex aspect-[63/88] flex-col items-center justify-center gap-1 rounded-[6%] border-2 border-dashed px-1 text-center text-[10px] font-bold md:text-xs ${isOver ? "border-white bg-white/15 text-white" : "border-[#F5C443] bg-[#F5C443]/10 text-[#F5C443]"}`}
+      style={{ width: "var(--active-w)" }}
+      animate={{ scale: isOver ? 1.06 : dragging ? [1, 1.03, 1] : 1 }} transition={dragging && !isOver ? { duration: 0.9, repeat: Infinity } : { duration: 0.15 }}>
+      <span className="text-lg leading-none">↑</span>
+      Seret ke Arena
+    </motion.div>
+  );
+}
+
+function MonDragCard({ v, id }: { v: PlayerView; id: string }) {
+  const m = findMon(v, id);
+  const top = m?.stack.at(-1);
+  return <CardFace cardKey={top ? v.cards[top] ?? null : null} width="var(--active-w)" className="-rotate-3 shadow-2xl" />;
+}
+
 function SetupActive({ uid, v, lit, onTap }: { uid: string | null; v: PlayerView; lit: boolean; onTap: () => void }) {
   const { setNodeRef, isOver } = useDroppable({ id: "active", disabled: !lit });
   return (
@@ -674,6 +770,33 @@ function PlayedCard({ uid, v, resolving, onOpen }: { uid: string; v: PlayerView;
         {resolving ? "Berlangsung" : "Dimainkan"}
       </span>
     </button>
+  );
+}
+
+/** A Pokémon's Ability being used, shown before (and while) its effect plays: tap it to read the Ability. */
+function AbilityNote({ id, name, v, waiting, onOpen }: { id: string; name: string; v: PlayerView; waiting: boolean; onOpen: (id: string, from: Rect) => void }) {
+  const mon = findMon(v, id);
+  const top = mon?.stack.at(-1);
+  const key = top ? v.cards[top] ?? null : null;
+  const label = idName(name);
+  if (!mon) return null;
+  return (
+    <motion.button type="button" data-ability={id} onClick={(e) => onOpen(id, rectOf(e.currentTarget))}
+      aria-label={`${key ? card(key).nameId : "Pokémon"} memakai kemampuan ${label}, lihat detail`}
+      className="relative block shrink-0 rounded-[6%]"
+      initial={{ opacity: 0, scale: 0.85 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.25 }}>
+      <span className="absolute -top-2 left-1/2 z-10 -translate-x-1/2 rounded-full bg-[#E11D48] px-1.5 py-px text-[9px] font-extrabold whitespace-nowrap text-white shadow md:text-[10px]">
+        Kemampuan
+      </span>
+      <motion.span className="block rounded-[6%]"
+        animate={{ boxShadow: waiting ? ["0 0 0 2px rgba(225,29,72,.9), 0 0 6px 1px rgba(225,29,72,.35)", "0 0 0 2px rgba(225,29,72,.9), 0 0 16px 5px rgba(225,29,72,.6)"] : "0 0 0 2px rgba(225,29,72,.9), 0 0 6px 1px rgba(225,29,72,.35)" }}
+        transition={waiting ? { duration: 0.9, repeat: Infinity, repeatType: "reverse" } : { duration: 0.3 }}>
+        <CardFace cardKey={key} width="var(--bench-w)" />
+      </motion.span>
+      <span className="absolute -bottom-2 left-1/2 max-w-[150%] -translate-x-1/2 truncate rounded-full bg-[#F5C443] px-1.5 py-px text-[9px] font-extrabold whitespace-nowrap text-[#1A1404] shadow md:text-[10px]">
+        {label}
+      </span>
+    </motion.button>
   );
 }
 

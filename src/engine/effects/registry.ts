@@ -545,7 +545,7 @@ export const STEPS: { [K in Step["op"]]: Primitive<Extract<Step, { op: K }>> } =
   },
   stop: { schema: obj({ op: lit("stop") }, "Stop resolving: nothing else happens."), describe: () => "Nothing else happens", example: { op: "stop" } },
   markUsed: {
-    schema: obj({ op: lit("markUsed"), keys: arr(str) }, "Internal (engine-generated); card scripts don't use it."),
+    schema: obj({ op: lit("markUsed"), keys: arr(str), "announce?": str }, "Internal (engine-generated); card scripts don't use it."),
     describe: () => "(mark the Ability as used)",
     example: { op: "markUsed", keys: ["x"] },
   },

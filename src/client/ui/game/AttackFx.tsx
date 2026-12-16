@@ -15,6 +15,7 @@ import { card } from "@/engine/catalog";
 import { idName } from "../card-text";
 import { tossMs } from "./CoinTossHost";
 import { monData } from "./model";
+import { StrikeSpot, TOOL_SPOT_MS } from "./AbilitySpot";
 
 /** From the effect's start to the hit. */
 export const IMPACT_MS = 380;
@@ -39,7 +40,7 @@ export interface AttackBatch {
 /** After the attack's hit, before the card striking back lights up. */
 const COUNTER_LEAD_MS = 250;
 /** How long it's lit before its hit lands. */
-const COUNTER_SHOW_MS = 650;
+const COUNTER_SHOW_MS = TOOL_SPOT_MS;
 /** When damage that strikes back lands (ms from the update). */
 export const counterHitMs = (b: AttackBatch) => b.delay + IMPACT_MS + COUNTER_LEAD_MS + COUNTER_SHOW_MS;
 /** How long the whole attack plays (prompts and the next turn wait for it). */
@@ -105,7 +106,7 @@ const center = (id: string): Pt | null => {
 
 export function AttackFx({ b }: { b: AttackBatch }) {
   const reduce = useReducedMotion();
-  const [geo, setGeo] = useState<{ from: Pt | null; to: Pt[]; counters: { spot: Spot; to: Pt; name: string }[] } | null>(null);
+  const [geo, setGeo] = useState<{ from: Pt | null; to: Pt[]; counters: { spot: Spot; to: Pt; name: string; card: string; ability?: string }[] } | null>(null);
   useEffect(() => {
     const born = performance.now();
     // Measured once the board has its new layout (a Knock Out keeps a ghost in place, so targets are still there).
@@ -119,7 +120,7 @@ export function AttackFx({ b }: { b: AttackBatch }) {
           // A Tool lights up its badge; an Ability, the whole Pokémon.
           const spot = rect(c.ability ? `[data-mon="${c.from}"]` : `[data-mon="${c.from}"] [data-tool]`) ?? rect(`[data-mon="${c.from}"]`);
           const to = center(c.target);
-          return spot && to ? [{ spot, to, name: c.ability ? idName(c.ability) : card(c.card).nameId }] : [];
+          return spot && to ? [{ spot, to, name: c.ability ? idName(c.ability) : card(c.card).nameId, card: c.card, ...(c.ability ? { ability: c.ability } : {}) }] : [];
         }),
       });
     });
@@ -153,12 +154,13 @@ const rect = (sel: string): Spot | null => {
 const COUNTER: Style = { orb: false, core: "#FFF1F2", glow: "#F43F5E", impact: "star" };
 
 /** The card striking back lights up (with its name), then the attacker takes a plain hit from it. */
-function Counter({ c, delay }: { c: { spot: Spot; to: Pt; name: string }; delay: number }) {
+function Counter({ c, delay }: { c: { spot: Spot; to: Pt; name: string; card: string; ability?: string }; delay: number }) {
   const show = COUNTER_SHOW_MS / 1000;
   const { spot } = c;
   const from: Pt = { x: spot.x + spot.w / 2, y: spot.y + spot.h / 2, w: spot.w };
   return (
     <>
+      <StrikeSpot cardKey={c.card} ability={c.ability} delay={delay} />
       <motion.div className="absolute rounded-md" style={{ left: spot.x - 4, top: spot.y - 4, width: spot.w + 8, height: spot.h + 8, boxShadow: `0 0 0 2.5px ${COUNTER.glow}, 0 0 18px 4px ${COUNTER.glow}`, opacity: 0 }}
         animate={{ opacity: [0, 1, 1, 0], scale: [0.8, 1.18, 1.05, 1] }} transition={{ duration: show + 0.35, delay, times: [0, 0.2, 0.75, 1] }} />
       <motion.span className="absolute rounded-full bg-[#F43F5E] px-2 py-0.5 text-[11px] font-bold whitespace-nowrap text-white shadow-[0_2px_8px_rgba(0,0,0,.6)]"

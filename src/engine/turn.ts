@@ -51,7 +51,7 @@ export function playBasic(ctx: Ctx, p: PlayerId, uid: string): void {
     if (def.kind !== "onBench" || abilityBlocked(s, p, mon, def)) continue;
     pushFrame(ctx, {
       player: p, kind: "ability", source: uid, thisId: mon.id,
-      steps: [{ op: "confirm", label: `Use ${def.name}?` }, { op: "markUsed", keys: usageKeys(mon, def) }, ...(def.steps ?? [])],
+      steps: [{ op: "confirm", label: `Use ${def.name}?` }, { op: "markUsed", keys: usageKeys(mon, def), announce: def.name }, ...(def.steps ?? [])],
     });
   }
 }

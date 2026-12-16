@@ -39,13 +39,15 @@ function CondGlyph({ c, ink }: { c: SpecialCondition; ink: string }) {
 
 const PULSE_S = 1.8;
 
-export function MonSlot({ v, m, size, lit, picked, chosen, dim, ability, ko, hits = [], onClick, label, reveal, drag }: {
+export function MonSlot({ v, m, size, lit, picked, chosen, dim, ability, ko, hits = [], onClick, label, reveal, drag, promote }: {
   /** Picked for an effect being chosen on the board. */
   chosen?: boolean;
   /** Not something the current on-board pick can choose: faded back. */
   dim?: boolean;
   /** Can be dragged onto a Benched Pokémon to retreat. */
   drag?: boolean;
+  /** Benched, while a new Active is being chosen: can be dragged up into the empty Active Spot. */
+  promote?: boolean;
   /** Setup just ended: it mounts face down and flips over. */
   reveal?: boolean;
   v: PlayerView;
@@ -66,7 +68,7 @@ export function MonSlot({ v, m, size, lit, picked, chosen, dim, ability, ko, hit
   label?: string;
 }) {
   const { setNodeRef, isOver } = useDroppable({ id: `mon:${m.id}`, disabled: !lit });
-  const dnd = useDraggable({ id: `retreat:${m.id}`, data: { retreat: m.id }, disabled: !drag });
+  const dnd = useDraggable({ id: `${promote ? "promote" : "retreat"}:${m.id}`, data: promote ? { promote: m.id } : { retreat: m.id }, disabled: !drag && !promote });
   const d = monData(v, m);
   const hp = hpLeft(v, m);
   const max = maxHpOf(v, m);
@@ -84,7 +86,7 @@ export function MonSlot({ v, m, size, lit, picked, chosen, dim, ability, ko, hit
   return (
     <motion.button
       ref={(el) => { setNodeRef(el); dnd.setNodeRef(el); }}
-      {...(drag ? { ...dnd.attributes, ...dnd.listeners } : {})}
+      {...(drag || promote ? { ...dnd.attributes, ...dnd.listeners } : {})}
       layoutId={m.id}
       type="button"
       onClick={(e) => { e.stopPropagation(); onClick?.(rectOf(e.currentTarget)); }}

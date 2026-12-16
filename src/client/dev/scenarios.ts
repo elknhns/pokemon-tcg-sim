@@ -10,7 +10,7 @@ import { cardOf, newFlags, newInPlay } from "@/engine/core";
 
 const E: Record<string, string> = { R: "fire-energy", W: "water-energy", L: "lightning-energy", P: "psychic-energy", D: "darkness-energy" };
 type MonSpec = string | { key: string; energy?: string; under?: string[]; damage?: number; tool?: string; conditions?: SpecialCondition[] };
-interface Side { active: MonSpec; bench?: MonSpec[]; hand?: string[]; deck?: string[]; /** Prize cards left (in the first slots); default 6 Energy. */ prizes?: string[] }
+interface Side { active: MonSpec; bench?: MonSpec[]; hand?: string[]; deck?: string[]; discard?: string[]; /** Prize cards left (in the first slots); default 6 Energy. */ prizes?: string[] }
 
 export const SCENARIOS: Record<string, { label: string; decks: [DeckId, DeckId]; sides: [Side, Side]; mulligan?: boolean }> = {
   oricorio: {
@@ -75,6 +75,38 @@ export const SCENARIOS: Record<string, { label: string; decks: [DeckId, DeckId];
     sides: [
       { active: { key: "kirlia", under: ["ralts"] }, bench: ["ralts"], hand: ["lillies-determination", "ultra-ball", "dawn", "rare-candy", "psychic-energy", "ralts"], deck: ["psychic-energy"] },
       { active: "dratini" },
+    ],
+  },
+  eelektrik: {
+    label: "Eelektrik — Dynamotor (the board announces the Ability before its effect runs)",
+    decks: ["dragonite", "gardevoir"],
+    sides: [
+      { active: "dratini", bench: ["eelektrik", "dratini"], discard: ["lightning-energy", "lightning-energy"] },
+      { active: "ralts" },
+    ],
+  },
+  lastditch: {
+    label: "Meowth ex — Last-Ditch Catch from the hand: saying yes puts the Ability in the spotlight",
+    decks: ["dragonite", "gardevoir"],
+    sides: [
+      { active: "dratini", hand: ["meowth-ex"], deck: ["dawn", "water-energy", "hilda", "water-energy"] },
+      { active: "ralts" },
+    ],
+  },
+  evolve: {
+    label: "Evolution as a big moment: Charmander → Charmeleon, Kirlia → Mega Gardevoir ex",
+    decks: ["gardevoir", "charizard"],
+    sides: [
+      { active: { key: "kirlia", under: ["ralts"] }, bench: ["charmander"], hand: ["charmeleon", "mega-gardevoir-ex", "meowth-ex"] },
+      { active: "charmander" },
+    ],
+  },
+  upto: {
+    label: "Emolga — Minor Errand-Running: up to 2 Basic Energy (slots to fill)",
+    decks: ["dragonite", "gardevoir"],
+    sides: [
+      { active: { key: "emolga", energy: "L" }, deck: ["lightning-energy", "water-energy", "dratini", "lightning-energy", "water-energy"] },
+      { active: "ralts" },
     ],
   },
   tatsugiri: {
@@ -229,7 +261,7 @@ export function buildScenario(name: string, seed: number): GameState {
     pl.active = mon(s, p, side.active);
     pl.bench = (side.bench ?? []).map((b) => mon(s, p, b));
     pl.hand = (side.hand ?? []).map((k) => mk(s, p, k));
-    pl.discard = [];
+    pl.discard = (side.discard ?? []).map((k) => mk(s, p, k));
     pl.deck = (side.deck ?? Array(20).fill("water-energy")).map((k) => mk(s, p, k));
     pl.prizes = (side.prizes ?? Array(6).fill("water-energy")).map((k) => mk(s, p, k));
     pl.prizeHoles = Array.from({ length: 6 - pl.prizes.length }, (_, k) => pl.prizes.length + k);

@@ -12,6 +12,7 @@ import { CardFace } from "./CardFace";
 import { monData, topUid } from "./model";
 import { EnergyPick } from "./EnergyPick";
 import { NumberWheel } from "./NumberWheel";
+import { SlotPick } from "./SlotPick";
 
 export function PromptHost({ v, pr, act }: { v: PlayerView; pr: Prompt; act: (a: Action) => void }) {
   const [peek, setPeek] = useState(false);
@@ -90,7 +91,10 @@ function Body({ v, pr, resolve }: { v: PlayerView; pr: Prompt; resolve: (c: Extr
       );
     }
     case "effectChoose":
-      return pr.zone === "energy" && pr.options.length ? <EnergyPick v={v} pr={pr} resolve={resolve} /> : <Choose v={v} pr={pr} resolve={resolve} />;
+      if (pr.zone === "energy" && pr.options.length) return <EnergyPick v={v} pr={pr} resolve={resolve} />;
+      // "Up to X" cards (X > 1, more than one to choose from): slots to fill, so taking fewer is a visible choice.
+      if (pr.zone !== "pokemon" && pr.max > 1 && pr.options.length > 1 && !pr.about) return <SlotPick v={v} pr={pr} resolve={resolve} />;
+      return <Choose v={v} pr={pr} resolve={resolve} />;
     case "takePrize":
       return <TakePrize slots={v.players[v.you].prizeSlots} count={pr.count} resolve={resolve} />;
     default:

@@ -170,7 +170,8 @@ export type Step =
   /** Stop resolving this effect (e.g. "this attack does nothing"). */
   | { op: "stop" }
   /** Internal: record once-per-turn usage keys (used after an optional trigger is accepted). */
-  | { op: "markUsed"; keys: string[] };
+  /** `announce`: also tell both players the Ability is being used (one offered on play, once its owner says yes). */
+  | { op: "markUsed"; keys: string[]; announce?: string };
 
 /** Effects that last for a while, stored in GameState.effects. */
 export type TimedEffect =

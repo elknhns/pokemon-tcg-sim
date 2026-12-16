@@ -167,3 +167,73 @@
   from { opacity: 0; }
   to { opacity: 1; }
 }
+
+/* An Ability's spotlight (AbilitySpot): the card breathes, its Ability box glows. */
+@keyframes spot-pulse {
+  from { transform: scale(1); }
+  to { transform: scale(1.04); }
+}
+@keyframes spot-glow {
+  from { box-shadow: 0 0 0 1px rgba(244, 63, 94, 0.5), 0 0 10px 2px rgba(244, 63, 94, 0.3); }
+  to { box-shadow: 0 0 0 2px rgba(244, 63, 94, 0.95), 0 0 26px 8px rgba(244, 63, 94, 0.55); }
+}
+
+/* Evolution / ex entrance (EvoFx). Durations and delays come from the component. */
+@keyframes evo-shade {
+  0% { opacity: 0; }
+  8% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes evo-base {
+  0% { opacity: 0; transform: scale(0.6); }
+  25% { opacity: 1; transform: scale(1); }
+  90% { opacity: 1; transform: scale(1); filter: brightness(1); }
+  100% { opacity: 0; transform: scale(1.05); filter: brightness(3); }
+}
+/* The evolution drops from above onto the card it evolves from, lands white-hot, then settles. */
+@keyframes evo-drop {
+  0% { opacity: 0; transform: translateY(-70vh) scale(1.35) rotate(-8deg); filter: brightness(1); }
+  15% { opacity: 1; }
+  70% { transform: translateY(0) scale(1.08) rotate(0deg); filter: brightness(2.6); }
+  85% { transform: translateY(0) scale(0.97); filter: brightness(1.8); }
+  100% { opacity: 1; transform: translateY(0) scale(1); filter: brightness(1); }
+}
+/* A Basic ex comes up from small, spinning in, and pops at the burst. */
+@keyframes evo-rise {
+  0% { opacity: 0; transform: scale(0.2) rotateY(180deg); filter: brightness(3); }
+  60% { opacity: 1; transform: scale(1.12) rotateY(0deg); filter: brightness(2); }
+  80% { transform: scale(0.97); filter: brightness(1.3); }
+  100% { opacity: 1; transform: scale(1); filter: brightness(1); }
+}
+@keyframes evo-glowcard {
+  0% { box-shadow: 0 0 0 0 var(--glow); }
+  15% { box-shadow: 0 0 60px 18px var(--glow); }
+  100% { box-shadow: 0 0 26px 6px var(--glow); }
+}
+@keyframes evo-flash {
+  0% { opacity: 0; }
+  12% { opacity: 0.9; }
+  100% { opacity: 0; }
+}
+@keyframes evo-ring {
+  0% { opacity: 0.95; transform: translate(-50%, -50%) scale(0.2); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(5.5); }
+}
+@keyframes evo-spark {
+  0% { opacity: 1; transform: translate(-50%, -50%); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.4); }
+}
+@keyframes evo-rays {
+  0% { opacity: 0; transform: translate(-50%, -50%) rotate(0deg) scale(0.6); }
+  15% { opacity: 1; transform: translate(-50%, -50%) rotate(20deg) scale(1); }
+  85% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -50%) rotate(90deg) scale(1.05); }
+}
+@keyframes evo-title {
+  0% { opacity: 0; transform: translateY(16px) scale(0.9); }
+  12% { opacity: 1; transform: translateY(0) scale(1.06); }
+  20% { transform: scale(1); }
+  88% { opacity: 1; }
+  100% { opacity: 0; }
+}

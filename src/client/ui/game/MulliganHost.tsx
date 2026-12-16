@@ -4,6 +4,7 @@
  * two screens don't wait for each other; they meet again once both boards
  * are set up):
  *
+ * 0. Who goes first: "Kamu jalan duluan" / "Kamu jalan kedua", and who chose it.
  * 1. Your mulligans, if any: the hand with no Basic Pokémon turns face up,
  *    then goes back into the deck.
  * 2. Always: both decks (theirs at the top, yours at the bottom) are
@@ -28,6 +29,9 @@ export interface OpeningBatch {
   hands: [string[][], string[][]];
   /** Final opening hand sizes. */
   dealt: [number, number];
+  /** Who goes first, and who won the coin toss and chose (null in an old log without them). */
+  first: PlayerId | null;
+  chooser: PlayerId | null;
 }
 
 /** The update that dealt the opening hands (the view enters setup with cards drawn), from anywhere in the log. */
@@ -37,24 +41,34 @@ export function openingBatch(log: LogEntry[]): OpeningBatch | null {
   const at = first.v.version;
   const hands: OpeningBatch["hands"] = [[], []];
   const dealt: OpeningBatch["dealt"] = [0, 0];
+  let goes: PlayerId | null = null, chooser: PlayerId | null = null;
+  for (const { e } of log) {
+    if (e.t === "firstPlayer") goes = e.player;
+    if (e.t === "coin" && e.reason === "firstPlayer") chooser = e.heads ? 0 : 1; // heads: player 1 (seat 0) chooses
+  }
   for (const { e, v } of log) {
     if (v.version !== at) continue;
     if (e.t === "mulligan") hands[e.player].push(e.keys);
     if (e.t === "draw") dealt[e.player] = e.cards.length;
   }
-  return { at, hands, dealt };
+  return { at, hands, dealt, first: goes, chooser };
 }
 
-type Phase = "show" | "gather" | "shuffle" | "deal" | "review";
+type Phase = "order" | "show" | "gather" | "shuffle" | "deal" | "review";
 interface Seg { phase: Phase; ms: number; hand?: number }
 
 /** s between dealt cards (both hands, alternating). */
 const DEAL_STEP = 0.07;
 const dealMs = (n: number) => 450 + 2 * n * DEAL_STEP * 1000 + 150;
 
-function timeline(mine: string[][], dealt: [number, number], reduce: boolean): Seg[] {
-  if (reduce) return mine.map((_, hand) => ({ phase: "show", ms: 1300, hand }));
+/** How long "Kamu jalan duluan / kedua" is up before the deal. */
+const ORDER_MS = 2000;
+
+function timeline(mine: string[][], dealt: [number, number], reduce: boolean, order: boolean): Seg[] {
+  const lead: Seg[] = order ? [{ phase: "order", ms: ORDER_MS }] : [];
+  if (reduce) return [...lead, ...mine.map((_, hand): Seg => ({ phase: "show", ms: 1300, hand }))];
   return [
+    ...lead,
     ...mine.flatMap((_, hand): Seg[] => [
       { phase: "show", ms: hand ? 1100 : 1700, hand },
       { phase: "gather", ms: 450, hand },
@@ -71,7 +85,7 @@ export function MulliganHost({ batch, v, names, onDealt, onDone }: {
   const reduce = !!useReducedMotion();
   const me = v.you, opp = (1 - me) as PlayerId;
   const mine = batch.hands[me], theirs = batch.hands[opp];
-  const segs = useMemo(() => timeline(batch.hands[me], batch.dealt, reduce), [batch, me, reduce]);
+  const segs = useMemo(() => timeline(batch.hands[me], batch.dealt, reduce, batch.first !== null), [batch, me, reduce]);
   const [i, setI] = useState(0);
   const cb = useRef({ onDealt, onDone, review: theirs.length > 0 });
   useEffect(() => { cb.current = { onDealt, onDone, review: theirs.length > 0 }; });
@@ -95,6 +109,8 @@ export function MulliganHost({ batch, v, names, onDealt, onDone }: {
       <AnimatePresence mode="wait">
         {seg.phase === "review"
           ? <Review key="review" hands={theirs} name={names[opp]} bonus={theirs.length - mine.length} onOk={onDone} />
+          : seg.phase === "order" && batch.first !== null
+          ? <Order key="order" first={batch.first === me} chose={batch.chooser === null ? null : batch.chooser === me ? "Kamu" : names[opp]} />
           : <Deal key="deal" seg={seg} mine={mine} dealt={batch.dealt} me={me} names={names} />}
       </AnimatePresence>
     </motion.div>
@@ -160,6 +176,23 @@ function Deal({ seg, mine, dealt, me, names }: { seg: Seg; mine: string[][]; dea
           </motion.div>
         )))}
       </div>
+    </motion.div>
+  );
+}
+
+/** Who goes first, big across the middle, with who chose it (the coin toss winner). */
+function Order({ first, chose }: { first: boolean; chose: string | null }) {
+  const color = first ? "#F5C443" : "#7DD3FC";
+  return (
+    <motion.div className="m-auto flex flex-col items-center gap-2 text-center" exit={{ opacity: 0, scale: 0.96 }}
+      initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: "spring", stiffness: 320, damping: 22 }}>
+      <span className="grid size-16 place-items-center rounded-full border-2 font-[family-name:var(--font-display)] text-3xl font-bold"
+        style={{ borderColor: color, color, boxShadow: `0 0 24px ${color}66` }}>{first ? 1 : 2}</span>
+      <p className="m-0 font-[family-name:var(--font-display)] text-4xl font-bold tracking-wide md:text-5xl"
+        style={{ color, textShadow: `0 0 24px ${color}88, 0 3px 0 rgba(0,0,0,.6)` }}>
+        {first ? "Kamu jalan duluan" : "Kamu jalan kedua"}
+      </p>
+      {chose && <p className="m-0 text-sm text-[#A7B0C6]">{chose} menang lempar koin dan memilih {(chose === "Kamu") === first ? "jalan duluan" : "jalan kedua"}</p>}
     </motion.div>
   );
 }

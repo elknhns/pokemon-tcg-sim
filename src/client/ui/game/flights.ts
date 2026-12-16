@@ -151,6 +151,8 @@ export interface FlightOpts {
   turnDrawAt?: number;
   /** The Trainer card shown on the field (`data-played`), not yet in the discard pile as far as the board goes. */
   played?: string | null;
+  /** Everything in this update waits this long first (an Ability's spotlight plays before its cards move). */
+  holdMs?: number;
 }
 
 /**
@@ -159,7 +161,7 @@ export interface FlightOpts {
  */
 export function useCardFlights(v: PlayerView, events: GameEvent[], skip: Set<string>, opts: FlightOpts = {}) {
   const prev = useRef<{ v: PlayerView; played: string | null; locs: Map<string, Loc>; boxes: Map<string, Box> } | null>(null);
-  const { quiet = false, turnDrawAt = 0, played = null } = opts;
+  const { quiet = false, turnDrawAt = 0, played = null, holdMs = 0 } = opts;
 
   useLayoutEffect(() => {
     const before = prev.current;
@@ -169,13 +171,13 @@ export function useCardFlights(v: PlayerView, events: GameEvent[], skip: Set<str
     // A new view, or the same one with the played Trainer leaving the field for the discard pile.
     if (before && (before.v !== v || before.played !== played) && before.v.you === v.you && !reduce && !quiet) {
       // Event-only flights (hidden cards) once per server update, not again for each Knock Out ghost step.
-      fly(plan(before, v, locs, before.v.version !== v.version ? events : [], skip, turnDrawAt));
+      fly(plan(before, v, locs, before.v.version !== v.version ? events : [], skip, turnDrawAt).map((f) => (holdMs ? { ...f, at: f.at + holdMs, wait: true } : f)));
     }
     prev.current = { v, played, locs, boxes: measure() };
     // Motion's own layout animations (hand fanning out, bench reordering) settle after this; measure again then.
     const t = setTimeout(() => prev.current && prev.current.v === v && (prev.current.boxes = measure()), 700);
     return () => clearTimeout(t);
-  }, [v, events, skip, quiet, turnDrawAt, played]);
+  }, [v, events, skip, quiet, turnDrawAt, played, holdMs]);
 
   useLayoutEffect(() => {
     const re = () => prev.current && (prev.current.boxes = measure());
