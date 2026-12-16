@@ -166,7 +166,7 @@ function fly(plans: Plan[]) {
     el.style.cssText = `position:absolute;left:0;top:0;width:${w}px;height:${h}px;border-radius:6%;box-shadow:0 8px 18px rgba(0,0,0,.55);background-size:cover;background-position:center;will-change:transform;opacity:0`;
     if (art) el.style.backgroundImage = `url("${art}")`;
     into.appendChild(el);
-    if (f.hide) f.hide.style.visibility = "hidden";
+    if (f.hide) hold(f.hide);
     const a = f.stage
       ? el.animate(stageFrames(f as Plan & { stage: NonNullable<Plan["stage"]> }, w, h), { duration: f.stage.ms, delay: f.at, fill: "forwards" })
       : el.animate(
@@ -180,11 +180,25 @@ function fly(plans: Plan[]) {
     el.style.transformOrigin = "0 0";
     const done = () => {
       el.remove();
-      if (f.hide) f.hide.style.visibility = "";
+      if (f.hide) release(f.hide);
     };
     a.onfinish = done;
     a.oncancel = done;
   });
+}
+
+/**
+ * Keeps a real card hidden while clones fly to it. A count in `data-flying`, with a CSS `!important` rule,
+ * not an inline style: motion's layout projection rewrites inline `visibility` on `layoutId` cards (the hand),
+ * and a card held by two flights (into the deck, then back) must stay hidden until the last one lands.
+ */
+function hold(el: HTMLElement) {
+  el.dataset.flying = String(Number(el.dataset.flying ?? 0) + 1);
+}
+function release(el: HTMLElement) {
+  const n = Number(el.dataset.flying ?? 1) - 1;
+  if (n > 0) el.dataset.flying = String(n);
+  else delete el.dataset.flying;
 }
 
 export interface FlightOpts {
