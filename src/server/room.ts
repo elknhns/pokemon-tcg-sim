@@ -65,6 +65,8 @@ export interface RoomState {
   pinned?: PinnedDefs;
   /** The running (or last) game's chess clock. */
   clock?: Clock;
+  /** Spectator sockets open now; the transport keeps it in step with its connections (setWatchers). */
+  watchers?: number;
 }
 
 /** Chat lines kept for reconnects. */
@@ -127,6 +129,7 @@ export function roomView(r: RoomState, you: PlayerId | null): RoomView {
     rematch: r.rematch,
     forfeitAt: r.seats.map((s) =>
       r.phase === "playing" && s?.disconnectedAt != null ? s.disconnectedAt + FORFEIT_MS : null) as RoomView["forfeitAt"],
+    ...(r.watchers ? { watchers: r.watchers } : {}),
     ...(started && r.clock ? { clock: { left: [...r.clock.left] as [number, number], running: r.clock.who } } : {}),
   };
 }
@@ -374,6 +377,13 @@ export function seatDisconnected(r: RoomState, seat: PlayerId, now: number): Out
   tick(r, now);
   s.disconnectedAt = now;
   r.lastActivity = now;
+  return broadcast(r);
+}
+
+/** The number of spectators changed: tell everyone. */
+export function setWatchers(r: RoomState, n: number): Outgoing[] {
+  if ((r.watchers ?? 0) === n) return [];
+  r.watchers = n;
   return broadcast(r);
 }
 

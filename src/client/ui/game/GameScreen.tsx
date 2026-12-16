@@ -909,6 +909,7 @@ function TopBar({ code, snap, v, opp, name, myTurn }: { code: string; snap: Room
       <Clock clock={snap.room?.clock} at={snap.roomAt ?? 0} player={opp} />
       <span className="flex-1" />
       {snap.spectator && <span className="rounded-md bg-sky-500/20 px-1.5 py-0.5 text-[11px] font-semibold text-sky-300">Menonton</span>}
+      {!!snap.room?.watchers && <span className="text-[11px] text-slate-400" title={`${snap.room.watchers} orang menonton`} aria-label={`${snap.room.watchers} penonton`}>👁 {snap.room.watchers}</span>}
       {/* Fades in only after 300 ms: on a normal link the answer beats it and nothing flashes. */}
       {snap.sending && <span className="animate-[appear_150ms_300ms_both] text-xs text-sky-300">Mengirim…</span>}
       {forfeit != null && <span className="text-xs text-amber-400">menang otomatis {fmt(Math.max(0, forfeit - now))}</span>}

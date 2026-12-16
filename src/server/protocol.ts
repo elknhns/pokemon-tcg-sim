@@ -75,6 +75,8 @@ export interface RoomView {
    * is running. The page counts `running`'s time down from when the message arrived.
    */
   clock?: { left: [number, number]; running: PlayerId | null };
+  /** How many people are watching right now. */
+  watchers?: number;
 }
 
 export type ServerMsg =

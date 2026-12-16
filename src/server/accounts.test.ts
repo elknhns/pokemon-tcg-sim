@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { handleAccount, hashPassword, MemoryAccountStore, SESSION_COOKIE, SESSION_MS, verifyPassword, type AccountEnv } from "./accounts";
+import { handleAccount, hashPassword, LOGIN_MAX_FAILURES, LOGIN_WINDOW_MS, MemoryAccountStore, SESSION_COOKIE, SESSION_MS, verifyPassword, type AccountEnv } from "./accounts";
 
 const BASE = "http://localhost:3010";
 let now = 1_000_000;
@@ -66,6 +66,20 @@ describe("auth", () => {
     const form = await handleAccount(new Request(BASE + "/api/auth/register", { method: "POST", body: "username=brock&password=pikachu123" }), { store: c.store, now });
     expect(form!.status).toBe(400);
     expect(await handleAccount(new Request(BASE + "/parties/room/X"), { store: c.store, now })).toBeNull();
+  });
+
+  it("locks a username after too many wrong passwords, until the window passes", async () => {
+    const store = new MemoryAccountStore();
+    await client(store).call("POST", "/api/auth/register", { username: "brock", password: "onix12345" });
+    for (let i = 0; i < LOGIN_MAX_FAILURES; i++) {
+      expect((await client(store).call("POST", "/api/auth/login", { username: "brock", password: "wrong-pass" })).status).toBe(401);
+    }
+    // Even the right password is refused while locked; another name isn't affected.
+    expect((await client(store).call("POST", "/api/auth/login", { username: "brock", password: "onix12345" })).status).toBe(429);
+    expect((await client(store).call("POST", "/api/auth/login", { username: "ghost", password: "x" })).status).toBe(401);
+    now += LOGIN_WINDOW_MS;
+    expect((await client(store).call("POST", "/api/auth/login", { username: "BROCK", password: "onix12345" })).status).toBe(200);
+    expect(store.failures.has("brock")).toBe(false);
   });
 
   it("expires sessions", async () => {
