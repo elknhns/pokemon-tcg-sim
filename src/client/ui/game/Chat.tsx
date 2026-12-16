@@ -77,7 +77,8 @@ export function useChat(lines: ChatLine[], you: PlayerId): ChatState {
 }
 
 /** The round button beside your Active Pokémon (left, clear of the middle line) and the panel it opens. */
-export function ChatButton({ chat, names, say }: { chat: ChatState; names: [string, string]; say: (m: { text: string } | { emote: EmoteId }) => void }) {
+/** `say` absent: read-only (a spectator reads both players but can't write). */
+export function ChatButton({ chat, names, say }: { chat: ChatState; names: [string, string]; say?: (m: { text: string } | { emote: EmoteId }) => void }) {
   return (
     <div className="relative">
       <button type="button" aria-label={chat.unread ? `Chat, ${chat.unread} pesan baru` : "Chat"} aria-expanded={chat.open}
@@ -97,7 +98,7 @@ export function ChatButton({ chat, names, say }: { chat: ChatState; names: [stri
   );
 }
 
-function Panel({ chat, names, say }: { chat: ChatState; names: [string, string]; say: (m: { text: string } | { emote: EmoteId }) => void }) {
+function Panel({ chat, names, say }: { chat: ChatState; names: [string, string]; say?: (m: { text: string } | { emote: EmoteId }) => void }) {
   const [text, setText] = useState("");
   const list = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -120,7 +121,7 @@ function Panel({ chat, names, say }: { chat: ChatState; names: [string, string];
   const submit = (e: FormEvent) => {
     e.preventDefault();
     const t = text.trim();
-    if (!t) return;
+    if (!t || !say) return;
     say({ text: t });
     setText("");
   };
@@ -133,16 +134,16 @@ function Panel({ chat, names, say }: { chat: ChatState; names: [string, string];
         className="fixed top-11 left-2 z-[60] flex w-[min(320px,calc(100vw-16px))] origin-top-left flex-col md:absolute md:top-auto md:bottom-full md:left-0 md:mb-2 md:origin-bottom-left overflow-hidden rounded-2xl border border-[#2A3350] bg-[#151B2E] shadow-[0_12px_32px_rgba(0,0,0,.55)]">
         <div className="flex items-center gap-2 border-b border-[#2A3350] px-3 py-2">
           <span className="flex-1 text-sm font-bold">Chat</span>
-          <button type="button" onClick={() => chat.setMuted(!chat.muted)} aria-pressed={chat.muted}
+          {say && <button type="button" onClick={() => chat.setMuted(!chat.muted)} aria-pressed={chat.muted}
             className={`rounded-md px-2 py-1 text-[11px] font-semibold ${chat.muted ? "bg-[#F43F5E]/20 text-[#FDA4AF]" : "text-slate-400"}`}>
             {chat.muted ? "Lawan dibisukan" : "Bisukan lawan"}
-          </button>
+          </button>}
           <button type="button" onClick={close} aria-label="Tutup chat" className="px-1 text-slate-400">✕</button>
         </div>
 
         <div ref={list} className="flex max-h-[38vh] min-h-24 flex-col gap-1.5 overflow-y-auto px-3 py-2.5">
           {shown.length === 0 && (
-            <p className="m-auto text-center text-xs text-slate-500">{chat.muted ? `Pesan ${names[opp]} disembunyikan.` : "Belum ada pesan. Sapa lawanmu!"}</p>
+            <p className="m-auto text-center text-xs text-slate-500">{chat.muted ? `Pesan ${names[opp]} disembunyikan.` : say ? "Belum ada pesan. Sapa lawanmu!" : "Belum ada pesan."}</p>
           )}
           {shown.map((l) => {
             const mine = l.from === chat.you;
@@ -159,6 +160,9 @@ function Panel({ chat, names, say }: { chat: ChatState; names: [string, string];
           })}
         </div>
 
+        {!say ? (
+          <p className="border-t border-[#2A3350] px-3 py-2 text-center text-xs text-slate-400">Kamu menonton: chat hanya bisa dibaca.</p>
+        ) : <>
         <div className="grid grid-cols-8 gap-0.5 border-t border-[#2A3350] px-2 py-1.5">
           {EMOTES.map((id) => (
             <button key={id} type="button" title={EMOTE_LOOK[id].label} aria-label={EMOTE_LOOK[id].label}
@@ -174,6 +178,7 @@ function Panel({ chat, names, say }: { chat: ChatState; names: [string, string];
             enterKeyHint="send" className="h-9 min-w-0 flex-1 rounded-xl bg-[#0B1020] px-3 text-sm outline-none placeholder:text-slate-500 focus:ring-1 focus:ring-[#F5C443]" />
           <button type="submit" disabled={!text.trim()} className="h-9 rounded-xl bg-[#F5C443] px-3 text-sm font-bold text-slate-950 disabled:opacity-40">Kirim</button>
         </form>
+        </>}
       </motion.div>
     </>
   );

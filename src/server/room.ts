@@ -7,7 +7,7 @@
 
 import type { DeckId } from "@/data/card-data";
 import packJson from "@/data/generated/cardpack.json";
-import { applyAction, DECK_IDS, createGame, eventsFor, legalActions, viewFor, type Action, type GameEvent, type GameState, type PlayerId } from "@/engine";
+import { applyAction, DECK_IDS, createGame, eventsFor, legalActions, viewFor, type Action, type GameEvent, type GameState, type PlayerId, type Viewer } from "@/engine";
 import { cleanDeckList, lookFor, type DeckList, type DeckSpec } from "@/engine/deck";
 import { checkDeck, mergeDefs, packIndex, pinDeck, registerPinned, type CardPack, type PinnedDefs } from "@/engine/platform/cardpack";
 import { CHAT_MAX, EMOTES, PROTOCOL, type ChatLine, type ClientMsg, type RoomPhase, type RoomView, type ServerMsg } from "./protocol";
@@ -22,6 +22,18 @@ export const FORFEIT_MS = 5 * 60_000;
 export const LOBBY_SEAT_TTL_MS = 2 * 60_000;
 /** An idle, empty room deletes its storage after this long. */
 export const ROOM_TTL_MS = 24 * 60 * 60_000;
+/** Each player's thinking time for a whole game (chess clock); running out loses. */
+export const CLOCK_MS = 25 * 60_000;
+
+/** A socket in the room: a seat, or a spectator ("watch"). */
+export type Member = PlayerId | "watch";
+
+/** Chess clock: ms left per seat as of `since`, and whose time is running. */
+export interface Clock {
+  left: [number, number];
+  who: PlayerId | null;
+  since: number;
+}
 
 export interface Seat {
   token: string;
@@ -51,6 +63,8 @@ export interface RoomState {
   chatAt?: [number, number];
   /** Card definitions the running game's custom decks use, copied from the pack at the start (pinned). */
   pinned?: PinnedDefs;
+  /** The running (or last) game's chess clock. */
+  clock?: Clock;
 }
 
 /** Chat lines kept for reconnects. */
@@ -74,13 +88,13 @@ export interface RoomEnv {
   newSeed: () => number;
 }
 
-/** Where a message goes: the socket that sent the request, or every socket of a seat. */
-export type Outgoing = { to: "sender" | PlayerId; msg: ServerMsg };
+/** Where a message goes: the socket that sent the request, every socket of a seat, or every spectator. */
+export type Outgoing = { to: "sender" | Member; msg: ServerMsg };
 
 export interface HandleResult {
   out: Outgoing[];
-  /** Set when a hello assigned the sender to a seat. */
-  seat?: PlayerId;
+  /** Set when a hello assigned the sender to a seat, or made it a spectator. */
+  seat?: Member;
   /** State changed: persist it. */
   dirty: boolean;
 }
@@ -113,23 +127,49 @@ export function roomView(r: RoomState, you: PlayerId | null): RoomView {
     rematch: r.rematch,
     forfeitAt: r.seats.map((s) =>
       r.phase === "playing" && s?.disconnectedAt != null ? s.disconnectedAt + FORFEIT_MS : null) as RoomView["forfeitAt"],
+    ...(started && r.clock ? { clock: { left: [...r.clock.left] as [number, number], running: r.clock.who } } : {}),
   };
 }
 
-function gameMsg(game: GameState, seat: PlayerId, events: GameEvent[], seq?: number, history?: RoomState["history"]): ServerMsg {
+// ------------------------------------------------------------------ clock
+
+/**
+ * Whose decision the game waits on: the first pending prompt's owner, else (setup) the first
+ * player still placing Pokémon, else the player whose turn it is. Null once it's over.
+ */
+function waitingOn(g: GameState): PlayerId | null {
+  if (g.phase === "finished") return null;
+  if (g.pending.length) return g.pending[0].player;
+  if (g.phase === "setup") return SEATS.find((p) => !g.players[p].setupDone) ?? null;
+  return g.current;
+}
+
+/**
+ * Charge the time since the last tick to whoever was thinking, then run the clock of whoever the
+ * game waits on now. Called before every view is built, so `left` is always "as of now".
+ */
+function tick(r: RoomState, now: number): void {
+  const c = r.clock;
+  if (!c) return;
+  if (c.who !== null) c.left[c.who] = Math.max(0, c.left[c.who] - (now - c.since));
+  c.since = now;
+  c.who = r.phase === "playing" && r.game ? waitingOn(r.game) : null;
+}
+
+function gameMsg(game: GameState, seat: Member, events: GameEvent[], seq?: number, history?: RoomState["history"]): ServerMsg {
+  const viewer: Viewer = seat === "watch" ? "spectator" : seat;
   return {
-    t: "game", version: game.version, view: viewFor(game, seat), events: eventsFor(events, seat),
-    legal: legalActions(game, seat), ...(seq !== undefined ? { seq } : {}),
-    ...(history ? { history: history.map(({ v, e }) => ({ v, e: eventsFor([e], seat)[0] })) } : {}),
+    t: "game", version: game.version, view: viewFor(game, viewer), events: eventsFor(events, viewer),
+    legal: seat === "watch" ? [] : legalActions(game, seat), ...(seq !== undefined ? { seq } : {}),
+    ...(history ? { history: history.map(({ v, e }) => ({ v, e: eventsFor([e], viewer)[0] })) } : {}),
   };
 }
 
-/** Room view to every seat, plus the game view if `events` is given. */
+/** Room view to every seat and spectator, plus the game view if `events` is given. */
 function broadcast(r: RoomState, events?: GameEvent[], actor?: { seat: PlayerId; seq: number }): Outgoing[] {
   const out: Outgoing[] = [];
-  for (const p of SEATS) {
-    if (!r.seats[p]) continue;
-    out.push({ to: p, msg: { t: "room", room: roomView(r, p) } });
+  for (const p of [...SEATS.filter((p) => r.seats[p]), "watch" as const]) {
+    out.push({ to: p, msg: { t: "room", room: roomView(r, p === "watch" ? null : p) } });
     if (events && r.game) out.push({ to: p, msg: gameMsg(r.game, p, events, actor?.seat === p ? actor.seq : undefined) });
   }
   return out;
@@ -144,8 +184,8 @@ function hydrate(r: RoomState): void {
 }
 
 /** Everything a (re)connecting socket needs to render the room. */
-function snapshot(r: RoomState, seat: PlayerId): Outgoing[] {
-  const out: Outgoing[] = [{ to: "sender", msg: { t: "room", room: roomView(r, seat) } }];
+function snapshot(r: RoomState, seat: Member): Outgoing[] {
+  const out: Outgoing[] = [{ to: "sender", msg: { t: "room", room: roomView(r, seat === "watch" ? null : seat) } }];
   out.push({ to: "sender", msg: { t: "chat", lines: r.chat ?? [], reset: true } });
   if (r.game && r.pinned) out.push({ to: "sender", msg: cardsMsg(r.pinned) });
   if (r.game) out.push({ to: "sender", msg: gameMsg(r.game, seat, [], undefined, r.history ?? []) });
@@ -163,12 +203,14 @@ const error = (reason: string, seq?: number): HandleResult => ({
  * Handle one client message. `seat` is the seat this socket already holds
  * (null before a successful hello). Mutates `r` in place.
  */
-export function handleMessage(r: RoomState, seat: PlayerId | null, raw: unknown, env: RoomEnv): HandleResult {
+export function handleMessage(r: RoomState, seat: Member | null, raw: unknown, env: RoomEnv): HandleResult {
   const msg = raw as ClientMsg;
   if (!msg || typeof msg !== "object" || typeof msg.t !== "string") return error("Pesan tidak valid");
   hydrate(r);
+  tick(r, env.now);
   if (msg.t === "hello") return hello(r, msg, env);
   if (seat === null) return error("Kirim hello dulu");
+  if (seat === "watch") return error("Penonton hanya bisa menonton");
   r.lastActivity = env.now;
 
   switch (msg.t) {
@@ -202,8 +244,9 @@ export function handleMessage(r: RoomState, seat: PlayerId | null, raw: unknown,
     }
     case "action": {
       if (r.phase !== "playing" || !r.game) return error("Tidak ada game yang berjalan", msg.seq);
-      const action = msg.action as Action;
+      let action = msg.action as Action;
       if (!action || typeof action !== "object" || typeof action.type !== "string") return error("Aksi tidak valid", msg.seq);
+      if (action.type === "concede") action = { type: "concede" }; // only the clock concedes "on time"
       let res;
       try {
         res = applyAction(r.game, seat, action);
@@ -215,6 +258,7 @@ export function handleMessage(r: RoomState, seat: PlayerId | null, raw: unknown,
       r.game = res.state;
       if (r.game.phase === "finished") r.phase = "finished";
       record(r, res.events);
+      tick(r, env.now);
       return { out: broadcast(r, res.events, { seat, seq: msg.seq }), dirty: true };
     }
     case "rematch": {
@@ -252,7 +296,7 @@ function chat(r: RoomState, seat: PlayerId, msg: Extract<ClientMsg, { t: "chat" 
   const chat = r.chat ?? [];
   const line: ChatLine = { id: (chat.at(-1)?.id ?? 0) + 1, from: seat, at: now, ...(emote ? { emote } : { text }) };
   r.chat = [...chat, line].slice(-CHAT_KEEP);
-  const out: Outgoing[] = SEATS.filter((p) => r.seats[p]).map((p) => ({ to: p, msg: { t: "chat", lines: [line] } }));
+  const out: Outgoing[] = [...SEATS.filter((p) => r.seats[p]), "watch" as const].map((p) => ({ to: p, msg: { t: "chat", lines: [line] } }));
   return { out, dirty: true };
 }
 
@@ -276,7 +320,10 @@ function hello(r: RoomState, msg: Extract<ClientMsg, { t: "hello" }>, env: RoomE
       return d !== null && env.now - d >= LOBBY_SEAT_TTL_MS;
     });
   }
-  if (free === undefined) return error("Room penuh");
+  // Both seats taken: watch instead (no hands, chat read-only).
+  if (free === undefined) {
+    return { seat: "watch", dirty: false, out: [{ to: "sender", msg: { t: "spectate", protocol: PROTOCOL } }, ...snapshot(r, "watch")] };
+  }
   // Someone new in the seat: the old chat wasn't theirs.
   if (r.seats[free]) r.chat = [];
   const token = env.newToken();
@@ -312,6 +359,8 @@ function startGame(r: RoomState, env: RoomEnv): HandleResult {
   r.rematch = [false, false];
   r.history = [];
   record(r, events);
+  r.clock = { left: [CLOCK_MS, CLOCK_MS], who: null, since: env.now };
+  tick(r, env.now);
   const cards: Outgoing[] = r.pinned ? SEATS.filter((p) => r.seats[p]).map((p) => ({ to: p, msg: cardsMsg(r.pinned!) })) : [];
   return { out: [...cards, ...broadcast(r, events)], dirty: true };
 }
@@ -322,6 +371,7 @@ function startGame(r: RoomState, env: RoomEnv): HandleResult {
 export function seatDisconnected(r: RoomState, seat: PlayerId, now: number): Outgoing[] {
   const s = r.seats[seat];
   if (!s) return [];
+  tick(r, now);
   s.disconnectedAt = now;
   r.lastActivity = now;
   return broadcast(r);
@@ -332,6 +382,8 @@ export function nextAlarm(r: RoomState): number | null {
   const times: number[] = [];
   if (r.phase === "playing") {
     for (const s of r.seats) if (s?.disconnectedAt != null) times.push(s.disconnectedAt + FORFEIT_MS);
+    const c = r.clock;
+    if (c?.who != null) times.push(c.since + c.left[c.who]);
   }
   times.push(r.lastActivity + ROOM_TTL_MS);
   return Math.min(...times);
@@ -344,11 +396,23 @@ export interface AlarmResult {
   expired: boolean;
 }
 
-/** Forfeit players who stayed away too long; expire idle rooms. */
+/** Flag a player whose clock ran out, forfeit players who stayed away too long; expire idle rooms. */
 export function onAlarm(r: RoomState, now: number, anyoneConnected: boolean): AlarmResult {
   hydrate(r);
   if (!anyoneConnected && now - r.lastActivity >= ROOM_TTL_MS) return { out: [], dirty: false, expired: true };
   if (r.phase !== "playing" || !r.game) return { out: [], dirty: false, expired: false };
+  tick(r, now);
+  const c = r.clock;
+  if (c?.who != null && c.left[c.who] <= 0) {
+    const res = applyAction(r.game, c.who, { type: "concede", timeout: true });
+    if (res.ok) {
+      r.game = res.state;
+      r.phase = "finished";
+      record(r, res.events);
+      tick(r, now);
+      return { out: broadcast(r, res.events), dirty: true, expired: false };
+    }
+  }
   for (const p of SEATS) {
     const s = r.seats[p];
     if (s?.disconnectedAt == null || now - s.disconnectedAt < FORFEIT_MS) continue;

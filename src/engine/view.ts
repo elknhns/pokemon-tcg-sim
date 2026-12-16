@@ -30,7 +30,10 @@ export interface PublicPlayer {
 }
 
 export interface PlayerView {
+  /** The seat this view is for; a spectator's view is drawn from player 0's side. */
   you: PlayerId;
+  /** A spectator's view: neither hand, no one's private choices. */
+  spectator?: true;
   version: number;
   phase: GameState["phase"];
   turn: number;
@@ -59,7 +62,11 @@ export interface PlayerView {
   stadium?: string | null;
 }
 
-export function viewFor(s: GameState, you: PlayerId): PlayerView {
+/** Who a view or event list is for: a seat, or someone watching (sees only what both players see). */
+export type Viewer = PlayerId | "spectator";
+
+export function viewFor(s: GameState, viewer: Viewer): PlayerView {
+  const you: PlayerId = viewer === "spectator" ? 0 : viewer;
   const cards: Record<string, string> = {};
   const hp: Record<string, number> = {};
   const preview: Record<string, (AttackPreview | null)[]> = {};
@@ -68,7 +75,7 @@ export function viewFor(s: GameState, you: PlayerId): PlayerView {
 
   const pub = (p: PlayerId): PublicPlayer => {
     const pl = s.players[p];
-    const own = p === you;
+    const own = p === viewer;
     const showField = own || !faceDown;
     if (own) reveal(pl.hand);
     reveal(pl.discard);
@@ -92,7 +99,7 @@ export function viewFor(s: GameState, you: PlayerId): PlayerView {
   // Your own effect options may be cards from your deck: reveal them to you only.
   const pending = s.pending.map((pr) => {
     if (pr.kind !== "effectChoose") return pr;
-    if (pr.player === you) {
+    if (pr.player === viewer) {
       [...pr.options, ...(pr.shown ?? [])].forEach((u) => s.cards[u] && (cards[u] = s.cards[u].key));
       return pr;
     }
@@ -100,7 +107,7 @@ export function viewFor(s: GameState, you: PlayerId): PlayerView {
   });
 
   return {
-    you, version: s.version, phase: s.phase, turn: s.turn, current: s.current, first: s.first,
+    you, ...(viewer === "spectator" ? { spectator: true as const } : {}), version: s.version, phase: s.phase, turn: s.turn, current: s.current, first: s.first,
     flags: s.flags, pending, effects: s.effects, winner: s.winner, winReason: s.winReason,
     players: [pub(0), pub(1)], maxHp: hp, attackPreview: preview, cards,
     resolving: s.frames.filter((f) => f.kind === "trainer").map((f) => f.source),
@@ -108,14 +115,15 @@ export function viewFor(s: GameState, you: PlayerId): PlayerView {
   };
 }
 
-/** Events as seen by `you`: the opponent's drawn (or secretly moved) cards become a count. */
-export function eventsFor(events: GameEvent[], you: PlayerId): GameEvent[] {
+/** Events as seen by `viewer`: the opponent's (a spectator: anyone's) drawn or secretly moved cards become a count. */
+export function eventsFor(events: GameEvent[], viewer: Viewer): GameEvent[] {
   // The Prize cards that end the game are shown to both players.
   const over = events.some((e) => e.t === "gameOver");
+  const hidden = (p: PlayerId) => viewer === "spectator" || p === other(viewer);
   return events.map((e) => {
-    if (e.t === "draw" && e.player === other(you)) return { ...e, cards: e.cards.map(() => "?") };
-    if (e.t === "prizeTaken" && e.player === other(you) && !over) return { ...e, cards: e.cards?.map(() => "?"), keys: e.keys?.map(() => "?") };
-    if (e.t === "move" && e.hidden && e.player === other(you)) return { ...e, keys: e.keys.map(() => "?") };
+    if (e.t === "draw" && hidden(e.player)) return { ...e, cards: e.cards.map(() => "?") };
+    if (e.t === "prizeTaken" && hidden(e.player) && !over) return { ...e, cards: e.cards?.map(() => "?"), keys: e.keys?.map(() => "?") };
+    if (e.t === "move" && e.hidden && hidden(e.player)) return { ...e, keys: e.keys.map(() => "?") };
     return e;
   });
 }

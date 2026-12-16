@@ -6,8 +6,7 @@
  * that isn't reloaded in onStart, ping/pong answered without waking the DO.
  */
 import { routePartykitRequest, Server, type Connection, type WSMessage } from "partyserver";
-import type { PlayerId } from "@/engine";
-import { handleMessage, newRoom, nextAlarm, onAlarm, seatDisconnected, type Outgoing, type RoomState } from "@/server/room";
+import { handleMessage, newRoom, nextAlarm, onAlarm, seatDisconnected, type Member, type Outgoing, type RoomState } from "@/server/room";
 
 interface Env {
   // Binding name decides the URL: "Room" → /parties/room/<code>.
@@ -15,7 +14,8 @@ interface Env {
   /** Comma-separated origins allowed to open sockets; empty = any. */
   ALLOWED_ORIGINS?: string;
 }
-type ConnState = { seat: PlayerId | null };
+/** The seat this socket holds, "watch" for a spectator, null before hello. */
+type ConnState = { seat: Member | null };
 const KEY = "room";
 
 export class GameRoom extends Server<Env> {
@@ -51,7 +51,7 @@ export class GameRoom extends Server<Env> {
 
   async onClose(conn: Connection<ConnState>) {
     const seat = conn.state?.seat;
-    if (seat == null || !this.room) return;
+    if (seat == null || seat === "watch" || !this.room) return;
     for (const c of this.getConnections<ConnState>()) if (c.id !== conn.id && c.state?.seat === seat) return;
     const out = seatDisconnected(this.room, seat, Date.now());
     await this.save();

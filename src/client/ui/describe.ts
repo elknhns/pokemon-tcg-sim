@@ -81,16 +81,17 @@ export function actionLabel(a: Action, v: PlayerView): string {
   }
 }
 
-const who = (v: PlayerView, p: PlayerId) => (p === v.you ? "Kamu" : "Lawan");
+/** A spectator's log names seats by number: neither player is "you". */
+const who = (v: PlayerView, p: PlayerId) => (v.spectator ? `Pemain ${p + 1}` : p === v.you ? "Kamu" : "Lawan");
 
 export const WIN_REASON: Record<string, string> = {
-  prizes: "semua Prize diambil", noPokemon: "tidak ada Pokémon tersisa", deckOut: "deck habis", concede: "menyerah / terputus",
+  prizes: "semua Prize diambil", noPokemon: "tidak ada Pokémon tersisa", deckOut: "deck habis", concede: "menyerah / terputus", timeout: "waktu habis",
 };
 
 /** "No card it can use in your deck" — an effect that found nothing to take (both players see it). */
-export function nothingText(v: { you: PlayerId }, e: { player: PlayerId; owner: PlayerId; zone: "deck" | "discard" }): string {
+export function nothingText(v: { you: PlayerId; spectator?: true }, e: { player: PlayerId; owner: PlayerId; zone: "deck" | "discard" }): string {
   const where = e.zone === "deck" ? "deck" : "Trash";
-  const whose = e.owner === e.player ? "" : e.owner === v.you ? " kamu" : " lawan";
+  const whose = e.owner === e.player ? "" : v.spectator ? ` pemain ${e.owner + 1}` : e.owner === v.you ? " kamu" : " lawan";
   return `tidak ada kartu yang bisa diambil di ${where}${whose}`;
 }
 

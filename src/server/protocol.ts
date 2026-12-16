@@ -13,7 +13,7 @@ import type { Action, GameEvent, PlayerId, PlayerView } from "@/engine";
  * (a new prompt kind, a new view field it relies on). A page that sees a
  * newer number asks to be reloaded instead of rendering a broken board.
  */
-export const PROTOCOL = 3;
+export const PROTOCOL = 4;
 
 /** Quick reactions, by id (the page picks how each looks). */
 export const EMOTES = ["hi", "nice", "wow", "lol", "think", "sad", "angry", "gg"] as const;
@@ -70,11 +70,18 @@ export interface RoomView {
   rematch: [boolean, boolean];
   /** Epoch ms after which a disconnected player forfeits, per seat (playing only). */
   forfeitAt: [number | null, number | null];
+  /**
+   * Chess clock (playing/finished): ms each player has left as of this message, and whose clock
+   * is running. The page counts `running`'s time down from when the message arrived.
+   */
+  clock?: { left: [number, number]; running: PlayerId | null };
 }
 
 export type ServerMsg =
   /** Your seat and the secret token to reclaim it after a reconnect. */
   | { t: "welcome"; seat: PlayerId; token: string; protocol?: number }
+  /** Both seats are taken: you are watching (no hands, chat read-only). Room, game and chat messages follow. */
+  | { t: "spectate"; protocol: number }
   | { t: "room"; room: RoomView }
   /**
    * The game as you may see it. `events` are only what just happened

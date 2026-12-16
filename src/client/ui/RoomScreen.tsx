@@ -5,6 +5,7 @@
  *   lobby, both seats           → DeckSelect (pick + lock = room `ready`)
  *   game phase "chooseFirst"    → CoinFlip
  *   anything later              → GameScreen
+ * A spectator (both seats taken) waits through the lobby and coin flip, then watches the board.
  */
 import { useEffect, useState } from "react";
 import type { RoomSnapshot } from "@/client/net/room-client";
@@ -20,6 +21,11 @@ export function RoomScreen({ code }: { code: string }) {
   const r = snap.room;
   const screen = (() => {
     if (!r) return <Notice code={code} text={snap.status === "closed" ? "Koneksi terputus, menyambung ulang…" : "Menghubungkan…"} />;
+    if (snap.spectator) {
+      const names = r.seats.map((s, i) => s?.name ?? `Pemain ${i + 1}`).join(" vs ");
+      if (r.phase !== "lobby" && snap.game && snap.game.view.phase !== "chooseFirst") return <GameScreen snap={snap} client={client} code={code} />;
+      return <Notice code={code} text={`Room ini sudah penuh, kamu menonton ${names}. Papan muncul begitu game dimulai.`} />;
+    }
     if (r.phase !== "lobby" && snap.game) {
       return snap.game.view.phase === "chooseFirst"
         ? <CoinFlip snap={snap} client={client} code={code} />
