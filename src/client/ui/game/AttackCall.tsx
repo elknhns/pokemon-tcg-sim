@@ -17,13 +17,20 @@ import { shake } from "./shake";
 /** Card to the centre. */
 const LIFT = 340;
 /** At the centre, with the name. */
-const HOLD = 800;
-/** Back down onto its spot. */
-const SLAM = 190;
-/** A beat after it lands (the shake), before the attack's own effects. */
-const SETTLE = 220;
+const HOLD = 720;
+/** Winds up: rises a little and grows, like a hand raised to slam it down. */
+const WIND = 150;
+/** Down onto its spot, faster and faster. */
+const SLAM = 170;
+/** Squashed by the impact, then a small rebound. */
+const SQUASH = 80;
+const REBOUND = 120;
+/** A beat after it settles, before the attack's own effects. */
+const SETTLE = 140;
 /** The whole call: everything else in the attack's update waits this long. */
-export const CALL_MS = LIFT + HOLD + SLAM + SETTLE;
+export const CALL_MS = LIFT + HOLD + WIND + SLAM + SQUASH + REBOUND + SETTLE;
+/** Accelerating all the way down: no slowing before it hits (that reads as being put down, not slammed). */
+export const SLAM_EASE = [0.55, 0, 0.95, 0.35] as const;
 /** Card height / width. */
 const CARD_H = 88 / 63;
 
@@ -69,19 +76,17 @@ export function AttackCall({ b, mine, who, onEnd }: { b: CallBatch; mine: boolea
     };
   }, [b, reduce]);
 
-  // It lands: the real card is back and the board jolts.
-  const land = () => {
-    if (slotEl.current) release(slotEl.current);
-    slotEl.current = null;
-    shake("soft");
-  };
+  // It lands: the board jolts. (The real card comes back when the call ends, under the copy that's settled on it.)
+  const land = () => shake("medium");
 
   const vw = typeof window === "undefined" ? 400 : window.innerWidth, vh = typeof window === "undefined" ? 800 : window.innerHeight;
   // Big: the Active spot is near the middle already, so the lift reads as the card growing toward you.
   const W = Math.min(vw * 0.62, vh * 0.4, 290);
   const total = CALL_MS / 1000;
-  const t = (ms: number) => ms / CALL_MS;
-  const times = [0, t(LIFT), t(LIFT + HOLD), t(LIFT + HOLD + SLAM), 1];
+  // Breakpoints: up, held, wound up, landed, squashed, rebounded, settled.
+  const marks = [0, LIFT, HOLD, WIND, SLAM, SQUASH, REBOUND].reduce<number[]>((acc, d) => [...acc, (acc.at(-1) ?? 0) + d], []).slice(1);
+  const times = [0, ...marks.map((ms) => ms / CALL_MS), 1];
+  const LAND = marks[3];
   const caption = `${mine ? "Kamu" : who} menyerang dengan`;
   if (!geo) return null;
   const { slot } = geo;
@@ -89,22 +94,28 @@ export function AttackCall({ b, mine, who, onEnd }: { b: CallBatch; mine: boolea
   return (
     <div aria-live="polite" className="pointer-events-none fixed inset-0 z-[58]">
       <motion.div className="absolute inset-0 bg-black" initial={{ opacity: 0 }}
-        animate={{ opacity: [0, 0.5, 0.5, 0, 0] }} transition={{ duration: total, times }} />
+        animate={{ opacity: [0, 0.5, 0.5, 0.5, 0, 0, 0, 0] }} transition={{ duration: total, times }} />
       {slot && b.key && (() => {
         const k = W / slot.w;
         const h = slot.w * CARD_H;
         const y0 = slot.y + (slot.h - h) / 2;
-        const tx = (vw - W) / 2 - slot.x, ty = (vh - W * CARD_H) / 2 - 36 - y0;
+        // Scaled about its centre (so the squash stays on its spot): centre to centre.
+        const tx = vw / 2 - (slot.x + slot.w / 2), ty = vh / 2 - 36 - (y0 + h / 2);
+        const lit = "0 0 40px 10px rgba(245,196,67,.55)", high = "0 30px 50px 8px rgba(0,0,0,.55)", flat = "0 4px 10px rgba(0,0,0,.5)";
         return (
-          <motion.div className="absolute" style={{ left: slot.x, top: y0, width: slot.w, transformOrigin: "0 0" }}
+          <motion.div className="absolute" style={{ left: slot.x, top: y0, width: slot.w, transformOrigin: "50% 50%" }}
             initial={{ x: 0, y: 0, scale: 1 }}
-            animate={{ x: [0, tx, tx, 0, 0], y: [0, ty, ty - 6, 0, 0], scale: [1, k, k * 1.03, 1, 1] }}
-            transition={{ duration: total, times, ease: ["easeOut", "easeInOut", "easeIn", "linear"] }}>
-            <motion.div className="rounded-[5%]" animate={{ boxShadow: ["0 6px 14px rgba(0,0,0,.5)", "0 0 40px 10px rgba(245,196,67,.55)", "0 0 40px 10px rgba(245,196,67,.55)", "0 6px 14px rgba(0,0,0,.5)", "0 6px 14px rgba(0,0,0,.5)"] }}
+            animate={{
+              x: [0, tx, tx, tx, 0, 0, 0, 0],
+              y: [0, ty, ty - 4, ty - 26, 0, 0, 0, 0],
+              scale: [1, k, k, k * 1.08, 1, 0.9, 1.03, 1],
+            }}
+            transition={{ duration: total, times, ease: ["easeOut", "easeInOut", "easeOut", SLAM_EASE, "easeOut", "easeInOut", "easeOut"] }}>
+            <motion.div className="rounded-[5%]" animate={{ boxShadow: [flat, lit, lit, high, flat, flat, flat, flat] }}
               transition={{ duration: total, times }}>
               <CardFace cardKey={b.key} width="100%" big />
             </motion.div>
-            <Lander at={(LIFT + HOLD + SLAM) / 1000} onLand={land} />
+            <Lander at={LAND / 1000} onLand={land} />
           </motion.div>
         );
       })()}
@@ -113,7 +124,7 @@ export function AttackCall({ b, mine, who, onEnd }: { b: CallBatch; mine: boolea
       <motion.div className="absolute left-1/2 flex -translate-x-1/2 flex-col items-center gap-1 text-center"
         style={{ top: `calc(50% + ${(W * CARD_H) / 2 - 36 + 14}px)` }}
         initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: [0, 1, 1, 0, 0], y: [10, 0, 0, -4, -4] }}
+        animate={{ opacity: [0, 1, 1, 0, 0, 0, 0, 0], y: [10, 0, 0, -4, -4, -4, -4, -4] }}
         transition={{ duration: total, times }}>
         <span className="text-xs font-semibold text-slate-200 drop-shadow">{caption}</span>
         <span className="rounded-full bg-[#F5C443] px-5 py-1.5 font-[family-name:var(--font-dmg)] text-xl font-bold whitespace-nowrap text-[#1A1404] shadow-[0_6px_20px_rgba(0,0,0,.6)]">
