@@ -167,7 +167,7 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
   useEffect(() => {
     if (!spotLive || !spotNow) return;
     const at = spotNow.at;
-    const t = setTimeout(() => setSpotDone(at), spotFor);
+    const t = setTimeout(() => setSpotDone(at), spotFor + 6000); // backstop only: AbilitySpot ends itself (onEnd)
     return () => clearTimeout(t);
   }, [spotLive, spotNow, spotFor]);
 
@@ -175,10 +175,12 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
   const evo = useMemo(() => evoBatch(fresh), [fresh]);
   const [evoDone, setEvoDone] = useState(-1);
   const evoLive = !!evo && evo.at > mountAt && evoDone !== evo.at;
+  // It ends with its own animation (EvoFx onEnd). This is only a backstop, for a tab hidden
+  // while it plays (no animation events there) — generous, so a stalled page still shows it all.
   useEffect(() => {
     if (!evoLive || !evo) return;
     const at = evo.at;
-    const t = setTimeout(() => setEvoDone(at), evoMs(evo));
+    const t = setTimeout(() => setEvoDone(at), evoMs(evo) + 6000);
     return () => clearTimeout(t);
   }, [evoLive, evo]);
 
@@ -610,12 +612,12 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
       {bannerOn && turnAt && <TurnBanner key={`turn-${turnAt.at}`} mine={turnAt.player === v.you} name={snap.room?.seats[turnAt.player]?.name || "Lawan"} turn={turnAt.turn} />}
       {snap.stale && <StaleBanner />}
       {evoLive && evo && (
-        <EvoFx key={`evo-${evo.at}`} b={evo} mine={evo.player === v.you} who={oppSeat?.name || "Lawan"} onSkip={() => setEvoDone(evo.at)} />
+        <EvoFx key={`evo-${evo.at}`} b={evo} mine={evo.player === v.you} who={oppSeat?.name || "Lawan"} onSkip={() => setEvoDone(evo.at)} onEnd={() => setEvoDone(evo.at)} />
       )}
       <AnimatePresence>
         {spotLive && spotNow && (
           <AbilitySpot key={`spot-${spotNow.at}`} v={v} pokemon={spotNow.pokemon} name={spotNow.name} mine={spotNow.player === v.you}
-            who={oppSeat?.name || "Lawan"} onSkip={() => setSpotDone(spotNow.at)} />
+            who={oppSeat?.name || "Lawan"} ms={spotFor} onSkip={() => setSpotDone(spotNow.at)} onEnd={() => setSpotDone(spotNow.at)} />
         )}
       </AnimatePresence>
       {!busy && myPrompt && !boardPick && v.phase !== "finished" && <PromptHost key={`prompt-${myPrompt.id}`} v={v} pr={myPrompt} act={act} />}

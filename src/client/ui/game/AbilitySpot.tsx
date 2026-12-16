@@ -49,8 +49,12 @@ export function SpotCard({ cardKey, tag, name, text, caption }: { cardKey: strin
 
 const SHADE = "fixed inset-0 z-[60] flex flex-col items-center justify-center gap-3 bg-black/75 px-6";
 
-export function AbilitySpot({ v, pokemon, name, mine, who, onSkip }: {
-  v: PlayerView; pokemon: string; name: string; mine: boolean; who: string; onSkip: () => void;
+/**
+ * Up for `ms`, on a CSS animation (`spot-life`) that ends it: it starts when it's first painted, so a page
+ * that stalls right after the move still shows it in full (a timer from mount would cut it short).
+ */
+export function AbilitySpot({ v, pokemon, name, mine, who, ms, onSkip, onEnd }: {
+  v: PlayerView; pokemon: string; name: string; mine: boolean; who: string; ms: number; onSkip: () => void; onEnd: () => void;
 }) {
   const mon = findMon(v, pokemon);
   if (!mon) return null;
@@ -58,12 +62,12 @@ export function AbilitySpot({ v, pokemon, name, mine, who, onSkip }: {
   const key = top ? v.cards[top] ?? null : null;
   const ab = monData(v, mon).abilities.find((a) => a.name === name);
   return (
-    <motion.div role="status" aria-live="polite" onClick={onSkip} className={SHADE}
-      initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
+    <div role="status" aria-live="polite" onClick={onSkip} className={SHADE} style={{ animation: `spot-life ${ms}ms both` }}
+      onAnimationEnd={(e) => { if (e.target === e.currentTarget && e.animationName === "spot-life") onEnd(); }}>
       <SpotCard cardKey={key} tag="Kemampuan" name={ab ? nameOf(ab) : idName(name)} text={ab ? textOf(ab) : undefined}
         caption={`${mine ? "Kamu" : who} memakai Kemampuan`} />
       <span className="text-[11px] text-slate-400">Ketuk untuk lanjut</span>
-    </motion.div>
+    </div>
   );
 }
 

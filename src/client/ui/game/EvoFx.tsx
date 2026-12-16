@@ -7,7 +7,9 @@
  * Pokémon ex played to the Bench gets the same burst as it arrives.
  *
  * Every timed part is a CSS animation with a delay, so it runs on the compositor
- * and keeps its timing while the page is busy. A tap skips it.
+ * and keeps its timing while the page is busy. It ends when its own fade-out
+ * ends (`onEnd`), not on a timer: a page that stalls right after the move (Arc
+ * on a busy Mac) would otherwise drop it before it was ever painted. A tap skips it.
  */
 import type { CSSProperties } from "react";
 import type { LogEntry } from "@/client/net/room-client";
@@ -60,7 +62,7 @@ const SPARKS = Array.from({ length: 16 }, (_, k) => {
   return { dx: `${Math.cos(a) * r}vmin`, dy: `${Math.sin(a) * r}vmin`, s: k % 4 === 0 ? 10 : 6 };
 });
 
-export function EvoFx({ b, mine, who, onSkip }: { b: EvoBatch; mine: boolean; who: string; onSkip: () => void }) {
+export function EvoFx({ b, mine, who, onSkip, onEnd }: { b: EvoBatch; mine: boolean; who: string; onSkip: () => void; onEnd: () => void }) {
   const total = evoMs(b), boom = boomAt(b);
   const c = card(b.key);
   const glow = b.mega ? "#F472B6" : b.ex ? "#F5C443" : "#A5F3FC";
@@ -70,10 +72,11 @@ export function EvoFx({ b, mine, who, onSkip }: { b: EvoBatch; mine: boolean; wh
   const sub = b.kind === "evolve" ? `${mine ? "Pokémon-mu" : `Pokémon ${who}`} berevolusi menjadi ${c.nameId}` : `${mine ? "Kamu" : who} memainkan ${c.nameId}`;
   return (
     <div role="status" aria-live="polite" aria-label={`${title} ${sub}`} onClick={onSkip}
+      onAnimationEnd={(e) => { if (e.target === e.currentTarget && e.animationName === "evo-shade") onEnd(); }}
       className="fixed inset-0 z-[60] overflow-hidden" style={{ ...anim("evo-shade", total, 0), ["--glow" as string]: glow }}>
       <div className="absolute inset-0 bg-[#04060e]/80" />
       {/* Light rays turning behind the card, from the burst on. */}
-      <div className="absolute top-1/2 left-1/2 size-[150vmax] -translate-1/2 rounded-full opacity-0"
+      <div className="absolute top-1/2 left-1/2 size-[150vmax] rounded-full opacity-0"
         style={{ background: `repeating-conic-gradient(from 0deg, ${glow}55 0deg 6deg, transparent 6deg 18deg)`, maskImage: "radial-gradient(circle, black 0%, transparent 60%)", ...anim("evo-rays", total - boom, boom) }} />
       {/* Shockwaves. */}
       {[0, 160, 320].map((d) => (
