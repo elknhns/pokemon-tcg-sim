@@ -18,7 +18,6 @@
 import { execFile } from "node:child_process";
 import { existsSync } from "node:fs";
 import { promisify } from "node:util";
-import ffmpeg from "ffmpeg-static";
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import builtIn from "@/data/generated/cards.json";
@@ -30,10 +29,21 @@ const OUT_MAP = path.join(ROOT, "src/data/generated/dex.json");
 const OUT_CRIES = path.join(ROOT, "public/cries");
 const RAW = path.join(ROOT, ".cache/cries");
 const run = promisify(execFile);
+/**
+ * ffmpeg-static is an optional dependency (its binary download may fail on a build server, which must not
+ * fail the install), so it's required here, at run time, rather than imported for the type-checker.
+ */
+function ffmpegPath(): string {
+  let p: string | null = null;
+  // eslint-disable-next-line @typescript-eslint/no-require-imports -- optional dependency, resolved at run time
+  try { p = require("ffmpeg-static") as string | null; } catch { /* not installed */ }
+  if (!p) throw new Error("ffmpeg-static is not installed (npm install): needed to convert cries");
+  return p;
+}
 
 /** Seconds, from ffmpeg's "Duration: 00:00:01.23" banner (it exits non-zero without an output: fine). */
 async function duration(file: string): Promise<number> {
-  const out = await run(ffmpeg!, ["-hide_banner", "-i", file]).catch((e: { stderr?: string }) => ({ stderr: e.stderr ?? "" }));
+  const out = await run(ffmpegPath(), ["-hide_banner", "-i", file]).catch((e: { stderr?: string }) => ({ stderr: e.stderr ?? "" }));
   const m = out.stderr.match(/Duration: (\d+):(\d+):([\d.]+)/);
   return m ? Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3]) : 0;
 }
@@ -42,7 +52,7 @@ async function duration(file: string): Promise<number> {
 async function convert(n: number): Promise<string | null> {
   const src = path.join(RAW, `${n}.ogg`);
   const dst = path.join(OUT_CRIES, `${n}.m4a`);
-  await run(ffmpeg!, ["-hide_banner", "-loglevel", "error", "-y", "-i", src, "-vn", "-ac", "1", "-c:a", "aac", "-b:a", "64k", "-movflags", "+faststart", dst]);
+  await run(ffmpegPath(), ["-hide_banner", "-loglevel", "error", "-y", "-i", src, "-vn", "-ac", "1", "-c:a", "aac", "-b:a", "64k", "-movflags", "+faststart", dst]);
   const [a, b] = await Promise.all([duration(src), duration(dst)]);
   return a > 0.1 && Math.abs(a - b) <= 0.1 ? null : `${n} (source ${a.toFixed(2)} s, output ${b.toFixed(2)} s)`;
 }
