@@ -324,13 +324,16 @@ function plan(
   const fromHint = new Map<string, Box | undefined>();
   const toHint = new Map<string, Box | undefined>();
   const deck = (p: PlayerId) => old.get(`deck:${p}`) ?? box(document.querySelector(`[data-deck="${p}"]`));
-  // The opponent's hand is a strip along the top edge: their cards fly to (and from) one card's
-  // place in its middle, where the backs peek out, sized like those backs (the deck pile's width).
+  // A hand this view can't see (the opponent's; a spectator: both) is a row of backs: cards drawn into it or
+  // played from it fly face down (when hidden) to one card's place in its middle, sized like those backs (the deck
+  // pile's width). The opponent's strip runs along the top edge, the backs peeking down out of it; a spectator's
+  // player 1 has theirs along the bottom.
+  const hidden = (p: PlayerId) => !v.players[p].hand;
   const hand = (p: PlayerId): Box | null => {
     const strip = old.get(`hand:${p}`) ?? box(document.querySelector(`[data-hand-anchor="${p}"]`));
     if (!strip) return null;
     const w = deck(p)?.w ?? 40, h = w * CARD_H;
-    return { x: strip.x + strip.w / 2 - w / 2, y: strip.y - h / 2, w, h };
+    return { x: strip.x + strip.w / 2 - w / 2, y: p === me ? strip.y : strip.y - h / 2, w, h };
   };
 
   // Most cards take off together (a little staggered). Some things happen in order, though:
@@ -347,8 +350,8 @@ function plan(
         const from = old.get(`prize:${e.player}:${s}`);
         const u = e.cards?.[i];
         if (e.player === me && u && u !== "?") fromHint.set(u, from);
-        else if (from && e.player === opp) {
-          const to = hand(opp);
+        else if (from && hidden(e.player)) {
+          const to = hand(e.player);
           if (to) plans.push({ from, to, key: null, at: i * STAGGER, wait: true });
         }
       });
@@ -356,9 +359,9 @@ function plan(
     if (e.t === "draw") {
       e.cards.forEach((u, i) => {
         const at = cursor + i * STAGGER;
-        if (e.player === me) drawAt.set(u, at);
+        if (!hidden(e.player)) drawAt.set(u, at);
         else {
-          const from = deck(opp), to = hand(opp);
+          const from = deck(e.player), to = hand(e.player);
           if (from && to) plans.push({ from, to, key: null, at });
         }
       });
@@ -374,8 +377,8 @@ function plan(
       if (intoDeck && e.from === "hand") {
         // A hand going back into the deck: every card goes in, even one that comes straight back out.
         e.cards.forEach((u, i) => toDeckAt.set(u, cursor + i * STAGGER));
-        if (e.player === opp) {
-          const from = hand(opp), to = deck(opp);
+        if (hidden(e.player)) {
+          const from = hand(e.player), to = deck(e.player);
           if (from && to) e.cards.forEach((_, i) => plans.push({ from, to, key: null, at: cursor + i * STAGGER, wait: true }));
         }
         cursor += legMs(e.cards.length);
@@ -383,12 +386,15 @@ function plan(
       }
       e.cards.forEach((u) => {
         if (e.from.startsWith("deck")) fromHint.set(u, deck(e.player) ?? undefined);
-        else if (e.from === "hand" && e.player === opp) fromHint.set(u, hand(opp) ?? undefined);
+        else if (e.from === "hand" && hidden(e.player)) fromHint.set(u, hand(e.player) ?? undefined);
         if (intoDeck) toHint.set(u, box(document.querySelector(`[data-deck="${e.player}"]`)) ?? undefined);
-        else if (e.to === "hand" && e.player === opp) toHint.set(u, hand(opp) ?? undefined);
+        else if (e.to === "hand" && hidden(e.player)) toHint.set(u, hand(e.player) ?? undefined);
       });
     }
   }
+
+  // A card that turns up from nowhere came out of a hidden hand, or else (yours) out of the deck.
+  const unseen = (u: string) => (hidden(ownerOf(u)) ? hand(ownerOf(u)) : deck(ownerOf(u)));
 
   // Your hand, as a card-sized box in its middle (a card that left it before it was measured).
   const handStrip = (p: PlayerId): Box | undefined => {
@@ -405,7 +411,7 @@ function plan(
     const a = before.locs.get(u), b = locs.get(u);
     // An ex coming into play: from the hand (theirs: the strip along the top) to the centre, then onto the board.
     if (stage?.uid === u && b?.z === "mon" && locKey(a) !== locKey(b)) {
-      const from = a?.z === "hand" ? old.get(`card:${u}`) ?? handStrip(me) : hand(opp) ?? undefined;
+      const from = a?.z === "hand" ? old.get(`card:${u}`) ?? handStrip(me) : hand(ownerOf(u)) ?? undefined;
       const el = document.querySelector<HTMLElement>(`[data-mon="${b.id}"]`);
       const to = box(el);
       const vw = window.innerWidth, vh = window.innerHeight;
@@ -433,7 +439,7 @@ function plan(
 
     // Where from (old layout).
     let from: Box | undefined;
-    if (!a) from = fromHint.get(u) ?? (ownerOf(u) === me ? deck(me) : hand(opp)) ?? undefined;
+    if (!a) from = fromHint.get(u) ?? unseen(u) ?? undefined;
     else if (a.z === "hand") from = old.get(`card:${u}`) ?? (b?.z === "hand" ? undefined : handStrip(me));
     else if (a.z === "trash") from = old.get(`trash:${a.p}`);
     else if (a.z === "played") from = old.get(`played:${u}`);
@@ -447,7 +453,7 @@ function plan(
     let to: Box | null | undefined;
     let hide: HTMLElement | null = null;
     let jolt = false;
-    if (!b) to = toHint.get(u) ?? (ownerOf(u) === me ? deck(me) : hand(opp));
+    if (!b) to = toHint.get(u) ?? unseen(u);
     else if (b.z === "hand") {
       hide = document.querySelector<HTMLElement>(`[data-card="${u}"]`);
       to = handBox(hide);

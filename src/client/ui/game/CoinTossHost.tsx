@@ -13,7 +13,6 @@ import type { LogEntry } from "@/client/net/room-client";
 import type { DeckId } from "@/data/card-data";
 import type { PlayerId, PlayerView } from "@/engine";
 import { CoinBack, CoinFace } from "../lobby/CoinFace";
-import { callLead } from "./AttackCall";
 import { DECK_META } from "../lobby/deck-meta";
 
 const STEP = 0.5; // s between coins
@@ -25,7 +24,8 @@ export const tossMs = (n: number) => ((n - 1) * STEP + FLIP) * 1000 + HOLD_MS;
 
 const WHY: Record<string, string> = { confusion: "cek Bingung", burn: "cek Terbakar", sleep: "cek Tertidur" };
 
-export function CoinTossHost({ v, log, names, decks }: { v: PlayerView; log: LogEntry[]; names: [string, string]; decks: [DeckId | null, DeckId | null] }) {
+/** `wait`: the update whose coins these may be is still playing its attack call; nothing starts until it's false. */
+export function CoinTossHost({ v, log, names, decks, wait = -1 }: { v: PlayerView; log: LogEntry[]; names: [string, string]; decks: [DeckId | null, DeckId | null]; wait?: number }) {
   const toss = useMemo(() => {
     let last = -1;
     log.forEach(({ e }, i) => { if (e.t === "coin" && e.reason !== "firstPlayer") last = i; });
@@ -44,8 +44,7 @@ export function CoinTossHost({ v, log, names, decks }: { v: PlayerView; log: Log
         if (e.t === "turnStart") break;
       }
     }
-    // An attack's flips wait for its call (AttackCall) first.
-    return { at, player, flips: flips.map((f) => f.heads), what, lead: callLead(log.filter((x) => x.v.version === at)) };
+    return { at, player, flips: flips.map((f) => f.heads), what };
   }, [log]);
 
   const reduce = useReducedMotion();
@@ -54,24 +53,22 @@ export function CoinTossHost({ v, log, names, decks }: { v: PlayerView; log: Log
   const [count, setCount] = useState({ at: -1, n: 0 });
   // Coins in the air or landed: each one appears only when it's thrown, so the row doesn't give away how many are coming.
   const [thrown, setThrown] = useState({ at: -1, n: 0 });
-  // The call before an attack's flips has played (no call: straight away).
-  const [started, setStarted] = useState(-1);
-  const showing = !!toss && toss.at > seen;
+  // An attack's flips wait for its call (AttackCall) to end.
+  const showing = !!toss && toss.at > seen && toss.at !== wait;
 
   // Count coins as they land, then close.
   useEffect(() => {
     if (!showing || !toss) return;
-    const n = toss.flips.length, d = toss.lead;
+    const n = toss.flips.length;
     const timers = reduce ? [] : toss.flips.flatMap((_, i) => [
-      setTimeout(() => setThrown({ at: toss.at, n: i + 1 }), d + i * STEP * 1000),
-      setTimeout(() => setCount({ at: toss.at, n: i + 1 }), d + (i * STEP + FLIP) * 1000),
+      setTimeout(() => setThrown({ at: toss.at, n: i + 1 }), i * STEP * 1000),
+      setTimeout(() => setCount({ at: toss.at, n: i + 1 }), (i * STEP + FLIP) * 1000),
     ]);
-    timers.push(setTimeout(() => setStarted(toss.at), d));
-    timers.push(setTimeout(() => setSeen(toss.at), d + (reduce ? HOLD_MS : ((n - 1) * STEP + FLIP) * 1000 + HOLD_MS)));
+    timers.push(setTimeout(() => setSeen(toss.at), (reduce ? HOLD_MS : ((n - 1) * STEP + FLIP) * 1000 + HOLD_MS)));
     return () => timers.forEach(clearTimeout);
   }, [showing, toss, reduce]);
 
-  if (!showing || !toss || (toss.lead && started !== toss.at)) return null;
+  if (!showing || !toss) return null;
   const landed = reduce ? toss.flips.length : count.at === toss.at ? count.n : 0;
   const heads = toss.flips.slice(0, landed).filter(Boolean).length;
   const tails = landed - heads;

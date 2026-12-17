@@ -9,7 +9,6 @@
 import { motion } from "motion/react";
 import type { LogEntry } from "@/client/net/room-client";
 import type { InPlay, PlayerId, PlayerView } from "@/engine";
-import { callLead } from "./AttackCall";
 import { CardFace } from "./CardFace";
 import { tossMs } from "./CoinTossHost";
 import { rectOf, type Rect } from "./ui-store";
@@ -20,14 +19,14 @@ export interface KoBatch {
   prev: PlayerView;
   /** Knocked Out Pokémon as they were before the update, with their owner. */
   mons: { p: PlayerId; m: InPlay }[];
-  /** Coin flips in the same update play first. */
+  /** Coin flips in the same update play first. Counted from the end of the attack's call (GameScreen holds it until then). */
   delay: number;
 }
 
 /** Steps: 0 old HP · 1 HP drains (+ damage number) · 2 KO stamp · 3 cards fly to the Trash. */
 export const KO_STEPS = [450, 1250, 2050] as const;
 export const flightMs = (n: number) => 550 + 70 * (n - 1) + 150;
-/** Whole sequence, from the update arriving to the board showing the real state again. */
+/** Whole sequence, from its start (after any attack call) to the board showing the real state again. */
 export const koMs = (kb: KoBatch) => kb.delay + KO_STEPS[2] + flightMs(kb.mons.reduce((n, x) => n + cardsOf(x.m).length, 0));
 
 export function koBatch(log: LogEntry[], version: number): KoBatch | null {
@@ -43,7 +42,7 @@ export function koBatch(log: LogEntry[], version: number): KoBatch | null {
   }
   if (!mons.length) return null;
   const flips = here.filter((x) => x.e.t === "coin" && x.e.reason !== "firstPlayer").length;
-  return { at: version, prev, mons, delay: callLead(here) + (flips ? tossMs(flips) : 0) };
+  return { at: version, prev, mons, delay: flips ? tossMs(flips) : 0 };
 }
 
 export const cardsOf = (m: InPlay) => [...[...m.stack].reverse(), ...m.energy, ...(m.tool ? [m.tool] : [])];

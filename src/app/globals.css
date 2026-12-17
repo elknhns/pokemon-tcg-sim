@@ -148,17 +148,19 @@
 /* Desktop card sizes follow the screen height: the two halves of the board
    (bench + active, twice) plus the middle line, top bar, opponent's hand strip
    and your hand take ~313px; the rest is shared by Active and Bench cards
-   (a Bench card is 0.62 of an Active one, both 88:63 tall). */
+   (a Bench card is 0.62 of an Active one, both 88:63 tall). The floors (Active
+   and hand, 84px) are the tablet's, not higher: at 1024x768 the formula gives
+   93px, and 104px / 96px floors pushed the hand nearly off screen. */
 /* Phones and tablets set --active-w on the board itself (GameScreen): only
    the Active cards follow the height there, as the Bench is limited by the
    width. */
 @media (min-width: 64rem) {
   .board-size {
-    --active-w: clamp(104px, calc((100dvh - 313px) * 0.205), 190px);
+    --active-w: clamp(84px, calc((100dvh - 313px) * 0.205), 190px);
     --bench-w: calc(var(--active-w) * 0.62);
     --pile-w: clamp(52px, calc(var(--active-w) * 0.45), 80px);
     --prize-w: clamp(24px, calc(var(--active-w) * 0.2), 30px);
-    --hand-w: clamp(96px, calc(var(--active-w) * 0.9), 140px);
+    --hand-w: clamp(84px, calc(var(--active-w) * 0.9), 140px);
   }
 }
 

@@ -21,6 +21,22 @@ export const SCENARIOS: Record<string, { label: string; decks: [DeckId, DeckId];
       { active: "carvanha", bench: ["carvanha"] },
     ],
   },
+  full: {
+    label: "Both Benches full, with Energy and Tools, and a full hand (board fits at 1024×768, 375×667 …)",
+    decks: ["dragonite", "gardevoir"],
+    sides: [
+      {
+        active: { key: "mega-kangaskhan-ex", energy: "WWW", tool: "maximum-belt" },
+        bench: [{ key: "dratini", energy: "W" }, "dratini", { key: "dragonair", under: ["dratini"], energy: "WL" }, "dratini", { key: "dratini", energy: "L" }],
+        hand: ["water-energy", "lightning-energy", "ultra-ball", "rare-candy", "dawn", "hilda", "dratini"],
+      },
+      {
+        active: { key: "mega-gardevoir-ex", under: ["ralts", "kirlia"], energy: "PPP" },
+        bench: [{ key: "ralts", energy: "P" }, "ralts", { key: "kirlia", under: ["ralts"], energy: "PP" }, "munkidori", "ralts"],
+        hand: ["psychic-energy", "ultra-ball", "dawn"],
+      },
+    ],
+  },
   kangaskhan: {
     label: "Mega Kangaskhan ex (flip until tails) + Run Errand",
     decks: ["dragonite", "gardevoir"],

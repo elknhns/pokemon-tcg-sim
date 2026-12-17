@@ -27,7 +27,10 @@ const SQUASH = 80;
 const REBOUND = 120;
 /** A beat after it settles, before the attack's own effects. */
 const SETTLE = 140;
-/** The whole call: everything else in the attack's update waits this long. */
+/**
+ * The whole call, as planned. Coins, the hit and Knock Outs start from the call's own end (`onEnd`), not
+ * after this long, so a stalled page can't play them over it. Card flights still use it as an estimate.
+ */
 export const CALL_MS = LIFT + HOLD + WIND + SLAM + SQUASH + REBOUND + SETTLE;
 /** Accelerating all the way down: no slowing before it hits (that reads as being put down, not slammed). */
 export const SLAM_EASE = [0.55, 0, 0.95, 0.35] as const;
@@ -45,9 +48,6 @@ export function callBatch(log: LogEntry[], version: number): CallBatch | null {
   const mon = [view.players[e.player].active, ...view.players[e.player].bench].find((m) => m?.id === e.pokemon);
   return { at: version, player: e.player, pokemon: e.pokemon, name: e.name, key: mon ? view.cards[topUid(mon)] ?? null : null };
 }
-
-/** How long an update's attack call holds the rest of it back. */
-export const callLead = (here: LogEntry[]) => (here.some((x) => x.e.t === "attack") ? CALL_MS : 0);
 
 type Box = { x: number; y: number; w: number; h: number };
 
