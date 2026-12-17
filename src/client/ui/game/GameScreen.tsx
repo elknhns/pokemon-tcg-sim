@@ -11,7 +11,7 @@ import {
   type CollisionDetection, type DragEndEvent, type DragStartEvent,
 } from "@dnd-kit/core";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { Children, useCallback, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import type { RoomClient, RoomSnapshot } from "@/client/net/room-client";
 import type { Action, InPlay, PlayerId, PlayerView, Prompt } from "@/engine";
 import { card, isBasicPokemon } from "@/engine/catalog";
@@ -69,13 +69,28 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
   const [mountAt] = useState(version);
   // Animations only run off events that arrived live; history restored after a refresh is log text.
   const fresh = useMemo(() => snap.log.filter((x) => !x.replayed), [snap.log]);
+  // An attack is called first: its Pokémon lifts to the centre with the attack's name and slams back (AttackCall).
+  const call = useMemo(() => callBatch(fresh, version), [fresh, version]);
+  const [callDone, setCallDone] = useState(-1);
+  const callLive = !!call && call.at > mountAt && callDone !== call.at;
+  // It ends with its own animation; this is only a backstop for a tab hidden while it plays.
+  useEffect(() => {
+    if (!callLive || !call) return;
+    const at = call.at;
+    const t = setTimeout(() => setCallDone(at), CALL_MS + 6000);
+    return () => clearTimeout(t);
+  }, [callLive, call]);
+  // The update still playing its call: its coins, hit and Knock Outs start only when the call ends (onEnd),
+  // not after a fixed CALL_MS, so a page that stalls mid-call can't play them over it.
+  const callWait = callLive && call ? call.at : -1;
+
   const kb = useMemo(() => koBatch(fresh, version), [fresh, version]);
   const [koDone, setKoDone] = useState(-1);
   const [koRun, setKoRun] = useState<{ at: number; step: number; flights: Flight[] }>({ at: -1, step: 0, flights: [] });
   const koLive = !!kb && kb.at > mountAt && kb.at > koDone;
   const koStep = koLive && koRun.at === kb.at ? koRun.step : 0;
   useEffect(() => {
-    if (!koLive || !kb) return;
+    if (!koLive || !kb || kb.at === callWait) return;
     const at = kb.at, d = kb.delay;
     const t = [
       setTimeout(() => setKoRun({ at, step: 1, flights: [] }), d + KO_STEPS[0]),
@@ -84,7 +99,7 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
       setTimeout(() => setKoDone(at), koMs(kb)),
     ];
     return () => t.forEach(clearTimeout);
-  }, [koLive, kb]);
+  }, [koLive, kb, callWait]);
   const ghosts = useMemo(() => new Set(koLive ? kb.mons.map((x) => x.m.id) : []), [koLive, kb]);
   const v = useMemo(() => (koLive ? ghostView(live, kb, koStep) : live), [koLive, live, kb, koStep]);
   const nowEvents = useMemo(() => fresh.filter((x) => x.v.version === version).map((x) => x.e), [fresh, version]);
@@ -112,23 +127,11 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
   const [fxDone, setFxDone] = useState(-1);
   const fxLive = !!ab && ab.at > mountAt && ab.at > fxDone;
   useEffect(() => {
-    if (!fxLive || !ab) return;
+    if (!fxLive || !ab || ab.at === callWait) return;
     const at = ab.at;
     const t = setTimeout(() => setFxDone(at), attackFxMs(ab));
     return () => clearTimeout(t);
-  }, [fxLive, ab]);
-
-  // An attack is called first: its Pokémon lifts to the centre with the attack's name and slams back (AttackCall).
-  const call = useMemo(() => callBatch(fresh, version), [fresh, version]);
-  const [callDone, setCallDone] = useState(-1);
-  const callLive = !!call && call.at > mountAt && callDone !== call.at;
-  // It ends with its own animation; this is only a backstop for a tab hidden while it plays.
-  useEffect(() => {
-    if (!callLive || !call) return;
-    const at = call.at;
-    const t = setTimeout(() => setCallDone(at), CALL_MS + 6000);
-    return () => clearTimeout(t);
-  }, [callLive, call]);
+  }, [fxLive, ab, callWait]);
 
   // A new turn: "Your Turn" / "<name>'s Turn", after whatever the same update shows first.
   const turnAt = useMemo(() => {
@@ -143,27 +146,27 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
     const here = fresh.filter((x) => x.v.version === turnAt.at);
     const coins = here.filter((x) => x.e.t === "coin" && x.e.reason !== "firstPlayer").length;
     const hit = ab && ab.at === turnAt.at ? attackFxMs(ab) : 0;
-    const lead = call && call.at === turnAt.at ? CALL_MS : 0;
-    return Math.max(hit, lead + (coins ? tossMs(coins) : 0));
-  }, [fresh, turnAt, ab, call]);
+    return Math.max(hit, coins ? tossMs(coins) : 0);
+  }, [fresh, turnAt, ab]);
   const [turnStage, setTurnStage] = useState({ at: -1, show: false, done: false });
   const turnGate = !!turnAt && turnAt.at > mountAt && !(turnStage.at === turnAt.at && turnStage.done) && !koLive && !openLive && !revealLive;
   useEffect(() => {
-    if (!turnGate || !turnAt) return;
+    // Counted from the end of the attack's call, if this update has one.
+    if (!turnGate || !turnAt || turnAt.at === callWait) return;
     const at = turnAt.at;
     const t = [
       setTimeout(() => setTurnStage({ at, show: true, done: false }), turnWait),
       setTimeout(() => setTurnStage({ at, show: false, done: true }), turnWait + BANNER_MS),
     ];
     return () => t.forEach(clearTimeout);
-  }, [turnGate, turnAt, turnWait]);
+  }, [turnGate, turnAt, turnWait, callWait]);
   const bannerOn = turnGate && turnStage.at === turnAt?.at && turnStage.show;
 
   // The Knock Out that took the last Prize cards: they're shown once the KO has played, then the result.
   const lp = useMemo(() => lastPrizeBatch(fresh, version), [fresh, version]);
   const [lpDone, setLpDone] = useState(-1);
   const lpLive = !!lp && lp.at > mountAt && lp.at > lpDone;
-  const lpShow = lpLive && !koLive && !fxLive;
+  const lpShow = lpLive && !koLive && !fxLive && lp.at !== callWait;
   useEffect(() => {
     if (!lpShow || !lp) return;
     const at = lp.at;
@@ -220,7 +223,9 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
 
   // Every other card that changes zone flies there (Knock Outs have their own flights; the opening deal has its own overlay).
   const koCards = useMemo(() => new Set(kb ? kb.mons.flatMap((x) => cardsOf(x.m)) : []), [kb]);
-  const turnDrawAt = (revealLive ? REVEAL_MS : 0) + (koLive && kb ? koMs(kb) : 0) + turnWait + BANNER_DRAW_MS;
+  // Card flights are planned when the update lands, so they count the call by its planned length.
+  const callAhead = call && turnAt && call.at > mountAt && call.at === turnAt.at ? CALL_MS : 0;
+  const turnDrawAt = (revealLive ? REVEAL_MS : 0) + callAhead + (koLive && kb ? koMs(kb) : 0) + turnWait + BANNER_DRAW_MS;
   // A played Trainer stays on the field while its effect resolves, so both players can open it and read what it does.
   // One that needs no choice resolves at once: it stays a moment anyway. Then it flies to the discard pile.
   const playedNow = useMemo(() => {
@@ -425,11 +430,14 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
     return out;
   }, [fresh, version, ab, hitDelay]);
   const [hitsDone, setHitsDone] = useState(-1);
+  // Damage numbers wait for the attack's call too: they mount (and their delays start) once it's over.
+  const hitsWait = callWait === version;
   useEffect(() => {
+    if (hitsWait) return;
     const t = setTimeout(() => setHitsDone(version), 1400 + (ab?.counters.length ? counterHitMs(ab) : hitDelay));
     return () => clearTimeout(t);
-  }, [version, hitDelay, ab]);
-  const hitsFor = (id: string) => (ghosts.has(id) ? (koStep === 1 ? (hits.get(id) ?? []).map((h) => ({ ...h, delay: 0 })) : []) : hitsDone === version ? [] : hits.get(id) ?? []);
+  }, [version, hitDelay, ab, hitsWait]);
+  const hitsFor = (id: string) => (ghosts.has(id) ? (koStep === 1 ? (hits.get(id) ?? []).map((h) => ({ ...h, delay: 0 })) : []) : hitsDone === version || hitsWait ? [] : hits.get(id) ?? []);
 
   // Last deck shuffle per player (version), and how long it should wait: an opponent's reveal in the same update plays first.
   const shuffles = useMemo(() => {
@@ -470,13 +478,16 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
     <DndContext sensors={sensors} collisionDetection={collide} onDragStart={onDragStart} onDragEnd={onDragEnd} onDragCancel={onDragCancel}>
       <div data-shake className="flex h-dvh w-full gap-4 overflow-clip bg-[#0B1020] text-[#EEF1F8] [--active-w:clamp(72px,calc((100dvh_-_443px)*0.357),132px)] [--bench-w:52px] [--hand-w:74px] [--pile-w:40px] [--prize-w:22px]
         md:[--active-w:clamp(84px,calc((100dvh_-_482px)*0.357),150px)] md:[--bench-w:66px] md:[--hand-w:90px] md:[--pile-w:50px] md:[--prize-w:24px]
-        board-size lg:px-4 lg:pt-3">
+        board-size [--bench-cap:var(--bench-w)] lg:px-4 lg:pt-3">
 
         <div className="relative flex min-w-0 flex-[999_1_0] flex-col">
           <TopBar code={code} snap={snap} v={v} opp={opp} name={oppSeat?.name ?? "Lawan"} myTurn={myTurn} />
 
           {/* overflow-clip, not hidden: a focused hand card must not scroll the board. */}
-          <div className="relative flex min-h-0 flex-1 flex-col overflow-clip bg-[#0D3B27] lg:rounded-[18px]">
+          {/* @container: the wide layout (Prizes in a row, Deck/Trash side by side) follows the board's own width, not
+              the screen's (from lg, once the board is 800 px wide). At 1024 px the side panel leaves the board 636 px: 180 px side columns squeezed the Bench into
+              3 rows and pushed the hand off screen. */}
+          <div className="@container relative flex min-h-0 flex-1 flex-col overflow-clip bg-[#0D3B27] lg:rounded-[18px]">
             <ChatBubbles chat={chat} />
             <TurnGlow side={v.phase !== "playing" ? null : v.current === v.you ? "me" : "opp"} />
             <AnimatePresence>
@@ -502,7 +513,9 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
                 {!v.players[opp].setupDone && v.players[opp].benchCount === 0 && <span className="self-center text-xs text-emerald-200/70">{snap.spectator ? oppSeat?.name ?? "Pemain 2" : "Lawan"} sedang menyiapkan…</span>}
                 {v.players[opp].bench.length === 0 && v.players[opp].benchCount > 0 && Array.from({ length: v.players[opp].benchCount }, (_, i) => <PlacedBack key={i} i={i + 1} width="var(--bench-w)" />)}
               </BenchRow>
-              <Piles p={v.players[opp]} who={opp} v={v} shuffle={shuffles[opp]} onTrash={() => setPile(opp)} hide={played} />
+              {/* Narrow board: right of the opponent's Active (like yours), so their Bench gets two columns. */}
+              <Piles p={v.players[opp]} who={opp} v={v} shuffle={shuffles[opp]} onTrash={() => setPile(opp)} hide={played}
+                className="col-start-3 row-start-2 lg:@min-[800px]:row-start-1" />
 
               {/* Left of the opponent's Active, low (toward the middle line): the Trainer they're playing. */}
               <div className="flex items-end justify-center self-stretch pb-3">
@@ -516,7 +529,7 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
                   : v.phase === "setup" && v.players[opp].setupDone ? <PlacedBack i={0} width="var(--active-w)" />
                   : <div className="aspect-[63/88]" style={{ width: "var(--active-w)" }} />}
               </div>
-              <div />
+              <div className="hidden lg:@min-[800px]:block" />
 
               {/* Middle line: actions */}
               <div className="col-span-3 flex min-h-12 items-center justify-end gap-2 px-1">
@@ -577,7 +590,7 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
                   ))
                   : me.bench.map((m) => slot(m, true, "bench"))}
               </BenchZone>
-              <div />
+              <div className="hidden lg:@min-[800px]:block" />
             </Mat>
 
             {settingUp && (
@@ -588,8 +601,9 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
 
             <div className="relative z-20 mt-auto">
               {snap.spectator ? (
-                // Watching: player 1's hand as card backs, like the opponent strip (no Hand, so flights never touch it).
-                <div className="relative flex h-[calc(var(--hand-w)*0.6)] justify-center overflow-hidden">
+                // Watching: player 1's hand as card backs, like the opponent strip. No Hand (no data-card): its cards fly
+                // face down to and from this strip, like the opponent's.
+                <div className="relative flex h-[calc(var(--hand-w)*0.6)] justify-center overflow-hidden" data-hand-anchor={v.you}>
                   <div className="flex translate-y-1/3">
                     {Array.from({ length: Math.min(me.handCount, 12) }, (_, i) => (
                       <CardFace key={i} cardKey={null} width="var(--pile-w)" style={{ marginLeft: i ? "calc(var(--pile-w) * -0.6)" : 0 }} />
@@ -643,7 +657,7 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
       <RevealHost v={v} log={fresh} name={oppSeat?.name || "Lawan"} />
       <CoinTossHost v={v} log={fresh}
         names={[snap.room?.seats[0]?.name || "Pemain 1", snap.room?.seats[1]?.name || "Pemain 2"]}
-        decks={[snap.room?.seats[0]?.deck ?? null, snap.room?.seats[1]?.deck ?? null]} />
+        decks={[snap.room?.seats[0]?.deck ?? null, snap.room?.seats[1]?.deck ?? null]} wait={callWait} />
       {/* These overlays are siblings: each key needs its own prefix (an attack that Knocks Out has the same version as its KO,
           and a duplicate key leaves React unable to remove one of them: its cards stayed on screen for good). */}
       {koLive && koStep === 3 && <KoFlights key={`ko-${kb.at}`} flights={koRun.flights} />}
@@ -653,7 +667,7 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
         <AttackCall key={`call-${call.at}`} b={call} mine={call.player === v.you && !snap.spectator}
           who={snap.room?.seats[call.player]?.name || "Lawan"} onEnd={() => setCallDone(call.at)} />
       )}
-      {ab && <AttackFx key={`fx-${ab.at}`} b={ab} />}
+      {ab && ab.at !== callWait && <AttackFx key={`fx-${ab.at}`} b={ab} />}
       {lpShow && lp && <LastPrize key={`prize-${lp.at}`} b={lp} mine={lp.player === v.you} name={snap.room?.seats[lp.player]?.name || "Lawan"} />}
       {bannerOn && turnAt && <TurnBanner key={`turn-${turnAt.at}`} mine={turnAt.player === v.you && !snap.spectator} name={snap.room?.seats[turnAt.player]?.name || "Lawan"} turn={turnAt.turn} />}
       {snap.stale && <StaleBanner />}
@@ -734,7 +748,7 @@ function Mat({ children }: { children: ReactNode }) {
   const lit = useUi((s) => !!(s.dragging ?? s.handPick));
   const { setNodeRef, isOver } = useDroppable({ id: "play" });
   return (
-    <div ref={setNodeRef} className={`relative isolate my-auto grid grid-cols-[52px_minmax(0,1fr)_52px] items-center gap-x-1.5 gap-y-1.5 px-2 pt-1 transition md:grid-cols-[72px_minmax(0,1fr)_72px] lg:grid-cols-[180px_minmax(0,1fr)_180px] lg:gap-x-3 lg:px-4 ${isOver && lit ? "bg-white/5" : ""}`}>
+    <div ref={setNodeRef} className={`relative isolate my-auto grid grid-cols-[52px_minmax(0,1fr)_52px] items-center gap-x-1.5 gap-y-1.5 px-2 pt-1 transition md:grid-cols-[72px_minmax(0,1fr)_72px] lg:@min-[800px]:grid-cols-[180px_minmax(0,1fr)_180px] lg:@min-[800px]:gap-x-3 lg:@min-[800px]:px-4 ${isOver && lit ? "bg-white/5" : ""}`}>
       <svg viewBox="0 0 100 100" aria-hidden className="absolute top-1/2 left-1/2 -z-10 size-[370px] -translate-1/2 md:size-[520px] lg:size-[600px]">
         <path d="M4 50 A46 46 0 0 1 96 50 Z" fill="rgba(226,59,59,.22)" />
         <circle cx="50" cy="50" r="46" fill="none" stroke="rgba(190,235,208,.22)" strokeWidth="1.6" />
@@ -747,17 +761,29 @@ function Mat({ children }: { children: ReactNode }) {
   );
 }
 
-const benchBox = "flex min-h-[calc(var(--bench-w)*1.4+20px)] w-full max-w-[max(460px,calc(var(--bench-w)*5+96px))] flex-wrap items-center justify-center gap-x-3 gap-y-3 rounded-[14px] border-[1.5px] px-2.5 pt-3 pb-3.5 transition";
+const benchBox = "flex min-h-[calc(var(--bench-w)*1.4+20px)] w-full max-w-[max(460px,calc(var(--bench-w)*5+96px))] flex-wrap items-center justify-center gap-x-2 gap-y-3 rounded-[14px] border-[1.5px] px-1.5 pt-3 pb-3.5 transition md:gap-x-3 md:px-2.5";
+/** The Bench's cell: two columns wide on a narrow board (the Prizes keep the first), one on the wide board. */
+const benchCell = "@container col-span-2 flex justify-center lg:@min-[800px]:col-span-1";
+
+/**
+ * Bench cards stay on one row: never two rows of Bench a side, which made a phone's board taller than the screen.
+ * They keep their size (`--bench-cap`) while `n` of them fit the cell, and shrink just enough when they don't
+ * (5 on a 360 px phone). The numbers are the narrow box's: 8 px gaps, 6 px padding and 1.5 px border a side, 1 px slack.
+ */
+const benchFit = (children: ReactNode): CSSProperties => {
+  const n = Math.max(1, Children.toArray(children).length);
+  return { "--bench-w": `min(var(--bench-cap), calc((100cqw - 16px - ${(n - 1) * 8}px) / ${n}))` } as CSSProperties;
+};
 
 function BenchRow({ children }: { children: ReactNode }) {
-  return <div className="flex justify-center"><div className={`${benchBox} border-emerald-200/25 bg-[rgba(5,30,18,.45)]`}>{children}</div></div>;
+  return <div className={benchCell}><div className={`${benchBox} border-emerald-200/25 bg-[rgba(5,30,18,.45)]`} style={benchFit(children)}>{children}</div></div>;
 }
 
 function BenchZone({ lit, onTap, children }: { lit: boolean; onTap: () => void; children: ReactNode }) {
   const { setNodeRef, isOver } = useDroppable({ id: "bench", disabled: !lit });
   return (
-    <div className="flex justify-center">
-      <div ref={setNodeRef} onClick={onTap}
+    <div className={benchCell}>
+      <div ref={setNodeRef} onClick={onTap} style={benchFit(children)}
         className={`${benchBox} ${isOver ? "border-white bg-white/10" : lit ? "border-[#F5C443] bg-[#F5C443]/10" : "border-emerald-200/35 bg-[rgba(5,30,18,.45)]"}`}>
         {children}
       </div>
@@ -799,7 +825,7 @@ function SetupActive({ uid, v, lit, onTap }: { uid: string | null; v: PlayerView
 /** Prize cards: 2×3 on phones, one row on desktop; taken ones are dashed slots (where they were picked). */
 function Prizes({ slots, who }: { slots: number[]; who: PlayerId }) {
   return (
-    <div className="grid grid-cols-2 justify-center gap-[3px] justify-self-center lg:flex lg:gap-1" aria-label={`${slots.length} kartu Hadiah tersisa`}>
+    <div className="grid grid-cols-2 justify-center gap-[3px] justify-self-center lg:@min-[800px]:flex lg:@min-[800px]:gap-1" aria-label={`${slots.length} kartu Hadiah tersisa`}>
       {Array.from({ length: 6 }, (_, i) => (
         <div key={i} data-prize={`${who}:${i}`} className={`aspect-[24/34] rounded-[3px] ${slots.includes(i) ? "card-back" : "border border-dashed border-emerald-600/70"}`} style={{ width: "var(--prize-w)" }} />
       ))}
@@ -865,12 +891,12 @@ function AbilityNote({ id, name, v, waiting, onOpen }: { id: string; name: strin
   );
 }
 
-function Piles({ p, who, v, shuffle, onTrash, hide }: { p: PlayerView["players"][number]; who: PlayerId; v: PlayerView; shuffle: { at: number; delay: number }; onTrash: () => void; hide?: string | null }) {
+function Piles({ p, who, v, shuffle, onTrash, hide, className = "" }: { p: PlayerView["players"][number]; who: PlayerId; v: PlayerView; shuffle: { at: number; delay: number }; onTrash: () => void; hide?: string | null; className?: string }) {
   // The Trainer on the field is already in the discard pile as far as the game goes: it shows there once it flies in.
   const discard = hide ? p.discard.filter((u) => u !== hide) : p.discard;
   const top = discard[discard.length - 1];
   return (
-    <div className="flex flex-col items-center gap-2 justify-self-center lg:flex-row lg:gap-3">
+    <div className={`flex flex-col items-center gap-2 justify-self-center lg:@min-[800px]:flex-row lg:@min-[800px]:gap-3 ${className}`}>
       <DeckPile count={p.deckCount} shuffle={shuffle} who={who} mine={who === v.you} />
       <button type="button" onClick={onTrash} data-trash={who} aria-label={`Trash ${discard.length} kartu`}
         className="relative block aspect-[63/88] shrink-0 overflow-hidden rounded-[5px] border border-emerald-600/70 bg-[#0b1020]/35" style={{ width: "var(--pile-w)" }}>

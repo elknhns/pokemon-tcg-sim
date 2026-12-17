@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import type { LogEntry } from "@/client/net/room-client";
 import { buildScenario } from "@/client/dev/scenarios";
 import { applyAction, eventsFor, viewFor, type Action, type GameState, type PlayerId } from "@/engine";
-import { CALL_MS } from "./AttackCall";
 import { attackBatch } from "./AttackFx";
 import { openingBatch } from "./MulliganHost";
 
@@ -53,7 +52,7 @@ describe("attackBatch", () => {
     expect(b.from).toBe(s.players[0].active!.id);
     expect(b.type).toBe("Dragon");
     expect(b.targets).toEqual([s.players[1].active!.id]);
-    expect(b.delay).toBe(CALL_MS); // its call plays first (no coin flips)
+    expect(b.delay).toBe(0); // counted from the end of its call (no coin flips)
   });
 
   it("finds the attack in an earlier update when its damage waits for a choice (Inferno X)", () => {

@@ -16,7 +16,6 @@ import { idName } from "../card-text";
 import { tossMs } from "./CoinTossHost";
 import { monData } from "./model";
 import { StrikeSpot, TOOL_SPOT_MS } from "./AbilitySpot";
-import { CALL_MS } from "./AttackCall";
 import { shake } from "./shake";
 
 /** From the effect's start to the hit. */
@@ -30,7 +29,7 @@ export interface AttackBatch {
   from: string;
   type: EnergyType;
   targets: string[];
-  /** The attack's call (AttackCall) and its coin flips play first. */
+  /** Its coin flips play first. Counted from the end of the attack's call: GameScreen mounts this only once the call is over. */
   delay: number;
   /**
    * Damage that strikes back at the attacker (Punk Helmet): not the attack's own, so it gets its own
@@ -81,9 +80,7 @@ export function attackBatch(log: LogEntry[], version: number): AttackBatch | nul
   }
   if (!targets.length) return null;
   const flips = here.filter((x) => x.e.t === "coin" && x.e.player === a.player).length;
-  // Called in this update (not one before, where it stopped to ask something first): the call plays before it.
-  const lead = ai >= 0 ? CALL_MS : 0;
-  return { at: version, from: a.pokemon, type: monData(view, mon).types[0] ?? "Colorless", targets, delay: lead + (flips ? tossMs(flips) : 0), counters };
+  return { at: version, from: a.pokemon, type: monData(view, mon).types[0] ?? "Colorless", targets, delay: flips ? tossMs(flips) : 0, counters };
 }
 
 type Impact = "burst" | "splash" | "rings" | "claw" | "void" | "bolt" | "star";
