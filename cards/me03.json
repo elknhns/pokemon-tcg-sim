@@ -2154,7 +2154,7 @@
    "status": "unsupported",
    "verdict": "unsupported",
    "missing": [
-    "evolve during first turn or the turn played, conditional on opponent's Active being ex"
+    "evolve during first turn or turn played, conditional on opponent's Active being ex"
    ],
    "source": "llm"
   },
@@ -5053,6 +5053,10 @@
      "0": {
       "steps": [
        {
+        "op": "discardTools",
+        "from": "oppActive"
+       },
+       {
         "op": "mainDamage",
         "amount": 20
        }
@@ -5062,7 +5066,6 @@
    },
    "verdict": "partial",
    "missing": [
-    "discard all Pokémon Tools from the opponent's Active Pokémon",
     "sum damage counters over several Pokémon (Benched Rattata)"
    ],
    "source": "llm",
@@ -5070,15 +5073,13 @@
     "l0": [],
     "l1": [],
     "l2": [
-     "text mentions discard, render doesn't",
      "no script for attack Retaliatory Incisors"
     ],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 20 damage."
+     "Attack 1: Discard all Pokémon Tools attached to your opponent's Active Pokémon. This attack does 20 damage."
     ]
-   },
-   "note": "both attack effects omitted"
+   }
   },
   {
    "id": "me03-062",
@@ -5546,7 +5547,6 @@
    "verdict": "unsupported",
    "missing": [
     "Item played as a Basic Pokémon",
-    "immune to Special Conditions and can't retreat",
     "discard from play at any time"
    ],
    "source": "llm"
@@ -5569,7 +5569,6 @@
    "verdict": "unsupported",
    "missing": [
     "Item played as a Basic Pokémon",
-    "immune to Special Conditions and can't retreat",
     "discard from play at any time"
    ],
    "source": "llm"
@@ -6000,19 +5999,16 @@
     "trainer": {
      "steps": [
       {
-       "op": "choose",
-       "as": "t",
+       "op": "select",
+       "as": "a",
        "from": {
         "pokemon": "myActive"
-       },
-       "min": 1,
-       "max": 1,
-       "label": "Pokémon Aktif"
+       }
       },
       {
        "op": "heal",
        "target": {
-        "var": "t"
+        "var": "a"
        },
        "amount": 20
       }
@@ -6021,7 +6017,7 @@
    },
    "verdict": "partial",
    "missing": [
-    "remove a Special Condition from a Pokémon"
+    "remove a single chosen Special Condition"
    ],
    "source": "llm",
    "verify": {
@@ -6030,7 +6026,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Trainer: Choose 1 of your Active Pokémon. Heal 20 damage from the chosen Active Pokémon."
+     "Trainer: Take every one of your Active Pokémon. Heal 20 damage from your Active Pokémon."
     ]
    }
   },

@@ -175,10 +175,12 @@ export const hasSourceText = (c: CardData) =>
 export const uncoveredUnits = (c: CardData, sc: CardScript | undefined) =>
   textUnits(c).filter((u) => !u.covered(sc)).map((u) => u.label);
 
+const tagText = (c: CardData) => (c.tags?.length ? ` [${c.tags.join(", ")}]` : "");
+
 /** The printed text a drafter / reviewer reads, one line per unit. */
 export function cardText(c: CardData): string[] {
   if (c.category === "Pokemon") {
-    const head = `${c.nameEn} — ${c.stage}${c.evolveFrom ? ` (evolves from ${c.evolveFrom})` : ""}${c.suffix ? ` ${c.suffix}` : ""}, ${c.hp} HP, ${c.types.join("/")}`;
+    const head = `${c.nameEn} — ${c.stage}${c.evolveFrom ? ` (evolves from ${c.evolveFrom})` : ""}${c.suffix ? ` ${c.suffix}` : ""}${tagText(c)}, ${c.hp} HP, ${c.types.join("/")}`;
     return [
       head,
       ...c.abilities.map((a) => `[${a.type}] ${a.name}: ${a.effect}`),
@@ -186,7 +188,7 @@ export function cardText(c: CardData): string[] {
       `weakness ${c.weaknesses.map((w) => `${w.type}${w.value}`).join(",") || "-"}; resistance ${c.resistances.map((w) => `${w.type}${w.value}`).join(",") || "-"}; retreat ${c.retreat}`,
     ];
   }
-  if (c.category === "Trainer") return [`${c.nameEn} — ${c.trainerType}${c.aceSpec ? " (ACE SPEC)" : ""}`, c.effect];
+  if (c.category === "Trainer") return [`${c.nameEn} — ${c.trainerType}${c.aceSpec ? " (ACE SPEC)" : ""}${tagText(c)}`, c.effect];
   return [`${c.nameEn} — ${c.energyType} Energy`, ...(c.effect ? [c.effect] : [])];
 }
 

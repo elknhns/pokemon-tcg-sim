@@ -30,6 +30,9 @@ export interface AbilityData {
   effectId?: string;
 }
 
+/** Printed tags that effects refer to ("Tera Pokémon", "Ancient", "Future"); not on TCGdex, see cards/tags.json. */
+export type CardTag = "Tera" | "Ancient" | "Future";
+
 interface CardBase {
   /** Stable key: one per distinct card (name + rules text), e.g. "mega-charizard-x-ex". */
   key: string;
@@ -38,6 +41,7 @@ interface CardBase {
   nameEn: string;
   nameId: string;
   regulationMark?: string;
+  tags?: CardTag[];
 }
 
 export interface PokemonData extends CardBase {

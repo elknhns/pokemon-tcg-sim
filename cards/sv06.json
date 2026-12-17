@@ -306,13 +306,47 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
+   "status": "drafted",
+   "verdict": "partial",
    "missing": [
-    "raise opponent's Active Evolution Pokémon's Retreat Cost",
-    "damage per Energy in opponent's Active Pokémon's Retreat Cost"
+    "raise opponent's Active Evolution Pokémon's Retreat Cost"
    ],
-   "source": "llm"
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": {
+         "plus": [
+          10,
+          {
+           "times": [
+            30,
+            {
+             "retreatCost": "oppActive"
+            }
+           ]
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [
+     "no script for ability Big Net"
+    ],
+    "l3": [],
+    "rendered": [
+     "Attack 1: This attack does 10 + 30 × the number of Energy in your opponent's Active Pokémon's Retreat Cost damage."
+    ]
+   }
   },
   {
    "id": "sv06-006",
@@ -617,19 +651,20 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
+      "firstTurn": true,
       "steps": [
        {
         "op": "choose",
-        "as": "f",
+        "as": "found",
         "from": {
          "zone": "deck",
          "filter": {
-          "stage": "Basic",
-          "category": "Pokemon"
+          "category": "Pokemon",
+          "stage": "Basic"
          }
         },
         "min": 0,
@@ -646,7 +681,7 @@
        {
         "op": "move",
         "cards": {
-         "var": "f"
+         "var": "found"
         },
         "to": "bench"
        },
@@ -681,10 +716,7 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "use attack during first turn when going first"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -692,7 +724,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: Choose up to (the smallest of 2 and the open spaces on your Bench) Basic Pokémon from your deck. Put the chosen Basic Pokémon onto your Bench. Shuffle your deck.",
+     "Attack 1: You can use this attack during your first turn even if you go first. Choose up to (the smallest of 2 and the open spaces on your Bench) Basic Pokémon from your deck. Put the chosen Basic Pokémon onto your Bench. Shuffle your deck.",
      "Attack 2: This attack does 20 + 60 if there is at least 1 Illumise among your Benched Pokémon, otherwise 0 damage."
     ]
    }
@@ -744,8 +776,8 @@
    "status": "unsupported",
    "verdict": "unsupported",
    "missing": [
-    "attack usable only when going second during first turn",
-    "shuffle opponent's Benched Pokémon and attached cards into their deck"
+    "attack usable only when going second, only during first turn",
+    "shuffle opponent's Benched Pokémon and all attached cards into their deck"
    ],
    "source": "llm"
   },
@@ -1396,7 +1428,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "tags": [
+     "Future"
+    ]
    },
    "status": "drafted",
    "script": {
@@ -2033,7 +2068,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "verified",
    "script": {
@@ -2355,7 +2393,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 3
+    "retreat": 3,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "drafted",
    "script": {
@@ -3284,7 +3325,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "verified",
    "script": {
@@ -3766,21 +3810,33 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
-   "script": {},
-   "verdict": "partial",
-   "missing": [
-    "discard all Pokémon Tools from opponent's Active Pokémon before damage"
-   ],
+   "status": "verified",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "discardTools",
+        "from": "oppActive"
+       },
+       {
+        "op": "mainDamage",
+        "amount": 50
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Peck Off"
-    ],
+    "l2": [],
     "l3": [],
-    "rendered": []
+    "rendered": [
+     "Attack 1: Discard all Pokémon Tools attached to your opponent's Active Pokémon. This attack does 50 damage."
+    ]
    }
   },
   {
@@ -5110,7 +5166,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "tags": [
+     "Future"
+    ]
    },
    "status": "verified",
    "script": {
@@ -5234,7 +5293,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "tags": [
+     "Ancient"
+    ]
    },
    "status": "verified",
    "script": {
@@ -5341,7 +5403,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "verified",
    "script": {
@@ -6515,7 +6580,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 4
+    "retreat": 4,
+    "tags": [
+     "Future"
+    ]
    },
    "status": "drafted",
    "script": {
@@ -6527,43 +6595,33 @@
         "amount": 140
        },
        {
-        "op": "if",
-        "cond": {
-         "has": {
-          "pokemon": "myBench"
-         }
+        "op": "choose",
+        "as": "e",
+        "from": {
+         "attachedTo": "this"
         },
-        "then": [
-         {
-          "op": "choose",
-          "as": "e",
-          "from": {
-           "attachedTo": "this"
-          },
-          "min": 1,
-          "max": 1,
-          "label": "Pilih 1 Energi untuk dipindahkan"
-         },
-         {
-          "op": "choose",
-          "as": "t",
-          "from": {
-           "pokemon": "myBench"
-          },
-          "min": 1,
-          "max": 1,
-          "label": "Pindahkan ke Pokémon di Bangku yang mana?"
-         },
-         {
-          "op": "attach",
-          "cards": {
-           "var": "e"
-          },
-          "to": {
-           "var": "t"
-          }
-         }
-        ]
+        "min": 1,
+        "max": 1,
+        "label": "Pilih 1 Energi dari Pokémon ini"
+       },
+       {
+        "op": "choose",
+        "as": "t",
+        "from": {
+         "pokemon": "myBench"
+        },
+        "min": 1,
+        "max": 1,
+        "label": "Pindahkan ke Pokémon di Bangku yang mana?"
+       },
+       {
+        "op": "attach",
+        "cards": {
+         "var": "e"
+        },
+        "to": {
+         "var": "t"
+        }
        }
       ]
      }
@@ -6571,7 +6629,7 @@
    },
    "verdict": "partial",
    "missing": [
-    "suppress Abilities of Rule Box Pokémon except Future Pokémon"
+    "suppress Abilities of Rule Box Pokémon except Future Pokémon (no negated tag filter)"
    ],
    "source": "llm",
    "verify": {
@@ -6582,7 +6640,7 @@
     ],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 140 damage. If there is at least 1 of your Benched Pokémon: Choose 1 Energy attached to this Pokémon. Choose 1 of your Benched Pokémon. Attach the chosen Energy to the chosen Benched Pokémon."
+     "Attack 1: This attack does 140 damage. Choose 1 Energy attached to this Pokémon. Choose 1 of your Benched Pokémon. Attach the chosen Energy to the chosen Benched Pokémon."
     ]
    }
   },
@@ -7934,7 +7992,10 @@
       "value": "-30"
      }
     ],
-    "retreat": 1
+    "retreat": 1,
+    "tags": [
+     "Ancient"
+    ]
    },
    "status": "drafted",
    "script": {
@@ -7947,18 +8008,18 @@
        },
        {
         "op": "choose",
-        "as": "e",
+        "as": "d",
         "from": {
          "attachedTo": "oppActive"
         },
-        "min": 0,
+        "min": 1,
         "max": 1,
         "label": "Buang 1 Energi dari Pokémon Aktif lawan"
        },
        {
         "op": "move",
         "cards": {
-         "var": "e"
+         "var": "d"
         },
         "to": "discard"
        }
@@ -7968,7 +8029,7 @@
    },
    "verdict": "partial",
    "missing": [
-    "attack usable only when going second on first turn",
+    "attack usable only when going second, only during first turn",
     "opponent can't play Supporter cards next turn"
    ],
    "source": "llm",
@@ -7980,7 +8041,7 @@
     ],
     "l3": [],
     "rendered": [
-     "Attack 2: This attack does 120 damage. Choose up to 1 Energy attached to your opponent's Active Pokémon. Discard the chosen Energy."
+     "Attack 2: This attack does 120 damage. Choose 1 Energy attached to your opponent's Active Pokémon. Discard the chosen Energy."
     ]
    }
   },
@@ -8585,23 +8646,36 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
       "steps": [
        {
         "op": "mainDamage",
-        "amount": 80
+        "amount": {
+         "plus": [
+          80,
+          {
+           "ifThen": {
+            "has": {
+             "pokemon": "oppActive",
+             "filter": {
+              "hasTool": true
+             }
+            }
+           },
+           "then": 80,
+           "else": 0
+          }
+         ]
+        }
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "check if opponent's Active Pokémon has a Pokémon Tool attached"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -8609,7 +8683,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 80 damage."
+     "Attack 1: This attack does 80 + 80 if there is at least 1 Pokémon that has a Pokémon Tool attached among your opponent's Active Pokémon, otherwise 0 damage."
     ]
    }
   },
@@ -8857,14 +8931,6 @@
         "condition": "Confused"
        }
       ]
-     },
-     "1": {
-      "steps": [
-       {
-        "op": "mainDamage",
-        "amount": 250
-       }
-      ]
      }
     }
    },
@@ -8876,11 +8942,12 @@
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [],
+    "l2": [
+     "no script for attack Gutsy Swing"
+    ],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 80 damage. This Pokémon is now Confused.",
-     "Attack 2: This attack does 250 damage."
+     "Attack 1: This attack does 80 damage. This Pokémon is now Confused."
     ]
    }
   },
@@ -8930,7 +8997,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "verified",
    "script": {
@@ -9250,20 +9320,20 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
       "steps": [
        {
         "op": "flip",
-        "as": "f",
+        "as": "h",
         "count": 1
        },
        {
         "op": "if",
         "cond": {
-         "heads": "f",
+         "heads": "h",
          "gte": 1
         },
         "then": [
@@ -9285,27 +9355,38 @@
       "steps": [
        {
         "op": "mainDamage",
-        "amount": 30
+        "amount": {
+         "plus": [
+          30,
+          {
+           "ifThen": {
+            "has": {
+             "pokemon": "oppActive",
+             "filter": {
+              "condition": "Poisoned"
+             }
+            }
+           },
+           "then": 100,
+           "else": 0
+          }
+         ]
+        }
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "check whether opponent's Active Pokémon has a given Special Condition"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"100\" from the text is not in the render"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
      "Attack 1: Flip a coin. If heads: Your opponent's Active Pokémon is now Paralyzed. Your opponent's Active Pokémon is now Poisoned.",
-     "Attack 2: This attack does 30 damage."
+     "Attack 2: This attack does 30 + 100 if there is at least 1 Pokémon that is Poisoned among your opponent's Active Pokémon, otherwise 0 damage."
     ]
    }
   },
@@ -9515,7 +9596,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "drafted",
    "script": {
@@ -9983,7 +10067,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 3
+    "retreat": 3,
+    "tags": [
+     "Ancient"
+    ]
    },
    "status": "verified",
    "script": {
@@ -11015,7 +11102,10 @@
     ],
     "weaknesses": [],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "verified",
    "script": {
@@ -11968,7 +12058,7 @@
     ],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -11983,7 +12073,14 @@
             "has": {
              "pokemon": "oppActive",
              "filter": {
-              "ex": true
+              "anyOf": [
+               {
+                "ex": true
+               },
+               {
+                "tag": "V"
+               }
+              ]
              }
             }
            },
@@ -11997,10 +12094,7 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "Pokémon V filter"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -12008,7 +12102,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 20 + 90 if there is at least 1 Pokémon ex among your opponent's Active Pokémon, otherwise 0 damage."
+     "Attack 1: This attack does 20 + 90 if there is at least 1 Pokémon ex or Pokémon V among your opponent's Active Pokémon, otherwise 0 damage."
     ]
    }
   },
@@ -12304,7 +12398,7 @@
    },
    "verdict": "partial",
    "missing": [
-    "play Supporter on first turn when going first"
+    "play Supporter during first turn when going first"
    ],
    "source": "llm",
    "verify": {
@@ -12420,12 +12514,35 @@
     "aceSpec": false,
     "effect": "Each Pokémon that has any Energy attached (both yours and your opponent's) recovers from all Special Conditions and can't be affected by any Special Conditions."
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
+   "status": "drafted",
+   "verdict": "partial",
    "missing": [
-    "immunity to Special Conditions for Pokémon with Energy"
+    "Pokémon with Energy recover from existing Special Conditions"
    ],
-   "source": "llm"
+   "source": "llm",
+   "script": {
+    "stadium": {
+     "modifiers": [
+      {
+       "to": {
+        "hasEnergy": true
+       },
+       "mod": {
+        "mod": "immuneConditions"
+       }
+      }
+     ]
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Stadium: Each Pokémon with Energy attached in play (both yours and your opponent's): this Pokémon can't be affected by any Special Conditions."
+    ]
+   }
   },
   {
    "id": "sv06-150",
@@ -12444,8 +12561,8 @@
    "status": "unsupported",
    "verdict": "unsupported",
    "missing": [
-    "Tool trigger when damaged by attack",
-    "move Energy from attacker to Bench Pokémon"
+    "Tool trigger when attached Active Pokémon is damaged by an attack",
+    "move Energy from the Attacking Pokémon to opponent's Benched Pokémon"
    ],
    "source": "llm"
   },
@@ -12624,7 +12741,7 @@
    "verdict": "unsupported",
    "missing": [
     "choose 1 of 2 modes",
-    "damage boost against Pokémon V"
+    "damage boost against Pokémon V (only ex supported)"
    ],
    "source": "llm"
   },
@@ -12843,7 +12960,7 @@
    "status": "unsupported",
    "verdict": "unsupported",
    "missing": [
-    "Tool trigger when damaged by attack"
+    "Tool trigger when attached Active Pokémon is damaged by an attack"
    ],
    "source": "llm"
   },
@@ -13113,7 +13230,8 @@
    "status": "unsupported",
    "verdict": "unsupported",
    "missing": [
-    "Tool survive Knock Out at full HP, set HP to 10, discard Tool"
+    "Tool survive Knock Out at full HP with 10 HP remaining",
+    "discard this Tool after triggering"
    ],
    "source": "llm"
   },
@@ -14268,7 +14386,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "missing"
   },
@@ -14319,7 +14440,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 3
+    "retreat": 3,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "missing"
   },
@@ -14370,7 +14494,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "missing"
   },
@@ -14465,7 +14592,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "missing"
   },
@@ -14562,7 +14692,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 4
+    "retreat": 4,
+    "tags": [
+     "Future"
+    ]
    },
    "status": "missing"
   },
@@ -14616,7 +14749,10 @@
       "value": "-30"
      }
     ],
-    "retreat": 1
+    "retreat": 1,
+    "tags": [
+     "Ancient"
+    ]
    },
    "status": "missing"
   },
@@ -14666,7 +14802,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "missing"
   },
@@ -14713,7 +14852,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "missing"
   },
@@ -14756,7 +14898,10 @@
     ],
     "weaknesses": [],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "missing"
   },
@@ -15061,7 +15206,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "missing"
   },
@@ -15112,7 +15260,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "missing"
   },
@@ -15161,7 +15312,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "missing"
   },
@@ -15211,7 +15365,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "missing"
   },
@@ -15258,7 +15415,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "missing"
   },
@@ -15418,7 +15578,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "missing"
   },

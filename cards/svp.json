@@ -404,11 +404,32 @@
     ],
     "weaknesses": [],
     "resistances": [],
-    "retreat": 2
+    "retreat": 2,
+    "tags": [
+     "Ancient"
+    ]
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": {
+         "times": [
+          30,
+          {
+           "countPokemon": "myAll",
+           "filter": {
+            "tag": "Ancient"
+           }
+          }
+         ]
+        }
+       }
+      ]
+     },
      "1": {
       "steps": [
        {
@@ -420,19 +441,15 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "count Ancient Pokémon in play (Ancient tag)"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Primordial Beatdown"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Attack 1: This attack does 30 × the number of Ancient card among your Pokémon damage.",
      "Attack 2: This attack does 130 damage. This attack's damage isn't affected by any effects on your opponent's Active Pokémon."
     ]
    }
@@ -475,15 +492,110 @@
     ],
     "weaknesses": [],
     "resistances": [],
-    "retreat": 2
+    "retreat": 2,
+    "tags": [
+     "Future"
+    ]
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "attach Energy to Future Pokémon (Future tag filter)"
-   ],
-   "note": "Attack 0 script covers only the printed damage.",
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 40
+       },
+       {
+        "op": "choose",
+        "as": "e1",
+        "from": {
+         "zone": "deck",
+         "filter": {
+          "basicEnergy": true
+         }
+        },
+        "min": 0,
+        "max": 1,
+        "label": "Pilih Energi Dasar pertama"
+       },
+       {
+        "op": "choose",
+        "as": "t1",
+        "from": {
+         "pokemon": "myAll",
+         "filter": {
+          "tag": "Future"
+         }
+        },
+        "min": 1,
+        "max": 1,
+        "label": "Pasang ke Pokémon Future yang mana?"
+       },
+       {
+        "op": "attach",
+        "cards": {
+         "var": "e1"
+        },
+        "to": {
+         "var": "t1"
+        }
+       },
+       {
+        "op": "choose",
+        "as": "e2",
+        "from": {
+         "zone": "deck",
+         "filter": {
+          "basicEnergy": true
+         }
+        },
+        "min": 0,
+        "max": 1,
+        "label": "Pilih Energi Dasar kedua"
+       },
+       {
+        "op": "choose",
+        "as": "t2",
+        "from": {
+         "pokemon": "myAll",
+         "filter": {
+          "tag": "Future"
+         }
+        },
+        "min": 1,
+        "max": 1,
+        "label": "Pasang ke Pokémon Future yang mana?"
+       },
+       {
+        "op": "attach",
+        "cards": {
+         "var": "e2"
+        },
+        "to": {
+         "var": "t2"
+        }
+       },
+       {
+        "op": "shuffleDeck"
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [
+     "\"2\" from the text is not in the render"
+    ],
+    "l3": [],
+    "rendered": [
+     "Attack 1: This attack does 40 damage. Choose up to 1 Basic Energy from your deck. Choose 1 Future Pokémon among your Pokémon. Attach the chosen Basic Energy to the chosen Future Pokémon. Choose up to 1 Basic Energy from your deck. Choose 1 Future Pokémon among your Pokémon. Attach the chosen Basic Energy to the chosen Future Pokémon. Shuffle your deck."
+    ]
+   }
   },
   {
    "id": "svp-097",
@@ -527,7 +639,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "tags": [
+     "Ancient"
+    ]
    },
    "status": "drafted",
    "script": {
@@ -639,37 +754,61 @@
      }
     ],
     "resistances": [],
-    "retreat": 3
+    "retreat": 3,
+    "tags": [
+     "Future"
+    ]
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
-     "1": {
+     "0": {
       "steps": [
        {
+        "op": "select",
+        "as": "f",
+        "from": {
+         "zone": "deckTop",
+         "count": 5,
+         "filter": {
+          "tag": "Future"
+         }
+        }
+       },
+       {
         "op": "mainDamage",
-        "amount": 140
+        "amount": {
+         "times": [
+          70,
+          {
+           "count": "f"
+          }
+         ]
+        }
+       },
+       {
+        "op": "move",
+        "cards": {
+         "var": "f"
+        },
+        "to": "discard"
+       },
+       {
+        "op": "shuffleDeck"
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "reveal top cards and count Future Pokémon (Future tag)",
-    "discard only matching revealed cards and shuffle the rest"
-   ],
-   "note": "Attack 0 not scripted.",
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Destructo-Press"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 2: This attack does 140 damage."
+     "Attack 1: Take every one Future card from the top 5 cards of your deck. This attack does 70 × the number of Future card from the top 5 cards of your deck damage. Discard Future card from the top 5 cards of your deck. Shuffle your deck."
     ]
    }
   },
@@ -1735,15 +1874,56 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "tags": [
+     "Ancient"
+    ]
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
+   "status": "drafted",
+   "verdict": "partial",
    "missing": [
-    "passive: this Pokémon's attack damage ignores effects on opponent's Active",
-    "condition: opponent's Active has a Special Condition"
+    "passive: damage of this Pokémon's attacks ignores effects on opponent's Active Pokémon"
    ],
-   "source": "llm"
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": {
+         "plus": [
+          120,
+          {
+           "ifThen": {
+            "has": {
+             "pokemon": "oppActive",
+             "filter": {
+              "condition": true
+             }
+            }
+           },
+           "then": 120,
+           "else": 0
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [
+     "no script for ability Azure Seas"
+    ],
+    "l3": [],
+    "rendered": [
+     "Attack 1: This attack does 120 + 120 if there is at least 1 Pokémon that is affected by a Special Condition among your opponent's Active Pokémon, otherwise 0 damage."
+    ]
+   }
   },
   {
    "id": "svp-128",
@@ -1788,7 +1968,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "tags": [
+     "Future"
+    ]
    },
    "status": "verified",
    "script": {
@@ -1936,7 +2119,7 @@
    },
    "verdict": "partial",
    "missing": [
-    "increase Poison damage counters during Pokémon Checkup"
+    "change number of Poison damage counters during Pokémon Checkup"
    ],
    "source": "llm",
    "verify": {
@@ -2471,12 +2654,63 @@
     ],
     "retreat": 1
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "condition: Tera Pokémon in play (Tera tag)"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "abilities": [
+     {
+      "name": "Jewel Seeker",
+      "kind": "trigger",
+      "on": "evolvedInto",
+      "optional": true,
+      "oncePerTurn": true,
+      "cond": {
+       "has": {
+        "pokemon": "myAll",
+        "filter": {
+         "tag": "Tera"
+        }
+       }
+      },
+      "steps": [
+       {
+        "op": "choose",
+        "as": "found",
+        "from": {
+         "zone": "deck",
+         "filter": {
+          "category": "Trainer"
+         }
+        },
+        "min": 0,
+        "max": 2,
+        "label": "Pilih hingga 2 kartu Trainer"
+       },
+       {
+        "op": "move",
+        "cards": {
+         "var": "found"
+        },
+        "to": "hand",
+        "reveal": true
+       },
+       {
+        "op": "shuffleDeck"
+       }
+      ]
+     }
+    ]
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Ability Jewel Seeker: When you play this Pokémon from your hand to evolve 1 of your Pokémon during your turn and there is at least 1 Tera Pokémon among your Pokémon, you may use this Ability (once per turn). Choose up to 2 Trainer from your deck. Put the chosen Trainer into your hand (reveal them). Shuffle your deck."
+    ]
+   }
   },
   {
    "id": "svp-144",
@@ -2523,7 +2757,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 2
+    "retreat": 2,
+    "tags": [
+     "Ancient"
+    ]
    },
    "status": "drafted",
    "script": {
@@ -2592,7 +2829,10 @@
     ],
     "weaknesses": [],
     "resistances": [],
-    "retreat": 3
+    "retreat": 3,
+    "tags": [
+     "Ancient"
+    ]
    },
    "status": "drafted",
    "script": {
@@ -2687,7 +2927,10 @@
       "value": "-30"
      }
     ],
-    "retreat": 2
+    "retreat": 2,
+    "tags": [
+     "Future"
+    ]
    },
    "status": "drafted",
    "script": {
@@ -2729,7 +2972,7 @@
    },
    "verdict": "partial",
    "missing": [
-    "boost damage of own Future Pokémon except a named one (Future tag)"
+    "passive: boost damage of own Future Pokémon except a named Pokémon"
    ],
    "source": "llm",
    "verify": {
@@ -2791,7 +3034,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 3
+    "retreat": 3,
+    "tags": [
+     "Future"
+    ]
    },
    "status": "drafted",
    "script": {
@@ -3024,7 +3270,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 2
+    "retreat": 2,
+    "tags": [
+     "Ancient"
+    ]
    },
    "status": "verified",
    "script": {
@@ -3276,11 +3525,8 @@
      {
       "name": "Obliging Heal",
       "kind": "onBench",
+      "optional": true,
       "steps": [
-       {
-        "op": "confirm",
-        "label": "Sembuhkan 30 kerusakan dari Pokémon Aktif?"
-       },
        {
         "op": "select",
         "as": "a",
@@ -3301,7 +3547,7 @@
    },
    "verdict": "partial",
    "missing": [
-    "remove Special Conditions from a Pokémon"
+    "recover from one chosen Special Condition (cure only removes all)"
    ],
    "source": "llm",
    "verify": {
@@ -3310,7 +3556,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Ability Obliging Heal: When you play this Pokémon from your hand onto your Bench during your turn, you may use this Ability. You may do the following. Take every one of your Active Pokémon. Heal 30 damage from your Active Pokémon."
+     "Ability Obliging Heal: When you play this Pokémon from your hand onto your Bench during your turn, you may use this Ability. Take every one of your Active Pokémon. Heal 30 damage from your Active Pokémon."
     ]
    }
   },
@@ -3893,7 +4139,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 0
+    "retreat": 0,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "drafted",
    "script": {
@@ -3992,7 +4241,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 2
+    "retreat": 2,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "verified",
    "script": {
@@ -4122,7 +4374,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 2
+    "retreat": 2,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "drafted",
    "script": {
@@ -4201,7 +4456,7 @@
    },
    "verdict": "partial",
    "missing": [
-    "can't use attack during first turn when going second"
+    "can't use attack during first turn if you go second"
    ],
    "source": "llm",
    "verify": {
@@ -4253,7 +4508,10 @@
     ],
     "weaknesses": [],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "verified",
    "script": {
@@ -4663,7 +4921,7 @@
    },
    "verdict": "partial",
    "missing": [
-    "evolve during first turn or turn played"
+    "ability: Active Pokémon can evolve during first turn or the turn it was played"
    ],
    "source": "llm",
    "verify": {
@@ -4715,7 +4973,10 @@
     ],
     "weaknesses": [],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "unsupported",
    "verdict": "unsupported",
@@ -4777,7 +5038,10 @@
       "value": "-30"
      }
     ],
-    "retreat": 1
+    "retreat": 1,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "drafted",
    "script": {
@@ -4798,7 +5062,7 @@
         "min": 1,
         "max": 1,
         "random": true,
-        "label": "Kartu acak dari tangan lawan"
+        "label": "Buang 1 kartu acak dari tangan lawan"
        },
        {
         "op": "move",
@@ -4813,7 +5077,7 @@
    },
    "verdict": "partial",
    "missing": [
-    "devolve opponent's evolved Pokémon"
+    "devolve opponent's evolved Pokémon, shuffling the Evolution card into deck"
    ],
    "source": "llm",
    "verify": {
@@ -4876,7 +5140,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 2
+    "retreat": 2,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "drafted",
    "script": {
@@ -8261,7 +8528,7 @@
    },
    "verdict": "partial",
    "missing": [
-    "change number of damage counters from Poison during Pokémon Checkup"
+    "change number of Poison damage counters during Pokémon Checkup"
    ],
    "source": "llm",
    "verify": {

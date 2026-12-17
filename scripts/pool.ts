@@ -19,7 +19,7 @@ import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import type { CardData } from "@/data/card-data";
+import type { CardData, CardTag } from "@/data/card-data";
 import cardsJson from "@/data/generated/cards.json";
 import decksJson from "@/data/generated/decks.json";
 import type { DeckData } from "@/data/card-data";
@@ -96,9 +96,27 @@ async function saveSet(f: SetFile): Promise<void> {
 /** Every stored set, in release order. */
 async function loadAll(): Promise<SetFile[]> {
   if (!existsSync(STORE)) return [];
-  const ids = (await readdir(STORE)).filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -5));
+  const ids = (await readdir(STORE)).filter((f) => f.endsWith(".json") && f !== "tags.json").map((f) => f.slice(0, -5));
   const sets = (await Promise.all(ids.map(loadSet))).filter((f): f is SetFile => !!f);
+  await applyTags(sets);
   return sets.sort((a, b) => (a.set.releaseDate ?? "").localeCompare(b.set.releaseDate ?? "") || a.set.id.localeCompare(b.set.id));
+}
+
+/**
+ * Printed tags (Tera, Ancient, Future) aren't on TCGdex: cards/tags.json lists
+ * them by printing id (from pokemontcg.io's subtypes). A tag is part of the
+ * card, so every printing of a tagged fid gets it (reprints in later sets too).
+ */
+async function applyTags(sets: SetFile[]) {
+  const file = path.join(STORE, "tags.json");
+  if (!existsSync(file)) return;
+  const byPrinting = JSON.parse(await readFile(file, "utf8")) as Record<string, CardTag[]>;
+  const byFid = new Map<string, CardTag[]>();
+  for (const f of sets) for (const r of f.cards) if (byPrinting[r.id]) byFid.set(r.fid, byPrinting[r.id]);
+  for (const f of sets) for (const r of f.cards) {
+    const t = byFid.get(r.fid);
+    if (t) r.data = { ...r.data, tags: t };
+  }
 }
 
 /** fid → key of the hand-written script that covers the same card (or a vanilla built-in). */
@@ -172,7 +190,12 @@ Rules:
 - "Search your deck … Then, shuffle your deck" needs an explicit shuffleDeck step only where the examples use one.
 - Trainers that can't be played without a target are handled by the engine (a leading choose with min ≥ 1 blocks play). Don't add a cond for that.
 - verdict "full" only when every sentence of the card is expressed exactly. If any part needs a primitive that doesn't exist, use "partial" (script covers the rest) or "unsupported" (script null), and list each missing capability in "missing" as a short generic phrase, e.g. "evolve from deck", "prevent damage from Basic Pokémon next turn", "attack copies another attack". Never approximate a missing rule with the "closest" primitive: say partial instead.
-- Known gaps that look expressible but aren't: card tags like Ancient/Future/Tera are only what the Filter schema lists.
+- Tags: Filter "tag" is "Tera", "Ancient", "Future" (printed tags; the card header shows a card's own tags in [brackets]) or "V" (Pokémon V / VSTAR / VMAX). The Tera rule itself ("as long as this Pokémon is on your Bench, prevent all damage done to it by attacks") is built into the engine: don't script it, and it isn't a text unit. "Your Tera Pokémon" = { pokemon: "myAll", filter: { tag: "Tera" } }.
+- In-play filters: "condition" (a Special Condition, or true for any: "if your opponent's Active Pokémon is Poisoned" = cond { has: { pokemon: "oppActive", filter: { condition: "Poisoned" } } }), "hasTool" (has a Pokémon Tool attached), "evolvedThisTurn" (true, or the exact name of the Pokémon it evolved from: "if this Pokémon evolved from Staryu during this turn" = thisMatches { evolvedThisTurn: "Staryu" }). Counting Tools on your Pokémon = countPokemon with { hasTool: true } (one Tool per Pokémon).
+- Amount { retreatCost: scope }: the current Retreat Cost of that Pokémon ("30 damage for each {C} in your opponent's Active Pokémon's Retreat Cost" = times [30, { retreatCost: "oppActive" }]).
+- cure: "recovers from all Special Conditions" (or only "conditions"). discardTools: "discard all Pokémon Tools from your opponent's Active Pokémon" (from a scope, or every Pokémon in a var; "as" stores the discarded Tools: "if you discarded a Pokémon Tool this way" = varNotEmpty). Choosing individual Tools attached to Pokémon is still missing.
+- Modifier immuneConditions: "this Pokémon can't be affected by any Special Conditions" (or "conditions": ["Asleep"] for "can't be Asleep"). Only for the Pokémon that has the Ability/Tool.
+- An attack entry can have "firstTurn": true: "You can use this attack during your first turn even if you go first." (other first-turn rules are still missing).
 - Names: Filter "name" matches exact card names (one or a list, e.g. ["Pikachu", "Pikachu ex"]); "nameHas" matches a substring ("Team Rocket's", "Hop's", "Rotom"). Use them for search-by-name, count-by-name and "if X is in play".
 - move "to": "deck" puts cards on the BOTTOM of the deck; "deckTop" puts them on top.
 - choose: "min" may be an Amount ("discard as many Energy as heads": min = max = { heads }). "random": true picks max cards at random without asking anyone: "discard a random card from your opponent's hand". To reveal the opponent's hand, choose from { zone: "hand", who: "opp" } (the chooser sees the cards).
@@ -205,8 +228,10 @@ async function redraft(pattern: string, size: number) {
   if (!pattern) throw new Error("redraft needs a pattern for the missing phrases");
   const re = new RegExp(pattern, "i");
   const sets = await loadAll();
+  // The pack holds only cards printed in Indonesia (C5b): redraft those first.
+  const printed = existsSync(path.join(ROOT, "cards/id")) ? await indonesianPrintings(sets) : undefined;
   const todo = [...canonical(sets).values()].filter(
-    (r) => !r.builtin && r.verdict && r.verdict !== "full" && hasSourceText(r.data) && r.missing?.some((m) => re.test(m)),
+    (r) => !r.builtin && r.verdict && r.verdict !== "full" && hasSourceText(r.data) && r.missing?.some((m) => re.test(m)) && (!printed || printed.has(r.fid)),
   );
   await writePrompts("redraft", todo, size, (r) => `(previous draft was missing: ${r.missing!.join("; ")})`);
 }
@@ -384,13 +409,38 @@ async function report() {
   ];
 
   // Backlog: every drafted/unsupported card's `missing`, ranked by how many cards wait on it.
-  const need = new Map<string, Set<string>>();
-  for (const r of legal) for (const m of r.missing ?? []) {
-    const k = m.toLowerCase().replace(/\s+/g, " ").trim();
-    if (!need.has(k)) need.set(k, new Set());
-    need.get(k)!.add(r.data.nameEn);
+  const backlog = (rs: PoolRecord[]) => {
+    const need = new Map<string, Set<string>>();
+    for (const r of rs) for (const m of r.missing ?? []) {
+      const k = m.toLowerCase().replace(/\s+/g, " ").trim();
+      if (!need.has(k)) need.set(k, new Set());
+      need.get(k)!.add(r.data.nameEn);
+    }
+    return [...need.entries()].sort((a, b) => b[1].size - a[1].size || a[0].localeCompare(b[0]));
+  };
+  const ranked = backlog(legal);
+
+  // The deck builder's pack holds only cards printed in Indonesia: that's the backlog that matters first.
+  if (existsSync(path.join(ROOT, "cards/id"))) {
+    const printed = await indonesianPrintings(sets);
+    const id = legal.filter((r) => printed.has(r.fid));
+    const waiting = id.filter((r) => !["reviewed", "verified", "vanilla"].includes(statusOf(r)));
+    const rankedId = backlog(waiting);
+    lines.push(
+      "## Printed in Indonesia (the pack)",
+      "",
+      head,
+      row("all", id),
+      ...(["Pokemon", "Trainer", "Energy"] as const).map((cat) => row(cat, id.filter((r) => r.data.category === cat))),
+      "",
+      `### Primitive backlog, Indonesian printings (${waiting.length} cards not playable)`,
+      "",
+      "| # | needs | cards | examples |",
+      "|---|---|---|---|",
+      ...rankedId.map(([k, names], i) => `| ${i + 1} | ${k} | ${names.size} | ${[...names].slice(0, 4).join(", ")} |`),
+      "",
+    );
   }
-  const ranked = [...need.entries()].sort((a, b) => b[1].size - a[1].size || a[0].localeCompare(b[0]));
   const drafted = legal.filter((r) => r.script || r.verdict).length;
   lines.push(
     "## Primitive backlog",

@@ -515,7 +515,7 @@
     "resistances": [],
     "retreat": 4
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -532,15 +532,22 @@
        {
         "op": "mainDamage",
         "amount": 120
+       },
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "damageShield",
+         "from": {
+          "condition": "Burned"
+         },
+         "duration": "oppNextTurn"
+        }
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "prevent damage from attacks by Burned Pokémon (damageShield filter by Special Condition)"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -549,7 +556,7 @@
     "l3": [],
     "rendered": [
      "Attack 1: Your opponent's Active Pokémon is now Burned.",
-     "Attack 2: This attack does 120 damage."
+     "Attack 2: This attack does 120 damage. During your opponent's next turn, prevent all damage done to this Pokémon by attacks from your opponent's Pokémon that is Burned."
     ]
    }
   },
@@ -2886,13 +2893,47 @@
     ],
     "retreat": 2
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
+   "status": "drafted",
+   "verdict": "partial",
    "missing": [
-    "increase opponent's Active retreat cost",
-    "damage scaling on opponent's retreat cost"
+    "increase opponent's Active Pokémon Retreat Cost (passive Ability)"
    ],
-   "source": "llm"
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": {
+         "plus": [
+          130,
+          {
+           "times": [
+            50,
+            {
+             "retreatCost": "oppActive"
+            }
+           ]
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [
+     "no script for ability Binding Flame"
+    ],
+    "l3": [],
+    "rendered": [
+     "Attack 1: This attack does 130 + 50 × the number of Energy in your opponent's Active Pokémon's Retreat Cost damage."
+    ]
+   }
   },
   {
    "id": "me05-039",
@@ -3008,12 +3049,37 @@
     ],
     "retreat": 1
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "damage scaling on opponent's Active retreat cost"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": {
+         "times": [
+          30,
+          {
+           "retreatCost": "oppActive"
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: This attack does 30 × the number of Energy in your opponent's Active Pokémon's Retreat Cost damage."
+    ]
+   }
   },
   {
    "id": "me05-041",
@@ -3679,8 +3745,8 @@
    },
    "verdict": "partial",
    "missing": [
-    "condition: opponent's Active has a Special Condition",
-    "Knock Out a Pokémon directly"
+    "Knock Out a Pokémon directly",
+    "condition: Pokémon affected by any Special Condition (Abyss Eye)"
    ],
    "source": "llm",
    "verify": {
@@ -3938,7 +4004,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -3949,24 +4015,45 @@
         "condition": "Confused"
        }
       ]
+     },
+     "1": {
+      "steps": [
+       {
+        "op": "if",
+        "cond": {
+         "not": {
+          "has": {
+           "pokemon": "oppActive",
+           "filter": {
+            "condition": "Confused"
+           }
+          }
+         }
+        },
+        "then": [
+         {
+          "op": "stop"
+         }
+        ]
+       },
+       {
+        "op": "mainDamage",
+        "amount": 130
+       }
+      ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "condition: opponent's Active Pokémon is Confused"
-   ],
-   "note": "Brain Crush (attack 1) not scripted",
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Brain Crush"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: Your opponent's Active Pokémon is now Confused."
+     "Attack 1: Your opponent's Active Pokémon is now Confused.",
+     "Attack 2: If not (there is at least 1 Pokémon that is Confused among your opponent's Active Pokémon): nothing else happens. This attack does 130 damage."
     ]
    }
   },
@@ -5530,7 +5617,6 @@
    "verdict": "unsupported",
    "missing": [
     "play Item card as a Pokémon",
-    "immune to Special Conditions",
     "discard from play at any time"
    ],
    "source": "llm"
@@ -5553,7 +5639,6 @@
    "verdict": "unsupported",
    "missing": [
     "play Item card as a Pokémon",
-    "immune to Special Conditions",
     "discard from play at any time"
    ],
    "source": "llm"
@@ -6073,7 +6158,8 @@
    "status": "unsupported",
    "verdict": "unsupported",
    "missing": [
-    "place damage counters on attacker when damaged by Mega Evolution ex",
+    "Tool trigger when attached Pokémon takes damage threshold from Mega Evolution ex",
+    "place damage counters on attacker",
     "discard Tool after trigger"
    ],
    "source": "llm"

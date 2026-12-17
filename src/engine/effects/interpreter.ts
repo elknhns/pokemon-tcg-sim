@@ -15,7 +15,7 @@ import {
   other, type Frame, type GameState, type InPlay, type PlayerId, type Prompt, type PromptChoice, type SpecialCondition,
 } from "../types";
 import {
-  attackEffectsBlocked, evalAmount, evalCond, findAnywhere, matchCard, matchMon, monsIn, ownerOfMon, provides, rareCandyBasics, skipsFrom, whoIs, type Env,
+  attackEffectsBlocked, evalAmount, evalCond, findAnywhere, immuneTo, matchCard, matchMon, monsIn, ownerOfMon, provides, rareCandyBasics, skipsFrom, whoIs, type Env,
 } from "./query";
 import type { Destination, Source, Step } from "./types";
 
@@ -253,6 +253,7 @@ export function switchIn(ctx: Ctx, p: PlayerId, benchId: string): void {
 
 const ROTATING: SpecialCondition[] = ["Asleep", "Confused", "Paralyzed"];
 export function applyCondition(ctx: Ctx, mon: InPlay, c: SpecialCondition): void {
+  if (immuneTo(ctx.s, mon, c)) return;
   // Asleep / Confused / Paralyzed replace each other; Poisoned and Burned stack with them.
   if (ROTATING.includes(c)) mon.conditions = mon.conditions.filter((x) => !ROTATING.includes(x));
   if (!mon.conditions.includes(c)) mon.conditions.push(c);
@@ -439,6 +440,24 @@ function exec(ctx: Ctx, f: Frame, step: Step): void {
         mon.damage -= n;
         ctx.ev.push({ t: "heal", target: mon.id, amount: n });
       }
+      return;
+    }
+    case "cure": {
+      const mon = step.target === "oppActive" ? s.players[other(p)].active ?? undefined : monVar(f, s, step.target);
+      if (!mon) return;
+      for (const c of mon.conditions.filter((x) => !step.conditions || step.conditions.includes(x))) {
+        mon.conditions = mon.conditions.filter((x) => x !== c);
+        ctx.ev.push({ t: "condition", target: mon.id, condition: c, removed: true });
+      }
+      return;
+    }
+    case "discardTools": {
+      const mons = typeof step.from === "string"
+        ? monsIn(s, p, step.from, f.thisId)
+        : (f.vars[step.from.var] ?? []).map((id) => findAnywhere(s, id)).filter((m): m is InPlay => !!m);
+      const tools = mons.filter((m) => !shielded(s, f, m)).map((m) => m.tool).filter((t): t is string => !!t);
+      for (const owner of [0, 1] as PlayerId[]) moveCards(ctx, tools.filter((t) => s.cards[t].owner === owner), "discard");
+      if (step.as) f.vars[step.as] = tools;
       return;
     }
     case "condition": {

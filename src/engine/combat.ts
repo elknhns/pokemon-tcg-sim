@@ -9,7 +9,7 @@ import { card, energyProvides, isEnergy, printedDamage, prizeValue } from "./cat
 import { pushFrame } from "./effects/interpreter";
 import { fireTriggers } from "./effects/triggers";
 import {
-  attackerBonus, cantAttackReason, damageShields, defenderReduction, maxHp, mustFlipToAttack, peekAmount, retaliation, scriptOf, vulnerability, weaknessesOf,
+  attackerBonus, cantAttackReason, damageShields, defenderReduction, immuneTo, maxHp, mustFlipToAttack, peekAmount, retaliation, scriptOf, vulnerability, weaknessesOf,
 } from "./effects/query";
 import { assert, endGame, inPlay, pushPrompt, topCard, type Ctx } from "./core";
 import { flipCoin } from "./rng";
@@ -53,10 +53,10 @@ export function canPayCost(units: EnergyType[][], cost: EnergyType[]): boolean {
 export function canAttack(s: GameState, p: PlayerId, index: number): string | null {
   const active = s.players[p].active;
   if (!active) return "Kamu tidak punya Pokémon di Arena";
-  if (s.turn === 1) return "Pemain yang jalan duluan tidak bisa menyerang di giliran pertamanya";
   if (active.conditions.some((c) => c === "Asleep" || c === "Paralyzed")) return "Pokémon yang Tertidur atau Lumpuh tidak bisa menyerang";
   const atk = topCard(s, active).attacks[index];
   if (!atk) return "Serangan itu tidak ada";
+  if (s.turn === 1 && !scriptOf(topCard(s, active).key)?.attacks?.[index]?.firstTurn) return "Pemain yang jalan duluan tidak bisa menyerang di giliran pertamanya";
   const locked = cantAttackReason(s, active, atk.name);
   if (locked) return locked;
   if (!canPayCost(attachedProvides(s, active), atk.cost)) return "Energinya kurang";
@@ -102,6 +102,8 @@ export function attackAmount(
   s: GameState, p: PlayerId, attacker: InPlay, target: InPlay, base: number, ignoreDefenderEffects: boolean, wr: WrOptions = {},
 ): { amount: number; weak: boolean; resisted: boolean; parts: DamagePart[] } {
   const isActive = s.players[other(p)].active === target;
+  // Tera rule: "As long as this Pokémon is on your Bench, prevent all damage done to it by attacks (both yours and your opponent's)."
+  if (onBench(s, target) && topCard(s, target).tags?.includes("Tera")) return { amount: 0, weak: false, resisted: false, parts: [{ k: "base", n: base }, { k: "minus", n: base, card: topCard(s, target).key }] };
   let amount = base;
   let weak = false;
   let resisted = false;
@@ -302,6 +304,8 @@ function checkWin(ctx: Ctx): void {
   else if (wins[1]) endGame(ctx, 1, wins[1]);
 }
 
+const onBench = (s: GameState, mon: InPlay) => s.players.some((pl) => pl.bench.includes(mon));
+
 /** Pokémon Checkup (between turns), for both Active Pokémon. */
 export function checkup(ctx: Ctx, endingPlayer: PlayerId): void {
   const s = ctx.s;
@@ -312,6 +316,7 @@ export function checkup(ctx: Ctx, endingPlayer: PlayerId): void {
       mon.conditions = mon.conditions.filter((x) => x !== c);
       ctx.ev.push({ t: "condition", target: mon.id, condition: c, removed: true });
     };
+    for (const c of mon.conditions.filter((x) => immuneTo(s, mon, x))) drop(c); // immunity gained after the condition
     if (mon.conditions.includes("Poisoned")) {
       mon.damage += 10;
       ctx.ev.push({ t: "damage", target: mon.id, amount: 10, weak: false, resisted: false });

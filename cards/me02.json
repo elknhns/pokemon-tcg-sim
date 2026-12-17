@@ -2112,8 +2112,7 @@
     "rendered": [
      "Attack 1: This attack does 130 damage. Discard all Energy from this Pokémon."
     ]
-   },
-   "note": "Multi Adapter omitted"
+   }
   },
   {
    "id": "me02-030",
@@ -2551,7 +2550,7 @@
        },
        {
         "op": "confirm",
-        "label": "Ambil kartu sampai ada 6 di tanganmu?"
+        "label": "Ambil kartu sampai tanganmu 6?"
        },
        {
         "op": "drawUntil",
@@ -2563,7 +2562,7 @@
    },
    "verdict": "partial",
    "missing": [
-    "confuse opponent's new Active Pokemon when it moves to Bench during their turn"
+    "trigger when opponent's Active Pokémon moves to the Bench: new Active becomes Confused"
    ],
    "source": "llm",
    "verify": {
@@ -5093,7 +5092,7 @@
     ],
     "retreat": 3
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -5103,23 +5102,47 @@
         "n": 3
        }
       ]
+     },
+     "1": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": {
+         "times": [
+          40,
+          {
+           "plus": [
+            {
+             "countPokemon": "myAll",
+             "filter": {
+              "hasTool": true
+             }
+            },
+            {
+             "countPokemon": "oppAll",
+             "filter": {
+              "hasTool": true
+             }
+            }
+           ]
+          }
+         ]
+        }
+       }
+      ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "count Pokémon Tools attached to all Pokémon"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Tool Drop"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: Draw 3 cards."
+     "Attack 1: Draw 3 cards.",
+     "Attack 2: This attack does 40 × (the number of card that has a Pokémon Tool attached among your Pokémon + the number of card that has a Pokémon Tool attached among your opponent's Pokémon) damage."
     ]
    }
   },
@@ -6212,48 +6235,11 @@
     "aceSpec": false,
     "effect": "You can use this card only if you discard a Basic {R} Energy card from your hand. Discard a Pokémon Tool or Special Energy card from 1 of your opponent's Pokémon, or discard a Stadium in play."
    },
-   "status": "drafted",
-   "script": {
-    "trainer": {
-     "steps": [
-      {
-       "op": "choose",
-       "as": "c",
-       "from": {
-        "zone": "hand",
-        "filter": {
-         "basicEnergy": "Fire"
-        }
-       },
-       "min": 1,
-       "max": 1,
-       "label": "Buang 1 Energi Api Dasar dari tanganmu"
-      },
-      {
-       "op": "move",
-       "cards": {
-        "var": "c"
-       },
-       "to": "discard"
-      },
-      {
-       "op": "if",
-       "cond": {
-        "stadiumInPlay": true
-       },
-       "then": [
-        {
-         "op": "discardStadium"
-        }
-       ]
-      }
-     ]
-    }
-   },
-   "verdict": "partial",
+   "status": "unsupported",
+   "verdict": "unsupported",
    "missing": [
-    "discard a Pokémon Tool or Special Energy attached to an opponent's Pokémon",
-    "choose between discarding attached card or Stadium"
+    "choose a single Pokémon Tool or Special Energy attached to an opponent's Pokémon to discard",
+    "choose between discarding an attached card or a Stadium"
    ],
    "source": "llm",
    "verify": {
@@ -6341,72 +6327,59 @@
      "steps": [
       {
        "op": "choose",
-       "as": "f",
+       "as": "found",
        "from": {
         "zone": "deckTop",
         "count": 7,
         "filter": {
-         "type": "Darkness",
-         "stage": "Basic"
+         "category": "Pokemon",
+         "type": "Darkness"
         }
        },
        "min": 0,
-       "max": {
-        "min": [
-         1,
-         {
-          "benchSpace": "self"
-         }
-        ]
-       },
-       "label": "Pilih 1 Pokémon Kegelapan Dasar"
+       "max": 1,
+       "label": "Pilih 1 Pokémon Kegelapan"
       },
       {
        "op": "move",
        "cards": {
-        "var": "f"
+        "var": "found"
        },
        "to": "bench"
       },
       {
        "op": "if",
        "cond": {
-        "varNotEmpty": "f"
+        "varNotEmpty": "found"
        },
        "then": [
         {
-         "op": "select",
-         "as": "rest",
-         "from": {
+         "op": "move",
+         "cards": {
           "zone": "deckTop",
           "count": 6
-         }
+         },
+         "to": "deck"
         }
        ],
        "else": [
         {
-         "op": "select",
-         "as": "rest",
-         "from": {
+         "op": "move",
+         "cards": {
           "zone": "deckTop",
           "count": 7
-         }
+         },
+         "to": "deck"
         }
        ]
-      },
-      {
-       "op": "move",
-       "cards": {
-        "var": "rest"
-       },
-       "to": "deckBottom"
       }
      ]
     }
    },
    "verdict": "partial",
    "missing": [
-    "can't use during the first turn"
+    "can't use this card during the first turn",
+    "shuffle the other cards before putting them on the bottom of the deck"
    ],
    "source": "llm",
    "verify": {
@@ -6417,7 +6390,7 @@
     ],
     "l3": [],
     "rendered": [
-     "Trainer: Choose up to (the smallest of 1 and the open spaces on your Bench) Basic Darkness Pokémon from the top 7 cards of your deck. Put the chosen Basic Darkness Pokémon onto your Bench. If there is at least 1 of the chosen Basic Darkness Pokémon: Take every one cards from the top 6 cards of your deck. Otherwise: Take every one cards from the top 7 cards of your deck. Put cards from the top 7 cards of your deck on the bottom of your deck."
+     "Trainer: Choose up to 1 Darkness Pokémon from the top 7 cards of your deck. Put the chosen Darkness Pokémon onto your Bench. If there is at least 1 of the chosen Darkness Pokémon: Put cards from the top 6 cards of your deck into your deck. Otherwise: Put cards from the top 7 cards of your deck into your deck."
     ]
    }
   },

@@ -2800,6 +2800,7 @@
    "script": {
     "attacks": {
      "0": {
+      "firstTurn": true,
       "steps": [
        {
         "op": "choose",
@@ -2857,21 +2858,18 @@
     }
    },
    "source": "llm",
-   "verdict": "partial",
-   "missing": [
-    "use attack during first turn when going first"
-   ],
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: Choose up to 1 Energy from your deck. Attach the chosen Energy to this Pokémon. Shuffle your deck.",
+     "Attack 1: You can use this attack during your first turn even if you go first. Choose up to 1 Energy from your deck. Attach the chosen Energy to this Pokémon. Shuffle your deck.",
      "Attack 2: This attack does 200 damage. Flip a coin. If tails: During your next turn, this Pokémon can't attack."
     ]
    },
-   "status": "drafted"
+   "status": "verified"
   },
   {
    "id": "me06-034",
@@ -3454,22 +3452,43 @@
     ],
     "retreat": 1
    },
-   "script": {},
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": {
+         "plus": [
+          30,
+          {
+           "ifThen": {
+            "thisMatches": {
+             "evolvedThisTurn": "Wattrel"
+            }
+           },
+           "then": 90,
+           "else": 0
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   },
    "source": "llm",
-   "verdict": "partial",
-   "missing": [
-    "bonus damage if this Pokemon evolved from a named Pokemon this turn"
-   ],
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Raid"
-    ],
+    "l2": [],
     "l3": [],
-    "rendered": []
+    "rendered": [
+     "Attack 1: This attack does 30 + 90 if this Pokémon evolved from Wattrel during this turn, otherwise 0 damage."
+    ]
    },
-   "status": "drafted"
+   "status": "verified"
   },
   {
    "id": "me06-042",
@@ -4816,7 +4835,7 @@
    "source": "llm",
    "verdict": "partial",
    "missing": [
-    "Poison places 4 damage counters instead of 1"
+    "change number of Poison damage counters at Pokémon Checkup"
    ],
    "verify": {
     "l0": [],

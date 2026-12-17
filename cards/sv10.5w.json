@@ -608,7 +608,7 @@
    "status": "unsupported",
    "verdict": "unsupported",
    "missing": [
-    "evolve during first turn or turn played (conditional)"
+    "evolve during the first turn or the turn it was played, conditional on a named Pokémon in play"
    ],
    "source": "llm"
   },
@@ -5555,8 +5555,7 @@
    "status": "unsupported",
    "verdict": "unsupported",
    "missing": [
-    "play Item card as a Basic Pokémon",
-    "can't be affected by Special Conditions",
+    "play an Item card as a Basic Pokémon",
     "discard this card from play at any time"
    ],
    "source": "llm"
@@ -5770,8 +5769,7 @@
    "status": "unsupported",
    "verdict": "unsupported",
    "missing": [
-    "choose Pokémon Tools attached to Pokémon",
-    "discard attached Pokémon Tools"
+    "choose individual Pokémon Tools attached to Pokémon and discard them"
    ],
    "source": "llm"
   },
