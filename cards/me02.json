@@ -746,7 +746,7 @@
    },
    "verdict": "partial",
    "missing": [
-    "shuffle this Pokemon and all attached cards into deck"
+    "shuffle this Pokémon and all attached cards into the deck"
    ],
    "source": "llm",
    "verify": {
@@ -2098,7 +2098,7 @@
    },
    "verdict": "partial",
    "missing": [
-    "allow Pokémon with a name word to have 2 Pokémon Tools attached"
+    "allow Pokémon with a name word to have 2 Pokémon Tools attached, discarding down to 1 if the Ability goes away"
    ],
    "source": "llm",
    "verify": {
@@ -4651,7 +4651,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 60 + 160 if any of your Pokémon were Knocked Out during your opponent's last turn, otherwise 0 damage."
+     "Attack 1: This attack does 60 + 160 if any of your Pokémon were Knocked Out by damage from an attack during your opponent's last turn, otherwise 0 damage."
     ]
    }
   },
@@ -6235,11 +6235,10 @@
     "aceSpec": false,
     "effect": "You can use this card only if you discard a Basic {R} Energy card from your hand. Discard a Pokémon Tool or Special Energy card from 1 of your opponent's Pokémon, or discard a Stadium in play."
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
+   "status": "drafted",
+   "verdict": "partial",
    "missing": [
-    "choose a single Pokémon Tool or Special Energy attached to an opponent's Pokémon to discard",
-    "choose between discarding an attached card or a Stadium"
+    "choose between discarding an attached card or the Stadium in play"
    ],
    "source": "llm",
    "verify": {
@@ -6248,8 +6247,53 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Trainer: Choose 1 Basic Fire Energy from your hand. Discard the chosen Basic Fire Energy. If a Stadium is in play: Discard the Stadium in play."
+     "Trainer: Choose 1 Basic Fire Energy from your hand. Discard the chosen Basic Fire Energy. Choose up to 1 Pokémon Tool or Special Energy attached to your opponent's Pokémon. Discard the chosen Pokémon Tool or Special Energy."
     ]
+   },
+   "script": {
+    "trainer": {
+     "steps": [
+      {
+       "op": "choose",
+       "as": "cost",
+       "from": {
+        "zone": "hand",
+        "filter": {
+         "basicEnergy": "Fire"
+        }
+       },
+       "min": 1,
+       "max": 1,
+       "label": "Buang 1 Energi Api Dasar dari tangan"
+      },
+      {
+       "op": "move",
+       "cards": {
+        "var": "cost"
+       },
+       "to": "discard"
+      },
+      {
+       "op": "choose",
+       "as": "d",
+       "from": {
+        "attachedTo": "oppAll",
+        "tools": "also",
+        "special": true
+       },
+       "min": 0,
+       "max": 1,
+       "label": "Pilih 1 Alat Pokémon atau Energi Spesial lawan"
+      },
+      {
+       "op": "move",
+       "cards": {
+        "var": "d"
+       },
+       "to": "discard"
+      }
+     ]
+    }
    }
   },
   {
@@ -6446,12 +6490,31 @@
     "aceSpec": false,
     "effect": "The Pokémon this card is attached to takes 30 less damage from attacks from your opponent's Pokémon that have an Ability (after applying Weakness and Resistance)."
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "reduce damage only from attackers that have an Ability"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "tool": {
+     "modifiers": [
+      {
+       "mod": "damageTaken",
+       "amount": 30,
+       "from": {
+        "hasAbility": true
+       }
+      }
+     ]
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Tool: The Pokémon this card is attached to: this Pokémon takes 30 less damage from attacks from your opponent's Pokémon that has an Ability (after applying Weakness and Resistance)."
+    ]
+   }
   },
   {
    "id": "me02-094",

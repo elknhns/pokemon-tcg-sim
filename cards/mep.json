@@ -1737,7 +1737,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: If there is at least 1 Pokémon that has damage counters on it among your Benched Pokémon: Choose 1 Pokémon that has damage counters on it among your Benched Pokémon. Heal 999 damage from the chosen Pokémon that has damage counters on it.",
+     "Attack 1: If there is at least 1 Pokémon that has damage counters on it among your Benched Pokémon: Choose 1 Pokémon that has damage counters on it among your Benched Pokémon. Heal all damage from the chosen Pokémon that has damage counters on it.",
      "Attack 2: This attack does 50 damage. If there is at least 1 of your Benched Pokémon: Choose 1 of your Benched Pokémon. Switch your Active Pokémon with the chosen Benched Pokémon."
     ]
    }
@@ -8332,7 +8332,7 @@
    "status": "unsupported",
    "verdict": "unsupported",
    "missing": [
-    "swap this Pokémon with a Pokémon from deck keeping attached cards",
+    "swap this Pokémon with a Pokémon from deck keeping attached cards, damage, conditions and effects",
     "put this card into deck"
    ],
    "source": "llm"

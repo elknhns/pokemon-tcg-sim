@@ -8,7 +8,7 @@
 import { nameOf, RulesText, textOf } from "../card-text";
 import type { Action, InPlay, PlayerId, PlayerView } from "@/engine";
 import { card } from "@/engine/catalog";
-import { costPips, damagePreview, energyIcon, hpLeft, maxHpOf, monData, monProvides, retreatEnergy, TYPE_ID } from "./model";
+import { costPips, damagePreview, energyIcon, hpLeft, maxHpOf, monAttacks, monData, monProvides, retreatEnergy, TYPE_ID } from "./model";
 import { useUi } from "./ui-store";
 
 const STAGE: Record<string, string> = { Basic: "Dasar", Stage1: "Tahap 1", Stage2: "Tahap 2" };
@@ -51,7 +51,7 @@ export function DetailPanel({ v, m, legal, act }: { v: PlayerView; m: InPlay; le
         );
       })}
 
-      {d.attacks.map((atk, i) => {
+      {monAttacks(v, m).map((atk, i) => {
         const a = isMyActive ? legal.find((x) => x.type === "attack" && x.index === i) : undefined;
         const pips = costPips(atk.cost, provides);
         // The server's own damage calculation against the opposing Active (bonuses, Weakness, Resistance, reductions).
@@ -65,7 +65,7 @@ export function DetailPanel({ v, m, legal, act }: { v: PlayerView; m: InPlay; le
                 // eslint-disable-next-line @next/next/no-img-element -- small static icon
                 ? <img key={j} src={energyIcon(t)} alt={`${TYPE_ID[t]}, terpenuhi`} className="size-5" />
                 : <span key={j} role="img" aria-label={`${TYPE_ID[t]}, belum terpenuhi`} className="inline-block size-4 rounded-full border-2 border-dashed border-slate-400" />)}
-              <span className={`ml-1 flex-1 text-left text-sm font-bold ${a ? "" : "text-slate-400"}`}>{nameOf(atk)}</span>
+              <span className={`ml-1 flex-1 text-left text-sm font-bold ${a ? "" : "text-slate-400"}`}>{nameOf(atk)}{atk.tool && <span className="ml-1.5 text-[11px] font-normal text-slate-400">dari {atk.tool}</span>}</span>
               <span title={pv && pv.damage !== pv.base ? `Normal ${pv.base}` : undefined}
                 className={`font-[family-name:var(--font-dmg)] text-lg font-bold ${tone || (a ? "text-[#F5C443]" : "text-slate-400")}`}>{dmg}</span>
             </span>

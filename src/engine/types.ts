@@ -233,7 +233,8 @@ export type GameEvent =
   /** The Stadium in play left it (discarded by an effect). */
   | { t: "stadiumDiscarded"; player: PlayerId; card: string; key: string }
   | { t: "useStadium"; player: PlayerId; card: string; key: string }
-  | { t: "ability"; player: PlayerId; pokemon: string; name: string }
+  /** An Ability was used, or (with `tool`, its card key) a Pokémon Tool's own effect went off. */
+  | { t: "ability"; player: PlayerId; pokemon: string; name: string; tool?: string }
   /**
    * Cards moved by an effect. `hidden`: only the owner may see which cards.
    * `reveal`: searched from the deck and shown to both players before going to hand.

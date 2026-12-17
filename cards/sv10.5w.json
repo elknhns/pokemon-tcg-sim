@@ -2688,12 +2688,22 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
+   "status": "drafted",
+   "verdict": "partial",
    "missing": [
     "return a Benched Pokémon and all attached cards to hand"
    ],
-   "source": "llm"
+   "source": "llm",
+   "script": {},
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [
+     "no script for attack Happy Return"
+    ],
+    "l3": [],
+    "rendered": []
+   }
   },
   {
    "id": "sv10.5w-038",
@@ -3745,7 +3755,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 50 + 80 if any of your Pokémon were Knocked Out during your opponent's last turn, otherwise 0 damage."
+     "Attack 1: This attack does 50 + 80 if any of your Pokémon were Knocked Out by damage from an attack during your opponent's last turn, otherwise 0 damage."
     ]
    }
   },
@@ -5314,7 +5324,7 @@
       "steps": [
        {
         "op": "flip",
-        "as": "h",
+        "as": "f",
         "count": 3
        },
        {
@@ -5325,7 +5335,7 @@
         },
         "min": 0,
         "max": {
-         "heads": "h"
+         "heads": "f"
         },
         "label": "Pilih kartu dari tumpukan buangan"
        },
@@ -5769,7 +5779,7 @@
    "status": "unsupported",
    "verdict": "unsupported",
    "missing": [
-    "choose individual Pokémon Tools attached to Pokémon and discard them"
+    "choose up to 2 Pokémon Tools attached to Pokémon of either player and discard them"
    ],
    "source": "llm"
   },

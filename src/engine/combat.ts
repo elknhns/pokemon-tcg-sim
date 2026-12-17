@@ -5,11 +5,11 @@
  */
 
 import type { EnergyType } from "@/data/card-data";
-import { card, energyProvides, isEnergy, printedDamage, prizeValue } from "./catalog";
-import { pushFrame } from "./effects/interpreter";
+import { card, energyProvides, isEnergy, prizeValue } from "./catalog";
+import { moveCards, pushFrame } from "./effects/interpreter";
 import { fireTriggers } from "./effects/triggers";
 import {
-  attackerBonus, cantAttackReason, damageShields, defenderReduction, immuneTo, maxHp, mustFlipToAttack, peekAmount, retaliation, scriptOf, vulnerability, weaknessesOf,
+  attackerBonus, attacksOf, cantAttackReason, damageShields, defenderReduction, immuneTo, maxHp, survivor, mustFlipToAttack, peekAmount, retaliation, vulnerability, weaknessesOf,
 } from "./effects/query";
 import { assert, endGame, inPlay, pushPrompt, topCard, type Ctx } from "./core";
 import { flipCoin } from "./rng";
@@ -54,9 +54,10 @@ export function canAttack(s: GameState, p: PlayerId, index: number): string | nu
   const active = s.players[p].active;
   if (!active) return "Kamu tidak punya Pokémon di Arena";
   if (active.conditions.some((c) => c === "Asleep" || c === "Paralyzed")) return "Pokémon yang Tertidur atau Lumpuh tidak bisa menyerang";
-  const atk = topCard(s, active).attacks[index];
-  if (!atk) return "Serangan itu tidak ada";
-  if (s.turn === 1 && !scriptOf(topCard(s, active).key)?.attacks?.[index]?.firstTurn) return "Pemain yang jalan duluan tidak bisa menyerang di giliran pertamanya";
+  const opt = attacksOf(s, active).find((a) => a.index === index);
+  if (!opt) return "Serangan itu tidak ada";
+  const atk = opt.data;
+  if (s.turn === 1 && !opt.firstTurn) return "Pemain yang jalan duluan tidak bisa menyerang di giliran pertamanya";
   const locked = cantAttackReason(s, active, atk.name);
   if (locked) return locked;
   if (!canPayCost(attachedProvides(s, active), atk.cost)) return "Energinya kurang";
@@ -76,8 +77,18 @@ export function dealAttackDamage(
 ): void {
   const s = ctx.s;
   if (base <= 0) return;
-  const { amount, weak, resisted, parts } = attackAmount(s, p, attacker, target, base, ignoreDefenderEffects, wr);
-  if (amount <= 0) return;
+  const { amount: dealt, weak, resisted, parts, spentTool } = attackAmount(s, p, attacker, target, base, ignoreDefenderEffects, wr);
+  // A Tool that reduced the damage and says "discard this card" goes once it did (Berries).
+  if (spentTool) discardTool(ctx, target);
+  if (dealt <= 0) return;
+  let amount = dealt;
+  // "Has full HP and would be Knocked Out … it is not Knocked Out, and its remaining HP becomes 10."
+  const hp = maxHp(s, target);
+  const keep = target.damage === 0 && amount >= hp ? survivor(s, target) : null;
+  if (keep) {
+    amount = hp - 10;
+    if (keep.discard) discardTool(ctx, target);
+  }
   target.damage += amount;
   ctx.ev.push({ t: "damage", target: target.id, amount, weak, resisted, ...(parts.length > 1 ? { parts } : {}) });
   if (s.players[other(p)].active !== target) return;
@@ -88,7 +99,13 @@ export function dealAttackDamage(
       t: "damage", target: attacker.id, amount: r.counters * 10, weak: false, resisted: false,
       source: { card: r.card, from: target.id, ...(r.ability ? { ability: r.ability } : {}) },
     });
+    if (r.discard && target.tool && s.cards[target.tool].key === r.card) discardTool(ctx, target);
   }
+}
+
+/** Discard the Tool attached to `mon` (its own rule said so). */
+function discardTool(ctx: Ctx, mon: InPlay): void {
+  if (mon.tool) moveCards(ctx, [mon.tool], "discard");
 }
 
 /** "This attack's damage isn't affected by Weakness / Resistance." */
@@ -100,13 +117,14 @@ export interface WrOptions {
 /** The damage an attack doing `base` deals to `target` (pure: used by the attack and by its preview). */
 export function attackAmount(
   s: GameState, p: PlayerId, attacker: InPlay, target: InPlay, base: number, ignoreDefenderEffects: boolean, wr: WrOptions = {},
-): { amount: number; weak: boolean; resisted: boolean; parts: DamagePart[] } {
+): { amount: number; weak: boolean; resisted: boolean; parts: DamagePart[]; spentTool?: boolean } {
   const isActive = s.players[other(p)].active === target;
   // Tera rule: "As long as this Pokémon is on your Bench, prevent all damage done to it by attacks (both yours and your opponent's)."
   if (onBench(s, target) && topCard(s, target).tags?.includes("Tera")) return { amount: 0, weak: false, resisted: false, parts: [{ k: "base", n: base }, { k: "minus", n: base, card: topCard(s, target).key }] };
   let amount = base;
   let weak = false;
   let resisted = false;
+  let spentTool = false;
   const parts: DamagePart[] = [{ k: "base", n: base }];
   if (isActive) {
     for (const b of attackerBonus(s, p, attacker, target)) {
@@ -134,9 +152,10 @@ export function attackAmount(
     parts.push({ k: "plus", n: v.amount, card: v.card });
   }
   if (!ignoreDefenderEffects) {
-    for (const m of defenderReduction(s, target)) {
+    for (const { discard, ...m } of defenderReduction(s, target, attacker)) {
       if (m.k === "minus") amount -= m.n;
       parts.push(m);
+      if (discard && m.k === "minus" && target.tool && s.cards[target.tool].key === m.card) spentTool = true;
     }
     const shields = damageShields(s, target, attacker);
     for (const sh of shields) {
@@ -150,7 +169,7 @@ export function attackAmount(
       amount = 0;
     }
   }
-  return { amount: Math.max(0, amount), weak, resisted, parts };
+  return { amount: Math.max(0, amount), weak, resisted, parts, ...(spentTool ? { spentTool } : {}) };
 }
 
 export interface AttackPreview {
@@ -169,10 +188,8 @@ export interface AttackPreview {
  */
 export function previewAttacks(s: GameState, p: PlayerId, mon: InPlay): (AttackPreview | null)[] {
   const target = s.players[other(p)].active;
-  const top = topCard(s, mon);
-  return top.attacks.map((atk, index) => {
+  return attacksOf(s, mon).map(({ steps }) => {
     if (!target) return null;
-    const steps = scriptOf(top.key)?.attacks?.[index]?.steps ?? [{ op: "mainDamage" as const, amount: printedDamage(atk.damage) }];
     const step = steps.find((x) => x.op === "mainDamage");
     if (!step || step.op !== "mainDamage" || step.target) return null;
     const base = peekAmount({ s, self: p, thisId: mon.id }, step.amount);
@@ -187,8 +204,8 @@ export function attack(ctx: Ctx, p: PlayerId, index: number): void {
   const why = canAttack(s, p, index);
   assert(!why, why ?? "");
   const attacker = s.players[p].active!;
-  const top = topCard(s, attacker);
-  const atk = top.attacks[index];
+  const opt = attacksOf(s, attacker).find((a) => a.index === index)!;
+  const atk = opt.data;
   ctx.ev.push({ t: "attack", player: p, pokemon: attacker.id, index, name: atk.name });
 
   // "The Defending Pokémon must flip a coin to attack; if tails, that attack doesn't happen."
@@ -210,7 +227,7 @@ export function attack(ctx: Ctx, p: PlayerId, index: number): void {
       return;
     }
   }
-  const steps = scriptOf(top.key)?.attacks?.[index]?.steps ?? [{ op: "mainDamage", amount: printedDamage(atk.damage) }];
+  const steps = opt.steps;
   pushFrame(ctx, {
     player: p, kind: "attack", source: attacker.stack[attacker.stack.length - 1], thisId: attacker.id,
     steps, vars: { __attack: [String(index)] },
@@ -348,6 +365,8 @@ export function checkup(ctx: Ctx, endingPlayer: PlayerId): void {
  */
 export function finishTurn(ctx: Ctx, p: PlayerId, attacked = false): void {
   const s = ctx.s;
+  // "At the end of your turn": the turn player's Abilities and Tools (TM discards, Powerglass).
+  if (s.phase === "playing") for (const mon of inPlay(s.players[p])) fireTriggers(ctx, "endOfTurn", mon, p);
   resolveKnockOuts(ctx, attacked ? p : undefined);
   if (s.phase !== "playing") return;
   if (s.frames.length) {

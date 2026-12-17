@@ -368,3 +368,19 @@ Backlog kini diukur pada kartu **cetakan Indonesia** (isi pack; `pool -- report`
 Draft ulang 174 kartu (7 drafter Sonnet): 70 full → **+72 playable**. Pack `a915e1`: **1.471 kartu** (73% dari 2.004 kartu cetakan Indonesia; sebelumnya 1.399 / 70%). Standard keseluruhan 74%. Spot-review 8 kartu (Okidogi ex, Tapu Koko, Noivern, Slither Wing, N's Joltik, …) cocok dengan teksnya.
 
 Puncak backlog berikutnya (dari laporan drafter): trigger Tool (Berry, Bomb, Lucky Helmet, Survival Brace, Handheld Fan), Tool yang memberi serangan (TM), memilih Tool/Energi Spesial tertentu untuk dibuang, Fosil Kuno (Item dimainkan sebagai Pokémon), aturan giliran pertama lain (main kedua saja, Supporter di giliran pertama), counter Racun/Terbakar yang diubah, memilih satu kondisi khusus, modifier biaya mundur lawan, devolve.
+
+### 13.13 Status C5 gelombang 3 (2026-12-18) ✅
+
+Pokémon Tool dengan aturannya sendiri, dari trigger sampai Technical Machine:
+
+- **`tool.holder`** (Filter): Tool hanya bekerja selama terpasang pada Pokémon yang cocok (Cynthia's Power Weight, Core Memory → Mega Zygarde ex). `toolScript()` / `activeTool()` di query.ts jadi satu pintu: holder + penekanan Tool.
+- **Modifier Tool yang membuang dirinya**: `damageTaken.from` (hanya dari penyerang yang cocok: Berry per tipe, Sacred Charm = `hasAbility`) + `discard`; `counterOnDamaged.discard`; modifier baru `survive` (HP penuh → tidak Pingsan, sisa HP 10; Survival Brace). `attackAmount` menandai `spentTool`, `dealAttackDamage` membuang Tool lewat `moveCards`.
+- **`tool.triggers`** `{ on: damagedByAttack | knockedOut | endOfTurn, cond?, optional?, steps, discard? }`, dijalankan `fireToolTriggers` sebelum trigger Ability: frame sumber = uid Tool, var `attacker`, lalu `discardTools` kalau `discard`. Event `ability` membawa `tool` (kunci kartu) sehingga spotlight & log menampilkan kartu Alat, bukan Kemampuan Pokémon. Event trigger baru **`endOfTurn`** (giliran pemain, sebelum KO diselesaikan) juga terbuka untuk Ability.
+- **Serangan di kartu Tool (TM)**: `TrainerData.attacks` (dari TCGdex; tidak masuk `rulesFingerprint`, fid tetap), `tool.attacks` divalidasi seperti `attacks`. `attacksOf()` = serangan sendiri lalu serangan Tool (indeks `own.length + j`); `canAttack`, `legalActions`, preview, dan client (`monAttacks`: "dari {Alat}") memakai urutan yang sama. "Buang di akhir giliranmu" = trigger `endOfTurn` + `discard`.
+- **Memilih kartu terpasang**: sumber `attachedTo` + `special` (hanya Energi Spesial) dan `tools: true | "also"`. Pemilih Energi kini juga menampilkan Alat (wajah kartu kecil) dan labelnya "Buang N Alat/kartu".
+- **Filter** `hasAbility` dan `notName` ("except any Froslass": `notKey` adalah kunci kartu, bukan nama). `damageTaken` ≥ 999 dirender "prevent all damage".
+
+Draft ulang 95 kartu (4 drafter Sonnet): 34 full → pack `eaff85`: **1.505 kartu** (75% dari 2.004 cetakan Indonesia; sebelumnya 1.471 / 73%). Standard keseluruhan 76%. Spot-review: Lucky Helmet, Deluxe Bomb, Occa Berry, Amulet of Hope, Powerglass, Survival Brace, Handheld Fan, Sacred Charm, Core Memory, TM Fluorite, Ruffian, Enhanced Hammer cocok dengan teksnya. Draft Froslass dikoreksi (`notKey: "froslass"` tidak pernah cocok dengan fid).
+
+Puncak backlog berikutnya (laporan drafter): mengocok/membuang Pokémon beserta kartu terpasangnya ke deck (Sylveon, Eldegoss, Gholdengo, Swoobat, Lokix), efek pasif Energi Spesial (Energi Rocky/Bubbly/Magnetic/…, Spiky, Prism, Team Rocket's), "koin → tidak Pingsan" (Annihilape, Mega Hawlucha ex), Tool yang mengubah biaya mundur kedua Aktif (Gravity Gemstone), memilih Tool dari kedua pihak sekaligus (Tool Scrapper), filter "punya Energi Spesial".
+

@@ -360,7 +360,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 30 + 90 if any of your Pokémon were Knocked Out during your opponent's last turn, otherwise 0 damage."
+     "Attack 1: This attack does 30 + 90 if any of your Pokémon were Knocked Out by damage from an attack during your opponent's last turn, otherwise 0 damage."
     ]
    }
   },
@@ -962,7 +962,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: Discard all Energy from this Pokémon. Choose 1 Pokémon that has damage counters on it among your Benched Pokémon. Heal 999 damage from the chosen Pokémon that has damage counters on it."
+     "Attack 1: Discard all Energy from this Pokémon. Choose 1 Pokémon that has damage counters on it among your Benched Pokémon. Heal all damage from the chosen Pokémon that has damage counters on it."
     ]
    }
   },
@@ -5694,12 +5694,35 @@
     ],
     "retreat": 1
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
+   "status": "drafted",
+   "verdict": "partial",
    "missing": [
-    "shuffle this Pokémon and attached cards into deck"
+    "optionally shuffle this Pokémon and all attached cards into deck"
    ],
-   "source": "llm"
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 20
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [
+     "text mentions shuffle, render doesn't"
+    ],
+    "l3": [],
+    "rendered": [
+     "Attack 1: This attack does 20 damage."
+    ]
+   }
   },
   {
    "id": "30th-074",
@@ -7039,7 +7062,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 30 + 100 if any of your Pokémon were Knocked Out during your opponent's last turn, otherwise 0 damage."
+     "Attack 1: This attack does 30 + 100 if any of your Pokémon were Knocked Out by damage from an attack during your opponent's last turn, otherwise 0 damage."
     ]
    }
   },

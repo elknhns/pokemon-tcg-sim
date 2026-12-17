@@ -13,6 +13,7 @@ import type { RoomClient, RoomSnapshot } from "@/client/net/room-client";
 import { DECK_META } from "./deck-meta";
 import { CoinBack, CoinFace } from "./CoinFace";
 import { Shell } from "./parts";
+import { sfx } from "@/client/audio/sfx";
 
 const SIZE = 168;
 /** The decks face off this long before the coin is thrown. */
@@ -27,7 +28,7 @@ export function CoinFlip({ snap, client, code }: { snap: RoomSnapshot; client: R
   const [intro, setIntro] = useState(!reduce);
   useEffect(() => {
     if (!intro) return;
-    const t = setTimeout(() => setIntro(false), INTRO_MS);
+    const t = setTimeout(() => { setIntro(false); sfx("coinFlip"); }, INTRO_MS);
     return () => clearTimeout(t);
   }, [intro]);
   if (!pr) return null;
@@ -67,7 +68,7 @@ export function CoinFlip({ snap, client, code }: { snap: RoomSnapshot; client: R
           initial={reduce ? false : { rotateY: 0, y: 0 }}
           animate={{ rotateY: 360 * 5 + (heads ? 0 : 180), y: [0, -70, 0] }}
           transition={{ rotateY: { duration: 1.9, ease: [0.15, 0.6, 0.25, 1] }, y: { duration: 1.9, times: [0, 0.4, 1], ease: "easeInOut" } }}
-          onAnimationComplete={() => setLanded(true)}>
+          onAnimationComplete={() => { if (!landed) sfx(heads ? "coinHeads" : "coinTails"); setLanded(true); }}>
           <CoinFace coin={callerDeck.coin} size={SIZE} label={`Sisi depan koin: ${callerDeck.name}`} style={{ position: "absolute", backfaceVisibility: "hidden" }} />
           <CoinBack size={SIZE} style={{ position: "absolute", backfaceVisibility: "hidden", transform: "rotateY(180deg)" }} />
         </motion.div>

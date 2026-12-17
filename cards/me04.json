@@ -2726,7 +2726,7 @@
     ],
     "retreat": 3
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -2734,15 +2734,22 @@
        {
         "op": "mainDamage",
         "amount": 80
+       },
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "damageShield",
+         "from": {
+          "hasAbility": true
+         },
+         "duration": "oppNextTurn"
+        }
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "prevent damage from attackers that have an Ability next turn"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -2750,7 +2757,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 80 damage."
+     "Attack 1: This attack does 80 damage. During your opponent's next turn, prevent all damage done to this Pokémon by attacks from your opponent's Pokémon that has an Ability."
     ]
    }
   },
@@ -4780,13 +4787,12 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "drafted",
-   "verdict": "partial",
+   "status": "unsupported",
+   "verdict": "unsupported",
    "missing": [
-    "reduce damage of opponent's Active Pokémon that has a Pokémon Tool attached (passive)"
+    "passive reduce damage of opponent's Active Pokémon that has a Pokémon Tool attached"
    ],
    "source": "llm",
-   "script": {},
    "verify": {
     "l0": [],
     "l1": [],
@@ -5196,10 +5202,9 @@
    },
    "verdict": "partial",
    "missing": [
-    "trigger when discarded from deck by opponent's effect",
-    "check for Special Energy attached"
+    "trigger when this Pokémon is discarded from deck by opponent's effect",
+    "check this Pokémon has Special Energy attached"
    ],
-   "note": "Startling Drop and Special Whip +70 not scripted.",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -5354,8 +5359,34 @@
      "0": {
       "steps": [
        {
+        "op": "select",
+        "as": "p",
+        "from": {
+         "pokemon": "oppAll"
+        }
+       },
+       {
         "op": "discardTools",
-        "from": "oppAll"
+        "from": {
+         "var": "p"
+        }
+       },
+       {
+        "op": "select",
+        "as": "se",
+        "from": {
+         "attachedTo": {
+          "var": "p"
+         },
+         "special": true
+        }
+       },
+       {
+        "op": "move",
+        "cards": {
+         "var": "se"
+        },
+        "to": "discard"
        }
       ]
      },
@@ -5372,7 +5403,6 @@
    },
    "verdict": "partial",
    "missing": [
-    "discard Special Energy from Pokémon",
     "change number of Poison damage counters at Pokémon Checkup"
    ],
    "source": "llm",
@@ -5384,7 +5414,7 @@
     ],
     "l3": [],
     "rendered": [
-     "Attack 1: Discard all Pokémon Tools attached to your opponent's Pokémon.",
+     "Attack 1: Take every one of your opponent's Pokémon. Discard all Pokémon Tools attached to your opponent's Pokémon. Take every one Special Energy attached to your opponent's Pokémon. Discard Special Energy attached to your opponent's Pokémon.",
      "Attack 2: Your opponent's Active Pokémon is now Poisoned."
     ]
    }
@@ -5940,8 +5970,7 @@
    "status": "unsupported",
    "verdict": "unsupported",
    "missing": [
-    "Tool trigger when attached Pokémon is damaged by an attack",
-    "condition: attached Pokémon has Weakness to opponent's Active Pokémon type"
+    "condition: attached Pokémon has Weakness to opponent's Active Pokémon's type"
    ],
    "source": "llm"
   },
@@ -6408,7 +6437,7 @@
    "verdict": "unsupported",
    "missing": [
     "play 2 copies of a card at once",
-    "swap a Pokemon in play with one from the discard pile keeping attached cards and effects"
+    "swap a Pokémon in play with one from discard pile keeping attached cards and effects"
    ],
    "source": "llm"
   },
@@ -6428,7 +6457,7 @@
    "status": "unsupported",
    "verdict": "unsupported",
    "missing": [
-    "Special Energy continuous modifiers (cure and immunity to Special Conditions while attached)"
+    "Special Energy continuous modifier: cure and immunity to Special Conditions"
    ],
    "source": "llm"
   },
@@ -6448,7 +6477,7 @@
    "status": "unsupported",
    "verdict": "unsupported",
    "missing": [
-    "Special Energy continuous modifier giving no Retreat Cost"
+    "Special Energy continuous modifier: no Retreat Cost"
    ],
    "source": "llm"
   },
@@ -6468,7 +6497,7 @@
    "status": "unsupported",
    "verdict": "unsupported",
    "missing": [
-    "Special Energy returning to hand when discarded by attached Pokemon's attack"
+    "Special Energy returns to hand when discarded by attached Pokémon's attack"
    ],
    "source": "llm"
   },

@@ -2,6 +2,7 @@
 import { motion } from "motion/react";
 import { useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { sfxLater } from "@/client/audio/sfx";
 
 /**
  * Two halves split off the pile, swing out and riffle back in (`passes` times).
@@ -92,9 +93,10 @@ export function BoardRiffle({ delay, mine }: { delay: number; mine: boolean }) {
     // that window. A Web Animation rather than state, so it lines up with the riffle even when
     // the main thread is busy.
     const away = pile.animate([{ opacity: 0 }, { opacity: 0 }], { duration: BOARD_RIFFLE_S * 1000, delay: delay * 1000 });
+    const sound = sfxLater("shuffle", delay * 1000 + 150);
     // Fixed boxes don't follow a scroll: drop the layer once the riffle is over.
     const done = setTimeout(() => setBox(null), (delay + BOARD_RIFFLE_S + 0.1) * 1000);
-    return () => { clearTimeout(done); away.cancel(); };
+    return () => { clearTimeout(done); away.cancel(); sound(); };
   }, [delay]);
 
   return (

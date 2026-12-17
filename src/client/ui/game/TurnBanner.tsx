@@ -4,6 +4,8 @@
  * starts, before that turn's draw (the draw's card flight waits for it).
  */
 import { motion, useReducedMotion } from "motion/react";
+import { useEffect } from "react";
+import { sfxLater } from "@/client/audio/sfx";
 
 /** How long the banner is up; the board holds actions for this long. */
 export const BANNER_MS = 1300;
@@ -13,6 +15,7 @@ export const BANNER_DRAW_MS = 1000;
 export function TurnBanner({ mine, name, turn }: { mine: boolean; name: string; turn: number }) {
   const reduce = useReducedMotion();
   const color = mine ? "#F5C443" : "#7DD3FC";
+  useEffect(() => sfxLater(mine ? "turnMine" : "turnOpp", 0), [mine]);
   return (
     <motion.div aria-live="polite" role="status"
       className="pointer-events-none fixed inset-x-0 top-1/2 z-[60] flex -translate-y-1/2 justify-center overflow-hidden py-5"

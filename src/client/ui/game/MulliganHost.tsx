@@ -21,6 +21,7 @@ import type { LogEntry } from "@/client/net/room-client";
 import type { PlayerId, PlayerView } from "@/engine";
 import { CardFace } from "./CardFace";
 import { Riffle } from "./Riffle";
+import { sfx } from "@/client/audio/sfx";
 
 export interface OpeningBatch {
   /** Version of the update that dealt the opening hands. */
@@ -91,14 +92,14 @@ export function MulliganHost({ batch, v, names, onDealt, onDone }: {
   useEffect(() => { cb.current = { onDealt, onDone, review: theirs.length > 0 }; });
   useEffect(() => {
     let at = 0;
-    const t = segs.map((s, k) => { const id = setTimeout(() => setI(k), at); at += s.ms; return id; });
+    const t = segs.map((s, k) => { const id = setTimeout(() => { setI(k); segSound(s, batch.dealt); }, at); at += s.ms; return id; });
     t.push(setTimeout(() => {
       cb.current.onDealt();
       if (cb.current.review) setI(segs.length);
       else cb.current.onDone();
     }, at));
     return () => t.forEach(clearTimeout);
-  }, [segs]);
+  }, [segs, batch.dealt]);
 
   const seg: Seg = segs[i] ?? { phase: "review", ms: 0 };
 
@@ -115,6 +116,17 @@ export function MulliganHost({ batch, v, names, onDealt, onDone }: {
       </AnimatePresence>
     </motion.div>
   );
+}
+
+/** Each step of the opening's sound: the hand turning up, going back, the riffle, every card dealt. */
+function segSound(s: Seg, dealt: [number, number]) {
+  if (s.phase === "show") sfx("draw");
+  else if (s.phase === "gather") sfx("discard");
+  else if (s.phase === "shuffle") sfx("shuffle");
+  else if (s.phase === "deal") {
+    const n = Math.max(...dealt);
+    for (let k = 0; k < 2 * n; k++) if (dealt[k % 2] > k >> 1) sfx("deal", { delay: k * DEAL_STEP * 1000 });
+  }
 }
 
 /** Where things sit in the overlay (top, as a share of its height): each player has their own deck. */

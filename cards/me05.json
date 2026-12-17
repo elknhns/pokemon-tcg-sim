@@ -1471,6 +1471,14 @@
       "kind": "trigger",
       "on": "evolvedInto",
       "optional": true,
+      "cond": {
+       "has": {
+        "pokemon": "myAll",
+        "filter": {
+         "damaged": true
+        }
+       }
+      },
       "steps": [
        {
         "op": "choose",
@@ -1483,7 +1491,7 @@
         },
         "min": 1,
         "max": 1,
-        "label": "Sembuhkan Pokémon yang mana?"
+        "label": "Pilih 1 Pokémon-mu untuk disembuhkan sepenuhnya"
        },
        {
         "op": "heal",
@@ -1519,7 +1527,7 @@
     ],
     "l3": [],
     "rendered": [
-     "Ability Enriching Melody: When you play this Pokémon from your hand to evolve 1 of your Pokémon during your turn, you may use this Ability. Choose 1 Pokémon that has damage counters on it among your Pokémon. Heal 999 damage from the chosen Pokémon that has damage counters on it.",
+     "Ability Enriching Melody: When you play this Pokémon from your hand to evolve 1 of your Pokémon during your turn and there is at least 1 Pokémon that has damage counters on it among your Pokémon, you may use this Ability. Choose 1 Pokémon that has damage counters on it among your Pokémon. Heal all damage from the chosen Pokémon that has damage counters on it.",
      "Attack 1: This attack does 120 damage."
     ]
    }
@@ -1948,7 +1956,7 @@
    },
    "verdict": "partial",
    "missing": [
-    "check a specific named Special Energy (Voltaic Lightning Energy) attached to this Pokemon"
+    "check a specific named Special Energy (Voltaic Lightning Energy) attached to this Pokémon"
    ],
    "source": "llm",
    "verify": {
@@ -3140,30 +3148,21 @@
         "amount": 100
        },
        {
-        "op": "if",
-        "cond": {
-         "benchCount": "opp",
-         "gte": 1
+        "op": "choose",
+        "as": "t",
+        "from": {
+         "pokemon": "oppBench"
         },
-        "then": [
-         {
-          "op": "choose",
-          "as": "t",
-          "from": {
-           "pokemon": "oppBench"
-          },
-          "min": 1,
-          "max": 1,
-          "label": "Pilih 1 Pokémon di Bangku lawan"
-         },
-         {
-          "op": "placeCounters",
-          "target": {
-           "var": "t"
-          },
-          "n": 5
-         }
-        ]
+        "min": 1,
+        "max": 1,
+        "label": "Pilih 1 Pokémon di Bangku lawan"
+       },
+       {
+        "op": "placeCounters",
+        "target": {
+         "var": "t"
+        },
+        "n": 5
        }
       ]
      }
@@ -3171,7 +3170,7 @@
    },
    "verdict": "partial",
    "missing": [
-    "survive Knock Out with remaining HP 10 on heads"
+    "survive Knock Out on a coin flip heads (remaining HP 10)"
    ],
    "source": "llm",
    "verify": {
@@ -3184,7 +3183,7 @@
     ],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 100 damage. If your opponent has at least 1 Benched Pokémon: Choose 1 of your opponent's Benched Pokémon. Put 5 damage counters on the chosen Benched Pokémon."
+     "Attack 1: This attack does 100 damage. Choose 1 of your opponent's Benched Pokémon. Put 5 damage counters on the chosen Benched Pokémon."
     ]
    }
   },
@@ -3865,7 +3864,7 @@
    "status": "unsupported",
    "verdict": "unsupported",
    "missing": [
-    "target Pokémon that has any Special Energy attached"
+    "filter Pokémon that have any Special Energy attached"
    ],
    "source": "llm"
   },
@@ -6137,7 +6136,7 @@
     ],
     "l3": [],
     "rendered": [
-     "Trainer: You can play this card only if any of your Pokémon were Knocked Out during your opponent's last turn. Choose 1 Pokémon with Energy attached among your opponent's Pokémon. Choose 1 Energy attached to the chosen Pokémon with Energy attached. Discard the chosen Energy."
+     "Trainer: You can play this card only if any of your Pokémon were Knocked Out by damage from an attack during your opponent's last turn. Choose 1 Pokémon with Energy attached among your opponent's Pokémon. Choose 1 Energy attached to the chosen Pokémon with Energy attached. Discard the chosen Energy."
     ]
    }
   },
@@ -6158,9 +6157,9 @@
    "status": "unsupported",
    "verdict": "unsupported",
    "missing": [
-    "Tool trigger when attached Pokémon takes damage threshold from Mega Evolution ex",
-    "place damage counters on attacker",
-    "discard Tool after trigger"
+    "trigger on damage threshold taken from attack",
+    "filter attacker is a Mega Evolution Pokémon ex",
+    "place damage counters on the Attacking Pokémon and discard only if counters placed"
    ],
    "source": "llm"
   },
@@ -6180,7 +6179,7 @@
    "status": "unsupported",
    "verdict": "unsupported",
    "missing": [
-    "Special Energy prevents damage to its Pokémon while on Bench"
+    "Special Energy continuous modifier: prevent damage to attached Pokémon while on Bench"
    ],
    "source": "llm"
   },
@@ -6200,7 +6199,7 @@
    "status": "unsupported",
    "verdict": "unsupported",
    "missing": [
-    "Special Energy damage boost for attached Pokémon"
+    "Special Energy continuous modifier: damage boost for attached Pokémon"
    ],
    "source": "llm"
   },

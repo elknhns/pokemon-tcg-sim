@@ -17,6 +17,7 @@ import { idName, nameOf, RulesText, textOf } from "../card-text";
 import { CardFace } from "./CardFace";
 import { findMon } from "./CardZoom";
 import { monData } from "./model";
+import { sfxLater } from "@/client/audio/sfx";
 
 /** How long an Ability's spotlight holds the effect back: longer for the opponent, who needs it to follow. */
 export const spotMs = (mine: boolean) => (mine ? 1100 : 1600);
@@ -53,12 +54,15 @@ const SHADE = "fixed inset-0 z-[60] flex flex-col items-center justify-center ga
  * Up for `ms`, on a CSS animation (`spot-life`) that ends it: it starts when it's first painted, so a page
  * that stalls right after the move still shows it in full (a timer from mount would cut it short).
  */
-export function AbilitySpot({ v, pokemon, name, mine, who, ms, note, onSkip, onEnd }: {
+export function AbilitySpot({ v, pokemon, name, tool, mine, who, ms, note, onSkip, onEnd }: {
   v: PlayerView; pokemon: string; name: string; mine: boolean; who: string; ms: number;
+  /** A Pokémon Tool's own effect (its card key), shown instead of the Pokémon's Ability. */
+  tool?: string;
   /** The Ability did nothing, and why ("tidak ada kartu yang bisa diambil di deck"). */
   note?: string;
   onSkip: () => void; onEnd: () => void;
 }) {
+  useEffect(() => sfxLater("ability", 0), []);
   const mon = findMon(v, pokemon);
   if (!mon) return null;
   const top = mon.stack.at(-1);
@@ -67,8 +71,13 @@ export function AbilitySpot({ v, pokemon, name, mine, who, ms, note, onSkip, onE
   return (
     <div role="status" aria-live="polite" onClick={onSkip} className={SHADE} style={{ animation: `spot-life ${ms}ms both` }}
       onAnimationEnd={(e) => { if (e.target === e.currentTarget && e.animationName === "spot-life") onEnd(); }}>
-      <SpotCard cardKey={key} tag="Kemampuan" name={ab ? nameOf(ab) : idName(name)} text={ab ? textOf(ab) : undefined}
-        caption={`${mine ? "Kamu" : who} memakai Kemampuan`} />
+      {tool ? (() => {
+        const c = card(tool);
+        return <SpotCard cardKey={tool} tag="Alat" name={c.nameId} text={c.category === "Trainer" ? textOf(c) : undefined} caption="Alat aktif" />;
+      })() : (
+        <SpotCard cardKey={key} tag="Kemampuan" name={ab ? nameOf(ab) : idName(name)} text={ab ? textOf(ab) : undefined}
+          caption={`${mine ? "Kamu" : who} memakai Kemampuan`} />
+      )}
       {note && (
         <motion.span className="rounded-lg border border-amber-300/60 bg-[#1A1404]/90 px-3 py-1.5 text-center text-sm font-semibold text-amber-100"
           initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }}>

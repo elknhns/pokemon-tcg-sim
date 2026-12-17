@@ -68,6 +68,8 @@ export interface TrainerData extends CardBase {
   effect: string;
   /** Official Indonesian rules text. */
   effectId?: string;
+  /** Attacks printed on a Pokémon Tool (Technical Machines): the Pokémon it's attached to can use them. */
+  attacks?: AttackData[];
 }
 
 export interface EnergyData extends CardBase {

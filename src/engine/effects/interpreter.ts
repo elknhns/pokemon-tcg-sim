@@ -145,8 +145,11 @@ export function optionsFor(env: Env, src: Source): { options: string[]; zone: Zo
     const mons = typeof src.attachedTo === "string"
       ? monsIn(s, self, src.attachedTo, env.thisId)
       : (env.frame?.vars[src.attachedTo.var] ?? []).map((id) => findAnywhere(s, id)).filter((m): m is InPlay => !!m);
-    const energy = mons.flatMap((m) => m.energy).filter((e) => !src.energy || provides(s, e).includes(src.energy));
-    return { options: energy, zone: "energy" };
+    const special = (e: string) => { const c = card(s.cards[e].key); return c.category === "Energy" && c.energyType === "Special"; };
+    const energy = src.tools === true ? [] : mons.flatMap((m) => m.energy)
+      .filter((e) => (!src.energy || provides(s, e).includes(src.energy)) && (!src.special || special(e)));
+    const tools = src.tools ? mons.flatMap((m) => (m.tool ? [m.tool] : [])) : [];
+    return { options: [...tools, ...energy], zone: "energy" };
   }
   if ("rareCandyBasic" in src) return { options: rareCandyBasics(s, self).map((m) => m.id), zone: "pokemon" };
   if ("rareCandyStage2For" in src) {

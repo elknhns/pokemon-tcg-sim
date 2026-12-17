@@ -1059,7 +1059,7 @@
    },
    "verdict": "partial",
    "missing": [
-    "shuffle a Pokémon and all attached cards into the deck"
+    "shuffle a chosen Pokémon and all attached cards into the deck"
    ],
    "source": "llm",
    "verify": {

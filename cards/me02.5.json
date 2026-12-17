@@ -7613,7 +7613,6 @@
    "missing": [
     "survive a Knock Out from attack damage on a coin flip with 10 HP remaining"
    ],
-   "note": "Tenacious Body ability not scripted",
    "source": "llm",
    "verify": {
     "l0": [],

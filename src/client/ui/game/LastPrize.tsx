@@ -5,6 +5,8 @@
  * result comes up.
  */
 import { motion } from "motion/react";
+import { useEffect } from "react";
+import { sfxLater } from "@/client/audio/sfx";
 import type { LogEntry } from "@/client/net/room-client";
 import type { PlayerId } from "@/engine";
 import { CardFace } from "./CardFace";
@@ -38,6 +40,7 @@ export const lastPrizeMs = (n: number) => Math.round((ENTER + STAGGER * Math.max
 
 export function LastPrize({ b, mine, name }: { b: LastPrizeBatch; mine: boolean; name: string }) {
   const many = b.keys.length > 1;
+  useEffect(() => sfxLater("lastPrize", 0), []);
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }}
       className="pointer-events-none fixed inset-0 z-[65] flex bg-[#060914]/60 p-4" role="status" aria-live="polite">

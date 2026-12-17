@@ -10,6 +10,7 @@ import { useRouter } from "next/navigation";
 import { useState, useSyncExternalStore } from "react";
 import { savedName, saveName } from "@/client/net/room-client";
 import { AccountButton } from "@/client/ui/AccountButton";
+import { SoundButton } from "@/client/audio/SoundSettings";
 import { CoinFace } from "@/client/ui/lobby/CoinFace";
 import { DECK_META } from "@/client/ui/lobby/deck-meta";
 import { DECK_IDS } from "@/engine";
@@ -31,7 +32,7 @@ export default function Home() {
             <circle cx="14" cy="14" r="4" fill="#0B1020" stroke="#F5C443" strokeWidth="2.5" />
           </svg>
           <span className="font-[family-name:var(--font-dmg)] text-lg font-bold tracking-[.04em] md:text-xl">MEGA ARENA</span>
-          <span className="ml-auto"><AccountButton /></span>
+          <span className="ml-auto flex items-center gap-2"><SoundButton className="size-9 rounded-full bg-[#151B2E] ring-1 ring-[#2A3350] hover:ring-[#F5C443]/60" /><AccountButton /></span>
         </header>
 
         {/* Stacked (under ~1040px: 520 + 380 + gap no longer fit a row) everything centres; side by side it reads left. */}

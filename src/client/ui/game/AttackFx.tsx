@@ -17,6 +17,8 @@ import { tossMs } from "./CoinTossHost";
 import { monData } from "./model";
 import { StrikeSpot, TOOL_SPOT_MS } from "./AbilitySpot";
 import { shake } from "./shake";
+import { sfxLater } from "@/client/audio/sfx";
+import { hitStrength } from "@/client/audio/events";
 
 /** From the effect's start to the hit. */
 export const IMPACT_MS = 380;
@@ -36,6 +38,9 @@ export interface AttackBatch {
    * beat after the hit: the card that does it lights up on Pokémon `from`, then `target` takes a plain hit.
    */
   counters: { target: string; from: string; card: string; ability?: string }[];
+  /** The attack's biggest hit, and whether any hit a Weakness (the hit's sound). */
+  amount: number;
+  weak: boolean;
 }
 
 /** After the attack's hit, before the card striking back lights up. */
@@ -72,15 +77,20 @@ export function attackBatch(log: LogEntry[], version: number): AttackBatch | nul
   if (!mon) return null;
   const targets: string[] = [];
   const counters: AttackBatch["counters"] = [];
+  let amount = 0, weak = false;
   for (const { e } of here.slice(ai + 1)) {
     if (e.t === "turnEnd") break; // checkups between turns aren't the attack's
     if (e.t !== "damage" || e.amount <= 0 || e.confusion) continue;
     if (e.source) counters.push({ target: e.target, from: e.source.from, card: e.source.card, ...(e.source.ability ? { ability: e.source.ability } : {}) });
-    else if (!targets.includes(e.target)) targets.push(e.target);
+    else {
+      if (!targets.includes(e.target)) targets.push(e.target);
+      amount = Math.max(amount, e.amount);
+      weak ||= e.weak;
+    }
   }
   if (!targets.length) return null;
   const flips = here.filter((x) => x.e.t === "coin" && x.e.player === a.player).length;
-  return { at: version, from: a.pokemon, type: monData(view, mon).types[0] ?? "Colorless", targets, delay: flips ? tossMs(flips) : 0, counters };
+  return { at: version, from: a.pokemon, type: monData(view, mon).types[0] ?? "Colorless", targets, delay: flips ? tossMs(flips) : 0, counters, amount, weak };
 }
 
 type Impact = "burst" | "splash" | "rings" | "claw" | "void" | "bolt" | "star";
@@ -127,7 +137,13 @@ export function AttackFx({ b }: { b: AttackBatch }) {
     });
     // The board jolts with the hit.
     const jolt = setTimeout(() => shake("hard"), b.delay + IMPACT_MS);
-    return () => { cancelAnimationFrame(id); clearTimeout(jolt); };
+    // Its sound: the shot flying, the hit (as hard as the damage), and any card striking back.
+    const sounds = [
+      sfxLater("launch", b.delay),
+      sfxLater("hit", b.delay + IMPACT_MS, { k: hitStrength(b.amount), weak: b.weak }),
+      ...(b.counters.length ? [sfxLater("ability", b.delay + IMPACT_MS + COUNTER_LEAD_MS), sfxLater("hit", counterHitMs(b), { k: 0.8 })] : []),
+    ];
+    return () => { cancelAnimationFrame(id); clearTimeout(jolt); sounds.forEach((f) => f()); };
   }, [b]);
   if (!geo || reduce) return null;
   const st = STYLE[b.type];

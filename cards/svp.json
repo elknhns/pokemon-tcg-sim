@@ -1552,12 +1552,83 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "filter Pokémon that have an Ability"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "abilities": [
+     {
+      "name": "Freezing Shroud",
+      "kind": "trigger",
+      "on": "checkup",
+      "steps": [
+       {
+        "op": "select",
+        "as": "mine",
+        "from": {
+         "pokemon": "myAll",
+         "filter": {
+          "hasAbility": true,
+          "notName": "Froslass"
+         }
+        }
+       },
+       {
+        "op": "forEach",
+        "in": {
+         "var": "mine"
+        },
+        "as": "t",
+        "do": [
+         {
+          "op": "placeCounters",
+          "target": {
+           "var": "t"
+          },
+          "n": 1
+         }
+        ]
+       },
+       {
+        "op": "select",
+        "as": "theirs",
+        "from": {
+         "pokemon": "oppAll",
+         "filter": {
+          "hasAbility": true,
+          "notName": "Froslass"
+         }
+        }
+       },
+       {
+        "op": "forEach",
+        "in": {
+         "var": "theirs"
+        },
+        "as": "u",
+        "do": [
+         {
+          "op": "placeCounters",
+          "target": {
+           "var": "u"
+          },
+          "n": 1
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Ability Freezing Shroud: During Pokémon Checkup. Take every one Pokémon except any Froslass that has an Ability among your Pokémon. For each of Pokémon except any Froslass that has an Ability among your Pokémon: Put 1 damage counters on that Pokémon. Take every one Pokémon except any Froslass that has an Ability among your opponent's Pokémon. For each of Pokémon except any Froslass that has an Ability among your opponent's Pokémon: Put 1 damage counters on that Pokémon."
+    ]
+   }
   },
   {
    "id": "svp-118",
@@ -4712,7 +4783,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: Choose up to 1 Basic Grass Energy from your hand. If there is at least 1 of the chosen Basic Grass Energy: Choose 1 of your Benched Pokémon. Attach the chosen Basic Grass Energy to the chosen Benched Pokémon. Heal 9999 damage from the chosen Benched Pokémon."
+     "Attack 1: Choose up to 1 Basic Grass Energy from your hand. If there is at least 1 of the chosen Basic Grass Energy: Choose 1 of your Benched Pokémon. Attach the chosen Basic Grass Energy to the chosen Benched Pokémon. Heal all damage from the chosen Benched Pokémon."
     ]
    }
   },
