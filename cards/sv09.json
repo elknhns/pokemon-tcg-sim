@@ -1561,8 +1561,43 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
+    "abilities": [
+     {
+      "name": "Magma Surge",
+      "kind": "trigger",
+      "on": "checkup",
+      "steps": [
+       {
+        "op": "select",
+        "as": "b",
+        "from": {
+         "pokemon": "oppAll",
+         "filter": {
+          "condition": "Burned"
+         }
+        }
+       },
+       {
+        "op": "forEach",
+        "in": {
+         "var": "b"
+        },
+        "as": "t",
+        "do": [
+         {
+          "op": "placeCounters",
+          "target": {
+           "var": "t"
+          },
+          "n": 3
+         }
+        ]
+       }
+      ]
+     }
+    ],
     "attacks": {
      "0": {
       "steps": [
@@ -1572,13 +1607,12 @@
        },
        {
         "op": "flip",
-        "as": "h",
-        "count": 1
+        "as": "f"
        },
        {
         "op": "if",
         "cond": {
-         "heads": "h",
+         "heads": "f",
          "gte": 1
         },
         "then": [
@@ -1593,20 +1627,15 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "Pokemon Checkup effect: extra damage counters on opponent's Burned Pokémon"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"3\" from the text is not in the render",
-     "no script for ability Magma Surge"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Ability Magma Surge: During Pokémon Checkup. Take every one Pokémon that is Burned among your opponent's Pokémon. For each of Pokémon that is Burned among your opponent's Pokémon: Put 3 damage counters on that Pokémon.",
      "Attack 1: This attack does 90 damage. Flip a coin. If heads: Your opponent's Active Pokémon is now Burned."
     ]
    }
@@ -3566,35 +3595,46 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
       "steps": [
        {
+        "op": "discardTools",
+        "from": "oppActive",
+        "as": "tools"
+       },
+       {
         "op": "mainDamage",
         "amount": 30
+       },
+       {
+        "op": "if",
+        "cond": {
+         "varNotEmpty": "tools"
+        },
+        "then": [
+         {
+          "op": "condition",
+          "target": "oppActive",
+          "condition": "Paralyzed"
+         }
+        ]
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "discard Pokémon Tools from opponent's Active Pokémon",
-    "paralyze only if a Tool was discarded"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "text mentions discard, render doesn't",
-     "text mentions Paralyzed, render doesn't"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 30 damage."
+     "Attack 1: Discard all Pokémon Tools attached to your opponent's Active Pokémon. This attack does 30 damage. If there is at least 1 of the discarded Pokémon Tools: Your opponent's Active Pokémon is now Paralyzed."
     ]
    }
   },
@@ -11152,8 +11192,8 @@
    "status": "unsupported",
    "verdict": "unsupported",
    "missing": [
-    "discard Pokémon Tool from a Pokémon",
-    "discard Special Energy from a Pokémon"
+    "choose a single Pokémon Tool attached to a Pokémon",
+    "discard Special Energy from a chosen Pokémon"
    ],
    "source": "llm"
   },

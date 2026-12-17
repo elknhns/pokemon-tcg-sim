@@ -5,7 +5,7 @@
  * resumed later, even after the server restarts.
  */
 
-import type { EnergyType } from "@/data/card-data";
+import type { CardTag, EnergyType } from "@/data/card-data";
 import type { SpecialCondition } from "../types";
 
 // ---------------------------------------------------------------- filters
@@ -35,6 +35,14 @@ export interface Filter {
   name?: string | string[];
   /** The card's English name contains this, e.g. "Team Rocket's", "Hop's", "Rotom". */
   nameHas?: string;
+  /** A printed tag: "Tera" Pokémon, "Ancient" / "Future" cards, or "V" (Pokémon V, VSTAR, VMAX). */
+  tag?: CardTag | "V";
+  /** In-play only: affected by a Special Condition (true = any). */
+  condition?: SpecialCondition | true;
+  /** In-play only: has a Pokémon Tool attached. */
+  hasTool?: boolean;
+  /** In-play only: evolved during this turn (true), or evolved this turn from a Pokémon with this name. */
+  evolvedThisTurn?: true | string;
 }
 
 // -------------------------------------------------------------- selectors
@@ -88,7 +96,9 @@ export type Amount =
   | { flipsUntilTails: true }
   /** The number of heads stored by a `flip` step. */
   | { heads: string }
-  | { ifThen: Cond; then: Amount; else: Amount };
+  | { ifThen: Cond; then: Amount; else: Amount }
+  /** The current Retreat Cost of the first Pokémon in scope (e.g. oppActive), after effects. */
+  | { retreatCost: PokemonScope };
 
 // ------------------------------------------------------------- conditions
 
@@ -162,6 +172,13 @@ export type Step =
   | { op: "placeCounters"; target: "this" | { var: string }; n: Amount }
   | { op: "moveCounters"; from: { var: string }; to: { var: string }; n: Amount }
   | { op: "heal"; target: "this" | { var: string }; amount: number }
+  /** "… recovers from all Special Conditions" (or only `conditions`). */
+  | { op: "cure"; target: "this" | "oppActive" | { var: string }; conditions?: SpecialCondition[] }
+  /**
+   * Discard the Pokémon Tools attached to the target(s): "this", a scope ("oppActive", "oppAll", …)
+   * or every Pokémon in a var. The discarded Tool cards go to vars[as] (to check "if you discarded a Tool").
+   */
+  | { op: "discardTools"; from: PokemonScope | { var: string }; as?: string }
   | { op: "condition"; target: "this" | "oppActive" | { var: string }; condition: SpecialCondition }
   /** Swap my Active with the chosen Benched Pokémon (var) → used by Switch, Sky Transport, Pecharunt. */
   | { op: "switchActive"; with: { var: string } }
@@ -225,6 +242,8 @@ export type Modifier =
   | { mod: "itemLock"; tools: boolean }
   /** "Prevent all effects of attacks used by your opponent's Pokémon done to this Pokémon." Damage is not an effect. */
   | { mod: "preventAttackEffects" }
+  /** "This Pokémon can't be affected by Special Conditions" (or only by `conditions`); it recovers from them at once. */
+  | { mod: "immuneConditions"; conditions?: SpecialCondition[] }
   /** When this Pokémon (Active, matching filter) is damaged by an opponent's attack. */
   | { mod: "counterOnDamaged"; counters: number; filter?: Filter }
   /**
@@ -280,6 +299,8 @@ export interface AbilityDef {
 export interface AttackDef {
   /** Full replacement of the attack's resolution. Default: [{ op: "mainDamage", amount: printed }]. */
   steps: Step[];
+  /** "You can use this attack during your first turn even if you go first." */
+  firstTurn?: boolean;
 }
 
 export interface CardScript {

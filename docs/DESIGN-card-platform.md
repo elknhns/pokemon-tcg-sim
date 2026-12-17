@@ -352,3 +352,19 @@ Belum / berikutnya:
 - Cetakan Indonesia yang belum cocok (6%): cetak ulang yang cetakan Inggrisnya ada di set mark G (sv01–sv04.5) yang belum di-ingest: Iono, Nest Ball, Earthen Vessel, Professor's Research, Jet Energy, dan Pokémon SV8a; reprint kartu lama di MA6; kartu khusus Asia di MA7 dan promo. Perlu ingest + draft set itu.
 - Deck tersimpan yang memakai kartu non-Indonesia sekarang ditandai "kartu tidak tersedia" di builder dan ditolak room.
 
+
+### 13.12 Status C5 gelombang 2 (2026-12-18) ✅
+
+Backlog kini diukur pada kartu **cetakan Indonesia** (isi pack; `pool -- report` punya bagian "Printed in Indonesia" dengan backlog-nya sendiri, dan `pool -- redraft` hanya memilih kartu cetakan Indonesia). Primitif:
+
+- **Tag tercetak**: `CardData.tags` (`Tera` / `Ancient` / `Future`). TCGdex tidak memuatnya: `cards/tags.json` (189 cetakan, dari subtype pokemontcg.io, kunci = id cetakan TCGdex) diterapkan saat `loadAll` ke setiap cetakan dengan fid yang sama; tag tidak masuk `rulesFingerprint`, jadi fid tidak berubah. `Filter.tag` (+ `"V"` = nama berakhiran V/VSTAR/VMAX/V-UNION). Prompt drafter menampilkan tag di kepala kartu.
+- **Aturan Tera** di engine (`attackAmount`): Pokémon Tera di Bangku tidak menerima damage serangan dari pemain mana pun. Berlaku langsung untuk kartu Tera yang sudah `verified` (Dragapult ex, Ogerpon, …).
+- **Filter in-play**: `condition` (kondisi khusus tertentu / apa saja), `hasTool`, `evolvedThisTurn` (true / nama Pokémon asal).
+- **Amount** `retreatCost` (biaya mundur saat ini, setelah efek).
+- **Step** `cure` (pulih dari kondisi khusus) dan `discardTools` (dari scope atau var; `as` menyimpan Tool yang dibuang).
+- **Modifier** `immuneConditions` (tidak bisa terkena kondisi; yang sudah ada hilang saat Checkup).
+- **Serangan** `firstTurn: true` ("boleh dipakai di giliran pertama walau jalan duluan").
+
+Draft ulang 174 kartu (7 drafter Sonnet): 70 full → **+72 playable**. Pack `a915e1`: **1.471 kartu** (73% dari 2.004 kartu cetakan Indonesia; sebelumnya 1.399 / 70%). Standard keseluruhan 74%. Spot-review 8 kartu (Okidogi ex, Tapu Koko, Noivern, Slither Wing, N's Joltik, …) cocok dengan teksnya.
+
+Puncak backlog berikutnya (dari laporan drafter): trigger Tool (Berry, Bomb, Lucky Helmet, Survival Brace, Handheld Fan), Tool yang memberi serangan (TM), memilih Tool/Energi Spesial tertentu untuk dibuang, Fosil Kuno (Item dimainkan sebagai Pokémon), aturan giliran pertama lain (main kedua saja, Supporter di giliran pertama), counter Racun/Terbakar yang diubah, memilih satu kondisi khusus, modifier biaya mundur lawan, devolve.

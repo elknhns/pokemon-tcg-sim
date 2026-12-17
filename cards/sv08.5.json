@@ -318,7 +318,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 2
+    "retreat": 2,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "verified",
    "script": {
@@ -638,7 +641,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "missing"
   },
@@ -689,7 +695,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 2
+    "retreat": 2,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "verified",
    "script": {
@@ -947,7 +956,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "missing"
   },
@@ -1252,7 +1264,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 2
+    "retreat": 2,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "verified",
    "verdict": "full",
@@ -1511,7 +1526,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "drafted",
    "script": {
@@ -1615,7 +1633,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "missing"
   },
@@ -1663,7 +1684,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "verified",
    "script": {
@@ -1742,7 +1766,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 0
+    "retreat": 0,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "drafted",
    "script": {
@@ -1860,7 +1887,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 4
+    "retreat": 4,
+    "tags": [
+     "Future"
+    ]
    },
    "status": "missing"
   },
@@ -1917,7 +1947,10 @@
       "value": "-30"
      }
     ],
-    "retreat": 1
+    "retreat": 1,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "missing"
   },
@@ -2288,7 +2321,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 2
+    "retreat": 2,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "missing"
   },
@@ -2334,7 +2370,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "tags": [
+     "Ancient"
+    ]
    },
    "status": "missing"
   },
@@ -2473,7 +2512,10 @@
       "value": "-30"
      }
     ],
-    "retreat": 3
+    "retreat": 3,
+    "tags": [
+     "Future"
+    ]
    },
    "status": "missing"
   },
@@ -2892,7 +2934,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 3
+    "retreat": 3,
+    "tags": [
+     "Ancient"
+    ]
    },
    "status": "missing"
   },
@@ -2983,7 +3028,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "missing"
   },
@@ -3035,7 +3083,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 2
+    "retreat": 2,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "missing"
   },
@@ -3377,7 +3428,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 2
+    "retreat": 2,
+    "tags": [
+     "Ancient"
+    ]
    },
    "status": "missing"
   },
@@ -3796,7 +3850,10 @@
     ],
     "weaknesses": [],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "missing"
   },
@@ -3887,7 +3944,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "drafted",
    "script": {},
@@ -4039,22 +4099,33 @@
     ],
     "retreat": 2
    },
-   "status": "drafted",
-   "script": {},
-   "verdict": "partial",
-   "missing": [
-    "this Pokémon can't be Asleep"
-   ],
+   "status": "verified",
+   "script": {
+    "abilities": [
+     {
+      "name": "Insomnia",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "immuneConditions",
+        "conditions": [
+         "Asleep"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "text mentions Asleep, render doesn't",
-     "no script for ability Insomnia"
-    ],
+    "l2": [],
     "l3": [],
-    "rendered": []
+    "rendered": [
+     "Ability Insomnia: This Pokémon can't be Asleep."
+    ]
    }
   },
   {
@@ -4509,33 +4580,44 @@
     "resistances": [],
     "retreat": 4
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
       "steps": [
        {
         "op": "mainDamage",
-        "amount": 100
+        "amount": {
+         "plus": [
+          100,
+          {
+           "ifThen": {
+            "has": {
+             "pokemon": "oppActive",
+             "filter": {
+              "tag": "Tera"
+             }
+            }
+           },
+           "then": 230,
+           "else": 0
+          }
+         ]
+        }
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "Tera Pokémon check"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"230\" from the text is not in the render"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 100 damage."
+     "Attack 1: This attack does 100 + 230 if there is at least 1 Tera Pokémon among your opponent's Active Pokémon, otherwise 0 damage."
     ]
    }
   },
@@ -5007,7 +5089,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 2
+    "retreat": 2,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "missing"
   },
@@ -5231,7 +5316,10 @@
     "category": "Trainer",
     "trainerType": "Supporter",
     "aceSpec": false,
-    "effect": "Search your deck for 2 cards, shuffle your deck, then put those cards on top of it in any order."
+    "effect": "Search your deck for 2 cards, shuffle your deck, then put those cards on top of it in any order.",
+    "tags": [
+     "Future"
+    ]
    },
    "status": "missing"
   },
@@ -5263,7 +5351,10 @@
     "category": "Trainer",
     "trainerType": "Supporter",
     "aceSpec": false,
-    "effect": "Look at the top 6 cards of your deck and put 2 of them into your hand. Discard the other cards."
+    "effect": "Look at the top 6 cards of your deck and put 2 of them into your hand. Discard the other cards.",
+    "tags": [
+     "Ancient"
+    ]
    },
    "status": "missing"
   },
@@ -5353,8 +5444,8 @@
    "status": "unsupported",
    "verdict": "unsupported",
    "missing": [
-    "damage reduction only vs attacks from Pokémon of a given type",
-    "discard this Tool after it triggers"
+    "Tool: damage reduction vs attacks from Pokémon of a given type",
+    "discard Tool after it triggers"
    ],
    "source": "llm"
   },
@@ -5912,7 +6003,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 2
+    "retreat": 2,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "missing"
   },
@@ -5959,7 +6053,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "missing"
   },
@@ -6010,7 +6107,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 2
+    "retreat": 2,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "missing"
   },
@@ -6060,7 +6160,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 2
+    "retreat": 2,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "missing"
   },
@@ -6111,7 +6214,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "missing"
   },
@@ -6162,7 +6268,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 2
+    "retreat": 2,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "missing"
   },
@@ -6213,7 +6322,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "missing"
   },
@@ -6308,7 +6420,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "missing"
   },
@@ -6359,7 +6474,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 0
+    "retreat": 0,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "missing"
   },
@@ -6416,7 +6534,10 @@
       "value": "-30"
      }
     ],
-    "retreat": 1
+    "retreat": 1,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "missing"
   },
@@ -6468,7 +6589,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 2
+    "retreat": 2,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "missing"
   },
@@ -6520,7 +6644,10 @@
       "value": "-30"
      }
     ],
-    "retreat": 2
+    "retreat": 2,
+    "tags": [
+     "Future"
+    ]
    },
    "status": "missing"
   },
@@ -6567,7 +6694,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "missing"
   },
@@ -6619,7 +6749,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 2
+    "retreat": 2,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "missing"
   },
@@ -6709,7 +6842,10 @@
     ],
     "weaknesses": [],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "missing"
   },
@@ -6752,7 +6888,10 @@
     ],
     "weaknesses": [],
     "resistances": [],
-    "retreat": 3
+    "retreat": 3,
+    "tags": [
+     "Ancient"
+    ]
    },
    "status": "missing"
   },
@@ -6798,7 +6937,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "missing"
   },
@@ -6897,7 +7039,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 2
+    "retreat": 2,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "missing"
   },
@@ -7040,7 +7185,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "tags": [
+     "Future"
+    ]
    },
    "status": "missing"
   },
@@ -7087,7 +7235,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "missing"
   },
@@ -7134,7 +7285,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "tags": [
+     "Ancient"
+    ]
    },
    "status": "missing"
   },
@@ -7181,7 +7335,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "missing"
   },
@@ -7231,7 +7388,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 2
+    "retreat": 2,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "missing"
   }

@@ -605,7 +605,7 @@
    "status": "unsupported",
    "verdict": "unsupported",
    "missing": [
-    "evolve during the first turn or the turn played, conditional on a named Pokémon in play"
+    "evolve during the first turn or the turn it was played, conditional on a named Pokémon in play"
    ],
    "source": "llm"
   },
@@ -706,33 +706,44 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
       "steps": [
        {
         "op": "mainDamage",
-        "amount": 30
+        "amount": {
+         "plus": [
+          30,
+          {
+           "ifThen": {
+            "has": {
+             "pokemon": "oppActive",
+             "filter": {
+              "condition": true
+             }
+            }
+           },
+           "then": 120,
+           "else": 0
+          }
+         ]
+        }
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "condition: opponent's Active Pokémon is affected by a Special Condition"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"120\" from the text is not in the render"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 30 damage."
+     "Attack 1: This attack does 30 + 120 if there is at least 1 Pokémon that is affected by a Special Condition among your opponent's Active Pokémon, otherwise 0 damage."
     ]
    }
   },
@@ -935,11 +946,15 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
       "steps": [
+       {
+        "op": "discardTools",
+        "from": "oppActive"
+       },
        {
         "op": "mainDamage",
         "amount": 10
@@ -948,20 +963,15 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "discard Pokémon Tools from opponent's Active Pokémon"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "text mentions discard, render doesn't"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 10 damage."
+     "Attack 1: Discard all Pokémon Tools attached to your opponent's Active Pokémon. This attack does 10 damage."
     ]
    }
   },
@@ -3199,7 +3209,7 @@
    },
    "verdict": "partial",
    "missing": [
-    "attack first turn when going first",
+    "Ability: this Pokémon can attack during first turn when going first",
     "next-turn damage bonus for a specific attack"
    ],
    "source": "llm",
@@ -3595,7 +3605,7 @@
    "status": "unsupported",
    "verdict": "unsupported",
    "missing": [
-    "damage scaled by opponent's Active Pokémon Retreat Cost"
+    "subtract an amount from damage (damage reduced per Energy in opponent Retreat Cost)"
    ],
    "source": "llm"
   },
@@ -3950,34 +3960,44 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
       "steps": [
        {
         "op": "mainDamage",
-        "amount": 30
+        "amount": {
+         "plus": [
+          30,
+          {
+           "ifThen": {
+            "has": {
+             "pokemon": "oppActive",
+             "filter": {
+              "condition": "Poisoned"
+             }
+            }
+           },
+           "then": 60,
+           "else": 0
+          }
+         ]
+        }
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "check whether opponent's Active Pokémon has a Special Condition (Poisoned)"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"60\" from the text is not in the render",
-     "text mentions Poisoned, render doesn't"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 30 damage."
+     "Attack 1: This attack does 30 + 60 if there is at least 1 Pokémon that is Poisoned among your opponent's Active Pokémon, otherwise 0 damage."
     ]
    }
   },
@@ -4020,19 +4040,20 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "abilities": [
      {
       "name": "Poison Point",
       "kind": "trigger",
       "on": "damagedByAttack",
+      "cond": {
+       "thisIs": "active"
+      },
       "steps": [
        {
         "op": "condition",
-        "target": {
-         "var": "attacker"
-        },
+        "target": "oppActive",
         "condition": "Poisoned"
        }
       ]
@@ -4043,16 +4064,29 @@
       "steps": [
        {
         "op": "mainDamage",
-        "amount": 90
+        "amount": {
+         "plus": [
+          90,
+          {
+           "ifThen": {
+            "has": {
+             "pokemon": "oppActive",
+             "filter": {
+              "condition": "Poisoned"
+             }
+            }
+           },
+           "then": 90,
+           "else": 0
+          }
+         ]
+        }
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "check whether opponent's Active Pokémon has a Special Condition (Poisoned)"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -4060,8 +4094,8 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Ability Poison Point: If this Pokémon is in the Active Spot and is damaged by an attack from your opponent's Pokémon. The Attacking Pokémon is now Poisoned.",
-     "Attack 1: This attack does 90 damage."
+     "Ability Poison Point: If this Pokémon is in the Active Spot and is damaged by an attack from your opponent's Pokémon and this Pokémon is in the Active Spot. Your opponent's Active Pokémon is now Poisoned.",
+     "Attack 1: This attack does 90 + 90 if there is at least 1 Pokémon that is Poisoned among your opponent's Active Pokémon, otherwise 0 damage."
     ]
    }
   },
@@ -4769,7 +4803,20 @@
       "steps": [
        {
         "op": "mainDamage",
-        "amount": 80
+        "amount": {
+         "plus": [
+          80,
+          {
+           "ifThen": {
+            "thisMatches": {
+             "hasTool": true
+            }
+           },
+           "then": 40,
+           "else": 0
+          }
+         ]
+        }
        }
       ]
      }
@@ -4777,21 +4824,19 @@
    },
    "verdict": "partial",
    "missing": [
-    "discard a Special Energy from opponent's Active Pokémon",
-    "check whether this Pokémon has a Pokémon Tool attached"
+    "choose and discard a Special Energy from a Pokémon"
    ],
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
     "l2": [
-     "\"40\" from the text is not in the render",
      "text mentions discard, render doesn't"
     ],
     "l3": [],
     "rendered": [
      "Attack 1: This attack does 20 damage.",
-     "Attack 2: This attack does 80 damage."
+     "Attack 2: This attack does 80 + 40 if this Pokémon has a Pokémon Tool attached, otherwise 0 damage."
     ]
    }
   },

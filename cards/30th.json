@@ -3517,12 +3517,30 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "recover from all Special Conditions"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "cure",
+        "target": "this"
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: This Pokémon recovers from all Special Conditions."
+    ]
+   }
   },
   {
    "id": "30th-047",
@@ -7347,12 +7365,23 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
+   "status": "drafted",
+   "verdict": "partial",
    "missing": [
-    "reduce Active Pokémon's Retreat Cost by a set amount from the Bench"
+    "reduce Active Pokémon's Retreat Cost from the Bench (passive affecting another Pokémon)"
    ],
-   "source": "llm"
+   "source": "llm",
+   "script": {},
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [
+     "text mentions Bench, render doesn't",
+     "no script for ability Nighttime Byway"
+    ],
+    "l3": [],
+    "rendered": []
+   }
   },
   {
    "id": "30th-097",
@@ -8136,13 +8165,60 @@
     ],
     "retreat": 2
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "check whether this Pokémon has a Pokémon Tool attached",
-    "attack can't be used again during next turn"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": {
+         "plus": [
+          20,
+          {
+           "ifThen": {
+            "thisMatches": {
+             "hasTool": true
+            }
+           },
+           "then": 40,
+           "else": 0
+          }
+         ]
+        }
+       }
+      ]
+     },
+     "1": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 120
+       },
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "cantAttack",
+         "duration": "myNextTurn",
+         "attack": "Slashing Strike"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: This attack does 20 + 40 if this Pokémon has a Pokémon Tool attached, otherwise 0 damage.",
+     "Attack 2: This attack does 120 damage. During your next turn, this Pokémon can't use Slashing Strike."
+    ]
+   }
   },
   {
    "id": "30th-107",
@@ -8195,9 +8271,21 @@
     ],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "discardTools",
+        "from": "oppActive"
+       },
+       {
+        "op": "mainDamage",
+        "amount": 20
+       }
+      ]
+     },
      "1": {
       "steps": [
        {
@@ -8216,19 +8304,15 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "discard Pokémon Tools from opponent's Active Pokémon"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Fend Off"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Attack 1: Discard all Pokémon Tools attached to your opponent's Active Pokémon. This attack does 20 damage.",
      "Attack 2: This attack does 100 damage. During your opponent's next turn, this Pokémon takes 50 less damage from attacks (after applying Weakness and Resistance)."
     ]
    }
@@ -9024,8 +9108,27 @@
     "resistances": [],
     "retreat": 4
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
+    "abilities": [
+     {
+      "name": "Good Sleep",
+      "kind": "trigger",
+      "on": "checkup",
+      "cond": {
+       "thisMatches": {
+        "condition": "Asleep"
+       }
+      },
+      "steps": [
+       {
+        "op": "heal",
+        "target": "this",
+        "amount": 999
+       }
+      ]
+     }
+    ],
     "attacks": {
      "0": {
       "steps": [
@@ -9042,20 +9145,15 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "check whether this Pokémon is still Asleep at Pokémon Checkup"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "text mentions heal, render doesn't",
-     "no script for ability Good Sleep"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Ability Good Sleep: During Pokémon Checkup and this Pokémon is Asleep. Heal all damage from this Pokémon.",
      "Attack 1: This attack does 130 damage. This Pokémon is now Asleep."
     ]
    }

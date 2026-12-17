@@ -983,7 +983,7 @@
     "resistances": [],
     "retreat": 0
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -994,28 +994,32 @@
         "from": {
          "pokemon": "oppBench",
          "filter": {
-          "ex": true
+          "anyOf": [
+           {
+            "ex": true
+           },
+           {
+            "tag": "V"
+           }
+          ]
          }
         },
         "min": 1,
         "max": 1,
-        "label": "Pilih 1 Pokémon ex di Bangku lawan"
+        "label": "Pilih Pokémon ex atau V di Bangku lawan"
        },
        {
-        "op": "benchDamage",
-        "targets": {
+        "op": "mainDamage",
+        "amount": 60,
+        "target": {
          "var": "t"
-        },
-        "amount": 60
+        }
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "Pokémon V filter"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -1023,7 +1027,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: Choose 1 Pokémon ex among your opponent's Benched Pokémon. This attack also does 60 damage to the chosen Pokémon ex. (Don't apply Weakness and Resistance for Benched Pokémon.)"
+     "Attack 1: Choose 1 Pokémon ex or Pokémon V among your opponent's Benched Pokémon. This attack does 60 damage to the chosen Pokémon ex or Pokémon V."
     ]
    }
   },
@@ -1849,7 +1853,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "tags": [
+     "Future"
+    ]
    },
    "status": "missing"
   },
@@ -2053,12 +2060,46 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "condition: opponent's Active Pokémon has a Special Condition (Burned)"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": {
+         "plus": [
+          10,
+          {
+           "ifThen": {
+            "has": {
+             "pokemon": "oppActive",
+             "filter": {
+              "condition": "Burned"
+             }
+            }
+           },
+           "then": 40,
+           "else": 0
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: This attack does 10 + 40 if there is at least 1 Pokémon that is Burned among your opponent's Active Pokémon, otherwise 0 damage."
+    ]
+   }
   },
   {
    "id": "sv05-029",
@@ -2703,7 +2744,7 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -2714,23 +2755,40 @@
         "condition": "Burned"
        }
       ]
+     },
+     "1": {
+      "steps": [
+       {
+        "op": "if",
+        "cond": {
+         "has": {
+          "pokemon": "oppActive",
+          "filter": {
+           "condition": "Burned"
+          }
+         }
+        },
+        "then": [
+         {
+          "op": "mainDamage",
+          "amount": 180
+         }
+        ]
+       }
+      ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "condition: opponent's Active Pokémon isn't Burned (attack does nothing)"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Charring Breath"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: Your opponent's Active Pokémon is now Burned."
+     "Attack 1: Your opponent's Active Pokémon is now Burned.",
+     "Attack 2: If there is at least 1 Pokémon that is Burned among your opponent's Active Pokémon: This attack does 180 damage."
     ]
    }
   },
@@ -2779,7 +2837,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 2
+    "retreat": 2,
+    "tags": [
+     "Ancient"
+    ]
    },
    "status": "missing"
   },
@@ -3635,7 +3696,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "tags": [
+     "Ancient"
+    ]
    },
    "status": "missing"
   },
@@ -4451,7 +4515,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "verified",
    "script": {
@@ -4582,9 +4649,12 @@
      }
     ],
     "resistances": [],
-    "retreat": 3
+    "retreat": 3,
+    "tags": [
+     "Future"
+    ]
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -4595,12 +4665,12 @@
        },
        {
         "op": "flip",
-        "as": "c"
+        "as": "h"
        },
        {
         "op": "if",
         "cond": {
-         "heads": "c",
+         "heads": "h",
          "gte": 1
         },
         "then": [
@@ -4625,7 +4695,14 @@
             "has": {
              "pokemon": "oppActive",
              "filter": {
-              "ex": true
+              "anyOf": [
+               {
+                "ex": true
+               },
+               {
+                "tag": "V"
+               }
+              ]
              }
             }
            },
@@ -4639,11 +4716,7 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "Pokémon V filter"
-   ],
-   "note": "Superalloy Hands bonus covers only Pokémon ex.",
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -4652,7 +4725,7 @@
     "l3": [],
     "rendered": [
      "Attack 1: This attack does 30 damage. Flip a coin. If heads: Your opponent's Active Pokémon is now Paralyzed.",
-     "Attack 2: This attack does 80 + 80 if there is at least 1 Pokémon ex among your opponent's Active Pokémon, otherwise 0 damage."
+     "Attack 2: This attack does 80 + 80 if there is at least 1 Pokémon ex or Pokémon V among your opponent's Active Pokémon, otherwise 0 damage."
     ]
    }
   },
@@ -4701,7 +4774,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 3
+    "retreat": 3,
+    "tags": [
+     "Future"
+    ]
    },
    "status": "missing"
   },
@@ -5860,14 +5936,51 @@
       "value": "-30"
      }
     ],
-    "retreat": 1
+    "retreat": 1,
+    "tags": [
+     "Ancient"
+    ]
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "Ancient Pokémon filter"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "choose",
+        "as": "t",
+        "from": {
+         "pokemon": "myBench",
+         "filter": {
+          "tag": "Ancient"
+         }
+        },
+        "min": 1,
+        "max": 1,
+        "label": "Pilih Pokémon Ancient di Bangku untuk disembuhkan"
+       },
+       {
+        "op": "heal",
+        "target": {
+         "var": "t"
+        },
+        "amount": 100
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: Choose 1 Ancient Pokémon among your Benched Pokémon. Heal 100 damage from the chosen Ancient Pokémon."
+    ]
+   }
   },
   {
    "id": "sv05-078",
@@ -5911,7 +6024,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "tags": [
+     "Ancient"
+    ]
    },
    "status": "missing"
   },
@@ -5959,7 +6075,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 2
+    "retreat": 2,
+    "tags": [
+     "Future"
+    ]
    },
    "status": "verified",
    "script": {
@@ -6064,15 +6183,29 @@
      }
     ],
     "resistances": [],
-    "retreat": 2
+    "retreat": 2,
+    "tags": [
+     "Future"
+    ]
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
+   "status": "drafted",
+   "verdict": "partial",
    "missing": [
-    "look at top cards and put them back in any order",
-    "track Future Supporter played this turn"
+    "look at top cards of deck and put them back in any order",
+    "track Future Supporter played from hand this turn"
    ],
-   "source": "llm"
+   "source": "llm",
+   "script": {},
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [
+     "no script for attack Calculation",
+     "no script for attack Majestic Sword"
+    ],
+    "l3": [],
+    "rendered": []
+   }
   },
   {
    "id": "sv05-081",
@@ -6122,7 +6255,10 @@
       "value": "-30"
      }
     ],
-    "retreat": 2
+    "retreat": 2,
+    "tags": [
+     "Future"
+    ]
    },
    "status": "missing"
   },
@@ -6263,7 +6399,7 @@
    "status": "unsupported",
    "verdict": "unsupported",
    "missing": [
-    "evolved Pokémon can use attacks of previous Evolutions"
+    "evolved Pokémon can use attacks of their previous Evolutions"
    ],
    "source": "llm"
   },
@@ -6565,19 +6701,19 @@
     "resistances": [],
     "retreat": 4
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
       "steps": [
        {
         "op": "flip",
-        "as": "c"
+        "as": "h"
        },
        {
         "op": "if",
         "cond": {
-         "heads": "c",
+         "heads": "h",
          "gte": 1
         },
         "then": [
@@ -6604,7 +6740,14 @@
             "has": {
              "pokemon": "oppActive",
              "filter": {
-              "ex": true
+              "anyOf": [
+               {
+                "ex": true
+               },
+               {
+                "tag": "V"
+               }
+              ]
              }
             }
            },
@@ -6618,11 +6761,7 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "Pokémon V filter"
-   ],
-   "note": "Fighting Fist bonus covers only Pokémon ex.",
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -6631,7 +6770,7 @@
     "l3": [],
     "rendered": [
      "Attack 1: Flip a coin. If heads: During your opponent's next turn, prevent all damage done to this Pokémon by attacks.",
-     "Attack 2: This attack does 120 + 120 if there is at least 1 Pokémon ex among your opponent's Active Pokémon, otherwise 0 damage."
+     "Attack 2: This attack does 120 + 120 if there is at least 1 Pokémon ex or Pokémon V among your opponent's Active Pokémon, otherwise 0 damage."
     ]
    }
   },
@@ -7235,7 +7374,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 4
+    "retreat": 4,
+    "tags": [
+     "Ancient"
+    ]
    },
    "status": "verified",
    "script": {
@@ -7323,7 +7465,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 3
+    "retreat": 3,
+    "tags": [
+     "Ancient"
+    ]
    },
    "status": "drafted",
    "script": {
@@ -7331,11 +7476,21 @@
      "0": {
       "steps": [
        {
-        "op": "move",
-        "cards": {
+        "op": "choose",
+        "as": "c",
+        "from": {
          "zone": "deckTop",
          "who": "opp",
          "count": 1
+        },
+        "min": 1,
+        "max": 1,
+        "label": "Buang kartu teratas deck lawan"
+       },
+       {
+        "op": "move",
+        "cards": {
+         "var": "c"
         },
         "to": "discard"
        }
@@ -7345,9 +7500,8 @@
    },
    "verdict": "partial",
    "missing": [
-    "track Ancient Supporter played from hand this turn"
+    "track Ancient Supporter played from hand this turn (discard 3 more cards)"
    ],
-   "note": "Script only discards the single top card.",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -7357,7 +7511,7 @@
     ],
     "l3": [],
     "rendered": [
-     "Attack 1: Discard cards from the top 1 cards of your opponent's deck."
+     "Attack 1: Choose 1 cards from the top 1 cards of your opponent's deck. Discard the chosen cards."
     ]
    }
   },
@@ -7403,7 +7557,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 2
+    "retreat": 2,
+    "tags": [
+     "Ancient"
+    ]
    },
    "status": "drafted",
    "verdict": "partial",
@@ -7483,7 +7640,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 3
+    "retreat": 3,
+    "tags": [
+     "Future"
+    ]
    },
    "status": "missing"
   },
@@ -8220,7 +8380,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 2
+    "retreat": 2,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "drafted",
    "script": {
@@ -8314,14 +8477,57 @@
      }
     ],
     "resistances": [],
-    "retreat": 2
+    "retreat": 2,
+    "tags": [
+     "Ancient"
+    ]
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "count Ancient cards in discard pile (Ancient tag filter)"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "select",
+        "as": "a",
+        "from": {
+         "zone": "discard",
+         "filter": {
+          "tag": "Ancient"
+         }
+        }
+       },
+       {
+        "op": "mainDamage",
+        "amount": {
+         "plus": [
+          70,
+          {
+           "times": [
+            10,
+            {
+             "count": "a"
+            }
+           ]
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: Take every one Ancient card from your discard pile. This attack does 70 + 10 × the number of Ancient card from your discard pile damage."
+    ]
+   }
   },
   {
    "id": "sv05-110",
@@ -9024,7 +9230,10 @@
       "value": "-30"
      }
     ],
-    "retreat": 2
+    "retreat": 2,
+    "tags": [
+     "Future"
+    ]
    },
    "status": "drafted",
    "script": {
@@ -9043,7 +9252,7 @@
         },
         "min": 1,
         "max": 1,
-        "label": "Pindahkan 1 Energi dari Pokémon ini"
+        "label": "Pilih 1 Energi dari Pokémon ini"
        },
        {
         "op": "choose",
@@ -9053,7 +9262,7 @@
         },
         "min": 1,
         "max": 1,
-        "label": "Pindahkan ke Pokémon Bangku yang mana?"
+        "label": "Pindahkan ke Pokémon di Bangku yang mana?"
        },
        {
         "op": "attach",
@@ -9070,7 +9279,7 @@
    },
    "verdict": "partial",
    "missing": [
-    "type change while a specific Tool is attached"
+    "ability: type change while a specific Tool is attached"
    ],
    "source": "llm",
    "verify": {
@@ -9125,7 +9334,10 @@
     ],
     "weaknesses": [],
     "resistances": [],
-    "retreat": 2
+    "retreat": 2,
+    "tags": [
+     "Ancient"
+    ]
    },
    "status": "missing"
   },
@@ -9170,7 +9382,10 @@
     ],
     "weaknesses": [],
     "resistances": [],
-    "retreat": 2
+    "retreat": 2,
+    "tags": [
+     "Ancient"
+    ]
    },
    "status": "verified",
    "script": {
@@ -9268,7 +9483,10 @@
     ],
     "weaknesses": [],
     "resistances": [],
-    "retreat": 2
+    "retreat": 2,
+    "tags": [
+     "Future"
+    ]
    },
    "status": "missing"
   },
@@ -9313,7 +9531,10 @@
     ],
     "weaknesses": [],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "tags": [
+     "Future"
+    ]
    },
    "status": "verified",
    "script": {
@@ -9412,7 +9633,10 @@
     ],
     "weaknesses": [],
     "resistances": [],
-    "retreat": 3
+    "retreat": 3,
+    "tags": [
+     "Ancient"
+    ]
    },
    "status": "missing"
   },
@@ -10509,7 +10733,7 @@
    "status": "unsupported",
    "verdict": "unsupported",
    "missing": [
-    "discard Pokémon Tools attached to opponent's Pokémon"
+    "choose and discard up to N individual Pokémon Tools from opponent's Pokémon"
    ],
    "source": "llm"
   },
@@ -10699,7 +10923,10 @@
       "value": "-30"
      }
     ],
-    "retreat": 2
+    "retreat": 2,
+    "tags": [
+     "Future"
+    ]
    },
    "status": "verified",
    "script": {
@@ -10744,14 +10971,38 @@
     "category": "Trainer",
     "trainerType": "Item",
     "aceSpec": true,
-    "effect": "Draw a card for each of your Ancient Pokémon in play."
+    "effect": "Draw a card for each of your Ancient Pokémon in play.",
+    "tags": [
+     "Ancient"
+    ]
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "count Ancient Pokémon in play (Ancient tag filter)"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "trainer": {
+     "steps": [
+      {
+       "op": "draw",
+       "n": {
+        "countPokemon": "myAll",
+        "filter": {
+         "tag": "Ancient"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Trainer: Draw the number of Ancient card among your Pokémon cards."
+    ]
+   }
   },
   {
    "id": "sv05-142",
@@ -10863,7 +11114,10 @@
     "category": "Trainer",
     "trainerType": "Supporter",
     "aceSpec": false,
-    "effect": "Search your deck for 2 cards, shuffle your deck, then put those cards on top of it in any order."
+    "effect": "Search your deck for 2 cards, shuffle your deck, then put those cards on top of it in any order.",
+    "tags": [
+     "Future"
+    ]
    },
    "status": "verified",
    "verdict": "full",
@@ -10989,7 +11243,10 @@
     "category": "Trainer",
     "trainerType": "Supporter",
     "aceSpec": false,
-    "effect": "Look at the top 6 cards of your deck and put 2 of them into your hand. Discard the other cards."
+    "effect": "Look at the top 6 cards of your deck and put 2 of them into your hand. Discard the other cards.",
+    "tags": [
+     "Ancient"
+    ]
    },
    "status": "verified",
    "script": {
@@ -11124,9 +11381,9 @@
    "status": "unsupported",
    "verdict": "unsupported",
    "missing": [
-    "Tool trigger when attached Pokemon is Knocked Out",
-    "condition on exact Retreat Cost",
-    "move Basic Energy from KO'd Pokemon to Benched Pokemon any way"
+    "Tool trigger when the attached Pokémon is Knocked Out",
+    "condition on exact Retreat Cost of the attached Pokémon",
+    "move Basic Energy from a Knocked Out Pokémon to Benched Pokémon any way"
    ],
    "source": "llm"
   },
@@ -11294,9 +11551,8 @@
    "status": "unsupported",
    "verdict": "unsupported",
    "missing": [
-    "Stadium effect during Pokemon Checkup",
-    "extra damage counters on Poisoned Pokemon",
-    "non-Darkness Pokemon filter"
+    "Stadium effect during Pokémon Checkup",
+    "extra Poison damage counters during Checkup"
    ],
    "source": "llm"
   },
@@ -11329,14 +11585,73 @@
     "category": "Trainer",
     "trainerType": "Item",
     "aceSpec": true,
-    "effect": "Attach a Basic Energy card from your discard pile to each of your Future Pokémon."
+    "effect": "Attach a Basic Energy card from your discard pile to each of your Future Pokémon.",
+    "tags": [
+     "Future"
+    ]
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "Future Pokemon tag filter"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "trainer": {
+     "steps": [
+      {
+       "op": "select",
+       "as": "fut",
+       "from": {
+        "pokemon": "myAll",
+        "filter": {
+         "tag": "Future"
+        }
+       }
+      },
+      {
+       "op": "forEach",
+       "in": {
+        "var": "fut"
+       },
+       "as": "t",
+       "do": [
+        {
+         "op": "choose",
+         "as": "e",
+         "from": {
+          "zone": "discard",
+          "filter": {
+           "basicEnergy": true
+          }
+         },
+         "min": 1,
+         "max": 1,
+         "label": "Pilih 1 Energi Dasar dari tumpukan buang untuk Pokémon ini",
+         "about": {
+          "var": "t"
+         }
+        },
+        {
+         "op": "attach",
+         "cards": {
+          "var": "e"
+         },
+         "to": {
+          "var": "t"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Trainer: Take every one Future Pokémon among your Pokémon. For each of Future Pokémon among your Pokémon: Choose 1 Basic Energy from your discard pile. Attach the chosen Basic Energy to that Pokémon."
+    ]
+   }
   },
   {
    "id": "sv05-159",
@@ -12543,7 +12858,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "tags": [
+     "Future"
+    ]
    },
    "status": "missing"
   },
@@ -12642,7 +12960,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 2
+    "retreat": 2,
+    "tags": [
+     "Ancient"
+    ]
    },
    "status": "missing"
   },
@@ -12689,7 +13010,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "tags": [
+     "Ancient"
+    ]
    },
    "status": "missing"
   },
@@ -12738,7 +13062,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "missing"
   },
@@ -12790,7 +13117,10 @@
       "value": "-30"
      }
     ],
-    "retreat": 2
+    "retreat": 2,
+    "tags": [
+     "Future"
+    ]
    },
    "status": "missing"
   },
@@ -12840,7 +13170,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 3
+    "retreat": 3,
+    "tags": [
+     "Future"
+    ]
    },
    "status": "missing"
   },
@@ -12935,7 +13268,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 2
+    "retreat": 2,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "missing"
   },
@@ -13033,7 +13369,10 @@
     ],
     "weaknesses": [],
     "resistances": [],
-    "retreat": 3
+    "retreat": 3,
+    "tags": [
+     "Ancient"
+    ]
    },
    "status": "missing"
   },
@@ -13065,7 +13404,10 @@
     "category": "Trainer",
     "trainerType": "Supporter",
     "aceSpec": false,
-    "effect": "Search your deck for 2 cards, shuffle your deck, then put those cards on top of it in any order."
+    "effect": "Search your deck for 2 cards, shuffle your deck, then put those cards on top of it in any order.",
+    "tags": [
+     "Future"
+    ]
    },
    "status": "missing"
   },
@@ -13097,7 +13439,10 @@
     "category": "Trainer",
     "trainerType": "Supporter",
     "aceSpec": false,
-    "effect": "Look at the top 6 cards of your deck and put 2 of them into your hand. Discard the other cards."
+    "effect": "Look at the top 6 cards of your deck and put 2 of them into your hand. Discard the other cards.",
+    "tags": [
+     "Ancient"
+    ]
    },
    "status": "missing"
   },
@@ -13176,7 +13521,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "tags": [
+     "Future"
+    ]
    },
    "status": "missing"
   },
@@ -13225,7 +13573,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 2
+    "retreat": 2,
+    "tags": [
+     "Ancient"
+    ]
    },
    "status": "missing"
   },
@@ -13272,7 +13623,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "tags": [
+     "Ancient"
+    ]
    },
    "status": "missing"
   },
@@ -13324,7 +13678,10 @@
       "value": "-30"
      }
     ],
-    "retreat": 2
+    "retreat": 2,
+    "tags": [
+     "Future"
+    ]
    },
    "status": "missing"
   },
@@ -13374,7 +13731,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 3
+    "retreat": 3,
+    "tags": [
+     "Future"
+    ]
    },
    "status": "missing"
   },
@@ -13417,7 +13777,10 @@
     ],
     "weaknesses": [],
     "resistances": [],
-    "retreat": 3
+    "retreat": 3,
+    "tags": [
+     "Ancient"
+    ]
    },
    "status": "missing"
   },
@@ -13528,7 +13891,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "tags": [
+     "Future"
+    ]
    },
    "status": "missing"
   },
@@ -13577,7 +13943,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 2
+    "retreat": 2,
+    "tags": [
+     "Ancient"
+    ]
    },
    "status": "missing"
   },
@@ -13624,7 +13993,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "tags": [
+     "Ancient"
+    ]
    },
    "status": "missing"
   },
@@ -13676,7 +14048,10 @@
       "value": "-30"
      }
     ],
-    "retreat": 2
+    "retreat": 2,
+    "tags": [
+     "Future"
+    ]
    },
    "status": "missing"
   },
@@ -13726,7 +14101,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 3
+    "retreat": 3,
+    "tags": [
+     "Future"
+    ]
    },
    "status": "missing"
   },
@@ -13769,7 +14147,10 @@
     ],
     "weaknesses": [],
     "resistances": [],
-    "retreat": 3
+    "retreat": 3,
+    "tags": [
+     "Ancient"
+    ]
    },
    "status": "missing"
   }

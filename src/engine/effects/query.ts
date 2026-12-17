@@ -8,7 +8,7 @@ import type { CardData, EnergyType, PokemonData } from "@/data/card-data";
 import { allCards, card, energyProvides, isEnergy, isPokemon } from "../catalog";
 import { inPlay, topCard, type Ctx } from "../core";
 import { flipCoin } from "../rng";
-import { other, type DamagePart, type Frame, type GameState, type InPlay, type PlayerId } from "../types";
+import { other, type DamagePart, type Frame, type GameState, type InPlay, type PlayerId, type SpecialCondition } from "../types";
 import { SCRIPTS } from "./cards";
 import type { AbilityDef, Amount, CardScript, CardSource, Cond, Filter, Modifier, PokemonScope, PokemonSource, Who } from "./types";
 
@@ -20,6 +20,7 @@ export function matchData(c: CardData, f: Filter): boolean {
   if (f.category && c.category !== f.category) return false;
   if (f.name !== undefined && !(typeof f.name === "string" ? [f.name] : f.name).includes(c.nameEn)) return false;
   if (f.nameHas !== undefined && !c.nameEn.includes(f.nameHas)) return false;
+  if (f.tag !== undefined && !(f.tag === "V" ? POKEMON_V.test(c.nameEn) : c.tags?.includes(f.tag))) return false;
   if (f.stage || f.type || f.maxHp !== undefined || f.ruleBox !== undefined || f.ex !== undefined || f.mega !== undefined) {
     if (!isPokemon(c)) return false;
     if (f.stage === "Evolution" ? c.stage === "Basic" : f.stage && c.stage !== f.stage) return false;
@@ -38,6 +39,9 @@ export function matchData(c: CardData, f: Filter): boolean {
   return true;
 }
 
+/** Pokémon V, VSTAR, VMAX and V-UNION: the name ends in the suffix (none are in H/I/J, but effects still name them). */
+const POKEMON_V = / (V|VSTAR|VMAX|V-UNION)$/;
+
 export const matchCard = (s: GameState, uid: string, f: Filter = {}) => matchData(card(s.cards[uid].key), f);
 
 export function provides(s: GameState, energyUid: string): EnergyType[] {
@@ -53,6 +57,12 @@ export function matchMon(s: GameState, mon: InPlay, f: Filter = {}): boolean {
     if (typeof f.hasEnergy === "string" && !mon.energy.some((e) => provides(s, e).includes(f.hasEnergy as EnergyType))) return false;
   }
   if (f.damaged !== undefined && (mon.damage > 0) !== f.damaged) return false;
+  if (f.condition !== undefined && !(f.condition === true ? mon.conditions.length > 0 : mon.conditions.includes(f.condition))) return false;
+  if (f.hasTool !== undefined && !!mon.tool !== f.hasTool) return false;
+  if (f.evolvedThisTurn !== undefined) {
+    if (mon.stack.length < 2 || mon.evolvedTurn !== s.turn) return false;
+    if (typeof f.evolvedThisTurn === "string" && card(s.cards[mon.stack[mon.stack.length - 2]].key).nameEn !== f.evolvedThisTurn) return false;
+  }
   return true;
 }
 
@@ -246,6 +256,11 @@ export const mustFlipToAttack = (s: GameState, mon: InPlay) =>
  * `mon`: a "prevent all damage and effects" shield from its own attack, or a
  * card that prevents effects of attacks. Only the opponent's attacks.
  */
+/** Special Conditions this Pokémon can't be affected by (an `immuneConditions` modifier). */
+export function immuneTo(s: GameState, mon: InPlay, c: SpecialCondition): boolean {
+  return modsOf(s, mon).some((m) => m.mod === "immuneConditions" && (!m.conditions || m.conditions.includes(c)));
+}
+
 export function attackEffectsBlocked(s: GameState, attackerOwner: PlayerId, mon: InPlay): boolean {
   if (ownerOfMon(s, mon) === attackerOwner) return false;
   if (s.effects.some((e) => e.kind === "damageShield" && e.effects && e.mon === mon.id && e.turn === s.turn)) return true;
@@ -390,6 +405,10 @@ export function evalAmount(env: Env, a: Amount): number {
       .filter((e) => !a.energy || provides(s, e).includes(a.energy)).length;
   }
   if ("prizesTaken" in a) return 6 - s.players[whoIs(self, a.prizesTaken)].prizes.length;
+  if ("retreatCost" in a) {
+    const m = monsIn(s, self, a.retreatCost, env.thisId)[0];
+    return m ? retreatCost(s, ownerOfMon(s, m), m) : 0;
+  }
   if ("flipsUntilTails" in a) {
     let heads = 0;
     for (;;) {

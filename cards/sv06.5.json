@@ -650,23 +650,28 @@
      }
     ],
     "resistances": [],
-    "retreat": 2
+    "retreat": 2,
+    "tags": [
+     "Future"
+    ]
    },
    "script": {
     "attacks": {
-     "0": {
-      "steps": [
-       {
-        "op": "mainDamage",
-        "amount": 30
-       }
-      ]
-     },
      "1": {
       "steps": [
        {
         "op": "mainDamage",
         "amount": 120
+       },
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "damageShield",
+         "from": {
+          "tag": "Ancient"
+         },
+         "duration": "oppNextTurn"
+        }
        }
       ]
      }
@@ -675,19 +680,17 @@
    "source": "llm",
    "verdict": "partial",
    "missing": [
-    "heal equal to damage dealt",
-    "prevent damage from Ancient Pokémon next turn"
+    "heal equal to damage dealt to opponent's Active Pokémon"
    ],
    "verify": {
     "l0": [],
     "l1": [],
     "l2": [
-     "text mentions heal, render doesn't"
+     "no script for attack Suction"
     ],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 30 damage.",
-     "Attack 2: This attack does 120 damage."
+     "Attack 2: This attack does 120 damage. During your opponent's next turn, prevent all damage done to this Pokémon by attacks from your opponent's Ancient Pokémon."
     ]
    },
    "status": "drafted"
@@ -1103,7 +1106,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "tags": [
+     "Tera"
+    ]
    },
    "script": {
     "attacks": {
@@ -2131,10 +2137,35 @@
      }
     ],
     "resistances": [],
-    "retreat": 3
+    "retreat": 3,
+    "tags": [
+     "Ancient"
+    ]
    },
    "script": {
     "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": {
+         "plus": [
+          20,
+          {
+           "ifThen": {
+            "inPlay": "opp",
+            "filter": {
+             "tag": "Future"
+            }
+           },
+           "then": 120,
+           "else": 0
+          }
+         ]
+        }
+       }
+      ]
+     },
      "1": {
       "steps": [
        {
@@ -2163,23 +2194,18 @@
     }
    },
    "source": "llm",
-   "verdict": "partial",
-   "missing": [
-    "Future Pokémon filter"
-   ],
-   "note": "Iron Smasher (attack 0) not scripted: needs Future Pokémon check.",
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Iron Smasher"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Attack 1: This attack does 20 + 120 if your opponent has Future Pokémon in play, otherwise 0 damage.",
      "Attack 2: This attack does 130 damage. Choose 2 Energy attached to this Pokémon. Discard the chosen Energy."
     ]
    },
-   "status": "drafted"
+   "status": "verified"
   },
   {
    "id": "sv06.5-027",
@@ -2425,7 +2451,7 @@
    "source": "llm",
    "verdict": "partial",
    "missing": [
-    "condition: played a named Supporter this turn",
+    "condition: played a named Supporter from hand this turn",
     "extra damage counters from Poison during Checkup"
    ],
    "verify": {
@@ -2641,12 +2667,46 @@
     "retreat": 1
    },
    "source": "llm",
-   "verdict": "partial",
-   "missing": [
-    "Pokémon V filter"
-   ],
-   "note": "Attack 0 counts ex and V; V cannot be filtered, so it is not scripted.",
-   "status": "unsupported"
+   "verdict": "full",
+   "status": "verified",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": {
+         "times": [
+          60,
+          {
+           "countPokemon": "oppAll",
+           "filter": {
+            "anyOf": [
+             {
+              "ex": true
+             },
+             {
+              "tag": "V"
+             }
+            ]
+           }
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: This attack does 60 × the number of Pokémon ex or card V among your opponent's Pokémon damage."
+    ]
+   }
   },
   {
    "id": "sv06.5-033",
@@ -3025,27 +3085,43 @@
         ]
        }
       ]
+     },
+     "1": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": {
+         "plus": [
+          130,
+          {
+           "ifThen": {
+            "thisMatches": {
+             "condition": "Poisoned"
+            }
+           },
+           "then": 130,
+           "else": 0
+          }
+         ]
+        }
+       }
+      ]
      }
     }
    },
    "source": "llm",
-   "verdict": "partial",
-   "missing": [
-    "condition: this Pokémon has a Special Condition"
-   ],
-   "note": "Chain-Crazed bonus not scripted.",
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Chain-Crazed"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: Choose up to 2 Basic Darkness Energy from your deck. Attach the chosen Basic Darkness Energy to this Pokémon. Shuffle your deck. If there is at least 1 of the chosen Basic Darkness Energy: This Pokémon is now Poisoned."
+     "Attack 1: Choose up to 2 Basic Darkness Energy from your deck. Attach the chosen Basic Darkness Energy to this Pokémon. Shuffle your deck. If there is at least 1 of the chosen Basic Darkness Energy: This Pokémon is now Poisoned.",
+     "Attack 2: This attack does 130 + 130 if this Pokémon is Poisoned, otherwise 0 damage."
     ]
    },
-   "status": "drafted"
+   "status": "verified"
   },
   {
    "id": "sv06.5-037",
@@ -4345,11 +4421,32 @@
     "effect": "Attacks used by the Poisoned Pokémon this card is attached to do 40 more damage to your opponent's Active Pokémon (before applying Weakness and Resistance)."
    },
    "source": "llm",
-   "verdict": "unsupported",
-   "missing": [
-    "damage boost conditional on this Pokémon being Poisoned"
-   ],
-   "status": "unsupported"
+   "verdict": "full",
+   "status": "verified",
+   "script": {
+    "tool": {
+     "modifiers": [
+      {
+       "mod": "damageDealt",
+       "amount": 40,
+       "if": {
+        "thisMatches": {
+         "condition": "Poisoned"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Tool: The Pokémon this card is attached to: this Pokémon's attacks do 40 more damage to your opponent's Active Pokémon (before applying Weakness and Resistance) as long as this Pokémon is Poisoned."
+    ]
+   }
   },
   {
    "id": "sv06.5-056",
@@ -4532,7 +4629,7 @@
      "steps": [
       {
        "op": "choose",
-       "as": "t",
+       "as": "p",
        "from": {
         "pokemon": "myAll",
         "filter": {
@@ -4546,9 +4643,9 @@
       {
        "op": "forEach",
        "in": {
-        "var": "t"
+        "var": "p"
        },
-       "as": "p",
+       "as": "t",
        "do": [
         {
          "op": "choose",
@@ -4563,7 +4660,7 @@
          "max": 1,
          "label": "Pilih 1 Energi Kegelapan Dasar untuk Pokémon ini",
          "about": {
-          "var": "p"
+          "var": "t"
          }
         },
         {
@@ -4572,7 +4669,7 @@
           "var": "e"
          },
          "to": {
-          "var": "p"
+          "var": "t"
          }
         }
        ]
@@ -4586,7 +4683,7 @@
    "source": "llm",
    "verdict": "partial",
    "missing": [
-    "conditional on Energy having been attached to the Active Pokémon in this way (Poison it)"
+    "check whether Energy was attached to the Active Pokémon in this way (then Poison it)"
    ],
    "verify": {
     "l0": [],
@@ -4713,7 +4810,8 @@
    "source": "llm",
    "verdict": "unsupported",
    "missing": [
-    "end-of-turn trigger from a Tool (attach Energy from discard after attack)"
+    "end-of-turn trigger from a Pokémon Tool",
+    "attach Energy from discard after attack"
    ],
    "status": "unsupported"
   },
@@ -5550,7 +5648,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "missing"
   },

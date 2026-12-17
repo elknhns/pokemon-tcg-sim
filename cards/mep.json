@@ -6507,12 +6507,34 @@
     ],
     "retreat": 2
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "can't be affected by a Special Condition (Confused)"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "abilities": [
+     {
+      "name": "Dopey Face",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "immuneConditions",
+        "conditions": [
+         "Confused"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Ability Dopey Face: This Pokémon can't be Confused."
+    ]
+   }
   },
   {
    "id": "mep-087",

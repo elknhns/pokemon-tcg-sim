@@ -1832,9 +1832,30 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "if",
+        "cond": {
+         "has": {
+          "pokemon": "oppActive",
+          "filter": {
+           "condition": "Burned"
+          }
+         }
+        },
+        "then": [
+         {
+          "op": "mainDamage",
+          "amount": 110
+         }
+        ]
+       }
+      ]
+     },
      "1": {
       "steps": [
        {
@@ -1849,7 +1870,7 @@
         },
         "min": 2,
         "max": 2,
-        "label": "Buang 2 Energi dari Pokémon ini"
+        "label": "Buang 2 Energi"
        },
        {
         "op": "move",
@@ -1862,19 +1883,15 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "check whether the opponent's Active Pokémon has a Special Condition (Burned)"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Roasting Burn"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Attack 1: If there is at least 1 Pokémon that is Burned among your opponent's Active Pokémon: This attack does 110 damage.",
      "Attack 2: This attack does 170 damage. Choose 2 Energy attached to this Pokémon. Discard the chosen Energy."
     ]
    }
@@ -2373,7 +2390,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 0
+    "retreat": 0,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "missing"
   },
@@ -3876,7 +3896,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "missing"
   },
@@ -4519,10 +4542,11 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
+      "firstTurn": true,
       "steps": [
        {
         "op": "move",
@@ -4551,7 +4575,7 @@
         },
         "min": 2,
         "max": 2,
-        "label": "Buang 2 Energi dari Pokémon ini"
+        "label": "Buang 2 Energi"
        },
        {
         "op": "move",
@@ -4564,10 +4588,7 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "attack usable on first turn when going first"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -4575,7 +4596,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: Discard cards from your hand. Draw 5 cards.",
+     "Attack 1: You can use this attack during your first turn even if you go first. Discard cards from your hand. Draw 5 cards.",
      "Attack 2: This attack does 130 damage. Choose 2 Energy attached to this Pokémon. Discard the chosen Energy."
     ]
    }
@@ -4892,7 +4913,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "verified",
    "script": {
@@ -5717,7 +5741,7 @@
     ],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -5725,27 +5749,59 @@
        {
         "op": "mainDamage",
         "amount": 60
+       },
+       {
+        "op": "if",
+        "cond": {
+         "all": [
+          {
+           "has": {
+            "pokemon": "oppActive",
+            "filter": {
+             "condition": true
+            }
+           }
+          },
+          {
+           "has": {
+            "pokemon": "oppBench"
+           }
+          }
+         ]
+        },
+        "then": [
+         {
+          "op": "choose",
+          "as": "t",
+          "from": {
+           "pokemon": "oppBench"
+          },
+          "min": 1,
+          "max": 1,
+          "label": "Pilih 1 Pokémon di Bangku lawan"
+         },
+         {
+          "op": "placeCounters",
+          "target": {
+           "var": "t"
+          },
+          "n": 6
+         }
+        ]
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "condition: opponent's Active Pokémon is affected by a Special Condition"
-   ],
-   "note": "conditional counters on Benched Pokémon omitted",
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"6\" from the text is not in the render",
-     "text mentions Bench, render doesn't"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 60 damage."
+     "Attack 1: This attack does 60 damage. If there is at least 1 Pokémon that is affected by a Special Condition among your opponent's Active Pokémon and there is at least 1 of your opponent's Benched Pokémon: Choose 1 of your opponent's Benched Pokémon. Put 6 damage counters on the chosen Benched Pokémon."
     ]
    }
   },
@@ -6050,11 +6106,8 @@
     ],
     "retreat": 1
    },
-   "status": "drafted",
-   "verdict": "partial",
-   "missing": [
-    "count Pokémon Tool cards attached to your Pokémon"
-   ],
+   "status": "verified",
+   "verdict": "full",
    "source": "llm",
    "script": {
     "attacks": {
@@ -6067,7 +6120,6 @@
          "zone": "deck",
          "filter": {
           "category": "Pokemon",
-          "stage": "Basic",
           "nameHas": "Rotom"
          }
         },
@@ -6088,19 +6140,35 @@
         "op": "shuffleDeck"
        }
       ]
+     },
+     "1": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": {
+         "times": [
+          30,
+          {
+           "countPokemon": "myAll",
+           "filter": {
+            "hasTool": true
+           }
+          }
+         ]
+        }
+       }
+      ]
      }
     }
    },
-   "note": "Gadget Show omitted",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Gadget Show"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: Choose up to (the open spaces on your Bench) Basic Pokémon that has \"Rotom\" in its name from your deck. Put the chosen Basic Pokémon that has \"Rotom\" in its name onto your Bench. Shuffle your deck."
+     "Attack 1: Choose up to (the open spaces on your Bench) Pokémon that has \"Rotom\" in its name from your deck. Put the chosen Pokémon that has \"Rotom\" in its name onto your Bench. Shuffle your deck.",
+     "Attack 2: This attack does 30 × the number of card that has a Pokémon Tool attached among your Pokémon damage."
     ]
    }
   },
@@ -7938,7 +8006,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 2
+    "retreat": 2,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "verified",
    "script": {
@@ -10417,7 +10488,7 @@
     "resistances": [],
     "retreat": 0
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -10428,13 +10499,12 @@
        },
        {
         "op": "flip",
-        "as": "f",
-        "count": 1
+        "as": "c"
        },
        {
         "op": "if",
         "cond": {
-         "heads": "f",
+         "heads": "c",
          "gte": 1
         },
         "then": [
@@ -10449,24 +10519,40 @@
         ]
        }
       ]
+     },
+     "1": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": {
+         "plus": [
+          70,
+          {
+           "ifThen": {
+            "thisMatches": {
+             "hasTool": true
+            }
+           },
+           "then": 70,
+           "else": 0
+          }
+         ]
+        }
+       }
+      ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "condition: this Pokémon has a Pokémon Tool attached"
-   ],
-   "note": "Enhanced Blade bonus omitted",
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Enhanced Blade"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 40 damage. Flip a coin. If heads: During your opponent's next turn, prevent all damage and effects of attacks done to this Pokémon."
+     "Attack 1: This attack does 40 damage. Flip a coin. If heads: During your opponent's next turn, prevent all damage and effects of attacks done to this Pokémon.",
+     "Attack 2: This attack does 70 + 70 if this Pokémon has a Pokémon Tool attached, otherwise 0 damage."
     ]
    }
   },
@@ -10589,7 +10675,10 @@
     ],
     "weaknesses": [],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "missing"
   },
@@ -11288,22 +11377,59 @@
     ],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
       "steps": [
        {
         "op": "mainDamage",
-        "amount": 60
+        "amount": {
+         "plus": [
+          60,
+          {
+           "ifThen": {
+            "thisMatches": {
+             "anyOf": [
+              {
+               "condition": "Burned"
+              },
+              {
+               "condition": "Poisoned"
+              }
+             ]
+            }
+           },
+           "then": 100,
+           "else": 0
+          }
+         ]
+        }
        }
       ]
      },
      "1": {
       "steps": [
        {
+        "op": "choose",
+        "as": "t",
+        "from": {
+         "pokemon": "oppBench"
+        },
+        "min": 1,
+        "max": 1,
+        "label": "Pilih 1 Pokémon di Bangku lawan"
+       },
+       {
         "op": "mainDamage",
         "amount": 150
+       },
+       {
+        "op": "benchDamage",
+        "targets": {
+         "var": "t"
+        },
+        "amount": 50
        },
        {
         "op": "choose",
@@ -11321,56 +11447,21 @@
          "var": "d"
         },
         "to": "discard"
-       },
-       {
-        "op": "if",
-        "cond": {
-         "has": {
-          "pokemon": "oppBench"
-         }
-        },
-        "then": [
-         {
-          "op": "choose",
-          "as": "t",
-          "from": {
-           "pokemon": "oppBench"
-          },
-          "min": 1,
-          "max": 1,
-          "label": "Pilih 1 Pokémon di Bangku lawan"
-         },
-         {
-          "op": "benchDamage",
-          "targets": {
-           "var": "t"
-          },
-          "amount": 50
-         }
-        ]
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "condition: this Pokémon is Burned or Poisoned (check own Special Conditions)"
-   ],
-   "note": "Facade's +100 bonus omitted; only base 60 damage scripted.",
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"100\" from the text is not in the render",
-     "text mentions Burned, render doesn't",
-     "text mentions Poisoned, render doesn't"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 60 damage.",
-     "Attack 2: This attack does 150 damage. Choose 2 Energy attached to this Pokémon. Discard the chosen Energy. If there is at least 1 of your opponent's Benched Pokémon: Choose 1 of your opponent's Benched Pokémon. This attack also does 50 damage to the chosen Benched Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)"
+     "Attack 1: This attack does 60 + 100 if this Pokémon is Burned or Pokémon that is Poisoned, otherwise 0 damage.",
+     "Attack 2: Choose 1 of your opponent's Benched Pokémon. This attack does 150 damage. This attack also does 50 damage to the chosen Benched Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.) Choose 2 Energy attached to this Pokémon. Discard the chosen Energy."
     ]
    }
   },
@@ -12110,7 +12201,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 2
+    "retreat": 2,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "missing"
   },
@@ -12500,8 +12594,7 @@
    "status": "unsupported",
    "verdict": "unsupported",
    "missing": [
-    "increase attack Energy cost of Tera Pokémon",
-    "Tera tag filter"
+    "increase attack Energy cost of Tera Pokémon"
    ],
    "source": "llm"
   },
@@ -12737,7 +12830,7 @@
    "status": "unsupported",
    "verdict": "unsupported",
    "missing": [
-    "Tool applies only to Pokémon of a given type",
+    "damage reduction only for a Pokémon of a given type",
     "damage reduction only against attackers of given types"
    ],
    "source": "llm"
@@ -15336,7 +15429,10 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "tags": [
+     "Tera"
+    ]
    },
    "status": "missing"
   },

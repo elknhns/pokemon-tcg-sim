@@ -560,7 +560,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -573,23 +573,37 @@
         "op": "discardStadium"
        }
       ]
+     },
+     "1": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": {
+         "times": [
+          30,
+          {
+           "countPokemon": "myAll",
+           "filter": {
+            "hasTool": true
+           }
+          }
+         ]
+        }
+       }
+      ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "count Pokémon Tool cards attached to Pokémon"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Gadget Show"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 20 damage. Discard the Stadium in play."
+     "Attack 1: This attack does 20 damage. Discard the Stadium in play.",
+     "Attack 2: This attack does 30 × the number of card that has a Pokémon Tool attached among your Pokémon damage."
     ]
    }
   },
@@ -1497,11 +1511,8 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
-   "verdict": "partial",
-   "missing": [
-    "recover this Pokémon from all Special Conditions"
-   ],
+   "status": "verified",
+   "verdict": "full",
    "source": "llm",
    "script": {
     "attacks": {
@@ -1622,6 +1633,18 @@
         "ignoreResistance": true
        }
       ]
+     },
+     "1": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 160
+       },
+       {
+        "op": "cure",
+        "target": "this"
+       }
+      ]
      }
     }
    },
@@ -1629,12 +1652,12 @@
     "l0": [],
     "l1": [],
     "l2": [
-     "\"6\" from the text is not in the render",
-     "no script for attack Aroma Shot"
+     "\"6\" from the text is not in the render"
     ],
     "l3": [],
     "rendered": [
-     "Attack 1: Choose 1 of your opponent's Pokémon. This attack does 20 damage to the chosen Pokémon. This attack's damage isn't affected by Weakness or Resistance. Choose 1 of your opponent's Pokémon. This attack does 20 damage to the chosen Pokémon. This attack's damage isn't affected by Weakness or Resistance. Choose 1 of your opponent's Pokémon. This attack does 20 damage to the chosen Pokémon. This attack's damage isn't affected by Weakness or Resistance. Choose 1 of your opponent's Pokémon. This attack does 20 damage to the chosen Pokémon. This attack's damage isn't affected by Weakness or Resistance. Choose 1 of your opponent's Pokémon. This attack does 20 damage to the chosen Pokémon. This attack's damage isn't affected by Weakness or Resistance. Choose 1 of your opponent's Pokémon. This attack does 20 damage to the chosen Pokémon. This attack's damage isn't affected by Weakness or Resistance."
+     "Attack 1: Choose 1 of your opponent's Pokémon. This attack does 20 damage to the chosen Pokémon. This attack's damage isn't affected by Weakness or Resistance. Choose 1 of your opponent's Pokémon. This attack does 20 damage to the chosen Pokémon. This attack's damage isn't affected by Weakness or Resistance. Choose 1 of your opponent's Pokémon. This attack does 20 damage to the chosen Pokémon. This attack's damage isn't affected by Weakness or Resistance. Choose 1 of your opponent's Pokémon. This attack does 20 damage to the chosen Pokémon. This attack's damage isn't affected by Weakness or Resistance. Choose 1 of your opponent's Pokémon. This attack does 20 damage to the chosen Pokémon. This attack's damage isn't affected by Weakness or Resistance. Choose 1 of your opponent's Pokémon. This attack does 20 damage to the chosen Pokémon. This attack's damage isn't affected by Weakness or Resistance.",
+     "Attack 2: This attack does 160 damage. This Pokémon recovers from all Special Conditions."
     ]
    }
   },
@@ -3284,7 +3307,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -3295,23 +3318,37 @@
         "condition": "Burned"
        }
       ]
+     },
+     "1": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": {
+         "times": [
+          30,
+          {
+           "countPokemon": "myAll",
+           "filter": {
+            "hasTool": true
+           }
+          }
+         ]
+        }
+       }
+      ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "count Pokémon Tool cards attached to Pokémon"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Gadget Show"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: Your opponent's Active Pokémon is now Burned."
+     "Attack 1: Your opponent's Active Pokémon is now Burned.",
+     "Attack 2: This attack does 30 × the number of card that has a Pokémon Tool attached among your Pokémon damage."
     ]
    }
   },
@@ -3596,33 +3633,41 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
       "steps": [
        {
         "op": "mainDamage",
-        "amount": 60
+        "amount": {
+         "plus": [
+          60,
+          {
+           "ifThen": {
+            "thisMatches": {
+             "evolvedThisTurn": "Misty's Staryu"
+            }
+           },
+           "then": 80,
+           "else": 0
+          }
+         ]
+        }
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "bonus damage if this Pokémon evolved from a named Pokémon (Misty's Staryu) this turn"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"80\" from the text is not in the render"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 60 damage."
+     "Attack 1: This attack does 60 + 80 if this Pokémon evolved from Misty's Staryu during this turn, otherwise 0 damage."
     ]
    }
   },
@@ -4599,7 +4644,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -4620,35 +4665,49 @@
         "in": {
          "var": "all"
         },
-        "as": "t",
+        "as": "p",
         "do": [
          {
           "op": "heal",
           "target": {
-           "var": "t"
+           "var": "p"
           },
           "amount": 10
          }
         ]
        }
       ]
+     },
+     "1": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": {
+         "times": [
+          30,
+          {
+           "countPokemon": "myAll",
+           "filter": {
+            "hasTool": true
+           }
+          }
+         ]
+        }
+       }
+      ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "count Pokémon Tools attached to your Pokémon"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Gadget Show"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 20 damage. Take every one of your Pokémon. For each of your Pokémon: Heal 10 damage from that Pokémon."
+     "Attack 1: This attack does 20 damage. Take every one of your Pokémon. For each of your Pokémon: Heal 10 damage from that Pokémon.",
+     "Attack 2: This attack does 30 × the number of card that has a Pokémon Tool attached among your Pokémon damage."
     ]
    }
   },
@@ -5904,11 +5963,8 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
-   "verdict": "partial",
-   "missing": [
-    "count Pokémon Tools attached to your Pokémon"
-   ],
+   "status": "verified",
+   "verdict": "full",
    "source": "llm",
    "script": {
     "attacks": {
@@ -5944,18 +6000,35 @@
         "who": "opp"
        }
       ]
+     },
+     "1": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": {
+         "times": [
+          30,
+          {
+           "countPokemon": "myAll",
+           "filter": {
+            "hasTool": true
+           }
+          }
+         ]
+        }
+       }
+      ]
      }
     }
    },
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Gadget Show"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 20 damage. Choose 1 at random cards from your opponent's hand. Put the randomly chosen cards into your deck (reveal them). Shuffle your opponent's deck."
+     "Attack 1: This attack does 20 damage. Choose 1 at random cards from your opponent's hand. Put the randomly chosen cards into your deck (reveal them). Shuffle your opponent's deck.",
+     "Attack 2: This attack does 30 × the number of card that has a Pokémon Tool attached among your Pokémon damage."
     ]
    }
   },
@@ -6679,8 +6752,7 @@
    "status": "unsupported",
    "verdict": "unsupported",
    "missing": [
-    "use an opponent's Tera Pokémon's attack as this attack",
-    "Tera tag"
+    "use an opponent's Active Tera Pokémon's attack as this attack"
    ],
    "source": "llm"
   },
@@ -9692,7 +9764,7 @@
     "resistances": [],
     "retreat": 4
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -9715,23 +9787,95 @@
         }
        }
       ]
+     },
+     "1": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": {
+         "times": [
+          100,
+          {
+           "plus": [
+            {
+             "ifThen": {
+              "has": {
+               "pokemon": "oppActive",
+               "filter": {
+                "condition": "Asleep"
+               }
+              }
+             },
+             "then": 1,
+             "else": 0
+            },
+            {
+             "ifThen": {
+              "has": {
+               "pokemon": "oppActive",
+               "filter": {
+                "condition": "Burned"
+               }
+              }
+             },
+             "then": 1,
+             "else": 0
+            },
+            {
+             "ifThen": {
+              "has": {
+               "pokemon": "oppActive",
+               "filter": {
+                "condition": "Confused"
+               }
+              }
+             },
+             "then": 1,
+             "else": 0
+            },
+            {
+             "ifThen": {
+              "has": {
+               "pokemon": "oppActive",
+               "filter": {
+                "condition": "Paralyzed"
+               }
+              }
+             },
+             "then": 1,
+             "else": 0
+            },
+            {
+             "ifThen": {
+              "has": {
+               "pokemon": "oppActive",
+               "filter": {
+                "condition": "Poisoned"
+               }
+              }
+             },
+             "then": 1,
+             "else": 0
+            }
+           ]
+          }
+         ]
+        }
+       }
+      ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "count Special Conditions on a Pokémon"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Hazardous Venom"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 40 damage. Your opponent's Active Pokémon is now Confused. During your opponent's next turn, the Defending Pokémon can't retreat."
+     "Attack 1: This attack does 40 damage. Your opponent's Active Pokémon is now Confused. During your opponent's next turn, the Defending Pokémon can't retreat.",
+     "Attack 2: This attack does 100 × (1 if there is at least 1 Pokémon that is Asleep among your opponent's Active Pokémon, otherwise 0 + 1 if there is at least 1 Pokémon that is Burned among your opponent's Active Pokémon, otherwise 0 + 1 if there is at least 1 Pokémon that is Confused among your opponent's Active Pokémon, otherwise 0 + 1 if there is at least 1 Pokémon that is Paralyzed among your opponent's Active Pokémon, otherwise 0 + 1 if there is at least 1 Pokémon that is Poisoned among your opponent's Active Pokémon, otherwise 0) damage."
     ]
    }
   },
@@ -12594,11 +12738,15 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
       "steps": [
+       {
+        "op": "discardTools",
+        "from": "oppActive"
+       },
        {
         "op": "mainDamage",
         "amount": 10
@@ -12607,20 +12755,15 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "discard all Pokémon Tools from opponent's Active Pokémon"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "text mentions discard, render doesn't"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 10 damage."
+     "Attack 1: Discard all Pokémon Tools attached to your opponent's Active Pokémon. This attack does 10 damage."
     ]
    }
   },
@@ -13599,7 +13742,7 @@
      "steps": [
       {
        "op": "choose",
-       "as": "f",
+       "as": "found",
        "from": {
         "zone": "deck",
         "filter": {
@@ -13615,7 +13758,7 @@
       {
        "op": "move",
        "cards": {
-        "var": "f"
+        "var": "found"
        },
        "to": "hand",
        "reveal": true
