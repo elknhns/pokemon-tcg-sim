@@ -15,6 +15,7 @@ import { CoinFlip } from "./lobby/CoinFlip";
 import { DeckSelect } from "./lobby/DeckSelect";
 import { BackBar, Shell } from "./lobby/parts";
 import { WaitingRoom } from "./lobby/WaitingRoom";
+import { sfxLater } from "@/client/audio/sfx";
 
 export function RoomScreen({ code }: { code: string }) {
   const { snap, client } = useGameRoom(code);
@@ -57,6 +58,9 @@ function ErrorToast({ error }: { error: RoomSnapshot["error"] }) {
     const id = setInterval(() => setNow(Date.now()), 500);
     return () => clearInterval(id);
   }, []);
+  // A refused action buzzes once, as it shows (not again for an old error on a remount).
+  const at = error?.at ?? 0;
+  useEffect(() => (at && Date.now() - at < 1500 ? sfxLater("error", 0) : undefined), [at]);
   if (!error || now - error.at > 4000) return null;
   return <p role="alert" className="fixed top-3 left-1/2 z-[60] -translate-x-1/2 rounded-lg bg-red-900/90 px-3 py-2 text-sm text-white shadow-lg">{error.reason}</p>;
 }

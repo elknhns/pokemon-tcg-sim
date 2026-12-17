@@ -17,6 +17,8 @@ import { useLayoutEffect, useRef } from "react";
 import type { GameEvent, PlayerId, PlayerView } from "@/engine";
 import { cardArt } from "./model";
 import { shake } from "./shake";
+import { sfx, type SfxName } from "@/client/audio/sfx";
+import { cry } from "@/client/audio/cries";
 
 type Box = { x: number; y: number; w: number; h: number };
 /** "played": a Trainer shown on the field while it resolves (it's already in the discard pile in the view). */
@@ -109,7 +111,14 @@ interface Plan {
   stage?: Stage & { via: Box };
   /** An evolution landing on its Pokémon: the board jolts. */
   jolt?: boolean;
+  /** Its sound (as it takes off, or as it lands for a card put down on a Pokémon). */
+  sfx?: SfxName;
+  /** No flight, only the sound (a Basic of yours sliding to the Bench on its own). */
+  soundOnly?: boolean;
 }
+
+/** Sounds heard as the card lands rather than as it leaves. */
+const LANDING = new Set<SfxName>(["place", "attach", "tool"]);
 
 /**
  * A card that stops at the centre of the screen on its way (EvoFx draws the burst around it): it gets
@@ -189,6 +198,13 @@ function stageFrames(f: Plan & { stage: NonNullable<Plan["stage"]> }, w: number,
 
 function fly(plans: Plan[]) {
   plans.forEach((f) => {
+    if (f.sfx) sfx(f.sfx, { delay: f.at + (LANDING.has(f.sfx) ? MS * 0.8 : 0) });
+    if (f.jolt) sfx("slam", { delay: f.at + EVOLVE_MS * EVOLVE_LAND, k: 0.8 });
+    // The Pokémon calls as it arrives: at the burst for a centre-stage ex, as it's slammed on for an evolution.
+    if (f.key && (f.stage || f.sfx === "place" || f.sfx === "evolve")) {
+      cry(f.key, { delay: f.at + (f.stage ? f.stage.boom : f.jolt ? EVOLVE_MS * EVOLVE_LAND : MS * 0.8) });
+    }
+    if (f.soundOnly) return;
     // Always a card's shape: sized by width and centred on each box, never stretched to fit one.
     const w = f.from.w, h = w * CARD_H;
     const s = f.to.w / w;
@@ -323,6 +339,7 @@ function plan(
   // Hints from the events: where a card came from (or went to) when that zone is hidden.
   const fromHint = new Map<string, Box | undefined>();
   const toHint = new Map<string, Box | undefined>();
+  const fromPrize = new Set<string>();
   const deck = (p: PlayerId) => old.get(`deck:${p}`) ?? box(document.querySelector(`[data-deck="${p}"]`));
   // A hand this view can't see (the opponent's; a spectator: both) is a row of backs: cards drawn into it or
   // played from it fly face down (when hidden) to one card's place in its middle, sized like those backs (the deck
@@ -349,10 +366,10 @@ function plan(
       e.slots.forEach((s, i) => {
         const from = old.get(`prize:${e.player}:${s}`);
         const u = e.cards?.[i];
-        if (e.player === me && u && u !== "?") fromHint.set(u, from);
+        if (e.player === me && u && u !== "?") { fromHint.set(u, from); fromPrize.add(u); }
         else if (from && hidden(e.player)) {
           const to = hand(e.player);
-          if (to) plans.push({ from, to, key: null, at: i * STAGGER, wait: true });
+          if (to) plans.push({ from, to, key: null, at: i * STAGGER, wait: true, sfx: "prize" });
         }
       });
     }
@@ -362,7 +379,7 @@ function plan(
         if (!hidden(e.player)) drawAt.set(u, at);
         else {
           const from = deck(e.player), to = hand(e.player);
-          if (from && to) plans.push({ from, to, key: null, at });
+          if (from && to) plans.push({ from, to, key: null, at, sfx: "draw" });
         }
       });
     }
@@ -379,7 +396,7 @@ function plan(
         e.cards.forEach((u, i) => toDeckAt.set(u, cursor + i * STAGGER));
         if (hidden(e.player)) {
           const from = hand(e.player), to = deck(e.player);
-          if (from && to) e.cards.forEach((_, i) => plans.push({ from, to, key: null, at: cursor + i * STAGGER, wait: true }));
+          if (from && to) e.cards.forEach((_, i) => plans.push({ from, to, key: null, at: cursor + i * STAGGER, wait: true, sfx: "deal" }));
         }
         cursor += legMs(e.cards.length);
         deckMoves[e.player] = e.cards.length;
@@ -428,14 +445,17 @@ function plan(
         // No box from before (the hand wasn't measured as it stood): it leaves from where it is.
         const from = old.get(`card:${u}`) ?? box(hide), d = deck(me);
         if (from && d && to) {
-          plans.push({ from, to: d, key: key(u), at: toDeckAt.get(u)!, wait: true });
-          plans.push({ from: d, to, key: key(u), hide, at: drawAt.get(u) ?? cursor });
+          plans.push({ from, to: d, key: key(u), at: toDeckAt.get(u)!, wait: true, sfx: "deal" });
+          plans.push({ from: d, to, key: key(u), hide, at: drawAt.get(u) ?? cursor, sfx: "draw" });
         }
       }
       continue;
     }
     // Your own Basic going to the Bench already slides there (shared layoutId with the hand card).
-    if (a?.z === "hand" && b?.z === "mon" && b.id === u) continue;
+    if (a?.z === "hand" && b?.z === "mon" && b.id === u) {
+      plans.push({ from: { x: 0, y: 0, w: 1, h: 1 }, to: { x: 0, y: 0, w: 1, h: 1 }, key: key(u), at: n++ * STAGGER, soundOnly: true, sfx: "place" });
+      continue;
+    }
 
     // Where from (old layout).
     let from: Box | undefined;
@@ -481,7 +501,9 @@ function plan(
     if (!to) continue;
     // Timed by the events when it's part of a sequence; otherwise with the rest, staggered.
     const at = toDeckAt.get(u) ?? drawAt.get(u) ?? n++ * STAGGER;
-    plans.push({ from, to, key: key(u), hide, at, wait: !!a, ...(jolt ? { jolt } : {}) });
+    const sound: SfxName = fromPrize.has(u) ? "prize" : !b ? "deal" : b.z === "hand" ? "draw" : b.z === "trash" ? "discard" : b.z === "played" ? "play"
+      : b.part === "energy" ? "attach" : b.part === "tool" ? "tool" : jolt ? "evolve" : "place";
+    plans.push({ from, to, key: key(u), hide, at, wait: !!a, sfx: sound, ...(jolt ? { jolt } : {}) });
   }
   return plans;
 }

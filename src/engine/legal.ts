@@ -11,7 +11,7 @@
 import { isBasicPokemon, isEnergy } from "./catalog";
 import { canAttack, prizeSlots } from "./combat";
 import { BENCH_SIZE, cardOf, inPlay, topCard } from "./core";
-import { cantRetreatReason, retreatCost } from "./effects/query";
+import { attacksOf, cantRetreatReason, retreatCost } from "./effects/query";
 import { canEvolve, toolBlocked, trainerBlocked, abilityUseBlocked, quickPicks, stadiumUseBlocked } from "./turn";
 import type { Action, GameState, PlayerId, Prompt, PromptChoice } from "./types";
 
@@ -118,9 +118,7 @@ export function legalActions(s: GameState, p: PlayerId): Action[] {
     }
   }
   if (active) {
-    topCard(s, active).attacks.forEach((_, i) => {
-      if (!canAttack(s, p, i)) out.push({ type: "attack", index: i });
-    });
+    for (const { index } of attacksOf(s, active)) if (!canAttack(s, p, index)) out.push({ type: "attack", index });
   }
   out.push({ type: "endTurn" }, { type: "concede" });
   return out;

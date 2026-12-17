@@ -13,6 +13,7 @@ import { CardFace } from "./CardFace";
 import { hold, release } from "./flights";
 import { topUid } from "./model";
 import { shake } from "./shake";
+import { sfx } from "@/client/audio/sfx";
 
 /** Card to the centre. */
 const LIFT = 340;
@@ -61,6 +62,7 @@ export function AttackCall({ b, mine, who, onEnd }: { b: CallBatch; mine: boolea
   useEffect(() => {
     // Measured on the next frame, once the board has its new layout.
     const id = requestAnimationFrame(() => {
+      sfx("call");
       const el = document.querySelector<HTMLElement>(`[data-mon="${b.pokemon}"]`);
       const r = el?.getBoundingClientRect();
       if (!el || !r?.width || reduce) return setGeo({ slot: null });
@@ -77,7 +79,7 @@ export function AttackCall({ b, mine, who, onEnd }: { b: CallBatch; mine: boolea
   }, [b, reduce]);
 
   // It lands: the board jolts. (The real card comes back when the call ends, under the copy that's settled on it.)
-  const land = () => shake("medium");
+  const land = () => { shake("medium"); sfx("slam"); };
 
   const vw = typeof window === "undefined" ? 400 : window.innerWidth, vh = typeof window === "undefined" ? 800 : window.innerHeight;
   // Big: the Active spot is near the middle already, so the lift reads as the card growing toward you.

@@ -101,6 +101,10 @@ export function fromTcgdex(c: TcgdexCard): CardData {
     d = {
       ...base, category: "Trainer", trainerType: (c.trainerType ?? "Item") as "Item",
       aceSpec: /ace spec/i.test(c.rarity ?? ""), effect: clean(c.effect),
+      // Technical Machines print an attack the holder can use.
+      ...(c.attacks?.length ? {
+        attacks: c.attacks.map((a) => ({ name: a.name, cost: a.cost ?? [], damage: normDmg(a.damage), ...(a.effect ? { effect: clean(a.effect) } : {}) })),
+      } : {}),
     };
   } else {
     // TCGdex says "Normal" for basic and special Energy alike. Basic Energy is
@@ -155,6 +159,10 @@ export function textUnits(c: CardData): { label: string; covered: (sc: CardScrip
       label: `${t} text`,
       covered: (sc) => (t === "Tool" ? !!sc?.tool : t === "Stadium" ? !!sc?.stadium : !!sc?.trainer),
     });
+    (c.attacks ?? []).forEach((a, i) => {
+      if (!a.effect && !/[+×]$/.test(a.damage)) return;
+      out.push({ label: `tool attack ${a.name}`, covered: (sc) => !!sc?.tool?.attacks?.[i] });
+    });
   } else if (c.energyType === "Special") {
     out.push({ label: "energy text", covered: (sc) => !!sc?.energy });
   }
@@ -188,7 +196,12 @@ export function cardText(c: CardData): string[] {
       `weakness ${c.weaknesses.map((w) => `${w.type}${w.value}`).join(",") || "-"}; resistance ${c.resistances.map((w) => `${w.type}${w.value}`).join(",") || "-"}; retreat ${c.retreat}`,
     ];
   }
-  if (c.category === "Trainer") return [`${c.nameEn} — ${c.trainerType}${c.aceSpec ? " (ACE SPEC)" : ""}${tagText(c)}`, c.effect];
+  if (c.category === "Trainer") {
+    return [
+      `${c.nameEn} — ${c.trainerType}${c.aceSpec ? " (ACE SPEC)" : ""}${tagText(c)}`, c.effect,
+      ...(c.attacks ?? []).map((a, i) => `[tool attack ${i}] ${a.name} {${a.cost.map((t) => t[0]).join("")}} ${a.damage}${a.effect ? `: ${a.effect}` : ""}`),
+    ];
+  }
   return [`${c.nameEn} — ${c.energyType} Energy`, ...(c.effect ? [c.effect] : [])];
 }
 

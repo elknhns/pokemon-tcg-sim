@@ -414,27 +414,47 @@
         }
        }
       ]
+     },
+     "1": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": {
+         "plus": [
+          10,
+          {
+           "times": [
+            50,
+            {
+             "countPokemon": "oppAll",
+             "filter": {
+              "hasAbility": true
+             }
+            }
+           ]
+          }
+         ]
+        }
+       }
+      ]
      }
     }
    },
    "source": "llm",
-   "verdict": "partial",
-   "missing": [
-    "count Pokemon that have an Ability"
-   ],
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
     "l2": [
-     "text mentions Bench, render doesn't",
-     "no script for attack Punishing Needles"
+     "text mentions Bench, render doesn't"
     ],
     "l3": [],
     "rendered": [
-     "Attack 1: Choose 1 of your opponent's Pokémon. This attack does 30 damage to the chosen Pokémon."
+     "Attack 1: Choose 1 of your opponent's Pokémon. This attack does 30 damage to the chosen Pokémon.",
+     "Attack 2: This attack does 10 + 50 × the number of card that has an Ability among your opponent's Pokémon damage."
     ]
    },
-   "status": "drafted"
+   "status": "verified"
   },
   {
    "id": "me06-006",
@@ -4276,7 +4296,7 @@
    "source": "llm",
    "verdict": "partial",
    "missing": [
-    "damage reduction only while this Pokemon has full HP"
+    "passive damage reduction only while this Pokémon has full HP"
    ],
    "verify": {
     "l0": [],

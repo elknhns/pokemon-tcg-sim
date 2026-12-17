@@ -5441,13 +5441,32 @@
     "aceSpec": false,
     "effect": "If the Pokémon this card is attached to is damaged by an attack from your opponent's {N} Pokémon, it takes 60 less damage (after applying Weakness and Resistance), and discard this card."
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "Tool: damage reduction vs attacks from Pokémon of a given type",
-    "discard Tool after it triggers"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "tool": {
+     "modifiers": [
+      {
+       "mod": "damageTaken",
+       "amount": 60,
+       "from": {
+        "type": "Dragon"
+       },
+       "discard": true
+      }
+     ]
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Tool: The Pokémon this card is attached to: this Pokémon takes 60 less damage from attacks from your opponent's Dragon Pokémon (after applying Weakness and Resistance), and discard this card when that happens."
+    ]
+   }
   },
   {
    "id": "sv08.5-112",

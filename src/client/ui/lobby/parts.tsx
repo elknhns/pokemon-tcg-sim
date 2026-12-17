@@ -3,6 +3,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { SeatView } from "@/server/protocol";
+import { SoundButton } from "@/client/audio/SoundSettings";
 
 export const Shell = ({ children, wide }: { children: ReactNode; wide?: boolean }) => (
   <main className={`mx-auto flex min-h-dvh w-full ${wide ? "max-w-3xl" : "max-w-md"} flex-col gap-4 px-5 pt-3 pb-6 text-[#EEF1F8]`}>
@@ -16,7 +17,10 @@ export const BackBar = ({ title, right }: { title: ReactNode; right?: ReactNode 
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden><path d="M15 5l-7 7 7 7" /></svg>
     </Link>
     <span className="font-[family-name:var(--font-dmg)] text-lg font-bold">{title}</span>
-    {right && <span className="ml-auto">{right}</span>}
+    <span className="ml-auto flex items-center gap-1">
+      {right}
+      <SoundButton className="-mr-2 size-11 rounded-full hover:bg-white/5" />
+    </span>
   </header>
 );
 

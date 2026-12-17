@@ -4,13 +4,13 @@
  * The rules call these instead of reading printed numbers directly.
  */
 
-import type { CardData, EnergyType, PokemonData } from "@/data/card-data";
-import { allCards, card, energyProvides, isEnergy, isPokemon } from "../catalog";
+import type { AttackData, CardData, EnergyType, PokemonData } from "@/data/card-data";
+import { allCards, card, energyProvides, isEnergy, isPokemon, printedDamage } from "../catalog";
 import { inPlay, topCard, type Ctx } from "../core";
 import { flipCoin } from "../rng";
 import { other, type DamagePart, type Frame, type GameState, type InPlay, type PlayerId, type SpecialCondition } from "../types";
 import { SCRIPTS } from "./cards";
-import type { AbilityDef, Amount, CardScript, CardSource, Cond, Filter, Modifier, PokemonScope, PokemonSource, Who } from "./types";
+import type { AbilityDef, Amount, CardScript, CardSource, Cond, Filter, Modifier, PokemonScope, PokemonSource, Step, Who } from "./types";
 
 // ------------------------------------------------------------------ filters
 
@@ -20,6 +20,8 @@ export function matchData(c: CardData, f: Filter): boolean {
   if (f.category && c.category !== f.category) return false;
   if (f.name !== undefined && !(typeof f.name === "string" ? [f.name] : f.name).includes(c.nameEn)) return false;
   if (f.nameHas !== undefined && !c.nameEn.includes(f.nameHas)) return false;
+  if (f.notName !== undefined && c.nameEn === f.notName) return false;
+  if (f.hasAbility !== undefined && (isPokemon(c) && c.abilities.length > 0) !== f.hasAbility) return false;
   if (f.tag !== undefined && !(f.tag === "V" ? POKEMON_V.test(c.nameEn) : c.tags?.includes(f.tag))) return false;
   if (f.stage || f.type || f.maxHp !== undefined || f.ruleBox !== undefined || f.ex !== undefined || f.mega !== undefined) {
     if (!isPokemon(c)) return false;
@@ -125,9 +127,46 @@ function rawAbilityMods(s: GameState, mon: InPlay): Sourced[] {
 }
 
 function rawToolMods(s: GameState, mon: InPlay): Sourced[] {
-  if (!mon.tool) return [];
-  const tool = s.cards[mon.tool].key;
-  return (scriptOf(tool)?.tool?.modifiers ?? []).map((m) => ({ m, card: tool }));
+  const t = toolScript(s, mon);
+  return (t?.script.modifiers ?? []).map((m) => ({ m, card: t!.key }));
+}
+
+/** The attached Tool's script, if it has one and works on this Pokémon (`holder`). Suppression is the caller's. */
+export function toolScript(s: GameState, mon: InPlay): { key: string; uid: string; script: NonNullable<CardScript["tool"]> } | null {
+  if (!mon.tool) return null;
+  const key = s.cards[mon.tool].key;
+  const script = scriptOf(key)?.tool;
+  if (!script || (script.holder && !matchMon(s, mon, script.holder))) return null;
+  return { key, uid: mon.tool, script };
+}
+
+/** The attached Tool, when it's working now (has a script, fits the holder, not suppressed). */
+export const activeTool = (s: GameState, mon: InPlay) => (suppressedBy(s, mon, "tools") ? null : toolScript(s, mon));
+
+/** One attack this Pokémon can use: its own (printed), then those its Tool grants. `index` is what the attack action names. */
+export interface AttackOption { index: number; data: AttackData; steps: Step[]; firstTurn: boolean; tool?: string }
+
+export function attacksOf(s: GameState, mon: InPlay): AttackOption[] {
+  const top = topCard(s, mon);
+  const own = top.attacks.map((data, i) => {
+    const def = scriptOf(top.key)?.attacks?.[i];
+    return { index: i, data, steps: def?.steps ?? [{ op: "mainDamage" as const, amount: printedDamage(data.damage) }], firstTurn: !!def?.firstTurn };
+  });
+  const t = activeTool(s, mon);
+  const printed = t ? card(t.key) : null;
+  const granted = printed?.category === "Trainer" && t?.script.attacks
+    ? (printed.attacks ?? []).map((data, j) => {
+      const def = t.script.attacks?.[j];
+      return { index: own.length + j, data, steps: def?.steps ?? [{ op: "mainDamage" as const, amount: printedDamage(data.damage) }], firstTurn: !!def?.firstTurn, tool: t.key };
+    })
+    : [];
+  return [...own, ...granted];
+}
+
+/** "Not Knocked Out, remaining HP becomes 10" (full HP only), and whether the Tool that did it is discarded. */
+export function survivor(s: GameState, mon: InPlay): { card: string; discard: boolean } | null {
+  const x = sourcedMods(s, mon).find(({ m }) => m.mod === "survive");
+  return x && x.m.mod === "survive" ? { card: x.card, discard: !!x.m.discard } : null;
 }
 
 /** The Stadium's modifiers that apply to this Pokémon. */
@@ -297,8 +336,10 @@ export function attackerBonus(s: GameState, p: PlayerId, attacker: InPlay, defen
 }
 
 /** Damage reduction on the defending Pokémon (after W/R). */
-export function defenderReduction(s: GameState, defender: InPlay): DamagePart[] {
-  return sourcedMods(s, defender).flatMap(({ m, card, ability }) => (m.mod === "damageTaken" ? [{ k: "minus" as const, n: m.amount, card, ...(ability ? { ability } : {}) }] : []));
+export function defenderReduction(s: GameState, defender: InPlay, attacker?: InPlay): (DamagePart & { discard?: boolean })[] {
+  return sourcedMods(s, defender).flatMap(({ m, card, ability }) => (m.mod === "damageTaken" && (!m.from || (attacker && matchMon(s, attacker, m.from)))
+    ? [{ k: "minus" as const, n: m.amount, card, ...(ability ? { ability } : {}), ...(m.discard ? { discard: true } : {}) }]
+    : []));
 }
 
 /**
@@ -318,9 +359,11 @@ export function vulnerability(s: GameState, defender: InPlay): { amount: number;
 }
 
 /** Counters placed on the attacker when this Pokémon is damaged in the Active Spot (Punk Helmet), per card that places them. */
-export function retaliation(s: GameState, defender: InPlay): { counters: number; card: string; ability?: string }[] {
+export function retaliation(s: GameState, defender: InPlay): { counters: number; card: string; ability?: string; discard?: boolean }[] {
   return sourcedMods(s, defender).flatMap(({ m, card, ability }) =>
-    m.mod === "counterOnDamaged" && matchMon(s, defender, m.filter) ? [{ counters: m.counters, card, ...(ability ? { ability } : {}) }] : []);
+    m.mod === "counterOnDamaged" && matchMon(s, defender, m.filter)
+      ? [{ counters: m.counters, card, ...(ability ? { ability } : {}), ...(m.discard ? { discard: true } : {}) }]
+      : []);
 }
 
 // --------------------------------------------------- conditions & amounts
@@ -358,7 +401,7 @@ export function evalCond(env: Env, c: Cond): boolean {
   if ("thisMovedToActiveTurn" in c) return !!me && me.movedToActiveTurn === s.turn;
   if ("thisExtraEnergy" in c) {
     if (!me || !env.frame) return false;
-    const atk = topCard(s, me).attacks[attackIndexOf(env.frame)];
+    const atk = attacksOf(s, me).find((a) => a.index === attackIndexOf(env.frame!))?.data;
     return me.energy.length - (atk?.cost.length ?? 0) >= c.thisExtraEnergy;
   }
   if ("koDuringOpponentsLastTurn" in c) return s.turn > 1 && (s.koByAttackTurn ?? s.koTurn)[self] === s.turn - 1;

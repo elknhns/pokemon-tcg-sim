@@ -4301,7 +4301,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 30 + 90 if any of your Pokémon were Knocked Out during your opponent's last turn, otherwise 0 damage."
+     "Attack 1: This attack does 30 + 90 if any of your Pokémon were Knocked Out by damage from an attack during your opponent's last turn, otherwise 0 damage."
     ]
    }
   },
@@ -11189,13 +11189,74 @@
     "aceSpec": false,
     "effect": "Discard a Pokémon Tool and a Special Energy from 1 of your opponent's Pokémon."
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "choose a single Pokémon Tool attached to a Pokémon",
-    "discard Special Energy from a chosen Pokémon"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "trainer": {
+     "steps": [
+      {
+       "op": "choose",
+       "as": "p",
+       "from": {
+        "pokemon": "oppAll"
+       },
+       "min": 1,
+       "max": 1,
+       "label": "Pilih 1 Pokémon lawan"
+      },
+      {
+       "op": "choose",
+       "as": "tl",
+       "from": {
+        "attachedTo": {
+         "var": "p"
+        },
+        "tools": true
+       },
+       "min": 0,
+       "max": 1,
+       "label": "Pilih 1 Pokémon Tool untuk dibuang"
+      },
+      {
+       "op": "move",
+       "cards": {
+        "var": "tl"
+       },
+       "to": "discard"
+      },
+      {
+       "op": "choose",
+       "as": "se",
+       "from": {
+        "attachedTo": {
+         "var": "p"
+        },
+        "special": true
+       },
+       "min": 0,
+       "max": 1,
+       "label": "Pilih 1 Energi Spesial untuk dibuang"
+      },
+      {
+       "op": "move",
+       "cards": {
+        "var": "se"
+       },
+       "to": "discard"
+      }
+     ]
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Trainer: Choose 1 of your opponent's Pokémon. Choose up to 1 Pokémon Tool attached to the chosen Pokémon. Discard the chosen Pokémon Tool. Choose up to 1 Special Energy attached to the chosen Pokémon. Discard the chosen Special Energy."
+    ]
+   }
   },
   {
    "id": "sv09-158",
@@ -11285,7 +11346,7 @@
    "status": "unsupported",
    "verdict": "unsupported",
    "missing": [
-    "Special Energy that damages the attacker when its Pokémon is hit"
+    "Special Energy trigger when its Pokémon is damaged by an attack (place damage counters on attacker)"
    ],
    "source": "llm"
   },

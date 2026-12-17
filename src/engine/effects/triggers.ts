@@ -13,7 +13,8 @@
 import type { Ctx } from "../core";
 import type { InPlay, PlayerId } from "../types";
 import { pushFrame } from "./interpreter";
-import { abilityDefs, evalCond, suppressedBy } from "./query";
+import { card } from "../catalog";
+import { abilityDefs, activeTool, evalCond, suppressedBy } from "./query";
 import type { AbilityDef, Step, TriggerEvent } from "./types";
 
 /** Usage keys for a trigger: only limited when the card says so ("once per turn", a shared name). */
@@ -29,10 +30,11 @@ function triggerKeys(mon: InPlay, def: AbilityDef): string[] {
 export function fireTriggers(ctx: Ctx, event: TriggerEvent, mon: InPlay, owner: PlayerId, vars: Record<string, string[]> = {}): void {
   const s = ctx.s;
   if (s.phase !== "playing") return;
-  const defs = abilityDefs(s, mon).filter((d) => d.kind === "trigger" && d.on === event && d.steps?.length);
-  if (!defs.length || suppressedBy(s, mon, "abilities")) return;
   // Frames go under the one resolving now (if any), each new one below the last, so they run in card order.
   const at = Math.max(0, s.frames.length - 1);
+  fireToolTriggers(ctx, event, mon, owner, vars, at);
+  const defs = abilityDefs(s, mon).filter((d) => d.kind === "trigger" && d.on === event && d.steps?.length);
+  if (!defs.length || suppressedBy(s, mon, "abilities")) return;
   for (const def of defs) {
     const keys = triggerKeys(mon, def);
     if (keys.some((k) => s.flags.abilitiesUsed.includes(k))) continue;
@@ -44,6 +46,29 @@ export function fireTriggers(ctx: Ctx, event: TriggerEvent, mon: InPlay, owner: 
     ];
     if (!def.optional) ctx.ev.push({ t: "ability", player: owner, pokemon: mon.id, name: def.name });
     pushFrame(ctx, { player: owner, kind: "ability", source: mon.stack[mon.stack.length - 1], thisId: mon.id, steps, vars: { ...vars } });
+    s.frames.splice(at, 0, s.frames.pop()!);
+  }
+}
+
+/**
+ * The attached Tool's triggers ("If the Pokémon this card is attached to is
+ * damaged by an attack…, draw 2 cards"), as an effect of that Tool card.
+ * `discard`: the Tool is discarded once its steps are done.
+ */
+function fireToolTriggers(ctx: Ctx, event: TriggerEvent, mon: InPlay, owner: PlayerId, vars: Record<string, string[]>, at: number): void {
+  const s = ctx.s;
+  const t = activeTool(s, mon);
+  for (const tr of t?.script.triggers ?? []) {
+    if (tr.on !== event) continue;
+    if (tr.cond && !evalCond({ s, self: owner, thisId: mon.id }, tr.cond)) continue;
+    const name = card(t!.key).nameEn;
+    const steps: Step[] = [
+      ...(tr.optional ? [{ op: "confirm" as const, label: `Use ${name}?` }] : []),
+      ...tr.steps,
+      ...(tr.discard ? [{ op: "discardTools" as const, from: "this" as const }] : []),
+    ];
+    if (!tr.optional) ctx.ev.push({ t: "ability", player: owner, pokemon: mon.id, name, tool: t!.key });
+    pushFrame(ctx, { player: owner, kind: "ability", source: t!.uid, thisId: mon.id, steps, vars: { ...vars } });
     s.frames.splice(at, 0, s.frames.pop()!);
   }
 }

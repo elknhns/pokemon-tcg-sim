@@ -11,7 +11,7 @@ import {
   type CollisionDetection, type DragEndEvent, type DragStartEvent,
 } from "@dnd-kit/core";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Children, useCallback, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { Children, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { RoomClient, RoomSnapshot } from "@/client/net/room-client";
 import type { Action, InPlay, PlayerId, PlayerView, Prompt } from "@/engine";
 import { card, isBasicPokemon } from "@/engine/catalog";
@@ -42,6 +42,11 @@ import { TurnBanner, BANNER_DRAW_MS, BANNER_MS } from "./TurnBanner";
 import { shuffleAt, useCardFlights, type Stage } from "./flights";
 import { tossMs } from "./CoinTossHost";
 import { rectOf, useUi, type Rect } from "./ui-store";
+import { setMood } from "@/client/audio/music";
+import { sfx, sfxLater } from "@/client/audio/sfx";
+import { updateSfx } from "@/client/audio/events";
+import { SoundButton } from "@/client/audio/SoundSettings";
+import { cry, preloadCries } from "@/client/audio/cries";
 
 /** How long the setup reveal (opponent's cards flipping face up) holds prompts back. */
 const REVEAL_MS = 1500;
@@ -98,7 +103,13 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
       setTimeout(() => setKoRun({ at, step: 3, flights: measureFlights(kb) }), d + KO_STEPS[2]),
       setTimeout(() => setKoDone(at), koMs(kb)),
     ];
-    return () => t.forEach(clearTimeout);
+    const koSound = sfxLater("ko", d + KO_STEPS[1]); // with the KO stamp
+    // Each fainting Pokémon's cry, slowed and lowered, as it goes grey (a step before the stamp).
+    const cries = kb.mons.map(({ m }, i) => {
+      const id = setTimeout(() => cry(kb.prev.cards[m.stack[m.stack.length - 1]], { ko: true }), d + KO_STEPS[0] + i * 350);
+      return () => clearTimeout(id);
+    });
+    return () => { t.forEach(clearTimeout); koSound(); cries.forEach((c) => c()); };
   }, [koLive, kb, callWait]);
   const ghosts = useMemo(() => new Set(koLive ? kb.mons.map((x) => x.m.id) : []), [koLive, kb]);
   const v = useMemo(() => (koLive ? ghostView(live, kb, koStep) : live), [koLive, live, kb, koStep]);
@@ -178,7 +189,7 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
   const spotNow = useMemo(() => {
     for (let i = fresh.length - 1; i >= 0; i--) {
       const { e, v: after } = fresh[i];
-      if (e.t === "ability") return { at: after.version, player: e.player, pokemon: e.pokemon, name: e.name };
+      if (e.t === "ability") return { at: after.version, player: e.player, pokemon: e.pokemon, name: e.name, tool: e.tool };
     }
     return null;
   }, [fresh]);
@@ -261,6 +272,30 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
   const stage = useMemo((): Stage | null => (evoHere ? { uid: evoHere.card, glow: evoGlow(evoHere), arrive: EVO_ARRIVE, boom: EVO_BOOM, leave: EVO_LEAVE, ms: EVO_MS } : null), [evoHere]);
   const holdMs = Math.max(spotLive && spotNow?.at === version ? spotFor : 0, evoMs(evoHere), callLive && call?.at === version ? CALL_MS : 0);
   useCardFlights(v, nowEvents, koCards, { quiet: ob?.at === version, turnDrawAt, played, holdMs, stage });
+
+  // Sound: the game's own music while the board is up, and the update's smaller moments (heal, retreat,
+  // a Special Condition…) after whatever plays first. Marked played when it sounds, so a re-render or a
+  // changed delay can't repeat it, and nothing from before this board mounted (a reconnect) sounds.
+  useEffect(() => { setMood("game"); return () => setMood("lobby"); }, []);
+  // Cries of what's on the board and in your hand, decoded ahead so they sound with their card.
+  useEffect(() => {
+    const keys: (string | undefined)[] = [];
+    for (const pl of live.players) for (const m of [pl.active, ...pl.bench]) if (m) keys.push(...m.stack.map((u) => live.cards[u]));
+    for (const u of live.players[live.you]?.hand ?? []) keys.push(live.cards[u]);
+    preloadCries(keys);
+  }, [live]);
+  const sounded = useRef(new Set<string>());
+  const updSounds = useMemo(() => (version > mountAt ? updateSfx(nowEvents) : []), [nowEvents, version, mountAt]);
+  useEffect(() => {
+    const at = version;
+    const ids = updSounds.map((n, i) => setTimeout(() => {
+      const k = `${at}:${n}`;
+      if (sounded.current.has(k)) return;
+      sounded.current.add(k);
+      sfx(n);
+    }, holdMs + i * 120));
+    return () => ids.forEach(clearTimeout);
+  }, [updSounds, version, holdMs]);
 
   const opp = (1 - v.you) as PlayerId;
   const me = v.players[v.you];
@@ -638,7 +673,10 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
             className="fixed inset-y-0 right-0 z-[49] flex w-[85vw] max-w-sm flex-col gap-2 bg-[#151B2E] p-4 text-[#EEF1F8] shadow-2xl lg:hidden">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-bold">Log</h3>
-              <button type="button" className="text-sm text-slate-400" onClick={() => ui.set({ logOpen: false })}>Tutup</button>
+              <span className="flex items-center gap-3">
+                <SoundButton label="Suara" className="h-8 gap-1.5 rounded-lg bg-white/5 px-2.5 text-xs font-semibold sm:hidden" />
+                <button type="button" className="text-sm text-slate-400" onClick={() => ui.set({ logOpen: false })}>Tutup</button>
+              </span>
             </div>
             <GameLog log={snap.log} />
             {!snap.spectator && <Concede act={act} />}
@@ -676,7 +714,7 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
       )}
       <AnimatePresence>
         {spotLive && spotNow && (
-          <AbilitySpot key={`spot-${spotNow.at}`} v={v} pokemon={spotNow.pokemon} name={spotNow.name} mine={spotNow.player === v.you}
+          <AbilitySpot key={`spot-${spotNow.at}`} v={v} pokemon={spotNow.pokemon} name={spotNow.name} tool={spotNow.tool} mine={spotNow.player === v.you}
             who={oppSeat?.name || "Lawan"} ms={spotFor} note={spotNote} onSkip={() => setSpotDone(spotNow.at)} onEnd={() => setSpotDone(spotNow.at)} />
         )}
       </AnimatePresence>
@@ -943,6 +981,8 @@ function TopBar({ code, snap, v, opp, name, myTurn }: { code: string; snap: Room
         <span className="hidden sm:inline">Room {code} · </span>{v.phase === "playing" ? `Giliran ${v.turn} · ` : ""}{status}
       </span>
       <span className="flex items-center gap-1 text-[11px] text-slate-400">{snap.spectator ? snap.room?.seats[v.you]?.name : "Kamu"}<Clock clock={snap.room?.clock} at={snap.roomAt ?? 0} player={v.you} /></span>
+      {/* Phones: in the log drawer instead (the bar has no room left there). */}
+      <SoundButton className="hidden size-[30px] rounded-lg bg-[#151B2E] sm:flex lg:size-7" />
       <span className={`size-2 rounded-full ${snap.status === "open" ? "bg-green-400" : "animate-pulse bg-amber-400"}`} title={snap.status === "open" ? "Tersambung" : "Menyambung ulang…"} />
       <button type="button" aria-label="Log pertandingan" onClick={() => set({ logOpen: true })}
         className="flex size-[30px] items-center justify-center rounded-lg bg-[#151B2E] lg:hidden">
@@ -1036,9 +1076,19 @@ function OppWaiting({ text }: { text: string }) {
   );
 }
 
+/** The game end whose tune has played (the result can unmount and come back while a late overlay plays). */
+let tunePlayed = "";
 function Result({ v, snap, client }: { v: PlayerView; snap: RoomSnapshot; client: RoomClient }) {
   const won = v.winner === v.you;
   const voted = snap.seat !== null && snap.room?.rematch[snap.seat];
+  // A fanfare (or not) for a game that ended just now, not for one that was already over on reconnect.
+  const endedLive = snap.log.some((x) => !x.replayed && x.e.t === "gameOver");
+  const tune = v.winner === "draw" ? "lose" : won || snap.spectator ? "win" : "lose";
+  const endKey = `${snap.room?.code ?? ""}:${snap.game?.version ?? -1}`;
+  useEffect(() => {
+    if (!endedLive || tunePlayed === endKey) return;
+    return sfxLater(tune, 150, {}, () => { tunePlayed = endKey; });
+  }, [endedLive, tune, endKey]);
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
       <motion.div initial={{ scale: 0.85, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}

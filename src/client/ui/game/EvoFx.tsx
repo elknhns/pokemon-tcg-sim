@@ -14,7 +14,8 @@
  * right after the move (Arc on a busy Mac) would otherwise drop it before it was
  * ever painted. A tap skips it.
  */
-import type { CSSProperties } from "react";
+import { useEffect, type CSSProperties } from "react";
+import { sfxLater } from "@/client/audio/sfx";
 import type { LogEntry } from "@/client/net/room-client";
 import type { PlayerId } from "@/engine";
 import { card, isPokemon } from "@/engine/catalog";
@@ -63,6 +64,11 @@ const SPARKS = Array.from({ length: 16 }, (_, k) => {
 
 export function EvoFx({ b, mine, who, onSkip, onEnd }: { b: EvoBatch; mine: boolean; who: string; onSkip: () => void; onEnd: () => void }) {
   const boom = EVO_BOOM;
+  // Rising into the burst, the burst, and the slam back onto the board (flights.ts stageLand).
+  useEffect(() => {
+    const s = [sfxLater("evoRise", 0), sfxLater("evoBoom", EVO_BOOM), sfxLater("slam", EVO_MS - 220, { k: 1.25 })];
+    return () => s.forEach((f) => f());
+  }, []);
   const c = card(b.key);
   const glow = evoGlow(b);
   const t = (ms: number) => `${ms}ms`;

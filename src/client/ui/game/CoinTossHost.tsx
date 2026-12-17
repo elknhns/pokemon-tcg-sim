@@ -14,6 +14,7 @@ import type { DeckId } from "@/data/card-data";
 import type { PlayerId, PlayerView } from "@/engine";
 import { CoinBack, CoinFace } from "../lobby/CoinFace";
 import { DECK_META } from "../lobby/deck-meta";
+import { sfx } from "@/client/audio/sfx";
 
 const STEP = 0.5; // s between coins
 const FLIP = 0.6; // s per coin spin
@@ -61,8 +62,8 @@ export function CoinTossHost({ v, log, names, decks, wait = -1 }: { v: PlayerVie
     if (!showing || !toss) return;
     const n = toss.flips.length;
     const timers = reduce ? [] : toss.flips.flatMap((_, i) => [
-      setTimeout(() => setThrown({ at: toss.at, n: i + 1 }), i * STEP * 1000),
-      setTimeout(() => setCount({ at: toss.at, n: i + 1 }), (i * STEP + FLIP) * 1000),
+      setTimeout(() => { setThrown({ at: toss.at, n: i + 1 }); sfx("coinFlip"); }, i * STEP * 1000),
+      setTimeout(() => { setCount({ at: toss.at, n: i + 1 }); sfx(toss.flips[i] ? "coinHeads" : "coinTails"); }, (i * STEP + FLIP) * 1000),
     ]);
     timers.push(setTimeout(() => setSeen(toss.at), (reduce ? HOLD_MS : ((n - 1) * STEP + FLIP) * 1000 + HOLD_MS)));
     return () => timers.forEach(clearTimeout);

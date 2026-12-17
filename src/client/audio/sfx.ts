@@ -1,0 +1,239 @@
+/**
+ * Sound effects, synthesised on the spot (no audio files): each one is a few
+ * oscillators and filtered noise bursts with short envelopes. Soft attacks and
+ * low-passed noise keep them gentle; per-sound spacing, a voice cap and the
+ * master compressor keep a burst of them from clipping.
+ */
+import { isHidden, running, type Mixer } from "./engine";
+
+export type SfxName =
+  | "tap" | "confirm" | "error"
+  | "draw" | "deal" | "place" | "discard" | "play" | "attach" | "tool" | "prize" | "swap" | "shuffle"
+  | "evolve" | "slam" | "evoRise" | "evoBoom" | "ability"
+  | "call" | "launch" | "hit" | "ko"
+  | "coinFlip" | "coinHeads" | "coinTails"
+  | "turnMine" | "turnOpp" | "win" | "lose" | "lastPrize"
+  | "heal" | "status" | "nothing";
+
+export interface SfxOpts {
+  /** Start this many ms from now (on the audio clock). */
+  delay?: number;
+  /** Strength, ~0.5–1.6 (a hit scales with its damage). */
+  k?: number;
+  /** A hit on a Weakness: an extra crack on top. */
+  weak?: boolean;
+}
+
+const MAX_VOICES = 56;
+let voices = 0;
+const lastAt = new Map<SfxName, number>();
+/** The same sound closer together than this (s) plays once: a dealt hand, not a buzz. */
+const MIN_GAP = 0.035;
+
+let noiseBuf: { ctx: BaseAudioContext; buf: AudioBuffer } | null = null;
+function noiseBuffer(ctx: BaseAudioContext): AudioBuffer {
+  if (noiseBuf?.ctx === ctx) return noiseBuf.buf;
+  const buf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  noiseBuf = { ctx, buf };
+  return buf;
+}
+
+interface ToneOpts { f: number; f2?: number; dur: number; gain: number; at?: number; type?: OscillatorType; attack?: number; lp?: number }
+interface NoiseOpts { dur: number; gain: number; at?: number; filter?: BiquadFilterType; f: number; f2?: number; q?: number; attack?: number }
+
+/** One sound being built: its start time and its own output (which carries the sound's strength). */
+class Voice {
+  constructor(private m: Mixer, readonly t: number, private out: AudioNode, readonly pitch: number) {}
+
+  private env(g: GainNode, t: number, attack: number, dur: number, peak: number) {
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), t + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(dur, attack + 0.01));
+  }
+
+  private track(src: AudioScheduledSourceNode, nodes: AudioNode[]) {
+    voices++;
+    src.onended = () => { voices--; nodes.forEach((n) => n.disconnect()); };
+  }
+
+  tone(o: ToneOpts) {
+    const { ctx } = this.m;
+    const t = this.t + (o.at ?? 0);
+    const osc = ctx.createOscillator();
+    osc.type = o.type ?? "sine";
+    osc.frequency.setValueAtTime(o.f * this.pitch, t);
+    if (o.f2) osc.frequency.exponentialRampToValueAtTime(o.f2 * this.pitch, t + o.dur);
+    const g = ctx.createGain();
+    this.env(g, t, o.attack ?? 0.006, o.dur, o.gain);
+    const nodes: AudioNode[] = [osc, g];
+    if (o.lp) {
+      const f = ctx.createBiquadFilter();
+      f.type = "lowpass";
+      f.frequency.value = o.lp;
+      osc.connect(f).connect(g);
+      nodes.push(f);
+    } else osc.connect(g);
+    g.connect(this.out);
+    osc.start(t);
+    osc.stop(t + o.dur + 0.05);
+    this.track(osc, nodes);
+  }
+
+  noise(o: NoiseOpts) {
+    const { ctx } = this.m;
+    const t = this.t + (o.at ?? 0);
+    const src = ctx.createBufferSource();
+    src.buffer = noiseBuffer(ctx);
+    const f = ctx.createBiquadFilter();
+    f.type = o.filter ?? "bandpass";
+    f.Q.value = o.q ?? 1;
+    f.frequency.setValueAtTime(o.f, t);
+    if (o.f2) f.frequency.exponentialRampToValueAtTime(o.f2, t + o.dur);
+    const g = ctx.createGain();
+    this.env(g, t, o.attack ?? 0.004, o.dur, o.gain);
+    src.connect(f).connect(g).connect(this.out);
+    src.start(t, Math.random() * 0.5, o.dur + 0.05);
+    this.track(src, [src, f, g]);
+  }
+
+  notes(fs: number[], step: number, o: Omit<ToneOpts, "f" | "at"> & { at?: number }) {
+    fs.forEach((f, i) => this.tone({ ...o, f, at: (o.at ?? 0) + i * step }));
+  }
+}
+
+const C5 = 523.25, E5 = 659.25, G5 = 783.99, C6 = 1046.5, E6 = 1318.5, G6 = 1568, A4 = 440, G4 = 392;
+
+const RECIPES: Record<SfxName, (v: Voice, o: SfxOpts) => void> = {
+  tap: (v) => v.tone({ f: 1050, f2: 820, dur: 0.06, gain: 0.1 }),
+  confirm: (v) => { v.tone({ type: "triangle", f: 660, dur: 0.09, gain: 0.12 }); v.tone({ type: "triangle", f: 990, at: 0.06, dur: 0.15, gain: 0.12 }); },
+  error: (v) => {
+    v.tone({ type: "triangle", f: 311, f2: 277, dur: 0.12, gain: 0.16, lp: 1400 });
+    v.tone({ type: "triangle", f: 233, f2: 207, at: 0.1, dur: 0.2, gain: 0.16, lp: 1100 });
+  },
+
+  draw: (v) => v.noise({ f: 1700, f2: 4200, q: 1.1, dur: 0.12, gain: 0.2, attack: 0.012 }),
+  deal: (v) => v.noise({ f: 2200, f2: 4800, q: 1.2, dur: 0.08, gain: 0.14, attack: 0.008 }),
+  place: (v) => { v.noise({ filter: "lowpass", f: 1100, f2: 400, dur: 0.09, gain: 0.26 }); v.tone({ f: 170, f2: 70, dur: 0.12, gain: 0.22 }); },
+  discard: (v) => v.noise({ f: 2600, f2: 900, q: 0.9, dur: 0.15, gain: 0.14, attack: 0.02 }),
+  play: (v) => { v.noise({ f: 1500, f2: 3600, dur: 0.1, gain: 0.16, attack: 0.01 }); v.tone({ type: "triangle", f: 587, at: 0.06, dur: 0.14, gain: 0.05 }); },
+  attach: (v) => {
+    v.tone({ f: 880, f2: 1320, dur: 0.16, gain: 0.11 });
+    v.tone({ f: 1320, f2: 1980, at: 0.05, dur: 0.2, gain: 0.07 });
+    v.noise({ filter: "highpass", f: 6000, dur: 0.03, gain: 0.06 });
+  },
+  tool: (v) => {
+    v.tone({ type: "triangle", f: 1900, dur: 0.05, gain: 0.09 });
+    v.tone({ type: "triangle", f: 2650, at: 0.035, dur: 0.08, gain: 0.07 });
+    v.noise({ f: 3500, q: 3, dur: 0.04, gain: 0.08 });
+  },
+  prize: (v) => v.notes([E6, 1760, 2093], 0.07, { dur: 0.35, gain: 0.09 }),
+  swap: (v) => v.noise({ f: 500, f2: 1900, q: 0.8, dur: 0.26, gain: 0.13, attack: 0.12 }),
+  shuffle: (v) => {
+    // A riffle: a run of tiny card clicks, a little uneven.
+    for (let i = 0; i < 16; i++) v.noise({ f: 2600 + (i % 3) * 500, q: 2.2, dur: 0.028, gain: 0.1 + (i % 4) * 0.015, at: i * 0.055 + Math.random() * 0.012 });
+  },
+
+  evolve: (v) => {
+    v.notes([C5, E5, G5, C6], 0.06, { dur: 0.28, gain: 0.07 });
+    v.noise({ filter: "highpass", f: 3000, f2: 7000, dur: 0.3, gain: 0.05, attack: 0.15 });
+  },
+  slam: (v, o) => {
+    const k = o.k ?? 1;
+    v.noise({ filter: "lowpass", f: 900, f2: 200, dur: 0.18, gain: 0.36 * k });
+    v.tone({ f: 115, f2: 45, dur: 0.26, gain: 0.4 * k });
+  },
+  evoRise: (v) => {
+    v.noise({ f: 300, f2: 3200, q: 1.4, dur: 0.52, gain: 0.16, attack: 0.46 });
+    v.tone({ type: "sawtooth", f: 110, f2: 220, dur: 0.52, gain: 0.05, attack: 0.44, lp: 900 });
+  },
+  evoBoom: (v) => {
+    v.tone({ f: 72, f2: 34, dur: 0.75, gain: 0.5 });
+    v.noise({ filter: "lowpass", f: 2600, f2: 260, dur: 0.55, gain: 0.3 });
+    for (const f of [C5, E5, G5, C6]) v.tone({ type: "triangle", f, dur: 1.3, gain: 0.05, attack: 0.02, lp: 3200 });
+    v.notes([E6, G6, 2093], 0.08, { at: 0.08, dur: 0.5, gain: 0.04 });
+  },
+  ability: (v) => {
+    for (const [f, at, g] of [[C6, 0, 0.09], [G6, 0, 0.06], [E6, 0.12, 0.08]] as const) {
+      v.tone({ f, at, dur: 0.75, gain: g, attack: 0.008 });
+      v.tone({ f: f * 2.76, at, dur: 0.25, gain: g * 0.25 }); // the bell's inharmonic shimmer
+    }
+  },
+
+  call: (v) => {
+    v.noise({ f: 380, f2: 2300, q: 1.3, dur: 0.34, gain: 0.2, attack: 0.26 });
+    v.tone({ type: "triangle", f: 220, f2: 440, dur: 0.34, gain: 0.05, attack: 0.22 });
+  },
+  launch: (v) => v.noise({ f: 700, f2: 2600, q: 1.2, dur: 0.32, gain: 0.15, attack: 0.24 }),
+  hit: (v, o) => {
+    const k = o.k ?? 1;
+    v.noise({ filter: "lowpass", f: 3200, f2: 380, dur: 0.16 + 0.1 * k, gain: 0.34 * k });
+    v.tone({ f: 150, f2: 42, dur: 0.22 + 0.12 * k, gain: 0.36 * k });
+    if (o.weak) {
+      v.tone({ type: "square", f: 920, f2: 300, at: 0.02, dur: 0.16, gain: 0.07, lp: 2600 });
+      v.noise({ filter: "highpass", f: 2200, at: 0.07, dur: 0.12, gain: 0.22 });
+      v.tone({ f: 120, f2: 38, at: 0.07, dur: 0.3, gain: 0.3 });
+    }
+  },
+  ko: (v) => {
+    v.tone({ type: "triangle", f: 660, f2: 110, dur: 0.7, gain: 0.14, lp: 2000 });
+    v.tone({ f: 92, f2: 40, at: 0.05, dur: 0.5, gain: 0.32 });
+    v.noise({ filter: "lowpass", f: 700, dur: 0.3, gain: 0.16 });
+  },
+
+  coinFlip: (v) => {
+    for (let i = 0; i < 4; i++) {
+      v.tone({ f: 2350 + i * 140, at: i * 0.1, dur: 0.07, gain: 0.05 });
+      v.tone({ f: 3500 + i * 160, at: i * 0.1, dur: 0.05, gain: 0.025 });
+    }
+  },
+  coinHeads: (v) => { v.tone({ f: E6, dur: 0.35, gain: 0.11 }); v.tone({ f: 1975.5, at: 0.06, dur: 0.42, gain: 0.07 }); },
+  coinTails: (v) => { v.tone({ type: "triangle", f: G4, dur: 0.24, gain: 0.12, lp: 1500 }); v.tone({ type: "triangle", f: 330, at: 0.08, dur: 0.3, gain: 0.09, lp: 1300 }); },
+
+  turnMine: (v) => { v.notes([G4, C5, E5], 0.09, { type: "triangle", dur: 0.3, gain: 0.09 }); v.tone({ type: "triangle", f: G5, at: 0.27, dur: 0.55, gain: 0.09 }); },
+  turnOpp: (v) => v.notes([A4, 329.63], 0.13, { type: "triangle", dur: 0.38, gain: 0.08, lp: 1800 }),
+  win: (v) => {
+    v.notes([C5, E5, G5, C6], 0.12, { type: "triangle", dur: 0.4, gain: 0.1 });
+    for (const f of [C5, E5, G5, C6]) v.tone({ type: "triangle", f, at: 0.5, dur: 1.5, gain: 0.05, attack: 0.03 });
+    v.notes([E6, G6, 2093, 2637], 0.06, { at: 0.55, dur: 0.4, gain: 0.03 });
+  },
+  lose: (v) => v.notes([A4, G4, 349.23, 293.66], 0.2, { type: "triangle", dur: 0.55, gain: 0.09, lp: 1600 }),
+  lastPrize: (v) => {
+    const scale = [E6, G6, 1760, 2093, 2349, 2637];
+    for (let i = 0; i < 9; i++) v.tone({ f: scale[(i * 2) % scale.length], at: i * 0.05, dur: 0.3, gain: 0.045 });
+  },
+
+  heal: (v) => v.notes([G5, 987.77, 1174.66], 0.08, { dur: 0.3, gain: 0.07 }),
+  status: (v) => { v.tone({ type: "triangle", f: 233, f2: 196, dur: 0.22, gain: 0.1, lp: 900 }); v.tone({ type: "triangle", f: 277, f2: 220, at: 0.12, dur: 0.25, gain: 0.08, lp: 900 }); },
+  nothing: (v) => v.tone({ type: "triangle", f: C5, f2: G4, dur: 0.26, gain: 0.07 }),
+};
+
+/** Sounds that vary their pitch a little each time, so a run of them doesn't sound mechanical. */
+const WOBBLE = new Set<SfxName>(["draw", "deal", "place", "discard", "attach", "tool", "slam", "hit", "tap"]);
+
+/** Plays a sound now (or `delay` ms from now). Skipped quietly before audio is unlocked or while the tab is hidden. */
+export function sfx(name: SfxName, opts: SfxOpts = {}) {
+  const m = running();
+  if (!m || isHidden() || voices > MAX_VOICES) return;
+  const t = m.ctx.currentTime + 0.005 + Math.max(0, opts.delay ?? 0) / 1000;
+  const last = lastAt.get(name);
+  if (last !== undefined && Math.abs(t - last) < MIN_GAP) return;
+  lastAt.set(name, t);
+  const out = m.ctx.createGain();
+  out.gain.value = Math.min(1.6, Math.max(0.2, opts.k ?? 1)) ** (name === "hit" || name === "slam" ? 0 : 0.5);
+  out.connect(m.sfx);
+  const pitch = WOBBLE.has(name) ? 1 + (Math.random() - 0.5) * 0.06 : 1;
+  try { RECIPES[name](new Voice(m, t, out, pitch), opts); } catch { /* an odd browser lacking a node type: no sound */ }
+  // The per-play node goes once its longest voice is surely over.
+  setTimeout(() => out.disconnect(), (t - m.ctx.currentTime + 3) * 1000);
+}
+
+/**
+ * Plays a sound after `ms` on the page's clock, cancellable: for effects that mount and clean up
+ * (React's dev double-mount cancels the first one, so it still plays once).
+ */
+export function sfxLater(name: SfxName, ms: number, opts: Omit<SfxOpts, "delay"> = {}, onPlay?: () => void): () => void {
+  const id = setTimeout(() => { sfx(name, opts); onPlay?.(); }, Math.max(0, ms));
+  return () => clearTimeout(id);
+}

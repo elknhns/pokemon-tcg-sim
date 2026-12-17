@@ -23,6 +23,12 @@ export function findMon(v: ViewCtx, id: string): InPlay | null {
 }
 export const topKey = (v: ViewCtx, m: InPlay) => keyOf(v, m.stack[m.stack.length - 1])!;
 export const monData = (v: ViewCtx, m: InPlay) => card(topKey(v, m)) as PokemonData;
+/** Its own attacks, then those printed on its Tool (Technical Machines), as the engine numbers them. */
+const monAttacks = (v: ViewCtx, m: InPlay) => {
+  const k = m.tool ? keyOf(v, m.tool) : undefined;
+  const t = k ? card(k) : null;
+  return [...monData(v, m).attacks, ...(t?.category === "Trainer" ? t.attacks ?? [] : [])];
+};
 /** "200 + 50 Sabuk Maksimum ×2 Kelemahan": how an attack's damage was reached, in order. */
 export function damageParts(parts: DamagePart[]): string {
   const src = (x: { card: string; ability?: string }) => (x.ability ? idName(x.ability) : x.card ? card(x.card).nameId : "efek kartu");
@@ -60,7 +66,7 @@ export function actionLabel(a: Action, v: PlayerView): string {
     }
     case "retreat": return `Mundur, ganti dengan ${me.bench[a.benchIndex] ? monName(v, me.bench[a.benchIndex].id) : "?"}`;
     case "attack": {
-      const atk = me.active ? monData(v, me.active).attacks[a.index] : null;
+      const atk = me.active ? monAttacks(v, me.active)[a.index] : null;
       return `Serang: ${atk ? nameOf(atk) : "?"}${atk?.damage ? ` (${atk.damage})` : ""}`;
     }
     case "useStadium": return `Pakai Stadion ${v.stadium ? cardName(v, v.stadium) : ""}`.trim();
@@ -117,7 +123,7 @@ export function eventText(e: GameEvent, v: ViewCtx): string | null {
     case "promote": return `${who(v, e.player)} memajukan ${monName(v, e.pokemon)}`;
     case "playTrainer": return `${who(v, e.player)} memainkan ${card(e.key).nameId}`;
     case "attachTool": return `${who(v, e.player)} memasang ${cardName(v, e.card)}`;
-    case "ability": return `${who(v, e.player)} memakai kemampuan ${idName(e.name)}`;
+    case "ability": return e.tool ? `Alat ${card(e.tool).nameId} aktif` : `${who(v, e.player)} memakai kemampuan ${idName(e.name)}`;
     case "stadium": return `${who(v, e.player)} memainkan Stadion ${card(e.key).nameId}${e.replaced ? ` (menggantikan ${cardName(v, e.replaced)})` : ""}`;
     case "stadiumDiscarded": return `Stadion ${card(e.key).nameId} dibuang`;
     case "useStadium": return `${who(v, e.player)} memakai Stadion ${card(e.key).nameId}`;

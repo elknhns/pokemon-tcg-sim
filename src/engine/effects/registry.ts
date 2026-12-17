@@ -112,6 +112,8 @@ const SHARED_DEFS: Record<string, JsonSchema> = {
     "tag?": oneOfValues(["Tera", "Ancient", "Future", "V"]),
     "condition?": anyOf(lit(true), ref("SpecialCondition")),
     "hasTool?": bool,
+    "hasAbility?": bool,
+    "notName?": str,
     "evolvedThisTurn?": anyOf(lit(true), str),
   }, "Predicate over a card, or over a Pokémon in play (its top card). All given fields must match."),
   CardSource: obj({
@@ -124,7 +126,8 @@ const SHARED_DEFS: Record<string, JsonSchema> = {
   Source: anyOf(
     ref("CardSource"),
     ref("PokemonSource"),
-    obj({ attachedTo: anyOf(ref("PokemonScope"), VAR), "energy?": ref("EnergyType") }, "Energy cards attached to Pokémon."),
+    obj({ attachedTo: anyOf(ref("PokemonScope"), VAR), "energy?": ref("EnergyType"), "special?": bool, "tools?": anyOf(lit(true), lit("also")) },
+      "Cards attached to Pokémon: Energy (of a type; special = only Special Energy), or with tools: true the Pokémon Tools, tools: \"also\" = Tools and the Energy that matches."),
     obj({ rareCandyBasic: lit(true) }),
     obj({ rareCandyStage2For: str }),
     VAR,
@@ -355,9 +358,15 @@ export const MODIFIERS: { [K in Modifier["mod"]]: Primitive<Extract<Modifier, { 
     example: { mod: "damageDealt", amount: 50, vsEx: true },
   },
   damageTaken: {
-    schema: obj({ mod: lit("damageTaken"), amount: int }),
-    describe: (m) => `this Pokémon takes ${m.amount} less damage from attacks (after applying Weakness and Resistance)`,
-    example: { mod: "damageTaken", amount: 30 },
+    schema: obj({ mod: lit("damageTaken"), amount: int, "from?": ref("Filter"), "discard?": bool },
+      "Damage taken from attacks (after W/R) is reduced; `from` = only from the opponent's Pokémon matching it; `discard` (Tool) = then discard this card."),
+    describe: (m, d) => `${m.amount >= 999 ? "prevent all damage done to this Pokémon by attacks" : `this Pokémon takes ${m.amount} less damage from attacks`}${m.from ? ` from your opponent's ${d.filter(m.from, "Pokémon")}` : ""} (after applying Weakness and Resistance)${m.discard ? ", and discard this card when that happens" : ""}`,
+    example: { mod: "damageTaken", amount: 60, from: { type: "Fire" }, discard: true },
+  },
+  survive: {
+    schema: obj({ mod: lit("survive"), "discard?": bool }, "Full HP + would be Knocked Out by damage from an opponent's attack → not Knocked Out, remaining HP 10. `discard` (Tool): then discard this card."),
+    describe: (m) => `if this Pokémon has full HP and would be Knocked Out by damage from an attack from your opponent's Pokémon, it is not Knocked Out, and its remaining HP becomes 10${m.discard ? ". Then, discard this card" : ""}`,
+    example: { mod: "survive", discard: true },
   },
   weaknessOverride: {
     schema: obj({ mod: lit("weaknessOverride"), filter: ref("Filter"), to: ref("EnergyType") }),
@@ -394,8 +403,8 @@ export const MODIFIERS: { [K in Modifier["mod"]]: Primitive<Extract<Modifier, { 
     example: { mod: "immuneConditions" },
   },
   counterOnDamaged: {
-    schema: obj({ mod: lit("counterOnDamaged"), counters: int, "filter?": ref("Filter") }),
-    describe: (m, d) => `if this Pokémon${m.filter ? ` (${d.filter(m.filter, "Pokémon")})` : ""} is in the Active Spot and is damaged by an attack from your opponent's Pokémon, put ${m.counters} damage counters on the Attacking Pokémon`,
+    schema: obj({ mod: lit("counterOnDamaged"), counters: int, "filter?": ref("Filter"), "discard?": bool }),
+    describe: (m, d) => `if this Pokémon${m.filter ? ` (${d.filter(m.filter, "Pokémon")})` : ""} is in the Active Spot and is damaged by an attack from your opponent's Pokémon, put ${m.counters} damage counters on the Attacking Pokémon${m.discard ? ". Then, discard this card" : ""}`,
     example: { mod: "counterOnDamaged", counters: 4, filter: { type: "Darkness" } },
   },
 };
@@ -657,6 +666,9 @@ function describeFilter(f: Filter | undefined, noun = "card"): string {
   else if (f.tag) pre.unshift(f.tag);
   if (f.condition === true) post.push("that is affected by a Special Condition");
   else if (f.condition) post.push(`that is ${f.condition}`);
+  if (f.notName) post.push(`except any ${f.notName}`);
+  if (f.hasAbility === true) post.push("that has an Ability");
+  if (f.hasAbility === false) post.push("that has no Abilities");
   if (f.hasTool === true) post.push("that has a Pokémon Tool attached");
   if (f.hasTool === false) post.push("with no Pokémon Tool attached");
   if (f.evolvedThisTurn === true) post.push("that evolved during this turn");
@@ -664,12 +676,17 @@ function describeFilter(f: Filter | undefined, noun = "card"): string {
   return [...pre, head, ...post].join(" ");
 }
 
+function attachedNoun(src: Extract<Source, { attachedTo: unknown }>): string {
+  const energy = `${src.special ? "Special " : ""}${src.energy ? `${src.energy} ` : ""}Energy`;
+  return src.tools === true ? "Pokémon Tool" : src.tools === "also" ? `Pokémon Tool or ${energy}` : energy;
+}
+
 /** Short noun for what a choice picks ("Basic Lightning Energy", "Benched Pokémon"), for later references. */
 function nounOf(src: Source, d: Describer): string {
   if ("var" in src) return d.ref(src).replace(/^the chosen /, "");
   if ("zone" in src) return describeFilter(src.filter, "card");
   if ("pokemon" in src) return src.filter ? describeFilter(src.filter, "Pokémon") : SCOPE_TEXT[src.pokemon].replace(/^(your opponent's|your) /, "");
-  if ("attachedTo" in src) return `${src.energy ? `${src.energy} ` : ""}Energy`;
+  if ("attachedTo" in src) return attachedNoun(src);
   return "rareCandyBasic" in src ? "Basic Pokémon" : "Stage 2 card";
 }
 
@@ -691,7 +708,7 @@ function describeSource(src: Source, d: Describer): string {
   }
   if ("attachedTo" in src) {
     const on = typeof src.attachedTo === "string" ? SCOPE_TEXT[src.attachedTo] : d.ref(src.attachedTo);
-    return `${src.energy ? `${src.energy} ` : ""}Energy attached to ${on}`;
+    return `${attachedNoun(src)} attached to ${on}`;
   }
   if ("rareCandyBasic" in src) return "Basic Pokémon in play that a Stage 2 card in your hand evolves from";
   return `Stage 2 card from your hand that evolves from ${d.ref({ var: src.rareCandyStage2For })}`;
@@ -722,6 +739,7 @@ const TRIGGER_TEXT: Record<TriggerEvent, string> = {
   damagedByAttack: "If this Pokémon is in the Active Spot and is damaged by an attack from your opponent's Pokémon",
   knockedOut: "If this Pokémon is Knocked Out by damage from an attack from your opponent's Pokémon",
   checkup: "During Pokémon Checkup",
+  endOfTurn: "At the end of your turn",
 };
 
 function describeAbility(a: AbilityDef, d: Describer): string {
@@ -753,7 +771,19 @@ export function describeScript(sc: CardScript): string[] {
   }
   if (sc.tool) {
     const d = newDescriber();
-    out.push(`Tool: The Pokémon this card is attached to: ${sc.tool.modifiers.map((m) => sentence((MODIFIERS[m.mod] as Primitive<Modifier>).describe(m, d))).join(" ")}`);
+    const who = sc.tool.holder ? `The ${describeFilter(sc.tool.holder, "Pokémon")} this card is attached to` : "The Pokémon this card is attached to";
+    const parts = (sc.tool.modifiers ?? []).map((m) => sentence((MODIFIERS[m.mod] as Primitive<Modifier>).describe(m, d)));
+    if (sc.tool.attacks) parts.push("can use the attack on this card. (You still need the necessary Energy to use this attack.)");
+    for (const tr of sc.tool.triggers ?? []) {
+      const td = newDescriber();
+      if (tr.on !== "endOfTurn") td.bind("attacker", "the Attacking Pokémon");
+      const when = tr.on === "endOfTurn" ? "At the end of your turn"
+        : tr.on === "knockedOut" ? "If that Pokémon is Knocked Out by damage from an attack from your opponent's Pokémon"
+        : "If that Pokémon is in the Active Spot and is damaged by an attack from your opponent's Pokémon (even if it is Knocked Out)";
+      parts.push(`${when}${tr.cond ? ` and ${td.cond(tr.cond)}` : ""}${tr.optional ? ", you may use this card" : ""}: ${td.steps(tr.steps)}${tr.discard ? " Then, discard this card." : ""}`.trim());
+    }
+    out.push(`Tool: ${who}: ${parts.join(" ")}`);
+    for (const [i, atk] of Object.entries(sc.tool.attacks ?? {})) out.push(`Tool attack ${Number(i) + 1}: ${newDescriber().steps(atk.steps)}`);
   }
   if (sc.stadium) {
     const d = newDescriber();
@@ -808,7 +838,14 @@ export function cardScriptSchema(): JsonSchema {
         "attacks?": { type: "object", description: "Attack index (\"0\", \"1\") → { steps, firstTurn? }. firstTurn: true = \"You can use this attack during your first turn even if you go first\"." },
         "abilities?": arr(ref("AbilityDef")),
         "trainer?": obj({ "cond?": ref("Cond"), steps: arr(ref("Step")) }),
-        "tool?": obj({ modifiers: arr(ref("Modifier")) }),
+        "tool?": obj({
+          "holder?": ref("Filter"),
+          "modifiers?": arr(ref("Modifier")),
+          "triggers?": arr(obj({
+            on: oneOfValues(["damagedByAttack", "knockedOut", "endOfTurn"]), "cond?": ref("Cond"), "optional?": bool, steps: arr(ref("Step")), "discard?": bool,
+          }, "Runs when it happens to the Pokémon this Tool is attached to (vars: attacker). discard = then discard this Tool.")),
+          "attacks?": { type: "object", description: "Index of the attack printed on this Tool (\"0\") → { steps }: the Pokémon it's attached to can use it." },
+        }, "Pokémon Tool. holder = it only works while attached to a Pokémon matching this filter."),
         "energy?": obj({ "onAttachFromHand?": obj({ "if?": ref("Filter"), steps: arr(ref("Step")) }) }),
         "stadium?": obj({
           "modifiers?": arr(obj({ "to?": ref("Filter"), mod: ref("Modifier") })),
@@ -826,13 +863,16 @@ const ATTACK_SCHEMA = obj({ steps: arr(ref("Step")), "firstTurn?": bool });
 /** Problems with a drafted script (empty = it fits the DSL). */
 export function validateScript(sc: unknown): string[] {
   const errors = validate(SCHEMA, sc);
-  // `attacks` is keyed by index: check each value against { steps } with the same $defs.
-  const attacks = (sc as { attacks?: Record<string, unknown> } | null)?.attacks;
-  if (attacks && typeof attacks === "object") {
+  // `attacks` (and a Tool's) are keyed by index: check each value against { steps } with the same $defs.
+  const check = (attacks: unknown, at: string) => {
+    if (!attacks || typeof attacks !== "object") return;
     for (const [i, a] of Object.entries(attacks)) {
-      if (!/^\d+$/.test(i)) errors.push(`$.attacks: key "${i}" is not an attack index`);
-      errors.push(...validate({ ...ATTACK_SCHEMA, $defs: SCHEMA.$defs }, a).map((e) => e.replace(/^\$/, `$.attacks.${i}`)));
+      if (!/^\d+$/.test(i)) errors.push(`${at}: key "${i}" is not an attack index`);
+      errors.push(...validate({ ...ATTACK_SCHEMA, $defs: SCHEMA.$defs }, a).map((e) => e.replace(/^\$/, `${at}.${i}`)));
     }
-  }
+  };
+  const x = sc as { attacks?: unknown; tool?: { attacks?: unknown } } | null;
+  check(x?.attacks, "$.attacks");
+  check(x?.tool?.attacks, "$.tool.attacks");
   return errors;
 }

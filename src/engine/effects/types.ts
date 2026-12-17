@@ -27,6 +27,8 @@ export interface Filter {
   /** Any of these sub-filters matches. */
   anyOf?: Filter[];
   notKey?: string;
+  /** Not a card with this English name ("except any Froslass"). */
+  notName?: string;
   /** In-play only: has at least one Energy attached (optionally providing a type). */
   hasEnergy?: boolean | EnergyType;
   /** In-play only: has damage counters. */
@@ -41,6 +43,8 @@ export interface Filter {
   condition?: SpecialCondition | true;
   /** In-play only: has a Pokémon Tool attached. */
   hasTool?: boolean;
+  /** The Pokémon has an Ability (printed). */
+  hasAbility?: boolean;
   /** In-play only: evolved during this turn (true), or evolved this turn from a Pokémon with this name. */
   evolvedThisTurn?: true | string;
 }
@@ -65,10 +69,15 @@ export interface PokemonSource {
   filter?: Filter;
 }
 
-/** Energy cards attached to Pokémon. */
+/**
+ * Cards attached to Pokémon: Energy (optionally providing a type, or only
+ * Special Energy), or with `tools` the Pokémon Tools, or both with `tools: "also"`.
+ */
 export interface AttachedSource {
   attachedTo: PokemonScope | { var: string };
   energy?: EnergyType;
+  special?: boolean;
+  tools?: true | "also";
 }
 
 /** Rare Candy: your Basics that a Stage 2 in hand can skip-evolve; then the Stage 2 cards for the chosen Basic. */
@@ -235,8 +244,16 @@ export type Modifier =
   | { mod: "hp"; amount: number }
   /** Damage this Pokémon's attacks do to the opponent's Active (before W/R). */
   | { mod: "damageDealt"; amount: number; vsEx?: boolean; if?: Cond }
-  /** Damage this Pokémon takes from attacks (after W/R). */
-  | { mod: "damageTaken"; amount: number }
+  /**
+   * Damage this Pokémon takes from attacks (after W/R), optionally only from attackers
+   * matching `from`. On a Tool, `discard`: discard the Tool once it reduced damage (Berries).
+   */
+  | { mod: "damageTaken"; amount: number; from?: Filter; discard?: boolean }
+  /**
+   * "If this Pokémon has full HP and would be Knocked Out by damage from an attack from your
+   * opponent's Pokémon, it is not Knocked Out, and its remaining HP becomes 10." On a Tool, `discard` after.
+   */
+  | { mod: "survive"; discard?: boolean }
   | { mod: "weaknessOverride"; filter: Filter; to: EnergyType }
   /** While this Pokémon is Active, the opponent can't play Items (and Tools). */
   | { mod: "itemLock"; tools: boolean }
@@ -245,7 +262,7 @@ export type Modifier =
   /** "This Pokémon can't be affected by Special Conditions" (or only by `conditions`); it recovers from them at once. */
   | { mod: "immuneConditions"; conditions?: SpecialCondition[] }
   /** When this Pokémon (Active, matching filter) is damaged by an opponent's attack. */
-  | { mod: "counterOnDamaged"; counters: number; filter?: Filter }
+  | { mod: "counterOnDamaged"; counters: number; filter?: Filter; /** On a Tool: discard it after placing the counters. */ discard?: boolean }
   /**
    * Suppression ("… have no Abilities", "Pokémon Tools attached to … have no
    * effect"): turns off the Abilities or Tools of the Pokémon in play that
@@ -265,8 +282,9 @@ export type Modifier =
  * - damagedByAttack: this Pokémon, in the Active Spot, was damaged by an attack from the opponent (even if Knocked Out).
  * - knockedOut: this Pokémon was Knocked Out by damage from an attack from the opponent.
  * - checkup: during Pokémon Checkup, while this Pokémon is in play.
+ * - endOfTurn: at the end of its owner's turn (after the attack), before Pokémon Checkup.
  */
-export type TriggerEvent = "evolvedInto" | "energyAttached" | "damagedByAttack" | "knockedOut" | "checkup";
+export type TriggerEvent = "evolvedInto" | "energyAttached" | "damagedByAttack" | "knockedOut" | "checkup" | "endOfTurn";
 
 // -------------------------------------------------------------- card defs
 
@@ -296,6 +314,15 @@ export interface AbilityDef {
   quick?: { card: string; target: string };
 }
 
+/** A Tool's trigger: `discard` = then discard this Tool ("…, and discard this card"). */
+export interface ToolTrigger {
+  on: "damagedByAttack" | "knockedOut" | "endOfTurn";
+  cond?: Cond;
+  optional?: boolean;
+  steps: Step[];
+  discard?: boolean;
+}
+
 export interface AttackDef {
   /** Full replacement of the attack's resolution. Default: [{ op: "mainDamage", amount: printed }]. */
   steps: Step[];
@@ -308,8 +335,13 @@ export interface CardScript {
   abilities?: AbilityDef[];
   /** Item / Supporter. */
   trainer?: { cond?: Cond; steps: Step[] };
-  /** Pokémon Tool: modifiers apply to the Pokémon it's attached to. */
-  tool?: { modifiers: Modifier[] };
+  /**
+   * Pokémon Tool: modifiers apply to the Pokémon it's attached to; triggers run like trigger
+   * Abilities of that Pokémon; `attacks` (keyed by the index of the attack printed on the Tool)
+   * can be used by that Pokémon ("can use the attack on this card"). All of it only while the
+   * Pokémon matches `holder` ("The Team Rocket's Pokémon this card is attached to").
+   */
+  tool?: { holder?: Filter; modifiers?: Modifier[]; triggers?: ToolTrigger[]; attacks?: Record<number, AttackDef> };
   /** Special Energy: runs when attached from hand by the once-per-turn attachment. */
   energy?: { onAttachFromHand?: { if?: Filter; steps: Step[] } };
   /** Stadium: continuous effects while in play, and an optional "once during each player's turn" effect. */

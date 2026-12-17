@@ -339,7 +339,7 @@
         },
         "min": 1,
         "max": 1,
-        "label": "Pilih 1 Energi di Pokémon ini"
+        "label": "Pilih 1 Energi dari Pokémon ini"
        },
        {
         "op": "move",
@@ -1204,7 +1204,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Ability Wafting Heal: When you play this Pokémon from your hand to evolve 1 of your Pokémon during your turn and there is at least 1 Grass Pokémon that has damage counters on it among your Active Pokémon, you may use this Ability. Take every one of your Active Pokémon. Heal 999 damage from your Active Pokémon. Take every one Energy attached to your Active Pokémon. Discard Energy attached to your Active Pokémon."
+     "Ability Wafting Heal: When you play this Pokémon from your hand to evolve 1 of your Pokémon during your turn and there is at least 1 Grass Pokémon that has damage counters on it among your Active Pokémon, you may use this Ability. Take every one of your Active Pokémon. Heal all damage from your Active Pokémon. Take every one Energy attached to your Active Pokémon. Discard Energy attached to your Active Pokémon."
     ]
    }
   },
@@ -2196,7 +2196,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -2209,23 +2209,45 @@
         "n": 6
        }
       ]
+     },
+     "1": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 30
+       },
+       {
+        "op": "choose",
+        "as": "s",
+        "from": {
+         "attachedTo": "oppActive",
+         "special": true
+        },
+        "min": 1,
+        "max": 1,
+        "label": "Pilih 1 Energi Spesial dari Pokémon Aktif lawan"
+       },
+       {
+        "op": "move",
+        "cards": {
+         "var": "s"
+        },
+        "to": "discard"
+       }
+      ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "discard a Special Energy from opponent's Active Pokémon (Special Energy filter)"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Singe Off"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: Shuffle your hand into your deck. Draw 6 cards."
+     "Attack 1: Shuffle your hand into your deck. Draw 6 cards.",
+     "Attack 2: This attack does 30 damage. Choose 1 Special Energy attached to your opponent's Active Pokémon. Discard the chosen Special Energy."
     ]
    }
   },
@@ -9256,13 +9278,13 @@
        },
        {
         "op": "choose",
-        "as": "t",
+        "as": "b",
         "from": {
          "pokemon": "myBench"
         },
         "min": 1,
         "max": 1,
-        "label": "Pindahkan ke Pokémon di Bangku yang mana?"
+        "label": "Pindahkan ke Pokémon Bangku yang mana?"
        },
        {
         "op": "attach",
@@ -9270,7 +9292,7 @@
          "var": "e"
         },
         "to": {
-         "var": "t"
+         "var": "b"
         }
        }
       ]
@@ -9279,7 +9301,7 @@
    },
    "verdict": "partial",
    "missing": [
-    "ability: type change while a specific Tool is attached"
+    "type change while a specific Tool is attached"
    ],
    "source": "llm",
    "verify": {
@@ -10149,12 +10171,25 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
+   "status": "drafted",
+   "verdict": "partial",
    "missing": [
     "shuffle this Pokémon and all attached cards into deck"
    ],
-   "source": "llm"
+   "source": "llm",
+   "script": {},
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [
+     "\"3\" from the text is not in the render",
+     "text mentions shuffle, render doesn't",
+     "text mentions draw, render doesn't",
+     "no script for ability Run Away Draw"
+    ],
+    "l3": [],
+    "rendered": []
+   }
   },
   {
    "id": "sv05-130",
@@ -10730,12 +10765,44 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "choose and discard up to N individual Pokémon Tools from opponent's Pokémon"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "1": {
+      "steps": [
+       {
+        "op": "choose",
+        "as": "t",
+        "from": {
+         "attachedTo": "oppAll",
+         "tools": true
+        },
+        "min": 0,
+        "max": 2,
+        "label": "Pilih hingga 2 Alat Pokémon lawan"
+       },
+       {
+        "op": "move",
+        "cards": {
+         "var": "t"
+        },
+        "to": "discard"
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 2: Choose up to 2 Pokémon Tool attached to your opponent's Pokémon. Discard the chosen Pokémon Tool."
+    ]
+   }
   },
   {
    "id": "sv05-137",
@@ -10782,12 +10849,45 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "count Special Energy attached to this Pokémon"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "1": {
+      "steps": [
+       {
+        "op": "select",
+        "as": "s",
+        "from": {
+         "attachedTo": "this",
+         "special": true
+        }
+       },
+       {
+        "op": "mainDamage",
+        "amount": {
+         "times": [
+          70,
+          {
+           "count": "s"
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 2: Take every one Special Energy attached to this Pokémon. This attack does 70 × the number of Special Energy attached to this Pokémon damage."
+    ]
+   }
   },
   {
    "id": "sv05-138",
@@ -11381,9 +11481,8 @@
    "status": "unsupported",
    "verdict": "unsupported",
    "missing": [
-    "Tool trigger when the attached Pokémon is Knocked Out",
-    "condition on exact Retreat Cost of the attached Pokémon",
-    "move Basic Energy from a Knocked Out Pokémon to Benched Pokémon any way"
+    "condition on exact Retreat Cost of the holder",
+    "move Basic Energy from Knocked Out Pokémon to Benched Pokémon in any way"
    ],
    "source": "llm"
   },
@@ -11734,7 +11833,7 @@
    "status": "unsupported",
    "verdict": "unsupported",
    "missing": [
-    "Special Energy passive preventing attack effects on attached Pokemon"
+    "Special Energy passive preventing attack effects on attached Pokémon"
    ],
    "source": "llm"
   },
@@ -11754,7 +11853,7 @@
    "status": "unsupported",
    "verdict": "unsupported",
    "missing": [
-    "Special Energy providing every type and 2 Energy when on Stage 2 Pokemon"
+    "Special Energy providing every type and 2 Energy on Stage 2 Pokémon"
    ],
    "source": "llm"
   },

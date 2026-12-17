@@ -776,8 +776,8 @@
    "status": "unsupported",
    "verdict": "unsupported",
    "missing": [
-    "attack usable only when going second, only during first turn",
-    "shuffle opponent's Benched Pokémon and all attached cards into their deck"
+    "attack usable only if going second during first turn",
+    "shuffle opponent's Benched Pokémon and attached cards into deck"
    ],
    "source": "llm"
   },
@@ -899,7 +899,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: Choose up to 1 Basic Grass Energy from your hand. If there is at least 1 of the chosen Basic Grass Energy and there is at least 1 of your Benched Pokémon: Choose 1 of your Benched Pokémon. Attach the chosen Basic Grass Energy to the chosen Benched Pokémon. Heal 999 damage from the chosen Benched Pokémon."
+     "Attack 1: Choose up to 1 Basic Grass Energy from your hand. If there is at least 1 of the chosen Basic Grass Energy and there is at least 1 of your Benched Pokémon: Choose 1 of your Benched Pokémon. Attach the chosen Basic Grass Energy to the chosen Benched Pokémon. Heal all damage from the chosen Benched Pokémon."
     ]
    }
   },
@@ -1494,7 +1494,7 @@
     "l3": [],
     "rendered": [
      "Attack 1: Choose up to 2 Pokémon from your discard pile. Put the chosen Pokémon into your hand.",
-     "Attack 2: This attack does 100 + 60 if any of your Pokémon were Knocked Out during your opponent's last turn, otherwise 0 damage."
+     "Attack 2: This attack does 100 + 60 if any of your Pokémon were Knocked Out by damage from an attack during your opponent's last turn, otherwise 0 damage."
     ]
    }
   },
@@ -3632,32 +3632,23 @@
         "condition": "Asleep"
        }
       ]
-     },
-     "1": {
-      "steps": [
-       {
-        "op": "mainDamage",
-        "amount": 120
-       }
-      ]
      }
     }
    },
    "verdict": "partial",
    "missing": [
-    "optional extra damage paired with shuffling this Pokémon and attached cards into your deck"
+    "optional extra damage paired with shuffling this Pokémon and attached cards into deck"
    ],
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
     "l2": [
-     "text mentions shuffle, render doesn't"
+     "no script for attack Jumping Uppercut"
     ],
     "l3": [],
     "rendered": [
-     "Attack 1: Your opponent's Active Pokémon is now Asleep.",
-     "Attack 2: This attack does 120 damage."
+     "Attack 1: Your opponent's Active Pokémon is now Asleep."
     ]
    }
   },
@@ -4251,9 +4242,8 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
-   "script": {},
-   "verdict": "partial",
+   "status": "unsupported",
+   "verdict": "unsupported",
    "missing": [
     "prevent opponent's Pokémon and attached cards from being put into their hand"
    ],
@@ -5064,11 +5054,10 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
-   "script": {},
-   "verdict": "partial",
+   "status": "unsupported",
+   "verdict": "unsupported",
    "missing": [
-    "swap this Pokémon for a Palafin ex from deck keeping attached cards, counters and conditions",
+    "swap this Pokémon for one from deck keeping attached cards, counters and conditions",
     "trigger when this Pokémon moves from Active Spot to Bench"
    ],
    "source": "llm",
@@ -6792,9 +6781,8 @@
     ],
     "retreat": 1
    },
-   "status": "drafted",
-   "script": {},
-   "verdict": "partial",
+   "status": "unsupported",
+   "verdict": "unsupported",
    "missing": [
     "shuffle this Pokémon and all attached cards into deck"
    ],
@@ -7233,9 +7221,8 @@
     ],
     "retreat": 1
    },
-   "status": "drafted",
-   "script": {},
-   "verdict": "partial",
+   "status": "unsupported",
+   "verdict": "unsupported",
    "missing": [
     "shuffle a Benched Pokémon and all attached cards into deck"
    ],
@@ -9601,8 +9588,23 @@
      "Tera"
     ]
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
+    "abilities": [
+     {
+      "name": "Cornerstone Stance",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "damageTaken",
+        "amount": 999,
+        "from": {
+         "hasAbility": true
+        }
+       }
+      ]
+     }
+    ],
     "attacks": {
      "0": {
       "steps": [
@@ -9617,19 +9619,15 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "prevent damage from attackers that have an Ability"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for ability Cornerstone Stance"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Ability Cornerstone Stance: Prevent all damage done to this Pokémon by attacks from your opponent's Pokémon that has an Ability (after applying Weakness and Resistance).",
      "Attack 1: This attack does 140 damage. This attack's damage isn't affected by any effects on your opponent's Active Pokémon. This attack's damage isn't affected by Weakness or Resistance."
     ]
    }
@@ -10769,7 +10767,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 30 + 90 if any of your Pokémon were Knocked Out during your opponent's last turn, otherwise 0 damage.",
+     "Attack 1: This attack does 30 + 90 if any of your Pokémon were Knocked Out by damage from an attack during your opponent's last turn, otherwise 0 damage.",
      "Attack 2: Flip a coin until you get tails. This attack does 100 × the number of heads damage."
     ]
    }
@@ -11332,7 +11330,7 @@
     ],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "abilities": [
      {
@@ -11350,7 +11348,7 @@
         },
         "min": 0,
         "max": 1,
-        "label": "Pilih 1 kartu Pokémon Tool"
+        "label": "Pilih 1 kartu Alat Pokémon"
        },
        {
         "op": "attach",
@@ -11364,22 +11362,46 @@
        }
       ]
      }
-    ]
+    ],
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 30
+       },
+       {
+        "op": "choose",
+        "as": "s",
+        "from": {
+         "attachedTo": "oppActive",
+         "special": true
+        },
+        "min": 1,
+        "max": 1,
+        "label": "Pilih 1 Energi Spesial dari Pokémon Aktif lawan"
+       },
+       {
+        "op": "move",
+        "cards": {
+         "var": "s"
+        },
+        "to": "discard"
+       }
+      ]
+     }
+    }
    },
-   "verdict": "partial",
-   "missing": [
-    "discard only a Special Energy from opponent's Active Pokémon"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Mach Cut"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Ability Impromptu Carrier: When you play this Pokémon from your hand onto your Bench during your turn, you may use this Ability. Choose up to 1 Pokémon Tool from your deck. Attach the chosen Pokémon Tool to this Pokémon. Shuffle your deck."
+     "Ability Impromptu Carrier: When you play this Pokémon from your hand onto your Bench during your turn, you may use this Ability. Choose up to 1 Pokémon Tool from your deck. Attach the chosen Pokémon Tool to this Pokémon. Shuffle your deck.",
+     "Attack 1: This attack does 30 damage. Choose 1 Special Energy attached to your opponent's Active Pokémon. Discard the chosen Special Energy."
     ]
    }
   },
@@ -12493,12 +12515,44 @@
     "aceSpec": false,
     "effect": "Discard a Special Energy from 1 of your opponent's Pokémon."
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "filter attached Energy by Special Energy"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "trainer": {
+     "steps": [
+      {
+       "op": "choose",
+       "as": "s",
+       "from": {
+        "attachedTo": "oppAll",
+        "special": true
+       },
+       "min": 1,
+       "max": 1,
+       "label": "Pilih 1 Energi Spesial dari Pokémon lawan"
+      },
+      {
+       "op": "move",
+       "cards": {
+        "var": "s"
+       },
+       "to": "discard"
+      }
+     ]
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [
+     "Item text could not run on the smoke board: Enhanced Hammer belum bisa dipakai sekarang"
+    ],
+    "l3": [],
+    "rendered": [
+     "Trainer: Choose 1 Special Energy attached to your opponent's Pokémon. Discard the chosen Special Energy."
+    ]
+   }
   },
   {
    "id": "sv06-149",
@@ -12558,13 +12612,60 @@
     "aceSpec": false,
     "effect": "If the Pokémon this card is attached to is in the Active Spot and is damaged by an attack from your opponent's Pokémon (even if this Pokémon is Knocked Out), move an Energy from the Attacking Pokémon to 1 of your opponent's Benched Pokémon."
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "Tool trigger when attached Active Pokémon is damaged by an attack",
-    "move Energy from the Attacking Pokémon to opponent's Benched Pokémon"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "tool": {
+     "triggers": [
+      {
+       "on": "damagedByAttack",
+       "steps": [
+        {
+         "op": "choose",
+         "as": "e",
+         "from": {
+          "attachedTo": {
+           "var": "attacker"
+          }
+         },
+         "min": 1,
+         "max": 1,
+         "label": "Pilih 1 Energi dari Pokémon penyerang"
+        },
+        {
+         "op": "choose",
+         "as": "b",
+         "from": {
+          "pokemon": "oppBench"
+         },
+         "min": 1,
+         "max": 1,
+         "label": "Pindahkan ke Pokémon Bangku lawan yang mana?"
+        },
+        {
+         "op": "attach",
+         "cards": {
+          "var": "e"
+         },
+         "to": {
+          "var": "b"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Tool: The Pokémon this card is attached to: If that Pokémon is in the Active Spot and is damaged by an attack from your opponent's Pokémon (even if it is Knocked Out): Choose 1 Energy attached to the Attacking Pokémon. Choose 1 of your opponent's Benched Pokémon. Attach the chosen Energy to the chosen Benched Pokémon."
+    ]
+   }
   },
   {
    "id": "sv06-151",
@@ -12621,7 +12722,7 @@
     ],
     "l3": [],
     "rendered": [
-     "Trainer: You can play this card only if any of your Pokémon were Knocked Out during your opponent's last turn. Choose up to 3 cards from the top 8 cards of your deck. Put the chosen cards into your hand. Shuffle your deck."
+     "Trainer: You can play this card only if any of your Pokémon were Knocked Out by damage from an attack during your opponent's last turn. Choose up to 3 cards from the top 8 cards of your deck. Put the chosen cards into your hand. Shuffle your deck."
     ]
    }
   },
@@ -12957,12 +13058,33 @@
     "aceSpec": false,
     "effect": "If the Pokémon this card is attached to is in the Active Spot and is damaged by an attack from your opponent's Pokémon (even if this Pokémon is Knocked Out), draw 2 cards."
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "Tool trigger when attached Active Pokémon is damaged by an attack"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "tool": {
+     "triggers": [
+      {
+       "on": "damagedByAttack",
+       "steps": [
+        {
+         "op": "draw",
+         "n": 2
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Tool: The Pokémon this card is attached to: If that Pokémon is in the Active Spot and is damaged by an attack from your opponent's Pokémon (even if it is Knocked Out): Draw 2 cards."
+    ]
+   }
   },
   {
    "id": "sv06-159",
@@ -12981,7 +13103,7 @@
    "status": "unsupported",
    "verdict": "unsupported",
    "missing": [
-    "swap Pokémon in play with one from discard pile keeping attached cards"
+    "swap Pokémon in play with one from discard pile keeping attached cards, counters and conditions"
    ],
    "source": "llm"
   },
@@ -13227,13 +13349,28 @@
     "aceSpec": true,
     "effect": "If the Pokémon this card is attached to has full HP and would be Knocked Out by damage from an attack from your opponent's Pokémon, it is not Knocked Out, and its remaining HP becomes 10. Then, discard this card."
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "Tool survive Knock Out at full HP with 10 HP remaining",
-    "discard this Tool after triggering"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "tool": {
+     "modifiers": [
+      {
+       "mod": "survive",
+       "discard": true
+      }
+     ]
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Tool: The Pokémon this card is attached to: if this Pokémon has full HP and would be Knocked Out by damage from an attack from your opponent's Pokémon, it is not Knocked Out, and its remaining HP becomes 10. Then, discard this card."
+    ]
+   }
   },
   {
    "id": "sv06-165",
@@ -13287,7 +13424,7 @@
     ],
     "l3": [],
     "rendered": [
-     "Trainer: You can play this card only if any of your Pokémon were Knocked Out during your opponent's last turn. Shuffle your hand into your deck. Your opponent shuffles their hand into their deck. Draw 5 cards. Your opponent draws 2 cards."
+     "Trainer: You can play this card only if any of your Pokémon were Knocked Out by damage from an attack during your opponent's last turn. Shuffle your hand into your deck. Your opponent shuffles their hand into their deck. Draw 5 cards. Your opponent draws 2 cards."
     ]
    }
   },
@@ -13327,7 +13464,7 @@
    "status": "unsupported",
    "verdict": "unsupported",
    "missing": [
-    "Special Energy providing every type",
+    "Special Energy providing every type as 1 Energy",
     "reduce Prize cards taken once per game"
    ],
    "source": "llm"

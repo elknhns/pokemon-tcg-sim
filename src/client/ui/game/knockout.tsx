@@ -7,6 +7,8 @@
  * had (stack, Energy, Tool) flies to its owner's Trash. Prompts wait for it.
  */
 import { motion } from "motion/react";
+import { useEffect } from "react";
+import { sfxLater } from "@/client/audio/sfx";
 import type { LogEntry } from "@/client/net/room-client";
 import type { InPlay, PlayerId, PlayerView } from "@/engine";
 import { CardFace } from "./CardFace";
@@ -81,6 +83,11 @@ export function measureFlights(kb: KoBatch): Flight[] {
 }
 
 export function KoFlights({ flights }: { flights: Flight[] }) {
+  const n = flights.length;
+  useEffect(() => {
+    const stops = Array.from({ length: Math.min(n, 6) }, (_, i) => sfxLater("discard", 420 + i * 70));
+    return () => stops.forEach((f) => f());
+  }, [n]);
   return (
     <div className="pointer-events-none fixed inset-0 z-[63]" aria-hidden>
       {flights.map((f, i) => (

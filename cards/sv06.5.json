@@ -1785,7 +1785,7 @@
    "source": "llm",
    "verdict": "partial",
    "missing": [
-    "shuffle a Pokémon and attached cards into deck"
+    "shuffle a chosen Pokémon and all attached cards into the deck"
    ],
    "verify": {
     "l0": [],
@@ -3690,17 +3690,11 @@
         "amount": 230
        },
        {
-        "op": "select",
-        "as": "top",
-        "from": {
-         "zone": "deckTop",
-         "count": 3
-        }
-       },
-       {
         "op": "move",
         "cards": {
-         "var": "top"
+         "zone": "deckTop",
+         "who": "self",
+         "count": 3
         },
         "to": "discard"
        }
@@ -3711,9 +3705,8 @@
    "source": "llm",
    "verdict": "partial",
    "missing": [
-    "Knock Out if Active has Special Energy attached"
+    "Knock Out a Pokémon directly"
    ],
-   "note": "Attack 0 not scripted.",
    "verify": {
     "l0": [],
     "l1": [],
@@ -3722,7 +3715,7 @@
     ],
     "l3": [],
     "rendered": [
-     "Attack 2: This attack does 230 damage. Take every one cards from the top 3 cards of your deck. Discard cards from the top 3 cards of your deck."
+     "Attack 2: This attack does 230 damage. Discard cards from the top 3 cards of your deck."
     ]
    },
    "status": "drafted"
@@ -4808,12 +4801,52 @@
     "effect": "At the end of your turn (after your attack), if the Pokémon this card is attached to is in the Active Spot, you may attach a Basic Energy card from your discard pile to it."
    },
    "source": "llm",
-   "verdict": "unsupported",
-   "missing": [
-    "end-of-turn trigger from a Pokémon Tool",
-    "attach Energy from discard after attack"
-   ],
-   "status": "unsupported"
+   "verdict": "full",
+   "status": "verified",
+   "script": {
+    "tool": {
+     "triggers": [
+      {
+       "on": "endOfTurn",
+       "cond": {
+        "thisIs": "active"
+       },
+       "optional": true,
+       "steps": [
+        {
+         "op": "choose",
+         "as": "e",
+         "from": {
+          "zone": "discard",
+          "filter": {
+           "basicEnergy": true
+          }
+         },
+         "min": 1,
+         "max": 1,
+         "label": "Pilih 1 Energi Dasar dari tumpukan buangan"
+        },
+        {
+         "op": "attach",
+         "cards": {
+          "var": "e"
+         },
+         "to": "this"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Tool: The Pokémon this card is attached to: At the end of your turn and this Pokémon is in the Active Spot, you may use this card: Choose 1 Basic Energy from your discard pile. Attach the chosen Basic Energy to this Pokémon."
+    ]
+   }
   },
   {
    "id": "sv06.5-064",

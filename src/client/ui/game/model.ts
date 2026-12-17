@@ -3,7 +3,7 @@
  * (from the server's `legal` list), attack cost pips and a damage preview.
  * No React here, so it's unit-tested directly.
  */
-import type { CardData, EnergyType, PokemonData } from "@/data/card-data";
+import type { AttackData, CardData, EnergyType, PokemonData } from "@/data/card-data";
 import { card, deck, DECK_IDS, energyProvides, isEnergy } from "@/engine/catalog";
 import type { Action, ActiveEffect, InPlay, PlayerId, PlayerView } from "@/engine";
 
@@ -45,6 +45,17 @@ export const dataOf = (v: PlayerView, uid: string): CardData | null => {
 };
 export const topUid = (m: InPlay) => m.stack[m.stack.length - 1];
 export const monData = (v: PlayerView, m: InPlay) => card(v.cards[topUid(m)]) as PokemonData;
+
+/**
+ * The attacks shown for a Pokémon: its own, then those printed on its Tool (a
+ * Technical Machine), in the order the engine numbers them for the attack action.
+ * Whether the Tool's attack can be used (holder, suppression) is the engine's call.
+ */
+export function monAttacks(v: PlayerView, m: InPlay): (AttackData & { tool?: string })[] {
+  const tool = m.tool && v.cards[m.tool] ? card(v.cards[m.tool]) : null;
+  const granted = tool?.category === "Trainer" ? (tool.attacks ?? []).map((a) => ({ ...a, tool: tool.nameId })) : [];
+  return [...monData(v, m).attacks, ...granted];
+}
 
 /** Energy types each attached Energy card provides (one entry per card). */
 export function monProvides(v: PlayerView, m: InPlay): EnergyType[][] {

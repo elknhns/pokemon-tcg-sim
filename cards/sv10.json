@@ -3966,7 +3966,7 @@
    "status": "unsupported",
    "verdict": "unsupported",
    "missing": [
-    "ability preventing attack effects on your other Basic Pokémon of a named group",
+    "prevent attack effects on other Basic Pokémon of a named group",
     "check for a named Special Energy (Team Rocket's Energy) attached to this Pokémon"
    ],
    "source": "llm"
@@ -5469,25 +5469,13 @@
     ],
     "retreat": 1
    },
-   "status": "drafted",
-   "verdict": "partial",
+   "status": "unsupported",
+   "verdict": "unsupported",
    "missing": [
     "move an Energy from the opponent's Active Pokémon to a Benched Pokémon",
     "check for a named Special Energy (Team Rocket's Energy) attached to this Pokémon"
    ],
    "source": "llm",
-   "script": {
-    "attacks": {
-     "0": {
-      "steps": [
-       {
-        "op": "mainDamage",
-        "amount": 30
-       }
-      ]
-     }
-    }
-   },
    "verify": {
     "l0": [],
     "l1": [],
@@ -8924,7 +8912,7 @@
    },
    "verdict": "partial",
    "missing": [
-    "ability: opponent can't play Pokémon with an Ability from hand (except a named group)"
+    "opponent can't play Pokémon that have an Ability from hand, except a named group"
    ],
    "source": "llm",
    "verify": {
@@ -9601,10 +9589,6 @@
       "kind": "trigger",
       "on": "evolvedInto",
       "optional": true,
-      "cond": {
-       "benchCount": "opp",
-       "gte": 1
-      },
       "steps": [
        {
         "op": "choose",
@@ -9621,12 +9605,12 @@
         "in": {
          "var": "t"
         },
-        "as": "x",
+        "as": "m",
         "do": [
          {
           "op": "placeCounters",
           "target": {
-           "var": "x"
+           "var": "m"
           },
           "n": 2
          }
@@ -9641,14 +9625,6 @@
        {
         "op": "mainDamage",
         "amount": 120
-       },
-       {
-        "op": "confirm",
-        "label": "Ambil Pokémon ini ke tanganmu?"
-       },
-       {
-        "op": "returnToHand",
-        "target": "this"
        }
       ]
      }
@@ -9656,7 +9632,7 @@
    },
    "verdict": "partial",
    "missing": [
-    "return Pokémon to hand while discarding all attached cards"
+    "put this Pokémon into hand while discarding all attached cards"
    ],
    "source": "llm",
    "verify": {
@@ -9667,8 +9643,8 @@
     ],
     "l3": [],
     "rendered": [
-     "Ability Biting Spree: When you play this Pokémon from your hand to evolve 1 of your Pokémon during your turn and your opponent has at least 1 Benched Pokémon, you may use this Ability. Choose 2 of your opponent's Pokémon. For each of the chosen Pokémon: Put 2 damage counters on that Pokémon.",
-     "Attack 1: This attack does 120 damage. You may do the following. Put this Pokémon and all attached cards into your hand."
+     "Ability Biting Spree: When you play this Pokémon from your hand to evolve 1 of your Pokémon during your turn, you may use this Ability. Choose 2 of your opponent's Pokémon. For each of the chosen Pokémon: Put 2 damage counters on that Pokémon.",
+     "Attack 1: This attack does 120 damage."
     ]
    }
   },
@@ -9712,7 +9688,7 @@
    "status": "unsupported",
    "verdict": "unsupported",
    "missing": [
-    "discard Defending Pokémon and attached cards at end of opponent's next turn"
+    "discard the Defending Pokémon and all attached cards at the end of the opponent's next turn"
    ],
    "source": "llm"
   },
@@ -13038,12 +13014,31 @@
     "aceSpec": false,
     "effect": "The Cynthia's Pokémon this card is attached to gets +70 HP."
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "Tool HP bonus restricted to Pokémon of a named group (Cynthia's)"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "tool": {
+     "holder": {
+      "nameHas": "Cynthia's"
+     },
+     "modifiers": [
+      {
+       "mod": "hp",
+       "amount": 70
+      }
+     ]
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Tool: The Pokémon that has \"Cynthia's\" in its name this card is attached to: this Pokémon gets +70 HP."
+    ]
+   }
   },
   {
    "id": "sv10-163",
@@ -14035,7 +14030,7 @@
    "status": "unsupported",
    "verdict": "unsupported",
    "missing": [
-    "attach restriction by Pokémon name",
+    "Special Energy attach restriction by Pokémon name",
     "auto-discard when attached to a non-matching Pokémon",
     "Special Energy providing 2 Energy in any combination of two types"
    ],
