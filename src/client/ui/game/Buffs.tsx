@@ -4,11 +4,10 @@
  * on the middle line. Your Abilities that let you drag cards from your hand as
  * often as you like (Oricorio ex's Excited Turbo and any other "quick"
  * Ability) and lasting card effects for either side (damage boosts, Item lock,
- * a Pokémon that can't attack), and the Stadium in play.
+ * a Pokémon that can't attack). The Stadium in play is a card on the middle line (StadiumCard).
  */
 import { AnimatePresence, motion } from "motion/react";
 import type { Action, ActiveEffect, PlayerView } from "@/engine";
-import { card } from "@/engine/catalog";
 import { nameOf, textOf } from "../card-text";
 import { CardFace } from "./CardFace";
 import { findMon } from "./CardZoom";
@@ -29,15 +28,6 @@ export function Buffs({ v, legal }: { v: PlayerView; legal: Action[] }) {
     chips.push({
       key: k, mine: true, title: `✦ ${nameOf(ab)}`, sub: "Seret kartu dari tangan ke Pokémon yang menyala",
       art: v.cards[topUid(m)] ?? null, help: textOf(ab),
-    });
-  }
-  if (v.stadium && v.cards[v.stadium]) {
-    const key = v.cards[v.stadium];
-    const c = card(key);
-    const usable = legal.some((a) => a.type === "useStadium");
-    chips.push({
-      key: `stadium:${v.stadium}`, mine: true, title: `Stadion: ${c.nameId}`, sub: usable ? "bisa dipakai giliran ini" : "berlaku untuk kedua pemain",
-      art: key, help: c.category === "Trainer" ? textOf(c) : undefined,
     });
   }
   v.effects.forEach((e, i) => {

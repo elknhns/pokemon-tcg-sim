@@ -5,14 +5,46 @@
  */
 import type { DeckId } from "@/data/card-data";
 import { applyAction, createGame, type Action, type GameState, type InPlay, type PlayerId, type SpecialCondition } from "@/engine";
-import { isBasicPokemon } from "@/engine/catalog";
+import { isBasicPokemon, registerCards } from "@/engine/catalog";
 import { cardOf, newFlags, newInPlay } from "@/engine/core";
+import { registerScripts } from "@/engine/effects/query";
+import type { CardData } from "@/data/card-data";
+import type { CardScript } from "@/engine/effects/types";
+import { registerArt } from "@/client/ui/game/model";
+
+// Two Stadiums from the card pack (a game gets them from the server; the sandbox has no server).
+registerCards([
+  {"key": "paradise-resort-15ef20", "tcgdexId": "svp-150", "nameEn": "Paradise Resort", "nameId": "Paradise Resort", "regulationMark": "H", "category": "Trainer", "trainerType": "Stadium", "aceSpec": false, "effect": "The Retreat Cost of each Psyduck in play (both yours and your opponent's) is {C} less.", "effectId": "Energi yang dibutuhkan oleh semua Psyduck kedua pemain untuk Mundur masing-masing berkurang 1."},
+  {"key": "levincia-b41d5c", "tcgdexId": "sv09-150", "nameEn": "Levincia", "nameId": "Kota Fermentasi", "regulationMark": "I", "category": "Trainer", "trainerType": "Stadium", "aceSpec": false, "effect": "Once during each player's turn, that player may put up to 2 Basic {L} Energy cards from their discard pile into their hand.", "effectId": "Kedua pemain 1 kali pada tiap gilirannya sendiri dapat memilih paling banyak 2 lembar Energi Dasar {Listrik} dari Trash sendiri, memperlihatkannya ke lawan, lalu menambahkannya ke Kartu Pegangan."},
+] as CardData[]);
+registerScripts({ "paradise-resort-15ef20": {"stadium": {"modifiers": [{"to": {"name": "Psyduck"}, "mod": {"mod": "retreatDelta", "amount": -1}}]}}, "levincia-b41d5c": {"stadium": {"activated": {"cond": {"has": {"zone": "discard", "filter": {"basicEnergy": "Lightning"}}}, "steps": [{"op": "choose", "as": "e", "from": {"zone": "discard", "filter": {"basicEnergy": "Lightning"}}, "min": 0, "max": 2, "label": "Pilih hingga 2 Energi Petir Dasar"}, {"op": "move", "cards": {"var": "e"}, "to": "hand"}]}}} } as Record<string, CardScript>);
+registerArt({ "paradise-resort-15ef20": {"image": "https://asia.pokemon-card.com/id/card-img/id00019117.png", "small": "https://asia.pokemon-card.com/id/card-img/id00019117.png"}, "levincia-b41d5c": {"image": "https://asia.pokemon-card.com/id/card-img/id00017423.png", "small": "https://asia.pokemon-card.com/id/card-img/id00017423.png"} });
 
 const E: Record<string, string> = { R: "fire-energy", W: "water-energy", L: "lightning-energy", P: "psychic-energy", D: "darkness-energy" };
 type MonSpec = string | { key: string; energy?: string; under?: string[]; damage?: number; tool?: string; conditions?: SpecialCondition[] };
 interface Side { active: MonSpec; bench?: MonSpec[]; hand?: string[]; deck?: string[]; discard?: string[]; /** Prize cards left (in the first slots); default 6 Energy. */ prizes?: string[] }
 
 export const SCENARIOS: Record<string, { label: string; decks: [DeckId, DeckId]; sides: [Side, Side]; mulligan?: boolean }> = {
+  stadium: {
+    label: "Stadiums: play Levincia (stays on the middle line, usable once a turn), then Paradise Resort replaces it",
+    decks: ["dragonite", "sharpedo"],
+    sides: [
+      { active: { key: "dratini", energy: "L" }, bench: ["dratini"], hand: ["levincia-b41d5c", "paradise-resort-15ef20", "water-energy"], discard: ["lightning-energy", "lightning-energy"] },
+      { active: "carvanha" },
+    ],
+  },
+  gear: {
+    label: "Tools at the middle left (under a Special Condition), and Energy grouped by type once a Pokémon has more than 5",
+    decks: ["dragonite", "gardevoir"],
+    sides: [
+      {
+        active: { key: "mega-kangaskhan-ex", energy: "WWWLLD", tool: "maximum-belt", conditions: ["Poisoned"] },
+        bench: [{ key: "dragonair", under: ["dratini"], energy: "WWL", tool: "maximum-belt" }, { key: "dratini", energy: "WWWLLL" }],
+        hand: ["water-energy"],
+      },
+      { active: { key: "carvanha", tool: "punk-helmet" }, bench: [{ key: "carvanha", energy: "DDDDDD" }] },
+    ],
+  },
   oricorio: {
     label: "Oricorio ex + Mega Charizard X ex (Excited Turbo drag & drop)",
     decks: ["charizard", "sharpedo"],

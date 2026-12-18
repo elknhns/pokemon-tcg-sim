@@ -10,6 +10,7 @@ import { useDraggable, useDroppable } from "@dnd-kit/core";
 import { AnimatePresence, animate, motion, useMotionValue, useTransform } from "motion/react";
 import { useEffect } from "react";
 import type { InPlay, PlayerView, SpecialCondition } from "@/engine";
+import type { EnergyType } from "@/data/card-data";
 import { card } from "@/engine/catalog";
 import { CardFace } from "./CardFace";
 import { rectOf, type Rect } from "./ui-store";
@@ -119,19 +120,25 @@ export function MonSlot({ v, m, size, lit, picked, chosen, dim, ability, ko, hit
         </span>
       </span>
 
-      <span className={`absolute -left-1 z-10 flex flex-wrap gap-px ${big ? "-bottom-2.5 max-w-[115%]" : "-bottom-2 max-w-[120%]"}`}>
-        {energyPips(v, m).map((t, i) => (
-          // eslint-disable-next-line @next/next/no-img-element -- tiny static icons, no optimisation needed
-          <img key={i} src={energyIcon(t)} alt={t} data-energy={m.energy[i]} className={`rounded-full shadow-[0_1px_3px_rgba(0,0,0,.6)] ${big ? "size-5 md:size-[22px]" : "size-3.5 md:size-4"}`} />
-        ))}
-      </span>
-
-      {m.tool && <ToolThumb uid={m.tool} cardKey={v.cards[m.tool]} big={big} />}
+      <EnergyRow types={energyPips(v, m)} uids={m.energy} big={big} />
       {ability && (
         <span title={ability === "ready" ? "Kemampuan bisa dipakai" : "Kemampuan sudah dipakai giliran ini"}
           className={`absolute z-20 flex items-center justify-center rounded-full font-bold shadow-[0_2px_6px_rgba(0,0,0,.6)] ${big ? "-top-2.5 -left-2.5 size-6 text-[13px]" : "-top-2 -left-2 size-[18px] text-[10px]"} ${ability === "ready" ? "bg-[#E11D48] text-white" : "bg-[#334155] text-slate-300"}`}>
           {ability === "ready" && <span className="absolute inset-0 animate-ping rounded-full bg-[#FB7185]/60" aria-hidden />}
           <span className="relative">{ability === "ready" ? "✦" : "✓"}</span>
+        </span>
+      )}
+      {/* Middle left: Special Conditions, then the attached Tool. */}
+      {((m.conditions.length > 0 && !ko) || m.tool) && (
+        <span className={`absolute top-1/2 z-20 flex -translate-y-1/2 flex-col items-start gap-1 ${big ? "-left-3" : "-left-2.5"}`}>
+          {!ko && m.conditions.map((c) => (
+            <span key={c} title={COND[c].label} aria-label={COND[c].label} role="img"
+              className={`flex items-center justify-center rounded-full ring-2 ring-white/90 shadow-[0_2px_6px_rgba(0,0,0,.6)] ${big ? "size-7 md:size-8" : "size-[18px] md:size-5"}`}
+              style={{ background: COND[c].color }}>
+              <CondGlyph c={c} ink={COND[c].ink} />
+            </span>
+          ))}
+          {m.tool && <ToolThumb uid={m.tool} cardKey={v.cards[m.tool]} big={big} w={w} />}
         </span>
       )}
       {m.conditions.length > 0 && !ko && (
@@ -143,15 +150,6 @@ export function MonSlot({ v, m, size, lit, picked, chosen, dim, ability, ko, hit
               animate={{ opacity: [0, 0.9, 0] }}
               transition={{ duration: PULSE_S, repeat: Infinity, repeatDelay: PULSE_S * (m.conditions.length - 1), delay: i * PULSE_S, ease: "easeInOut" }} />
           ))}
-          <span className={`absolute z-20 flex flex-col gap-1 ${big ? "top-1/2 -left-3 -translate-y-1/2" : "top-1/2 -left-2.5 -translate-y-1/2"}`}>
-            {m.conditions.map((c) => (
-              <span key={c} title={COND[c].label} aria-label={COND[c].label} role="img"
-                className={`flex items-center justify-center rounded-full ring-2 ring-white/90 shadow-[0_2px_6px_rgba(0,0,0,.6)] ${big ? "size-7 md:size-8" : "size-[18px] md:size-5"}`}
-                style={{ background: COND[c].color }}>
-                <CondGlyph c={c} ink={COND[c].ink} />
-              </span>
-            ))}
-          </span>
         </>
       )}
 
@@ -178,18 +176,52 @@ export function MonSlot({ v, m, size, lit, picked, chosen, dim, ability, ko, hit
   );
 }
 
+/** More Energy than this on one Pokémon: one pip per type with its count, not a pip each. */
+const GROUP_OVER = 5;
+
 /**
- * An attached Tool as a cropped strip of its card art tucked under the
- * Pokémon's bottom-right corner (as TCG Live / Pocket show it). The full card
- * is in the zoom / detail panel.
+ * The Energy along the card's bottom edge: a pip each, or grouped by type once there are many.
+ * Every Energy card keeps an element with its uid (`data-energy`) for a flight to land on:
+ * grouped, that's a see-through layer over its type's chip.
  */
-function ToolThumb({ uid, cardKey, big }: { uid: string; cardKey: string; big: boolean }) {
+function EnergyRow({ types, uids, big }: { types: EnergyType[]; uids: string[]; big: boolean }) {
+  const pip = `rounded-full shadow-[0_1px_3px_rgba(0,0,0,.6)] ${big ? "size-5 md:size-[22px]" : "size-3.5 md:size-4"}`;
+  const groups: { t: EnergyType; uids: string[] }[] = [];
+  if (types.length > GROUP_OVER) {
+    types.forEach((t, i) => {
+      const g = groups.find((x) => x.t === t);
+      if (g) g.uids.push(uids[i]); else groups.push({ t, uids: [uids[i]] });
+    });
+  }
+  return (
+    <span className={`absolute -left-1 z-10 flex flex-wrap gap-px ${big ? "-bottom-2.5 max-w-[115%]" : "-bottom-2 max-w-[120%]"}`}>
+      {groups.length ? groups.map((g) => (
+        // The count rides the pip's corner, so four types still fit along a card.
+        <span key={g.t} className={`relative ${big ? "mr-2.5" : "mr-2"}`} aria-label={`${g.uids.length} Energi ${g.t}`}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- tiny static icons, no optimisation needed */}
+          <img src={energyIcon(g.t)} alt="" className={`block ${pip}`} />
+          <span className={`num-outline absolute leading-none font-medium tabular-nums ${big ? "-right-2.5 -bottom-1 text-[15px] md:text-base" : "-right-2 -bottom-0.5 text-[11px] md:text-xs"}`}>{g.uids.length}</span>
+          {g.uids.map((u) => <span key={u} data-energy={u} aria-hidden className="pointer-events-none absolute inset-0" />)}
+        </span>
+      )) : types.map((t, i) => (
+        // eslint-disable-next-line @next/next/no-img-element -- tiny static icons, no optimisation needed
+        <img key={i} src={energyIcon(t)} alt={t} data-energy={uids[i]} className={pip} />
+      ))}
+    </span>
+  );
+}
+
+/**
+ * An attached Tool as a cropped strip of its card art, sticking out of the Pokémon's left edge at mid height
+ * (under any Special Conditions); the bottom edge is the Energy's. The full card is in the zoom / detail panel.
+ */
+function ToolThumb({ uid, cardKey, big, w }: { uid: string; cardKey: string; big: boolean; w: string }) {
   const art = cardArt(cardKey);
   const name = card(cardKey).nameId;
   return (
     <span title={name} aria-label={`Alat: ${name}`} data-tool={uid}
-      className={`absolute z-10 overflow-hidden rounded-[4px] bg-sky-900 shadow-[0_2px_6px_rgba(0,0,0,.65)] ring-[1.5px] ring-white/85 ${big ? "-right-2 -bottom-2.5 h-[22px] w-[46%] md:h-[26px]" : "-right-1.5 -bottom-2 h-[15px] w-[50%] md:h-[17px]"}`}
-      style={art ? { backgroundImage: `url("${art}")`, backgroundSize: "100% auto", backgroundPosition: "center 30%" } : undefined}>
+      className={`block overflow-hidden rounded-[4px] bg-sky-900 shadow-[0_2px_6px_rgba(0,0,0,.65)] ring-[1.5px] ring-white/85 ${big ? "h-[22px] md:h-[26px]" : "h-[15px] md:h-[17px]"}`}
+      style={{ width: `calc(${w} * ${big ? 0.46 : 0.5})`, ...(art ? { backgroundImage: `url("${art}")`, backgroundSize: "100% auto", backgroundPosition: "center 30%" } : {}) }}>
       {!art && <span className="block truncate px-0.5 text-[8px] leading-[15px] font-semibold text-sky-100">{name}</span>}
     </span>
   );

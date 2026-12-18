@@ -31,6 +31,7 @@ import { BoardShuffle } from "./Shuffle";
 import { AbilitySpot, spotMs } from "./AbilitySpot";
 import { EVO_ARRIVE, EVO_BOOM, EVO_LEAVE, EVO_MS, EvoFx, evoBatch, evoGlow, evoMs } from "./EvoFx";
 import { CoinTossHost } from "./CoinTossHost";
+import { seatCoin } from "../lobby/coins";
 import { KO_STEPS, KoFlights, cardsOf, ghostView, koBatch, koMs, measureFlights, type Flight } from "./knockout";
 import { MulliganHost, openingBatch } from "./MulliganHost";
 import { ChatBubbles, ChatButton, useChat } from "./Chat";
@@ -566,8 +567,12 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
               </div>
               <div className="hidden lg:@min-[800px]:block" />
 
-              {/* Middle line: actions */}
-              <div className="col-span-3 flex min-h-12 items-center justify-end gap-2 px-1">
+              {/* Middle line: actions, and the Stadium in play at its left end */}
+              <div className="relative col-span-3 flex min-h-12 items-center justify-end gap-2 px-1">
+                {v.stadium && v.cards[v.stadium] && (
+                  <StadiumCard uid={v.stadium} v={v} usable={legal.some((a) => a.type === "useStadium")}
+                    onUse={() => act({ type: "useStadium" })} onOpen={(uid, from) => ui.set({ zoom: { kind: "card", uid, from } })} />
+                )}
                 {boardPick ? (
                   <PickBar label={boardPick.kind === "promote" ? "Seret Pokémon dari Bangku ke Arena (atau ketuk lalu Pilih)" : boardPick.label}
                     count={picks.length} min={pickMin} max={pickMax} onDone={confirmPick} />
@@ -695,7 +700,7 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
       <RevealHost v={v} log={fresh} name={oppSeat?.name || "Lawan"} />
       <CoinTossHost v={v} log={fresh}
         names={[snap.room?.seats[0]?.name || "Pemain 1", snap.room?.seats[1]?.name || "Pemain 2"]}
-        decks={[snap.room?.seats[0]?.deck ?? null, snap.room?.seats[1]?.deck ?? null]} wait={callWait} />
+        coins={[seatCoin(snap.room?.seats[0]), seatCoin(snap.room?.seats[1])]} wait={callWait} />
       {/* These overlays are siblings: each key needs its own prefix (an attack that Knocks Out has the same version as its KO,
           and a duplicate key leaves React unable to remove one of them: its cards stayed on screen for good). */}
       {koLive && koStep === 3 && <KoFlights key={`ko-${kb.at}`} flights={koRun.flights} />}
@@ -786,7 +791,7 @@ function Mat({ children }: { children: ReactNode }) {
   const lit = useUi((s) => !!(s.dragging ?? s.handPick));
   const { setNodeRef, isOver } = useDroppable({ id: "play" });
   return (
-    <div ref={setNodeRef} className={`relative isolate my-auto grid grid-cols-[52px_minmax(0,1fr)_52px] items-center gap-x-1.5 gap-y-1.5 px-2 pt-1 transition md:grid-cols-[72px_minmax(0,1fr)_72px] lg:@min-[800px]:grid-cols-[180px_minmax(0,1fr)_180px] lg:@min-[800px]:gap-x-3 lg:@min-[800px]:px-4 ${isOver && lit ? "bg-white/5" : ""}`}>
+    <div ref={setNodeRef} className={`relative isolate my-auto grid grid-cols-[52px_minmax(0,1fr)_52px] items-center gap-x-1.5 [--side:58px] md:[--side:78px] gap-y-1.5 px-2 pt-1 transition md:grid-cols-[72px_minmax(0,1fr)_72px] lg:@min-[800px]:grid-cols-[180px_minmax(0,1fr)_180px] lg:@min-[800px]:gap-x-3 lg:@min-[800px]:px-4 ${isOver && lit ? "bg-white/5" : ""}`}>
       <svg viewBox="0 0 100 100" aria-hidden className="absolute top-1/2 left-1/2 -z-10 size-[370px] -translate-1/2 md:size-[520px] lg:size-[600px]">
         <path d="M4 50 A46 46 0 0 1 96 50 Z" fill="rgba(226,59,59,.22)" />
         <circle cx="50" cy="50" r="46" fill="none" stroke="rgba(190,235,208,.22)" strokeWidth="1.6" />
@@ -799,8 +804,12 @@ function Mat({ children }: { children: ReactNode }) {
   );
 }
 
-const benchBox = "flex min-h-[calc(var(--bench-w)*1.4+20px)] w-full max-w-[max(460px,calc(var(--bench-w)*5+96px))] flex-wrap items-center justify-center gap-x-2 gap-y-3 rounded-[14px] border-[1.5px] px-1.5 pt-3 pb-3.5 transition md:gap-x-3 md:px-2.5";
-/** The Bench's cell: two columns wide on a narrow board (the Prizes keep the first), one on the wide board. */
+const benchBox = "flex min-h-[calc(var(--bench-w)*1.4+20px)] w-full mr-[clamp(0px,calc(100cqw-var(--bench-need)),var(--side))] lg:@min-[800px]:mr-0 max-w-[max(460px,calc(var(--bench-w)*5+96px))] flex-wrap items-center justify-center gap-x-2 gap-y-3 rounded-[14px] border-[1.5px] px-1.5 pt-3 pb-3.5 transition md:gap-x-3 md:px-2.5";
+/**
+ * The Bench's cell: two columns wide on a narrow board (the Prizes keep the first), one on the wide board.
+ * On the narrow board the box keeps a right margin as wide as that extra column (`--side`, the column and its gap)
+ * while its cards fit without it, so it lines up with the Active above it; on a phone with 5 cards it gives that up.
+ */
 const benchCell = "@container col-span-2 flex justify-center lg:@min-[800px]:col-span-1";
 
 /**
@@ -810,7 +819,11 @@ const benchCell = "@container col-span-2 flex justify-center lg:@min-[800px]:col
  */
 const benchFit = (children: ReactNode): CSSProperties => {
   const n = Math.max(1, Children.toArray(children).length);
-  return { "--bench-w": `min(var(--bench-cap), calc((100cqw - 16px - ${(n - 1) * 8}px) / ${n}))` } as CSSProperties;
+  return {
+    "--bench-w": `min(var(--bench-cap), calc((100cqw - 16px - ${(n - 1) * 8}px) / ${n}))`,
+    // What the box needs for its cards at full size (wide gaps and padding, with room to spare).
+    "--bench-need": `calc(var(--bench-cap) * ${n} + ${(n - 1) * 12 + 26}px)`,
+  } as CSSProperties;
 };
 
 function BenchRow({ children }: { children: ReactNode }) {
@@ -867,6 +880,28 @@ function Prizes({ slots, who }: { slots: number[]; who: PlayerId }) {
       {Array.from({ length: 6 }, (_, i) => (
         <div key={i} data-prize={`${who}:${i}`} className={`aspect-[24/34] rounded-[3px] ${slots.includes(i) ? "card-back" : "border border-dashed border-emerald-600/70"}`} style={{ width: "var(--prize-w)" }} />
       ))}
+    </div>
+  );
+}
+
+/**
+ * The Stadium in play: a card lying on the middle line, left end, half over each side (it belongs to both).
+ * Tap it for its text; "Pakai" when its once-a-turn effect can be used now.
+ */
+function StadiumCard({ uid, v, usable, onUse, onOpen }: { uid: string; v: PlayerView; usable: boolean; onUse: () => void; onOpen: (uid: string, from: Rect) => void }) {
+  const key = v.cards[uid] ?? null;
+  return (
+    <div className="absolute top-1/2 left-1 z-10 flex -translate-y-1/2 items-center gap-1.5">
+      <button type="button" data-stadium={uid} onClick={(e) => onOpen(uid, rectOf(e.currentTarget))}
+        aria-label={`Stadion ${key ? card(key).nameId : ""}, lihat detail`} className="block shrink-0 rounded-[6%] shadow-[0_4px_12px_rgba(0,0,0,.45)]">
+        <CardFace cardKey={key} width="calc(var(--bench-w) * 0.8)" />
+      </button>
+      {usable && (
+        <button type="button" onClick={onUse}
+          className="h-9 rounded-xl bg-[#F5C443] px-3 text-xs font-extrabold text-[#1A1404] shadow-lg">
+          Pakai
+        </button>
+      )}
     </div>
   );
 }
