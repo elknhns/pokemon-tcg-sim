@@ -473,6 +473,8 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
     const t = setTimeout(() => setHitsDone(version), 1400 + (ab?.counters.length ? counterHitMs(ab) : hitDelay));
     return () => clearTimeout(t);
   }, [version, hitDelay, ab, hitsWait]);
+  // While the call plays, the damage hasn't landed yet: the HP shown stays where it was.
+  const pendingFor = (id: string) => (hitsWait && !ghosts.has(id) ? (hits.get(id) ?? []).reduce((n, h) => n + h.amount, 0) : 0);
   const hitsFor = (id: string) => (ghosts.has(id) ? (koStep === 1 ? (hits.get(id) ?? []).map((h) => ({ ...h, delay: 0 })) : []) : hitsDone === version || hitsWait ? [] : hits.get(id) ?? []);
 
   // Last deck shuffle per player (version), and how long it should wait: an opponent's reveal in the same update plays first.
@@ -507,7 +509,7 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
       lit={lit.has(`mon:${m.id}`) || (retreatPicking && mine && size === "bench") || pickable.has(m.id)} ability={abilityState(m, mine)}
       chosen={picks.includes(m.id)} dim={!!boardPick && !pickable.has(m.id)}
       drag={mine && size === "active" && canRetreat && !busy} promote={mine && size === "bench" && boardPick?.kind === "promote"}
-      picked={detailMon?.id === m.id} hits={hitsFor(m.id)} onClick={(from) => tapMon(m, mine, from)} />
+      picked={detailMon?.id === m.id} hits={hitsFor(m.id)} pending={pendingFor(m.id)} onClick={(from) => tapMon(m, mine, from)} />
   );
 
   return (

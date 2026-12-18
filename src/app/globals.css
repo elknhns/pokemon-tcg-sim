@@ -220,3 +220,9 @@
 [data-flying] {
   visibility: hidden !important;
 }
+
+/* No pull-to-refresh on phones: dragging down is a game gesture (retreat, dragging cards).
+   Scroll containers keep their own scrolling; only the page's overscroll is switched off. */
+html, body {
+  overscroll-behavior-y: none;
+}

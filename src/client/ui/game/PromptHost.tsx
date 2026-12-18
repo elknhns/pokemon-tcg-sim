@@ -8,6 +8,7 @@ import { motion } from "motion/react";
 import { useState } from "react";
 import type { Action, PlayerView, Prompt } from "@/engine";
 import { card } from "@/engine/catalog";
+import { idName } from "../card-text";
 import { CardFace } from "./CardFace";
 import { monData, topUid } from "./model";
 import { EnergyPick } from "./EnergyPick";
@@ -49,7 +50,8 @@ function title(pr: Prompt) {
     case "mulliganDraw": return "Lawan melakukan mulligan. Ambil kartu tambahan?";
     case "promote": return "Pilih Pokémon dari Bangku untuk maju ke Arena";
     case "takePrize": return pr.count > 1 ? `Knock Out! Ambil ${pr.count} kartu Hadiah` : "Knock Out! Ambil 1 kartu Hadiah";
-    case "effectChoose": case "effectNumber": case "effectConfirm": case "effectOption": return pr.kind === "effectChoose" && pr.about ? pr.label.replace(/ untuk Pokémon ini$/, "") : pr.label;
+    case "effectConfirm": if (pr.use) return `Gunakan ${idName(pr.use)}?`; return pr.label;
+    case "effectChoose": case "effectNumber": case "effectOption": return pr.kind === "effectChoose" && pr.about ? pr.label.replace(/ untuk Pokémon ini$/, "") : pr.label;
     default: return "Versi baru tersedia";
   }
 }
@@ -77,13 +79,19 @@ function Body({ v, pr, resolve }: { v: PlayerView; pr: Prompt; resolve: (c: Extr
           ))}
         </div>
       );
-    case "effectConfirm":
+    case "effectConfirm": {
+      // An Ability on offer: its card, big enough to read, above the answer.
+      const face = pr.source ? v.cards[pr.source] : undefined;
       return (
-        <div className="flex gap-3">
+        <div className="flex flex-col items-center gap-4">
+          {face && <CardFace cardKey={face} width={180} big sizes="360px" />}
+          <div className="flex w-full gap-3">
           <button type="button" className={`${big} bg-[#F5C443] text-slate-950`} onClick={() => resolve({ kind: "effectConfirm", yes: true })}>Ya</button>
           <button type="button" className={`${big} border border-[#2A3350]`} onClick={() => resolve({ kind: "effectConfirm", yes: false })}>Tidak</button>
+          </div>
         </div>
       );
+    }
     case "promote": {
       const bench = v.players[v.you].bench;
       return (
