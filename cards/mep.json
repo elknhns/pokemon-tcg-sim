@@ -1833,21 +1833,42 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
-   "script": {},
-   "verdict": "partial",
-   "missing": [
-    "condition on this Pokémon's remaining HP"
-   ],
+   "status": "verified",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": {
+         "plus": [
+          20,
+          {
+           "ifThen": {
+            "thisMatches": {
+             "remainingHpLte": 50
+            }
+           },
+           "then": 170,
+           "else": 0
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Retaliatory Claw"
-    ],
+    "l2": [],
     "l3": [],
-    "rendered": []
+    "rendered": [
+     "Attack 1: This attack does 20 + 170 if this Pokémon has 50 HP or less remaining, otherwise 0 damage."
+    ]
    }
   },
   {
@@ -8791,9 +8812,8 @@
    },
    "verdict": "partial",
    "missing": [
-    "reveal bottom cards of deck",
     "count revealed Pokémon that have a named attack",
-    "shuffle revealed Pokémon back and discard the rest"
+    "reveal bottom cards of deck, shuffle revealed Pokémon back and discard the others"
    ],
    "source": "llm",
    "verify": {
@@ -8806,8 +8826,7 @@
     "rendered": [
      "Attack 1: This attack does 30 damage. During your opponent's next turn, the Defending Pokémon can't attack."
     ]
-   },
-   "note": "Bug Out unsupported"
+   }
   },
   {
    "id": "mep-112",

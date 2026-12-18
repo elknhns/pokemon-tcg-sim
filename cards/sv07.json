@@ -740,23 +740,50 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
-   "verdict": "partial",
-   "missing": [
-    "put this Pokémon and all attached cards into the deck"
-   ],
+   "status": "verified",
+   "verdict": "full",
    "source": "llm",
    "script": {
-    "attacks": {}
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "returnPokemon",
+        "target": "this",
+        "to": "deck"
+       },
+       {
+        "op": "choose",
+        "as": "found",
+        "from": {
+         "zone": "deck"
+        },
+        "min": 0,
+        "max": 3,
+        "label": "Pilih hingga 3 kartu"
+       },
+       {
+        "op": "move",
+        "cards": {
+         "var": "found"
+        },
+        "to": "hand"
+       },
+       {
+        "op": "shuffleDeck"
+       }
+      ]
+     }
+    }
    },
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Breezy Gift"
-    ],
+    "l2": [],
     "l3": [],
-    "rendered": []
+    "rendered": [
+     "Attack 1: Shuffle this Pokémon and all attached cards into its owner's deck. Choose up to 3 cards from your deck. Put the chosen cards into your hand. Shuffle your deck."
+    ]
    }
   },
   {
@@ -5247,14 +5274,20 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
-   "verdict": "partial",
-   "missing": [
-    "put damage counters until remaining HP is a set value"
-   ],
+   "status": "verified",
+   "verdict": "full",
    "source": "llm",
    "script": {
     "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "setRemainingHp",
+        "target": "oppActive",
+        "hp": 50
+       }
+      ]
+     },
      "1": {
       "steps": [
        {
@@ -5270,11 +5303,10 @@
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Chi-Atsu"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Attack 1: Put damage counters on your opponent's Active Pokémon until its remaining HP is 50.",
      "Attack 2: This attack does 190 damage. This attack's damage isn't affected by Weakness or Resistance."
     ]
    }
@@ -8084,49 +8116,77 @@
     ],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
+    "abilities": [
+     {
+      "name": "Fan Call",
+      "kind": "activated",
+      "sharedLimit": "Fan Call",
+      "cond": {
+       "myFirstTurn": true
+      },
+      "steps": [
+       {
+        "op": "choose",
+        "as": "found",
+        "from": {
+         "zone": "deck",
+         "filter": {
+          "category": "Pokemon",
+          "type": "Colorless",
+          "maxHp": 100
+         }
+        },
+        "min": 0,
+        "max": 3,
+        "label": "Pilih hingga 3 Pokémon {C} dengan HP 100 atau kurang"
+       },
+       {
+        "op": "move",
+        "cards": {
+         "var": "found"
+        },
+        "to": "hand",
+        "reveal": true
+       },
+       {
+        "op": "shuffleDeck"
+       }
+      ]
+     }
+    ],
     "attacks": {
      "0": {
       "steps": [
        {
         "op": "if",
         "cond": {
-         "not": {
-          "stadiumInPlay": true
-         }
+         "stadiumInPlay": true
         },
         "then": [
          {
-          "op": "stop"
+          "op": "mainDamage",
+          "amount": 70
          }
         ]
-       },
-       {
-        "op": "mainDamage",
-        "amount": 70
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "Ability usable only during your first turn"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
     "l2": [
-     "\"3\" from the text is not in the render",
-     "\"100\" from the text is not in the render",
-     "text mentions shuffle, render doesn't",
-     "no script for ability Fan Call"
+     "ability Fan Call could not run on the smoke board: Fan Call belum bisa dipakai sekarang"
     ],
     "l3": [],
     "rendered": [
-     "Attack 1: If not (a Stadium is in play): nothing else happens. This attack does 70 damage."
+     "Ability Fan Call: Once during your turn, you may use this Ability. You can't use more than 1 \"Fan Call\" Ability each turn. Only if it is your first turn. Choose up to 3 Colorless Pokémon with 100 HP or less from your deck. Put the chosen Colorless Pokémon with 100 HP or less into your hand (reveal them). Shuffle your deck.",
+     "Attack 1: If a Stadium is in play: This attack does 70 damage."
     ]
    }
   },

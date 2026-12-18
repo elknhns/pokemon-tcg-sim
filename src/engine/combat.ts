@@ -9,7 +9,7 @@ import { card, energyProvides, isEnergy, prizeValue } from "./catalog";
 import { moveCards, pushFrame } from "./effects/interpreter";
 import { fireTriggers } from "./effects/triggers";
 import {
-  attackerBonus, attacksOf, cantAttackReason, damageShields, defenderReduction, immuneTo, maxHp, survivor, mustFlipToAttack, peekAmount, retaliation, vulnerability, weaknessesOf,
+  attackerBonus, attacksOf, cantAttackReason, damageShields, defenderReduction, evalCond, immuneTo, maxHp, survivor, mustFlipToAttack, peekAmount, retaliation, vulnerability, weaknessesOf,
 } from "./effects/query";
 import { assert, endGame, inPlay, pushPrompt, topCard, type Ctx } from "./core";
 import { flipCoin } from "./rng";
@@ -58,6 +58,7 @@ export function canAttack(s: GameState, p: PlayerId, index: number): string | nu
   if (!opt) return "Serangan itu tidak ada";
   const atk = opt.data;
   if (s.turn === 1 && !opt.firstTurn) return "Pemain yang jalan duluan tidak bisa menyerang di giliran pertamanya";
+  if (opt.cond && !evalCond({ s, self: p, thisId: active.id }, opt.cond)) return `${atk.name} belum bisa dipakai sekarang`;
   const locked = cantAttackReason(s, active, atk.name);
   if (locked) return locked;
   if (!canPayCost(attachedProvides(s, active), atk.cost)) return "Energinya kurang";

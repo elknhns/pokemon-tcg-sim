@@ -15,7 +15,7 @@ import {
   other, type Frame, type GameState, type InPlay, type PlayerId, type Prompt, type PromptChoice, type SpecialCondition,
 } from "../types";
 import {
-  attackEffectsBlocked, evalAmount, evalCond, findAnywhere, immuneTo, matchCard, matchMon, monsIn, ownerOfMon, provides, rareCandyBasics, skipsFrom, whoIs, type Env,
+  attackEffectsBlocked, evalAmount, evalCond, findAnywhere, immuneTo, matchCard, matchMon, maxHp, monsIn, ownerOfMon, provides, rareCandyBasics, skipsFrom, whoIs, zoneCards, type Env,
 } from "./query";
 import type { Destination, Source, Step } from "./types";
 
@@ -124,13 +124,14 @@ export function optionsFor(env: Env, src: Source): { options: string[]; zone: Zo
   }
   if ("zone" in src) {
     const pl = s.players[whoIs(self, src.who)];
-    const zone = src.zone === "deckTop" ? pl.deck.slice(0, src.count ?? 1) : pl[src.zone];
+    const zone = zoneCards(pl, src);
     const options = zone.filter((u) => matchCard(s, u, src.filter));
+    const looked = src.zone === "deckTop" || src.zone === "deckBottom";
     return {
       options,
-      zone: src.zone === "deckTop" ? "deck" : src.zone,
-      // Looking at the top of the deck: the player sees those cards, even the ones they can't take.
-      ...(src.zone === "deckTop" ? { shown: [...zone] } : {}),
+      zone: looked ? "deck" : src.zone as Zone,
+      // Looking at the top (bottom) of the deck: the player sees those cards, even the ones they can't take.
+      ...(looked ? { shown: [...zone] } : {}),
       // Looking at the opponent's hand ("your opponent reveals their hand"): every card is shown.
       ...(src.zone === "hand" && whoIs(self, src.who) !== self ? { shown: [...zone] } : {}),
       // Searching the whole deck: the player sees all of it (to work out what's in the Prize cards), but can
@@ -346,7 +347,9 @@ function exec(ctx: Ctx, f: Frame, step: Step): void {
     case "move": {
       const uids = "var" in step.cards ? (f.vars[step.cards.var] ?? []) : optionsFor(env, step.cards).options;
       // Energy or a Tool on a Pokémon that prevents effects of attacks stays where it is.
-      moveCards(ctx, uids.filter((u) => !shielded(s, f, holderOf(s, u))), step.to, step.reveal);
+      const moving = uids.filter((u) => !shielded(s, f, holderOf(s, u)));
+      if (step.shuffled) shuffle(s, moving);
+      moveCards(ctx, moving, step.to, step.reveal);
       return;
     }
     case "draw":
@@ -478,15 +481,32 @@ function exec(ctx: Ctx, f: Frame, step: Step): void {
       if (id) switchIn(ctx, other(p), id);
       return;
     }
-    case "returnToHand": {
+    case "returnToHand":
+      exec(ctx, f, { op: "returnPokemon", target: step.target, to: "hand" });
+      return;
+    case "returnPokemon": {
       const me = monVar(f, s, step.target);
       if (!me) return;
-      const pl = s.players[p];
+      const q = ownerOfMon(s, me);
+      if (shielded(s, f, me)) return;
+      const pl = s.players[q];
       if (pl.active === me) pl.active = null;
       else pl.bench = pl.bench.filter((m) => m !== me);
+      leaveActiveEffects(s, me.id);
       const cards = [...me.stack, ...me.energy, ...(me.tool ? [me.tool] : [])];
-      pl.hand.push(...cards);
-      ctx.ev.push({ t: "move", player: p, cards, keys: cards.map((u) => s.cards[u].key), from: "inPlay", to: "hand" });
+      if (step.to === "hand") pl.hand.push(...cards);
+      else pl.deck.push(...cards);
+      ctx.ev.push({ t: "move", player: q, cards, keys: cards.map((u) => s.cards[u].key), from: "inPlay", to: step.to });
+      if (step.to === "deck") shuffleDeck(ctx, q);
+      return;
+    }
+    case "knockOut":
+    case "setRemainingHp": {
+      const mon = step.target === "oppActive" ? s.players[other(p)].active ?? undefined : monVar(f, s, step.target);
+      if (!mon || shielded(s, f, mon)) return;
+      const left = step.op === "knockOut" ? 0 : step.hp;
+      const n = Math.ceil((maxHp(s, mon) - left - mon.damage) / 10);
+      if (n > 0) addCounters(ctx, mon, n);
       return;
     }
     case "evolveSkip": {

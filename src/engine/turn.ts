@@ -18,6 +18,9 @@ import { other, type GameState, type InPlay, type PlayerId } from "./types";
 /** Turn index of the player whose turn it is: 1 on their first turn. */
 export const playerTurnNumber = (turn: number) => Math.ceil(turn / 2);
 
+/** Remember the card played from hand this turn, by English name ("if you played Cynthia from your hand during this turn"). */
+const played = (s: GameState, uid: string) => (s.flags.played ??= []).push(cardOf(s, uid).nameEn);
+
 export function startTurn(ctx: Ctx): void {
   const s = ctx.s;
   s.flags = newFlags();
@@ -45,6 +48,7 @@ export function playBasic(ctx: Ctx, p: PlayerId, uid: string): void {
   removeFromHand(pl, uid);
   const mon = newInPlay(s, uid);
   pl.bench.push(mon);
+  played(s, uid);
   ctx.ev.push({ t: "playBasic", player: p, card: uid });
   // "When you play this Pokémon from your hand onto your Bench, you may use this Ability."
   for (const def of abilityDefs(s, mon)) {
@@ -96,6 +100,7 @@ export function evolve(ctx: Ctx, p: PlayerId, uid: string, targetId: string): vo
   target.evolvedTurn = s.turn;
   target.conditions = []; // evolving removes Special Conditions
   leaveActiveEffects(s, target.id);
+  played(s, uid);
   ctx.ev.push({ t: "evolve", player: p, card: uid, target: targetId });
   fireTriggers(ctx, "evolvedInto", target, p);
 }
@@ -144,9 +149,9 @@ export function trainerBlocked(s: GameState, p: PlayerId, uid: string): string |
     if (lock) return lock;
   } else {
     if (s.flags.supporterPlayed) return "Kamu sudah memainkan Pendukung giliran ini";
-    if (s.turn === 1) return "Pemain yang jalan duluan tidak bisa memainkan Pendukung di giliran pertamanya";
   }
   const script = scriptOf(c.key)?.trainer;
+  if (c.trainerType === "Supporter" && s.turn === 1 && !script?.firstTurnOk) return "Pemain yang jalan duluan tidak bisa memainkan Pendukung di giliran pertamanya";
   if (!script) return `${c.nameId} belum didukung`;
   if (script.cond && !evalCond({ s, self: p, thisId: null, source: uid }, script.cond)) return `${c.nameId} belum bisa dipakai sekarang`;
   // General rule: not when a choice the card requires has nothing to pick.
@@ -164,6 +169,7 @@ export function playTrainer(ctx: Ctx, p: PlayerId, uid: string): void {
     playStadium(ctx, p, uid);
     return;
   }
+  played(s, uid);
   removeFromHand(pl, uid);
   pl.discard.push(uid); // resolves from the discard pile side of the table; it can't affect itself
   if (c.category === "Trainer" && c.trainerType === "Supporter") s.flags.supporterPlayed = true;
@@ -186,6 +192,7 @@ function stadiumBlocked(s: GameState, uid: string): string | null {
 /** The new Stadium goes into play; the one it replaces goes to its owner's discard pile. */
 function playStadium(ctx: Ctx, p: PlayerId, uid: string): void {
   const s = ctx.s;
+  played(s, uid);
   removeFromHand(s.players[p], uid);
   const old = s.stadium ?? null;
   if (old) s.players[s.cards[old].owner].discard.push(old);

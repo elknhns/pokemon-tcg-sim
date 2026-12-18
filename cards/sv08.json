@@ -6840,24 +6840,52 @@
         }
        }
       ]
+     },
+     "1": {
+      "steps": [
+       {
+        "op": "choose",
+        "as": "t",
+        "from": {
+         "pokemon": "oppBench"
+        },
+        "min": 2,
+        "max": 2,
+        "label": "Pilih 2 Pokémon di Bangku lawan"
+       },
+       {
+        "op": "forEach",
+        "in": {
+         "var": "t"
+        },
+        "as": "x",
+        "do": [
+         {
+          "op": "returnPokemon",
+          "target": {
+           "var": "x"
+          },
+          "to": "deck"
+         }
+        ]
+       }
+      ]
      }
     }
    },
    "source": "llm",
    "verdict": "partial",
    "missing": [
-    "shuffle chosen Pokémon and all attached cards into the deck",
-    "attack can't be used if used during your last turn"
+    "attack can't be used if it was used during your last turn"
    ],
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Angelite"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 160 damage. During your opponent's next turn, attacks used by the Defending Pokémon do 100 less damage (before applying Weakness and Resistance)."
+     "Attack 1: This attack does 160 damage. During your opponent's next turn, attacks used by the Defending Pokémon do 100 less damage (before applying Weakness and Resistance).",
+     "Attack 2: Choose 2 of your opponent's Benched Pokémon. For each of the chosen Benched Pokémon: Shuffle that Pokémon and all attached cards into its owner's deck."
     ]
    },
    "status": "drafted"
@@ -7275,26 +7303,49 @@
         }
        }
       ]
+     },
+     "1": {
+      "steps": [
+       {
+        "op": "select",
+        "as": "b",
+        "from": {
+         "pokemon": "oppBench"
+        }
+       },
+       {
+        "op": "forEach",
+        "in": {
+         "var": "b"
+        },
+        "as": "x",
+        "do": [
+         {
+          "op": "setRemainingHp",
+          "target": {
+           "var": "x"
+          },
+          "hp": 100
+         }
+        ]
+       }
+      ]
      }
     }
    },
    "source": "llm",
-   "verdict": "partial",
-   "missing": [
-    "place damage counters on opponent's Benched Pokémon until remaining HP is 100"
-   ],
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Barite Jail"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 160 damage. During your opponent's next turn, the Defending Pokémon can't retreat."
+     "Attack 1: This attack does 160 damage. During your opponent's next turn, the Defending Pokémon can't retreat.",
+     "Attack 2: Take every one of your opponent's Benched Pokémon. For each of your opponent's Benched Pokémon: Put damage counters on that Pokémon until its remaining HP is 100."
     ]
    },
-   "status": "drafted"
+   "status": "verified"
   },
   {
    "id": "sv08-092",
@@ -8068,26 +8119,34 @@
         "condition": "Confused"
        }
       ]
+     },
+     "1": {
+      "steps": [
+       {
+        "op": "knockOut",
+        "target": "oppActive"
+       },
+       {
+        "op": "knockOut",
+        "target": "this"
+       }
+      ]
      }
     }
    },
    "source": "llm",
-   "verdict": "partial",
-   "missing": [
-    "Knock Out both Active Pokémon (attack 1)"
-   ],
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Destined Fight"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 130 damage. This Pokémon is now Confused."
+     "Attack 1: This attack does 130 damage. This Pokémon is now Confused.",
+     "Attack 2: Knock Out your opponent's Active Pokémon. Knock Out this Pokémon."
     ]
    },
-   "status": "drafted"
+   "status": "verified"
   },
   {
    "id": "sv08-101",
@@ -10773,26 +10832,39 @@
         }
        }
       ]
+     },
+     "1": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 100
+       },
+       {
+        "op": "confirm",
+        "label": "Kocok Pokémon ini dan semua kartu yang menempel ke dalam dek?"
+       },
+       {
+        "op": "returnPokemon",
+        "target": "this",
+        "to": "deck"
+       }
+      ]
      }
     }
    },
    "source": "llm",
-   "verdict": "partial",
-   "missing": [
-    "shuffle this Pokémon and all attached cards into the deck"
-   ],
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Surf Back"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 30 + 90 if this Pokémon evolved from Gimmighoul during this turn, otherwise 0 damage."
+     "Attack 1: This attack does 30 + 90 if this Pokémon evolved from Gimmighoul during this turn, otherwise 0 damage.",
+     "Attack 2: This attack does 100 damage. You may do the following. Shuffle this Pokémon and all attached cards into its owner's deck."
     ]
    },
-   "status": "drafted"
+   "status": "verified"
   },
   {
    "id": "sv08-132",
@@ -10939,45 +11011,76 @@
        {
         "op": "mainDamage",
         "amount": 150
+       }
+      ]
+     },
+     "1": {
+      "steps": [
+       {
+        "op": "flip",
+        "as": "f"
        },
        {
-        "op": "choose",
-        "as": "e",
-        "from": {
-         "zone": "hand",
-         "filter": {
-          "basicEnergy": true
+        "op": "if",
+        "cond": {
+         "heads": "f",
+         "gte": 1
+        },
+        "then": [
+         {
+          "op": "select",
+          "as": "a",
+          "from": {
+           "pokemon": "oppActive",
+           "filter": {
+            "stage": "Basic"
+           }
+          }
+         },
+         {
+          "op": "forEach",
+          "in": {
+           "var": "a"
+          },
+          "as": "x",
+          "do": [
+           {
+            "op": "knockOut",
+            "target": {
+             "var": "x"
+            }
+           }
+          ]
          }
-        },
-        "min": 0,
-        "max": 99,
-        "label": "Pilih Energi Dasar dari tanganmu"
-       },
-       {
-        "op": "forEach",
-        "in": {
-         "var": "e"
-        },
-        "as": "c",
-        "do": [
+        ],
+        "else": [
          {
           "op": "choose",
-          "as": "p",
+          "as": "b",
           "from": {
-           "pokemon": "myAll"
+           "pokemon": "oppBench",
+           "filter": {
+            "stage": "Basic"
+           }
           },
           "min": 1,
           "max": 1,
-          "label": "Pasangkan Energi ke Pokémon yang mana?"
+          "label": "Pilih 1 Pokémon Dasar di Bangku lawan"
          },
          {
-          "op": "attach",
-          "cards": {
-           "var": "c"
+          "op": "forEach",
+          "in": {
+           "var": "b"
           },
-          "to": {
-           "var": "p"
-          }
+          "as": "x",
+          "do": [
+           {
+            "op": "knockOut",
+            "target": {
+             "var": "x"
+            }
+           }
+          ]
          }
         ]
        }
@@ -10988,17 +11091,16 @@
    "source": "llm",
    "verdict": "partial",
    "missing": [
-    "Knock Out a chosen Pokémon directly"
+    "attach chosen Basic Energy from hand to different Pokemon in any way you like"
    ],
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Swinging Sphene"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 150 damage. Choose any number of Basic Energy from your hand. For each of the chosen Basic Energy: Choose 1 of your Pokémon. Attach that Pokémon to the chosen Pokémon."
+     "Attack 1: This attack does 150 damage.",
+     "Attack 2: Flip a coin. If heads: Take every one Basic Pokémon among your opponent's Active Pokémon. For each of Basic Pokémon among your opponent's Active Pokémon: Knock Out that Pokémon. Otherwise: Choose 1 Basic Pokémon among your opponent's Benched Pokémon. For each of the chosen Basic Pokémon: Knock Out that Pokémon."
     ]
    },
    "status": "drafted"
@@ -13554,20 +13656,59 @@
     "effect": "You can use this card only if you go second, and only during your first turn. Search your deck for a Supporter card, reveal it, and put it into your hand. Then, shuffle your deck."
    },
    "source": "llm",
-   "verdict": "unsupported",
-   "missing": [
-    "play only if going second and during your first turn"
-   ],
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [],
+    "l2": [
+     "Item text could not run on the smoke board: Call Bell belum bisa dipakai sekarang"
+    ],
     "l3": [],
     "rendered": [
-     "Trainer: Choose up to 1 Supporter from your deck. Put the chosen Supporter into your hand (reveal them). Shuffle your deck."
+     "Trainer: You can play this card only if you went second and it is your first turn. Choose up to 1 Supporter from your deck. Put the chosen Supporter into your hand (reveal them). Shuffle your deck."
     ]
    },
-   "status": "unsupported"
+   "status": "verified",
+   "script": {
+    "trainer": {
+     "cond": {
+      "all": [
+       {
+        "goingSecond": true
+       },
+       {
+        "myFirstTurn": true
+       }
+      ]
+     },
+     "steps": [
+      {
+       "op": "choose",
+       "as": "found",
+       "from": {
+        "zone": "deck",
+        "filter": {
+         "trainerType": "Supporter"
+        }
+       },
+       "min": 0,
+       "max": 1,
+       "label": "Pilih 1 kartu Supporter"
+      },
+      {
+       "op": "move",
+       "cards": {
+        "var": "found"
+       },
+       "to": "hand",
+       "reveal": true
+      },
+      {
+       "op": "shuffleDeck"
+      }
+     ]
+    }
+   }
   },
   {
    "id": "sv08-166",
@@ -13584,11 +13725,7 @@
     "effect": "You can use this card only if you go second, and only during your first turn. Put an Energy attached to 1 of your opponent's Pokémon into their hand."
    },
    "source": "llm",
-   "verdict": "unsupported",
-   "missing": [
-    "play only if going second and during your first turn",
-    "move opponent's attached Energy to their hand"
-   ],
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
@@ -13597,10 +13734,59 @@
     ],
     "l3": [],
     "rendered": [
-     "Trainer: Choose 1 Pokémon with Energy attached among your opponent's Pokémon. Choose 1 Energy attached to the chosen Pokémon with Energy attached. Put the chosen Energy into your hand."
+     "Trainer: You can play this card only if you went second and it is your first turn. Choose 1 Pokémon with Energy attached among your opponent's Pokémon. Choose 1 Energy attached to the chosen Pokémon with Energy attached. Put the chosen Energy into your hand."
     ]
    },
-   "status": "unsupported"
+   "status": "verified",
+   "script": {
+    "trainer": {
+     "cond": {
+      "all": [
+       {
+        "goingSecond": true
+       },
+       {
+        "myFirstTurn": true
+       }
+      ]
+     },
+     "steps": [
+      {
+       "op": "choose",
+       "as": "t",
+       "from": {
+        "pokemon": "oppAll",
+        "filter": {
+         "hasEnergy": true
+        }
+       },
+       "min": 1,
+       "max": 1,
+       "label": "Pilih Pokémon lawan yang punya Energi"
+      },
+      {
+       "op": "choose",
+       "as": "e",
+       "from": {
+        "attachedTo": {
+         "var": "t"
+        }
+       },
+       "min": 1,
+       "max": 1,
+       "label": "Pilih 1 Energi yang menempel"
+      },
+      {
+       "op": "move",
+       "cards": {
+        "var": "e"
+       },
+       "to": "hand",
+       "who": "opp"
+      }
+     ]
+    }
+   }
   },
   {
    "id": "sv08-167",
@@ -13799,58 +13985,28 @@
     "trainer": {
      "steps": [
       {
+       "op": "confirm",
+       "label": "Kocok 3 kartu teratas dan taruh di bawah dek?"
+      },
+      {
        "op": "choose",
-       "as": "c3",
+       "as": "top",
        "from": {
         "zone": "deckTop",
+        "who": "self",
         "count": 3
        },
-       "min": 1,
-       "max": 1,
-       "label": "Pilih kartu yang akan berada di urutan ke-3"
+       "min": 3,
+       "max": 3,
+       "label": "Lihat 3 kartu teratas dek"
       },
       {
        "op": "move",
        "cards": {
-        "var": "c3"
+        "var": "top"
        },
-       "to": "deckTop"
-      },
-      {
-       "op": "choose",
-       "as": "c2",
-       "from": {
-        "zone": "deckTop",
-        "count": 3
-       },
-       "min": 1,
-       "max": 1,
-       "label": "Pilih kartu yang akan berada di urutan ke-2"
-      },
-      {
-       "op": "move",
-       "cards": {
-        "var": "c2"
-       },
-       "to": "deckTop"
-      },
-      {
-       "op": "choose",
-       "as": "c1",
-       "from": {
-        "zone": "deckTop",
-        "count": 3
-       },
-       "min": 1,
-       "max": 1,
-       "label": "Pilih kartu yang akan berada paling atas"
-      },
-      {
-       "op": "move",
-       "cards": {
-        "var": "c1"
-       },
-       "to": "deckTop"
+       "to": "deck",
+       "shuffled": true
       }
      ]
     }
@@ -13858,17 +14014,15 @@
    "source": "llm",
    "verdict": "partial",
    "missing": [
-    "alternative: shuffle the looked-at cards and put them on the bottom of the deck"
+    "put the looked-at cards back in any order"
    ],
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "text mentions shuffle, render doesn't"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Trainer: Choose 1 cards from the top 3 cards of your deck. Put the chosen cards on top of your deck. Choose 1 cards from the top 3 cards of your deck. Put the chosen cards on top of your deck. Choose 1 cards from the top 3 cards of your deck. Put the chosen cards on top of your deck."
+     "Trainer: You may do the following. Choose 3 cards from the top 3 cards of your deck. Shuffle the chosen cards and put them into your deck."
     ]
    },
    "status": "drafted"
@@ -14075,11 +14229,49 @@
     "effect": "Look at the bottom 7 cards of your deck. You may reveal a Pokémon you find there and put it into your hand. Shuffle the other cards back into your deck."
    },
    "source": "llm",
-   "verdict": "unsupported",
-   "missing": [
-    "look at the bottom N cards of the deck"
-   ],
-   "status": "unsupported"
+   "verdict": "full",
+   "status": "verified",
+   "script": {
+    "trainer": {
+     "steps": [
+      {
+       "op": "choose",
+       "as": "found",
+       "from": {
+        "zone": "deckBottom",
+        "who": "self",
+        "count": 7,
+        "filter": {
+         "category": "Pokemon"
+        }
+       },
+       "min": 0,
+       "max": 1,
+       "label": "Pilih 1 Pokémon dari 7 kartu terbawah"
+      },
+      {
+       "op": "move",
+       "cards": {
+        "var": "found"
+       },
+       "to": "hand",
+       "reveal": true
+      },
+      {
+       "op": "shuffleDeck"
+      }
+     ]
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Trainer: Choose up to 1 Pokémon from the bottom 7 cards of your deck. Put the chosen Pokémon into your hand (reveal them). Shuffle your deck."
+    ]
+   }
   },
   {
    "id": "sv08-176",

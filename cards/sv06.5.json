@@ -1468,7 +1468,7 @@
         },
         "min": 1,
         "max": 1,
-        "label": "Pilih Pokémon lawan"
+        "label": "Pilih 1 Pokémon lawan"
        },
        {
         "op": "placeCounters",
@@ -1476,26 +1476,27 @@
          "var": "t"
         },
         "n": 5
+       },
+       {
+        "op": "knockOut",
+        "target": "this"
        }
       ]
      }
     ]
    },
    "source": "llm",
-   "verdict": "partial",
-   "missing": [
-    "Knock Out this Pokémon as an Ability cost"
-   ],
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
     "l2": [],
     "l3": [],
     "rendered": [
-     "Ability Cursed Blast: Once during your turn, you may use this Ability. Choose 1 of your opponent's Pokémon. Put 5 damage counters on the chosen Pokémon."
+     "Ability Cursed Blast: Once during your turn, you may use this Ability. Choose 1 of your opponent's Pokémon. Put 5 damage counters on the chosen Pokémon. Knock Out this Pokémon."
     ]
    },
-   "status": "drafted"
+   "status": "verified"
   },
   {
    "id": "sv06.5-020",
@@ -1561,7 +1562,7 @@
         },
         "min": 1,
         "max": 1,
-        "label": "Pilih Pokémon lawan"
+        "label": "Pilih 1 Pokémon lawan"
        },
        {
         "op": "placeCounters",
@@ -1569,6 +1570,10 @@
          "var": "t"
         },
         "n": 13
+       },
+       {
+        "op": "knockOut",
+        "target": "this"
        }
       ]
      }
@@ -1593,21 +1598,18 @@
     }
    },
    "source": "llm",
-   "verdict": "partial",
-   "missing": [
-    "Knock Out this Pokémon as an Ability cost"
-   ],
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
     "l2": [],
     "l3": [],
     "rendered": [
-     "Ability Cursed Blast: Once during your turn, you may use this Ability. Choose 1 of your opponent's Pokémon. Put 13 damage counters on the chosen Pokémon.",
+     "Ability Cursed Blast: Once during your turn, you may use this Ability. Choose 1 of your opponent's Pokémon. Put 13 damage counters on the chosen Pokémon. Knock Out this Pokémon.",
      "Attack 1: This attack does 150 damage. During your opponent's next turn, the Defending Pokémon can't retreat."
     ]
    },
-   "status": "drafted"
+   "status": "verified"
   },
   {
    "id": "sv06.5-021",
@@ -1767,6 +1769,40 @@
    },
    "script": {
     "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "flip",
+        "as": "f"
+       },
+       {
+        "op": "if",
+        "cond": {
+         "heads": "f",
+         "gte": 1
+        },
+        "then": [
+         {
+          "op": "choose",
+          "as": "t",
+          "from": {
+           "pokemon": "oppBench"
+          },
+          "min": 1,
+          "max": 1,
+          "label": "Pilih 1 Pokémon di Bangku lawan"
+         },
+         {
+          "op": "returnPokemon",
+          "target": {
+           "var": "t"
+          },
+          "to": "deck"
+         }
+        ]
+       }
+      ]
+     },
      "1": {
       "steps": [
        {
@@ -1783,22 +1819,18 @@
     }
    },
    "source": "llm",
-   "verdict": "partial",
-   "missing": [
-    "shuffle a chosen Pokémon and all attached cards into the deck"
-   ],
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Mystical Return"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Attack 1: Flip a coin. If heads: Choose 1 of your opponent's Benched Pokémon. Shuffle the chosen Benched Pokémon and all attached cards into its owner's deck.",
      "Attack 2: This attack does 90 damage. Your opponent's Active Pokémon is now Confused."
     ]
    },
-   "status": "drafted"
+   "status": "verified"
   },
   {
    "id": "sv06.5-023",
@@ -2432,6 +2464,21 @@
     "retreat": 0
    },
    "script": {
+    "abilities": [
+     {
+      "name": "Shadowy Envoy",
+      "kind": "activated",
+      "cond": {
+       "playedThisTurn": "Janine's Secret Art"
+      },
+      "steps": [
+       {
+        "op": "drawUntil",
+        "n": 8
+       }
+      ]
+     }
+    ],
     "attacks": {
      "0": {
       "steps": [
@@ -2451,20 +2498,18 @@
    "source": "llm",
    "verdict": "partial",
    "missing": [
-    "condition: played a named Supporter from hand this turn",
-    "extra damage counters from Poison during Checkup"
+    "Poison puts 2 damage counters during Pokemon Checkup"
    ],
    "verify": {
     "l0": [],
     "l1": [],
     "l2": [
-     "\"8\" from the text is not in the render",
      "\"2\" from the text is not in the render",
-     "text mentions draw, render doesn't",
-     "no script for ability Shadowy Envoy"
+     "ability Shadowy Envoy could not run on the smoke board: Shadowy Envoy belum bisa dipakai sekarang"
     ],
     "l3": [],
     "rendered": [
+     "Ability Shadowy Envoy: Once during your turn, you may use this Ability. Only if you played Janine's Secret Art from your hand during this turn. Draw cards until you have 8 cards in hand.",
      "Attack 1: This attack does 120 damage. Your opponent's Active Pokémon is now Poisoned."
     ]
    },
@@ -2806,11 +2851,8 @@
     "retreat": 3
    },
    "source": "llm",
-   "verdict": "partial",
-   "missing": [
-    "condition: played a named Supporter this turn; attack does nothing unless condition"
-   ],
-   "status": "drafted",
+   "verdict": "full",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -2818,9 +2860,16 @@
        {
         "op": "if",
         "cond": {
-         "has": {
-          "pokemon": "oppBench"
-         }
+         "all": [
+          {
+           "playedThisTurn": "Xerosic's Machinations"
+          },
+          {
+           "has": {
+            "pokemon": "oppBench"
+           }
+          }
+         ]
         },
         "then": [
          {
@@ -2855,7 +2904,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: If there is at least 1 of your opponent's Benched Pokémon: Choose 1 of your opponent's Benched Pokémon. Switch the chosen Benched Pokémon with your opponent's Active Pokémon. This attack does 120 damage."
+     "Attack 1: If you played Xerosic's Machinations from your hand during this turn and there is at least 1 of your opponent's Benched Pokémon: Choose 1 of your opponent's Benched Pokémon. Switch the chosen Benched Pokémon with your opponent's Active Pokémon. This attack does 120 damage."
     ]
    }
   },
@@ -3683,6 +3732,30 @@
    },
    "script": {
     "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "select",
+        "as": "sp",
+        "from": {
+         "attachedTo": "oppActive",
+         "special": true
+        }
+       },
+       {
+        "op": "if",
+        "cond": {
+         "varNotEmpty": "sp"
+        },
+        "then": [
+         {
+          "op": "knockOut",
+          "target": "oppActive"
+         }
+        ]
+       }
+      ]
+     },
      "1": {
       "steps": [
        {
@@ -3703,22 +3776,18 @@
     }
    },
    "source": "llm",
-   "verdict": "partial",
-   "missing": [
-    "Knock Out a Pokémon directly"
-   ],
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Bring Down the Axe"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Attack 1: Take every one Special Energy attached to your opponent's Active Pokémon. If there is at least 1 of Special Energy attached to your opponent's Active Pokémon: Knock Out your opponent's Active Pokémon.",
      "Attack 2: This attack does 230 damage. Discard cards from the top 3 cards of your deck."
     ]
    },
-   "status": "drafted"
+   "status": "verified"
   },
   {
    "id": "sv06.5-047",

@@ -2152,11 +2152,21 @@
     "retreat": 1
    },
    "source": "llm",
-   "verdict": "unsupported",
+   "verdict": "partial",
    "missing": [
-    "evolve during first turn or turn played, conditional on opponent's Active being ex"
+    "evolve during the first turn or the turn it was played, conditional on opponent's Active Pokémon being ex"
    ],
-   "status": "unsupported"
+   "status": "drafted",
+   "script": {},
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [
+     "no script for ability Fighting Roar"
+    ],
+    "l3": [],
+    "rendered": []
+   }
   },
   {
    "id": "me03-028",
@@ -3293,25 +3303,46 @@
     "retreat": 4
    },
    "source": "llm",
-   "verdict": "unsupported",
-   "missing": [
-    "condition: played a named Supporter from hand this turn",
-    "discard top cards of the opponent's deck"
-   ],
-   "note": "Twister Spewing",
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"3\" from the text is not in the render",
-     "text mentions discard, render doesn't"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 80 damage."
+     "Attack 1: This attack does 80 damage. If you played Tarragon from your hand during this turn: Discard cards from the top 3 cards of your opponent's deck."
     ]
    },
-   "status": "unsupported"
+   "status": "verified",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 80
+       },
+       {
+        "op": "if",
+        "cond": {
+         "playedThisTurn": "Tarragon"
+        },
+        "then": [
+         {
+          "op": "move",
+          "cards": {
+           "zone": "deckTop",
+           "who": "opp",
+           "count": 3
+          },
+          "to": "discard"
+         }
+        ]
+       }
+      ]
+     }
+    }
+   }
   },
   {
    "id": "me03-041",
@@ -4401,6 +4432,35 @@
    },
    "script": {
     "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "select",
+        "as": "v",
+        "from": {
+         "pokemon": "oppAll",
+         "filter": {
+          "remainingHpLte": 50
+         }
+        }
+       },
+       {
+        "op": "forEach",
+        "in": {
+         "var": "v"
+        },
+        "as": "t",
+        "do": [
+         {
+          "op": "knockOut",
+          "target": {
+           "var": "t"
+          }
+         }
+        ]
+       }
+      ]
+     },
      "1": {
       "steps": [
        {
@@ -4420,23 +4480,18 @@
     }
    },
    "source": "llm",
-   "verdict": "partial",
-   "missing": [
-    "knock out every opponent Pokémon with remaining HP at or below a threshold"
-   ],
-   "note": "Soul Destroyer omitted",
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Soul Destroyer"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Attack 1: Take every one Pokémon that has 50 HP or less remaining among your opponent's Pokémon. For each of Pokémon that has 50 HP or less remaining among your opponent's Pokémon: Knock Out that Pokémon.",
      "Attack 2: This attack does 210 damage. During your next turn, this Pokémon can't use Dark Strike."
     ]
    },
-   "status": "drafted"
+   "status": "verified"
   },
   {
    "id": "me03-054",

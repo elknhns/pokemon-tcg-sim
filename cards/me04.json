@@ -3250,13 +3250,26 @@
     ],
     "retreat": 2
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
+   "status": "drafted",
+   "verdict": "partial",
    "missing": [
-    "evolve this Pokémon from hand via an Ability",
-    "can't use Ability during first turn"
+    "evolve this Pokémon from hand via an Ability, then place damage counters on it",
+    "can't use Ability during first turn when evolving"
    ],
-   "source": "llm"
+   "source": "llm",
+   "script": {
+    "attacks": {}
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [
+     "\"2\" from the text is not in the render",
+     "no script for ability Spiteful Evolution"
+    ],
+    "l3": [],
+    "rendered": []
+   }
   },
   {
    "id": "me04-039",

@@ -511,8 +511,9 @@
         "amount": 10
        },
        {
-        "op": "returnToHand",
-        "target": "this"
+        "op": "returnPokemon",
+        "target": "this",
+        "to": "hand"
        }
       ]
      }
@@ -521,7 +522,6 @@
    "source": "llm",
    "verdict": "partial",
    "missing": [
-    "reveal bottom cards of own deck",
     "count revealed Pokemon by attack name"
    ],
    "verify": {
@@ -532,7 +532,7 @@
     ],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 10 damage. Put this Pokémon and all attached cards into your hand."
+     "Attack 1: This attack does 10 damage. Put this Pokémon and all attached cards into its owner's hand."
     ]
    },
    "status": "drafted"
@@ -4759,8 +4759,7 @@
    "source": "llm",
    "verdict": "partial",
    "missing": [
-    "reveal bottom cards of own deck",
-    "count Pokémon with a given attack"
+    "count Pokemon with a given attack name among revealed cards"
    ],
    "verify": {
     "l0": [],
@@ -6916,36 +6915,6 @@
     "retreat": 2
    },
    "script": {
-    "abilities": [
-     {
-      "name": "Ruler's Roar",
-      "kind": "onBench",
-      "optional": true,
-      "steps": [
-       {
-        "op": "choose",
-        "as": "e",
-        "from": {
-         "zone": "deckTop",
-         "count": 4,
-         "filter": {
-          "basicEnergy": true
-         }
-        },
-        "min": 0,
-        "max": 1,
-        "label": "Pilih 1 Energi Dasar"
-       },
-       {
-        "op": "attach",
-        "cards": {
-         "var": "e"
-        },
-        "to": "this"
-       }
-      ]
-     }
-    ],
     "attacks": {
      "0": {
       "steps": [
@@ -6976,17 +6945,19 @@
    "source": "llm",
    "verdict": "partial",
    "missing": [
-    "shuffle the other looked-at cards before putting them on the bottom of the deck"
+    "ability trigger when played from hand onto Bench"
    ],
    "verify": {
     "l0": [],
     "l1": [],
     "l2": [
-     "text mentions shuffle, render doesn't"
+     "\"4\" from the text is not in the render",
+     "text mentions Bench, render doesn't",
+     "text mentions shuffle, render doesn't",
+     "no script for ability Ruler's Roar"
     ],
     "l3": [],
     "rendered": [
-     "Ability Ruler's Roar: When you play this Pokémon from your hand onto your Bench during your turn, you may use this Ability. Choose up to 1 Basic Energy from the top 4 cards of your deck. Attach the chosen Basic Energy to this Pokémon.",
      "Attack 1: This attack does 50 × (the number of Fire Energy attached to your Pokémon + the number of Lightning Energy attached to your Pokémon) damage."
     ]
    },
