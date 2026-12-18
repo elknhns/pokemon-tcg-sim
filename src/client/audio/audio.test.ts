@@ -75,3 +75,40 @@ describe("event sounds", () => {
     expect(hitStrength(400)).toBe(1.6);
   });
 });
+
+describe("chiptune music", async () => {
+  const { BATTLES, LOBBY, RHYTHMS, barScale, pickSong, pulseCoefficients } = await import("./music");
+
+  it("has well-formed tunes: 8 bars, 16-step patterns, rhythms of 2 bars", () => {
+    for (const song of [LOBBY, ...BATTLES]) {
+      expect(song.chords).toHaveLength(8);
+      for (const p of [song.bass, song.kick, song.snare, song.hat, song.fill]) expect(p).toHaveLength(16);
+      for (const r of song.rhythms) expect(RHYTHMS[r]).toBeDefined();
+      expect(song.bpm).toBeGreaterThanOrEqual(song === LOBBY ? 110 : 140);
+    }
+    for (const r of RHYTHMS) expect(r).toHaveLength(32);
+  });
+
+  it("lets a major V bring its leading tone into a minor key", () => {
+    const am = BATTLES[0];
+    expect(barScale(am, [7, "M"])).toContain(11); // G# over E major in A minor
+    expect(barScale(am, [7, "M"])).not.toContain(10);
+    expect(barScale(am, [0, "m"])).toEqual([0, 2, 3, 5, 7, 8, 10]);
+  });
+
+  it("builds a square wave from odd harmonics only", () => {
+    const { real, imag } = pulseCoefficients(0.5, 6);
+    expect(Math.abs(real[2]) + Math.abs(imag[2])).toBeLessThan(1e-9);
+    expect(imag[1]).toBeGreaterThan(0.6);
+  });
+
+  it("keeps the lobby tune and never draws the same battle tune twice running", () => {
+    expect(pickSong("lobby")).toBe(LOBBY);
+    let prev = pickSong("game", () => 0);
+    for (let i = 0; i < 50; i++) {
+      const next = pickSong("game", () => (i * 0.37) % 1);
+      expect(next).not.toBe(prev);
+      prev = next;
+    }
+  });
+});
