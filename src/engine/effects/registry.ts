@@ -498,7 +498,7 @@ export const STEPS: { [K in Step["op"]]: Primitive<Extract<Step, { op: K }>> } =
     example: { op: "select", as: "bench", from: { pokemon: "myBench" } },
   },
   confirm: {
-    schema: obj({ op: lit("confirm"), label: str }, "\"You may …\": when declined, the rest of this block is skipped."),
+    schema: obj({ op: lit("confirm"), label: str, "use?": str }, "\"You may …\": when declined, the rest of this block is skipped."),
     describe: () => "You may do the following",
     example: { op: "confirm", label: "Use it?" },
   },

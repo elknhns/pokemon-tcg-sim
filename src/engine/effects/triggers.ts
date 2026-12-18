@@ -40,7 +40,7 @@ export function fireTriggers(ctx: Ctx, event: TriggerEvent, mon: InPlay, owner: 
     if (keys.some((k) => s.flags.abilitiesUsed.includes(k))) continue;
     if (def.cond && !evalCond({ s, self: owner, thisId: mon.id }, def.cond)) continue;
     const steps: Step[] = [
-      ...(def.optional ? [{ op: "confirm" as const, label: `Use ${def.name}?` }] : []),
+      ...(def.optional ? [{ op: "confirm" as const, label: `Use ${def.name}?`, use: def.name }] : []),
       ...(keys.length ? [{ op: "markUsed" as const, keys }] : []),
       ...def.steps!,
     ];
@@ -63,7 +63,7 @@ function fireToolTriggers(ctx: Ctx, event: TriggerEvent, mon: InPlay, owner: Pla
     if (tr.cond && !evalCond({ s, self: owner, thisId: mon.id }, tr.cond)) continue;
     const name = card(t!.key).nameEn;
     const steps: Step[] = [
-      ...(tr.optional ? [{ op: "confirm" as const, label: `Use ${name}?` }] : []),
+      ...(tr.optional ? [{ op: "confirm" as const, label: `Use ${name}?`, use: name }] : []),
       ...tr.steps,
       ...(tr.discard ? [{ op: "discardTools" as const, from: "this" as const }] : []),
     ];

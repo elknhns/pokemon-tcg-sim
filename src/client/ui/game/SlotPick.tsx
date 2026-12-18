@@ -5,7 +5,7 @@
  * or drag it into the slots, to fill the next one; tap a filled slot to put it
  * back. The button says what you're taking, and "saja" while slots are left.
  */
-import { DndContext, PointerSensor, TouchSensor, useDraggable, useDroppable, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
+import { DndContext, MouseSensor, TouchSensor, useDraggable, useDroppable, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 import type { Action, PlayerView, Prompt } from "@/engine";
@@ -21,9 +21,11 @@ export function SlotPick({ v, pr, resolve }: { v: PlayerView; pr: Extract<Prompt
   const nameOf = (id: string) => (v.cards[id] ? card(v.cards[id]).nameEn : id);
   const add = (id: string) => setPicks((ps) => (ps.includes(id) || ps.length >= slots || (pr.distinct && ps.some((x) => nameOf(x) === nameOf(id))) ? ps : [...ps, id]));
   const remove = (id: string) => setPicks((ps) => ps.filter((x) => x !== id));
+  // Mouse: drag once it moves. Touch: hold a moment to drag; a quick swipe scrolls the list instead
+  // (the cards fill the list, so they must let the browser pan).
   const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
-    useSensor(TouchSensor, { activationConstraint: { delay: 120, tolerance: 6 } }),
+    useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 180, tolerance: 8 } }),
   );
   const onDragEnd = (e: DragEndEvent) => { if (e.over?.id === "slots") add(String(e.active.id)); };
   const full = picks.length === slots;
@@ -87,7 +89,7 @@ function Pickable({ id, v, name, can, on, full, onTap }: { id: string; v: Player
   const { setNodeRef, attributes, listeners, transform, isDragging } = useDraggable({ id, disabled: !can || on || full });
   return (
     <button ref={setNodeRef} type="button" {...attributes} {...listeners} aria-pressed={on} disabled={!can} onClick={onTap}
-      className={`flex touch-none flex-col items-center gap-1 rounded-xl p-1 transition ${on ? "opacity-35" : can ? (full ? "opacity-60" : "cursor-grab") : "cursor-default opacity-40 grayscale"}`}
+      className={`flex touch-manipulation flex-col items-center gap-1 rounded-xl p-1 transition ${on ? "opacity-35" : can ? (full ? "opacity-60" : "cursor-grab") : "cursor-default opacity-40 grayscale"}`}
       style={{ transform: transform ? `translate(${transform.x}px,${transform.y}px)` : undefined, zIndex: isDragging ? 50 : undefined, position: "relative" }}>
       <CardFace cardKey={v.cards[id] ?? null} width="100%" />
       <span className="line-clamp-2 text-[11px] leading-tight">{on ? "Di slot" : name}</span>

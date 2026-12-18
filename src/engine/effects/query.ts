@@ -359,7 +359,8 @@ export function retreatCost(s: GameState, p: PlayerId, mon: InPlay): number {
 
 /** Can player p play Item (or Tool) cards right now? Returns the reason if not. */
 export function itemLockReason(s: GameState, p: PlayerId, tool: boolean): string | null {
-  if (s.effects.some((e) => e.kind === "itemLock" && e.player === p && e.turn === s.turn)) {
+  // An attack's lock (Frillish's Oceanic Gloom) names Item cards only; Pokémon Tools are their own Trainer type.
+  if (!tool && s.effects.some((e) => e.kind === "itemLock" && e.player === p && e.turn === s.turn)) {
     return "Kamu tidak bisa memainkan kartu Barang giliran ini";
   }
   const oppActive = s.players[other(p)].active;

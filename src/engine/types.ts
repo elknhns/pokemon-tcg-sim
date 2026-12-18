@@ -145,7 +145,11 @@ export type Prompt =
   /** Pick one of several labelled options (e.g. which attack to use). */
   | { id: number; kind: "effectOption"; player: PlayerId; frame: number; label: string; options: string[] }
   | { id: number; kind: "effectNumber"; player: PlayerId; frame: number; label: string; min: number; max: number }
-  | { id: number; kind: "effectConfirm"; player: PlayerId; frame: number; label: string };
+  | {
+      id: number; kind: "effectConfirm"; player: PlayerId; frame: number; label: string;
+      /** An offer to use an Ability (or a Tool's effect): its name, and the card it's printed on. */
+      use?: string; source?: string;
+    };
 
 export type PromptChoice =
   | { kind: "chooseFirst"; goFirst: boolean }

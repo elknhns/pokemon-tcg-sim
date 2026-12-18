@@ -40,7 +40,7 @@ function CondGlyph({ c, ink }: { c: SpecialCondition; ink: string }) {
 
 const PULSE_S = 1.8;
 
-export function MonSlot({ v, m, size, lit, picked, chosen, dim, ability, ko, hits = [], onClick, label, reveal, drag, promote }: {
+export function MonSlot({ v, m, size, lit, picked, chosen, dim, ability, ko, hits = [], pending = 0, onClick, label, reveal, drag, promote }: {
   /** Picked for an effect being chosen on the board. */
   chosen?: boolean;
   /** Not something the current on-board pick can choose: faded back. */
@@ -64,6 +64,8 @@ export function MonSlot({ v, m, size, lit, picked, chosen, dim, ability, ko, hit
   ko?: "ko" | "gone";
   /** Damage just dealt to it (floating numbers); `delay` (s) lets an attack's hit land first. */
   hits?: { id: string; amount: number; delay?: number }[];
+  /** Damage already in the view that hasn't landed on screen yet (the attack's call is still playing): HP shows as before it. */
+  pending?: number;
   /** Gets the slot's on-screen box, so a zoom can grow out of it. */
   onClick?: (from: Rect) => void;
   label?: string;
@@ -71,8 +73,8 @@ export function MonSlot({ v, m, size, lit, picked, chosen, dim, ability, ko, hit
   const { setNodeRef, isOver } = useDroppable({ id: `mon:${m.id}`, disabled: !lit });
   const dnd = useDraggable({ id: `${promote ? "promote" : "retreat"}:${m.id}`, data: promote ? { promote: m.id } : { retreat: m.id }, disabled: !drag && !promote });
   const d = monData(v, m);
-  const hp = hpLeft(v, m);
   const max = maxHpOf(v, m);
+  const hp = pending ? Math.max(0, max - Math.max(0, m.damage - pending)) : hpLeft(v, m);
   const pct = Math.round((100 * hp) / max);
   // HP drops when the hit lands, not before (an attack's impact, or a Punk Helmet's after it).
   const hpDelay = Math.max(0, ...hits.map((h) => h.delay ?? 0));

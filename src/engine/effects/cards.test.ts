@@ -125,11 +125,13 @@ describe("Pokémon", () => {
     expect(oppActive(s).damage).toBe(0);
   });
 
-  it("Frillish — Oceanic Gloom: the opponent can't play Items next turn", () => {
-    let s = board({ active: { key: "frillish", energy: "P" } }, { hand: ["switch", "bosss-orders"], bench: ["dratini"] });
+  it("Frillish — Oceanic Gloom: the opponent can't play Items next turn, but Tools still go on", () => {
+    let s = board({ active: { key: "frillish", energy: "P" } }, { hand: ["switch", "bosss-orders", "air-balloon"], bench: ["dratini"] });
     s = attack(s, 0);
     expect(oppActive(s).damage).toBe(20);
     expect(rejected(s, 1, { type: "playTrainer", card: handUid(s, 1, "switch") })).toMatch(/Barang/);
+    s = act(s, 1, { type: "attachTool", card: handUid(s, 1, "air-balloon"), target: s.players[1].active!.id });
+    expect(s.players[1].active!.tool).toBeTruthy();
   });
 
   it("Heatmor — Licking Catch: up to 3 Fire Pokémon / Basic Fire Energy", () => {

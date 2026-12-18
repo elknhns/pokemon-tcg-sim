@@ -192,7 +192,8 @@ export type Step =
   /** Every option of a source, no decision (e.g. "for each of your Benched Pokémon"). */
   | { op: "select"; as: string; from: Source }
   /** "You may …": yes/no; when no, the rest of this block is skipped. */
-  | { op: "confirm"; label: string }
+  /** `use`: the Ability or card being offered ("Use X?"); the prompt then shows that card. */
+  | { op: "confirm"; label: string; use?: string }
   /**
    * `reveal`: the card text says "reveal them" — deck → hand moves are shown
    * to the opponent. Without it they stay secret (only the count is public).

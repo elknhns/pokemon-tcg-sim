@@ -433,7 +433,7 @@ function run(ctx: Ctx, f: Frame, step: Step): void {
       return;
     }
     case "confirm":
-      pushPrompt(ctx, { kind: "effectConfirm", player: p, frame: f.id, label: step.label });
+      pushPrompt(ctx, { kind: "effectConfirm", player: p, frame: f.id, label: step.label, ...(step.use ? { use: step.use, source: f.source } : {}) });
       return;
     case "move": {
       const uids = "var" in step.cards ? (f.vars[step.cards.var] ?? []) : optionsFor(env, step.cards).options;
