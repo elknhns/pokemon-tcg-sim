@@ -74,6 +74,17 @@ function pokemonMechanics(hp: number, types: EnergyType[], abilities: number, at
   return JSON.stringify([hp, [...types].sort(), abilities, attacks.map((a) => [costKey(a.cost), normDmg(a.damage)])]);
 }
 
+/**
+ * One key for every printing of "the same card" under the rules: the same English name and, for a
+ * Pokémon, the same mechanics. Reprints with new wording get their own fid but share this key, so an
+ * English list's "Meganium MEG 10" finds the Indonesian printing matched to its reprint.
+ */
+export function sameCardKey(d: CardData): string {
+  const name = nameKey(d.nameEn);
+  if (d.category === "Pokemon") return `${name}|${pokemonMechanics(d.hp, d.types, d.abilities.length, d.attacks)}`;
+  return `${name}|${d.category}|${d.category === "Trainer" ? d.trainerType : ""}`;
+}
+
 const TRAINER_TYPE: Record<string, string> = { Item: "Item", Supporter: "Supporter", Stadium: "Stadium", "Pokémon Tool": "Tool" };
 
 export interface IdMatch { fid?: string; why?: string }

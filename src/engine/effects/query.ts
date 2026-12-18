@@ -25,6 +25,7 @@ export function matchData(c: CardData, f: Filter): boolean {
   if (f.tag !== undefined && !(f.tag === "V" ? POKEMON_V.test(c.nameEn) : c.tags?.includes(f.tag))) return false;
   if (f.notTag !== undefined && (f.notTag === "V" ? POKEMON_V.test(c.nameEn) : c.tags?.includes(f.notTag))) return false;
   if (f.abilityName !== undefined && !(isPokemon(c) && c.abilities.some((a) => a.name === f.abilityName))) return false;
+  if (f.selfKOAbility !== undefined && selfKO(c.key) !== f.selfKOAbility) return false;
   if (f.stage || f.type || f.maxHp !== undefined || f.ruleBox !== undefined || f.ex !== undefined || f.mega !== undefined) {
     if (!isPokemon(c)) return false;
     if (f.stage === "Evolution" ? c.stage === "Basic" : f.stage && c.stage !== f.stage) return false;
@@ -165,11 +166,41 @@ export const activeTool = (s: GameState, mon: InPlay) => (suppressedBy(s, mon, "
 /** One attack this Pokémon can use: its own (printed), then those its Tool grants. `index` is what the attack action names. */
 export interface AttackOption { index: number; data: AttackData; steps: Step[]; firstTurn: boolean; cond?: Cond; tool?: string; /** Borrowed from another Pokémon (Memory Helix): that card's key and attack index. */ from?: string; fromIndex?: number }
 
+/** Does this card have an Ability that Knocks Out the Pokémon itself ("If you placed any, this Pokémon is Knocked Out")? */
+const selfKO = (key: string) => (scriptOf(key)?.abilities ?? []).some((a) => /"op":"knockOut","target":"this"/.test(JSON.stringify(a)));
+
+/** `n` fewer `type` symbols in `cost` ({C} less for each Prize card taken). */
+function lessCost(cost: EnergyType[], type: EnergyType, n: number): EnergyType[] {
+  const out = [...cost];
+  for (let k = 0; k < n; k++) {
+    const i = out.lastIndexOf(type);
+    if (i < 0) break;
+    out.splice(i, 1);
+  }
+  return out;
+}
+
+/**
+ * How many units each Energy attached to `owner`'s Pokémon provides, by filter: the largest `times`
+ * among the energyMultiply Abilities in play that work (Meganium's Wild Growth doesn't stack).
+ */
+export function energyMultipliers(s: GameState, owner: PlayerId): { energy: Filter; times: number }[] {
+  const out: { energy: Filter; times: number }[] = [];
+  for (const holder of inPlay(s.players[owner])) {
+    if (suppressedBy(s, holder, "abilities")) continue;
+    for (const { m } of rawAbilityMods(s, holder)) if (m.mod === "energyMultiply") out.push({ energy: m.energy, times: m.times });
+  }
+  return out;
+}
+
 export function attacksOf(s: GameState, mon: InPlay): AttackOption[] {
   const top = topCard(s, mon);
   const own = top.attacks.map((data, i) => {
     const def = scriptOf(top.key)?.attacks?.[i];
-    if (def?.altCost && evalCond({ s, self: ownerOfMon(s, mon), thisId: mon.id }, def.altCost.if)) data = { ...data, cost: def.altCost.cost };
+    const env = { s, self: ownerOfMon(s, mon), thisId: mon.id };
+    if (def?.altCost && evalCond(env, def.altCost.if)) data = { ...data, cost: def.altCost.cost };
+    const less = def?.costLess;
+    if (less && !(less.ability && suppressedBy(s, mon, "abilities"))) data = { ...data, cost: lessCost(data.cost, less.type, evalAmount(env, less.per)) };
     return { index: i, data, steps: def?.steps ?? [{ op: "mainDamage" as const, amount: printedDamage(data.damage) }], firstTurn: !!def?.firstTurn, cond: def?.cond };
   });
   const t = activeTool(s, mon);

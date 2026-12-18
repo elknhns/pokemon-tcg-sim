@@ -2439,12 +2439,37 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "suppress Abilities that require the Pokémon to Knock Out itself"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "abilities": [
+     {
+      "name": "Damp",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "suppress",
+        "what": "abilities",
+        "who": "both",
+        "filter": {
+         "selfKOAbility": true
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "note": "Damp turns off every Ability of a Pokémon that has a self-KO Ability (Cursed Blast); such Pokémon have only that one.",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Ability Damp: Each player's Pokémon that has an Ability that Knocks Out that Pokémon itself in play have no Abilities."
+    ]
+   }
   },
   {
    "id": "me02.5-040",

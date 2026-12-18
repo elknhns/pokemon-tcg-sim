@@ -6610,14 +6610,15 @@
     ],
     "stage": "Basic",
     "mega": false,
-    "abilities": [
+    "abilities": [],
+    "attacks": [
      {
       "name": "Bouncy-Bounce Charge",
-      "type": "Ability",
-      "effect": "<p>Search your deck for an Energy card and attach it to 1 of your Benched Pokémon. Then, shuffle your deck.</p>"
+      "cost": [],
+      "damage": "",
+      "effect": "Search your deck for an Energy card and attach it to 1 of your Benched Pokémon. Then, shuffle your deck."
      }
     ],
-    "attacks": [],
     "weaknesses": [
      {
       "type": "Fighting",
@@ -6628,68 +6629,71 @@
     "retreat": 0
    },
    "script": {
-    "abilities": [
-     {
-      "name": "Bouncy-Bounce Charge",
-      "kind": "activated",
-      "oncePerTurn": false,
-      "cond": {
-       "has": {
-        "pokemon": "myBench"
-       }
-      },
+    "attacks": {
+     "0": {
       "steps": [
        {
-        "op": "choose",
-        "as": "e",
-        "from": {
-         "zone": "deck",
-         "filter": {
-          "category": "Energy"
+        "op": "if",
+        "cond": {
+         "has": {
+          "pokemon": "myBench"
          }
         },
-        "min": 0,
-        "max": 1,
-        "label": "Pilih 1 kartu Energi"
-       },
-       {
-        "op": "choose",
-        "as": "t",
-        "from": {
-         "pokemon": "myBench"
-        },
-        "min": 1,
-        "max": 1,
-        "label": "Pasang ke Pokémon di Bangku yang mana?"
-       },
-       {
-        "op": "attach",
-        "cards": {
-         "var": "e"
-        },
-        "to": {
-         "var": "t"
-        }
+        "then": [
+         {
+          "op": "choose",
+          "as": "e",
+          "from": {
+           "zone": "deck",
+           "filter": {
+            "category": "Energy"
+           }
+          },
+          "min": 0,
+          "max": 1,
+          "label": "Pilih 1 kartu Energi"
+         },
+         {
+          "op": "choose",
+          "as": "t",
+          "from": {
+           "pokemon": "myBench"
+          },
+          "min": 1,
+          "max": 1,
+          "label": "Pasang ke Pokémon di Bangku yang mana?"
+         },
+         {
+          "op": "attach",
+          "cards": {
+           "var": "e"
+          },
+          "to": {
+           "var": "t"
+          }
+         }
+        ]
        },
        {
         "op": "shuffleDeck"
        }
       ]
      }
-    ]
+    }
    },
    "source": "llm",
    "verdict": "full",
+   "status": "verified",
+   "note": "TCGdex lists Bouncy-Bounce Charge as an Ability; Limitless and the Indonesian printing: a 0-cost attack.",
    "verify": {
     "l0": [],
     "l1": [],
     "l2": [],
     "l3": [],
     "rendered": [
-     "Ability Bouncy-Bounce Charge: As often as you like during your turn, you may use this Ability. Only if there is at least 1 of your Benched Pokémon. Choose up to 1 Energy from your deck. Choose 1 of your Benched Pokémon. Attach the chosen Energy to the chosen Benched Pokémon. Shuffle your deck."
+     "Attack 1: If there is at least 1 of your Benched Pokémon: Choose up to 1 Energy from your deck. Choose 1 of your Benched Pokémon. Attach the chosen Energy to the chosen Benched Pokémon. Shuffle your deck."
     ]
-   },
-   "status": "verified"
+   }
   },
   {
    "id": "me06-081",
@@ -8300,14 +8304,15 @@
     ],
     "stage": "Basic",
     "mega": false,
-    "abilities": [
+    "abilities": [],
+    "attacks": [
      {
       "name": "Bouncy-Bounce Charge",
-      "type": "Ability",
-      "effect": "<p>Search your deck for an Energy card and attach it to 1 of your Benched Pokémon. Then, shuffle your deck.</p>"
+      "cost": [],
+      "damage": "",
+      "effect": "Search your deck for an Energy card and attach it to 1 of your Benched Pokémon. Then, shuffle your deck."
      }
     ],
-    "attacks": [],
     "weaknesses": [
      {
       "type": "Fighting",

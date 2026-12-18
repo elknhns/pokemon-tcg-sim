@@ -57,6 +57,8 @@ export interface Filter {
   enteredThisTurn?: boolean;
   /** In-play only: has at least this many Energy attached. */
   minEnergy?: number;
+  /** Has an Ability that Knocks Out the Pokémon itself (its script has knockOut "this"): Damp's target. */
+  selfKOAbility?: boolean;
   /** Doesn't have this printed tag ("except Future Pokémon"). */
   notTag?: CardTag | "V";
   /** The Pokémon has an Ability with this English name ("has the Festival Lead Ability"). */
@@ -346,6 +348,11 @@ export type Modifier =
   | { mod: "prizeDelta"; amount: number; oncePerGame?: boolean }
   /** "This Pokémon can use the attacks of any of your Benched Pokémon" (you still need the Energy). */
   | { mod: "borrowAttacks"; from: PokemonScope }
+  /**
+   * On a passive Ability: each Energy matching `energy` attached to its owner's Pokémon provides `times`
+   * units of its type ("each Basic {G} Energy attached to all of your Pokémon provides {G}{G}"). Doesn't stack.
+   */
+  | { mod: "energyMultiply"; energy: Filter; times: number }
   | { mod: "suppress"; what: "abilities" | "tools"; who?: "both" | Who; filter?: Filter; whileActive?: boolean };
 
 /**
@@ -408,6 +415,11 @@ export interface AttackDef {
   cond?: Cond;
   /** While `if` holds, the attack costs `cost` instead ("this Pokémon can use the Trifrost attack for {C}"). */
   altCost?: { if: Cond; cost: EnergyType[] };
+  /**
+   * The attack costs `per` fewer `type` Energy ("costs {C} less for each Prize card your opponent has taken").
+   * `ability`: only while this Pokémon's Ability of that name works.
+   */
+  costLess?: { type: EnergyType; per: Amount; ability?: string };
 }
 
 export interface CardScript {

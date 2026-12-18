@@ -718,12 +718,35 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "Basic Energy provides extra Energy"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "abilities": [
+     {
+      "name": "Wild Growth",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "energyMultiply",
+        "energy": {
+         "basicEnergy": "Grass"
+        },
+        "times": 2
+       }
+      ]
+     }
+    ]
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Ability Wild Growth: Each Basic Grass Energy attached to all of your Pokémon provides 2 times its Energy. The effect of this Ability doesn't stack."
+    ]
+   }
   },
   {
    "id": "me01-011",

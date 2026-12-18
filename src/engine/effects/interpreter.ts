@@ -265,6 +265,13 @@ export function moveCards(ctx: Ctx, uids: string[], to: Destination, reveal = fa
   const s = ctx.s;
   if (!uids.length) return;
   const owner = s.cards[uids[0]].owner;
+  // Cards always go to their owner's zones: a pick from both sides (Tool Scrapper) moves as one batch per player.
+  const others = uids.filter((u) => s.cards[u].owner !== owner);
+  if (others.length) {
+    moveCards(ctx, uids.filter((u) => s.cards[u].owner === owner), to, reveal);
+    moveCards(ctx, others, to, reveal);
+    return;
+  }
   const pl = s.players[owner];
   let from: Place = "hand";
   const moved: string[] = [];
