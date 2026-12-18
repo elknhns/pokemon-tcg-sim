@@ -54,8 +54,10 @@ const SHADE = "fixed inset-0 z-[60] flex flex-col items-center justify-center ga
  * Up for `ms`, on a CSS animation (`spot-life`) that ends it: it starts when it's first painted, so a page
  * that stalls right after the move still shows it in full (a timer from mount would cut it short).
  */
-export function AbilitySpot({ v, pokemon, name, tool, mine, who, ms, note, onSkip, onEnd }: {
+export function AbilitySpot({ v, before, pokemon, name, tool, mine, who, ms, note, onSkip, onEnd }: {
   v: PlayerView; pokemon: string; name: string; mine: boolean; who: string; ms: number;
+  /** The board as the Ability was used: the Pokémon may have left play by now (shuffled into the deck, Knocked Out…). */
+  before?: PlayerView;
   /** A Pokémon Tool's own effect (its card key), shown instead of the Pokémon's Ability. */
   tool?: string;
   /** The Ability did nothing, and why ("tidak ada kartu yang bisa diambil di deck"). */
@@ -63,11 +65,14 @@ export function AbilitySpot({ v, pokemon, name, tool, mine, who, ms, note, onSki
   onSkip: () => void; onEnd: () => void;
 }) {
   useEffect(() => sfxLater("ability", 0), []);
-  const mon = findMon(v, pokemon);
-  if (!mon) return null;
-  const top = mon.stack.at(-1);
-  const key = top ? v.cards[top] ?? null : null;
-  const ab = monData(v, mon).abilities.find((a) => a.name === name);
+  const at = findMon(v, pokemon) ? v : before && findMon(before, pokemon) ? before : null;
+  const mon = at && findMon(at, pokemon);
+  // Nothing to show it on: end at once rather than hold the board until the backstop timer.
+  useEffect(() => { if (!mon && !tool) onEnd(); }, [mon, tool, onEnd]);
+  if (!mon && !tool) return null;
+  const top = mon?.stack.at(-1);
+  const key = top && at ? at.cards[top] ?? null : null;
+  const ab = mon && at ? monData(at, mon).abilities.find((a) => a.name === name) : undefined;
   return (
     <div role="status" aria-live="polite" onClick={onSkip} className={SHADE} style={{ animation: `spot-life ${ms}ms both` }}
       onAnimationEnd={(e) => { if (e.target === e.currentTarget && e.animationName === "spot-life") onEnd(); }}>
