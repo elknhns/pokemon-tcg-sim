@@ -6,11 +6,11 @@
 import { card, isBasicPokemon, isEnergy, isPokemon } from "./catalog";
 import { finishTurn } from "./combat";
 import {
-  assert, BENCH_SIZE, cardOf, draw, endGame, findInPlay, leaveActiveEffects, newFlags, newInPlay, removeFromHand, topCard, type Ctx,
+  assert, cardOf, draw, endGame, findInPlay, inPlay, leaveActiveEffects, newFlags, newInPlay, removeFromHand, topCard, type Ctx,
 } from "./core";
-import { optionsFor, pushFrame } from "./effects/interpreter";
+import { optionsFor, pushFrame, stadiumOnBench } from "./effects/interpreter";
 import { missingRequiredChoice } from "./effects/playability";
-import { abilityDefs, cantRetreatReason, evalCond, immuneTo, itemLockReason, matchMon, retreatCost, scriptOf, stadiumOf, suppressedBy } from "./effects/query";
+import { abilityDefs, benchLimit, cantRetreatReason, evalCond, immuneTo, itemLockReason, matchCard, matchMon, retreatCost, scriptOf, stadiumOf, suppressedBy } from "./effects/query";
 import { fireTriggers } from "./effects/triggers";
 import type { AbilityDef, Step } from "./effects/types";
 import { other, type GameState, type InPlay, type PlayerId } from "./types";
@@ -44,12 +44,13 @@ export function playBasic(ctx: Ctx, p: PlayerId, uid: string): void {
   const pl = s.players[p];
   assert(pl.hand.includes(uid), "Kartu itu tidak ada di tanganmu");
   assert(isBasicPokemon(cardOf(s, uid)), "Hanya Pokémon Dasar yang bisa ditaruh di Bangku");
-  assert(pl.bench.length < BENCH_SIZE, "Bangku-mu sudah penuh");
+  assert(pl.bench.length < benchLimit(s, p), "Bangku-mu sudah penuh");
   removeFromHand(pl, uid);
   const mon = newInPlay(s, uid);
   pl.bench.push(mon);
   played(s, uid);
   ctx.ev.push({ t: "playBasic", player: p, card: uid });
+  stadiumOnBench(ctx, p, mon);
   // "When you play this Pokémon from your hand onto your Bench, you may use this Ability."
   for (const def of abilityDefs(s, mon)) {
     if (def.kind !== "onBench" || abilityBlocked(s, p, mon, def)) continue;
@@ -73,10 +74,7 @@ export function attachEnergy(ctx: Ctx, p: PlayerId, uid: string, targetId: strin
   s.flags.energyAttached = true;
   ctx.ev.push({ t: "attach", player: p, card: uid, target: targetId });
   // A Special Energy that makes its Pokémon immune ("recovers from all Special Conditions"): at once.
-  for (const c of target.conditions.filter((x) => immuneTo(s, target, x))) {
-    target.conditions = target.conditions.filter((x) => x !== c);
-    ctx.ev.push({ t: "condition", target: target.id, condition: c, removed: true });
-  }
+  dropImmune(ctx, target);
   const trigger = scriptOf(s.cards[uid].key)?.energy?.onAttachFromHand;
   if (trigger && (!trigger.if || matchMon(s, target, trigger.if))) {
     pushFrame(ctx, { player: p, kind: "energy", source: uid, thisId: target.id, steps: trigger.steps });
@@ -89,7 +87,12 @@ export function canEvolve(ctx: Ctx | { s: Ctx["s"] }, p: PlayerId, uid: string, 
   const evo = cardOf(s, uid);
   if (!isPokemon(evo) || evo.stage === "Basic") return false;
   if (playerTurnNumber(s.turn) <= 1) return false; // no evolving on your first turn
-  if (target.enteredTurn >= s.turn || target.evolvedTurn >= s.turn) return false;
+  // Forest of Vitality: matching Pokémon may evolve during the turn they were played.
+  const st = stadiumOf(s);
+  const same = st ? scriptOf(st.key)?.stadium?.evolveSameTurn : undefined;
+  const sameTurnOk = !!same && matchCard(s, uid, same) && matchMon(s, target, same);
+  if (!sameTurnOk && (target.enteredTurn >= s.turn || target.evolvedTurn >= s.turn)) return false;
+  if (target.noEvolveTurn === s.turn) return false;
   return evo.evolveFrom === topCard(s, target).nameEn;
 }
 
@@ -204,6 +207,16 @@ function playStadium(ctx: Ctx, p: PlayerId, uid: string): void {
   s.stadium = uid;
   s.flags.stadiumPlayed = true;
   ctx.ev.push({ t: "stadium", player: p, card: uid, key: s.cards[uid].key, ...(old ? { replaced: old } : {}) });
+  // A Stadium that makes Pokémon immune (Festival Grounds): they recover at once.
+  for (const mon of [...inPlay(s.players[0]), ...inPlay(s.players[1])]) dropImmune(ctx, mon);
+}
+
+/** The Special Conditions this Pokémon is now immune to go away. */
+function dropImmune(ctx: Ctx, mon: InPlay): void {
+  for (const c of mon.conditions.filter((x) => immuneTo(ctx.s, mon, x))) {
+    mon.conditions = mon.conditions.filter((x) => x !== c);
+    ctx.ev.push({ t: "condition", target: mon.id, condition: c, removed: true });
+  }
 }
 
 /** Why player p can't use the Stadium's "once during each player's turn" effect now, or null. */
@@ -270,6 +283,38 @@ function abilityBlocked(s: GameState, p: PlayerId, mon: InPlay, def: AbilityDef)
   if (usageKeys(mon, def).some((k) => s.flags.abilitiesUsed.includes(k))) return `${abilityName(s, mon, def)} sudah dipakai giliran ini`;
   if (def.cond && !evalCond({ s, self: p, thisId: mon.id }, def.cond)) return `${abilityName(s, mon, def)} belum bisa dipakai sekarang`;
   return null;
+}
+
+/** Why the "from your hand" Ability at `index` of this hand card can't be used now, or null. */
+export function handAbilityBlocked(s: GameState, p: PlayerId, uid: string, index: number): string | null {
+  const pl = s.players[p];
+  if (!pl.hand.includes(uid)) return "Kartu itu tidak ada di tanganmu";
+  const c = cardOf(s, uid);
+  const data = isPokemon(c) ? c.abilities[index] : undefined;
+  const def = data && scriptOf(c.key)?.abilities?.find((d) => d.name === data.name);
+  if (!data || !def || def.kind !== "fromHand") return "Kemampuan itu tidak bisa dipakai dari tangan";
+  const name = data.nameId ?? data.name;
+  if (pl.bench.length >= benchLimit(s, p)) return "Bangku-mu sudah penuh";
+  if (s.flags.abilitiesUsed.includes(`${uid}:${def.name}`)) return `${name} sudah dipakai giliran ini`;
+  if (def.cond && !evalCond({ s, self: p, thisId: null, source: uid }, def.cond)) return `${name} belum bisa dipakai sekarang`;
+  return null;
+}
+
+export function playFromHandAbility(ctx: Ctx, p: PlayerId, uid: string, index: number): void {
+  const s = ctx.s;
+  const why = handAbilityBlocked(s, p, uid, index);
+  assert(!why, why ?? "");
+  const c = cardOf(s, uid);
+  const def = scriptOf(c.key)!.abilities!.find((d) => isPokemon(c) && d.name === c.abilities[index].name)!;
+  const pl = s.players[p];
+  s.flags.abilitiesUsed.push(`${uid}:${def.name}`);
+  removeFromHand(pl, uid);
+  const mon = newInPlay(s, uid);
+  pl.bench.push(mon);
+  ctx.ev.push({ t: "ability", player: p, pokemon: mon.id, name: def.name });
+  ctx.ev.push({ t: "playBasic", player: p, card: uid });
+  stadiumOnBench(ctx, p, mon);
+  if (def.steps?.length) pushFrame(ctx, { player: p, kind: "ability", source: uid, thisId: mon.id, steps: def.steps });
 }
 
 /** Why the Ability at `index` on this Pokémon can't be used now, or null. */

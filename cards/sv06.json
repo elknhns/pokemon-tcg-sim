@@ -6625,8 +6625,25 @@
      "Future"
     ]
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
+    "abilities": [
+     {
+      "name": "Initialization",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "suppress",
+        "what": "abilities",
+        "filter": {
+         "ruleBox": true,
+         "notTag": "Future"
+        },
+        "whileActive": true
+       }
+      ]
+     }
+    ],
     "attacks": {
      "0": {
       "steps": [
@@ -6667,19 +6684,15 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "suppress Abilities of Rule Box Pokémon except Future Pokémon (no negated tag filter)"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for ability Initialization"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Ability Initialization: As long as this Pokémon is in the Active Spot, each player's Pokémon that has a Rule Box except Future Pokémon in play have no Abilities.",
      "Attack 1: This attack does 140 damage. Choose 1 Energy attached to this Pokémon. Choose 1 of your Benched Pokémon. Attach the chosen Energy to the chosen Benched Pokémon."
     ]
    }
@@ -12718,11 +12731,8 @@
     "aceSpec": false,
     "effect": "Each Pokémon that has any Energy attached (both yours and your opponent's) recovers from all Special Conditions and can't be affected by any Special Conditions."
    },
-   "status": "drafted",
-   "verdict": "partial",
-   "missing": [
-    "Pokémon with Energy recover from existing Special Conditions"
-   ],
+   "status": "verified",
+   "verdict": "full",
    "source": "llm",
    "script": {
     "stadium": {
@@ -12746,7 +12756,8 @@
     "rendered": [
      "Stadium: Each Pokémon with Energy attached in play (both yours and your opponent's): this Pokémon can't be affected by any Special Conditions."
     ]
-   }
+   },
+   "note": "immuneConditions makes them recover at once (when the Stadium is played, or Energy is attached) and at Checkup."
   },
   {
    "id": "sv06-150",
@@ -13409,7 +13420,7 @@
     "aceSpec": true,
     "effect": "You can use this card only if you discard 3 other cards from your hand. Search your deck for an Item card, a Pokémon Tool card, a Supporter card, and a Stadium card, reveal them, and put them into your hand. Then, shuffle your deck."
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "trainer": {
      "steps": [
@@ -13454,7 +13465,7 @@
        },
        "min": 0,
        "max": 1,
-       "label": "Pilih 1 kartu Pokémon Tool"
+       "label": "Pilih 1 kartu Alat Pokémon"
       },
       {
        "op": "choose",
@@ -13467,7 +13478,20 @@
        },
        "min": 0,
        "max": 1,
-       "label": "Pilih 1 kartu Supporter"
+       "label": "Pilih 1 kartu Pendukung"
+      },
+      {
+       "op": "choose",
+       "as": "st",
+       "from": {
+        "zone": "deck",
+        "filter": {
+         "trainerType": "Stadium"
+        }
+       },
+       "min": 0,
+       "max": 1,
+       "label": "Pilih 1 kartu Stadion"
       },
       {
        "op": "move",
@@ -13494,15 +13518,20 @@
        "reveal": true
       },
       {
+       "op": "move",
+       "cards": {
+        "var": "st"
+       },
+       "to": "hand",
+       "reveal": true
+      },
+      {
        "op": "shuffleDeck"
       }
      ]
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "search for a Stadium card (no Stadium trainer filter)"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -13510,7 +13539,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Trainer: Choose 3 cards from your hand. Discard the chosen cards. Choose up to 1 Item from your deck. Choose up to 1 Pokémon Tool from your deck. Choose up to 1 Supporter from your deck. Put the chosen Item into your hand (reveal them). Put the chosen Pokémon Tool into your hand (reveal them). Put the chosen Supporter into your hand (reveal them). Shuffle your deck."
+     "Trainer: Choose 3 cards from your hand. Discard the chosen cards. Choose up to 1 Item from your deck. Choose up to 1 Pokémon Tool from your deck. Choose up to 1 Supporter from your deck. Choose up to 1 Stadium from your deck. Put the chosen Item into your hand (reveal them). Put the chosen Pokémon Tool into your hand (reveal them). Put the chosen Supporter into your hand (reveal them). Put the chosen Stadium into your hand (reveal them). Shuffle your deck."
     ]
    }
   },
@@ -13620,12 +13649,23 @@
     "energyType": "Special",
     "effect": "As long as this card is attached to a Pokémon, it provides {C} Energy. If this card is discarded by an effect of an attack used by the Pokémon this card is attached to, attach this card from your discard pile to that Pokémon after attacking."
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "return Energy from discard pile to Pokémon after attack when discarded by its attack"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "energy": {
+     "returnAfterAttack": true
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Energy: If this card is discarded by an effect of an attack used by the Pokémon this card is attached to, attach this card from your discard pile to that Pokémon after attacking."
+    ]
+   }
   },
   {
    "id": "sv06-167",
@@ -13640,13 +13680,30 @@
     "energyType": "Special",
     "effect": "As long as this card is attached to a Pokémon, it provides every type of Energy but provides only 1 Energy at a time. If the Pokémon this card is attached to is Knocked Out by damage from an attack from your opponent's Pokémon, that player takes 1 fewer Prize card. This effect of your Legacy Energy can't be applied more than once per game."
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "Special Energy provides every type of Energy as 1 Energy",
-    "reduce Prize cards taken when attached Pokémon is Knocked Out, once per game"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "energy": {
+     "modifiers": [
+      {
+       "mod": "prizeDelta",
+       "amount": -1,
+       "oncePerGame": true
+      }
+     ]
+    }
+   },
+   "note": "Provides every type, 1 at a time: catalog energyProvides reads it from the card text.",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Energy: The Pokémon this card is attached to: if this Pokémon is Knocked Out by damage from an attack from your opponent's Pokémon, that player takes 1 fewer Prize card. This effect can't be applied more than once per game."
+    ]
+   }
   },
   {
    "id": "sv06-168",

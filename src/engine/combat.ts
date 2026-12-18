@@ -9,7 +9,7 @@ import { card, energyProvides, isEnergy, prizeValue } from "./catalog";
 import { moveCards, pushFrame } from "./effects/interpreter";
 import { fireTriggers } from "./effects/triggers";
 import {
-  attackerBonus, attacksOf, cantAttackReason, damageShields, defenderReduction, evalCond, immuneTo, maxHp, survivor, mustFlipToAttack, peekAmount, retaliation, vulnerability, weaknessesOf,
+  attackerBonus, attacksOf, cantAttackReason, damageShields, defenderReduction, evalCond, immuneTo, maxHp, prizesFor, survivor, mustFlipToAttack, peekAmount, retaliation, vulnerability, weaknessesOf,
 } from "./effects/query";
 import { assert, endGame, inPlay, pushPrompt, topCard, type Ctx } from "./core";
 import { flipCoin } from "./rng";
@@ -251,13 +251,15 @@ export function resolveKnockOuts(ctx: Ctx, attackBy?: PlayerId): void {
         const attacker = s.players[attackBy].active;
         fireTriggers(ctx, "knockedOut", mon, p, attacker ? { attacker: [attacker.id] } : {});
       }
+      // Read while it's still in play: its Tool and Energy can change how many Prize cards it's worth.
+      const prizes = attackBy === other(p) ? prizesFor(s, mon, prizeValue(top), true) : prizeValue(top);
       s.koTurn[p] = s.turn;
       if (attackBy === other(p)) (s.koByAttackTurn ??= [-1, -1])[p] = s.turn;
       pl.discard.push(...mon.stack, ...mon.energy, ...(mon.tool ? [mon.tool] : []));
       if (pl.active === mon) pl.active = null;
       else pl.bench = pl.bench.filter((b) => b !== mon);
       ctx.ev.push({ t: "ko", player: p, pokemon: mon.id });
-      owePrizes(ctx, other(p), prizeValue(top));
+      owePrizes(ctx, other(p), prizes);
     }
   }
   checkWin(ctx);

@@ -7,7 +7,7 @@
 import type { DeckId } from "@/data/card-data";
 import { previewAttacks, prizeSlots, type AttackPreview } from "./combat";
 import { inPlay } from "./core";
-import { maxHp } from "./effects/query";
+import { attacksOf, maxHp } from "./effects/query";
 import { other, type ActiveEffect, type GameEvent, type GameState, type InPlay, type PlayerId, type Prompt, type TurnFlags } from "./types";
 
 export interface PublicPlayer {
@@ -51,6 +51,8 @@ export interface PlayerView {
   maxHp: Record<string, number>;
   /** In-play Pokémon id → each attack's damage to the opposing Active as things stand (null: not known ahead). */
   attackPreview: Record<string, (AttackPreview | null)[]>;
+  /** In-play Pokémon id → attacks it can use from other Pokémon (Memory Helix), after its own and its Tool's: [card key, attack index]. */
+  borrowed?: Record<string, [string, number][]>;
   /** uid → card key, only for cards this player may see. */
   cards: Record<string, string>;
   /**
@@ -70,6 +72,7 @@ export function viewFor(s: GameState, viewer: Viewer): PlayerView {
   const cards: Record<string, string> = {};
   const hp: Record<string, number> = {};
   const preview: Record<string, (AttackPreview | null)[]> = {};
+  const borrowed: Record<string, [string, number][]> = {};
   const reveal = (uids: string[]) => uids.forEach((u) => (cards[u] = s.cards[u].key));
   const faceDown = s.phase === "setup" && !s.players.every((x) => x.setupDone);
 
@@ -83,6 +86,10 @@ export function viewFor(s: GameState, viewer: Viewer): PlayerView {
       reveal([...m.stack, ...m.energy, ...(m.tool ? [m.tool] : [])]);
       hp[m.id] = maxHp(s, m);
       if (s.phase === "playing") preview[m.id] = previewAttacks(s, p, m);
+      if (s.phase === "playing") {
+        const extra = attacksOf(s, m).filter((a) => a.from).map((a): [string, number] => [a.from!, a.fromIndex!]);
+        if (extra.length) borrowed[m.id] = extra;
+      }
     }
     return {
       deckId: pl.deckId, ...(pl.deckName ? { deckName: pl.deckName } : {}), deckCount: pl.deck.length,
@@ -109,7 +116,7 @@ export function viewFor(s: GameState, viewer: Viewer): PlayerView {
   return {
     you, ...(viewer === "spectator" ? { spectator: true as const } : {}), version: s.version, phase: s.phase, turn: s.turn, current: s.current, first: s.first,
     flags: s.flags, pending, effects: s.effects, winner: s.winner, winReason: s.winReason,
-    players: [pub(0), pub(1)], maxHp: hp, attackPreview: preview, cards,
+    players: [pub(0), pub(1)], maxHp: hp, attackPreview: preview, cards, ...(Object.keys(borrowed).length ? { borrowed } : {}),
     resolving: s.frames.filter((f) => f.kind === "trainer").map((f) => f.source),
     stadium: s.stadium ?? null,
   };

@@ -8,11 +8,11 @@
  * applyAction accepts any valid variant.
  */
 
-import { isBasicPokemon, isEnergy } from "./catalog";
+import { card, isBasicPokemon, isEnergy } from "./catalog";
 import { canAttack, prizeSlots } from "./combat";
-import { BENCH_SIZE, cardOf, inPlay, topCard } from "./core";
-import { attacksOf, cantRetreatReason, retreatCost } from "./effects/query";
-import { canEvolve, toolBlocked, trainerBlocked, abilityUseBlocked, quickPicks, stadiumUseBlocked } from "./turn";
+import { cardOf, inPlay, topCard } from "./core";
+import { attacksOf, benchLimit, cantRetreatReason, retreatCost } from "./effects/query";
+import { canEvolve, handAbilityBlocked, toolBlocked, trainerBlocked, abilityUseBlocked, quickPicks, stadiumUseBlocked } from "./turn";
 import type { Action, GameState, PlayerId, Prompt, PromptChoice } from "./types";
 
 /**
@@ -20,8 +20,11 @@ import type { Action, GameState, PlayerId, Prompt, PromptChoice } from "./types"
  * that's small; otherwise a representative spread (each single option, the
  * first `n` for every allowed size) so bots and the UI hints stay cheap.
  */
-function chooseAnswers(pr: Extract<Prompt, { kind: "effectChoose" }>): string[][] {
-  const { options: o, min, max } = pr;
+function chooseAnswers(s: GameState, pr: Extract<Prompt, { kind: "effectChoose" }>): string[][] {
+  const { min, max } = pr;
+  const name = (u: string) => card(s.cards[u].key).nameEn;
+  // Different names only: one card of each name is enough to offer every legal answer.
+  const o = pr.distinct ? pr.options.filter((u, i) => pr.options.findIndex((x) => name(x) === name(u)) === i) : pr.options;
   const out: string[][] = [];
   const seen = new Set<string>();
   const add = (x: string[]) => {
@@ -57,9 +60,10 @@ function promptAnswers(s: GameState, p: PlayerId, pr: Prompt): PromptChoice[] {
       rec(0, []);
       return out;
     }
-    case "effectChoose": return chooseAnswers(pr).map((picks) => ({ kind: "effectChoose", picks }));
+    case "effectChoose": return chooseAnswers(s, pr).map((picks) => ({ kind: "effectChoose", picks }));
     case "effectNumber": return Array.from({ length: pr.max - pr.min + 1 }, (_, i) => ({ kind: "effectNumber", value: pr.min + i }));
     case "effectConfirm": return [true, false].map((yes) => ({ kind: "effectConfirm", yes }));
+    case "effectOption": return pr.options.map((_, index) => ({ kind: "effectOption", index }));
   }
 }
 
@@ -87,7 +91,7 @@ export function legalActions(s: GameState, p: PlayerId): Action[] {
   const field = inPlay(pl);
   for (const uid of pl.hand) {
     const c = cardOf(s, uid);
-    if (isBasicPokemon(c) && pl.bench.length < BENCH_SIZE) out.push({ type: "playBasic", card: uid });
+    if (isBasicPokemon(c) && pl.bench.length < benchLimit(s, p)) out.push({ type: "playBasic", card: uid });
     if (isEnergy(c) && !s.flags.energyAttached) {
       for (const m of field) out.push({ type: "attachEnergy", card: uid, target: m.id });
     }
@@ -99,6 +103,10 @@ export function legalActions(s: GameState, p: PlayerId): Action[] {
         out.push({ type: "playTrainer", card: uid });
       }
     }
+  }
+  for (const uid of pl.hand) {
+    const c = cardOf(s, uid);
+    if (c.category === "Pokemon") c.abilities.forEach((_, i) => { if (!handAbilityBlocked(s, p, uid, i)) out.push({ type: "useHandAbility", card: uid, ability: i }); });
   }
   for (const m of field) {
     topCard(s, m).abilities.forEach((_, i) => {

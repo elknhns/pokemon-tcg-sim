@@ -17,7 +17,9 @@ type Choice = Extract<Action, { type: "resolvePrompt" }>["choice"];
 export function SlotPick({ v, pr, resolve }: { v: PlayerView; pr: Extract<Prompt, { kind: "effectChoose" }>; resolve: (c: Choice) => void }) {
   const [picks, setPicks] = useState<string[]>([]);
   const slots = Math.min(pr.max, pr.options.length);
-  const add = (id: string) => setPicks((ps) => (ps.includes(id) || ps.length >= slots ? ps : [...ps, id]));
+  // "Of different types" (distinct): a card with the same name as one already picked can't go in.
+  const nameOf = (id: string) => (v.cards[id] ? card(v.cards[id]).nameEn : id);
+  const add = (id: string) => setPicks((ps) => (ps.includes(id) || ps.length >= slots || (pr.distinct && ps.some((x) => nameOf(x) === nameOf(id))) ? ps : [...ps, id]));
   const remove = (id: string) => setPicks((ps) => ps.filter((x) => x !== id));
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),

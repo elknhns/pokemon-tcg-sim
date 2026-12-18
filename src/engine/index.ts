@@ -12,8 +12,8 @@
 import { askPromotions, attack, betweenTurns, promote, takePrize } from "./combat";
 import { assert, createGame, endGame, RuleError, type Ctx } from "./core";
 import { chooseFirst, dealOpeningHands, mulliganDraw, placeSetup, startGame } from "./setup";
-import { resolveEffectPrompt, runFrames } from "./effects/interpreter";
-import { attachEnergy, attachTool, endTurn, evolve, nextTurn, playBasic, playTrainer, retreat, activateAbility, activateStadium } from "./turn";
+import { enforceBenchLimit, resolveEffectPrompt, runFrames } from "./effects/interpreter";
+import { attachEnergy, attachTool, endTurn, evolve, nextTurn, playBasic, playTrainer, retreat, activateAbility, activateStadium, playFromHandAbility } from "./turn";
 import { other, type Action, type ApplyResult, type GameState, type PlayerId } from "./types";
 
 export { createGame };
@@ -79,6 +79,7 @@ function dispatch(ctx: Ctx, p: PlayerId, a: Action): void {
     case "playTrainer": return playTrainer(ctx, p, a.card);
     case "attachTool": return attachTool(ctx, p, a.card, a.target);
     case "useAbility": return activateAbility(ctx, p, a.pokemon, a.ability, a.picks);
+    case "useHandAbility": return playFromHandAbility(ctx, p, a.card, a.ability);
     case "useStadium": return activateStadium(ctx, p);
     case "evolve": return evolve(ctx, p, a.card, a.target);
     case "retreat": return retreat(ctx, p, a.benchIndex, a.energy);
@@ -97,6 +98,7 @@ function drain(ctx: Ctx): void {
       runFrames(ctx);
       continue;
     }
+    if (enforceBenchLimit(ctx)) continue;
     if (!s.continuation) return;
     const next = s.continuation;
     s.continuation = null;

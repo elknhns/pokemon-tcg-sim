@@ -5247,8 +5247,20 @@
     ],
     "retreat": 0
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
+    "abilities": [
+     {
+      "name": "Memory Helix",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "borrowAttacks",
+        "from": "myBench"
+       }
+      ]
+     }
+    ],
     "attacks": {
      "0": {
       "steps": [
@@ -5289,19 +5301,15 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "use attacks of Benched Pokémon"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for ability Memory Helix"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Ability Memory Helix: This Pokémon can use the attacks of any of your Benched Pokémon. (You still need the necessary Energy to use each attack.)",
      "Attack 1: This attack does 30 damage. If you have at least 1 Benched Pokémon: You may do the following. Choose 1 of your Benched Pokémon. Switch your Active Pokémon with the chosen Benched Pokémon."
     ]
    }

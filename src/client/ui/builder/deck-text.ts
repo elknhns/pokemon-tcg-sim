@@ -12,8 +12,9 @@
  *   12 Energi Dasar {Api}
  *
  * Import reads that, and English PTCGL lists too: a line resolves by its
- * printing (product + number) first, then by Indonesian name, then by
- * English name. Headers and blank lines are skipped.
+ * printing (Indonesian product + number, or an English set code + number
+ * through PTCGL_SETS), then by Indonesian name, then by English name.
+ * Headers and blank lines are skipped.
  */
 import type { CardData, EnergyType } from "@/data/card-data";
 import type { DeckList } from "@/engine/deck";
@@ -54,13 +55,22 @@ export function deckToText(list: DeckList, index: Map<string, PackCard>): string
 const norm = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/[^\p{L}\p{N}{}]+/gu, " ").trim();
 const HEADER = /^(pok[eé]mon|trainer|energ(y|i)|total cards)\b.*?:?\s*\d*\s*$/i;
 
+/** PTCGL / Limitless set codes → TCGdex set ids, for the sets in the pool (H/I/J Standard). */
+export const PTCGL_SETS: Record<string, string> = {
+  tef: "sv05", twm: "sv06", sfa: "sv06.5", scr: "sv07", ssp: "sv08", pre: "sv08.5", jtg: "sv09", dri: "sv10",
+  blk: "sv10.5b", wht: "sv10.5w", meg: "me01", pfl: "me02", asc: "me02.5", por: "me03", cri: "me04", pbl: "me05", dlr: "me06",
+  mee: "mee", "30c": "30th", svp: "svp", "pr-sv": "svp", mep: "mep", "pr-me": "mep",
+};
+
 export interface ParsedDeck { cards: { key: string; qty: number }[]; unknown: string[] }
 
 /** Text → deck cards. Lines it can't place come back in `unknown`, as written. */
 export function textToDeck(text: string, pack: PackCard[]): ParsedDeck {
   const byPrinting = new Map<string, PackCard>();
   const byName = new Map<string, PackCard>();
+  const byId = new Map<string, PackCard>();
   for (const c of pack) {
+    for (const id of c.ids ?? []) byId.set(id, c);
     const m = c.printing.match(/^(\S+) (\d+)/);
     if (m) byPrinting.set(`${m[1].toLowerCase()} ${Number(m[2])}`, c);
     // First card wins a name: the pack is stable, so the choice is too.
@@ -79,7 +89,9 @@ export function textToDeck(text: string, pack: PackCard[]): ParsedDeck {
     const n = Number(m[1]);
     const rest = m[2].trim();
     const set = rest.match(/^(.*?)\s+([A-Za-z0-9.-]+)\s+(\d+)$/);
+    const tcgdex = set && PTCGL_SETS[set[2].toLowerCase()];
     const card = (set && byPrinting.get(`${set[2].toLowerCase()} ${Number(set[3])}`))
+      ?? (tcgdex ? byId.get(`${tcgdex}-${set![3].padStart(3, "0")}`) : undefined)
       ?? byName.get(norm(set ? set[1] : rest)) ?? byName.get(norm(rest));
     if (!card || n <= 0) {
       unknown.push(line);

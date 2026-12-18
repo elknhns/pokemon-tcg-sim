@@ -4,7 +4,7 @@
  * No React here, so it's unit-tested directly.
  */
 import type { AttackData, CardData, EnergyType, PokemonData } from "@/data/card-data";
-import { card, deck, DECK_IDS, energyProvides, isEnergy } from "@/engine/catalog";
+import { card, deck, DECK_IDS, energyProvides, isEnergy, isPokemon } from "@/engine/catalog";
 import type { Action, ActiveEffect, InPlay, PlayerId, PlayerView } from "@/engine";
 
 // ── Art ────────────────────────────────────────────────────────────────────
@@ -54,7 +54,12 @@ export const monData = (v: PlayerView, m: InPlay) => card(v.cards[topUid(m)]) as
 export function monAttacks(v: PlayerView, m: InPlay): (AttackData & { tool?: string })[] {
   const tool = m.tool && v.cards[m.tool] ? card(v.cards[m.tool]) : null;
   const granted = tool?.category === "Trainer" ? (tool.attacks ?? []).map((a) => ({ ...a, tool: tool.nameId })) : [];
-  return [...monData(v, m).attacks, ...granted];
+  // Attacks it uses from other Pokémon (Memory Helix), labelled with where they come from like a Tool's.
+  const borrowed = (v.borrowed?.[m.id] ?? []).flatMap(([key, i]) => {
+    const c = card(key);
+    return isPokemon(c) && c.attacks[i] ? [{ ...c.attacks[i], tool: c.nameId }] : [];
+  });
+  return [...monData(v, m).attacks, ...granted, ...borrowed];
 }
 
 /** Energy types each attached Energy card provides (one entry per card). */
@@ -78,7 +83,7 @@ export const targetId = (t: DropTarget) => (t.kind === "mon" ? `mon:${t.id}` : t
 export function playsFor(legal: Action[], uid: string): { action: Action; target: DropTarget }[] {
   const out: { action: Action; target: DropTarget }[] = [];
   for (const a of legal) {
-    if (a.type === "playBasic" && a.card === uid) out.push({ action: a, target: { kind: "bench" } });
+    if ((a.type === "playBasic" || a.type === "useHandAbility") && a.card === uid) out.push({ action: a, target: { kind: "bench" } });
     else if (a.type === "playTrainer" && a.card === uid) out.push({ action: a, target: { kind: "play" } });
     else if ((a.type === "attachEnergy" || a.type === "evolve" || a.type === "attachTool") && a.card === uid)
       out.push({ action: a, target: { kind: "mon", id: a.target } });

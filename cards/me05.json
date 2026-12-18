@@ -5929,12 +5929,41 @@
     "aceSpec": false,
     "effect": "You can use this card only when it is the last card in your hand. During this turn, attacks used by your Pokémon that don't have a Rule Box do 80 more damage to your opponent's Active Pokémon (before applying Weakness and Resistance). (Pokémon ex, Pokémon V, etc. have Rule Boxes.)"
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "damage boost limited to Pokémon without a Rule Box"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "trainer": {
+     "cond": {
+      "handCount": "self",
+      "lt": 1
+     },
+     "steps": [
+      {
+       "op": "addEffect",
+       "effect": {
+        "kind": "damageBoost",
+        "amount": 80,
+        "duration": "thisTurn",
+        "from": {
+         "ruleBox": false
+        }
+       }
+      }
+     ]
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [
+     "Supporter text could not run on the smoke board: Gladion's Final Battle belum bisa dipakai sekarang"
+    ],
+    "l3": [],
+    "rendered": [
+     "Trainer: You can play this card only if you have fewer than 1 other cards in hand. During this turn, attacks used by your Pokémon that doesn't have a Rule Box do 80 more damage to your opponent's Active Pokémon (before applying Weakness and Resistance)."
+    ]
+   }
   },
   {
    "id": "me05-078",

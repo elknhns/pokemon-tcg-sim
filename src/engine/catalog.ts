@@ -58,6 +58,8 @@ const SYMBOL: Record<string, EnergyType> = {
  */
 export function energyProvides(c: EnergyData): EnergyType[] {
   if (c.energyType === "Basic" && c.provides) return [c.provides];
+  // "Provides every type of Energy but provides only 1 Energy at a time" (Legacy Energy): one unit of any type.
+  if (/provides every type of Energy/.test(c.effect ?? "")) return ["Grass", "Fire", "Water", "Lightning", "Psychic", "Fighting", "Darkness", "Metal", "Dragon"];
   const m = c.effect?.match(/provides \{(\w)\} Energy/);
   return [m ? SYMBOL[m[1]] : "Colorless"];
 }

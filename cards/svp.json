@@ -1275,12 +1275,58 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "check that Active Pokémon has a named Ability"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "abilities": [
+     {
+      "name": "Boom Boom Groove",
+      "kind": "activated",
+      "cond": {
+       "has": {
+        "pokemon": "myActive",
+        "filter": {
+         "abilityName": "Festival Lead"
+        }
+       }
+      },
+      "steps": [
+       {
+        "op": "choose",
+        "as": "c",
+        "from": {
+         "zone": "deck"
+        },
+        "min": 1,
+        "max": 1,
+        "label": "Pilih 1 kartu dari deck"
+       },
+       {
+        "op": "move",
+        "cards": {
+         "var": "c"
+        },
+        "to": "hand"
+       },
+       {
+        "op": "shuffleDeck"
+       }
+      ]
+     }
+    ]
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [
+     "ability Boom Boom Groove could not run on the smoke board: Boom Boom Groove belum bisa dipakai sekarang"
+    ],
+    "l3": [],
+    "rendered": [
+     "Ability Boom Boom Groove: Once during your turn, you may use this Ability. Only if there is at least 1 Pokémon that has the Festival Lead Ability among your Active Pokémon. Choose 1 cards from your deck. Put the chosen cards into your hand. Shuffle your deck."
+    ]
+   }
   },
   {
    "id": "svp-116",
@@ -2884,7 +2930,7 @@
      "Ancient"
     ]
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -2908,24 +2954,52 @@
         "n": 6
        }
       ]
+     },
+     "1": {
+      "steps": [
+       {
+        "op": "choose",
+        "as": "e",
+        "from": {
+         "attachedTo": "myAll",
+         "basic": true
+        },
+        "min": 0,
+        "max": 60,
+        "label": "Buang Energi Dasar dari Pokémon-mu (berapa pun)"
+       },
+       {
+        "op": "move",
+        "cards": {
+         "var": "e"
+        },
+        "to": "discard"
+       },
+       {
+        "op": "mainDamage",
+        "amount": {
+         "times": [
+          70,
+          {
+           "count": "e"
+          }
+         ]
+        }
+       }
+      ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "choose only Basic Energy cards attached to Pokémon (attached-energy source lacks a Basic filter)"
-   ],
-   "note": "Attack 1 not scripted.",
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Bellowing Thunder"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: Take every one cards from your hand. Discard cards from your hand. Draw 6 cards."
+     "Attack 1: Take every one cards from your hand. Discard cards from your hand. Draw 6 cards.",
+     "Attack 2: Choose any number of Basic Energy attached to your Pokémon. Discard the chosen Basic Energy. This attack does 70 × the number of the chosen Basic Energy damage."
     ]
    }
   },

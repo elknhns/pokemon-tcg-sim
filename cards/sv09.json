@@ -7377,7 +7377,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "abilities": [
      {
@@ -7411,22 +7411,44 @@
        }
       ]
      }
-    ]
+    ],
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "choose",
+        "as": "b",
+        "from": {
+         "pokemon": "myBench",
+         "filter": {
+          "nameHas": "N's",
+          "notName": "N's Zoroark ex"
+         }
+        },
+        "min": 1,
+        "max": 1,
+        "label": "Pakai serangan Pokémon N's di Bangku yang mana?"
+       },
+       {
+        "op": "useAttackOf",
+        "from": {
+         "var": "b"
+        }
+       }
+      ]
+     }
+    }
    },
-   "verdict": "partial",
-   "missing": [
-    "use an attack of a Benched Pokémon as this attack"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Night Joker"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Ability Trade: Once during your turn, you may use this Ability. Only if you have at least 1 other cards in hand. Choose 1 cards from your hand. Discard the chosen cards. Draw 2 cards."
+     "Ability Trade: Once during your turn, you may use this Ability. Only if you have at least 1 other cards in hand. Choose 1 cards from your hand. Discard the chosen cards. Draw 2 cards.",
+     "Attack 1: Choose 1 Pokémon that has \"N's\" in its name except any N's Zoroark ex among your Benched Pokémon. Choose 1 of the chosen Pokémon that has \"N's\" in its name except any N's Zoroark ex's attacks and use it as this attack."
     ]
    }
   },
@@ -11002,12 +11024,31 @@
     "aceSpec": false,
     "effect": "If the Lillie's Pokémon this card is attached to is Knocked Out by damage from an attack from your opponent's Pokémon, that player takes 1 fewer Prize card."
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "reduce Prize cards taken on Knock Out"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "tool": {
+     "holder": {
+      "nameHas": "Lillie's"
+     },
+     "modifiers": [
+      {
+       "mod": "prizeDelta",
+       "amount": -1
+      }
+     ]
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Tool: The Pokémon that has \"Lillie's\" in its name this card is attached to: if this Pokémon is Knocked Out by damage from an attack from your opponent's Pokémon, that player takes 1 fewer Prize card."
+    ]
+   }
   },
   {
    "id": "sv09-152",

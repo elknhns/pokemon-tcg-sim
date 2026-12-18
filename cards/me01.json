@@ -8847,25 +8847,42 @@
     "aceSpec": false,
     "effect": "Move a Basic Energy from 1 of your Pokémon to another of your Pokémon."
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "trainer": {
      "steps": [
       {
        "op": "choose",
-       "as": "e",
+       "as": "src",
        "from": {
-        "attachedTo": "myAll"
+        "pokemon": "myAll",
+        "filter": {
+         "hasEnergy": true
+        }
        },
        "min": 1,
        "max": 1,
-       "label": "Pilih 1 Energi yang akan dipindahkan"
+       "label": "Pindahkan Energi Dasar dari Pokémon yang mana?"
+      },
+      {
+       "op": "choose",
+       "as": "e",
+       "from": {
+        "attachedTo": {
+         "var": "src"
+        },
+        "basic": true
+       },
+       "min": 1,
+       "max": 1,
+       "label": "Pilih 1 Energi Dasar"
       },
       {
        "op": "choose",
        "as": "to",
        "from": {
-        "pokemon": "myAll"
+        "pokemon": "myAll",
+        "exclude": "src"
        },
        "min": 1,
        "max": 1,
@@ -8883,19 +8900,17 @@
      ]
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "restrict to Basic Energy cards attached",
-    "destination must differ from the source Pokémon"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [],
+    "l2": [
+     "Item text could not run on the smoke board: Energy Switch belum bisa dipakai sekarang"
+    ],
     "l3": [],
     "rendered": [
-     "Trainer: Choose 1 Energy attached to your Pokémon. Choose 1 of your Pokémon. Attach the chosen Energy to the chosen Pokémon."
+     "Trainer: Choose 1 Pokémon with Energy attached among your Pokémon. Choose 1 Basic Energy attached to the chosen Pokémon with Energy attached. Choose 1 of your Pokémon other than the chosen Pokémon with Energy attached. Attach the chosen Basic Energy to the chosen Pokémon."
     ]
    }
   },
@@ -8979,12 +8994,25 @@
     "aceSpec": false,
     "effect": "Each player's {G} Pokémon can evolve into {G} Pokémon during the turn they play those Pokémon, except during their first turn."
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "allow evolving on the turn a Pokémon was played"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "stadium": {
+     "evolveSameTurn": {
+      "type": "Grass"
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Stadium: Each player's Grass Pokémon can evolve into Grass Pokémon during the turn they play those Pokémon, except during their first turn."
+    ]
+   }
   },
   {
    "id": "me01-118",
@@ -9193,7 +9221,7 @@
     "aceSpec": false,
     "effect": "During this turn, attacks used by your {F} Pokémon do 30 more damage to your opponent's Active Pokémon (before applying Weakness and Resistance)."
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "trainer": {
      "steps": [
@@ -9202,16 +9230,16 @@
        "effect": {
         "kind": "damageBoost",
         "amount": 30,
-        "duration": "thisTurn"
+        "duration": "thisTurn",
+        "from": {
+         "type": "Fighting"
+        }
        }
       }
      ]
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "damage boost limited to attacks by Pokémon of a given type"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -9219,7 +9247,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Trainer: During this turn, your Pokémon's attacks do 30 more damage to your opponent's Active Pokémon (before applying Weakness and Resistance)."
+     "Trainer: During this turn, attacks used by your Fighting Pokémon do 30 more damage to your opponent's Active Pokémon (before applying Weakness and Resistance)."
     ]
    }
   },
@@ -9275,12 +9303,63 @@
     "aceSpec": false,
     "effect": "Whenever any player puts a Basic non-{D} Pokémon onto their Bench during their turn, place 2 damage counters on that Pokémon."
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "trigger when a Basic non-Darkness Pokémon is put onto the Bench"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "stadium": {
+     "onBench": {
+      "to": {
+       "stage": "Basic",
+       "anyOf": [
+        {
+         "type": "Grass"
+        },
+        {
+         "type": "Fire"
+        },
+        {
+         "type": "Water"
+        },
+        {
+         "type": "Lightning"
+        },
+        {
+         "type": "Psychic"
+        },
+        {
+         "type": "Fighting"
+        },
+        {
+         "type": "Metal"
+        },
+        {
+         "type": "Dragon"
+        },
+        {
+         "type": "Colorless"
+        }
+       ]
+      },
+      "steps": [
+       {
+        "op": "placeCounters",
+        "target": "this",
+        "n": 2
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Stadium: Whenever any player puts a Basic Grass Pokémon or Basic Fire Pokémon or Basic Water Pokémon or Basic Lightning Pokémon or Basic Psychic Pokémon or Basic Fighting Pokémon or Basic Metal Pokémon or Basic Dragon Pokémon or Basic Colorless Pokémon onto their Bench during their turn: Put 2 damage counters on this Pokémon."
+    ]
+   }
   },
   {
    "id": "me01-128",
@@ -9296,13 +9375,76 @@
     "aceSpec": false,
     "effect": "Devolve 1 of your evolved {P} Pokémon by putting any number of Evolution cards on it into your hand. (That Pokémon can't evolve this turn.)"
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "devolve a Pokémon by putting any number of chosen Evolution cards into hand",
-    "prevent that Pokémon from evolving this turn"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "trainer": {
+     "cond": {
+      "has": {
+       "pokemon": "myAll",
+       "filter": {
+        "stage": "Evolution",
+        "type": "Psychic"
+       }
+      }
+     },
+     "steps": [
+      {
+       "op": "choose",
+       "as": "t",
+       "from": {
+        "pokemon": "myAll",
+        "filter": {
+         "stage": "Evolution",
+         "type": "Psychic"
+        }
+       },
+       "min": 1,
+       "max": 1,
+       "label": "Mundurkan evolusi Pokémon Psikis yang mana?"
+      },
+      {
+       "op": "devolve",
+       "target": {
+        "var": "t"
+       },
+       "to": "hand"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "varMatches": "t",
+        "filter": {
+         "stage": "Evolution"
+        }
+       },
+       "then": [
+        {
+         "op": "confirm",
+         "label": "Kembalikan kartu Evolusi berikutnya ke tangan juga?"
+        },
+        {
+         "op": "devolve",
+         "target": {
+          "var": "t"
+         },
+         "to": "hand"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Trainer: You can play this card only if there is at least 1 Evolution Psychic Pokémon among your Pokémon. Choose 1 Evolution Psychic Pokémon among your Pokémon. Devolve the chosen Evolution Psychic Pokémon: put its highest Stage Evolution card into its owner's hand. If the chosen Evolution Psychic Pokémon is Evolution Pokémon: You may do the following. Devolve the chosen Evolution Psychic Pokémon: put its highest Stage Evolution card into its owner's hand."
+    ]
+   }
   },
   {
    "id": "me01-129",

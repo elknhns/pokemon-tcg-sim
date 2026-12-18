@@ -5,6 +5,7 @@
  */
 
 import { inPlay } from "./core";
+import { benchLimit } from "./effects/query";
 import type { DeckSpec } from "./deck";
 import { applyAction, createGame, legalActions } from "./index";
 import type { Action, GameState, PlayerId } from "./types";
@@ -39,7 +40,9 @@ export function invariants(s: GameState): string[] {
     if (all.length !== 60) v.push(`p${p} owns ${all.length} cards (want 60)`);
     if (new Set(all).size !== all.length) v.push(`p${p} has a duplicated card`);
     if (all.some((u) => s.cards[u].owner !== p)) v.push(`p${p} holds a card it doesn't own`);
-    if (pl.bench.length > 5) v.push(`p${p} bench ${pl.bench.length}`);
+    // Over the limit only while the discard-down is being asked (Area Zero Underdepths left play).
+    const limit = s.frames.length || s.pending.length ? 8 : benchLimit(s, p as PlayerId);
+    if (pl.bench.length > limit) v.push(`p${p} bench ${pl.bench.length}`);
     if (inPlay(pl).some((m) => m.damage < 0)) v.push(`p${p} negative damage`);
   }
   if (s.phase === "playing" && !s.pending.length && !s.players[s.current].active) v.push("turn player has no Active");
@@ -88,7 +91,7 @@ function pick(options: Action[], rnd: () => number, s: GameState, p: PlayerId): 
     return { ...a, bench: others.slice(0, Math.floor(rnd() * Math.min(5, others.length + 1))) };
   }
   const by = (t: Action["type"]) => options.filter((a) => a.type === t);
-  const develop = [...by("playBasic"), ...by("evolve"), ...by("attachEnergy"), ...by("playTrainer"), ...by("attachTool"), ...by("useAbility"), ...by("useStadium")];
+  const develop = [...by("playBasic"), ...by("evolve"), ...by("attachEnergy"), ...by("playTrainer"), ...by("attachTool"), ...by("useAbility"), ...by("useHandAbility"), ...by("useStadium")];
   if (develop.length && rnd() < 0.8) return develop[Math.floor(rnd() * develop.length)];
   const attacks = by("attack");
   if (attacks.length && rnd() < 0.9) return attacks[Math.floor(rnd() * attacks.length)];

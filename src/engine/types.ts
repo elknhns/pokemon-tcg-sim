@@ -31,6 +31,8 @@ export interface InPlay {
   /** Turn number it was put into play / last evolved; gates evolution. */
   enteredTurn: number;
   evolvedTurn: number;
+  /** Devolved during this turn: it can't evolve again until the next one. */
+  noEvolveTurn?: number;
   /** Turn it last moved from the Bench to the Active Spot (Keldeo ex's Gale Thrust). */
   movedToActiveTurn: number;
 }
@@ -81,7 +83,7 @@ export type DamagePart =
 
 /** A lasting effect created by a card, applying during turn `turn`. */
 export type ActiveEffect =
-  | { kind: "damageBoost"; player: PlayerId; turn: number; amount: number; vsEx?: boolean; source?: string /* card key */ }
+  | { kind: "damageBoost"; player: PlayerId; turn: number; amount: number; vsEx?: boolean; from?: Filter; source?: string /* card key */ }
   | { kind: "itemLock"; player: PlayerId; turn: number }
   /** Pokémon `mon` can't attack during turn `turn` (only `attack`, when given; with `flip`, it may try on heads). */
   | { kind: "cantAttack"; player: PlayerId; turn: number; mon: string; attack?: string; flip?: true }
@@ -137,7 +139,11 @@ export type Prompt =
       shown?: string[];
       /** The Pokémon this pick is for (e.g. "attach to this one"), shown with the prompt. */
       about?: string;
+      /** No two picks may share a name. */
+      distinct?: boolean;
     }
+  /** Pick one of several labelled options (e.g. which attack to use). */
+  | { id: number; kind: "effectOption"; player: PlayerId; frame: number; label: string; options: string[] }
   | { id: number; kind: "effectNumber"; player: PlayerId; frame: number; label: string; min: number; max: number }
   | { id: number; kind: "effectConfirm"; player: PlayerId; frame: number; label: string };
 
@@ -148,7 +154,8 @@ export type PromptChoice =
   | { kind: "takePrize"; slots: number[] }
   | { kind: "effectChoose"; picks: string[] }
   | { kind: "effectNumber"; value: number }
-  | { kind: "effectConfirm"; yes: boolean };
+  | { kind: "effectConfirm"; yes: boolean }
+  | { kind: "effectOption"; index: number };
 
 /** What happens once the pending stack is empty again. */
 /** "checkup": the between-turns step, put off until effects triggered by the attack (a Knock Out) have resolved. */
@@ -178,6 +185,8 @@ export interface GameState {
   koTurn: [number, number];
   /** The same, counting only Knock Outs by damage from an opponent's attack. Optional: older saved states. */
   koByAttackTurn?: [number, number];
+  /** "Can't be applied more than once per game": `${player}:${card name}` of effects already used. */
+  usedOnce?: string[];
   /** The Stadium card in play (uid; its owner is in `cards`). Optional: states saved before Stadiums existed. */
   stadium?: string | null;
 }
@@ -195,6 +204,8 @@ export type Action =
    * up front (drag & drop of a "quick" Ability). Without it, prompts ask.
    */
   | { type: "useAbility"; pokemon: string; ability: number; picks?: Record<string, string[]> }
+  /** An Ability used from the hand ("if this Pokémon is in your hand … put it onto your Bench"). */
+  | { type: "useHandAbility"; card: string; ability: number }
   /** The Stadium in play's "once during each player's turn, that player may …" effect. */
   | { type: "useStadium" }
   | { type: "attack"; index: number }

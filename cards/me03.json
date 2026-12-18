@@ -6067,26 +6067,26 @@
        },
        {
         "op": "shuffleDeck"
+       },
+       {
+        "op": "endTurn"
        }
       ]
      }
     }
    },
    "source": "llm",
-   "verdict": "partial",
-   "missing": [
-    "end the player's turn after using a Stadium effect"
-   ],
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
     "l2": [],
     "l3": [],
     "rendered": [
-     "Stadium: Once during each player's turn, that player may use this card if you have 4 or fewer Benched Pokémon: Choose up to 1 Basic Pokémon from your deck. Put the chosen Basic Pokémon onto your Bench. Shuffle your deck."
+     "Stadium: Once during each player's turn, that player may use this card if you have 4 or fewer Benched Pokémon: Choose up to 1 Basic Pokémon from your deck. Put the chosen Basic Pokémon onto your Bench. Shuffle your deck. Your turn ends."
     ]
    },
-   "status": "drafted"
+   "status": "verified"
   },
   {
    "id": "me03-078",

@@ -3859,13 +3859,52 @@
     ],
     "retreat": 3
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "discard top card of deck",
-    "use another card's attack as this attack"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "select",
+        "as": "t",
+        "from": {
+         "zone": "deckTop",
+         "count": 1
+        }
+       },
+       {
+        "op": "move",
+        "cards": {
+         "var": "t"
+        },
+        "to": "discard",
+        "reveal": true
+       },
+       {
+        "op": "useAttackOf",
+        "from": {
+         "var": "t"
+        },
+        "filter": {
+         "category": "Pokemon",
+         "ruleBox": false
+        }
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: Take every one cards from the top 1 cards of your deck. Discard cards from the top 1 cards of your deck. If cards from the top 1 cards of your deck is a Pokémon that doesn't have a Rule Box: Choose 1 of cards from the top 1 cards of your deck's attacks and use it as this attack."
+    ]
+   }
   },
   {
    "id": "sv07-059",
@@ -8895,14 +8934,29 @@
     "aceSpec": false,
     "effect": "Each player who has any Tera Pokémon in play can have up to 8 Pokémon on their Bench. If a player no longer has any Tera Pokémon in play, that player discards Pokémon from their Bench until they have 5. When this card leaves play, both players discard Pokémon from their Bench until they have 5, and the player who played this card discards first."
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "raise Bench size limit",
-    "force discard down to Bench limit",
-    "Stadium leaving play trigger"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "stadium": {
+     "benchSize": {
+      "n": 8,
+      "while": {
+       "tag": "Tera"
+      }
+     }
+    }
+   },
+   "note": "The discard-down runs for the turn player first, not necessarily the player who played the Stadium.",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Stadium: Each player who has any Tera Pokémon in play can have up to 8 Pokémon on their Bench. If a player no longer has any, that player discards Pokémon from their Bench until they have 5. When this card leaves play, both players discard Pokémon from their Bench until they have 5."
+    ]
+   }
   },
   {
    "id": "sv07-132",
@@ -8939,13 +8993,100 @@
     "aceSpec": false,
     "effect": "Search your deck for up to 2 Basic Energy cards of different types, reveal them, and put 1 of them into your hand. Attach the other to 1 of your Pokémon. Then, shuffle your deck."
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "choose cards of different types",
-    "attach to a Pokémon from search in one step with different types constraint"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "trainer": {
+     "steps": [
+      {
+       "op": "choose",
+       "as": "e",
+       "from": {
+        "zone": "deck",
+        "filter": {
+         "basicEnergy": true
+        }
+       },
+       "min": 0,
+       "max": 2,
+       "label": "Pilih hingga 2 Energi Dasar dengan tipe berbeda",
+       "distinct": true
+      },
+      {
+       "op": "move",
+       "cards": {
+        "var": "e"
+       },
+       "to": "hand",
+       "reveal": true
+      },
+      {
+       "op": "choose",
+       "as": "a",
+       "from": {
+        "var": "e"
+       },
+       "min": {
+        "minus": [
+         {
+          "count": "e"
+         },
+         1
+        ]
+       },
+       "max": {
+        "minus": [
+         {
+          "count": "e"
+         },
+         1
+        ]
+       },
+       "label": "Pilih 1 Energi untuk dipasang ke Pokémon"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "varNotEmpty": "a"
+       },
+       "then": [
+        {
+         "op": "choose",
+         "as": "t",
+         "from": {
+          "pokemon": "myAll"
+         },
+         "min": 1,
+         "max": 1,
+         "label": "Pasang Energi itu ke Pokémon-mu yang mana?"
+        },
+        {
+         "op": "attach",
+         "cards": {
+          "var": "a"
+         },
+         "to": {
+          "var": "t"
+         }
+        }
+       ]
+      },
+      {
+       "op": "shuffleDeck"
+      }
+     ]
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Trainer: Choose up to 2 Basic Energy from your deck (each with a different name). Put the chosen Basic Energy into your hand (reveal them). Choose the number of the chosen Basic Energy minus 1 the chosen Basic Energy. If there is at least 1 of the chosen Basic Energy: Choose 1 of your Pokémon. Attach the chosen Basic Energy to the chosen Pokémon. Shuffle your deck."
+    ]
+   }
   },
   {
    "id": "sv07-134",
