@@ -248,11 +248,12 @@ export const loadNames = async (): Promise<Record<string, string>> =>
   JSON.parse(await readFile(NAMES_FILE, "utf8").catch(() => "{}"));
 
 async function match() {
-  const match = idMatcher(canonical(await loadPool()).values(), await loadNames());
+  const products = await loadIdProducts();
+  const match = idMatcher(canonical(await loadPool()).values(), await loadNames(), products.flatMap((f) => f.cards as MatchCard[]));
   const misses = new Map<string, string[]>();
   let ok = 0, n = 0;
   const perProduct: string[] = [];
-  for (const f of await loadIdProducts()) {
+  for (const f of products) {
     let miss = 0;
     for (const c of f.cards as MatchCard[]) {
       n++;

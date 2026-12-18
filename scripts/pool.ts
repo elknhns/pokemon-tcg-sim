@@ -23,7 +23,7 @@ import type { CardData, CardTag } from "@/data/card-data";
 import cardsJson from "@/data/generated/cards.json";
 import decksJson from "@/data/generated/decks.json";
 import type { DeckData } from "@/data/card-data";
-import { buildPack } from "../src/engine/platform/cardpack";
+import { buildPack, packAliases, type CardPack } from "../src/engine/platform/cardpack";
 import { idMatcher, type IdCard } from "../src/engine/platform/id-match";
 import { SCRIPTS } from "../src/engine/effects/cards";
 import { cardScriptSchema } from "../src/engine/effects/registry";
@@ -513,12 +513,13 @@ async function printingImages(): Promise<Map<string, string>> {
  */
 async function indonesianPrintings(sets: SetFile[]): Promise<Map<string, IdCard>> {
   const { loadIdProducts, loadNames, PRODUCT_ORDER: order } = await import("./id-cards");
-  const match = idMatcher(canonical(sets).values(), await loadNames());
+  const products = await loadIdProducts();
+  const match = idMatcher(canonical(sets).values(), await loadNames(), products.flatMap((f) => f.cards as IdCard[]));
   const secret = (c: IdCard) => { const [n, of] = c.collector.split("/").map(Number); return !(n <= of); };
   // Regular before secret rare, then the newer product.
   const better = (a: IdCard, b: IdCard) => secret(a) !== secret(b) ? !secret(a) : order.indexOf(a.product) > order.indexOf(b.product);
   const out = new Map<string, IdCard>();
-  for (const f of await loadIdProducts()) {
+  for (const f of products) {
     for (const c of f.cards as IdCard[]) {
       const fid = match(c).fid;
       if (!fid) continue;
@@ -550,6 +551,9 @@ async function pack() {
       : c.image.endsWith("/high.webp") ? { image: c.image, small: c.image.replace(/\/high\.webp$/, "/low.webp") }
       : { image: c.image, small: c.image },
   });
+  const prev = existsSync(PACK) ? (JSON.parse(await readFile(PACK, "utf8")) as CardPack) : undefined;
+  const aliases = packAliases(prev, p);
+  if (Object.keys(aliases).length) p.aliases = aliases;
   await writeFile(PACK, JSON.stringify(p) + "\n");
   const by = (s: string) => p.cards.filter((c) => c.status === s).length;
   const noArt = p.cards.filter((c) => !c.art).length;

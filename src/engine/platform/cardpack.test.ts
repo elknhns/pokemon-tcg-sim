@@ -5,7 +5,7 @@ import { createGame } from "../core";
 import { cleanDeckList, copiesLeft } from "../deck";
 import { scriptOf } from "../effects/query";
 import { mulberry, playRandomGame } from "../simulate";
-import { checkDeck, mergeDefs, packIndex, pinDeck, randomDeck, registerPinned, type CardPack } from "./cardpack";
+import { checkDeck, mergeDefs, packAliases, packIndex, pinDeck, randomDeck, registerPinned, type CardPack } from "./cardpack";
 
 const pack = packJson as unknown as CardPack;
 const index = packIndex(pack);
@@ -109,3 +109,20 @@ describe("copy limit as you build (copiesLeft)", () => {
   });
 });
 
+
+describe("aliases for keys that moved", () => {
+  const c = (key: string, printing: string) => ({ data: { key }, printing }) as unknown as CardPack["cards"][number];
+  const pack = (cards: CardPack["cards"], aliases?: Record<string, string>): CardPack => ({ version: "x", marks: [], cards, ...(aliases ? { aliases } : {}) });
+
+  it("an old key whose printing now belongs to another card points to it, and the index finds it", () => {
+    const prev = pack([c("pikachu-unwind", "MA6 029"), c("eevee", "MA6 118")], { "old-psyduck": "pikachu-unwind" });
+    const next = pack([c("pikachu-friend", "MA6 029"), c("eevee", "MA6 118")]);
+    const aliases = packAliases(prev, next);
+    expect(aliases).toEqual({ "pikachu-unwind": "pikachu-friend", "old-psyduck": "pikachu-friend" });
+    expect(packIndex({ ...next, aliases }).get("pikachu-unwind")?.data.key).toBe("pikachu-friend");
+  });
+
+  it("drops an alias with nowhere to go", () => {
+    expect(packAliases(pack([c("gone", "X 1")]), pack([c("other", "Y 1")]))).toEqual({});
+  });
+});
