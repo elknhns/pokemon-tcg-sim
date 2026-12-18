@@ -15,7 +15,7 @@ import { evalAmount, type Env } from "./query";
 import type { Amount, Step } from "./types";
 
 /** Steps that only read the game: a choice made in them changes nothing yet. */
-const READ_ONLY: ReadonlySet<Step["op"]> = new Set(["choose", "chooseNumber", "select"]);
+const READ_ONLY: ReadonlySet<Step["op"]> = new Set(["choose", "distribute", "chooseNumber", "select"]);
 
 /** Amounts that read earlier picks can't be known before the effect starts. */
 const readsVars = (a: Amount) => /"(count|num|heads|counters)":/.test(JSON.stringify(a));

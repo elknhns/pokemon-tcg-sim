@@ -422,26 +422,33 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
   // Choosing Pokémon for an effect (or which one to promote) happens on the board itself, like TCG Live:
   // the ones you can pick light up, everything else fades, and their Energy and Tools stay in view.
   const boardPick = !busy && v.phase !== "finished" && myPrompt
-    && (myPrompt.kind === "promote" || (myPrompt.kind === "effectChoose" && myPrompt.zone === "pokemon" && myPrompt.options.length > 0))
+    && (myPrompt.kind === "promote" || myPrompt.kind === "effectDistribute" || (myPrompt.kind === "effectChoose" && myPrompt.zone === "pokemon" && myPrompt.options.length > 0))
     ? myPrompt : null;
-  const pickable = useMemo(() => new Set(!boardPick ? [] : boardPick.kind === "promote" ? me.bench.map((m) => m.id) : boardPick.kind === "effectChoose" ? boardPick.options : []), [boardPick, me.bench]);
+  const pickable = useMemo(() => new Set(!boardPick ? [] : boardPick.kind === "promote" ? me.bench.map((m) => m.id) : boardPick.options), [boardPick, me.bench]);
   // A zoom left open (e.g. the Ability was used from it) would cover the very Pokémon to pick.
   const pickId = boardPick?.id ?? -1;
   useEffect(() => { if (pickId >= 0) setUi({ zoom: null }); }, [pickId, setUi]);
   const [pickState, setPickState] = useState<{ id: number; picks: string[] }>({ id: -1, picks: [] });
   const picks = boardPick && pickState.id === boardPick.id ? pickState.picks : [];
-  const pickMin = boardPick?.kind === "effectChoose" ? boardPick.min : 1;
-  const pickMax = boardPick?.kind === "effectChoose" ? boardPick.max : 1;
+  const pickMin = boardPick && boardPick.kind !== "promote" ? boardPick.min : 1;
+  const pickMax = boardPick && boardPick.kind !== "promote" ? boardPick.max : 1;
+  // Damage counters "in any way you like": every tap is one more counter (−10) on that Pokémon; Reset starts over.
+  const spreading = boardPick?.kind === "effectDistribute";
+  const tally = (id: string) => (spreading ? picks.filter((x) => x === id).length : 0);
+  const canAdd = (id: string) => boardPick?.kind === "effectDistribute" && picks.length < pickMax
+    && (!boardPick.maxTargets || picks.includes(id) || new Set(picks).size < boardPick.maxTargets);
   const togglePick = (id: string) => boardPick && setPickState({
     id: boardPick.id,
-    picks: picks.includes(id) ? picks.filter((x) => x !== id) : pickMax === 1 ? [id] : picks.length < pickMax ? [...picks, id] : picks,
+    picks: spreading ? (canAdd(id) ? [...picks, id] : picks)
+      : picks.includes(id) ? picks.filter((x) => x !== id) : pickMax === 1 ? [id] : picks.length < pickMax ? [...picks, id] : picks,
   });
+  const resetPick = () => boardPick && setPickState({ id: boardPick.id, picks: [] });
   const confirmPick = () => {
     if (!boardPick) return;
     if (boardPick.kind === "promote") {
       const i = me.bench.findIndex((m) => m.id === picks[0]);
       if (i >= 0) act({ type: "resolvePrompt", promptId: boardPick.id, choice: { kind: "promote", benchIndex: i } });
-    } else act({ type: "resolvePrompt", promptId: boardPick.id, choice: { kind: "effectChoose", picks } });
+    } else act({ type: "resolvePrompt", promptId: boardPick.id, choice: { kind: boardPick.kind, picks } });
   };
 
   // Tap on a Pokémon: pick it for an effect, finish a picked card's move, a retreat, or zoom it.
@@ -511,7 +518,7 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
   const slot = (m: InPlay, mine: boolean, size: "active" | "bench") => (
     <MonSlot key={m.id} v={v} m={m} size={size} reveal={revealLive && !mine} ko={ghosts.has(m.id) ? (koStep >= 3 ? "gone" : koStep === 2 ? "ko" : undefined) : undefined}
       lit={lit.has(`mon:${m.id}`) || (retreatPicking && mine && size === "bench") || pickable.has(m.id)} ability={abilityState(m, mine)}
-      chosen={picks.includes(m.id)} dim={!!boardPick && !pickable.has(m.id)}
+      chosen={picks.includes(m.id)} tally={tally(m.id)} dim={!!boardPick && !pickable.has(m.id)}
       drag={mine && size === "active" && canRetreat && !busy} promote={mine && size === "bench" && boardPick?.kind === "promote"}
       picked={detailMon?.id === m.id} hits={hitsFor(m.id)} pending={pendingFor(m.id)} onClick={(from) => tapMon(m, mine, from)} />
   );
@@ -581,7 +588,8 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
                 )}
                 {boardPick ? (
                   <PickBar label={boardPick.kind === "promote" ? "Seret Pokémon dari Bangku ke Arena (atau ketuk lalu Pilih)" : boardPick.label}
-                    count={picks.length} min={pickMin} max={pickMax} onDone={confirmPick} />
+                    count={picks.length} min={pickMin} max={pickMax} onDone={confirmPick}
+                    {...(spreading ? { counters: true, onReset: resetPick } : {})} />
                 ) : <div className="mr-auto" style={v.stadium ? { marginLeft: STADIUM_CLEAR } : undefined}><Buffs v={v} legal={legal} /></div>}
                 {retreatReady && (
                   <span className="flex items-center gap-2 rounded-2xl bg-sky-950/90 py-1.5 pr-1.5 pl-3 text-xs font-semibold text-sky-100 shadow-lg">
@@ -749,15 +757,28 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
 // ── Layout pieces ───────────────────────────────────────────────────────────
 
 /** What an on-board pick is for, how many are picked, and the button that confirms it. */
-function PickBar({ label, count, min, max, onDone }: { label: string; count: number; min: number; max: number; onDone: () => void }) {
+function PickBar({ label, count, min, max, onDone, counters, onReset }: {
+  label: string; count: number; min: number; max: number; onDone: () => void;
+  /** Damage counters: the count shows as damage (30/60), and Reset takes them all back. */
+  counters?: boolean; onReset?: () => void;
+}) {
   const ok = count >= min && count <= max;
+  const range = max === min ? `${counters ? max * 10 : max}` : counters ? `${min * 10}–${max * 10}` : `${min}–${max}`;
   return (
     <motion.div initial={{ y: 8, opacity: 0 }} animate={{ y: 0, opacity: 1 }} role="group" aria-label={label}
       className="relative z-30 mx-auto flex max-w-full items-center gap-3 rounded-2xl bg-[#0B1020]/92 py-1.5 pr-1.5 pl-3.5 shadow-[0_8px_20px_rgba(0,0,0,.45)] ring-1 ring-[#F5C443]/70">
       <div className="flex min-w-0 flex-col">
         <span className="line-clamp-2 text-xs leading-tight font-semibold text-[#EEF1F8] md:text-sm">{label}</span>
-        <span className="text-[11px] text-[#F5C443]">Ketuk Pokémon yang menyala · {count}/{max === min ? max : `${min}–${max}`}</span>
+        <span className="text-[11px] text-[#F5C443]">
+          {counters ? `Ketuk Pokémon: tiap ketukan −10 · ${count * 10}/${range}` : `Ketuk Pokémon yang menyala · ${count}/${range}`}
+        </span>
       </div>
+      {onReset && (
+        <button type="button" disabled={count === 0} onClick={onReset}
+          className="h-10 shrink-0 rounded-xl bg-white/10 px-3 text-sm font-bold text-[#EEF1F8] disabled:opacity-40">
+          Reset
+        </button>
+      )}
       <button type="button" disabled={!ok} onClick={onDone}
         className="h-10 shrink-0 rounded-xl bg-[#F5C443] px-4 text-sm font-extrabold text-[#1A1404] disabled:opacity-40">
         {count === 0 && min === 0 ? "Lewati" : "Selesai"}
@@ -1110,6 +1131,7 @@ function waitingText(pr: Prompt): string {
     case "effectNumber": return "memilih jumlah…";
     case "effectConfirm": return "sedang memutuskan…";
     case "effectOption": return "memilih serangan…";
+    case "effectDistribute": return "menaruh penanda kerusakan…";
     case "effectChoose":
       switch (pr.zone) {
         case "deck": return "mencari kartu di deck…";

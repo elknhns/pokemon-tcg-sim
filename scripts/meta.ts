@@ -53,9 +53,10 @@ function why(line: string, printed: Map<string, string>): { what: string; fid?: 
 
 /** Indonesian printings by same-card key → the fid the pack builds them from. */
 async function printedCards(): Promise<Map<string, string>> {
-  const match = idMatcher(best.values(), await loadNames());
+  const products = await loadIdProducts();
+  const match = idMatcher(best.values(), await loadNames(), products.flatMap((f) => f.cards as IdCard[]));
   const out = new Map<string, string>();
-  for (const f of await loadIdProducts()) for (const c of f.cards as IdCard[]) {
+  for (const f of products) for (const c of f.cards as IdCard[]) {
     const fid = match(c).fid;
     if (fid) out.set(sameCardKey(best.get(fid)!.data), fid);
   }

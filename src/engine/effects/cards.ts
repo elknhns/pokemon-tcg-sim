@@ -216,9 +216,9 @@ export const SCRIPTS: Record<string, CardScript> = {
       cond: { all: [{ thisMatches: { hasEnergy: "Darkness" } }, { has: { pokemon: "myAll", filter: { damaged: true } } }] },
       steps: [
         { op: "choose", as: "from", from: { pokemon: "myAll", filter: { damaged: true } }, min: 1, max: 1, label: "Pindahkan penanda kerusakan dari Pokémon-mu yang mana?" },
-        { op: "choose", as: "to", from: { pokemon: "oppAll" }, min: 1, max: 1, label: "Pindahkan ke Pokémon lawan yang mana?" },
-        { op: "chooseNumber", as: "n", min: 1, max: { min: [3, { counters: "from" }] }, label: "Berapa penanda kerusakan?" },
-        { op: "moveCounters", from: { var: "from" }, to: { var: "to" }, n: { num: "n" } },
+        // Tap the opponent's Pokémon once per counter (up to 3, all on the same one).
+        { op: "distribute", as: "to", from: { pokemon: "oppAll" }, min: 1, max: { min: [3, { counters: "from" }] }, maxTargets: 1, label: "Pindahkan hingga 3 penanda kerusakan ke 1 Pokémon lawan" },
+        { op: "moveCounters", from: { var: "from" }, to: { var: "to" }, n: { count: "to" } },
       ],
     }],
     attacks: { 0: { steps: [dmg(60), { op: "condition", target: "oppActive", condition: "Confused" }] } },

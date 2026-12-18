@@ -100,6 +100,17 @@ export function pick(s: GameState, ...want: string[]): GameState {
   }
   return act(s, pr.player, { type: "resolvePrompt", promptId: pr.id, choice: { kind: "effectChoose", picks } });
 }
+/** Answer the pending effectDistribute: one entry per damage counter, by card key (or uid); repeats allowed. */
+export function spread(s: GameState, ...want: string[]): GameState {
+  const pr = top(s);
+  if (pr.kind !== "effectDistribute") throw new Error(`expected effectDistribute, got ${pr.kind}`);
+  const picks = want.map((w) => {
+    const u = pr.options.find((o) => o === w || topCard(s, inPlay(s.players[s.cards[o].owner]).find((x) => x.id === o)!).key === w);
+    if (!u) throw new Error(`option ${w} not offered`);
+    return u;
+  });
+  return act(s, pr.player, { type: "resolvePrompt", promptId: pr.id, choice: { kind: "effectDistribute", picks } });
+}
 export const confirm = (s: GameState, yes: boolean) =>
   act(s, top(s).player, { type: "resolvePrompt", promptId: top(s).id, choice: { kind: "effectConfirm", yes } });
 export const number = (s: GameState, value: number) =>

@@ -603,36 +603,19 @@
         "amount": 90
        },
        {
-        "op": "choose",
-        "as": "t1",
+        "op": "distribute",
+        "as": "t",
         "from": {
          "pokemon": "oppBench"
         },
-        "min": 1,
-        "max": 1,
-        "label": "Pilih Pokémon Bangku lawan untuk penanda pertama"
+        "min": 2,
+        "max": 2,
+        "label": "Taruh 2 penanda kerusakan di Pokémon Bangku lawan"
        },
        {
         "op": "placeCounters",
         "target": {
-         "var": "t1"
-        },
-        "n": 1
-       },
-       {
-        "op": "choose",
-        "as": "t2",
-        "from": {
-         "pokemon": "oppBench"
-        },
-        "min": 1,
-        "max": 1,
-        "label": "Pilih Pokémon Bangku lawan untuk penanda kedua"
-       },
-       {
-        "op": "placeCounters",
-        "target": {
-         "var": "t2"
+         "var": "t"
         },
         "n": 1
        }

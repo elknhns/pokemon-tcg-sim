@@ -104,12 +104,22 @@ function best(cands: PoolRecord[]): string | undefined {
 /** Every candidate is the same card under one English name (a reprint with new wording). */
 const oneCard = (cands: PoolRecord[]) => new Set(cands.map((r) => r.data.nameEn)).size === 1;
 
+/** The numbers in some rules text, in order ("Heal 20 damage" → "20"), tags and Energy symbols aside. */
+const skillDigits = (texts: string[]) => texts.map((t) => (t.replace(/<[^>]*>/g, "").match(/\d+/g) ?? []).join(",")).join("|");
+/** A Pokémon's skill names in order: a reprint keeps them, a different card with the same numbers doesn't. */
+const skillNames = (d: CardData) => (d.category === "Pokemon" ? [...d.abilities.map((a) => a.name), ...d.attacks.map((a) => a.name)] : []);
+const idSkillNames = (c: IdCard) => { const s = skillsOf(c); return [...s.filter((x) => x.ability), ...s.filter((x) => !x.ability)].map((x) => nameKey(x.name)); };
+
 /**
  * Index pool records (canonical, one per fid) for matching.
  * Returns a function from an Indonesian printing to its fid, or the reason
  * there is none.
+ *
+ * Two pool cards can share a name and every number yet be different cards (Pikachu's Thunder Shock and
+ * Spark: both LC, 20). Given every Indonesian printing, the matcher first learns how each English attack and
+ * Ability name is translated, from the printings only one card fits, then uses that to tell such cards apart.
  */
-export function idMatcher(records: Iterable<PoolRecord>, names: Record<string, string>): (c: IdCard) => IdMatch {
+export function idMatcher(records: Iterable<PoolRecord>, names: Record<string, string>, printings?: Iterable<IdCard>): (c: IdCard) => IdMatch {
   const pokemon = new Map<string, PoolRecord[]>();
   const byName = new Map<string, PoolRecord[]>();
   for (const r of records) {
@@ -118,6 +128,44 @@ export function idMatcher(records: Iterable<PoolRecord>, names: Record<string, s
     if (d.category === "Pokemon") push(pokemon, pokemonMechanics(d.hp, d.types, d.abilities.length, d.attacks));
     push(byName, nameKey(d.nameEn));
   }
+  /** English skill name → its Indonesian names, learned from unambiguous printings. */
+  const vocab = new Map<string, Set<string>>();
+  // Two pool cards are one card when their skills have the same names (a reprint with new wording) or the same
+  // text (Psyduck's vanilla Ram / Collision); a different name and text is a different card (Thunder Shock / Spark).
+  const named = (r: PoolRecord) => skillNames(r.data).join("|");
+  const texts = (r: PoolRecord) => (r.data.category === "Pokemon" ? [...r.data.abilities, ...r.data.attacks].map((x) => (x.effect ?? "").replace(/\s+/g, " ").trim()).join("|") : "");
+  const oneSkillSet = (rs: PoolRecord[]) => rs.every((r) => named(r) === named(rs[0]) || texts(r) === texts(rs[0]));
+  const candidates = (c: IdCard): PoolRecord[] => {
+    const skills = skillsOf(c);
+    const attacks = skills.filter((s) => !s.ability);
+    const cands = pokemon.get(pokemonMechanics(c.hp!, c.types, skills.length - attacks.length, attacks)) ?? [];
+    const en = nameKey(enPokemonName(c.name));
+    const named = cands.filter((r) => nameKey(r.data.nameEn) === en);
+    return named;
+  };
+  for (const c of printings ?? []) {
+    if (c.hp === undefined) continue;
+    const named = candidates(c);
+    if (!named.length || !oneSkillSet(named)) continue;
+    const ids = idSkillNames(c);
+    skillNames(named[0].data).forEach((n, i) => ids[i] && vocab.set(n, (vocab.get(n) ?? new Set()).add(ids[i])));
+  }
+  /** Same name and numbers but different skills: keep the cards whose skill names translate to the printing's. */
+  const bySkills = (pick: PoolRecord[], c: IdCard): PoolRecord[] => {
+    if (oneSkillSet(pick)) return pick;
+    const ids = idSkillNames(c);
+    const fits = pick.filter((r) => skillNames(r.data).every((n, i) => vocab.get(n)?.has(ids[i])));
+    if (fits.length) return fits;
+    // Otherwise by elimination: drop the cards with a skill whose known translations aren't the printing's.
+    const left = pick.filter((r) => skillNames(r.data).every((n, i) => !vocab.has(n) || vocab.get(n)!.has(ids[i])));
+    if (left.length === 1) return left;
+    // Last, the numbers in the skills' text, which don't need translating (Peer At has none, Store Up's "up to 2").
+    const want = skillDigits(skillsOf(c).map((x) => x.effect));
+    const same = (left.length ? left : pick).filter((r) => r.data.category === "Pokemon"
+      && skillDigits([...r.data.abilities, ...r.data.attacks].map((x) => x.effect ?? "")) === want);
+    return same.length ? same : left.length ? left : pick; // nothing tells them apart: left ambiguous below
+  };
+
   return (c) => {
     if (c.hp !== undefined) {
       const skills = skillsOf(c);
@@ -132,9 +180,9 @@ export function idMatcher(records: Iterable<PoolRecord>, names: Record<string, s
       const owned = /<[^>]+>/.test(c.name);
       const species = cands.filter((r) => /'s /.test(r.data.nameEn) === owned
         && r.data.nameEn.toLowerCase().split(/[^\p{L}\p{N}]+/u).some((w) => words.has(w)));
-      const pick = named.length ? named : species;
+      const pick = bySkills(named.length ? named : species, c);
       if (!pick.length) return { why: cands.length ? `same mechanics, other name: ${cands[0].data.nameEn}` : "no pool card with these mechanics" };
-      if (!oneCard(pick)) return { why: `ambiguous: ${[...new Set(pick.map((r) => r.fid))].join(", ")}` };
+      if (!oneCard(pick) || !oneSkillSet(pick)) return { why: `ambiguous: ${[...new Set(pick.map((r) => r.fid))].join(", ")}` };
       return { fid: best(pick), ...(named.length ? {} : { why: `name differs: ${pick[0].data.nameEn}` }) };
     }
     if (c.kind === "Energi Dasar") {

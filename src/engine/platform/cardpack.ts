@@ -40,6 +40,11 @@ export interface CardPack {
   version: string;
   marks: string[];
   cards: PackCard[];
+  /**
+   * Keys a card used to have → its key now, so saved decks keep working when a printing gets matched to the
+   * right pool card (MA6 029 Pikachu was Unwind's; it's Find a Friend's).
+   */
+  aliases?: Record<string, string>;
 }
 
 /** What a game needs beyond the code: card data, scripts and art, by (pinned) key. */
@@ -98,7 +103,35 @@ export function buildPack(
   return { version: hash6(JSON.stringify(cards)), marks: opts.marks, cards };
 }
 
-export const packIndex = (pack: CardPack) => new Map(pack.cards.map((c) => [c.data.key, c]));
+export const packIndex = (pack: CardPack) => {
+  const index = new Map(pack.cards.map((c) => [c.data.key, c]));
+  for (const [old, now] of Object.entries(pack.aliases ?? {})) if (!index.has(old) && index.has(now)) index.set(old, index.get(now)!);
+  return index;
+};
+
+/**
+ * The aliases for a new pack: the old pack's, plus every old key that's gone whose printing a new card now
+ * has. Only aliases whose target is in the new pack are kept.
+ */
+export function packAliases(prev: CardPack | undefined, next: CardPack): Record<string, string> {
+  if (!prev) return {};
+  const keys = new Set(next.cards.map((c) => c.data.key));
+  const byPrinting = new Map(next.cards.map((c) => [c.printing, c.data.key]));
+  const out: Record<string, string> = {};
+  for (const [old, now] of Object.entries(prev.aliases ?? {})) if (!keys.has(old)) out[old] = now;
+  for (const c of prev.cards) {
+    const now = byPrinting.get(c.printing);
+    if (!keys.has(c.data.key) && now) out[c.data.key] = now;
+  }
+  // An alias to a key that is itself gone follows on to where that one went.
+  for (const old of Object.keys(out)) {
+    let now = out[old];
+    for (let i = 0; i < 5 && !keys.has(now) && out[now]; i++) now = out[now];
+    if (keys.has(now)) out[old] = now;
+    else delete out[old];
+  }
+  return out;
+}
 
 /** Problems with a list against a pack: cards it doesn't hold, then the deck rules. [] when legal. */
 export function checkDeck(pack: CardPack, list: DeckList, index = packIndex(pack)): string[] {

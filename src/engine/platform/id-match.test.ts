@@ -86,3 +86,30 @@ describe("Indonesian printings → pool cards", () => {
     expect(d.retreat).toBe(2);
   });
 });
+
+describe("same name and numbers, different cards", () => {
+  // Pikachu's Thunder Shock and Spark: both LC, 20. Another Pokémon's printing teaches that
+  // "Thunder Shock" is "Sengatan Listrik"; the Indonesian Pikachu with that attack is the Thunder Shock one.
+  const named = (r: PoolRecord, name: string, effect: string) => {
+    const d = r.data as PokemonData;
+    return { ...r, data: { ...d, attacks: d.attacks.map((a) => ({ ...a, name, effect })) } } as PoolRecord;
+  };
+  const pool = [
+    named(mon("pikachu-spark", "Pikachu", 70, [[["Lightning", "Colorless"], "20"]]), "Spark", "This attack also does 20 damage to 1 of your opponent's Benched Pokémon."),
+    named(mon("pikachu-shock", "Pikachu", 70, [[["Lightning", "Colorless"], "20"]]), "Thunder Shock", "Flip a coin. If heads, your opponent's Active Pokémon is now Paralyzed."),
+    named(mon("wattrel-shock", "Wattrel", 60, [[["Lightning"], "10"]]), "Thunder Shock", "Flip a coin. If heads, your opponent's Active Pokémon is now Paralyzed."),
+  ];
+  const printed = (name: string, hp: number, attack: string, cost: EnergyType[], damage: string): IdCard => ({
+    ...idMon(name, hp, [[cost, damage]]), skills: [{ name: attack, ability: false, cost, damage, effect: "Lempar koin 1 kali." }],
+  });
+  const pika = printed("Pikachu", 70, "Sengatan Listrik", ["Lightning", "Colorless"], "20");
+  const wattrel = printed("Wattrel", 60, "Sengatan Listrik", ["Lightning"], "10");
+
+  it("is ambiguous without other printings to learn from", () => {
+    expect(idMatcher(pool, {})(pika)).toMatchObject({ why: expect.stringMatching(/ambiguous/) });
+  });
+
+  it("learns attack names from unambiguous printings and picks the matching card", () => {
+    expect(idMatcher(pool, {}, [pika, wattrel])(pika)).toEqual({ fid: "pikachu-shock" });
+  });
+});

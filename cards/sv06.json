@@ -1757,70 +1757,19 @@
      "0": {
       "steps": [
        {
-        "op": "choose",
-        "as": "t1",
+        "op": "distribute",
+        "as": "t",
         "from": {
          "pokemon": "oppAll"
         },
-        "min": 1,
-        "max": 1,
-        "label": "Taruh 1 penanda kerusakan pada Pokémon lawan yang mana?"
+        "min": 4,
+        "max": 4,
+        "label": "Taruh 4 penanda kerusakan di Pokémon lawan"
        },
        {
         "op": "placeCounters",
         "target": {
-         "var": "t1"
-        },
-        "n": 1
-       },
-       {
-        "op": "choose",
-        "as": "t2",
-        "from": {
-         "pokemon": "oppAll"
-        },
-        "min": 1,
-        "max": 1,
-        "label": "Taruh 1 penanda kerusakan pada Pokémon lawan yang mana?"
-       },
-       {
-        "op": "placeCounters",
-        "target": {
-         "var": "t2"
-        },
-        "n": 1
-       },
-       {
-        "op": "choose",
-        "as": "t3",
-        "from": {
-         "pokemon": "oppAll"
-        },
-        "min": 1,
-        "max": 1,
-        "label": "Taruh 1 penanda kerusakan pada Pokémon lawan yang mana?"
-       },
-       {
-        "op": "placeCounters",
-        "target": {
-         "var": "t3"
-        },
-        "n": 1
-       },
-       {
-        "op": "choose",
-        "as": "t4",
-        "from": {
-         "pokemon": "oppAll"
-        },
-        "min": 1,
-        "max": 1,
-        "label": "Taruh 1 penanda kerusakan pada Pokémon lawan yang mana?"
-       },
-       {
-        "op": "placeCounters",
-        "target": {
-         "var": "t4"
+         "var": "t"
         },
         "n": 1
        }
@@ -11252,115 +11201,21 @@
         "amount": 200
        },
        {
-        "op": "if",
-        "cond": {
-         "benchCount": "opp",
-         "gte": 1
+        "op": "distribute",
+        "as": "t",
+        "from": {
+         "pokemon": "oppBench"
         },
-        "then": [
-         {
-          "op": "choose",
-          "as": "b1",
-          "from": {
-           "pokemon": "oppBench"
-          },
-          "min": 1,
-          "max": 1,
-          "label": "Taruh penanda kerusakan ke-1 di Pokémon Bangku lawan yang mana?"
-         },
-         {
-          "op": "placeCounters",
-          "target": {
-           "var": "b1"
-          },
-          "n": 1
-         },
-         {
-          "op": "choose",
-          "as": "b2",
-          "from": {
-           "pokemon": "oppBench"
-          },
-          "min": 1,
-          "max": 1,
-          "label": "Taruh penanda kerusakan ke-2 di Pokémon Bangku lawan yang mana?"
-         },
-         {
-          "op": "placeCounters",
-          "target": {
-           "var": "b2"
-          },
-          "n": 1
-         },
-         {
-          "op": "choose",
-          "as": "b3",
-          "from": {
-           "pokemon": "oppBench"
-          },
-          "min": 1,
-          "max": 1,
-          "label": "Taruh penanda kerusakan ke-3 di Pokémon Bangku lawan yang mana?"
-         },
-         {
-          "op": "placeCounters",
-          "target": {
-           "var": "b3"
-          },
-          "n": 1
-         },
-         {
-          "op": "choose",
-          "as": "b4",
-          "from": {
-           "pokemon": "oppBench"
-          },
-          "min": 1,
-          "max": 1,
-          "label": "Taruh penanda kerusakan ke-4 di Pokémon Bangku lawan yang mana?"
-         },
-         {
-          "op": "placeCounters",
-          "target": {
-           "var": "b4"
-          },
-          "n": 1
-         },
-         {
-          "op": "choose",
-          "as": "b5",
-          "from": {
-           "pokemon": "oppBench"
-          },
-          "min": 1,
-          "max": 1,
-          "label": "Taruh penanda kerusakan ke-5 di Pokémon Bangku lawan yang mana?"
-         },
-         {
-          "op": "placeCounters",
-          "target": {
-           "var": "b5"
-          },
-          "n": 1
-         },
-         {
-          "op": "choose",
-          "as": "b6",
-          "from": {
-           "pokemon": "oppBench"
-          },
-          "min": 1,
-          "max": 1,
-          "label": "Taruh penanda kerusakan ke-6 di Pokémon Bangku lawan yang mana?"
-         },
-         {
-          "op": "placeCounters",
-          "target": {
-           "var": "b6"
-          },
-          "n": 1
-         }
-        ]
+        "min": 6,
+        "max": 6,
+        "label": "Taruh 6 penanda kerusakan di Pokémon Bangku lawan"
+       },
+       {
+        "op": "placeCounters",
+        "target": {
+         "var": "t"
+        },
+        "n": 1
        }
       ]
      }

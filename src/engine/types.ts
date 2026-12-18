@@ -142,8 +142,20 @@ export type Prompt =
       /** No two picks may share a name. */
       distinct?: boolean;
     }
+  /**
+   * Hand out min..max damage counters among the options ("in any way you like"), one at a time:
+   * a Pokémon picked twice gets 2. At most `maxTargets` different Pokémon, when set.
+   */
+  | { id: number; kind: "effectDistribute"; player: PlayerId; frame: number; label: string; options: string[]; min: number; max: number; maxTargets?: number }
   /** Pick one of several labelled options (e.g. which attack to use). */
-  | { id: number; kind: "effectOption"; player: PlayerId; frame: number; label: string; options: string[] }
+  | {
+      id: number; kind: "effectOption"; player: PlayerId; frame: number; label: string; options: string[];
+      /**
+       * When the options are other Pokémon's attacks (N's Zoroark ex's Night Joker): which card and attack each one
+       * is, and what it would do to the opponent's Active if this Pokémon used it, so it can be shown like an attack.
+       */
+      attacks?: { key: string; index: number; damage?: number; base?: number; more?: boolean }[];
+    }
   | { id: number; kind: "effectNumber"; player: PlayerId; frame: number; label: string; min: number; max: number }
   | {
       id: number; kind: "effectConfirm"; player: PlayerId; frame: number; label: string;
@@ -157,6 +169,8 @@ export type PromptChoice =
   | { kind: "promote"; benchIndex: number }
   | { kind: "takePrize"; slots: number[] }
   | { kind: "effectChoose"; picks: string[] }
+  /** One entry per damage counter: a Pokémon listed twice gets 2. */
+  | { kind: "effectDistribute"; picks: string[] }
   | { kind: "effectNumber"; value: number }
   | { kind: "effectConfirm"; yes: boolean }
   | { kind: "effectOption"; index: number };

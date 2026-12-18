@@ -84,6 +84,7 @@ export function actionLabel(a: Action, v: PlayerView): string {
         case "effectConfirm": return c.yes ? "Ya" : "Tidak";
         case "effectOption": return `Pilihan ${c.index + 1}`;
         case "effectChoose": return c.picks.map((u) => cardName(v, u)).join(", ") || "(tidak ada)";
+        case "effectDistribute": return [...new Set(c.picks)].map((u) => `${cardName(v, u)} −${10 * c.picks.filter((x) => x === u).length}`).join(", ") || "(tidak ada)";
       }
     }
   }
