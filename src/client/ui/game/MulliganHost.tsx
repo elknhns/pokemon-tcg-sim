@@ -20,7 +20,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { LogEntry } from "@/client/net/room-client";
 import type { PlayerId, PlayerView } from "@/engine";
 import { CardFace } from "./CardFace";
-import { Riffle } from "./Riffle";
+import { DeckShuffle } from "./Shuffle";
 import { sfx } from "@/client/audio/sfx";
 
 export interface OpeningBatch {
@@ -118,11 +118,10 @@ export function MulliganHost({ batch, v, names, onDealt, onDone }: {
   );
 }
 
-/** Each step of the opening's sound: the hand turning up, going back, the riffle, every card dealt. */
+/** Each step of the opening's sound: the hand turning up, going back, every card dealt (the shuffle's packets sound in DeckShuffle). */
 function segSound(s: Seg, dealt: [number, number]) {
   if (s.phase === "show") sfx("draw");
   else if (s.phase === "gather") sfx("discard");
-  else if (s.phase === "shuffle") sfx("shuffle");
   else if (s.phase === "deal") {
     const n = Math.max(...dealt);
     for (let k = 0; k < 2 * n; k++) if (dealt[k % 2] > k >> 1) sfx("deal", { delay: k * DEAL_STEP * 1000 });
@@ -152,7 +151,7 @@ function Deal({ seg, mine, dealt, me, names }: { seg: Seg; mine: string[][]; dea
   const deck = (p: PlayerId, top: string) => (
     <div className="absolute left-1/2 flex -translate-x-1/2 flex-col items-center gap-2" style={{ top }}>
       <div className="card-back relative aspect-[63/88] rounded-[6%] shadow-[2px_2px_0_#1E2A4C,4px_4px_0_#16203C]" style={{ width: "var(--mw)" }}>
-        {seg.phase === "shuffle" && <Riffle delay={p === me ? 0 : 0.08} />}
+        {seg.phase === "shuffle" && <DeckShuffle delay={p === me ? 0 : 0.08} sound={p === me} />}
       </div>
       <span className="text-xs font-semibold text-[#A7B0C6]">{p === me ? "Deck kamu" : `Deck ${names[p]}`}</span>
     </div>
