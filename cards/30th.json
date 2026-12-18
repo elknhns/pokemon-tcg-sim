@@ -5476,12 +5476,52 @@
     ],
     "retreat": 1
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "devolve Pokémon / put highest Stage evolution card into hand"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "select",
+        "as": "evo",
+        "from": {
+         "pokemon": "oppAll",
+         "filter": {
+          "stage": "Evolution"
+         }
+        }
+       },
+       {
+        "op": "forEach",
+        "in": {
+         "var": "evo"
+        },
+        "as": "t",
+        "do": [
+         {
+          "op": "devolve",
+          "target": {
+           "var": "t"
+          },
+          "to": "hand"
+         }
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: Take every one Evolution Pokémon among your opponent's Pokémon. For each of Evolution Pokémon among your opponent's Pokémon: Devolve that Pokémon: put its highest Stage Evolution card into its owner's hand."
+    ]
+   }
   },
   {
    "id": "30th-070",

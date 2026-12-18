@@ -6430,12 +6430,22 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
+   "status": "drafted",
+   "verdict": "partial",
    "missing": [
     "evolved Pokémon can use attacks of their previous Evolutions"
    ],
-   "source": "llm"
+   "source": "llm",
+   "script": {},
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [
+     "no script for ability Memory Dive"
+    ],
+    "l3": [],
+    "rendered": []
+   }
   },
   {
    "id": "sv05-085",
@@ -10544,12 +10554,60 @@
     ],
     "retreat": 1
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "evolve from deck"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "abilities": [
+     {
+      "name": "Emergency Evolution",
+      "kind": "activated",
+      "cond": {
+       "thisMatches": {
+        "remainingHpLte": 30
+       }
+      },
+      "steps": [
+       {
+        "op": "choose",
+        "as": "e",
+        "from": {
+         "evolutionOf": "this",
+         "zone": "deck",
+         "filter": {
+          "name": [
+           "Unfezant",
+           "Unfezant ex"
+          ]
+         }
+        },
+        "min": 0,
+        "max": 1,
+        "label": "Pilih Unfezant atau Unfezant ex"
+       },
+       {
+        "op": "evolve",
+        "target": "this",
+        "card": {
+         "var": "e"
+        }
+       },
+       {
+        "op": "shuffleDeck"
+       }
+      ]
+     }
+    ]
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Ability Emergency Evolution: Once during your turn, you may use this Ability. Only if this Pokémon has 30 HP or less remaining. Choose up to 1 a card that evolves from this Pokémon (Unfezant or Unfezant ex) from your deck. Put the chosen card that evolves from it onto this Pokémon to evolve it. Shuffle your deck."
+    ]
+   }
   },
   {
    "id": "sv05-134",
@@ -11874,14 +11932,62 @@
     "aceSpec": false,
     "effect": "Search your deck for a card that has no Abilities and evolves from 1 of your Pokémon, and put it onto that Pokémon to evolve it. Then, shuffle your deck. You can use this card on a Pokémon you put down when you were setting up to play or on a Pokémon that was put into play this turn."
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "filter for cards with no Abilities",
-    "evolve from deck onto own Pokemon that evolves from it",
-    "evolve Pokemon put into play this turn"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "trainer": {
+     "steps": [
+      {
+       "op": "choose",
+       "as": "t",
+       "from": {
+        "pokemon": "myAll"
+       },
+       "min": 1,
+       "max": 1,
+       "label": "Pilih Pokémon-mu yang akan berevolusi"
+      },
+      {
+       "op": "choose",
+       "as": "e",
+       "from": {
+        "evolutionOf": {
+         "var": "t"
+        },
+        "zone": "deck",
+        "filter": {
+         "hasAbility": false
+        }
+       },
+       "min": 0,
+       "max": 1,
+       "label": "Pilih kartu tanpa Kemampuan yang berevolusi dari Pokémon itu"
+      },
+      {
+       "op": "evolve",
+       "target": {
+        "var": "t"
+       },
+       "card": {
+        "var": "e"
+       }
+      },
+      {
+       "op": "shuffleDeck"
+      }
+     ]
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Trainer: Choose 1 of your Pokémon. Choose up to 1 a card that evolves from the chosen Pokémon (card that has no Abilities) from your deck. Put the chosen card that evolves from it onto the chosen Pokémon to evolve it. Shuffle your deck."
+    ]
+   }
   },
   {
    "id": "sv05-161",
@@ -11896,12 +12002,27 @@
     "energyType": "Special",
     "effect": "As long as this card is attached to a Pokémon, it provides {C} Energy. Prevent all effects of attacks used by your opponent's Pokémon done to the Pokémon this card is attached to. (Existing effects are not removed. Damage is not an effect.)"
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "Special Energy passive preventing attack effects on attached Pokémon"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "energy": {
+     "modifiers": [
+      {
+       "mod": "preventAttackEffects"
+      }
+     ]
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Energy: The Pokémon this card is attached to: prevent all effects of attacks used by your opponent's Pokémon done to this Pokémon. (Damage is not an effect.)"
+    ]
+   }
   },
   {
    "id": "sv05-162",
@@ -11919,7 +12040,7 @@
    "status": "unsupported",
    "verdict": "unsupported",
    "missing": [
-    "Special Energy providing every type and 2 Energy on Stage 2 Pokémon"
+    "Special Energy provides every type of Energy and 2 Energy at a time when attached to a Stage 2 Pokémon"
    ],
    "source": "llm"
   },

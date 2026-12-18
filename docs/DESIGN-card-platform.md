@@ -398,3 +398,16 @@ Draft ulang 78 kartu (4 drafter Sonnet): 47 full → pack `9fac9e`: **1.551 kart
 
 Puncak backlog berikutnya: Fosil Antik (Item dimainkan sebagai Basic + dibuang kapan saja), "cegah efek serangan *dan Kemampuan*", evolusi dari deck / di giliran pertama, menghitung Pokémon berdasarkan nama serangan (Bug Out, Tympole), Energi Spesial pasif, membagi Energi temuan "sesukamu" ke beberapa Pokémon (Metang, Alolan Exeggutor ex), syarat "Pendukung yang namanya mengandung X" (Team Rocket's Factory, Iron Valiant/Great Tusk).
 
+### 13.15 Status C5 gelombang 5 (2026-12-18) ✅
+
+Evolusi lewat efek dan Energi Spesial:
+
+- **Sumber `evolutionOf { "this" | var, zone: deck | hand, filter? }`**: kartu yang berevolusi dari Pokémon itu (pencarian deck tetap menampilkan seluruh deck, tersortir). **Langkah `evolve { target, card }`**: memasang kartu evolusi lewat efek (memeriksa `evolveFrom`; batasan "bukan giliran pertama / giliran dimainkan" adalah cond milik kartu, bukan dicek engine) — Duosion, Sandshrew, Misdreavus, Reuniclus, Salvatore, Grand Tree (Tahap 1 lalu Tahap 2 pada var yang sama).
+- **Langkah `devolve { target, to: hand | deck }`**: kartu Tahap tertinggi kembali ke pemiliknya; kondisi & efek aktif hilang, sisa damage bisa memingsankan (Archeops, Claydol, Espeon, Espeon ex).
+- **Energi Spesial**: filter in-play `specialEnergy` (true/false/nama kartu); `energy.modifiers` + `energy.holder` = efek pasif pada Pokémon yang dipasangi, ikut `sourcedMods` lewat `energyMods()` (Rocky Fighting, Magnetic Metal, Bubbly Water, Voltaic Lightning, Growing Grass, Spiky). Imunitas dari Energi menyembuhkan kondisi seketika saat dipasang dari tangan.
+- **Cond `prizesCompare: more | fewer | same`** (Rosa's Encouragement) dan **filter `enteredThisTurn`** (Grand Tree: "bukan Basic yang dimainkan giliran ini").
+
+Draft ulang 52 kartu (3 drafter Sonnet): 33 full → pack `4c39e2`: **1.584 kartu** (79% dari 2.004 cetakan Indonesia; sebelumnya 1.551 / 77%). Spot-review: Grand Tree (dikoreksi: tambah `enteredThisTurn: false`), Duosion, Archeops, Espeon ex, Stoutland, Team Rocket's Zapdos, Rocky Fighting / Magnetic Metal Energy cocok.
+
+Puncak backlog berikutnya: Energi Spesial yang menyediakan banyak tipe / 2 Energi (Prism, Legacy, Neo Upper, Team Rocket's), evolusi di giliran pertama lewat Kemampuan (Eevee, Karrablast, Shelmet, Luxio), Fosil Antik, Hadiah tambahan/berkurang saat KO, "Pendukung yang namanya mengandung X".
+

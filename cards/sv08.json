@@ -42,11 +42,47 @@
     "retreat": 1
    },
    "source": "llm",
-   "verdict": "unsupported",
-   "missing": [
-    "evolve this Pokémon from the deck (outside Rare Candy)"
-   ],
-   "status": "unsupported"
+   "verdict": "full",
+   "status": "verified",
+   "script": {
+    "attacks": {
+     "0": {
+      "firstTurn": true,
+      "steps": [
+       {
+        "op": "choose",
+        "as": "e",
+        "from": {
+         "evolutionOf": "this",
+         "zone": "deck"
+        },
+        "min": 0,
+        "max": 1,
+        "label": "Pilih kartu yang berevolusi dari Pokémon ini"
+       },
+       {
+        "op": "evolve",
+        "target": "this",
+        "card": {
+         "var": "e"
+        }
+       },
+       {
+        "op": "shuffleDeck"
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: You can use this attack during your first turn even if you go first. Choose up to 1 a card that evolves from this Pokémon from your deck. Put the chosen card that evolves from it onto this Pokémon to evolve it. Shuffle your deck."
+    ]
+   }
   },
   {
    "id": "sv08-002",
@@ -513,12 +549,69 @@
     "retreat": 1
    },
    "source": "llm",
-   "verdict": "unsupported",
-   "missing": [
-    "evolve a Benched Pokémon from deck",
-    "for each Benched Pokémon search deck for its evolution"
-   ],
-   "status": "unsupported"
+   "verdict": "full",
+   "status": "verified",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "select",
+        "as": "bench",
+        "from": {
+         "pokemon": "myBench"
+        }
+       },
+       {
+        "op": "forEach",
+        "in": {
+         "var": "bench"
+        },
+        "as": "t",
+        "do": [
+         {
+          "op": "choose",
+          "as": "e",
+          "from": {
+           "evolutionOf": {
+            "var": "t"
+           },
+           "zone": "deck"
+          },
+          "min": 0,
+          "max": 1,
+          "label": "Pilih kartu yang berevolusi dari Pokémon ini",
+          "about": {
+           "var": "t"
+          }
+         },
+         {
+          "op": "evolve",
+          "target": {
+           "var": "t"
+          },
+          "card": {
+           "var": "e"
+          }
+         }
+        ]
+       },
+       {
+        "op": "shuffleDeck"
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: Take every one of your Benched Pokémon. For each of your Benched Pokémon: Choose up to 1 a card that evolves from that Pokémon from your deck. Put the chosen card that evolves from it onto that Pokémon to evolve it. Shuffle your deck."
+    ]
+   }
   },
   {
    "id": "sv08-008",
@@ -4997,7 +5090,7 @@
         },
         "min": 0,
         "max": 2,
-        "label": "Pilih hingga 2 Pokémon Petir"
+        "label": "Pilih hingga 2 Pokémon Listrik"
        },
        {
         "op": "move",
@@ -5011,26 +5104,41 @@
         "op": "shuffleDeck"
        }
       ]
+     },
+     "1": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": {
+         "plus": [
+          90,
+          {
+           "ifThen": {
+            "prizesCompare": "more"
+           },
+           "then": 90,
+           "else": 0
+          }
+         ]
+        }
+       }
+      ]
      }
     }
    },
    "source": "llm",
-   "verdict": "partial",
-   "missing": [
-    "compare own Prize cards remaining to opponent's"
-   ],
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Prize Count"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: Choose up to 2 Lightning Pokémon from your deck. Put the chosen Lightning Pokémon into your hand (reveal them). Shuffle your deck."
+     "Attack 1: Choose up to 2 Lightning Pokémon from your deck. Put the chosen Lightning Pokémon into your hand (reveal them). Shuffle your deck.",
+     "Attack 2: This attack does 90 + 90 if you have more Prize cards remaining than your opponent, otherwise 0 damage."
     ]
    },
-   "status": "drafted"
+   "status": "verified"
   },
   {
    "id": "sv08-066",
@@ -7639,6 +7747,30 @@
    },
    "script": {
     "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "choose",
+        "as": "t",
+        "from": {
+         "pokemon": "oppAll",
+         "filter": {
+          "stage": "Evolution"
+         }
+        },
+        "min": 1,
+        "max": 1,
+        "label": "Pilih Pokémon lawan yang sudah berevolusi"
+       },
+       {
+        "op": "devolve",
+        "target": {
+         "var": "t"
+        },
+        "to": "hand"
+       }
+      ]
+     },
      "1": {
       "steps": [
        {
@@ -7655,22 +7787,18 @@
     }
    },
    "source": "llm",
-   "verdict": "partial",
-   "missing": [
-    "devolve opponent's Pokémon, putting its highest Stage card into their hand"
-   ],
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Mystical Eyes"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Attack 1: Choose 1 Evolution Pokémon among your opponent's Pokémon. Devolve the chosen Evolution Pokémon: put its highest Stage Evolution card into its owner's hand.",
      "Attack 2: This attack does 60 damage. Heal 30 damage from this Pokémon."
     ]
    },
-   "status": "drafted"
+   "status": "verified"
   },
   {
    "id": "sv08-096",

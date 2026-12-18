@@ -117,6 +117,8 @@ const SHARED_DEFS: Record<string, JsonSchema> = {
     "evolvedThisTurn?": anyOf(lit(true), str),
     "counters?": int,
     "remainingHpLte?": int,
+    "specialEnergy?": anyOf(bool, str),
+    "enteredThisTurn?": bool,
   }, "Predicate over a card, or over a Pokémon in play (its top card). All given fields must match."),
   CardSource: obj({
     zone: oneOfValues(["hand", "deck", "discard", "deckTop", "deckBottom"]),
@@ -130,6 +132,7 @@ const SHARED_DEFS: Record<string, JsonSchema> = {
     ref("PokemonSource"),
     obj({ attachedTo: anyOf(ref("PokemonScope"), VAR), "energy?": ref("EnergyType"), "special?": bool, "tools?": anyOf(lit(true), lit("also")) },
       "Cards attached to Pokémon: Energy (of a type; special = only Special Energy), or with tools: true the Pokémon Tools, tools: \"also\" = Tools and the Energy that matches."),
+    obj({ evolutionOf: MON_REF, zone: oneOfValues(["deck", "hand"]), "filter?": ref("Filter") }, "Cards in your deck / hand that evolve from that Pokémon."),
     obj({ rareCandyBasic: lit(true) }),
     obj({ rareCandyStage2For: str }),
     VAR,
@@ -145,7 +148,7 @@ type AmountTag =
 type CondTag =
   | "all" | "not" | "prizesLeft" | "benchCount" | "handCount" | "has" | "deckCount" | "inPlay" | "thisIs"
   | "thisMatches" | "thisMovedToActiveTurn" | "thisExtraEnergy" | "koDuringOpponentsLastTurn" | "varNotEmpty"
-  | "heads" | "canRareCandy" | "stadiumInPlay" | "myFirstTurn" | "goingSecond" | "playedThisTurn";
+  | "heads" | "canRareCandy" | "stadiumInPlay" | "myFirstTurn" | "goingSecond" | "playedThisTurn" | "prizesCompare";
 
 // Compile-time completeness: every object Amount/Cond must carry one of the tags above.
 type Uncovered<U, T extends PropertyKey> = Exclude<U, { [K in T]: Record<K, unknown> }[T]>;
@@ -274,6 +277,11 @@ export const CONDS: { [K in CondTag]: Primitive<Tagged<Cond, K>> } = {
     schema: obj({ stadiumInPlay: anyOf(lit(true), ref("Who")) }),
     describe: (c) => (c.stadiumInPlay === true ? "a Stadium is in play" : `a Stadium ${c.stadiumInPlay === "opp" ? "your opponent" : "you"} played is in play`),
     example: { stadiumInPlay: true },
+  },
+  prizesCompare: {
+    schema: obj({ prizesCompare: oneOfValues(["more", "fewer", "same"]) }, "Your Prize cards remaining vs your opponent's: more = you have more remaining."),
+    describe: (c) => (c.prizesCompare === "same" ? "you have the same number of Prize cards remaining as your opponent" : `you have ${c.prizesCompare} Prize cards remaining than your opponent`),
+    example: { prizesCompare: "more" },
   },
   myFirstTurn: { schema: obj({ myFirstTurn: lit(true) }), describe: () => "it is your first turn", example: { myFirstTurn: true } },
   goingSecond: { schema: obj({ goingSecond: lit(true) }), describe: () => "you went second", example: { goingSecond: true } },
@@ -611,6 +619,17 @@ export const STEPS: { [K in Step["op"]]: Primitive<Extract<Step, { op: K }>> } =
     describe: (x, d) => `Put damage counters on ${x.target === "oppActive" ? "your opponent's Active Pokémon" : d.ref(x.target)} until its remaining HP is ${x.hp}`,
     example: { op: "setRemainingHp", target: "oppActive", hp: 10 },
   },
+  evolve: {
+    schema: obj({ op: lit("evolve"), target: MON_REF, card: VAR }, "Evolve the Pokémon with the chosen card (it must evolve from it)."),
+    describe: (x, d) => `Put ${d.ref(x.card)} onto ${d.ref(x.target)} to evolve it`,
+    example: { op: "evolve", target: "this", card: { var: "e" } },
+  },
+  devolve: {
+    schema: obj({ op: lit("devolve"), target: anyOf(lit("this"), lit("oppActive"), VAR), to: oneOfValues(["hand", "deck"]) },
+      "Devolve: put the highest Stage Evolution card of that Pokémon into its owner's hand (or shuffle it into their deck)."),
+    describe: (x, d) => `Devolve ${x.target === "oppActive" ? "your opponent's Active Pokémon" : d.ref(x.target)}: ${x.to === "hand" ? "put" : "shuffle"} its highest Stage Evolution card ${x.to === "hand" ? "into its owner's hand" : "into its owner's deck"}`,
+    example: { op: "devolve", target: "oppActive", to: "hand" },
+  },
   evolveSkip: {
     schema: obj({ op: lit("evolveSkip"), basic: VAR, stage2: VAR }),
     describe: (x, d) => `Evolve ${d.ref(x.basic)} into ${d.ref(x.stage2)}, skipping the Stage 1`,
@@ -697,6 +716,11 @@ function describeFilter(f: Filter | undefined, noun = "card"): string {
   if (f.hasAbility === true) post.push("that has an Ability");
   if (f.hasAbility === false) post.push("that has no Abilities");
   if (f.counters !== undefined) post.push(`that has exactly ${f.counters} damage counters on it`);
+  if (f.enteredThisTurn === true) post.push("that was put into play during this turn");
+  if (f.enteredThisTurn === false) post.push("that wasn't put into play during this turn");
+  if (f.specialEnergy === true) post.push("that has any Special Energy attached");
+  if (f.specialEnergy === false) post.push("with no Special Energy attached");
+  if (typeof f.specialEnergy === "string") post.push(`that has ${f.specialEnergy} attached`);
   if (f.remainingHpLte !== undefined) post.push(`that has ${f.remainingHpLte} HP or less remaining`);
   if (f.hasTool === true) post.push("that has a Pokémon Tool attached");
   if (f.hasTool === false) post.push("with no Pokémon Tool attached");
@@ -713,6 +737,7 @@ function attachedNoun(src: Extract<Source, { attachedTo: unknown }>): string {
 /** Short noun for what a choice picks ("Basic Lightning Energy", "Benched Pokémon"), for later references. */
 function nounOf(src: Source, d: Describer): string {
   if ("var" in src) return d.ref(src).replace(/^the chosen /, "");
+  if ("evolutionOf" in src) return "card that evolves from it";
   if ("zone" in src) return describeFilter(src.filter, "card");
   if ("pokemon" in src) return src.filter ? describeFilter(src.filter, "Pokémon") : SCOPE_TEXT[src.pokemon].replace(/^(your opponent's|your) /, "");
   if ("attachedTo" in src) return attachedNoun(src);
@@ -721,6 +746,7 @@ function nounOf(src: Source, d: Describer): string {
 
 function describeSource(src: Source, d: Describer): string {
   if ("var" in src) return d.ref(src);
+  if ("evolutionOf" in src) return `a card that evolves from ${d.ref(src.evolutionOf)}${src.filter ? ` (${describeFilter(src.filter)})` : ""} from your ${src.zone}`;
   if ("zone" in src) {
     const what = describeFilter(src.filter);
     const w = whose(src.who);
@@ -828,6 +854,11 @@ export function describeScript(sc: CardScript): string[] {
     if (act) mods.push(`Once during each player's turn, that player may use this card${act.cond ? ` if ${d.cond(act.cond)}` : ""}: ${d.steps(act.steps)}`);
     out.push(`Stadium: ${mods.join(" ")}`);
   }
+  if (sc.energy?.modifiers) {
+    const d = newDescriber();
+    const who = sc.energy.holder ? `The ${describeFilter(sc.energy.holder, "Pokémon")} this card is attached to` : "The Pokémon this card is attached to";
+    out.push(`Energy: ${who}: ${sc.energy.modifiers.map((m) => sentence((MODIFIERS[m.mod] as Primitive<Modifier>).describe(m, d))).join(" ")}`);
+  }
   if (sc.energy?.onAttachFromHand) {
     const d = newDescriber();
     const on = sc.energy.onAttachFromHand;
@@ -879,7 +910,11 @@ export function cardScriptSchema(): JsonSchema {
           }, "Runs when it happens to the Pokémon this Tool is attached to (vars: attacker). discard = then discard this Tool.")),
           "attacks?": { type: "object", description: "Index of the attack printed on this Tool (\"0\") → { steps }: the Pokémon it's attached to can use it." },
         }, "Pokémon Tool. holder = it only works while attached to a Pokémon matching this filter."),
-        "energy?": obj({ "onAttachFromHand?": obj({ "if?": ref("Filter"), steps: arr(ref("Step")) }) }),
+        "energy?": obj({
+          "onAttachFromHand?": obj({ "if?": ref("Filter"), steps: arr(ref("Step")) }),
+          "modifiers?": arr(ref("Modifier")),
+          "holder?": ref("Filter"),
+        }, "Special Energy. modifiers apply to the Pokémon it's attached to (only while it matches holder)."),
         "stadium?": obj({
           "modifiers?": arr(obj({ "to?": ref("Filter"), mod: ref("Modifier") })),
           "activated?": obj({ "cond?": ref("Cond"), steps: arr(ref("Step")) }),

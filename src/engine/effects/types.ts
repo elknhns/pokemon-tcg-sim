@@ -51,6 +51,10 @@ export interface Filter {
   counters?: number;
   /** In-play only: its remaining HP is this much or less. */
   remainingHpLte?: number;
+  /** In-play only: has any Special Energy attached (true), none (false), or one with this English name. */
+  specialEnergy?: boolean | string;
+  /** In-play only: put into play during this turn (true), or not (false). */
+  enteredThisTurn?: boolean;
 }
 
 // -------------------------------------------------------------- selectors
@@ -84,10 +88,17 @@ export interface AttachedSource {
   tools?: true | "also";
 }
 
+/** Cards in your deck / hand that evolve from that Pokémon ("search your deck for a card that evolves from this Pokémon"). */
+export interface EvolutionSource {
+  evolutionOf: "this" | { var: string };
+  zone: "deck" | "hand";
+  filter?: Filter;
+}
+
 /** Rare Candy: your Basics that a Stage 2 in hand can skip-evolve; then the Stage 2 cards for the chosen Basic. */
 export type RareCandySource = { rareCandyBasic: true } | { rareCandyStage2For: string };
 
-export type Source = CardSource | PokemonSource | AttachedSource | RareCandySource | { var: string };
+export type Source = CardSource | PokemonSource | AttachedSource | EvolutionSource | RareCandySource | { var: string };
 
 // ---------------------------------------------------------------- amounts
 
@@ -137,6 +148,8 @@ export type Cond =
   | { canRareCandy: true }
   /** A Stadium is in play (true), or one that `self` / `opp` played. */
   | { stadiumInPlay: true | Who }
+  /** Your Prize cards remaining compared with your opponent's: "more" = you have more left (you're behind). */
+  | { prizesCompare: "more" | "fewer" | "same" }
   /** It is your first turn (the effect's owner). */
   | { myFirstTurn: true }
   /** You went second this game. */
@@ -210,6 +223,13 @@ export type Step =
    * shuffle them into its owner's deck. A missing Active is replaced after the effect.
    */
   | { op: "returnPokemon"; target: "this" | { var: string }; to: "hand" | "deck" }
+  /**
+   * Evolve the Pokémon with the chosen card (from deck or hand) by an effect: the card must evolve from it.
+   * The usual "not on your first turn / the turn it was played" limits are the card's own conds, not checked here.
+   */
+  | { op: "evolve"; target: "this" | { var: string }; card: { var: string } }
+  /** Devolve: the highest Stage card of an evolved Pokémon goes to its owner's hand (or is shuffled into the deck). */
+  | { op: "devolve"; target: "this" | "oppActive" | { var: string }; to: "hand" | "deck" }
   /** "Knock Out" a Pokémon outright (its damage becomes its HP); Prizes as usual. */
   | { op: "knockOut"; target: "this" | "oppActive" | { var: string } }
   /** "Put damage counters on it until its remaining HP is N" (never removes counters). */
@@ -365,7 +385,11 @@ export interface CardScript {
    */
   tool?: { holder?: Filter; modifiers?: Modifier[]; triggers?: ToolTrigger[]; attacks?: Record<number, AttackDef> };
   /** Special Energy: runs when attached from hand by the once-per-turn attachment. */
-  energy?: { onAttachFromHand?: { if?: Filter; steps: Step[] } };
+  /**
+   * Special Energy: `onAttachFromHand` steps, and `modifiers` that apply to the Pokémon it's attached to
+   * (only while that Pokémon matches `holder`).
+   */
+  energy?: { onAttachFromHand?: { if?: Filter; steps: Step[] }; modifiers?: Modifier[]; holder?: Filter };
   /** Stadium: continuous effects while in play, and an optional "once during each player's turn" effect. */
   stadium?: StadiumScript;
 }

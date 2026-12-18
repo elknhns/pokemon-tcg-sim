@@ -3250,25 +3250,64 @@
     ],
     "retreat": 2
    },
-   "status": "drafted",
-   "verdict": "partial",
-   "missing": [
-    "evolve this Pokémon from hand via an Ability, then place damage counters on it",
-    "can't use Ability during first turn when evolving"
-   ],
+   "status": "verified",
+   "verdict": "full",
    "source": "llm",
    "script": {
+    "abilities": [
+     {
+      "name": "Spiteful Evolution",
+      "kind": "activated",
+      "cond": {
+       "not": {
+        "myFirstTurn": true
+       }
+      },
+      "steps": [
+       {
+        "op": "choose",
+        "as": "e",
+        "from": {
+         "evolutionOf": "this",
+         "zone": "hand"
+        },
+        "min": 0,
+        "max": 1,
+        "label": "Pilih kartu evolusi dari tanganmu"
+       },
+       {
+        "op": "if",
+        "cond": {
+         "varNotEmpty": "e"
+        },
+        "then": [
+         {
+          "op": "evolve",
+          "target": "this",
+          "card": {
+           "var": "e"
+          }
+         },
+         {
+          "op": "placeCounters",
+          "target": "this",
+          "n": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
     "attacks": {}
    },
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"2\" from the text is not in the render",
-     "no script for ability Spiteful Evolution"
-    ],
+    "l2": [],
     "l3": [],
-    "rendered": []
+    "rendered": [
+     "Ability Spiteful Evolution: Once during your turn, you may use this Ability. Only if not (it is your first turn). Choose up to 1 a card that evolves from this Pokémon from your hand. If there is at least 1 of the chosen card that evolves from it: Put the chosen card that evolves from it onto this Pokémon to evolve it. Put 2 damage counters on this Pokémon."
+    ]
    }
   },
   {
@@ -3955,7 +3994,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -3963,15 +4002,30 @@
        {
         "op": "mainDamage",
         "amount": 50
+       },
+       {
+        "op": "if",
+        "cond": {
+         "has": {
+          "pokemon": "oppActive",
+          "filter": {
+           "stage": "Evolution"
+          }
+         }
+        },
+        "then": [
+         {
+          "op": "devolve",
+          "target": "oppActive",
+          "to": "hand"
+         }
+        ]
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "devolve opponent's Pokémon, returning highest Evolution card to hand"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -3979,7 +4033,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 50 damage."
+     "Attack 1: This attack does 50 damage. If there is at least 1 Evolution Pokémon among your opponent's Active Pokémon: Devolve your opponent's Active Pokémon: put its highest Stage Evolution card into its owner's hand."
     ]
    }
   },
@@ -5207,7 +5261,20 @@
       "steps": [
        {
         "op": "mainDamage",
-        "amount": 70
+        "amount": {
+         "plus": [
+          70,
+          {
+           "ifThen": {
+            "thisMatches": {
+             "specialEnergy": true
+            }
+           },
+           "then": 70,
+           "else": 0
+          }
+         ]
+        }
        }
       ]
      }
@@ -5215,8 +5282,7 @@
    },
    "verdict": "partial",
    "missing": [
-    "trigger when this Pokémon is discarded from deck by opponent's effect",
-    "check this Pokémon has Special Energy attached"
+    "trigger when this Pokémon is discarded from the deck by an opponent's effect, discarding top cards of the opponent's deck"
    ],
    "source": "llm",
    "verify": {
@@ -5229,7 +5295,7 @@
     ],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 70 damage."
+     "Attack 1: This attack does 70 + 70 if this Pokémon has any Special Energy attached, otherwise 0 damage."
     ]
    }
   },
@@ -6467,12 +6533,30 @@
     "energyType": "Special",
     "effect": "As long as this card is attached to a Pokémon, it provides {W} Energy. The {W} Pokémon this card is attached to recovers from all Special Conditions and can't be affected by any Special Conditions."
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "Special Energy continuous modifier: cure and immunity to Special Conditions"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "energy": {
+     "holder": {
+      "type": "Water"
+     },
+     "modifiers": [
+      {
+       "mod": "immuneConditions"
+      }
+     ]
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Energy: The Water Pokémon this card is attached to: this Pokémon can't be affected by any Special Conditions."
+    ]
+   }
   },
   {
    "id": "me04-085",
@@ -6487,12 +6571,31 @@
     "energyType": "Special",
     "effect": "As long as this card is attached to a Pokémon, it provides {M} Energy. The {M} Pokémon this card is attached to has no Retreat Cost."
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "Special Energy continuous modifier: no Retreat Cost"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "energy": {
+     "holder": {
+      "type": "Metal"
+     },
+     "modifiers": [
+      {
+       "mod": "retreatZero",
+       "scope": "self"
+      }
+     ]
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Energy: The Metal Pokémon this card is attached to: this Pokémon has no Retreat Cost."
+    ]
+   }
   },
   {
    "id": "me04-086",
@@ -6510,7 +6613,7 @@
    "status": "unsupported",
    "verdict": "unsupported",
    "missing": [
-    "Special Energy returns to hand when discarded by attached Pokémon's attack"
+    "Special Energy returns to hand when discarded by an attack of the Pokémon it is attached to"
    ],
    "source": "llm"
   },

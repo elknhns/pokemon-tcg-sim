@@ -10,7 +10,7 @@ import {
 } from "./core";
 import { optionsFor, pushFrame } from "./effects/interpreter";
 import { missingRequiredChoice } from "./effects/playability";
-import { abilityDefs, cantRetreatReason, evalCond, itemLockReason, matchMon, retreatCost, scriptOf, stadiumOf, suppressedBy } from "./effects/query";
+import { abilityDefs, cantRetreatReason, evalCond, immuneTo, itemLockReason, matchMon, retreatCost, scriptOf, stadiumOf, suppressedBy } from "./effects/query";
 import { fireTriggers } from "./effects/triggers";
 import type { AbilityDef, Step } from "./effects/types";
 import { other, type GameState, type InPlay, type PlayerId } from "./types";
@@ -72,6 +72,11 @@ export function attachEnergy(ctx: Ctx, p: PlayerId, uid: string, targetId: strin
   target.energy.push(uid);
   s.flags.energyAttached = true;
   ctx.ev.push({ t: "attach", player: p, card: uid, target: targetId });
+  // A Special Energy that makes its Pokémon immune ("recovers from all Special Conditions"): at once.
+  for (const c of target.conditions.filter((x) => immuneTo(s, target, x))) {
+    target.conditions = target.conditions.filter((x) => x !== c);
+    ctx.ev.push({ t: "condition", target: target.id, condition: c, removed: true });
+  }
   const trigger = scriptOf(s.cards[uid].key)?.energy?.onAttachFromHand;
   if (trigger && (!trigger.if || matchMon(s, target, trigger.if))) {
     pushFrame(ctx, { player: p, kind: "energy", source: uid, thisId: target.id, steps: trigger.steps });

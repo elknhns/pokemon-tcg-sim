@@ -9097,14 +9097,106 @@
     "aceSpec": true,
     "effect": "Once during each player's turn, that player may search their deck for a Stage 1 Pokémon that evolves from 1 of their Basic Pokémon and put it onto that Pokémon to evolve it. If that Pokémon was evolved in this way, that player may search their deck for a Stage 2 Pokémon that evolves from that Pokémon and put it onto that Pokémon to evolve it. Then, that player shuffles their deck. (Players can't evolve a Basic Pokémon during their first turn or a Basic Pokémon that was put into play this turn.)"
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "evolve a Basic Pokémon with a Stage 1 from deck",
-    "chained Stage 2 evolve from deck",
-    "Stadium activated by both players with deck search evolve"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "stadium": {
+     "activated": {
+      "cond": {
+       "not": {
+        "myFirstTurn": true
+       }
+      },
+      "steps": [
+       {
+        "op": "choose",
+        "as": "b",
+        "from": {
+         "pokemon": "myAll",
+         "filter": {
+          "stage": "Basic",
+          "enteredThisTurn": false
+         }
+        },
+        "min": 1,
+        "max": 1,
+        "label": "Pilih Pokémon Dasar yang akan berevolusi"
+       },
+       {
+        "op": "choose",
+        "as": "s1",
+        "from": {
+         "evolutionOf": {
+          "var": "b"
+         },
+         "zone": "deck",
+         "filter": {
+          "stage": "Stage1"
+         }
+        },
+        "min": 0,
+        "max": 1,
+        "label": "Pilih Pokémon Tahap 1"
+       },
+       {
+        "op": "evolve",
+        "target": {
+         "var": "b"
+        },
+        "card": {
+         "var": "s1"
+        }
+       },
+       {
+        "op": "if",
+        "cond": {
+         "varNotEmpty": "s1"
+        },
+        "then": [
+         {
+          "op": "choose",
+          "as": "s2",
+          "from": {
+           "evolutionOf": {
+            "var": "b"
+           },
+           "zone": "deck",
+           "filter": {
+            "stage": "Stage2"
+           }
+          },
+          "min": 0,
+          "max": 1,
+          "label": "Pilih Pokémon Tahap 2"
+         },
+         {
+          "op": "evolve",
+          "target": {
+           "var": "b"
+          },
+          "card": {
+           "var": "s2"
+          }
+         }
+        ]
+       },
+       {
+        "op": "shuffleDeck"
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Stadium: Once during each player's turn, that player may use this card if not (it is your first turn): Choose 1 Basic Pokémon that wasn't put into play during this turn among your Pokémon. Choose up to 1 a card that evolves from the chosen Basic Pokémon that wasn't put into play during this turn (Stage 1 Pokémon) from your deck. Put the chosen card that evolves from it onto the chosen Basic Pokémon that wasn't put into play during this turn to evolve it. If there is at least 1 of the chosen card that evolves from it: Choose up to 1 a card that evolves from the chosen Basic Pokémon that wasn't put into play during this turn (Stage 2 Pokémon) from your deck. Put the chosen card that evolves from it onto the chosen Basic Pokémon that wasn't put into play during this turn to evolve it. Shuffle your deck."
+    ]
+   }
   },
   {
    "id": "sv07-137",

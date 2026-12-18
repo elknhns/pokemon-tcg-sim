@@ -5188,7 +5188,7 @@
      "Tera"
     ]
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -5199,7 +5199,7 @@
        },
        {
         "op": "choose",
-        "as": "c",
+        "as": "r",
         "from": {
          "zone": "hand",
          "who": "opp"
@@ -5212,28 +5212,55 @@
        {
         "op": "move",
         "cards": {
-         "var": "c"
+         "var": "r"
         },
-        "to": "discard"
+        "to": "discard",
+        "who": "opp"
+       }
+      ]
+     },
+     "1": {
+      "steps": [
+       {
+        "op": "select",
+        "as": "ev",
+        "from": {
+         "pokemon": "oppAll",
+         "filter": {
+          "stage": "Evolution"
+         }
+        }
+       },
+       {
+        "op": "forEach",
+        "in": {
+         "var": "ev"
+        },
+        "as": "t",
+        "do": [
+         {
+          "op": "devolve",
+          "target": {
+           "var": "t"
+          },
+          "to": "deck"
+         }
+        ]
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "devolve opponent's evolved Pokémon, shuffling the Evolution card into deck"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Amazez"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 160 damage. Choose 1 at random cards from your opponent's hand. Discard the randomly chosen cards."
+     "Attack 1: This attack does 160 damage. Choose 1 at random cards from your opponent's hand. Discard the randomly chosen cards.",
+     "Attack 2: Take every one Evolution Pokémon among your opponent's Pokémon. For each of Evolution Pokémon among your opponent's Pokémon: Devolve that Pokémon: shuffle its highest Stage Evolution card into its owner's deck."
     ]
    }
   },

@@ -1910,7 +1910,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -1933,24 +1933,39 @@
         }
        }
       ]
+     },
+     "1": {
+      "steps": [
+       {
+        "op": "if",
+        "cond": {
+         "thisMatches": {
+          "specialEnergy": "Voltaic Lightning Energy"
+         }
+        },
+        "then": [
+         {
+          "op": "mainDamage",
+          "amount": 260
+         }
+        ]
+       }
+      ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "check a specific named Special Energy (Voltaic Lightning Energy) attached to this Pokémon"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
     "l2": [
-     "text mentions Bench, render doesn't",
-     "no script for attack Giga Railgun"
+     "text mentions Bench, render doesn't"
     ],
     "l3": [],
     "rendered": [
-     "Attack 1: Choose 1 of your opponent's Pokémon. This attack does 50 damage to the chosen Pokémon."
+     "Attack 1: Choose 1 of your opponent's Pokémon. This attack does 50 damage to the chosen Pokémon.",
+     "Attack 2: If this Pokémon has Voltaic Lightning Energy attached: This attack does 260 damage."
     ]
    }
   },
@@ -3855,12 +3870,48 @@
     ],
     "retreat": 2
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "filter Pokémon that have any Special Energy attached"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "choose",
+        "as": "t",
+        "from": {
+         "pokemon": "oppAll",
+         "filter": {
+          "specialEnergy": true
+         }
+        },
+        "min": 1,
+        "max": 1,
+        "label": "Pilih Pokémon lawan dengan Energi Spesial"
+       },
+       {
+        "op": "mainDamage",
+        "amount": 70,
+        "target": {
+         "var": "t"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [
+     "text mentions Bench, render doesn't"
+    ],
+    "l3": [],
+    "rendered": [
+     "Attack 1: Choose 1 Pokémon that has any Special Energy attached among your opponent's Pokémon. This attack does 70 damage to the chosen Pokémon that has any Special Energy attached."
+    ]
+   }
   },
   {
    "id": "me05-051",
@@ -6173,7 +6224,7 @@
    "status": "unsupported",
    "verdict": "unsupported",
    "missing": [
-    "Special Energy continuous modifier: prevent damage to attached Pokémon while on Bench"
+    "prevent all damage to the attached Pokémon only while it is on the Bench"
    ],
    "source": "llm"
   },
@@ -6190,12 +6241,31 @@
     "energyType": "Special",
     "effect": "As long as this card is attached to a Pokémon, it provides {L} Energy. Attacks used by the {L} Pokémon this card is attached to do 20 more damage to your opponent's Active Pokémon (before applying Weakness and Resistance)."
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "Special Energy continuous modifier: damage boost for attached Pokémon"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "energy": {
+     "holder": {
+      "type": "Lightning"
+     },
+     "modifiers": [
+      {
+       "mod": "damageDealt",
+       "amount": 20
+      }
+     ]
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Energy: The Lightning Pokémon this card is attached to: this Pokémon's attacks do 20 more damage to your opponent's Active Pokémon (before applying Weakness and Resistance)."
+    ]
+   }
   },
   {
    "id": "me05-085",
