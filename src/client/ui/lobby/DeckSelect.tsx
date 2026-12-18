@@ -41,7 +41,7 @@ export function DeckSelect({ snap, client, code }: { snap: RoomSnapshot; client:
     setPickedAt(snap.error?.at ?? 0); // a refusal is an error newer than this one
     if (isCustom(id)) {
       const d = mine.find((x) => `custom:${x.id}` === id)!;
-      client.send({ t: "pickDeck", deck: "custom", list: { name: d.name, cards: d.cards } });
+      client.send({ t: "pickDeck", deck: "custom", list: { name: d.name, cards: d.cards, cover: d.cover, coin: d.coin } });
     } else client.send({ t: "pickDeck", deck: id });
   };
   // The server refused the list (not legal with its cards): show the server's pick again.

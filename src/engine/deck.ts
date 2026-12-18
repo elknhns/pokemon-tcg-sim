@@ -9,6 +9,20 @@ import type { CardData, DeckId, EnergyType } from "@/data/card-data";
 export interface DeckList {
   name: string;
   cards: { key: string; qty: number }[];
+  /** The card shown for the deck (VS screen, coin toss): a key in `cards`. Default: its first Pokémon (coverOf). */
+  cover?: string;
+  /** The heads side of the deck's coin. Default: the official deck whose look it borrows. */
+  coin?: CoinId;
+}
+
+/** Heads designs a custom deck can pick: the four official decks' coins, its cover card, or an emblem. */
+export const COIN_IDS = ["charizard", "gardevoir", "sharpedo", "dragonite", "cover", "star", "crown", "bolt", "leaf"] as const;
+export type CoinId = (typeof COIN_IDS)[number];
+
+/** The card a deck is shown by: its chosen cover while that card is still in it, else its first Pokémon, else its first card. */
+export function coverOf(list: DeckList, isPokemon: (key: string) => boolean): string | undefined {
+  if (list.cover && list.cards.some((e) => e.key === list.cover)) return list.cover;
+  return (list.cards.find((e) => isPokemon(e.key)) ?? list.cards[0])?.key;
 }
 
 /** A deck a game is built from: one of the official lists, or a custom one with keys the catalog knows. */
@@ -83,7 +97,7 @@ export function lookFor(entries: { card: CardData; qty: number }[]): DeckId {
 /** A list from the network, cleaned up: a trimmed name, whole positive copies, keys merged. Null when it isn't one. */
 export function cleanDeckList(raw: unknown): DeckList | null {
   if (!raw || typeof raw !== "object") return null;
-  const o = raw as { name?: unknown; cards?: unknown };
+  const o = raw as { name?: unknown; cards?: unknown; cover?: unknown; coin?: unknown };
   if (!Array.isArray(o.cards) || o.cards.length > DECK_SIZE) return null;
   const qty = new Map<string, number>();
   for (const e of o.cards as { key?: unknown; qty?: unknown }[]) {
@@ -91,5 +105,7 @@ export function cleanDeckList(raw: unknown): DeckList | null {
     qty.set(e.key, (qty.get(e.key) ?? 0) + (e.qty as number));
   }
   const name = typeof o.name === "string" ? o.name.trim().replace(/\s+/g, " ").slice(0, DECK_NAME_MAX) : "";
-  return { name: name || "Deck saya", cards: [...qty].map(([key, n]) => ({ key, qty: n })) };
+  const cover = typeof o.cover === "string" && qty.has(o.cover) ? o.cover : undefined;
+  const coin = COIN_IDS.find((c) => c === o.coin);
+  return { name: name || "Deck saya", cards: [...qty].map(([key, n]) => ({ key, qty: n })), ...(cover ? { cover } : {}), ...(coin ? { coin } : {}) };
 }

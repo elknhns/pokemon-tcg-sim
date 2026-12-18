@@ -1,8 +1,9 @@
 /** The account store on Cloudflare D1 (schema: party/migrations). */
+import { cleanDeckList } from "@/engine/deck";
 import type { AccountStore, DeckRecord, User } from "@/server/accounts";
 
 type UserRow = { id: string; username: string; username_key: string; password_hash: string; created_at: number };
-type DeckRow = { id: string; name: string; cards: string; updated_at: number; deleted: number };
+type DeckRow = { id: string; name: string; cards: string; cover: string | null; coin: string | null; updated_at: number; deleted: number };
 
 const toUser = (r: UserRow): User => ({ id: r.id, username: r.username, key: r.username_key, passwordHash: r.password_hash, createdAt: r.created_at });
 
@@ -42,11 +43,11 @@ export class D1AccountStore implements AccountStore {
 
   async decks(userId: string): Promise<DeckRecord[]> {
     const { results } = await this.db.prepare(
-      "SELECT id, name, cards, updated_at, deleted FROM decks WHERE user_id = ? ORDER BY updated_at DESC",
+      "SELECT id, name, cards, cover, coin, updated_at, deleted FROM decks WHERE user_id = ? ORDER BY updated_at DESC",
     ).bind(userId).all<DeckRow>();
     return results.map((r) => r.deleted
       ? { id: r.id, updatedAt: r.updated_at, deleted: true as const, name: "", cards: [] }
-      : { id: r.id, updatedAt: r.updated_at, name: r.name, cards: JSON.parse(r.cards) });
+      : { id: r.id, updatedAt: r.updated_at, ...cleanDeckList({ name: r.name, cards: JSON.parse(r.cards), cover: r.cover, coin: r.coin })! });
   }
 
   async loginFailures(key: string, since: number) {
@@ -68,10 +69,11 @@ export class D1AccountStore implements AccountStore {
   async mergeDecks(userId: string, decks: DeckRecord[]) {
     if (!decks.length) return;
     const stmt = this.db.prepare(
-      `INSERT INTO decks (user_id, id, name, cards, updated_at, deleted) VALUES (?, ?, ?, ?, ?, ?)
-       ON CONFLICT (user_id, id) DO UPDATE SET name = excluded.name, cards = excluded.cards, updated_at = excluded.updated_at, deleted = excluded.deleted
+      `INSERT INTO decks (user_id, id, name, cards, cover, coin, updated_at, deleted) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT (user_id, id) DO UPDATE SET name = excluded.name, cards = excluded.cards, cover = excluded.cover, coin = excluded.coin,
+         updated_at = excluded.updated_at, deleted = excluded.deleted
        WHERE excluded.updated_at > decks.updated_at`,
     );
-    await this.db.batch(decks.map((d) => stmt.bind(userId, d.id, d.name, JSON.stringify(d.cards), d.updatedAt, d.deleted ? 1 : 0)));
+    await this.db.batch(decks.map((d) => stmt.bind(userId, d.id, d.name, JSON.stringify(d.cards), d.cover ?? null, d.coin ?? null, d.updatedAt, d.deleted ? 1 : 0)));
   }
 }

@@ -10,10 +10,9 @@ import { idName } from "../card-text";
 import { motion, useReducedMotion } from "motion/react";
 import { useEffect, useMemo, useState } from "react";
 import type { LogEntry } from "@/client/net/room-client";
-import type { DeckId } from "@/data/card-data";
 import type { PlayerId, PlayerView } from "@/engine";
 import { CoinBack, CoinFace } from "../lobby/CoinFace";
-import { DECK_META } from "../lobby/deck-meta";
+import type { CoinConfig } from "@/data/decklists";
 import { sfx } from "@/client/audio/sfx";
 
 const STEP = 0.5; // s between coins
@@ -26,7 +25,7 @@ export const tossMs = (n: number) => ((n - 1) * STEP + FLIP) * 1000 + HOLD_MS;
 const WHY: Record<string, string> = { confusion: "cek Bingung", burn: "cek Terbakar", sleep: "cek Tertidur" };
 
 /** `wait`: the update whose coins these may be is still playing its attack call; nothing starts until it's false. */
-export function CoinTossHost({ v, log, names, decks, wait = -1 }: { v: PlayerView; log: LogEntry[]; names: [string, string]; decks: [DeckId | null, DeckId | null]; wait?: number }) {
+export function CoinTossHost({ v, log, names, coins, wait = -1 }: { v: PlayerView; log: LogEntry[]; names: [string, string]; coins: [CoinConfig, CoinConfig]; wait?: number }) {
   const toss = useMemo(() => {
     let last = -1;
     log.forEach(({ e }, i) => { if (e.t === "coin" && e.reason !== "firstPlayer") last = i; });
@@ -73,8 +72,7 @@ export function CoinTossHost({ v, log, names, decks, wait = -1 }: { v: PlayerVie
   const landed = reduce ? toss.flips.length : count.at === toss.at ? count.n : 0;
   const heads = toss.flips.slice(0, landed).filter(Boolean).length;
   const tails = landed - heads;
-  const deck = decks[toss.player];
-  const coin = DECK_META[deck ?? "charizard"].coin;
+  const coin = coins[toss.player];
   const inAir = reduce ? toss.flips.length : thrown.at === toss.at ? thrown.n : 0;
   // One size for every toss: a size picked by the count would tell it too (and "flip until tails" may stop at one).
   const size = 56;

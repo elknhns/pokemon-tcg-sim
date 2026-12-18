@@ -30,6 +30,8 @@ export interface CoinConfig {
   rim: string;
   /** Point in the art (0..1) that becomes the coin's centre, and zoom factor. */
   focus: { x: number; y: number; zoom: number };
+  /** The art's height over its width when it isn't square (a card: 88/63). */
+  ratio?: number;
 }
 
 export interface Decklist {

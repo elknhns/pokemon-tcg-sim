@@ -22,7 +22,8 @@ import { cry } from "@/client/audio/cries";
 
 type Box = { x: number; y: number; w: number; h: number };
 /** "played": a Trainer shown on the field while it resolves (it's already in the discard pile in the view). */
-type Loc = { z: "hand" } | { z: "trash"; p: PlayerId } | { z: "played" } | { z: "mon"; id: string; part: "stack" | "energy" | "tool" };
+/** "stadium": the Stadium in play, on the middle line. */
+type Loc = { z: "hand" } | { z: "trash"; p: PlayerId } | { z: "played" } | { z: "stadium" } | { z: "mon"; id: string; part: "stack" | "energy" | "tool" };
 
 const MS = 480;
 /** Card height / width. */
@@ -32,10 +33,10 @@ const STAGGER = 70;
 export const SHUFFLE_MS = 1600;
 /** How long `n` cards take to fly, one after another. */
 export const legMs = (n: number) => (n ? MS + (n - 1) * STAGGER : 0);
-const ANCHORS = "[data-card],[data-trash],[data-mon],[data-deck],[data-prize],[data-hand-anchor],[data-played]";
+const ANCHORS = "[data-card],[data-trash],[data-mon],[data-deck],[data-prize],[data-hand-anchor],[data-played],[data-stadium]";
 
 const ownerOf = (uid: string): PlayerId => (Number(/^\D*(\d)/.exec(uid)?.[1] ?? 0) === 1 ? 1 : 0);
-const locKey = (l: Loc | undefined) => (!l ? "" : l.z === "hand" || l.z === "played" ? l.z : l.z === "trash" ? `trash:${l.p}` : `mon:${l.id}:${l.part}`);
+const locKey = (l: Loc | undefined) => (!l ? "" : l.z === "hand" || l.z === "played" || l.z === "stadium" ? l.z : l.z === "trash" ? `trash:${l.p}` : `mon:${l.id}:${l.part}`);
 
 /** Where every card this player can see currently is. */
 function locate(v: PlayerView, played: string | null): Map<string, Loc> {
@@ -51,6 +52,7 @@ function locate(v: PlayerView, played: string | null): Map<string, Loc> {
     }
   });
   if (played && out.has(played)) out.set(played, { z: "played" });
+  if (v.stadium) out.set(v.stadium, { z: "stadium" });
   return out;
 }
 
@@ -63,6 +65,7 @@ function anchorKey(el: HTMLElement): string | null {
   if (d.prize) return `prize:${d.prize}`;
   if (d.handAnchor) return `hand:${d.handAnchor}`;
   if (d.played) return `played:${d.played}`;
+  if (d.stadium) return `stadium:${d.stadium}`;
   return null;
 }
 
@@ -466,6 +469,7 @@ function plan(
     else if (a.z === "hand") from = old.get(`card:${u}`) ?? (b?.z === "hand" ? undefined : handStrip(me));
     else if (a.z === "trash") from = old.get(`trash:${a.p}`);
     else if (a.z === "played") from = old.get(`played:${u}`);
+    else if (a.z === "stadium") from = old.get(`stadium:${u}`);
     else {
       const m = old.get(`mon:${a.id}`);
       from = m && part(m, a);
@@ -484,6 +488,10 @@ function plan(
     else if (b.z === "played") {
       // Shown on the field once it lands there.
       hide = document.querySelector<HTMLElement>(`[data-played="${u}"]`);
+      to = box(hide);
+    } else if (b.z === "stadium") {
+      // A Stadium stays in play on the middle line: shown once it lands there.
+      hide = document.querySelector<HTMLElement>(`[data-stadium="${u}"]`);
       to = box(hide);
     }
     else if (b.part !== "stack") {
@@ -504,7 +512,7 @@ function plan(
     if (!to) continue;
     // Timed by the events when it's part of a sequence; otherwise with the rest, staggered.
     const at = toDeckAt.get(u) ?? drawAt.get(u) ?? n++ * STAGGER;
-    const sound: SfxName = fromPrize.has(u) ? "prize" : !b ? "deal" : b.z === "hand" ? "draw" : b.z === "trash" ? "discard" : b.z === "played" ? "play"
+    const sound: SfxName = fromPrize.has(u) ? "prize" : !b ? "deal" : b.z === "hand" ? "draw" : b.z === "trash" ? "discard" : b.z === "played" || b.z === "stadium" ? "play"
       : b.part === "energy" ? "attach" : b.part === "tool" ? "tool" : jolt ? "evolve" : "place";
     plans.push({ from, to, key: key(u), hide, at, wait: !!a, sfx: sound, ...(jolt ? { jolt } : {}) });
   }

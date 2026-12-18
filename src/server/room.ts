@@ -8,9 +8,9 @@
 import type { DeckId } from "@/data/card-data";
 import packJson from "@/data/generated/cardpack.json";
 import { applyAction, DECK_IDS, createGame, eventsFor, legalActions, viewFor, type Action, type GameEvent, type GameState, type PlayerId, type Viewer } from "@/engine";
-import { cleanDeckList, lookFor, type DeckList, type DeckSpec } from "@/engine/deck";
+import { cleanDeckList, coverOf, lookFor, type DeckList, type DeckSpec } from "@/engine/deck";
 import { checkDeck, mergeDefs, packIndex, pinDeck, registerPinned, type CardPack, type PinnedDefs } from "@/engine/platform/cardpack";
-import { CHAT_MAX, EMOTES, PROTOCOL, type ChatLine, type ClientMsg, type RoomPhase, type RoomView, type ServerMsg } from "./protocol";
+import { CHAT_MAX, EMOTES, PROTOCOL, type ChatLine, type ClientMsg, type RoomPhase, type RoomView, type SeatView, type ServerMsg } from "./protocol";
 
 /** The card pack custom decks are checked against and pinned from (C4). */
 export const PACK = packJson as unknown as CardPack;
@@ -124,7 +124,7 @@ export function roomView(r: RoomState, you: PlayerId | null): RoomView {
         ready: s.ready,
         deck: started || i === you ? s.deck : null,
         ...(i === you && !started && s.random ? { random: true } : {}),
-        ...((started || i === you) && s.custom ? { custom: { name: s.custom.name } } : {}),
+        ...((started || i === you) && s.custom ? { custom: customLook(s.custom) } : {}),
       }) as RoomView["seats"],
     rematch: r.rematch,
     forfeitAt: r.seats.map((s) =>
@@ -335,6 +335,13 @@ function hello(r: RoomState, msg: Extract<ClientMsg, { t: "hello" }>, env: RoomE
     seat: free, dirty: true,
     out: [{ to: "sender", msg: { t: "welcome", seat: free, token, protocol: PROTOCOL } }, ...snapshot(r, free), ...broadcast(r)],
   };
+}
+
+/** What the room shows of a custom deck: its name, its cover card's art and its coin. */
+function customLook(list: DeckList): NonNullable<SeatView["custom"]> {
+  const cover = coverOf(list, (key) => PACK_INDEX.get(key)?.data.category === "Pokemon");
+  const art = cover ? PACK_INDEX.get(cover)?.art : undefined;
+  return { name: list.name, ...(art ? { cover: art } : {}), ...(list.coin ? { coin: list.coin } : {}) };
 }
 
 function startGame(r: RoomState, env: RoomEnv): HandleResult {

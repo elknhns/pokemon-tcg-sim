@@ -5,7 +5,7 @@
  */
 
 import type { CardData, DeckId } from "@/data/card-data";
-import type { DeckList } from "@/engine/deck";
+import type { CoinId, DeckList } from "@/engine/deck";
 import type { Action, GameEvent, PlayerId, PlayerView } from "@/engine";
 
 /**
@@ -58,8 +58,11 @@ export interface SeatView {
   deck: DeckId | null;
   /** You picked a random deck (your own seat, in the lobby): `deck` is drawn at the start. */
   random?: boolean;
-  /** A custom deck: its name (shown when `deck` is), and `deck` is the official deck whose art it borrows. */
-  custom?: { name: string };
+  /**
+   * A custom deck: its name (shown when `deck` is), and `deck` is the official deck whose colours it borrows.
+   * Its cover card's art and its coin's heads design, when shown.
+   */
+  custom?: { name: string; cover?: { image: string; small: string }; coin?: CoinId };
 }
 
 export interface RoomView {
