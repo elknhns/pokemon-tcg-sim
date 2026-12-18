@@ -5874,12 +5874,44 @@
     "aceSpec": false,
     "effect": "Choose up to 2 Pokémon Tools attached to Pokémon (yours or your opponent's) and discard them."
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "choose up to 2 Pokémon Tools attached to Pokémon of either player and discard them"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "trainer": {
+     "steps": [
+      {
+       "op": "choose",
+       "as": "t",
+       "from": {
+        "attachedTo": "all",
+        "tools": true
+       },
+       "min": 1,
+       "max": 2,
+       "label": "Pilih hingga 2 Alat Pokémon untuk dibuang"
+      },
+      {
+       "op": "move",
+       "cards": {
+        "var": "t"
+       },
+       "to": "discard"
+      }
+     ]
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [
+     "Item text could not run on the smoke board: Tool Scrapper belum bisa dipakai sekarang"
+    ],
+    "l3": [],
+    "rendered": [
+     "Trainer: Choose 1 to 2 Pokémon Tool attached to Pokémon in play (yours or your opponent's). Discard the chosen Pokémon Tool."
+    ]
+   }
   },
   {
    "id": "sv10.5w-086",

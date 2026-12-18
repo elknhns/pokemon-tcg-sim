@@ -64,6 +64,7 @@ export function actionLabel(a: Action, v: PlayerView): string {
       const ab = m ? monData(v, m).abilities[a.ability] : undefined;
       return `Kemampuan ${ab ? nameOf(ab) : "?"} (${monName(v, a.pokemon)})`;
     }
+    case "useHandAbility": return `Kemampuan dari tangan: taruh ${cardName(v, a.card)} di Bench`;
     case "retreat": return `Mundur, ganti dengan ${me.bench[a.benchIndex] ? monName(v, me.bench[a.benchIndex].id) : "?"}`;
     case "attack": {
       const atk = me.active ? monAttacks(v, me.active)[a.index] : null;
@@ -81,6 +82,7 @@ export function actionLabel(a: Action, v: PlayerView): string {
         case "takePrize": return `Ambil Hadiah ${c.slots.map((x) => x + 1).join(", ")}`;
         case "effectNumber": return String(c.value);
         case "effectConfirm": return c.yes ? "Ya" : "Tidak";
+        case "effectOption": return `Pilihan ${c.index + 1}`;
         case "effectChoose": return c.picks.map((u) => cardName(v, u)).join(", ") || "(tidak ada)";
       }
     }

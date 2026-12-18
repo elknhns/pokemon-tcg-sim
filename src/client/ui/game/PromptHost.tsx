@@ -49,7 +49,7 @@ function title(pr: Prompt) {
     case "mulliganDraw": return "Lawan melakukan mulligan. Ambil kartu tambahan?";
     case "promote": return "Pilih Pokémon dari Bangku untuk maju ke Arena";
     case "takePrize": return pr.count > 1 ? `Knock Out! Ambil ${pr.count} kartu Hadiah` : "Knock Out! Ambil 1 kartu Hadiah";
-    case "effectChoose": case "effectNumber": case "effectConfirm": return pr.kind === "effectChoose" && pr.about ? pr.label.replace(/ untuk Pokémon ini$/, "") : pr.label;
+    case "effectChoose": case "effectNumber": case "effectConfirm": case "effectOption": return pr.kind === "effectChoose" && pr.about ? pr.label.replace(/ untuk Pokémon ini$/, "") : pr.label;
     default: return "Versi baru tersedia";
   }
 }
@@ -69,6 +69,14 @@ function Body({ v, pr, resolve }: { v: PlayerView; pr: Prompt; resolve: (c: Extr
       return <NumberWheel min={0} max={pr.max} initial={pr.max} unit="kartu" onPick={(n) => resolve({ kind: "mulliganDraw", count: n })} />;
     case "effectNumber":
       return <NumberWheel min={pr.min} max={pr.max} initial={pr.max} onPick={(n) => resolve({ kind: "effectNumber", value: n })} />;
+    case "effectOption":
+      return (
+        <div className="flex w-full max-w-sm flex-col gap-2">
+          {pr.options.map((o, index) => (
+            <button key={o} type="button" className="h-12 rounded-2xl border border-[#2A3350] px-4 text-left text-sm font-bold hover:border-[#F5C443]" onClick={() => resolve({ kind: "effectOption", index })}>{o}</button>
+          ))}
+        </div>
+      );
     case "effectConfirm":
       return (
         <div className="flex gap-3">
@@ -154,7 +162,9 @@ function Choose({ v, pr, resolve }: {
     return { key: null, name: "?" };
   };
   const face = (id: string) => (pr.zone === "pokemon" ? monFace(id) : { key: v.cards[id] ?? null, name: v.cards[id] ? card(v.cards[id]).nameId : "?" });
-  const toggle = (id: string) => setPicks((ps) => ps.includes(id) ? ps.filter((x) => x !== id) : pr.max === 1 ? [id] : ps.length < pr.max ? [...ps, id] : ps);
+  const nameOf = (id: string) => (v.cards[id] ? card(v.cards[id]).nameEn : id);
+  const clash = (ps: string[], id: string) => !!pr.distinct && ps.some((x) => x !== id && nameOf(x) === nameOf(id));
+  const toggle = (id: string) => setPicks((ps) => ps.includes(id) ? ps.filter((x) => x !== id) : pr.max === 1 ? [id] : ps.length < pr.max && !clash(ps, id) ? [...ps, id] : ps);
   const all = pr.shown ?? pr.options;
   const none = pr.options.length === 0;
   const target = pr.about ? monFace(pr.about) : null;

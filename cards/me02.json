@@ -6235,11 +6235,8 @@
     "aceSpec": false,
     "effect": "You can use this card only if you discard a Basic {R} Energy card from your hand. Discard a Pokémon Tool or Special Energy card from 1 of your opponent's Pokémon, or discard a Stadium in play."
    },
-   "status": "drafted",
-   "verdict": "partial",
-   "missing": [
-    "choose between discarding an attached card or the Stadium in play"
-   ],
+   "status": "verified",
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -6247,7 +6244,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Trainer: Choose 1 Basic Fire Energy from your hand. Discard the chosen Basic Fire Energy. Choose up to 1 Pokémon Tool or Special Energy attached to your opponent's Pokémon. Discard the chosen Pokémon Tool or Special Energy."
+     "Trainer: Choose 1 Basic Fire Energy from your hand. Discard the chosen Basic Fire Energy. Choose up to 1 Pokémon Tool or Special Energy attached to your opponent's Pokémon. Discard the chosen Pokémon Tool or Special Energy. If not (there is at least 1 of the chosen Pokémon Tool or Special Energy) and a Stadium is in play: You may do the following. Discard the Stadium in play."
     ]
    },
    "script": {
@@ -6283,7 +6280,7 @@
        },
        "min": 0,
        "max": 1,
-       "label": "Pilih 1 Alat Pokémon atau Energi Spesial lawan"
+       "label": "Pilih 1 Alat Pokémon atau Energi Spesial lawan (atau lewati untuk membuang Stadion)"
       },
       {
        "op": "move",
@@ -6291,6 +6288,30 @@
         "var": "d"
        },
        "to": "discard"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "all": [
+         {
+          "not": {
+           "varNotEmpty": "d"
+          }
+         },
+         {
+          "stadiumInPlay": true
+         }
+        ]
+       },
+       "then": [
+        {
+         "op": "confirm",
+         "label": "Buang Stadion di arena?"
+        },
+        {
+         "op": "discardStadium"
+        }
+       ]
       }
      ]
     }
@@ -6454,12 +6475,51 @@
     "aceSpec": false,
     "effect": "Heal 80 damage from your Active Pokémon that has 3 or more Energy attached."
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "filter Pokémon by number of attached Energy (3 or more)"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "trainer": {
+     "cond": {
+      "has": {
+       "pokemon": "myActive",
+       "filter": {
+        "minEnergy": 3
+       }
+      }
+     },
+     "steps": [
+      {
+       "op": "select",
+       "as": "a",
+       "from": {
+        "pokemon": "myActive",
+        "filter": {
+         "minEnergy": 3
+        }
+       }
+      },
+      {
+       "op": "heal",
+       "target": {
+        "var": "a"
+       },
+       "amount": 80
+      }
+     ]
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [
+     "Item text could not run on the smoke board: Jumbo Ice Cream belum bisa dipakai sekarang"
+    ],
+    "l3": [],
+    "rendered": [
+     "Trainer: You can play this card only if there is at least 1 Pokémon that has 3 or more Energy attached among your Active Pokémon. Take every one Pokémon that has 3 or more Energy attached among your Active Pokémon. Heal 80 damage from Pokémon that has 3 or more Energy attached among your Active Pokémon."
+    ]
+   }
   },
   {
    "id": "me02-092",

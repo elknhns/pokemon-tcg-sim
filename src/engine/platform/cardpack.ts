@@ -25,6 +25,8 @@ export interface PackCard {
   /** The pool script; absent for built-ins (code has theirs) and vanilla cards. */
   script?: CardScript;
   status: PackStatus;
+  /** Every printing of the card in the pool sets (TCGdex ids, "sv06-128"), so an English list's set and number find it. */
+  ids?: string[];
   /** Card art: large and small URLs, when there is any. */
   art?: { image: string; small: string };
   /** The printing the data came from: "sv08-002" (pool), or "SV9s 006/139" (Indonesian product + number). */
@@ -70,6 +72,8 @@ export function buildPack(
 ): CardPack {
   const cards: PackCard[] = [];
   const seen = new Set<string>();
+  const printings = new Map<string, string[]>();
+  for (const f of sets) for (const r of f.cards) printings.set(r.fid, [...(printings.get(r.fid) ?? []), r.id]);
   for (const r of canonical(sets).values()) {
     const status = statusOf(r);
     if (!PLAYABLE.has(status)) continue;
@@ -83,6 +87,7 @@ export function buildPack(
       data, status: status as PackStatus, printing: id ? printingOf(id) : r.id,
       ...(r.builtin ? { builtin: true as const } : {}),
       ...(!r.builtin && r.script ? { script: r.script } : {}),
+      ids: printings.get(r.fid) ?? [r.id],
       ...(art ? { art } : {}),
     });
   }

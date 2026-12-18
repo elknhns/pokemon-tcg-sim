@@ -6,7 +6,7 @@
 
 import type { AttackData, CardData, EnergyType, PokemonData } from "@/data/card-data";
 import { allCards, card, energyProvides, isEnergy, isPokemon, printedDamage } from "../catalog";
-import { inPlay, topCard, type Ctx } from "../core";
+import { BENCH_SIZE, inPlay, topCard, type Ctx } from "../core";
 import { flipCoin } from "../rng";
 import { other, type DamagePart, type Frame, type GameState, type InPlay, type PlayerId, type SpecialCondition } from "../types";
 import { SCRIPTS } from "./cards";
@@ -23,6 +23,8 @@ export function matchData(c: CardData, f: Filter): boolean {
   if (f.notName !== undefined && c.nameEn === f.notName) return false;
   if (f.hasAbility !== undefined && (isPokemon(c) && c.abilities.length > 0) !== f.hasAbility) return false;
   if (f.tag !== undefined && !(f.tag === "V" ? POKEMON_V.test(c.nameEn) : c.tags?.includes(f.tag))) return false;
+  if (f.notTag !== undefined && (f.notTag === "V" ? POKEMON_V.test(c.nameEn) : c.tags?.includes(f.notTag))) return false;
+  if (f.abilityName !== undefined && !(isPokemon(c) && c.abilities.some((a) => a.name === f.abilityName))) return false;
   if (f.stage || f.type || f.maxHp !== undefined || f.ruleBox !== undefined || f.ex !== undefined || f.mega !== undefined) {
     if (!isPokemon(c)) return false;
     if (f.stage === "Evolution" ? c.stage === "Basic" : f.stage && c.stage !== f.stage) return false;
@@ -59,6 +61,7 @@ export function matchMon(s: GameState, mon: InPlay, f: Filter = {}): boolean {
     if (typeof f.hasEnergy === "string" && !mon.energy.some((e) => provides(s, e).includes(f.hasEnergy as EnergyType))) return false;
   }
   if (f.damaged !== undefined && (mon.damage > 0) !== f.damaged) return false;
+  if (f.minEnergy !== undefined && mon.energy.length < f.minEnergy) return false;
   if (f.condition !== undefined && !(f.condition === true ? mon.conditions.length > 0 : mon.conditions.includes(f.condition))) return false;
   if (f.hasTool !== undefined && !!mon.tool !== f.hasTool) return false;
   if (f.evolvedThisTurn !== undefined) {
@@ -95,6 +98,7 @@ export function monsIn(s: GameState, self: PlayerId, scope: PokemonScope, thisId
     case "oppActive": return opp.active ? [opp.active] : [];
     case "oppBench": return opp.bench;
     case "oppAll": return inPlay(opp);
+    case "all": return [...inPlay(me), ...inPlay(opp)];
   }
 }
 
@@ -122,6 +126,13 @@ export function abilityDefs(s: GameState, mon: InPlay): AbilityDef[] {
 type Sourced = { m: Modifier; card: string; ability?: string };
 
 /** The Stadium in play, if any. */
+/** How many Pokémon this player may have on their Bench now (Area Zero Underdepths: 8 with a Tera Pokémon in play). */
+export function benchLimit(s: GameState, p: PlayerId): number {
+  const st = stadiumOf(s);
+  const b = st ? scriptOf(st.key)?.stadium?.benchSize : undefined;
+  return b && inPlay(s.players[p]).some((m) => matchMon(s, m, b.while)) ? b.n : BENCH_SIZE;
+}
+
 export function stadiumOf(s: GameState): { uid: string; key: string; owner: PlayerId } | null {
   const uid = s.stadium;
   if (!uid) return null;
@@ -152,12 +163,13 @@ export function toolScript(s: GameState, mon: InPlay): { key: string; uid: strin
 export const activeTool = (s: GameState, mon: InPlay) => (suppressedBy(s, mon, "tools") ? null : toolScript(s, mon));
 
 /** One attack this Pokémon can use: its own (printed), then those its Tool grants. `index` is what the attack action names. */
-export interface AttackOption { index: number; data: AttackData; steps: Step[]; firstTurn: boolean; cond?: Cond; tool?: string }
+export interface AttackOption { index: number; data: AttackData; steps: Step[]; firstTurn: boolean; cond?: Cond; tool?: string; /** Borrowed from another Pokémon (Memory Helix): that card's key and attack index. */ from?: string; fromIndex?: number }
 
 export function attacksOf(s: GameState, mon: InPlay): AttackOption[] {
   const top = topCard(s, mon);
   const own = top.attacks.map((data, i) => {
     const def = scriptOf(top.key)?.attacks?.[i];
+    if (def?.altCost && evalCond({ s, self: ownerOfMon(s, mon), thisId: mon.id }, def.altCost.if)) data = { ...data, cost: def.altCost.cost };
     return { index: i, data, steps: def?.steps ?? [{ op: "mainDamage" as const, amount: printedDamage(data.damage) }], firstTurn: !!def?.firstTurn, cond: def?.cond };
   });
   const t = activeTool(s, mon);
@@ -168,7 +180,24 @@ export function attacksOf(s: GameState, mon: InPlay): AttackOption[] {
       return { index: own.length + j, data, steps: def?.steps ?? [{ op: "mainDamage" as const, amount: printedDamage(data.damage) }], firstTurn: !!def?.firstTurn, tool: t.key };
     })
     : [];
-  return [...own, ...granted];
+  // Memory Helix: the printed attacks of the Pokémon it borrows from (their own, not what they borrow).
+  const borrowed: AttackOption[] = [];
+  for (const m of modsOf(s, mon)) {
+    if (m.mod !== "borrowAttacks") continue;
+    for (const o of monsIn(s, ownerOfMon(s, mon), m.from, mon.id)) {
+      if (o === mon) continue;
+      const c = topCard(s, o);
+      c.attacks.forEach((data, i) => {
+        if (borrowed.some((b) => b.from === c.key && b.data.name === data.name)) return;
+        const def = scriptOf(c.key)?.attacks?.[i];
+        borrowed.push({
+          index: own.length + granted.length + borrowed.length, data, from: c.key, fromIndex: i,
+          steps: def?.steps ?? [{ op: "mainDamage" as const, amount: printedDamage(data.damage) }], firstTurn: !!def?.firstTurn, cond: def?.cond,
+        });
+      });
+    }
+  }
+  return [...own, ...granted, ...borrowed];
 }
 
 /** "Not Knocked Out, remaining HP becomes 10" (full HP only), and whether the Tool that did it is discarded. */
@@ -255,6 +284,25 @@ function energyMods(s: GameState, mon: InPlay): Sourced[] {
     if (!sc?.modifiers || (sc.holder && !matchMon(s, mon, sc.holder))) return [];
     return sc.modifiers.map((m) => ({ m, card: key }));
   });
+}
+
+/**
+ * Prize cards the opponent takes when this Pokémon is Knocked Out by their attack, after Tools and Special
+ * Energy that change it (Lillie's Pearl, Legacy Energy). Marks once-per-game effects as used when `use`.
+ */
+export function prizesFor(s: GameState, mon: InPlay, base: number, use = false): number {
+  let n = base;
+  const owner = ownerOfMon(s, mon);
+  for (const { m, card: key } of sourcedMods(s, mon)) {
+    if (m.mod !== "prizeDelta") continue;
+    if (m.oncePerGame) {
+      const k = `${owner}:${card(key).nameEn}`;
+      if (s.usedOnce?.includes(k)) continue;
+      if (use) (s.usedOnce ??= []).push(k);
+    }
+    n += m.amount;
+  }
+  return Math.max(0, n);
 }
 
 export function maxHp(s: GameState, mon: InPlay): number {
@@ -346,7 +394,7 @@ export function attackerBonus(s: GameState, p: PlayerId, attacker: InPlay, defen
     out.push({ k: "plus", n: m.amount, card, ...(ability ? { ability } : {}) });
   }
   for (const e of s.effects) {
-    if (e.kind === "damageBoost" && e.player === p && e.turn === s.turn && (!e.vsEx || isEx)) {
+    if (e.kind === "damageBoost" && e.player === p && e.turn === s.turn && (!e.vsEx || isEx) && (!e.from || matchMon(s, attacker, e.from))) {
       out.push({ k: "plus", n: e.amount, card: e.source ?? "" });
     }
     if (e.kind === "weaken" && e.mon === attacker.id && e.turn === s.turn) out.push({ k: "minus", n: e.amount, card: e.source ?? "" });
@@ -414,6 +462,16 @@ export function evalCond(env: Env, c: Cond): boolean {
   if ("has" in c) return countSource(env, c.has) >= (c.gte ?? 1);
   if ("deckCount" in c) return s.players[whoIs(self, c.deckCount)].deck.length >= c.gte;
   if ("inPlay" in c) return inPlay(s.players[whoIs(self, c.inPlay)]).some((m) => matchMon(s, m, c.filter));
+  if ("varMatches" in c) {
+    const id = env.frame?.vars[c.varMatches]?.[0];
+    if (!id) return false;
+    const mon = findAnywhere(s, id);
+    return mon ? matchMon(s, mon, c.filter) : !!s.cards[id] && matchCard(s, id, c.filter);
+  }
+  if ("isActive" in c) {
+    const id = env.frame?.vars[c.isActive]?.[0];
+    return !!id && [s.players[0].active?.id, s.players[1].active?.id].includes(id);
+  }
   const me = env.thisId ? findAnywhere(s, env.thisId) : undefined;
   if ("thisIs" in c) return !!me && s.players[self].active === me;
   if ("thisMatches" in c) return !!me && matchMon(s, me, c.thisMatches);
@@ -453,7 +511,10 @@ export const attackIndexOf = (f: Frame) => Number(f.vars.__attack?.[0] ?? -1);
 
 function countSource(env: Env, src: CardSource | PokemonSource): number {
   const { s, self } = env;
-  if ("pokemon" in src) return monsIn(s, self, src.pokemon, env.thisId).filter((m) => matchMon(s, m, src.filter)).length;
+  if ("pokemon" in src) {
+    const not = src.exclude ? env.frame?.vars[src.exclude] ?? [] : [];
+    return monsIn(s, self, src.pokemon, env.thisId).filter((m) => !not.includes(m.id) && matchMon(s, m, src.filter)).length;
+  }
   const pl = s.players[whoIs(self, src.who)];
   const zone = zoneCards(pl, src);
   return zone.filter((u) => u !== env.source && matchCard(s, u, src.filter)).length;
@@ -466,9 +527,10 @@ export function evalAmount(env: Env, a: Amount): number {
   if ("min" in a) return Math.min(...a.min.map((x) => evalAmount(env, x)));
   if ("times" in a) return evalAmount(env, a.times[0]) * evalAmount(env, a.times[1]);
   if ("plus" in a) return a.plus.reduce<number>((n, x) => n + evalAmount(env, x), 0);
+  if ("minus" in a) return Math.max(0, evalAmount(env, a.minus[0]) - evalAmount(env, a.minus[1]));
   if ("num" in a) return Number(env.frame?.vars[a.num]?.[0] ?? 0);
   if ("heads" in a) return Number(env.frame?.vars[a.heads]?.[0] ?? 0);
-  if ("benchSpace" in a) return 5 - s.players[whoIs(self, a.benchSpace)].bench.length;
+  if ("benchSpace" in a) return Math.max(0, benchLimit(s, whoIs(self, a.benchSpace)) - s.players[whoIs(self, a.benchSpace)].bench.length);
   if ("counters" in a) {
     const id = env.frame?.vars[a.counters]?.[0];
     const m = id ? findAnywhere(s, id) : undefined;
@@ -513,6 +575,7 @@ export function peekAmount(env: Env, a: Amount): { n: number; more: boolean } | 
     if (parts.every((x) => !x)) return null;
     return { n: parts.reduce((t, x) => t + (x?.n ?? 0), 0), more: parts.some((x) => !x || x.more) };
   }
+  if ("minus" in a) return null;
   if ("times" in a || "min" in a) {
     const parts = ("times" in a ? a.times : a.min).map((x) => peekAmount(env, x));
     if (parts.some((x) => !x || x.more)) return null;
