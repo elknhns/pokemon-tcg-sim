@@ -8,8 +8,8 @@ import { isHidden, running, type Mixer } from "./engine";
 
 export type SfxName =
   | "tap" | "confirm" | "error"
-  | "draw" | "deal" | "place" | "discard" | "play" | "attach" | "tool" | "prize" | "swap" | "shuffle"
-  | "evolve" | "slam" | "evoRise" | "evoBoom" | "ability"
+  | "draw" | "deal" | "place" | "discard" | "play" | "attach" | "tool" | "prize" | "swap" | "shuffle" | "shuffleSquare"
+  | "evolve" | "slam" | "evoRise" | "exShine" | "ability"
   | "call" | "launch" | "hit" | "ko"
   | "coinFlip" | "coinHeads" | "coinTails"
   | "turnMine" | "turnOpp" | "win" | "lose" | "lastPrize"
@@ -131,8 +131,17 @@ const RECIPES: Record<SfxName, (v: Voice, o: SfxOpts) => void> = {
   prize: (v) => v.notes([E6, 1760, 2093], 0.07, { dur: 0.35, gain: 0.09 }),
   swap: (v) => v.noise({ f: 500, f2: 1900, q: 0.8, dur: 0.26, gain: 0.13, attack: 0.12 }),
   shuffle: (v) => {
-    // A riffle: a run of tiny card clicks, a little uneven.
-    for (let i = 0; i < 16; i++) v.noise({ f: 2600 + (i % 3) * 500, q: 2.2, dur: 0.028, gain: 0.1 + (i % 4) * 0.015, at: i * 0.055 + Math.random() * 0.012 });
+    // One packet of a Hindu shuffle: a soft slide of card on card, then a papery tap as it drops on the pile.
+    v.noise({ f: 2400, f2: 1300, q: 0.9, dur: 0.09, gain: 0.07, attack: 0.035 });
+    v.noise({ f: 1500, q: 1.6, at: 0.068, dur: 0.035, gain: 0.11 });
+    v.tone({ type: "triangle", f: 210, f2: 150, at: 0.068, dur: 0.05, gain: 0.07, lp: 900 });
+  },
+  shuffleSquare: (v) => {
+    // The pile squared up: two light knocks of its edge on the table.
+    for (const at of [0, 0.075]) {
+      v.noise({ f: 1100, q: 1.4, at, dur: 0.04, gain: 0.1 });
+      v.tone({ type: "triangle", f: 170, f2: 120, at, dur: 0.06, gain: 0.08, lp: 700 });
+    }
   },
 
   evolve: (v) => {
@@ -148,11 +157,21 @@ const RECIPES: Record<SfxName, (v: Voice, o: SfxOpts) => void> = {
     v.noise({ f: 300, f2: 3200, q: 1.4, dur: 0.52, gain: 0.16, attack: 0.46 });
     v.tone({ type: "sawtooth", f: 110, f2: 220, dur: 0.52, gain: 0.05, attack: 0.44, lp: 900 });
   },
-  evoBoom: (v) => {
-    v.tone({ f: 72, f2: 34, dur: 0.75, gain: 0.5 });
-    v.noise({ filter: "lowpass", f: 2600, f2: 260, dur: 0.55, gain: 0.3 });
-    for (const f of [C5, E5, G5, C6]) v.tone({ type: "triangle", f, dur: 1.3, gain: 0.05, attack: 0.02, lp: 3200 });
-    v.notes([E6, G6, 2093], 0.08, { at: 0.08, dur: 0.5, gain: 0.04 });
+  exShine: (v) => {
+    // An ex taking the centre: a soft pop, a bright two-strike chime ("ke-cring") with a shimmer, then a short fanfare.
+    v.tone({ f: 86, f2: 46, dur: 0.38, gain: 0.22 });
+    v.noise({ filter: "highpass", f: 6000, f2: 9500, dur: 0.7, gain: 0.045, attack: 0.03 });
+    for (const [at, f] of [[0.02, 2093], [0.1, 2637]] as const) {
+      v.tone({ f, at, dur: 0.95, gain: 0.075 });
+      v.tone({ f: f * 2.76, at, dur: 0.35, gain: 0.022 }); // a bell's inharmonic partial: the "cring"
+      v.tone({ f: f * 5.4, at, dur: 0.15, gain: 0.01 });
+    }
+    v.notes([G4, C5, E5], 0.075, { at: 0.2, type: "sawtooth", dur: 0.2, gain: 0.03, lp: 2400 });
+    for (const f of [C5, E5, G5, C6]) {
+      v.tone({ type: "sawtooth", f, at: 0.43, dur: 1.05, gain: 0.02, attack: 0.03, lp: 2600 });
+      v.tone({ type: "triangle", f, at: 0.43, dur: 1.15, gain: 0.03, attack: 0.03 });
+    }
+    v.notes([E6, G6, 2093, 2637], 0.05, { at: 0.5, dur: 0.35, gain: 0.025 });
   },
   ability: (v) => {
     for (const [f, at, g] of [[C6, 0, 0.09], [G6, 0, 0.06], [E6, 0.12, 0.08]] as const) {

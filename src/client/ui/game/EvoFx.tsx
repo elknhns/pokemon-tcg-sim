@@ -64,9 +64,10 @@ const SPARKS = Array.from({ length: 16 }, (_, k) => {
 
 export function EvoFx({ b, mine, who, onSkip, onEnd }: { b: EvoBatch; mine: boolean; who: string; onSkip: () => void; onEnd: () => void }) {
   const boom = EVO_BOOM;
-  // Rising into the burst, the burst, and the slam back onto the board (flights.ts stageLand).
+  // Rising into the centre, its chime and fanfare as it arrives, and the slam back onto the board (flights.ts
+  // stageLand). The Pokémon's cry comes after the slam (flights.ts).
   useEffect(() => {
-    const s = [sfxLater("evoRise", 0), sfxLater("evoBoom", EVO_BOOM), sfxLater("slam", EVO_MS - 220, { k: 1.25 })];
+    const s = [sfxLater("evoRise", 0), sfxLater("exShine", EVO_ARRIVE - 20), sfxLater("slam", EVO_MS - 220, { k: 1.25 })];
     return () => s.forEach((f) => f());
   }, []);
   const c = card(b.key);

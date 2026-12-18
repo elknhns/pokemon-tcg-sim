@@ -28,7 +28,7 @@ const MS = 480;
 /** Card height / width. */
 const CARD_H = 88 / 63;
 const STAGGER = 70;
-/** How long the board's deck riffle takes (BOARD_RIFFLE_S in Riffle.tsx), before cards dealt from the reshuffled deck fly. */
+/** How long the board's deck shuffle takes (BOARD_SHUFFLE_S in Shuffle.tsx), before cards dealt from the reshuffled deck fly. */
 export const SHUFFLE_MS = 1600;
 /** How long `n` cards take to fly, one after another. */
 export const legMs = (n: number) => (n ? MS + (n - 1) * STAGGER : 0);
@@ -128,6 +128,8 @@ export interface Stage { uid: string; glow: string; arrive: number; boom: number
 
 /** When a centre-stage card hits its spot (ms from its start): the board jolts then. */
 const stageLand = (st: Stage) => st.ms - 220;
+/** A centre-stage Pokémon's cry, this long after its slam (the slam's thud first, then the call). */
+const CRY_AFTER_SLAM = 160;
 
 function layer(id: string, z: number): HTMLElement {
   let el = document.getElementById(id);
@@ -200,9 +202,10 @@ function fly(plans: Plan[]) {
   plans.forEach((f) => {
     if (f.sfx) sfx(f.sfx, { delay: f.at + (LANDING.has(f.sfx) ? MS * 0.8 : 0) });
     if (f.jolt) sfx("slam", { delay: f.at + EVOLVE_MS * EVOLVE_LAND, k: 0.8 });
-    // The Pokémon calls as it arrives: at the burst for a centre-stage ex, as it's slammed on for an evolution.
+    // The Pokémon calls as it arrives: just after the slam for a centre-stage ex (its arrival in the centre has
+    // its own chime), as it's slammed on for an evolution, as it lands otherwise.
     if (f.key && (f.stage || f.sfx === "place" || f.sfx === "evolve")) {
-      cry(f.key, { delay: f.at + (f.stage ? f.stage.boom : f.jolt ? EVOLVE_MS * EVOLVE_LAND : MS * 0.8) });
+      cry(f.key, { delay: f.at + (f.stage ? stageLand(f.stage) + CRY_AFTER_SLAM : f.jolt ? EVOLVE_MS * EVOLVE_LAND : MS * 0.8) });
     }
     if (f.soundOnly) return;
     // Always a card's shape: sized by width and centred on each box, never stretched to fit one.
