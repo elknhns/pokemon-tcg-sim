@@ -7416,7 +7416,7 @@
      "0": {
       "steps": [
        {
-        "op": "choose",
+        "op": "select",
         "as": "b",
         "from": {
          "pokemon": "myBench",
@@ -7424,10 +7424,7 @@
           "nameHas": "N's",
           "notName": "N's Zoroark ex"
          }
-        },
-        "min": 1,
-        "max": 1,
-        "label": "Pakai serangan Pokémon N's di Bangku yang mana?"
+        }
        },
        {
         "op": "useAttackOf",

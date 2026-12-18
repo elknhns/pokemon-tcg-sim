@@ -187,6 +187,12 @@ export type Step =
    * `random`: no one picks; `max` options are taken at random ("discard a random card from your opponent's hand").
    */
   | { op: "choose"; as: string; from: Source; min: Amount; max: Amount; chooser?: Who; label: string; random?: boolean; /** No two picks with the same name ("of different types"). */ distinct?: boolean; /** The Pokémon this pick is for (shown with the prompt). */ about?: { var: string } }
+  /**
+   * Hand out min..max damage counters among the Pokémon of `from` ("in any way you like"); stored in vars[as]
+   * with one entry per counter (a Pokémon listed twice gets 2). Follow with placeCounters on the var, n: 1.
+   * `maxTargets`: at most this many different Pokémon (1 = "on 1 of your opponent's Pokémon").
+   */
+  | { op: "distribute"; as: string; from: Source; min: Amount; max: Amount; maxTargets?: number; label: string }
   /** Pick a number in [min, max]; stored as vars[as] (single-element array of the number as string). */
   | { op: "chooseNumber"; as: string; min: number; max: Amount; label: string }
   /** Every option of a source, no decision (e.g. "for each of your Benched Pokémon"). */
@@ -222,6 +228,7 @@ export type Step =
   | { op: "flip"; as: string; count?: Amount; untilTails?: boolean }
   /** Damage that ignores Weakness/Resistance/boosts, e.g. "does 10 damage to itself". */
   | { op: "rawDamage"; target: "this" | { var: string }; amount: Amount }
+  /** `n` counters on the Pokémon, or on each entry of a var (a Pokémon listed twice gets 2n). */
   | { op: "placeCounters"; target: "this" | { var: string }; n: Amount }
   | { op: "moveCounters"; from: { var: string }; to: { var: string }; n: Amount }
   | { op: "heal"; target: "this" | { var: string }; amount: Amount }

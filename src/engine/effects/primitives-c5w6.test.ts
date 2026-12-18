@@ -86,6 +86,17 @@ describe("using another Pokémon's attack", () => {
     expect(oppActive(option(s1, 1)).damage).toBe(10); // Ralts's Headbutt
   });
 
+  it("Night Joker: every Benched N's attack in one list, each with its damage as this Pokémon would do it", () => {
+    // Used by a Darkness Pokémon against one weak to Darkness: Charmander's Live Coal (20) shows as 40.
+    withScript("carvanha", atk({ op: "select", as: "b", from: { pokemon: "myBench" } }, { op: "useAttackOf", from: { var: "b" } }));
+    const s1 = attack(board({ active: { key: "carvanha", energy: "D" }, bench: ["charmander", "ralts"] }, { active: "frillish" }), 0);
+    const pr = top(s1);
+    if (pr.kind !== "effectOption") throw new Error(pr.kind);
+    expect(pr.attacks?.map((a) => a.key)).toEqual(["charmander", "ralts", "ralts"]);
+    expect(pr.attacks?.[0]).toMatchObject({ key: "charmander", index: 0, damage: 40, base: 20 });
+    expect(oppActive(option(s1, 0)).damage).toBe(40);
+  });
+
   it("filter: the discarded top card must be a Pokémon without a Rule Box (Slowking)", () => {
     withScript("dratini", atk(
       { op: "select", as: "t", from: { zone: "deckTop", count: 1 } },

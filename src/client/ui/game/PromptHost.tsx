@@ -8,7 +8,7 @@ import { motion } from "motion/react";
 import { useState } from "react";
 import type { Action, PlayerView, Prompt } from "@/engine";
 import { card } from "@/engine/catalog";
-import { idName } from "../card-text";
+import { idName, nameOf, RulesText, textOf } from "../card-text";
 import { CardFace } from "./CardFace";
 import { monData, topUid } from "./model";
 import { EnergyPick } from "./EnergyPick";
@@ -72,6 +72,7 @@ function Body({ v, pr, resolve }: { v: PlayerView; pr: Prompt; resolve: (c: Extr
     case "effectNumber":
       return <NumberWheel min={pr.min} max={pr.max} initial={pr.max} onPick={(n) => resolve({ kind: "effectNumber", value: n })} />;
     case "effectOption":
+      if (pr.attacks?.length === pr.options.length) return <AttackOptions pr={pr} resolve={resolve} />;
       return (
         <div className="flex w-full max-w-sm flex-col gap-2">
           {pr.options.map((o, index) => (
@@ -122,6 +123,52 @@ function Body({ v, pr, resolve }: { v: PlayerView; pr: Prompt; resolve: (c: Extr
         </button>
       );
   }
+}
+
+/**
+ * Another Pokémon's attacks to use as this one's (N's Zoroark ex's Night Joker), shown like the attacks in a
+ * Pokémon's panel: grouped under the Pokémon they belong to, each with the damage it would do (the server's own
+ * calculation, Weakness and the attacker's bonuses included), green above its printed damage, red below.
+ */
+function AttackOptions({ pr, resolve }: {
+  pr: Extract<Prompt, { kind: "effectOption" }>;
+  resolve: (c: Extract<Action, { type: "resolvePrompt" }>["choice"]) => void;
+}) {
+  const rows = pr.attacks!.map((a, index) => ({ ...a, index, atkIndex: a.index }));
+  const groups = [...new Set(rows.map((r) => r.key))].map((key) => ({ key, rows: rows.filter((r) => r.key === key) }));
+  return (
+    <div className="flex min-h-0 flex-col gap-3 overflow-y-auto">
+      {groups.map(({ key, rows }) => {
+        const c = card(key);
+        return (
+          <div key={key} className="flex gap-3">
+            <div className="w-16 shrink-0"><CardFace cardKey={key} width="100%" /></div>
+            <div className="flex min-w-0 flex-1 flex-col gap-2">
+              <span className="text-xs font-semibold text-slate-400">{c.nameId}</span>
+              {rows.map((r) => {
+                const atk = c.category === "Pokemon" ? c.attacks[r.atkIndex] : undefined;
+                if (!atk) return null;
+                const known = r.damage !== undefined;
+                const tone = !known ? "text-[#F5C443]" : r.damage! > r.base! ? "text-emerald-400" : r.damage! < r.base! ? "text-rose-400" : "text-[#F5C443]";
+                const dmg = known ? (r.damage! > 0 || r.base! > 0 ? `${r.damage}${r.more ? "+" : ""}` : "") : atk.damage;
+                return (
+                  <button key={r.index} type="button" onClick={() => resolve({ kind: "effectOption", index: r.index })}
+                    className="flex flex-col gap-1 rounded-xl border-2 border-[#F5C443] bg-[#1E2945] px-3 py-2.5 text-left hover:bg-[#25335a]">
+                    <span className="flex items-center gap-2">
+                      <span className="flex-1 text-sm font-bold">{nameOf(atk)}</span>
+                      <span title={known && r.damage !== r.base ? `Normal ${r.base}` : undefined}
+                        className={`font-[family-name:var(--font-dmg)] text-lg font-bold ${tone}`}>{dmg}</span>
+                    </span>
+                    {textOf(atk) && <RulesText text={textOf(atk)} className="text-xs leading-snug text-slate-300" />}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
 }
 
 /** Six face-down Prize slots: tap `count` of them, then "Ambil". */

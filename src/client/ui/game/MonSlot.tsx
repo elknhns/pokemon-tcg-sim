@@ -40,9 +40,11 @@ function CondGlyph({ c, ink }: { c: SpecialCondition; ink: string }) {
 
 const PULSE_S = 1.8;
 
-export function MonSlot({ v, m, size, lit, picked, chosen, dim, ability, ko, hits = [], pending = 0, onClick, label, reveal, drag, promote }: {
+export function MonSlot({ v, m, size, lit, picked, chosen, tally = 0, dim, ability, ko, hits = [], pending = 0, onClick, label, reveal, drag, promote }: {
   /** Picked for an effect being chosen on the board. */
   chosen?: boolean;
+  /** Damage counters being handed out to it (not placed yet): shows as −10 per counter. */
+  tally?: number;
   /** Not something the current on-board pick can choose: faded back. */
   dim?: boolean;
   /** Can be dragged onto a Benched Pokémon to retreat. */
@@ -102,7 +104,12 @@ export function MonSlot({ v, m, size, lit, picked, chosen, dim, ability, ko, hit
         : { y: lit && !isOver && !chosen ? [0, -3, 0] : chosen ? -4 : 0, x: 0, opacity: dnd.isDragging ? 0.35 : dim ? 0.45 : 1 }}
       transition={ko === "ko" ? { duration: 0.45 } : ko === "gone" ? { duration: 0.12 } : lit && !chosen ? { y: { repeat: Infinity, duration: 1.2 } } : { duration: 0.2 }}
     >
-      {chosen && (
+      {tally > 0 ? (
+        <motion.span key={tally} aria-label={`−${tally * 10}`} initial={{ scale: 1.6 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 500, damping: 18 }}
+          className={`num-outline absolute z-30 rounded-full bg-[#B91C1C] font-black text-white shadow-[0_2px_8px_rgba(0,0,0,.6)] ring-2 ring-white ${big ? "-bottom-3 left-1/2 -translate-x-1/2 px-2.5 py-0.5 text-lg" : "-bottom-2.5 left-1/2 -translate-x-1/2 px-1.5 text-sm"}`}>
+          −{tally * 10}
+        </motion.span>
+      ) : chosen && (
         <span aria-hidden className={`absolute z-30 flex items-center justify-center rounded-full bg-[#F5C443] font-black text-slate-950 shadow-[0_2px_8px_rgba(0,0,0,.6)] ${big ? "-bottom-3 left-1/2 size-7 -translate-x-1/2 text-base" : "-bottom-2.5 left-1/2 size-5 -translate-x-1/2 text-xs"}`}>✓</span>
       )}
       <motion.div animate={{ filter: ko ? "grayscale(1) brightness(.5)" : "grayscale(0) brightness(1)" }} transition={{ duration: 0.4 }}>

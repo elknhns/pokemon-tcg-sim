@@ -8,7 +8,7 @@ import { canAttack } from "../combat";
 import { topCard } from "../core";
 import { applyAction, eventsFor, legalActions, viewFor, type Action, type GameEvent, type Prompt } from "../index";
 import { moveCards } from "./interpreter";
-import { act, ability, attack, board, confirm, handUid, keyOf, keys, mk, monOf, number, oppActive, pick, play, rejected, top } from "./testkit";
+import { act, ability, attack, board, confirm, handUid, keyOf, keys, mk, monOf, oppActive, pick, play, rejected, spread, top } from "./testkit";
 import { coverage } from "./coverage";
 import { maxHp, retreatCost } from "./query";
 
@@ -337,9 +337,10 @@ describe("Pokémon", () => {
   it("Munkidori — Adrena-Brain moves up to 3 counters; Mind Bend confuses", () => {
     let s = board({ active: { key: "munkidori", energy: "D" }, bench: [{ key: "keldeo-ex", damage: 50 }] }, { bench: ["dratini"] });
     s = ability(s, "munkidori"); // Keldeo ex is the only damaged one → chosen automatically
-    s = pick(s, "dratini");
-    expect(top(s)).toMatchObject({ kind: "effectNumber", min: 1, max: 3 });
-    s = number(s, 3);
+    expect(top(s)).toMatchObject({ kind: "effectDistribute", min: 1, max: 3, maxTargets: 1 });
+    expect(rejected(s, 0, { type: "resolvePrompt", promptId: top(s).id, choice: { kind: "effectDistribute", picks: [oppActive(s).id, monOf(s, 1, "dratini").id] } }))
+      .toMatch(/Paling banyak 1/);
+    s = spread(s, "dratini", "dratini", "dratini");
     expect(monOf(s, 0, "keldeo-ex").damage).toBe(20);
     expect(monOf(s, 1, "dratini").damage).toBe(30);
 
@@ -351,8 +352,7 @@ describe("Pokémon", () => {
   it("Munkidori — Adrena-Brain KOs mid-turn: prizes are taken and the opponent promotes", () => {
     let s = board({ active: { key: "munkidori", energy: "D", damage: 30 } }, { active: { key: "tynamo", damage: 10 }, bench: ["dratini"] });
     s = ability(s, "munkidori");
-    s = pick(s, "tynamo");
-    s = number(s, 3);
+    s = spread(s, "tynamo", "tynamo", "tynamo");
     expect(top(s)).toMatchObject({ kind: "takePrize", player: 0, count: 1 });
     expect(s.pending[1]).toMatchObject({ kind: "promote", player: 1 });
   });

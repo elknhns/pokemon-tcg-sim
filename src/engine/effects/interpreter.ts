@@ -7,7 +7,7 @@
  */
 
 import { card, isPokemon, printedDamage } from "../catalog";
-import { attachedProvides, canPayCost, dealAttackDamage, finishTurn, resolveKnockOuts } from "../combat";
+import { attachedProvides, canPayCost, dealAttackDamage, finishTurn, previewSteps, resolveKnockOuts } from "../combat";
 import { fireTriggers } from "./triggers";
 import { assert, draw, findInPlay, inPlay, leaveActiveEffects, newInPlay, pushPrompt, removeFromHand, topCard, type Ctx } from "../core";
 import { flipCoin, shuffle } from "../rng";
@@ -110,6 +110,13 @@ export function resolveEffectPrompt(ctx: Ctx, prompt: Prompt, choice: PromptChoi
       prompt.min === prompt.max ? `Pilih ${prompt.min}` : `Pilih ${prompt.min}–${prompt.max}`);
     if (prompt.distinct) assert(new Set(picks.map((u) => card(ctx.s.cards[u].key).nameEn)).size === picks.length, "Pilih kartu dengan nama yang berbeda");
     f.vars[(step as Extract<Step, { op: "choose" }>).as] = [...picks];
+  } else if (prompt.kind === "effectDistribute" && choice.kind === "effectDistribute") {
+    const picks = choice.picks;
+    assert(Array.isArray(picks) && picks.every((x) => prompt.options.includes(x)), "Pilihan itu tidak tersedia");
+    assert(picks.length >= prompt.min && picks.length <= prompt.max,
+      prompt.min === prompt.max ? `Taruh ${prompt.min} penanda kerusakan` : `Taruh ${prompt.min}–${prompt.max} penanda kerusakan`);
+    assert(!prompt.maxTargets || new Set(picks).size <= prompt.maxTargets, `Paling banyak ${prompt.maxTargets} Pokémon`);
+    f.vars[(step as Extract<Step, { op: "distribute" }>).as] = [...picks];
   } else if (prompt.kind === "effectNumber" && choice.kind === "effectNumber") {
     const v = choice.value;
     assert(Number.isInteger(v) && v >= prompt.min && v <= prompt.max, `Pilih angka dari ${prompt.min} sampai ${prompt.max}`);
@@ -422,6 +429,21 @@ function run(ctx: Ctx, f: Frame, step: Step): void {
     case "select":
       f.vars[step.as] = optionsFor(env, step.from).options;
       return;
+    case "distribute": {
+      const { options } = optionsFor(env, step.from);
+      const max = options.length ? evalAmount(env, step.max) : 0;
+      const min = Math.min(evalAmount(env, step.min), max);
+      if (max <= 0) {
+        f.vars[step.as] = [];
+        return;
+      }
+      if (options.length === 1 && min === max) {
+        f.vars[step.as] = Array(max).fill(options[0]); // one place for them all: nothing to decide
+        return;
+      }
+      pushPrompt(ctx, { kind: "effectDistribute", player: p, frame: f.id, label: step.label, options, min, max, ...(step.maxTargets ? { maxTargets: step.maxTargets } : {}) });
+      return;
+    }
     case "chooseNumber": {
       const max = evalAmount(env, step.max);
       const min = Math.min(step.min, max);
@@ -514,8 +536,13 @@ function run(ctx: Ctx, f: Frame, step: Step): void {
       return;
     }
     case "placeCounters": {
-      const mon = monVar(f, s, step.target);
-      if (mon && !shielded(s, f, mon)) addCounters(ctx, mon, evalAmount(env, step.n));
+      // On a var: n per entry, so a Pokémon listed twice (distribute) gets 2n, in one hit.
+      const ids = step.target === "this" ? (f.thisId ? [f.thisId] : []) : (f.vars[step.target.var] ?? []);
+      const n = evalAmount(env, step.n);
+      for (const id of new Set(ids)) {
+        const mon = findAnywhere(s, id);
+        if (mon && !shielded(s, f, mon)) addCounters(ctx, mon, n * ids.filter((x) => x === id).length);
+      }
       return;
     }
     case "moveCounters": {
@@ -727,7 +754,14 @@ function run(ctx: Ctx, f: Frame, step: Step): void {
       if (!opts.length) return;
       if (opts.length === 1) return runCopiedAttack(ctx, f, opts[0].key, opts[0].i);
       f.vars.__options = opts.map((o) => `${o.key}#${o.i}`);
-      pushPrompt(ctx, { kind: "effectOption", player: p, frame: f.id, label: "Pilih serangan yang dipakai", options: opts.map((o) => o.label) });
+      // Each one as an attack: what it would do to the opponent's Active, used by this Pokémon.
+      const attacks = opts.map((o) => {
+        const c = card(o.key);
+        const steps = scriptOf(o.key)?.attacks?.[o.i]?.steps ?? (isPokemon(c) ? [{ op: "mainDamage" as const, amount: printedDamage(c.attacks[o.i].damage) }] : []);
+        const pv = me ? previewSteps(s, p, me, steps) : null;
+        return { key: o.key, index: o.i, ...(pv ? { damage: pv.damage, base: pv.base, more: pv.more } : {}) };
+      });
+      pushPrompt(ctx, { kind: "effectOption", player: p, frame: f.id, label: "Pilih serangan yang dipakai", options: opts.map((o) => o.label), attacks });
       return;
     }
     case "markUsed":

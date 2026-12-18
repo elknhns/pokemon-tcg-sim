@@ -44,6 +44,30 @@ function chooseAnswers(s: GameState, pr: Extract<Prompt, { kind: "effectChoose" 
   return out;
 }
 
+/**
+ * Ways to hand out the counters: all on one Pokémon, and spread evenly from each in turn, for the
+ * fewest and the most counters. Every legal answer is accepted; this is just a cheap spread for bots.
+ */
+function distributeAnswers(pr: Extract<Prompt, { kind: "effectDistribute" }>): string[][] {
+  const out: string[][] = [];
+  const seen = new Set<string>();
+  const add = (x: string[]) => {
+    const k = [...x].sort().join(",");
+    if (x.length >= pr.min && x.length <= pr.max && (!pr.maxTargets || new Set(x).size <= pr.maxTargets) && !seen.has(k)) {
+      seen.add(k);
+      out.push(x);
+    }
+  };
+  const width = Math.min(pr.options.length, pr.maxTargets ?? pr.options.length);
+  for (const n of new Set([pr.min, pr.max])) {
+    pr.options.forEach((o, i) => {
+      add(Array(n).fill(o));
+      add(Array.from({ length: n }, (_, k) => pr.options[(i + (k % width)) % pr.options.length]));
+    });
+  }
+  return out;
+}
+
 function promptAnswers(s: GameState, p: PlayerId, pr: Prompt): PromptChoice[] {
   switch (pr.kind) {
     case "chooseFirst": return [true, false].map((goFirst) => ({ kind: "chooseFirst", goFirst }));
@@ -61,6 +85,7 @@ function promptAnswers(s: GameState, p: PlayerId, pr: Prompt): PromptChoice[] {
       return out;
     }
     case "effectChoose": return chooseAnswers(s, pr).map((picks) => ({ kind: "effectChoose", picks }));
+    case "effectDistribute": return distributeAnswers(pr).map((picks) => ({ kind: "effectDistribute", picks }));
     case "effectNumber": return Array.from({ length: pr.max - pr.min + 1 }, (_, i) => ({ kind: "effectNumber", value: pr.min + i }));
     case "effectConfirm": return [true, false].map((yes) => ({ kind: "effectConfirm", yes }));
     case "effectOption": return pr.options.map((_, index) => ({ kind: "effectOption", index }));

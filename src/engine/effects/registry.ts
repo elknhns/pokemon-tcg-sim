@@ -480,6 +480,16 @@ export const STEPS: { [K in Step["op"]]: Primitive<Extract<Step, { op: K }>> } =
     },
     example: { op: "choose", as: "t", from: { pokemon: "myBench" }, min: 1, max: 1, label: "Pick a Benched Pokémon" },
   },
+  distribute: {
+    schema: obj({ op: lit("distribute"), as: str, from: ref("Source"), min: ref("Amount"), max: ref("Amount"), "maxTargets?": int, label: str },
+      "Damage counters \"in any way you like\": the player hands out min..max counters among the Pokémon of `from`, one tap per counter. vars[as] holds one entry per counter (a Pokémon picked twice is listed twice); follow with placeCounters on that var, n 1 (or moveCounters with n { count: as }). maxTargets = at most that many different Pokémon."),
+    describe: (x, d) => {
+      d.bind(x.as, "the Pokémon the counters go on");
+      const n = d.amount(x.min) === d.amount(x.max) ? d.amount(x.max) : `up to ${d.amount(x.max)}`;
+      return `Choose where ${n} damage counters go ${ofScope(d.source(x.from))}${x.maxTargets === 1 ? " (all on 1 Pokémon)" : " (in any way you like)"}`;
+    },
+    example: { op: "distribute", as: "t", from: { pokemon: "oppBench" }, min: 6, max: 6, label: "Put 6 damage counters on your opponent's Benched Pokémon" },
+  },
   chooseNumber: {
     schema: obj({ op: lit("chooseNumber"), as: str, min: int, max: ref("Amount"), label: str }),
     describe: (x, d) => {

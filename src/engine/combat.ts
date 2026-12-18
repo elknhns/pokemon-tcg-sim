@@ -7,6 +7,7 @@
 import type { EnergyType } from "@/data/card-data";
 import { card, energyProvides, isEnergy, prizeValue } from "./catalog";
 import { moveCards, pushFrame } from "./effects/interpreter";
+import type { Step } from "./effects/types";
 import { fireTriggers } from "./effects/triggers";
 import {
   attackerBonus, attacksOf, cantAttackReason, damageShields, defenderReduction, energyMultipliers, evalCond, immuneTo, matchData, maxHp, prizesFor, survivor, mustFlipToAttack, peekAmount, retaliation, vulnerability, weaknessesOf,
@@ -191,16 +192,19 @@ export interface AttackPreview {
  * number you pick, or it hits a Benched Pokémon).
  */
 export function previewAttacks(s: GameState, p: PlayerId, mon: InPlay): (AttackPreview | null)[] {
+  return attacksOf(s, mon).map(({ steps }) => previewSteps(s, p, mon, steps));
+}
+
+/** What an attack's steps would do to the opponent's Active if `mon` used them (also another Pokémon's attack it borrows). */
+export function previewSteps(s: GameState, p: PlayerId, mon: InPlay, steps: Step[]): AttackPreview | null {
   const target = s.players[other(p)].active;
-  return attacksOf(s, mon).map(({ steps }) => {
-    if (!target) return null;
-    const step = steps.find((x) => x.op === "mainDamage");
-    if (!step || step.op !== "mainDamage" || step.target) return null;
-    const base = peekAmount({ s, self: p, thisId: mon.id }, step.amount);
-    if (!base) return null;
-    const { amount } = attackAmount(s, p, mon, target, base.n, !!step.ignoreDefenderEffects, step);
-    return { damage: base.n > 0 ? amount : 0, base: base.n, more: base.more };
-  });
+  if (!target) return null;
+  const step = steps.find((x) => x.op === "mainDamage");
+  if (!step || step.op !== "mainDamage" || step.target) return null;
+  const base = peekAmount({ s, self: p, thisId: mon.id }, step.amount);
+  if (!base) return null;
+  const { amount } = attackAmount(s, p, mon, target, base.n, !!step.ignoreDefenderEffects, step);
+  return { damage: base.n > 0 ? amount : 0, base: base.n, more: base.more };
 }
 
 export function attack(ctx: Ctx, p: PlayerId, index: number): void {
