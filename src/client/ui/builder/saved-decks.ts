@@ -82,7 +82,7 @@ export async function syncDecks(): Promise<boolean> {
     const server = new Map(decks.map((d) => [d.id, d.updatedAt]));
     const newer = [...best.values()].filter((r) => (server.get(r.id) ?? -1) < r.updatedAt);
     writeDeleted(Object.fromEntries(newer.filter((r) => r.deleted).map((r) => [r.id, r.updatedAt])));
-    write([...best.values()].filter((r) => !r.deleted).map(({ id, name, cards, updatedAt }) => ({ id, name, cards, updatedAt })), false);
+    write([...best.values()].filter((r) => !r.deleted).map(({ id, name, cards, cover, coin, updatedAt }) => ({ id, name, cards, ...(cover ? { cover } : {}), ...(coin ? { coin } : {}), updatedAt })), false);
     if (newer.length) scheduleSync(); // the account hasn't seen these yet
     return true;
   } catch {
@@ -111,7 +111,9 @@ export const savedDecks = {
 };
 
 export function saveDeck(d: DeckList & { id?: string }): SavedDeck {
-  const deck: SavedDeck = { id: d.id ?? crypto.randomUUID(), name: d.name, cards: d.cards.filter((c) => c.qty > 0), updatedAt: Date.now() };
+  const cards = d.cards.filter((c) => c.qty > 0);
+  const cover = d.cover && cards.some((c) => c.key === d.cover) ? d.cover : undefined;
+  const deck: SavedDeck = { id: d.id ?? crypto.randomUUID(), name: d.name, cards, ...(cover ? { cover } : {}), ...(d.coin ? { coin: d.coin } : {}), updatedAt: Date.now() };
   write([deck, ...read().filter((x) => x.id !== deck.id)]);
   return deck;
 }

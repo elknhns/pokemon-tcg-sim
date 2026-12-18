@@ -12,6 +12,7 @@ import type { PlayerId } from "@/engine";
 import type { RoomClient, RoomSnapshot } from "@/client/net/room-client";
 import { DECK_META } from "./deck-meta";
 import { CoinBack, CoinFace } from "./CoinFace";
+import { seatCoin } from "./coins";
 import { Shell } from "./parts";
 import { sfx } from "@/client/audio/sfx";
 
@@ -38,12 +39,18 @@ export function CoinFlip({ snap, client, code }: { snap: RoomSnapshot; client: R
   const name = (p: PlayerId) => seats[p]?.name || (p === v.you ? "Kamu" : "Lawan");
   const caller = 0 as PlayerId;
   const callerDeck = DECK_META[seats[caller]?.deck ?? "charizard"];
+  const callerCoin = seatCoin(seats[caller]);
+  // A custom deck borrows an official deck's colours but keeps its own name and cover card.
+  const deckOf = (p: PlayerId) => {
+    const s = seats[p];
+    if (!s?.deck) return null;
+    const d = DECK_META[s.deck];
+    return s.custom ? { ...d, name: s.custom.name, ace: s.custom.cover ?? d.ace } : d;
+  };
   const iWon = winner === v.you;
   const choose = (goFirst: boolean) => client.act({ type: "resolvePrompt", promptId: pr.id, choice: { kind: "chooseFirst", goFirst } });
 
   if (intro) {
-    // A custom deck borrows an official deck's art but keeps its own name.
-    const deckOf = (p: PlayerId) => (seats[p]?.deck ? { ...DECK_META[seats[p]!.deck!], ...(seats[p]!.custom ? { name: seats[p]!.custom!.name } : {}) } : null);
     return <DeckVs me={{ name: name(v.you), deck: deckOf(v.you) }} opp={{ name: name((1 - v.you) as PlayerId), deck: deckOf((1 - v.you) as PlayerId) }} />;
   }
 
@@ -52,7 +59,7 @@ export function CoinFlip({ snap, client, code }: { snap: RoomSnapshot; client: R
       <p className="m-0 text-center text-[13px] text-[#7E88A3]">Room <b className="tracking-[.1em] text-[#A7B0C6]">{code}</b></p>
       <div className="flex items-center justify-center gap-3.5">
         {([v.you, (1 - v.you) as PlayerId]).map((p, i) => {
-          const d = seats[p]?.deck ? DECK_META[seats[p]!.deck!] : null;
+          const d = deckOf(p);
           return [
             i === 1 && <span key="vs" className="font-[family-name:var(--font-dmg)] text-xl font-bold text-[#7E88A3]">VS</span>,
             <div key={p} className="flex w-[130px] flex-col items-center gap-2">
@@ -69,7 +76,7 @@ export function CoinFlip({ snap, client, code }: { snap: RoomSnapshot; client: R
           animate={{ rotateY: 360 * 5 + (heads ? 0 : 180), y: [0, -70, 0] }}
           transition={{ rotateY: { duration: 1.9, ease: [0.15, 0.6, 0.25, 1] }, y: { duration: 1.9, times: [0, 0.4, 1], ease: "easeInOut" } }}
           onAnimationComplete={() => { if (!landed) sfx(heads ? "coinHeads" : "coinTails"); setLanded(true); }}>
-          <CoinFace coin={callerDeck.coin} size={SIZE} label={`Sisi depan koin: ${callerDeck.name}`} style={{ position: "absolute", backfaceVisibility: "hidden" }} />
+          <CoinFace coin={callerCoin} size={SIZE} label={`Sisi depan koin: ${deckOf(caller)?.name ?? callerDeck.name}`} style={{ position: "absolute", backfaceVisibility: "hidden" }} />
           <CoinBack size={SIZE} style={{ position: "absolute", backfaceVisibility: "hidden", transform: "rotateY(180deg)" }} />
         </motion.div>
       </div>

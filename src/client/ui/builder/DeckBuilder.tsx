@@ -10,12 +10,14 @@ import Link from "next/link";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import type { CardData, DeckData, EnergyType } from "@/data/card-data";
 import decksJson from "@/data/generated/decks.json";
-import { COPY_LIMIT, DECK_SIZE, DECK_NAME_MAX, copiesLeft } from "@/engine/deck";
+import { COPY_LIMIT, DECK_SIZE, DECK_NAME_MAX, copiesLeft, coverOf, lookFor, type CoinId } from "@/engine/deck";
 import { checkDeck, packIndex, type CardPack, type PackCard } from "@/engine/platform/cardpack";
 import { nameOf, RulesText, textOf } from "../card-text";
 import { energyIcon, TYPE_COLOR, TYPE_ID } from "../game/model";
 import { CATEGORY_LABEL, deckStats, deckToText, sortedEntries, textToDeck } from "./deck-text";
 import { AccountButton } from "../AccountButton";
+import { CoinFace } from "../lobby/CoinFace";
+import { COIN_CHOICES, coinConfig } from "../lobby/coins";
 import { deckCount, deleteDeck, saveDeck, savedDecks, type SavedDeck } from "./saved-decks";
 
 /** The four official decks, as starting points for a new deck. */
@@ -41,7 +43,7 @@ export function DeckBuilder() {
 function Builder({ pack }: { pack: CardPack }) {
   const index = useMemo(() => packIndex(pack), [pack]);
   const decks = useSyncExternalStore(savedDecks.subscribe, savedDecks.get, savedDecks.getServer);
-  const [editing, setEditing] = useState<{ id?: string; name: string; qty: Record<string, number> }>({ name: "Deck baru", qty: {} });
+  const [editing, setEditing] = useState<{ id?: string; name: string; qty: Record<string, number>; cover?: string; coin?: CoinId }>({ name: "Deck baru", qty: {} });
   const [dirty, setDirty] = useState(false);
   const [query, setQuery] = useState("");
   const [cat, setCat] = useState<Category>("all");
@@ -66,6 +68,8 @@ function Builder({ pack }: { pack: CardPack }) {
   const list = useMemo(() => ({
     name: editing.name,
     cards: Object.entries(editing.qty).filter(([, n]) => n > 0).map(([key, qty]) => ({ key, qty })),
+    ...(editing.cover ? { cover: editing.cover } : {}),
+    ...(editing.coin ? { coin: editing.coin } : {}),
   }), [editing]);
   const total = deckCount(list);
   const problems = checkDeck(pack, list, index);
@@ -85,7 +89,7 @@ function Builder({ pack }: { pack: CardPack }) {
   const leave = () => !dirty || confirm("Perubahan deck ini belum disimpan. Buang?");
   const open = (d: SavedDeck | null) => {
     if (!leave()) return;
-    setEditing(d ? { id: d.id, name: d.name, qty: Object.fromEntries(d.cards.map((c) => [c.key, c.qty])) } : { name: "Deck baru", qty: {} });
+    setEditing(d ? { id: d.id, name: d.name, qty: Object.fromEntries(d.cards.map((c) => [c.key, c.qty])), cover: d.cover, coin: d.coin } : { name: "Deck baru", qty: {} });
     setDirty(false);
   };
   /** A new, unsaved deck with these cards (official start, duplicate, import). */
@@ -98,7 +102,7 @@ function Builder({ pack }: { pack: CardPack }) {
     for (const e of d.entries) qty.set(e.cardKey, (qty.get(e.cardKey) ?? 0) + e.qty);
     start(d.nameId, [...qty].map(([key, n]) => ({ key, qty: n })));
   };
-  const duplicate = () => start(`${editing.name} (salinan)`, list.cards);
+  const duplicate = () => { start(`${editing.name} (salinan)`, list.cards); setEditing((e) => ({ ...e, cover: list.cover, coin: list.coin })); };
   const save = () => {
     const d = saveDeck({ ...list, id: editing.id, name: editing.name.trim() || "Deck saya" });
     setEditing((e) => ({ ...e, id: d.id }));
@@ -127,6 +131,8 @@ function Builder({ pack }: { pack: CardPack }) {
         </ul>
       ) : <p className="m-0 rounded-lg bg-[#12261C] p-2.5 text-[12px] text-[#4ADE80]">Deck legal: siap dipakai di room.</p>)}
       {total > 0 && <Stats s={stats} />}
+      {total > 0 && <Look list={list} index={index}
+        set={(x) => { setEditing((e) => ({ ...e, ...x })); setDirty(true); }} />}
       <div className="flex min-h-0 flex-col gap-3 overflow-y-auto">
         {(["Pokemon", "Trainer", "Energy"] as const).map((cat) => {
           const group = entries.filter((e) => e.c.data.category === cat);
@@ -349,6 +355,52 @@ const limitText = (c: PackCard) => isAce(c)
 
 const STAT = "rounded-md bg-[#0F1526] px-2 py-1 text-[11px] text-[#A7B0C6]";
 /** The deck's make-up at a glance: categories, evolution stages, Trainer kinds, Energy types. */
+/**
+ * How the deck shows in a room: its cover card (the VS screen before the coin toss; default its first Pokémon)
+ * and the heads side of its coin (default the coin of the official deck of its main type).
+ */
+function Look({ list, index, set }: {
+  list: { cards: { key: string; qty: number }[]; cover?: string; coin?: CoinId };
+  index: Map<string, PackCard>;
+  set: (x: { cover?: string; coin?: CoinId }) => void;
+}) {
+  const isMon = (key: string) => index.get(key)?.data.category === "Pokemon";
+  const cover = coverOf({ name: "", ...list }, isMon);
+  const mons = list.cards.filter((e) => isMon(e.key));
+  const look = lookFor(list.cards.flatMap((e) => { const d = index.get(e.key)?.data; return d ? [{ card: d, qty: e.qty }] : []; }));
+  const coverArt = cover ? index.get(cover)?.art?.image : undefined;
+  const coin = list.coin ?? look;
+  return (
+    <section className="flex flex-col gap-2 rounded-lg bg-[#0F1526] p-2.5">
+      <h3 className="m-0 text-[11px] font-bold tracking-wide text-[#7E88A3] uppercase">Sampul</h3>
+      <div className="flex gap-1.5 overflow-x-auto pb-1" role="radiogroup" aria-label="Kartu sampul">
+        {mons.map(({ key }) => {
+          const c = index.get(key)!;
+          const on = key === cover;
+          return (
+            <button key={key} type="button" role="radio" aria-checked={on} title={c.data.nameId} onClick={() => set({ cover: key })}
+              className={`w-11 shrink-0 rounded-[5px] transition-[box-shadow,opacity] ${on ? "shadow-[0_0_0_2px_#F5C443]" : "opacity-60 hover:opacity-100"}`}>
+              <Art c={c} thumb />
+            </button>
+          );
+        })}
+      </div>
+      <h3 className="m-0 text-[11px] font-bold tracking-wide text-[#7E88A3] uppercase">Koin (sisi depan)</h3>
+      <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Sisi depan koin">
+        {COIN_CHOICES.filter((c) => c.id !== "cover" || coverArt).map((c) => {
+          const on = c.id === coin;
+          return (
+            <button key={c.id} type="button" role="radio" aria-checked={on} title={c.name} onClick={() => set({ coin: c.id })}
+              className={`rounded-full p-0.5 transition-[box-shadow,opacity] ${on ? "shadow-[0_0_0_2px_#F5C443]" : "opacity-70 hover:opacity-100"}`}>
+              <CoinFace coin={coinConfig(c.id, look, coverArt)} size={36} label={c.name} />
+            </button>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
 function Stats({ s }: { s: ReturnType<typeof deckStats> }) {
   const part = (label: string, n: number) => (n ? <span className={STAT}>{label} <b className="text-[#EEF1F8]">{n}</b></span> : null);
   return (

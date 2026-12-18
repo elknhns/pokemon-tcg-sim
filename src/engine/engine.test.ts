@@ -309,3 +309,14 @@ describe("random full games (vanilla rules)", () => {
     }
   });
 });
+
+describe("coverOf", () => {
+  const isMon = (k: string) => k !== "fire-energy";
+  it("takes the chosen cover while it's in the deck, else the first Pokémon", async () => {
+    const { coverOf } = await import("./deck");
+    const cards = [{ key: "fire-energy", qty: 10 }, { key: "charmander", qty: 4 }, { key: "charmeleon", qty: 3 }];
+    expect(coverOf({ name: "x", cards, cover: "charmeleon" }, isMon)).toBe("charmeleon");
+    expect(coverOf({ name: "x", cards, cover: "pikachu" }, isMon)).toBe("charmander");
+    expect(coverOf({ name: "x", cards }, isMon)).toBe("charmander");
+  });
+});

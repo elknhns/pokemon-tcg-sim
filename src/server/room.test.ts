@@ -361,7 +361,9 @@ describe("custom deck (C4)", () => {
     send(1, { t: "ready", ready: true });
     expect(r.phase).toBe("playing");
     expect(r.pinned!.version).toBe(PACK.version);
-    expect(last(inbox["1"], "room")!.room.seats[0]!.custom).toEqual({ name: "Deck Ana" });
+    const shown = last(inbox["1"], "room")!.room.seats[0]!.custom!;
+    expect(shown.name).toBe("Deck Ana");
+    expect(shown.cover?.image).toMatch(/^https?:|^\//); // its first Pokémon's art, for the VS screen
     for (const p of ["0", "1"]) {
       const msgs = inbox[p].map((m) => m.t);
       expect(msgs.indexOf("cards")).toBeGreaterThan(-1);

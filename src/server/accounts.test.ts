@@ -116,6 +116,19 @@ describe("decks", () => {
     expect((merged.body.decks as unknown[]).length).toBe(2);
   });
 
+  it("keeps a deck's cover card and coin, dropping a cover that isn't in it or an unknown coin", async () => {
+    const c = client();
+    await c.call("POST", "/api/auth/register", { username: "serena", password: "fennekin1" });
+    await c.call("POST", "/api/decks", { decks: [
+      { ...deck("a", 1), cover: "pikachu", coin: "star" },
+      { ...deck("b", 1), cover: "raichu", coin: "moon" },
+    ] });
+    const byId = Object.fromEntries(((await c.call("GET", "/api/decks")).body.decks as { id: string }[]).map((d) => [d.id, d]));
+    expect(byId.a).toMatchObject({ cover: "pikachu", coin: "star" });
+    expect(byId.b).not.toHaveProperty("cover");
+    expect(byId.b).not.toHaveProperty("coin");
+  });
+
   it("rejects malformed decks without storing any", async () => {
     const c = client();
     await c.call("POST", "/api/auth/register", { username: "iris", password: "axew12345" });

@@ -10,7 +10,7 @@ import type { CSSProperties } from "react";
 import type { CoinConfig } from "@/data/decklists";
 
 export function CoinFace({ coin, size, label, style }: { coin: CoinConfig; size: number; label?: string; style?: CSSProperties }) {
-  const W = size * coin.focus.zoom;
+  const W = size * coin.focus.zoom, H = W * (coin.ratio ?? 1);
   const drop = Math.max(3, Math.round(size / 28));
   return (
     <div role="img" aria-label={label} className="relative shrink-0 overflow-hidden rounded-full"
@@ -22,8 +22,8 @@ export function CoinFace({ coin, size, label, style }: { coin: CoinConfig; size:
       }}>
       <div className="absolute inset-0" style={{
         backgroundImage: `url(${coin.art})`, backgroundRepeat: "no-repeat",
-        backgroundSize: `${W}px ${W}px`,
-        backgroundPosition: `${size / 2 - coin.focus.x * W}px ${size / 2 - coin.focus.y * W}px`,
+        backgroundSize: `${W}px ${H}px`,
+        backgroundPosition: `${size / 2 - coin.focus.x * W}px ${size / 2 - coin.focus.y * H}px`,
         filter: "drop-shadow(0 2px 0 rgb(0 0 0 / .25))",
       }} />
       <Rim size={size} color={`${coin.rim}55`} />
