@@ -451,8 +451,18 @@
         "effectId": "Pada giliran lawan berikutnya, lawan tidak dapat memainkan Item dari Kartu Pegangan."
       }
     ],
-    "weaknesses": [],
-    "resistances": [],
+    "weaknesses": [
+      {
+        "type": "Darkness",
+        "value": "×2"
+      }
+    ],
+    "resistances": [
+      {
+        "type": "Fighting",
+        "value": "-30"
+      }
+    ],
     "retreat": 3
   },
   "heatmor": {
@@ -490,7 +500,12 @@
         "nameId": "Cakar Api"
       }
     ],
-    "weaknesses": [],
+    "weaknesses": [
+      {
+        "type": "Water",
+        "value": "×2"
+      }
+    ],
     "resistances": [],
     "retreat": 2
   },
@@ -567,8 +582,18 @@
         "effectId": "Jika dikenakan 2 Energi lebih banyak dari Energi yang dibutuhkan untuk menggunakan serangan ini, kerusakan yang diberikan bertambah sejumlah 80."
       }
     ],
-    "weaknesses": [],
-    "resistances": [],
+    "weaknesses": [
+      {
+        "type": "Darkness",
+        "value": "×2"
+      }
+    ],
+    "resistances": [
+      {
+        "type": "Fighting",
+        "value": "-30"
+      }
+    ],
     "retreat": 3
   },
   "keldeo-ex": {
@@ -611,7 +636,12 @@
         "effectId": "Kerusakan akibat serangan ini tidak terpengaruh oleh efek yang sedang dialami Pokémon Bertarung lawan."
       }
     ],
-    "weaknesses": [],
+    "weaknesses": [
+      {
+        "type": "Lightning",
+        "value": "×2"
+      }
+    ],
     "resistances": [],
     "retreat": 2
   },
@@ -1712,7 +1742,12 @@
         "effectId": "Jika jumlah Pokémon Cadangan sendiri 4 atau kurang, serangan ini gagal."
       }
     ],
-    "weaknesses": [],
+    "weaknesses": [
+      {
+        "type": "Water",
+        "value": "×2"
+      }
+    ],
     "resistances": [],
     "retreat": 1
   },

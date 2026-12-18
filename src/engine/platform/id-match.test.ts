@@ -76,4 +76,13 @@ describe("Indonesian printings → pool cards", () => {
     const t = withIdText(pool[7].data as CardData, idTrainer("Bola Ultra", "Item"));
     expect(t).toMatchObject({ nameEn: "Ultra Ball", nameId: "Bola Ultra", effectId: "Ambil 1 kartu." });
   });
+
+  it("takes Weakness, Resistance and Retreat from the Indonesian card (the English source can leave them out)", () => {
+    // N's Zorua (svp-189): no Weakness in the English data; the Indonesian card prints Grass ×2.
+    const printed = { ...idMon("Xatu", 90, [[["Psychic"], "40"]]), weakness: [{ type: "Grass" as const, value: "×2" }], resistance: [{ type: "Fighting" as const, value: "-30" }], retreat: 2 };
+    const d = withIdText(pool[0].data, printed) as PokemonData;
+    expect(d.weaknesses).toEqual([{ type: "Grass", value: "×2" }]);
+    expect(d.resistances).toEqual([{ type: "Fighting", value: "-30" }]);
+    expect(d.retreat).toBe(2);
+  });
 });

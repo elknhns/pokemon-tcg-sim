@@ -27,6 +27,7 @@ import type {
   AttackData, CardData, DeckData, EnergyType, PokemonData, TrainerData, EnergyData,
 } from "../src/data/card-data";
 import { applyIdText, findIdDetail, loadIdProduct } from "./id-text";
+import { idStats, type IdCard } from "../src/engine/platform/id-match";
 
 const ROOT = path.resolve(__dirname, "..");
 const SITE = "https://asia.pokemon-card.com";
@@ -207,6 +208,8 @@ async function main() {
       errors.push(`${deck.id}: page has ${page.length} entries, decklist has ${deck.entries.length}`);
     }
     const idDetails = await loadIdProduct(deck.idProduct, fetchText);
+    // The same product from the card pool's Indonesian data: it has each card's Weakness, Resistance and Retreat.
+    const idCards = (JSON.parse(await readFile(path.join(ROOT, "cards/id", `${deck.idProduct}.json`), "utf8")) as { cards: IdCard[] }).cards;
     const entries: DeckData["entries"] = [];
     await mapLimit(deck.entries, 3, async (e) => {
       const pc = page.find((x) => x.no === e.no);
@@ -217,6 +220,11 @@ async function main() {
         const idDetail = findIdDetail(idDetails, e, data);
         if (!idDetail) errors.push(`${deck.id} ${e.no} ${e.nameId}: not in ID product ${deck.idProduct}`);
         else errors.push(...applyIdText(data, idDetail));
+        if (data.category === "Pokemon") {
+          const printed = idCards.find((c) => c.collector.split("/")[0] === e.no && c.hp === data.hp);
+          if (printed) Object.assign(data, idStats(printed));
+          else errors.push(`${deck.id} ${e.no} ${e.nameId}: no Weakness data in cards/id/${deck.idProduct}.json`);
+        }
         const prev = cards[data.key];
         if (prev && prev.tcgdexId !== data.tcgdexId) {
           errors.push(`key clash "${data.key}": ${prev.tcgdexId} vs ${data.tcgdexId}`);
