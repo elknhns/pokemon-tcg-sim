@@ -569,7 +569,7 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
               </div>
               <div className="hidden lg:@min-[800px]:block" />
 
-              {/* Middle line: actions, and the Stadium in play at its left end */}
+              {/* Middle line: actions, and the Stadium in play left of the Active Pokémon */}
               <div className="relative col-span-3 flex min-h-12 items-center justify-end gap-2 px-1">
                 {v.stadium && v.cards[v.stadium] && (
                   <StadiumCard uid={v.stadium} v={v} usable={legal.some((a) => a.type === "useStadium")}
@@ -578,7 +578,7 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
                 {boardPick ? (
                   <PickBar label={boardPick.kind === "promote" ? "Seret Pokémon dari Bangku ke Arena (atau ketuk lalu Pilih)" : boardPick.label}
                     count={picks.length} min={pickMin} max={pickMax} onDone={confirmPick} />
-                ) : <div className="mr-auto"><Buffs v={v} legal={legal} /></div>}
+                ) : <div className="mr-auto" style={v.stadium ? { marginLeft: STADIUM_CLEAR } : undefined}><Buffs v={v} legal={legal} /></div>}
                 {retreatReady && (
                   <span className="flex items-center gap-2 rounded-2xl bg-sky-950/90 py-1.5 pr-1.5 pl-3 text-xs font-semibold text-sky-100 shadow-lg">
                     Ketuk Pokémon di Bangku untuk maju
@@ -887,20 +887,42 @@ function Prizes({ slots, who }: { slots: number[]; who: PlayerId }) {
 }
 
 /**
- * The Stadium in play: a card lying on the middle line, left end, half over each side (it belongs to both).
- * Tap it for its text; "Pakai" when its once-a-turn effect can be used now.
+ * The Stadium on the middle line (which spans the whole board, the Active Pokémon at its centre):
+ * as wide as an Active where the space left of it allows, narrower on a phone so it never covers
+ * the Active, and centred in that space.
+ */
+const STADIUM_FREE = "(50% - var(--active-w) / 2 - 10px)";
+const STADIUM_W = `min(var(--active-w), calc(${STADIUM_FREE} - 4px))`;
+const STADIUM_LEFT = `max(4px, calc((${STADIUM_FREE} - ${STADIUM_W}) / 2))`;
+/** How far the line's badges (Buffs) move right so the Stadium doesn't cover them. */
+const STADIUM_CLEAR = `calc(${STADIUM_LEFT} + ${STADIUM_W} + 8px)`;
+
+/**
+ * The Stadium in play: a card as big as an Active Pokémon, lying across the middle line (it belongs
+ * to both sides), left of the Active. A soft pulse says it's in effect. Tap it for its text; "Pakai"
+ * when its once-a-turn effect can be used now.
  */
 function StadiumCard({ uid, v, usable, onUse, onOpen }: { uid: string; v: PlayerView; usable: boolean; onUse: () => void; onOpen: (uid: string, from: Rect) => void }) {
   const key = v.cards[uid] ?? null;
+  const reduce = useReducedMotion();
+  const rest = "0 0 0 2px rgba(110,231,183,.75), 0 0 8px 2px rgba(110,231,183,.3), 0 6px 14px rgba(0,0,0,.45)";
+  const glow = "0 0 0 2px rgba(110,231,183,.95), 0 0 22px 7px rgba(110,231,183,.55), 0 6px 14px rgba(0,0,0,.45)";
   return (
-    <div className="absolute top-1/2 left-1 z-10 flex -translate-y-1/2 items-center gap-1.5">
+    <div className="absolute top-1/2 z-10 -translate-y-1/2" style={{ left: STADIUM_LEFT, width: STADIUM_W }}>
       <button type="button" data-stadium={uid} onClick={(e) => onOpen(uid, rectOf(e.currentTarget))}
-        aria-label={`Stadion ${key ? card(key).nameId : ""}, lihat detail`} className="block shrink-0 rounded-[6%] shadow-[0_4px_12px_rgba(0,0,0,.45)]">
-        <CardFace cardKey={key} width="calc(var(--bench-w) * 0.8)" />
+        aria-label={`Stadion ${key ? card(key).nameId : ""} aktif, lihat detail`} className="relative block w-full rounded-[6%]">
+        <motion.span className="block rounded-[6%]"
+          animate={reduce ? { boxShadow: rest } : { boxShadow: [rest, glow], scale: [1, 1.025] }}
+          transition={reduce ? { duration: 0 } : { duration: 1.4, repeat: Infinity, repeatType: "reverse", ease: "easeInOut" }}>
+          <CardFace cardKey={key} width="100%" />
+        </motion.span>
+        <span className="absolute -top-2 left-1/2 -translate-x-1/2 rounded-full bg-emerald-300 px-1.5 py-px text-[9px] font-extrabold whitespace-nowrap text-emerald-950 shadow md:text-[10px]">
+          Stadion
+        </span>
       </button>
       {usable && (
         <button type="button" onClick={onUse}
-          className="h-9 rounded-xl bg-[#F5C443] px-3 text-xs font-extrabold text-[#1A1404] shadow-lg">
+          className="absolute -bottom-3 left-1/2 h-9 -translate-x-1/2 rounded-xl bg-[#F5C443] px-3 text-xs font-extrabold text-[#1A1404] shadow-lg">
           Pakai
         </button>
       )}
