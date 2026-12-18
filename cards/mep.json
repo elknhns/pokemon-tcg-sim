@@ -50,21 +50,34 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
-   "script": {},
-   "verdict": "partial",
-   "missing": [
-    "Basic Energy provides extra Energy (Energy provides more than one)"
-   ],
+   "status": "verified",
+   "script": {
+    "abilities": [
+     {
+      "name": "Wild Growth",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "energyMultiply",
+        "energy": {
+         "basicEnergy": "Grass"
+        },
+        "times": 2
+       }
+      ]
+     }
+    ]
+   },
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for ability Wild Growth"
-    ],
+    "l2": [],
     "l3": [],
-    "rendered": []
+    "rendered": [
+     "Ability Wild Growth: Each Basic Grass Energy attached to all of your Pokémon provides 2 times its Energy. The effect of this Ability doesn't stack."
+    ]
    }
   },
   {
@@ -616,22 +629,37 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
-   "script": {},
-   "verdict": "partial",
-   "missing": [
-    "lose all Abilities that require the Pokémon to be Knocked Out"
-   ],
+   "status": "verified",
+   "script": {
+    "abilities": [
+     {
+      "name": "Damp",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "suppress",
+        "what": "abilities",
+        "who": "both",
+        "filter": {
+         "selfKOAbility": true
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for ability Damp"
-    ],
+    "l2": [],
     "l3": [],
-    "rendered": []
-   }
+    "rendered": [
+     "Ability Damp: Each player's Pokémon that has an Ability that Knocks Out that Pokémon itself in play have no Abilities."
+    ]
+   },
+   "note": "Damp turns off every Ability of a Pokémon that has a self-KO Ability (Cursed Blast); such Pokémon have only that one."
   },
   {
    "id": "mep-008",

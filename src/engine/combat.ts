@@ -9,7 +9,7 @@ import { card, energyProvides, isEnergy, prizeValue } from "./catalog";
 import { moveCards, pushFrame } from "./effects/interpreter";
 import { fireTriggers } from "./effects/triggers";
 import {
-  attackerBonus, attacksOf, cantAttackReason, damageShields, defenderReduction, evalCond, immuneTo, maxHp, prizesFor, survivor, mustFlipToAttack, peekAmount, retaliation, vulnerability, weaknessesOf,
+  attackerBonus, attacksOf, cantAttackReason, damageShields, defenderReduction, energyMultipliers, evalCond, immuneTo, matchData, maxHp, prizesFor, survivor, mustFlipToAttack, peekAmount, retaliation, vulnerability, weaknessesOf,
 } from "./effects/query";
 import { assert, endGame, inPlay, pushPrompt, topCard, type Ctx } from "./core";
 import { flipCoin } from "./rng";
@@ -17,9 +17,12 @@ import { other, type DamagePart, type GameState, type InPlay, type PlayerId } fr
 
 /** Energy types provided by each Energy card attached to a Pokémon (one unit per card). */
 export function attachedProvides(s: GameState, mon: InPlay): EnergyType[][] {
-  return mon.energy.map((uid) => {
+  const multi = energyMultipliers(s, s.cards[mon.stack[0]].owner);
+  return mon.energy.flatMap((uid) => {
     const c = card(s.cards[uid].key);
-    return isEnergy(c) ? energyProvides(c) : ["Colorless"];
+    const unit = isEnergy(c) ? energyProvides(c) : ["Colorless" as EnergyType];
+    const times = Math.max(1, ...multi.filter((m) => matchData(c, m.energy)).map((m) => m.times));
+    return Array.from({ length: times }, () => unit);
   });
 }
 

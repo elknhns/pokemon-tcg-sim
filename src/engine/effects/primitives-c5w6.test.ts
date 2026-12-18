@@ -8,7 +8,7 @@
  */
 
 import { afterEach, describe, expect, it } from "vitest";
-import type { TrainerData } from "@/data/card-data";
+import type { PokemonData, TrainerData } from "@/data/card-data";
 import { registerCards } from "../catalog";
 import { legalActions, type GameState } from "../index";
 import { validateScript } from "./registry";
@@ -18,7 +18,12 @@ import type { CardScript, Step } from "./types";
 const stadiumCard = (key: string): TrainerData => ({
   key, tcgdexId: `test-${key}`, nameEn: key, nameId: key, category: "Trainer", trainerType: "Stadium", aceSpec: false, effect: "(test)",
 });
-registerCards([stadiumCard("test-w6-stadium")]);
+/** A Pokémon with a printed Ability that Knocks Out itself, like Dusknoir's Cursed Blast. */
+const blaster: PokemonData = {
+  key: "test-w6-blast", tcgdexId: "test-w6-blast", nameEn: "Test Blaster", nameId: "Test Blaster", category: "Pokemon", hp: 100, types: ["Psychic"],
+  stage: "Basic", mega: false, abilities: [{ name: "Cursed Blast", type: "Ability", effect: "(test)" }], attacks: [], weaknesses: [], resistances: [], retreat: 1,
+};
+registerCards([stadiumCard("test-w6-stadium"), blaster]);
 
 afterEach(restoreScripts);
 const atk = (...steps: Step[]): CardScript => ({ attacks: { 0: { steps } } });
@@ -197,6 +202,34 @@ describe("attack costs and Energy", () => {
   });
 });
 
+describe("the last 4 meta decks (Meganium, Psyduck, Bloodmoon Ursaluna ex)", () => {
+  it("energyMultiply: each matching Energy pays for 2 symbols while the Ability works", () => {
+    withScript("victini", atk({ op: "mainDamage", amount: 30 })); // printed cost RR
+    const vs = () => board({ active: { key: "victini", energy: "R" }, bench: ["ralts"] }, { active: "keldeo-ex" });
+    expect(rejected(vs(), 0, { type: "attack", index: 0 })).toMatch(/Energinya kurang/);
+    withScript("ralts", { abilities: [{ name: "Wild Growth", kind: "passive", modifiers: [{ mod: "energyMultiply", energy: { basicEnergy: "Fire" }, times: 2 }] }] });
+    expect(oppActive(attack(vs(), 0)).damage).toBe(30); // RR paid by 1 Fire Energy
+    const water = board({ active: { key: "victini", energy: "W" }, bench: ["ralts"] }, { active: "keldeo-ex" });
+    expect(rejected(water, 0, { type: "attack", index: 0 })).toMatch(/Energinya kurang/);
+  });
+
+  it("selfKOAbility: Damp turns off Abilities that Knock Out their own Pokémon, on both sides", () => {
+    withScript("test-w6-blast", { abilities: [{ name: "Cursed Blast", kind: "activated", steps: [{ op: "draw", n: 1 }, { op: "knockOut", target: "this" }] }] });
+    const canBlast = (s: GameState) => legalActions(s, 0).some((a) => a.type === "useAbility" && a.pokemon === s.players[0].bench[0].id);
+    expect(canBlast(board({ bench: ["test-w6-blast"] }, { active: "charmander" }))).toBe(true);
+    withScript("charmander", { abilities: [{ name: "Damp", kind: "passive", modifiers: [{ mod: "suppress", what: "abilities", who: "both", filter: { selfKOAbility: true } }] }] });
+    expect(canBlast(board({ bench: ["test-w6-blast"] }, { active: "charmander" }))).toBe(false); // the opponent's Damp
+    expect(canBlast(board({ active: "charmander", bench: ["test-w6-blast"] }))).toBe(false); // and your own
+  });
+
+  it("costLess: {C} less for each Prize card the opponent has taken, while the Ability works", () => {
+    withScript("mega-kangaskhan-ex", { abilities: [{ name: "Seasoned Skill", kind: "passive", modifiers: [] }], attacks: { 0: { costLess: { type: "Colorless", per: { prizesTaken: "opp" }, ability: "Seasoned Skill" }, steps: [{ op: "mainDamage", amount: 30 }] } } });
+    const at = (prizes: number) => board({ active: { key: "mega-kangaskhan-ex", energy: "R" } }, { active: "keldeo-ex", prizes });
+    expect(rejected(at(5), 0, { type: "attack", index: 0 })).toMatch(/Energinya kurang/); // CCC − 1
+    expect(oppActive(attack(at(4), 0)).damage).toBe(30); // CCC − 2 = C
+  });
+});
+
 describe("small pieces", () => {
   it("minus and heal by an amount (Tasty Rice Ball counts the others in the discard pile)", () => {
     withScript("dratini", atk(
@@ -219,6 +252,16 @@ describe("small pieces", () => {
     const s = play(s0, "switch");
     expect(keys(s, s.players[0].bench[0].energy)).toEqual(["water-energy"]);
     expect(keys(s, s.players[0].active!.energy)).toEqual(["telepathic-psychic-energy"]);
+  });
+
+  it("cards picked from both sides go to each owner's discard pile (Tool Scrapper)", () => {
+    withScript("switch", { trainer: { steps: [
+      { op: "choose", as: "t", from: { attachedTo: "all", tools: true }, min: 0, max: 2, label: "x" },
+      { op: "move", cards: { var: "t" }, to: "discard" },
+    ] } });
+    const s = pick(play(board({ active: { key: "dratini", tool: "heros-cape" }, hand: ["switch"] }, { active: { key: "keldeo-ex", tool: "maximum-belt" } }), "switch"), "heros-cape", "maximum-belt");
+    expect(keys(s, s.players[0].discard)).toEqual(["heros-cape", "switch"]);
+    expect(keys(s, s.players[1].discard)).toEqual(["maximum-belt"]);
   });
 
   it("minEnergy, isActive and varMatches", () => {

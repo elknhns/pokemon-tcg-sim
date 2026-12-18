@@ -122,6 +122,7 @@ const SHARED_DEFS: Record<string, JsonSchema> = {
     "minEnergy?": int,
     "notTag?": oneOfValues(["Tera", "Ancient", "Future", "V"]),
     "abilityName?": str,
+    "selfKOAbility?": bool,
   }, "Predicate over a card, or over a Pokémon in play (its top card). All given fields must match."),
   CardSource: obj({
     zone: oneOfValues(["hand", "deck", "discard", "deckTop", "deckBottom"]),
@@ -431,6 +432,12 @@ export const MODIFIERS: { [K in Modifier["mod"]]: Primitive<Extract<Modifier, { 
     schema: obj({ mod: lit("borrowAttacks"), from: ref("PokemonScope") }, "This Pokémon can use the printed attacks of those Pokémon (it still needs the Energy for them)."),
     describe: (m) => `this Pokémon can use the attacks of any of ${SCOPE_TEXT[m.from]}. (You still need the necessary Energy to use each attack.)`,
     example: { mod: "borrowAttacks", from: "myBench" },
+  },
+  energyMultiply: {
+    schema: obj({ mod: lit("energyMultiply"), energy: ref("Filter"), times: int },
+      "On a passive Ability: each Energy card matching `energy` attached to its owner's Pokémon provides `times` units of its Energy. Doesn't stack."),
+    describe: (m) => `each ${describeFilter(m.energy, "Energy")} attached to all of your Pokémon provides ${m.times} times its Energy. The effect of this Ability doesn't stack`,
+    example: { mod: "energyMultiply", energy: { basicEnergy: "Grass" }, times: 2 },
   },
   preventAttackEffects: {
     schema: obj({ mod: lit("preventAttackEffects") }, "Prevent all effects of attacks used by your opponent's Pokémon done to this Pokémon (damage is not an effect)."),
@@ -764,6 +771,7 @@ function describeFilter(f: Filter | undefined, noun = "card"): string {
   if (f.minEnergy !== undefined) post.push(`that has ${f.minEnergy} or more Energy attached`);
   if (f.notTag) post.push(`except ${f.notTag} Pokémon`);
   if (f.abilityName) post.push(`that has the ${f.abilityName} Ability`);
+  if (f.selfKOAbility) post.push("that has an Ability that Knocks Out that Pokémon itself");
   if (f.evolvedThisTurn === true) post.push("that evolved during this turn");
   else if (f.evolvedThisTurn) post.push(`that evolved from ${f.evolvedThisTurn} during this turn`);
   return [...pre, head, ...post].join(" ");
@@ -867,7 +875,8 @@ export function describeScript(sc: CardScript): string[] {
   for (const a of sc.abilities ?? []) out.push(describeAbility(a, newDescriber()));
   for (const [i, atk] of Object.entries(sc.attacks ?? {})) {
     const d = newDescriber();
-    const alt = atk.altCost ? `If ${d.cond(atk.altCost.if)}, this attack costs ${atk.altCost.cost.map((t) => `{${t}}`).join("") || "nothing"}. ` : "";
+    const alt = (atk.altCost ? `If ${d.cond(atk.altCost.if)}, this attack costs ${atk.altCost.cost.map((t) => `{${t}}`).join("") || "nothing"}. ` : "")
+      + (atk.costLess ? `${atk.costLess.ability ? `While the ${atk.costLess.ability} Ability works, t` : "T"}his attack costs N fewer {${atk.costLess.type}} Energy, where N is ${d.amount(atk.costLess.per)}. ` : "");
     out.push(`Attack ${Number(i) + 1}: ${alt}${atk.firstTurn ? "You can use this attack during your first turn even if you go first. " : ""}${atk.cond ? `You can use this attack only if ${d.cond(atk.cond)}. ` : ""}${d.steps(atk.steps)}`);
   }
   if (sc.trainer) {
@@ -958,7 +967,7 @@ export function cardScriptSchema(): JsonSchema {
         "quick?": obj({ card: str, target: str }),
       }),
       CardScript: obj({
-        "attacks?": { type: "object", description: "Attack index (\"0\", \"1\") → { steps, firstTurn?, cond?, altCost? }. firstTurn: true = \"You can use this attack during your first turn even if you go first\". cond = the attack can only be used when it holds. altCost { if, cost } = while `if` holds the attack costs `cost` instead." },
+        "attacks?": { type: "object", description: "Attack index (\"0\", \"1\") → { steps, firstTurn?, cond?, altCost? }. firstTurn: true = \"You can use this attack during your first turn even if you go first\". cond = the attack can only be used when it holds. altCost { if, cost } = while `if` holds the attack costs `cost` instead. costLess { type, per, ability? } = `per` fewer `type` symbols (only while that Ability works)." },
         "abilities?": arr(ref("AbilityDef")),
         "trainer?": obj({ "cond?": ref("Cond"), steps: arr(ref("Step")), "firstTurnOk?": bool }, "Item / Supporter. firstTurnOk = a Supporter that can be played during the first turn of the player going first."),
         "tool?": obj({
@@ -989,7 +998,7 @@ export function cardScriptSchema(): JsonSchema {
 }
 
 const SCHEMA = cardScriptSchema();
-const ATTACK_SCHEMA = obj({ steps: arr(ref("Step")), "firstTurn?": bool, "cond?": ref("Cond"), "altCost?": obj({ if: ref("Cond"), cost: arr(ref("EnergyType")) }) });
+const ATTACK_SCHEMA = obj({ steps: arr(ref("Step")), "firstTurn?": bool, "cond?": ref("Cond"), "altCost?": obj({ if: ref("Cond"), cost: arr(ref("EnergyType")) }), "costLess?": obj({ type: ref("EnergyType"), per: ref("Amount"), "ability?": str }) });
 
 /** Problems with a drafted script (empty = it fits the DSL). */
 export function validateScript(sc: unknown): string[] {

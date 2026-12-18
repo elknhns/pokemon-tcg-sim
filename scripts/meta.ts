@@ -12,7 +12,7 @@ import packJson from "../src/data/generated/cardpack.json";
 import { textToDeck, PTCGL_SETS } from "../src/client/ui/builder/deck-text";
 import { checkDeck, type CardPack } from "../src/engine/platform/cardpack";
 import { canonical, statusOf, type SetFile } from "../src/engine/platform/pool";
-import { idMatcher, type IdCard } from "../src/engine/platform/id-match";
+import { idMatcher, sameCardKey, type IdCard } from "../src/engine/platform/id-match";
 import { loadIdProducts, loadNames } from "./id-cards";
 
 const ROOT = path.resolve(__dirname, "..");
@@ -33,42 +33,50 @@ export function readMeta(text: string): MetaDeck[] {
   return out;
 }
 
-/** Why a line didn't import: the pool card behind its set and number, and its status. */
-function why(line: string): { what: string; fid?: string } {
+/**
+ * Why a line didn't import: the pool card behind its set and number. When an Indonesian printing
+ * exists for the same card (often matched to a reprint with its own fid), the status shown is that
+ * card's, since it's the one the pack would carry.
+ */
+function why(line: string, printed: Map<string, string>): { what: string; fid?: string; id?: boolean } {
   const m = line.match(/^\d+\s+(.*?)\s+([A-Za-z0-9.-]+)\s+(\d+)$/);
   const set = m && PTCGL_SETS[m[2].toLowerCase()];
   if (!m || !set) return { what: "set not in pool" };
   const r = byId.get(`${set}-${m[3].padStart(3, "0")}`);
   if (!r) return { what: `no ${set}-${m[3]} in pool` };
-  const c = best.get(r.fid)!;
-  const status = statusOf(c);
+  const sibling = printed.get(sameCardKey(best.get(r.fid)!.data));
+  const fid = sibling ?? r.fid;
+  const status = statusOf(best.get(fid)!);
   const playable = ["reviewed", "verified", "vanilla"].includes(status);
-  return { what: playable ? "playable, not printed in Indonesia" : status, fid: r.fid };
+  return { what: playable && !sibling ? "playable, not printed in Indonesia" : status, fid, id: !!sibling };
 }
 
-/** fids with an Indonesian printing (as the pack builds it). */
-async function printedFids(): Promise<Set<string>> {
+/** Indonesian printings by same-card key → the fid the pack builds them from. */
+async function printedCards(): Promise<Map<string, string>> {
   const match = idMatcher(best.values(), await loadNames());
-  const out = new Set<string>();
-  for (const f of await loadIdProducts()) for (const c of f.cards as IdCard[]) { const fid = match(c).fid; if (fid) out.add(fid); }
+  const out = new Map<string, string>();
+  for (const f of await loadIdProducts()) for (const c of f.cards as IdCard[]) {
+    const fid = match(c).fid;
+    if (fid) out.set(sameCardKey(best.get(fid)!.data), fid);
+  }
   return out;
 }
 
 if (require.main === module) void main();
 
 async function main() {
-  const printed = await printedFids();
+  const printed = await printedCards();
   const decks = readMeta(fs.readFileSync(file, "utf8"));
-  const need = new Map<string, { name: string; what: string; decks: Set<string>; copies: number }>();
+  const need = new Map<string, { name: string; what: string; id: boolean; decks: Set<string>; copies: number }>();
   for (const d of decks) {
     const r = textToDeck(d.text, pack.cards);
     const problems = checkDeck(pack, { name: d.name, cards: r.cards });
     console.log(`${r.unknown.length || problems.length ? "✗" : "✓"} ${d.name}: ${r.unknown.length} cards missing${problems.length ? `, ${problems[0]}` : ""}`);
     for (const line of r.unknown) {
-      const w = why(line);
+      const w = why(line, printed);
       const name = line.replace(/^\d+\s+/, "");
       const k = w.fid ?? name;
-      const e = need.get(k) ?? { name, what: w.what, decks: new Set(), copies: 0 };
+      const e = need.get(k) ?? { name, what: w.what, id: !!w.id, decks: new Set(), copies: 0 };
       e.decks.add(d.name);
       e.copies += Number(line.match(/^\d+/)![0]);
       need.set(k, e);
@@ -76,7 +84,7 @@ async function main() {
   }
   console.log("\nMissing, by decks using it:");
   for (const [fid, e] of [...need].sort((a, b) => b[1].decks.size - a[1].decks.size || b[1].copies - a[1].copies)) {
-    const id = !e.name || !fid.includes("-") ? "" : printed.has(fid) ? "ID ✓" : "ID ✗ (not printed in Indonesia)";
+    const id = !fid.includes("-") ? "" : e.id ? "ID ✓" : "ID ✗ (not printed in Indonesia)";
     console.log(`  ${e.decks.size}×  ${e.name.padEnd(36)} ${e.what.padEnd(36)} ${id.padEnd(32)} ${fid}`);
   }
 }

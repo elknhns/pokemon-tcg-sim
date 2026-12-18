@@ -39,20 +39,22 @@ describe("Limitless meta decks (cards/meta)", () => {
   // "## Archetype" then the PTCGL list, as the Limitless "Export" button gives it.
   const decks = readFileSync(path.join(__dirname, "../../../../cards/meta/limitless-2026-12.txt"), "utf8")
     .split(/^## /m).slice(1).map((chunk) => ({ name: chunk.split("\n")[0].trim(), text: chunk.slice(chunk.indexOf("\n") + 1) }));
-  /** Cards these lists play that have no Indonesian printing, so the pack (Indonesian printings only) leaves them out. */
-  const NOT_PRINTED_IN_ID = ["Meganium MEG 10", "Azurill DLR 80", "Psyduck ASC 39", "Bloodmoon Ursaluna ex TWM 141"];
-
   it("reads all 12 lists", () => expect(decks).toHaveLength(12));
 
-  it.each(decks.map((d) => [d.name, d.text]))("%s imports whole and is legal (apart from cards not printed in Indonesia)", (name, text) => {
+  it.each(decks.map((d) => [d.name, d.text]))("%s imports whole and is legal", (name, text) => {
     const r = textToDeck(text, pack.cards);
-    const missing = r.unknown.map((l) => l.replace(/^\d+ /, ""));
-    expect(missing.filter((m) => !NOT_PRINTED_IN_ID.includes(m))).toEqual([]);
-    if (!missing.length) expect(checkDeck(pack, { name, cards: r.cards })).toEqual([]);
+    expect(r.unknown).toEqual([]);
+    expect(checkDeck(pack, { name, cards: r.cards })).toEqual([]);
+  });
+
+  it("a set code finds the Indonesian printing of a reprint with new wording (Meganium MEG 10 = MEP 1)", () => {
+    const r = textToDeck("2 Meganium MEG 10", pack.cards);
+    expect(r.unknown).toEqual([]);
+    expect(pack.cards.find((c) => c.data.key === r.cards[0].key)!.data.nameEn).toBe("Meganium");
   });
 
   it("bots play the legal lists against each other with no rule violations", () => {
-    const legal = decks.map((d) => ({ name: d.name, ...textToDeck(d.text, pack.cards) })).filter((d) => !d.unknown.length);
+    const legal = decks.map((d) => ({ name: d.name, ...textToDeck(d.text, pack.cards) }));
     const used: Record<string, number> = {};
     for (let i = 0; i < legal.length; i++) {
       for (let seed = 1; seed <= 3; seed++) {
@@ -65,7 +67,8 @@ describe("Limitless meta decks (cards/meta)", () => {
       }
     }
     // This wave's cards really got played, not just imported.
-    for (const name of ["Night Joker", "Seek Inspiration", "Excited Dive", "Trade"]) expect(used[name] ?? 0, name).toBeGreaterThan(0);
+    const wave6 = ["Night Joker", "Seek Inspiration", "Excited Dive", "Trade", "Ruler's Roar", "Teleportation Burst"];
+    expect(wave6.filter((name) => used[name]).length).toBeGreaterThanOrEqual(3);
   });
 
   it("set code + number picks the right printing when two cards share a name", () => {

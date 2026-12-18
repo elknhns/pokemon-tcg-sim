@@ -14,7 +14,7 @@ import { card, registerCards } from "../catalog";
 import { deckProblems, lookFor, type DeckList, type DeckSpec } from "../deck";
 import { registerScripts } from "../effects/query";
 import type { CardScript } from "../effects/types";
-import { printingOf, withIdText, type IdCard } from "./id-match";
+import { printingOf, sameCardKey, withIdText, type IdCard } from "./id-match";
 import { canonical, hash6, statusOf, type SetFile } from "./pool";
 
 export type PackStatus = "reviewed" | "verified" | "vanilla";
@@ -72,8 +72,12 @@ export function buildPack(
 ): CardPack {
   const cards: PackCard[] = [];
   const seen = new Set<string>();
+  // Printings by "same card" (reprints with new wording have their own fid), so every set code finds it.
   const printings = new Map<string, string[]>();
-  for (const f of sets) for (const r of f.cards) printings.set(r.fid, [...(printings.get(r.fid) ?? []), r.id]);
+  for (const f of sets) for (const r of f.cards) {
+    const k = sameCardKey(r.data);
+    printings.set(k, [...(printings.get(k) ?? []), r.id]);
+  }
   for (const r of canonical(sets).values()) {
     const status = statusOf(r);
     if (!PLAYABLE.has(status)) continue;
@@ -87,7 +91,7 @@ export function buildPack(
       data, status: status as PackStatus, printing: id ? printingOf(id) : r.id,
       ...(r.builtin ? { builtin: true as const } : {}),
       ...(!r.builtin && r.script ? { script: r.script } : {}),
-      ids: printings.get(r.fid) ?? [r.id],
+      ids: printings.get(sameCardKey(r.data)) ?? [r.id],
       ...(art ? { art } : {}),
     });
   }

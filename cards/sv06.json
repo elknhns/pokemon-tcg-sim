@@ -12333,10 +12333,24 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
+    "abilities": [
+     {
+      "name": "Seasoned Skill",
+      "kind": "passive",
+      "modifiers": []
+     }
+    ],
     "attacks": {
      "0": {
+      "costLess": {
+       "type": "Colorless",
+       "per": {
+        "prizesTaken": "opp"
+       },
+       "ability": "Seasoned Skill"
+      },
       "steps": [
        {
         "op": "mainDamage",
@@ -12353,21 +12367,16 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "attack cost reduction per Prize card taken"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "text mentions Prize, render doesn't",
-     "no script for ability Seasoned Skill"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 240 damage. During your next turn, this Pokémon can't attack."
+     "Ability Seasoned Skill:",
+     "Attack 1: While the Seasoned Skill Ability works, this attack costs N fewer {Colorless} Energy, where N is the number of Prize cards your opponent has taken. This attack does 240 damage. During your next turn, this Pokémon can't attack."
     ]
    }
   },
