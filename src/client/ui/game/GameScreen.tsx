@@ -15,9 +15,10 @@ import { Children, useCallback, useEffect, useMemo, useRef, useState, type CSSPr
 import type { RoomClient, RoomSnapshot } from "@/client/net/room-client";
 import type { Action, InPlay, PlayerId, PlayerView, Prompt } from "@/engine";
 import { card, isBasicPokemon } from "@/engine/catalog";
-import { WIN_REASON, nothingText } from "../describe";
+import { nothingText } from "../describe";
 import { idName } from "../card-text";
 import { Buffs } from "./Buffs";
+import { Result } from "./Result";
 import { CardFace } from "./CardFace";
 import { CardZoom, findMon, type ZoomPlay } from "./CardZoom";
 import { DetailPanel } from "./DetailPanel";
@@ -39,7 +40,7 @@ import { Clock } from "./Clock";
 import { AttackFx, IMPACT_MS, attackBatch, attackFxMs, counterHitMs } from "./AttackFx";
 import { AttackCall, CALL_MS, callBatch } from "./AttackCall";
 import { LastPrize, lastPrizeBatch, lastPrizeMs } from "./LastPrize";
-import { TurnBanner, BANNER_DRAW_MS, BANNER_MS } from "./TurnBanner";
+import { TurnBanner, BANNER_DRAW_MS, BANNER_MS, TURN_READY_MS } from "./TurnBanner";
 import { shuffleAt, useCardFlights, type Stage } from "./flights";
 import { tossMs } from "./CoinTossHost";
 import { rectOf, useUi, type Rect } from "./ui-store";
@@ -168,7 +169,9 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
     const at = turnAt.at;
     const t = [
       setTimeout(() => setTurnStage({ at, show: true, done: false }), turnWait),
-      setTimeout(() => setTurnStage({ at, show: false, done: true }), turnWait + BANNER_MS),
+      setTimeout(() => setTurnStage({ at, show: false, done: false }), turnWait + BANNER_MS),
+      // Moves light up once the turn's draw has landed in the hand.
+      setTimeout(() => setTurnStage({ at, show: false, done: true }), turnWait + TURN_READY_MS),
     ];
     return () => t.forEach(clearTimeout);
   }, [turnGate, turnAt, turnWait, callWait]);
@@ -189,8 +192,9 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
   // An Ability's spotlight plays first: its prompt and its cards' flights wait behind it.
   const spotNow = useMemo(() => {
     for (let i = fresh.length - 1; i >= 0; i--) {
-      const { e, v: after } = fresh[i];
-      if (e.t === "ability") return { at: after.version, player: e.player, pokemon: e.pokemon, name: e.name, tool: e.tool };
+      const { e, v: after, prev } = fresh[i];
+      // `before`: the board as the Ability was used (Dudunsparce's Run Away Draw shuffles itself away in the same update).
+      if (e.t === "ability") return { at: after.version, player: e.player, pokemon: e.pokemon, name: e.name, tool: e.tool, before: prev };
     }
     return null;
   }, [fresh]);
@@ -721,7 +725,7 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
       )}
       <AnimatePresence>
         {spotLive && spotNow && (
-          <AbilitySpot key={`spot-${spotNow.at}`} v={v} pokemon={spotNow.pokemon} name={spotNow.name} tool={spotNow.tool} mine={spotNow.player === v.you}
+          <AbilitySpot key={`spot-${spotNow.at}`} v={v} before={spotNow.before ?? undefined} pokemon={spotNow.pokemon} name={spotNow.name} tool={spotNow.tool} mine={spotNow.player === v.you}
             who={oppSeat?.name || "Lawan"} ms={spotFor} note={spotNote} onSkip={() => setSpotDone(spotNow.at)} onEnd={() => setSpotDone(spotNow.at)} />
         )}
       </AnimatePresence>
@@ -1133,36 +1137,6 @@ function OppWaiting({ text }: { text: string }) {
         <span>{text}</span>
       </motion.div>
     </motion.div>
-  );
-}
-
-/** The game end whose tune has played (the result can unmount and come back while a late overlay plays). */
-let tunePlayed = "";
-function Result({ v, snap, client }: { v: PlayerView; snap: RoomSnapshot; client: RoomClient }) {
-  const won = v.winner === v.you;
-  const voted = snap.seat !== null && snap.room?.rematch[snap.seat];
-  // A fanfare (or not) for a game that ended just now, not for one that was already over on reconnect.
-  const endedLive = snap.log.some((x) => !x.replayed && x.e.t === "gameOver");
-  const tune = v.winner === "draw" ? "lose" : won || snap.spectator ? "win" : "lose";
-  const endKey = `${snap.room?.code ?? ""}:${snap.game?.version ?? -1}`;
-  useEffect(() => {
-    if (!endedLive || tunePlayed === endKey) return;
-    return sfxLater(tune, 150, {}, () => { tunePlayed = endKey; });
-  }, [endedLive, tune, endKey]);
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-      <motion.div initial={{ scale: 0.85, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
-        className="flex w-full max-w-sm flex-col items-center gap-3 rounded-3xl bg-[#151B2E] p-6 text-center text-[#EEF1F8]">
-        <p className={`font-[family-name:var(--font-display)] text-3xl font-bold ${v.winner === "draw" ? "" : won ? "text-[#F5C443]" : "text-slate-300"}`}>
-          {v.winner === "draw" ? "Seri" : won ? "Kamu menang!" : "Kamu kalah"}
-        </p>
-        <p className="text-sm text-slate-400">{v.winReason && WIN_REASON[v.winReason]}</p>
-        <button type="button" disabled={!!voted} onClick={() => client.send({ t: "rematch" })}
-          className="mt-2 h-12 w-full rounded-2xl bg-[#F5C443] font-bold text-slate-950 disabled:opacity-50">
-          {voted ? "Menunggu lawan…" : "Main lagi"}
-        </button>
-      </motion.div>
-    </div>
   );
 }
 

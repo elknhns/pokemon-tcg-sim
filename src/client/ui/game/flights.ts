@@ -25,7 +25,9 @@ type Box = { x: number; y: number; w: number; h: number };
 /** "stadium": the Stadium in play, on the middle line. */
 type Loc = { z: "hand" } | { z: "trash"; p: PlayerId } | { z: "played" } | { z: "stadium" } | { z: "mon"; id: string; part: "stack" | "energy" | "tool" };
 
-const MS = 480;
+/** One card flight's length. */
+export const FLIGHT_MS = 480;
+const MS = FLIGHT_MS;
 /** Card height / width. */
 const CARD_H = 88 / 63;
 const STAGGER = 70;

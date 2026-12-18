@@ -30,17 +30,18 @@ const CATEGORY: { id: Category; label: string }[] = [
 const TYPES: EnergyType[] = ["Grass", "Fire", "Water", "Lightning", "Psychic", "Fighting", "Darkness", "Metal", "Dragon", "Colorless"];
 const PAGE = 90;
 
-export function DeckBuilder() {
+/** `back`: the page that opened the builder (the home page or a room lobby). */
+export function DeckBuilder({ back = "/" }: { back?: string }) {
   const [pack, setPack] = useState<CardPack | null>(null);
   useEffect(() => {
     // ~1.2 MB of card data: its own chunk, loaded only here.
     import("@/data/generated/cardpack.json").then((m) => setPack(m.default as unknown as CardPack));
   }, []);
   if (!pack) return <p className="p-8 text-center text-[#A7B0C6]">Memuat kartu…</p>;
-  return <Builder pack={pack} />;
+  return <Builder pack={pack} back={back} />;
 }
 
-function Builder({ pack }: { pack: CardPack }) {
+function Builder({ pack, back }: { pack: CardPack; back: string }) {
   const index = useMemo(() => packIndex(pack), [pack]);
   const decks = useSyncExternalStore(savedDecks.subscribe, savedDecks.get, savedDecks.getServer);
   const [editing, setEditing] = useState<{ id?: string; name: string; qty: Record<string, number>; cover?: string; coin?: CoinId }>({ name: "Deck baru", qty: {} });
@@ -183,7 +184,7 @@ function Builder({ pack }: { pack: CardPack }) {
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-[1240px] flex-col gap-4 px-4 pt-3 pb-24 text-[#EEF1F8] md:px-8 md:pb-8">
       <header className="flex min-h-11 flex-wrap items-center gap-2">
-        <Link href="/" aria-label="Kembali ke beranda" className="-ml-2 flex size-11 items-center justify-center rounded-full hover:bg-white/5">
+        <Link href={back} aria-label={back === "/" ? "Kembali ke beranda" : "Kembali ke room"} className="-ml-2 flex size-11 items-center justify-center rounded-full hover:bg-white/5">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden><path d="M15 5l-7 7 7 7" /></svg>
         </Link>
         <h1 className="m-0 font-[family-name:var(--font-dmg)] text-xl font-bold">Deck saya</h1>
