@@ -6,6 +6,7 @@
  */
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useState, useSyncExternalStore } from "react";
 import type { DeckId } from "@/data/card-data";
 import { DECK_IDS } from "@/engine";
@@ -144,11 +145,15 @@ type Choice = DeckId | "random" | `custom:${string}`;
 
 /** The player's own decks from the deck builder (only full 60-card ones can be picked). */
 function MyDecks({ decks, deck, ready, pick }: { decks: SavedDeck[]; deck: Choice | null; ready: boolean; pick: (c: Choice) => void }) {
+  // The builder's back button returns to this room (with its query, e.g. a dev party host).
+  const path = usePathname();
+  const query = useSearchParams().toString();
+  const builder = `/deck?back=${encodeURIComponent(query ? `${path}?${query}` : path)}`;
   return (
     <section className="flex flex-col gap-2" aria-label="Deck saya">
       <div className="flex items-baseline justify-between">
         <h2 className="m-0 text-xs font-semibold tracking-[.08em] text-[#A7B0C6] uppercase">Deck saya</h2>
-        <Link href="/deck" className="py-1 text-[13px] font-semibold text-[#F5C443] hover:text-[#FFD86E]">{decks.length ? "Ubah / buat deck" : "Buat deck sendiri"}</Link>
+        <Link href={builder} className="py-1 text-[13px] font-semibold text-[#F5C443] hover:text-[#FFD86E]">{decks.length ? "Ubah / buat deck" : "Buat deck sendiri"}</Link>
       </div>
       {decks.length > 0 && (
         <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Deck saya">

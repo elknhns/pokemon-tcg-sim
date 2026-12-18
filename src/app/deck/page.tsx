@@ -3,6 +3,10 @@ import { DeckBuilder } from "@/client/ui/builder/DeckBuilder";
 
 export const metadata: Metadata = { title: "Deck saya · Mega Arena" };
 
-export default function DeckPage() {
-  return <DeckBuilder />;
+/** `?back=/r/CODE`: where the back button goes (the page that opened the builder). Only paths on this site. */
+const safeBack = (b: string | undefined) => (b && b.startsWith("/") && !b.startsWith("//") && !b.includes("\\") ? b : "/");
+
+export default async function DeckPage({ searchParams }: { searchParams: Promise<{ back?: string }> }) {
+  const { back } = await searchParams;
+  return <DeckBuilder back={safeBack(back)} />;
 }

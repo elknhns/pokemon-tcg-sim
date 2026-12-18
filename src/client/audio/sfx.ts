@@ -104,6 +104,8 @@ class Voice {
 }
 
 const C5 = 523.25, E5 = 659.25, G5 = 783.99, C6 = 1046.5, E6 = 1318.5, G6 = 1568, A4 = 440, G4 = 392;
+const mid = (n: number) => 440 * 2 ** ((n - 69) / 12);
+const B4 = mid(71), D5 = mid(74), F5 = mid(77), A5 = mid(81), B5 = mid(83), C7 = mid(96), E7 = mid(100);
 
 const RECIPES: Record<SfxName, (v: Voice, o: SfxOpts) => void> = {
   tap: (v) => v.tone({ f: 1050, f2: 820, dur: 0.06, gain: 0.1 }),
@@ -212,12 +214,39 @@ const RECIPES: Record<SfxName, (v: Voice, o: SfxOpts) => void> = {
 
   turnMine: (v) => { v.notes([G4, C5, E5], 0.09, { type: "triangle", dur: 0.3, gain: 0.09 }); v.tone({ type: "triangle", f: G5, at: 0.27, dur: 0.55, gain: 0.09 }); },
   turnOpp: (v) => v.notes([A4, 329.63], 0.13, { type: "triangle", dur: 0.38, gain: 0.08, lp: 1800 }),
+  // Victory jingle (original, chiptune): a quick run up, three punches with the band, a held top note
+  // over a C major chord, a sparkle and a cymbal. The burst on screen lands with the punches (~0.6 s).
   win: (v) => {
-    v.notes([C5, E5, G5, C6], 0.12, { type: "triangle", dur: 0.4, gain: 0.1 });
-    for (const f of [C5, E5, G5, C6]) v.tone({ type: "triangle", f, at: 0.5, dur: 1.5, gain: 0.05, attack: 0.03 });
-    v.notes([E6, G6, 2093, 2637], 0.06, { at: 0.55, dur: 0.4, gain: 0.03 });
+    const lead = { type: "square" as const, gain: 0.05, lp: 3200 };
+    v.notes([G4, C5, E5], 0.085, { ...lead, dur: 0.12 });
+    v.tone({ ...lead, f: G5, at: 0.255, dur: 0.3 });
+    // The punches: chord + bass + snare.
+    const hits: [number, number[], number][] = [[0.6, [C5, E5, G5], mid(48)], [0.82, [C5, F5, A5], mid(41)], [1.04, [D5, G5, B5], mid(43)]];
+    for (const [at, chord, bass] of hits) {
+      for (const f of chord) v.tone({ type: "square", f, at, dur: 0.16, gain: 0.025, lp: 2600 });
+      v.tone({ type: "triangle", f: bass, at, dur: 0.2, gain: 0.14 });
+      v.noise({ filter: "bandpass", f: 1900, at, dur: 0.12, gain: 0.08 });
+    }
+    // The held top note, its chord and bass, then a sparkle and a cymbal over it.
+    v.tone({ ...lead, f: C6, at: 1.3, dur: 1.5, gain: 0.06, attack: 0.01 });
+    v.tone({ type: "square", f: C6 * 1.006, at: 1.3, dur: 1.4, gain: 0.015, lp: 3000 });
+    for (const f of [G4, C5, E5]) v.tone({ type: "triangle", f, at: 1.3, dur: 1.5, gain: 0.05, attack: 0.02 });
+    v.tone({ type: "triangle", f: mid(36), at: 1.3, dur: 1.4, gain: 0.16 });
+    v.notes([E6, G6, C7, E7], 0.05, { at: 1.42, dur: 0.35, gain: 0.03 });
+    v.noise({ filter: "highpass", f: 6000, at: 1.3, dur: 1.2, gain: 0.05 });
+    v.tone({ type: "sine", f: 160, f2: 45, at: 1.3, dur: 0.22, gain: 0.25 });
   },
-  lose: (v) => v.notes([A4, G4, 349.23, 293.66], 0.2, { type: "triangle", dur: 0.55, gain: 0.09, lp: 1600 }),
+  // Defeat: a slow step down a minor scale, settling on A minor, soft and low.
+  lose: (v) => {
+    const o = { type: "triangle" as const, gain: 0.09, lp: 1500 };
+    v.tone({ ...o, f: E5, dur: 0.45 });
+    v.tone({ ...o, f: D5, at: 0.36, dur: 0.45 });
+    v.tone({ ...o, f: C5, at: 0.72, dur: 0.45 });
+    v.tone({ ...o, f: B4, at: 1.08, dur: 0.6 });
+    for (const f of [A4, mid(60), mid(64)]) v.tone({ type: "triangle", f, at: 1.55, dur: 1.3, gain: 0.05, lp: 1200, attack: 0.04 });
+    v.tone({ type: "triangle", f: mid(45), at: 1.55, dur: 1.3, gain: 0.13 });
+    v.tone({ type: "triangle", f: mid(33), at: 1.55, dur: 1.2, gain: 0.08 });
+  },
   lastPrize: (v) => {
     const scale = [E6, G6, 1760, 2093, 2349, 2637];
     for (let i = 0; i < 9; i++) v.tone({ f: scale[(i * 2) % scale.length], at: i * 0.05, dur: 0.3, gain: 0.045 });
@@ -227,6 +256,9 @@ const RECIPES: Record<SfxName, (v: Voice, o: SfxOpts) => void> = {
   status: (v) => { v.tone({ type: "triangle", f: 233, f2: 196, dur: 0.22, gain: 0.1, lp: 900 }); v.tone({ type: "triangle", f: 277, f2: 220, at: 0.12, dur: 0.25, gain: 0.08, lp: 900 }); },
   nothing: (v) => v.tone({ type: "triangle", f: C5, f2: G4, dur: 0.26, gain: 0.07 }),
 };
+
+/** Jingles that ring on for longer than an ordinary sound (their node stays connected until done). */
+const LONG = new Set<SfxName>(["win", "lose"]);
 
 /** Sounds that vary their pitch a little each time, so a run of them doesn't sound mechanical. */
 const WOBBLE = new Set<SfxName>(["draw", "deal", "place", "discard", "attach", "tool", "slam", "hit", "tap"]);
@@ -245,7 +277,7 @@ export function sfx(name: SfxName, opts: SfxOpts = {}) {
   const pitch = WOBBLE.has(name) ? 1 + (Math.random() - 0.5) * 0.06 : 1;
   try { RECIPES[name](new Voice(m, t, out, pitch), opts); } catch { /* an odd browser lacking a node type: no sound */ }
   // The per-play node goes once its longest voice is surely over.
-  setTimeout(() => out.disconnect(), (t - m.ctx.currentTime + 3) * 1000);
+  setTimeout(() => out.disconnect(), (t - m.ctx.currentTime + (LONG.has(name) ? 4.5 : 3)) * 1000);
 }
 
 /**

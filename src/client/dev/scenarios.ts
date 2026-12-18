@@ -19,6 +19,13 @@ registerCards([
 ] as CardData[]);
 registerScripts({ "paradise-resort-15ef20": {"stadium": {"modifiers": [{"to": {"name": "Psyduck"}, "mod": {"mod": "retreatDelta", "amount": -1}}]}}, "levincia-b41d5c": {"stadium": {"activated": {"cond": {"has": {"zone": "discard", "filter": {"basicEnergy": "Lightning"}}}, "steps": [{"op": "choose", "as": "e", "from": {"zone": "discard", "filter": {"basicEnergy": "Lightning"}}, "min": 0, "max": 2, "label": "Pilih hingga 2 Energi Petir Dasar"}, {"op": "move", "cards": {"var": "e"}, "to": "hand"}]}}} } as Record<string, CardScript>);
 registerArt({ "paradise-resort-15ef20": {"image": "https://asia.pokemon-card.com/id/card-img/id00019117.png", "small": "https://asia.pokemon-card.com/id/card-img/id00019117.png"}, "levincia-b41d5c": {"image": "https://asia.pokemon-card.com/id/card-img/id00017423.png", "small": "https://asia.pokemon-card.com/id/card-img/id00017423.png"} });
+// Dunsparce and Dudunsparce from the card pack, for the "dudunsparce" scenario.
+registerCards([
+  {"key": "dunsparce-db7bdb", "tcgdexId": "sv05-128", "nameEn": "Dunsparce", "nameId": "Dunsparce", "regulationMark": "H", "category": "Pokemon", "hp": 60, "types": ["Colorless"], "stage": "Basic", "mega": false, "abilities": [], "attacks": [{"name": "Gnaw", "cost": ["Colorless"], "damage": "10", "nameId": "Menggerogot"}, {"name": "Dig", "cost": ["Colorless", "Colorless"], "damage": "30", "effect": "Flip a coin. If heads, during your opponent's next turn, prevent all damage from and effects of attacks done to this Pokémon.", "nameId": "Menggali", "effectId": "Lempar koin 1 kali. Jika hasilnya sisi depan, pada giliran lawan berikutnya, Pokémon ini tidak menerima kerusakan dan efek akibat serangan."}], "weaknesses": [{"type": "Fighting", "value": "×2"}], "resistances": [], "retreat": 0},
+  {"key": "dudunsparce-50cfbd", "tcgdexId": "sv05-129", "nameEn": "Dudunsparce", "nameId": "Dudunsparce", "regulationMark": "H", "category": "Pokemon", "hp": 140, "types": ["Colorless"], "stage": "Stage1", "evolveFrom": "Dunsparce", "mega": false, "abilities": [{"name": "Run Away Draw", "type": "Ability", "effect": "Once during your turn, you may draw 3 cards. If you drew any cards in this way, shuffle this Pokémon and all attached cards into your deck.", "nameId": "Ambil Kabur", "effectId": "Dapat digunakan 1 kali pada giliran sendiri. Ambil 3 kartu dari atas Deck sendiri. Setelah itu, kocok kembali Pokémon ini dan semua kartu yang dikenakannya ke Deck."}], "attacks": [{"name": "Land Crush", "cost": ["Colorless", "Colorless", "Colorless"], "damage": "90", "nameId": "Land Crush"}], "weaknesses": [{"type": "Fighting", "value": "×2"}], "resistances": [], "retreat": 3},
+] as CardData[]);
+registerScripts({"dunsparce-db7bdb": {"attacks": {"1": {"steps": [{"op": "mainDamage", "amount": 30}, {"op": "flip", "as": "f"}, {"op": "if", "cond": {"heads": "f", "gte": 1}, "then": [{"op": "addEffect", "effect": {"kind": "damageShield", "duration": "oppNextTurn", "effects": true}}]}]}}}, "dudunsparce-50cfbd": {"abilities": [{"name": "Run Away Draw", "kind": "activated", "cond": {"deckCount": "self", "gte": 1}, "steps": [{"op": "draw", "n": 3}, {"op": "returnPokemon", "target": "this", "to": "deck"}]}]}} as Record<string, CardScript>);
+registerArt({"dunsparce-db7bdb": {"image": "https://assets.tcgdex.net/id/SV/SV8a/129/high.webp", "small": "https://assets.tcgdex.net/id/SV/SV8a/129/low.webp"}, "dudunsparce-50cfbd": {"image": "https://assets.tcgdex.net/id/SV/SV8a/130/high.webp", "small": "https://assets.tcgdex.net/id/SV/SV8a/130/low.webp"}});
 
 const E: Record<string, string> = { R: "fire-energy", W: "water-energy", L: "lightning-energy", P: "psychic-energy", D: "darkness-energy" };
 type MonSpec = string | { key: string; energy?: string; under?: string[]; damage?: number; tool?: string; conditions?: SpecialCondition[] };
@@ -30,6 +37,14 @@ export const SCENARIOS: Record<string, { label: string; decks: [DeckId, DeckId];
     decks: ["dragonite", "sharpedo"],
     sides: [
       { active: { key: "dratini", energy: "L" }, bench: ["dratini"], hand: ["levincia-b41d5c", "paradise-resort-15ef20", "water-energy"], discard: ["lightning-energy", "lightning-energy"] },
+      { active: "carvanha" },
+    ],
+  },
+  dudunsparce: {
+    label: "Dudunsparce — Run Away Draw: draw 3, then it shuffles itself away (the spotlight still shows it, and the hand lights up right after)",
+    decks: ["dragonite", "sharpedo"],
+    sides: [
+      { active: { key: "dratini", energy: "L" }, bench: [{ key: "dudunsparce-50cfbd", under: ["dunsparce-db7bdb"] }], hand: ["water-energy", "dratini"] },
       { active: "carvanha" },
     ],
   },

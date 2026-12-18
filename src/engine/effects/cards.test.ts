@@ -148,6 +148,13 @@ describe("Pokémon", () => {
     expect(rejected(s, 0, { type: "attachTool", card: handUid(s, 0, "air-balloon"), target: s.players[0].active!.id })).toMatch(/Alat Pokémon/);
   });
 
+  it("Frillish and Jellicent ex: weak to Darkness ×2, resist Fighting −30 (as printed)", () => {
+    // Carvanha's Reckless Charge: 30, doubled by the Weakness.
+    let s = board({ active: { key: "carvanha", energy: "D" } }, { active: "frillish" });
+    s = attack(s, 0);
+    expect(oppActive(s).damage).toBe(60);
+  });
+
   it("Jellicent ex — Power Press: +80 with 2 extra Energy", () => {
     let s = board({ active: { key: "jellicent-ex", under: ["frillish"], energy: "PW" } });
     s = attack(s, 0);

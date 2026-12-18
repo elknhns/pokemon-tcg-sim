@@ -10,7 +10,7 @@
  * (cards/id/names.json: Indonesian name → English name).
  */
 
-import type { CardData, EnergyType } from "@/data/card-data";
+import type { CardData, EnergyType, PokemonData } from "@/data/card-data";
 import { statusOf, type PoolRecord } from "./pool";
 
 export interface IdSkill { name: string; ability: boolean; cost: EnergyType[]; damage: string; effect: string }
@@ -162,8 +162,22 @@ const BASIC_ENERGY: Record<string, string> = {
 };
 
 /**
+ * A Pokémon's Weakness, Resistance and Retreat cost as printed on its Indonesian card. The English
+ * source leaves them out for some sets (White Flare / Black Bolt, some promos), and a card with no
+ * Weakness would take normal damage from the type it's weak to.
+ */
+export function idStats(c: IdCard): Pick<PokemonData, "weaknesses" | "resistances"> & { retreat?: number } {
+  return {
+    weaknesses: c.weakness.map((w) => ({ type: w.type, value: w.value })),
+    resistances: c.resistance.map((r) => ({ type: r.type, value: r.value })),
+    ...(c.retreat !== undefined ? { retreat: c.retreat } : {}),
+  };
+}
+
+/**
  * The pool card's data with the Indonesian printing's words: name, and
- * attack/ability names and text by position (the mechanics already match).
+ * attack/ability names and text by position (the mechanics already match),
+ * plus its printed Weakness, Resistance and Retreat cost (idStats).
  */
 export function withIdText(d: CardData, c: IdCard): CardData {
   const nameId = cleanName(c.name);
@@ -171,7 +185,7 @@ export function withIdText(d: CardData, c: IdCard): CardData {
     const abil = skillsOf(c).filter((s) => s.ability);
     const atk = skillsOf(c).filter((s) => !s.ability);
     return {
-      ...d, nameId,
+      ...d, nameId, ...idStats(c),
       abilities: d.abilities.map((a, i) => (abil[i] ? { ...a, nameId: abil[i].name, effectId: abil[i].effect } : a)),
       attacks: d.attacks.map((a, i) => (atk[i] ? { ...a, nameId: atk[i].name, ...(atk[i].effect ? { effectId: atk[i].effect } : {}) } : a)),
     };
