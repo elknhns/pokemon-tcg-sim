@@ -122,6 +122,13 @@ export function optionsFor(env: Env, src: Source): { options: string[]; zone: Zo
     const options = env.frame?.vars[src.var] ?? [];
     return { options, zone: options.some((x) => findAnywhere(s, x)) ? "pokemon" : "hand" };
   }
+  if ("evolutionOf" in src) {
+    const base = src.evolutionOf === "this" ? (env.thisId ? findAnywhere(s, env.thisId) : undefined) : findAnywhere(s, env.frame?.vars[src.evolutionOf.var]?.[0] ?? "");
+    const name = base ? topCard(s, base).nameEn : null;
+    const zone = s.players[self][src.zone];
+    const options = zone.filter((u) => { const c = card(s.cards[u].key); return !!name && isPokemon(c) && c.evolveFrom === name && matchCard(s, u, src.filter); });
+    return { options, zone: src.zone, ...(src.zone === "deck" ? { shown: sortedForSearch(s, zone, new Set(options)) } : {}) };
+  }
   if ("zone" in src) {
     const pl = s.players[whoIs(self, src.who)];
     const zone = zoneCards(pl, src);
@@ -152,6 +159,7 @@ export function optionsFor(env: Env, src: Source): { options: string[]; zone: Zo
     const tools = src.tools ? mons.flatMap((m) => (m.tool ? [m.tool] : [])) : [];
     return { options: [...tools, ...energy], zone: "energy" };
   }
+
   if ("rareCandyBasic" in src) return { options: rareCandyBasics(s, self).map((m) => m.id), zone: "pokemon" };
   if ("rareCandyStage2For" in src) {
     const basic = findAnywhere(s, env.frame?.vars[src.rareCandyStage2For]?.[0] ?? "");
@@ -313,7 +321,7 @@ function exec(ctx: Ctx, f: Frame, step: Step): void {
       }
       // A deck or Trash with nothing the effect can use: both players are told, not just left wondering.
       if (!options.length && (zone === "deck" || zone === "discard")) {
-        const owner = "zone" in step.from ? whoIs(p, step.from.who) : p;
+        const owner = "zone" in step.from && !("evolutionOf" in step.from) ? whoIs(p, step.from.who) : p;
         ctx.ev.push({ t: "nothingFound", player: p, owner, zone });
       }
       const looked = !!shown?.length; // the cards were looked at: show them even when none can be taken
@@ -497,6 +505,32 @@ function exec(ctx: Ctx, f: Frame, step: Step): void {
       if (step.to === "hand") pl.hand.push(...cards);
       else pl.deck.push(...cards);
       ctx.ev.push({ t: "move", player: q, cards, keys: cards.map((u) => s.cards[u].key), from: "inPlay", to: step.to });
+      if (step.to === "deck") shuffleDeck(ctx, q);
+      return;
+    }
+    case "evolve": {
+      const mon = monVar(f, s, step.target);
+      const uid = f.vars[step.card.var]?.[0];
+      if (!mon || !uid) return;
+      const c = card(s.cards[uid].key);
+      if (!isPokemon(c) || c.evolveFrom !== topCard(s, mon).nameEn) return;
+      detach(s, uid);
+      mon.stack.push(uid);
+      mon.evolvedTurn = s.turn;
+      mon.conditions = [];
+      leaveActiveEffects(s, mon.id);
+      ctx.ev.push({ t: "evolve", player: ownerOfMon(s, mon), card: uid, target: mon.id });
+      return;
+    }
+    case "devolve": {
+      const mon = step.target === "oppActive" ? s.players[other(p)].active ?? undefined : monVar(f, s, step.target);
+      if (!mon || mon.stack.length < 2 || shielded(s, f, mon)) return;
+      const q = ownerOfMon(s, mon);
+      const uid = mon.stack.pop()!;
+      mon.conditions = [];
+      leaveActiveEffects(s, mon.id);
+      s.players[q][step.to === "hand" ? "hand" : "deck"].push(uid);
+      ctx.ev.push({ t: "move", player: q, cards: [uid], keys: [s.cards[uid].key], from: "inPlay", to: step.to });
       if (step.to === "deck") shuffleDeck(ctx, q);
       return;
     }

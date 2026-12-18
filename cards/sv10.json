@@ -692,12 +692,47 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "evolve this Pokémon from deck"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "choose",
+        "as": "e",
+        "from": {
+         "evolutionOf": "this",
+         "zone": "deck"
+        },
+        "min": 0,
+        "max": 1,
+        "label": "Pilih kartu yang berevolusi dari Pokémon ini"
+       },
+       {
+        "op": "evolve",
+        "target": "this",
+        "card": {
+         "var": "e"
+        }
+       },
+       {
+        "op": "shuffleDeck"
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: Choose up to 1 a card that evolves from this Pokémon from your deck. Put the chosen card that evolves from it onto this Pokémon to evolve it. Shuffle your deck."
+    ]
+   }
   },
   {
    "id": "sv10-012",
@@ -2323,8 +2358,8 @@
    },
    "verdict": "partial",
    "missing": [
-    "discard a named Special Energy from this Pokemon as a cost",
-    "discard the opponent's Active Pokemon and all attached cards without Knock Out"
+    "discard a named Special Energy from this Pokémon as a cost",
+    "discard opponent's Active Pokémon and all attached cards without Knock Out"
    ],
    "source": "llm",
    "verify": {
@@ -4015,13 +4050,48 @@
     ],
     "retreat": 1
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
+   "status": "drafted",
+   "verdict": "partial",
    "missing": [
-    "prevent attack effects on other Basic Pokémon of a named group",
-    "check for a named Special Energy (Team Rocket's Energy) attached to this Pokémon"
+    "prevent attack effects on your other Basic Team Rocket's Pokémon"
    ],
-   "source": "llm"
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": {
+         "plus": [
+          60,
+          {
+           "ifThen": {
+            "thisMatches": {
+             "specialEnergy": "Team Rocket's Energy"
+            }
+           },
+           "then": 60,
+           "else": 0
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [
+     "no script for ability Repelling Veil"
+    ],
+    "l3": [],
+    "rendered": [
+     "Attack 1: This attack does 60 + 60 if this Pokémon has Team Rocket's Energy attached, otherwise 0 damage."
+    ]
+   }
   },
   {
    "id": "sv10-052",
@@ -5521,24 +5591,94 @@
     ],
     "retreat": 1
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "move an Energy from the opponent's Active Pokémon to a Benched Pokémon",
-    "check for a named Special Energy (Team Rocket's Energy) attached to this Pokémon"
-   ],
+   "status": "verified",
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "text mentions Bench, render doesn't",
-     "no script for attack Wicked Thunder"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 30 damage."
+     "Attack 1: This attack does 30 damage. If there is at least 1 of your opponent's Benched Pokémon: You may do the following. Choose 1 Energy attached to your opponent's Active Pokémon. Choose 1 of your opponent's Benched Pokémon. Attach the chosen Energy to the chosen Benched Pokémon.",
+     "Attack 2: This attack does 60 + 60 if this Pokémon has Team Rocket's Energy attached, otherwise 0 damage."
     ]
+   },
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 30
+       },
+       {
+        "op": "if",
+        "cond": {
+         "has": {
+          "pokemon": "oppBench"
+         }
+        },
+        "then": [
+         {
+          "op": "confirm",
+          "label": "Pindahkan 1 Energi dari Pokémon Aktif lawan ke Pokémon di Bangkunya?"
+         },
+         {
+          "op": "choose",
+          "as": "e",
+          "from": {
+           "attachedTo": "oppActive"
+          },
+          "min": 1,
+          "max": 1,
+          "label": "Pilih 1 Energi dari Pokémon Aktif lawan"
+         },
+         {
+          "op": "choose",
+          "as": "t",
+          "from": {
+           "pokemon": "oppBench"
+          },
+          "min": 1,
+          "max": 1,
+          "label": "Pindahkan ke Pokémon di Bangku lawan yang mana?"
+         },
+         {
+          "op": "attach",
+          "cards": {
+           "var": "e"
+          },
+          "to": {
+           "var": "t"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     "1": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": {
+         "plus": [
+          60,
+          {
+           "ifThen": {
+            "thisMatches": {
+             "specialEnergy": "Team Rocket's Energy"
+            }
+           },
+           "then": 60,
+           "else": 0
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
    }
   },
   {
@@ -5818,13 +5958,24 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
+   "status": "drafted",
+   "verdict": "partial",
    "missing": [
-    "trigger when opponent evolves a Pokémon from hand",
-    "put damage counters on opponent's evolving Pokémon"
+    "trigger when opponent evolves a Pokémon from hand, put damage counters on it"
    ],
-   "source": "llm"
+   "source": "llm",
+   "script": {},
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [
+     "\"1\" from the text is not in the render",
+     "\"4\" from the text is not in the render",
+     "no script for ability Darkest Impulse"
+    ],
+    "l3": [],
+    "rendered": []
+   }
   },
   {
    "id": "sv10-075",
@@ -7428,12 +7579,51 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "evolve from deck"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 30
+       },
+       {
+        "op": "choose",
+        "as": "e",
+        "from": {
+         "evolutionOf": "this",
+         "zone": "deck"
+        },
+        "min": 0,
+        "max": 1,
+        "label": "Pilih kartu yang berevolusi dari Pokémon ini"
+       },
+       {
+        "op": "evolve",
+        "target": "this",
+        "card": {
+         "var": "e"
+        }
+       },
+       {
+        "op": "shuffleDeck"
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: This attack does 30 damage. Choose up to 1 a card that evolves from this Pokémon from your deck. Put the chosen card that evolves from it onto this Pokémon to evolve it. Shuffle your deck."
+    ]
+   }
   },
   {
    "id": "sv10-096",
@@ -9099,12 +9289,76 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "evolve Pokémon from deck onto chosen Pokémon"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "choose",
+        "as": "ts",
+        "from": {
+         "pokemon": "myAll",
+         "filter": {
+          "type": "Darkness"
+         }
+        },
+        "min": 0,
+        "max": 2,
+        "label": "Pilih hingga 2 Pokémon Kegelapan"
+       },
+       {
+        "op": "forEach",
+        "in": {
+         "var": "ts"
+        },
+        "as": "t",
+        "do": [
+         {
+          "op": "choose",
+          "as": "e",
+          "from": {
+           "evolutionOf": {
+            "var": "t"
+           },
+           "zone": "deck"
+          },
+          "min": 0,
+          "max": 1,
+          "label": "Pilih kartu yang berevolusi dari Pokémon ini",
+          "about": {
+           "var": "t"
+          }
+         },
+         {
+          "op": "evolve",
+          "target": {
+           "var": "t"
+          },
+          "card": {
+           "var": "e"
+          }
+         }
+        ]
+       },
+       {
+        "op": "shuffleDeck"
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: Choose up to 2 Darkness Pokémon among your Pokémon. For each of the chosen Darkness Pokémon: Choose up to 1 a card that evolves from that Pokémon from your deck. Put the chosen card that evolves from it onto that Pokémon to evolve it. Shuffle your deck."
+    ]
+   }
   },
   {
    "id": "sv10-116",
@@ -14080,9 +14334,8 @@
    "status": "unsupported",
    "verdict": "unsupported",
    "missing": [
-    "Special Energy attach restriction by Pokémon name",
-    "auto-discard when attached to a non-matching Pokémon",
-    "Special Energy providing 2 Energy in any combination of two types"
+    "Special Energy attach restriction to Team Rocket's Pokémon with auto-discard",
+    "Special Energy provides 2 Energy in any combination of {P} and {D}"
    ],
    "source": "llm"
   },

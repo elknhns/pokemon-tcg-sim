@@ -2152,12 +2152,11 @@
     "retreat": 1
    },
    "source": "llm",
-   "verdict": "partial",
+   "verdict": "unsupported",
    "missing": [
-    "evolve during the first turn or the turn it was played, conditional on opponent's Active Pokémon being ex"
+    "evolve during the first turn or the turn it was played"
    ],
-   "status": "drafted",
-   "script": {},
+   "status": "unsupported",
    "verify": {
     "l0": [],
     "l1": [],
@@ -3752,11 +3751,6 @@
        {
         "op": "mainDamage",
         "amount": 160
-       },
-       {
-        "op": "flip",
-        "as": "f",
-        "untilTails": true
        }
       ]
      }
@@ -3765,7 +3759,7 @@
    "source": "llm",
    "verdict": "partial",
    "missing": [
-    "HP bonus conditional on Special Energy attached",
+    "HP bonus only while this Pokémon has Special Energy attached",
     "discard the top N cards of the opponent's deck with N variable"
    ],
    "verify": {
@@ -3773,12 +3767,13 @@
     "l1": [],
     "l2": [
      "\"150\" from the text is not in the render",
+     "text mentions coin flip, render doesn't",
      "text mentions discard, render doesn't",
      "no script for ability Tyrannically Gutsy"
     ],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 160 damage. Flip a coin until you get tails."
+     "Attack 1: This attack does 160 damage."
     ]
    },
    "status": "drafted"
@@ -6386,6 +6381,9 @@
    },
    "script": {
     "trainer": {
+     "cond": {
+      "prizesCompare": "more"
+     },
      "steps": [
       {
        "op": "choose",
@@ -6398,7 +6396,7 @@
        },
        "min": 1,
        "max": 1,
-       "label": "Pilih Pokémon Tahap 2"
+       "label": "Pilih Pokémon Tahap 2-mu"
       },
       {
        "op": "choose",
@@ -6426,22 +6424,19 @@
     }
    },
    "source": "llm",
-   "verdict": "partial",
-   "missing": [
-    "condition comparing own Prize cards remaining to the opponent's"
-   ],
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
     "l2": [
-     "text mentions Prize, render doesn't"
+     "Supporter text could not run on the smoke board: Rosa's Encouragement belum bisa dipakai sekarang"
     ],
     "l3": [],
     "rendered": [
-     "Trainer: Choose 1 Stage 2 Pokémon among your Pokémon. Choose up to 2 Basic Energy from your discard pile. Attach the chosen Basic Energy to the chosen Stage 2 Pokémon."
+     "Trainer: You can play this card only if you have more Prize cards remaining than your opponent. Choose 1 Stage 2 Pokémon among your Pokémon. Choose up to 2 Basic Energy from your discard pile. Attach the chosen Basic Energy to the chosen Stage 2 Pokémon."
     ]
    },
-   "status": "drafted"
+   "status": "verified"
   },
   {
    "id": "me03-085",
@@ -6518,12 +6513,30 @@
     "effect": "As long as this card is attached to a Pokémon, it provides {G} Energy. The {G} Pokémon this card is attached to gets +20 HP."
    },
    "source": "llm",
-   "verdict": "unsupported",
-   "missing": [
-    "Special Energy providing Energy of a type",
-    "HP bonus to the attached Pokémon conditional on its type"
-   ],
-   "status": "unsupported"
+   "verdict": "full",
+   "status": "verified",
+   "script": {
+    "energy": {
+     "holder": {
+      "type": "Grass"
+     },
+     "modifiers": [
+      {
+       "mod": "hp",
+       "amount": 20
+      }
+     ]
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Energy: The Grass Pokémon this card is attached to: this Pokémon gets +20 HP."
+    ]
+   }
   },
   {
    "id": "me03-087",
@@ -6539,11 +6552,29 @@
     "effect": "As long as this card is attached to a Pokémon, it provides {F} Energy. Prevent all effects of attacks used by your opponent's Pokémon done to the {F} Pokémon this card is attached to. (Existing effects are not removed. Damage is not an effect.)"
    },
    "source": "llm",
-   "verdict": "unsupported",
-   "missing": [
-    "Special Energy continuous modifier preventing attack effects on the attached Pokémon"
-   ],
-   "status": "unsupported"
+   "verdict": "full",
+   "status": "verified",
+   "script": {
+    "energy": {
+     "holder": {
+      "type": "Fighting"
+     },
+     "modifiers": [
+      {
+       "mod": "preventAttackEffects"
+      }
+     ]
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Energy: The Fighting Pokémon this card is attached to: prevent all effects of attacks used by your opponent's Pokémon done to this Pokémon. (Damage is not an effect.)"
+    ]
+   }
   },
   {
    "id": "me03-088",

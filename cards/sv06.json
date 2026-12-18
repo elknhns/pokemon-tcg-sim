@@ -9253,34 +9253,39 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
       "steps": [
        {
         "op": "mainDamage",
-        "amount": 50
+        "amount": {
+         "plus": [
+          50,
+          {
+           "ifThen": {
+            "prizesCompare": "more"
+           },
+           "then": 90,
+           "else": 0
+          }
+         ]
+        }
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "compare own Prize cards remaining with opponent's"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"90\" from the text is not in the render",
-     "text mentions Prize, render doesn't"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 50 damage."
+     "Attack 1: This attack does 50 + 90 if you have more Prize cards remaining than your opponent, otherwise 0 damage."
     ]
    }
   },
@@ -11769,9 +11774,34 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "choose",
+        "as": "e",
+        "from": {
+         "evolutionOf": "this",
+         "zone": "deck"
+        },
+        "min": 0,
+        "max": 1,
+        "label": "Pilih kartu yang berevolusi dari Pokémon ini"
+       },
+       {
+        "op": "evolve",
+        "target": "this",
+        "card": {
+         "var": "e"
+        }
+       },
+       {
+        "op": "shuffleDeck"
+       }
+      ]
+     },
      "1": {
       "steps": [
        {
@@ -11785,12 +11815,12 @@
          "plus": [
           20,
           {
-           "ifThen": {
-            "heads": "f",
-            "gte": 1
-           },
-           "then": 20,
-           "else": 0
+           "times": [
+            20,
+            {
+             "heads": "f"
+            }
+           ]
           }
          ]
         }
@@ -11799,20 +11829,16 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "search deck for a card that evolves from this Pokémon"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Ascension"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 2: Flip a coin. This attack does 20 + 20 if heads, otherwise 0 damage."
+     "Attack 1: Choose up to 1 a card that evolves from this Pokémon from your deck. Put the chosen card that evolves from it onto this Pokémon to evolve it. Shuffle your deck.",
+     "Attack 2: Flip a coin. This attack does 20 + 20 × the number of heads damage."
     ]
    }
   },
@@ -13617,8 +13643,8 @@
    "status": "unsupported",
    "verdict": "unsupported",
    "missing": [
-    "Special Energy providing every type as 1 Energy",
-    "reduce Prize cards taken once per game"
+    "Special Energy provides every type of Energy as 1 Energy",
+    "reduce Prize cards taken when attached Pokémon is Knocked Out, once per game"
    ],
    "source": "llm"
   },

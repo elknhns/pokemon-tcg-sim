@@ -67,6 +67,12 @@ export function matchMon(s: GameState, mon: InPlay, f: Filter = {}): boolean {
   }
   if (f.counters !== undefined && mon.damage / 10 !== f.counters) return false;
   if (f.remainingHpLte !== undefined && maxHp(s, mon) - mon.damage > f.remainingHpLte) return false;
+  if (f.enteredThisTurn !== undefined && (mon.enteredTurn === s.turn) !== f.enteredThisTurn) return false;
+  if (f.specialEnergy !== undefined) {
+    const sp = mon.energy.filter((e) => { const c = card(s.cards[e].key); return c.category === "Energy" && c.energyType === "Special"; });
+    const ok = typeof f.specialEnergy === "string" ? sp.some((e) => card(s.cards[e].key).nameEn === f.specialEnergy) : (sp.length > 0) === f.specialEnergy;
+    if (!ok) return false;
+  }
   return true;
 }
 
@@ -237,7 +243,18 @@ function sourcedMods(s: GameState, mon: InPlay): Sourced[] {
     ...(suppressedBy(s, mon, "abilities") ? [] : rawAbilityMods(s, mon)),
     ...(mon.tool && !suppressedBy(s, mon, "tools") ? rawToolMods(s, mon) : []),
     ...stadiumMods(s, mon),
+    ...energyMods(s, mon),
   ];
+}
+
+/** Modifiers of the Special Energy attached to this Pokémon (Rocky Fighting Energy, Magnetic Metal Energy…). */
+function energyMods(s: GameState, mon: InPlay): Sourced[] {
+  return mon.energy.flatMap((e) => {
+    const key = s.cards[e].key;
+    const sc = scriptOf(key)?.energy;
+    if (!sc?.modifiers || (sc.holder && !matchMon(s, mon, sc.holder))) return [];
+    return sc.modifiers.map((m) => ({ m, card: key }));
+  });
 }
 
 export function maxHp(s: GameState, mon: InPlay): number {
@@ -413,6 +430,10 @@ export function evalCond(env: Env, c: Cond): boolean {
   if ("stadiumInPlay" in c) {
     const st = stadiumOf(s);
     return !!st && (c.stadiumInPlay === true || st.owner === whoIs(self, c.stadiumInPlay));
+  }
+  if ("prizesCompare" in c) {
+    const mine = s.players[self].prizes.length, theirs = s.players[other(self)].prizes.length;
+    return c.prizesCompare === "more" ? mine > theirs : c.prizesCompare === "fewer" ? mine < theirs : mine === theirs;
   }
   if ("myFirstTurn" in c) return s.current === self && Math.ceil(s.turn / 2) <= 1;
   if ("goingSecond" in c) return s.first !== null && s.first !== self;

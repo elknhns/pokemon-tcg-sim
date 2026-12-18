@@ -602,13 +602,12 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
-   "verdict": "partial",
+   "status": "unsupported",
+   "verdict": "unsupported",
    "missing": [
-    "evolve during the first turn or the turn it was played, conditional on a named Pokémon in play"
+    "evolve during the first turn or the turn it was played"
    ],
    "source": "llm",
-   "script": {},
    "verify": {
     "l0": [],
     "l1": [],
@@ -1461,6 +1460,21 @@
    },
    "status": "drafted",
    "script": {
+    "abilities": [
+     {
+      "name": "Mighty Shell",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "damageTaken",
+        "amount": 999,
+        "from": {
+         "specialEnergy": true
+        }
+       }
+      ]
+     }
+    ],
     "attacks": {
      "0": {
       "steps": [
@@ -1482,17 +1496,16 @@
    },
    "verdict": "partial",
    "missing": [
-    "prevent damage and effects from attackers that have Special Energy attached"
+    "prevent effects of attacks only from Pokémon that have Special Energy attached"
    ],
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for ability Mighty Shell"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Ability Mighty Shell: Prevent all damage done to this Pokémon by attacks from your opponent's Pokémon that has any Special Energy attached (after applying Weakness and Resistance).",
      "Attack 1: This attack does 150 damage. During your opponent's next turn, the Defending Pokémon can't retreat."
     ]
    }
@@ -2733,21 +2746,60 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
-   "script": {},
-   "verdict": "partial",
-   "missing": [
-    "evolve from deck"
-   ],
+   "status": "verified",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "choose",
+        "as": "t",
+        "from": {
+         "pokemon": "myAll"
+        },
+        "min": 1,
+        "max": 1,
+        "label": "Pilih Pokémon-mu yang akan berevolusi"
+       },
+       {
+        "op": "choose",
+        "as": "e",
+        "from": {
+         "evolutionOf": {
+          "var": "t"
+         },
+         "zone": "deck"
+        },
+        "min": 0,
+        "max": 1,
+        "label": "Pilih kartu evolusi dari deck"
+       },
+       {
+        "op": "evolve",
+        "target": {
+         "var": "t"
+        },
+        "card": {
+         "var": "e"
+        }
+       },
+       {
+        "op": "shuffleDeck"
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Cellular Evolution"
-    ],
+    "l2": [],
     "l3": [],
-    "rendered": []
+    "rendered": [
+     "Attack 1: Choose 1 of your Pokémon. Choose up to 1 a card that evolves from the chosen Pokémon from your deck. Put the chosen card that evolves from it onto the chosen Pokémon to evolve it. Shuffle your deck."
+    ]
    }
   },
   {
@@ -2790,9 +2842,57 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "select",
+        "as": "bench",
+        "from": {
+         "pokemon": "myBench"
+        }
+       },
+       {
+        "op": "forEach",
+        "in": {
+         "var": "bench"
+        },
+        "as": "t",
+        "do": [
+         {
+          "op": "choose",
+          "as": "e",
+          "from": {
+           "evolutionOf": {
+            "var": "t"
+           },
+           "zone": "deck"
+          },
+          "min": 0,
+          "max": 1,
+          "label": "Pilih kartu evolusi untuk Pokémon ini",
+          "about": {
+           "var": "t"
+          }
+         },
+         {
+          "op": "evolve",
+          "target": {
+           "var": "t"
+          },
+          "card": {
+           "var": "e"
+          }
+         }
+        ]
+       },
+       {
+        "op": "shuffleDeck"
+       }
+      ]
+     },
      "1": {
       "steps": [
        {
@@ -2818,19 +2918,15 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "evolve from deck, once for each Benched Pokémon"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Cellular Ascension"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Attack 1: Take every one of your Benched Pokémon. For each of your Benched Pokémon: Choose up to 1 a card that evolves from that Pokémon from your deck. Put the chosen card that evolves from it onto that Pokémon to evolve it. Shuffle your deck.",
      "Attack 2: This attack does 40 + 40 × the number of Evolution Pokémon among your Pokémon damage."
     ]
    }
@@ -6103,7 +6199,7 @@
    "status": "unsupported",
    "verdict": "unsupported",
    "missing": [
-    "Special Energy that provides every type of Energy (1 at a time) when attached to a Basic Pokémon"
+    "Special Energy providing every type of Energy, 1 at a time, when attached to a Basic Pokémon"
    ],
    "source": "llm"
   },

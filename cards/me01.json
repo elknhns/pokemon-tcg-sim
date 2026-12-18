@@ -9299,8 +9299,8 @@
    "status": "unsupported",
    "verdict": "unsupported",
    "missing": [
-    "devolve a Pokémon returning Evolution cards to hand",
-    "prevent evolving this turn"
+    "devolve a Pokémon by putting any number of chosen Evolution cards into hand",
+    "prevent that Pokémon from evolving this turn"
    ],
    "source": "llm"
   },

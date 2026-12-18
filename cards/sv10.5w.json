@@ -605,13 +605,12 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "drafted",
-   "verdict": "partial",
+   "status": "unsupported",
+   "verdict": "unsupported",
    "missing": [
-    "evolve during the first turn or the turn it was played, conditional on a named Pokémon in play"
+    "evolve during the first turn or the turn it was played"
    ],
    "source": "llm",
-   "script": {},
    "verify": {
     "l0": [],
     "l1": [],
@@ -3608,12 +3607,63 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "devolve opponent's Pokémon to hand"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "abilities": [
+     {
+      "name": "Ancient Wing",
+      "kind": "activated",
+      "cond": {
+       "all": [
+        {
+         "thisIs": "active"
+        },
+        {
+         "has": {
+          "pokemon": "oppAll",
+          "filter": {
+           "stage": "Evolution"
+          }
+         }
+        }
+       ]
+      },
+      "steps": [
+       {
+        "op": "choose",
+        "as": "t",
+        "from": {
+         "pokemon": "oppAll",
+         "filter": {
+          "stage": "Evolution"
+         }
+        },
+        "min": 1,
+        "max": 1,
+        "label": "Pilih Pokémon evolusi lawan untuk di-devolusi"
+       },
+       {
+        "op": "devolve",
+        "target": {
+         "var": "t"
+        },
+        "to": "hand"
+       }
+      ]
+     }
+    ]
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Ability Ancient Wing: Once during your turn, you may use this Ability. Only if this Pokémon is in the Active Spot and there is at least 1 Evolution Pokémon among your opponent's Pokémon. Choose 1 Evolution Pokémon among your opponent's Pokémon. Devolve the chosen Evolution Pokémon: put its highest Stage Evolution card into its owner's hand."
+    ]
+   }
   },
   {
    "id": "sv10.5w-052",
@@ -5348,14 +5398,14 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
       "steps": [
        {
         "op": "flip",
-        "as": "f",
+        "as": "h",
         "count": 3
        },
        {
@@ -5366,7 +5416,7 @@
         },
         "min": 0,
         "max": {
-         "heads": "f"
+         "heads": "h"
         },
         "label": "Pilih kartu dari tumpukan buangan"
        },
@@ -5378,23 +5428,40 @@
         "to": "hand"
        }
       ]
+     },
+     "1": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": {
+         "plus": [
+          100,
+          {
+           "ifThen": {
+            "thisMatches": {
+             "specialEnergy": true
+            }
+           },
+           "then": 100,
+           "else": 0
+          }
+         ]
+        }
+       }
+      ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "condition: this Pokémon has any Special Energy attached"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Special Fang"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: Flip 3 coins. Choose up to (the number of heads) cards from your discard pile. Put the chosen cards into your hand."
+     "Attack 1: Flip 3 coins. Choose up to (the number of heads) cards from your discard pile. Put the chosen cards into your hand.",
+     "Attack 2: This attack does 100 + 100 if this Pokémon has any Special Energy attached, otherwise 0 damage."
     ]
    }
   },

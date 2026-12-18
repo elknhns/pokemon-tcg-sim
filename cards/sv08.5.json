@@ -3962,7 +3962,7 @@
    "script": {},
    "verdict": "partial",
    "missing": [
-    "evolve into any Eevee-evolving ex from hand"
+    "evolve into any Eevee-evolving ex played from hand onto this Pokémon"
    ],
    "source": "llm",
    "verify": {

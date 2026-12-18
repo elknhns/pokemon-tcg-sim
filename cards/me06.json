@@ -4069,11 +4069,46 @@
     "retreat": 1
    },
    "source": "llm",
-   "verdict": "unsupported",
-   "missing": [
-    "evolve this Pokémon from the deck"
-   ],
-   "status": "unsupported"
+   "verdict": "full",
+   "status": "verified",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "choose",
+        "as": "c",
+        "from": {
+         "evolutionOf": "this",
+         "zone": "deck"
+        },
+        "min": 0,
+        "max": 1,
+        "label": "Pilih kartu yang berevolusi dari Pokémon ini"
+       },
+       {
+        "op": "evolve",
+        "target": "this",
+        "card": {
+         "var": "c"
+        }
+       },
+       {
+        "op": "shuffleDeck"
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: Choose up to 1 a card that evolves from this Pokémon from your deck. Put the chosen card that evolves from it onto this Pokémon to evolve it. Shuffle your deck."
+    ]
+   }
   },
   {
    "id": "me06-050",
