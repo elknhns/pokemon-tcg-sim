@@ -354,7 +354,7 @@
    },
    "verdict": "partial",
    "missing": [
-    "choose Benched Pokémon and shuffle the rest with attached cards into deck"
+    "choose Benched Pokémon and shuffle all the others with attached cards into deck"
    ],
    "source": "llm",
    "verify": {
@@ -6213,20 +6213,32 @@
    "status": "drafted",
    "verdict": "partial",
    "missing": [
-    "look at top cards of deck and put them back in any order",
+    "look at top cards of deck and reorder them",
     "track Future Supporter played from hand this turn"
    ],
    "source": "llm",
-   "script": {},
+   "script": {
+    "attacks": {
+     "1": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 100
+       }
+      ]
+     }
+    }
+   },
    "verify": {
     "l0": [],
     "l1": [],
     "l2": [
-     "no script for attack Calculation",
-     "no script for attack Majestic Sword"
+     "no script for attack Calculation"
     ],
     "l3": [],
-    "rendered": []
+    "rendered": [
+     "Attack 2: This attack does 100 damage."
+    ]
    }
   },
   {
@@ -7499,7 +7511,7 @@
       "steps": [
        {
         "op": "choose",
-        "as": "c",
+        "as": "d",
         "from": {
          "zone": "deckTop",
          "who": "opp",
@@ -7507,12 +7519,13 @@
         },
         "min": 1,
         "max": 1,
-        "label": "Buang kartu teratas deck lawan"
+        "label": "Buang kartu teratas deck lawan",
+        "random": true
        },
        {
         "op": "move",
         "cards": {
-         "var": "c"
+         "var": "d"
         },
         "to": "discard"
        }
@@ -7533,7 +7546,7 @@
     ],
     "l3": [],
     "rendered": [
-     "Attack 1: Choose 1 cards from the top 1 cards of your opponent's deck. Discard the chosen cards."
+     "Attack 1: Choose 1 at random cards from the top 1 cards of your opponent's deck. Discard the randomly chosen cards."
     ]
    }
   },
@@ -10171,24 +10184,40 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "drafted",
-   "verdict": "partial",
-   "missing": [
-    "shuffle this Pokémon and all attached cards into deck"
-   ],
+   "status": "verified",
+   "verdict": "full",
    "source": "llm",
-   "script": {},
+   "script": {
+    "abilities": [
+     {
+      "name": "Run Away Draw",
+      "kind": "activated",
+      "cond": {
+       "deckCount": "self",
+       "gte": 1
+      },
+      "steps": [
+       {
+        "op": "draw",
+        "n": 3
+       },
+       {
+        "op": "returnPokemon",
+        "target": "this",
+        "to": "deck"
+       }
+      ]
+     }
+    ]
+   },
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"3\" from the text is not in the render",
-     "text mentions shuffle, render doesn't",
-     "text mentions draw, render doesn't",
-     "no script for ability Run Away Draw"
-    ],
+    "l2": [],
     "l3": [],
-    "rendered": []
+    "rendered": [
+     "Ability Run Away Draw: Once during your turn, you may use this Ability. Only if your deck has at least 1 card. Draw 3 cards. Shuffle this Pokémon and all attached cards into its owner's deck."
+    ]
    }
   },
   {
@@ -10518,7 +10547,6 @@
    "status": "unsupported",
    "verdict": "unsupported",
    "missing": [
-    "ability condition on remaining HP",
     "evolve from deck"
    ],
    "source": "llm"
@@ -11118,12 +11146,46 @@
     "aceSpec": false,
     "effect": "Heal all damage from 1 of your Pokémon that has 30 HP or less remaining."
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "filter Pokémon by remaining HP"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "trainer": {
+     "steps": [
+      {
+       "op": "choose",
+       "as": "t",
+       "from": {
+        "pokemon": "myAll",
+        "filter": {
+         "remainingHpLte": 30
+        }
+       },
+       "min": 1,
+       "max": 1,
+       "label": "Pilih 1 Pokémon dengan sisa HP 30 atau kurang"
+      },
+      {
+       "op": "heal",
+       "target": {
+        "var": "t"
+       },
+       "amount": 999
+      }
+     ]
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [
+     "Supporter text could not run on the smoke board: Bianca's Devotion belum bisa dipakai sekarang"
+    ],
+    "l3": [],
+    "rendered": [
+     "Trainer: Choose 1 Pokémon that has 30 HP or less remaining among your Pokémon. Heal all damage from the chosen Pokémon that has 30 HP or less remaining."
+    ]
+   }
   },
   {
    "id": "sv05-143",
@@ -11766,31 +11828,35 @@
     "aceSpec": false,
     "effect": "The Retreat Cost of the Pokémon this card is attached to is {C} less. If that Pokémon's remaining HP is 30 or less, it has no Retreat Cost."
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "tool": {
      "modifiers": [
       {
        "mod": "retreatDelta",
        "amount": -1
+      },
+      {
+       "mod": "retreatZero",
+       "scope": "self",
+       "if": {
+        "thisMatches": {
+         "remainingHpLte": 30
+        }
+       }
       }
      ]
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "no Retreat Cost when remaining HP is 30 or less"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"30\" from the text is not in the render"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Tool: The Pokémon this card is attached to: this Pokémon's Retreat Cost is 1 less."
+     "Tool: The Pokémon this card is attached to: this Pokémon's Retreat Cost is 1 less. this Pokémon has no Retreat Cost as long as this Pokémon has 30 HP or less remaining."
     ]
    }
   },

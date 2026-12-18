@@ -5694,11 +5694,8 @@
     ],
     "retreat": 1
    },
-   "status": "drafted",
-   "verdict": "partial",
-   "missing": [
-    "optionally shuffle this Pokémon and all attached cards into deck"
-   ],
+   "status": "verified",
+   "verdict": "full",
    "source": "llm",
    "script": {
     "attacks": {
@@ -5707,6 +5704,15 @@
        {
         "op": "mainDamage",
         "amount": 20
+       },
+       {
+        "op": "confirm",
+        "label": "Kocok Pokémon ini dan semua kartu terlampir ke dalam deck?"
+       },
+       {
+        "op": "returnPokemon",
+        "target": "this",
+        "to": "deck"
        }
       ]
      }
@@ -5715,12 +5721,10 @@
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "text mentions shuffle, render doesn't"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 20 damage."
+     "Attack 1: This attack does 20 damage. You may do the following. Shuffle this Pokémon and all attached cards into its owner's deck."
     ]
    }
   },
@@ -6937,8 +6941,36 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
+    "abilities": [
+     {
+      "name": "Fainting Spell",
+      "kind": "trigger",
+      "on": "knockedOut",
+      "steps": [
+       {
+        "op": "flip",
+        "as": "f"
+       },
+       {
+        "op": "if",
+        "cond": {
+         "heads": "f",
+         "gte": 1
+        },
+        "then": [
+         {
+          "op": "knockOut",
+          "target": {
+           "var": "attacker"
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ],
     "attacks": {
      "0": {
       "steps": [
@@ -6963,20 +6995,15 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "Knock Out the attacking Pokémon on flip when Knocked Out"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "text mentions coin flip, render doesn't",
-     "no script for ability Fainting Spell"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Ability Fainting Spell: If this Pokémon is Knocked Out by damage from an attack from your opponent's Pokémon. Flip a coin. If heads: Knock Out the Attacking Pokémon.",
      "Attack 1: Choose 1 of your opponent's Pokémon. Put 13 damage counters on the chosen Pokémon."
     ]
    }
@@ -9455,12 +9482,31 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "place damage counters until remaining HP equals a set value"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "1": {
+      "steps": [
+       {
+        "op": "setRemainingHp",
+        "target": "oppActive",
+        "hp": 50
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 2: Put damage counters on your opponent's Active Pokémon until its remaining HP is 50."
+    ]
+   }
   },
   {
    "id": "30th-124",

@@ -1531,7 +1531,7 @@
      "Tera"
     ]
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -1541,50 +1541,59 @@
         "amount": 110
        },
        {
-        "op": "if",
-        "cond": {
-         "has": {
-          "pokemon": "oppBench"
+        "op": "choose",
+        "as": "t",
+        "from": {
+         "pokemon": "oppBench"
+        },
+        "min": 1,
+        "max": 1,
+        "label": "Pilih 1 Pokémon di Bangku lawan"
+       },
+       {
+        "op": "benchDamage",
+        "targets": {
+         "var": "t"
+        },
+        "amount": 30
+       }
+      ]
+     },
+     "1": {
+      "steps": [
+       {
+        "op": "choose",
+        "as": "t",
+        "from": {
+         "pokemon": "oppAll",
+         "filter": {
+          "counters": 6
          }
         },
-        "then": [
-         {
-          "op": "choose",
-          "as": "t",
-          "from": {
-           "pokemon": "oppBench"
-          },
-          "min": 1,
-          "max": 1,
-          "label": "Pilih 1 Pokémon di Bangku lawan"
-         },
-         {
-          "op": "benchDamage",
-          "targets": {
-           "var": "t"
-          },
-          "amount": 30
-         }
-        ]
+        "min": 1,
+        "max": 1,
+        "label": "Pilih Pokémon lawan dengan tepat 6 penanda kerusakan"
+       },
+       {
+        "op": "knockOut",
+        "target": {
+         "var": "t"
+        }
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "Knock Out a Pokémon with exactly N damage counters"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Euclase"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 110 damage. If there is at least 1 of your opponent's Benched Pokémon: Choose 1 of your opponent's Benched Pokémon. This attack also does 30 damage to the chosen Benched Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)"
+     "Attack 1: This attack does 110 damage. Choose 1 of your opponent's Benched Pokémon. This attack also does 30 damage to the chosen Benched Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)",
+     "Attack 2: Choose 1 Pokémon that has exactly 6 damage counters on it among your opponent's Pokémon. Knock Out the chosen Pokémon that has exactly 6 damage counters on it."
     ]
    }
   },

@@ -65,6 +65,8 @@ export function matchMon(s: GameState, mon: InPlay, f: Filter = {}): boolean {
     if (mon.stack.length < 2 || mon.evolvedTurn !== s.turn) return false;
     if (typeof f.evolvedThisTurn === "string" && card(s.cards[mon.stack[mon.stack.length - 2]].key).nameEn !== f.evolvedThisTurn) return false;
   }
+  if (f.counters !== undefined && mon.damage / 10 !== f.counters) return false;
+  if (f.remainingHpLte !== undefined && maxHp(s, mon) - mon.damage > f.remainingHpLte) return false;
   return true;
 }
 
@@ -144,13 +146,13 @@ export function toolScript(s: GameState, mon: InPlay): { key: string; uid: strin
 export const activeTool = (s: GameState, mon: InPlay) => (suppressedBy(s, mon, "tools") ? null : toolScript(s, mon));
 
 /** One attack this Pokémon can use: its own (printed), then those its Tool grants. `index` is what the attack action names. */
-export interface AttackOption { index: number; data: AttackData; steps: Step[]; firstTurn: boolean; tool?: string }
+export interface AttackOption { index: number; data: AttackData; steps: Step[]; firstTurn: boolean; cond?: Cond; tool?: string }
 
 export function attacksOf(s: GameState, mon: InPlay): AttackOption[] {
   const top = topCard(s, mon);
   const own = top.attacks.map((data, i) => {
     const def = scriptOf(top.key)?.attacks?.[i];
-    return { index: i, data, steps: def?.steps ?? [{ op: "mainDamage" as const, amount: printedDamage(data.damage) }], firstTurn: !!def?.firstTurn };
+    return { index: i, data, steps: def?.steps ?? [{ op: "mainDamage" as const, amount: printedDamage(data.damage) }], firstTurn: !!def?.firstTurn, cond: def?.cond };
   });
   const t = activeTool(s, mon);
   const printed = t ? card(t.key) : null;
@@ -412,7 +414,17 @@ export function evalCond(env: Env, c: Cond): boolean {
     const st = stadiumOf(s);
     return !!st && (c.stadiumInPlay === true || st.owner === whoIs(self, c.stadiumInPlay));
   }
+  if ("myFirstTurn" in c) return s.current === self && Math.ceil(s.turn / 2) <= 1;
+  if ("goingSecond" in c) return s.first !== null && s.first !== self;
+  if ("playedThisTurn" in c) return s.current === self && (s.flags.played ?? []).includes(c.playedThisTurn);
   throw new Error(`Unknown condition ${JSON.stringify(c)}`);
+}
+
+/** The cards of a zone source: the top / bottom `count` of the deck for deckTop / deckBottom. */
+export function zoneCards(pl: { deck: string[]; hand: string[]; discard: string[] }, src: CardSource): string[] {
+  if (src.zone === "deckTop") return pl.deck.slice(0, src.count ?? 1);
+  if (src.zone === "deckBottom") return pl.deck.slice(-(src.count ?? 1));
+  return pl[src.zone];
 }
 
 /** Attack frames store their attack index in vars.__attack. */
@@ -422,7 +434,7 @@ function countSource(env: Env, src: CardSource | PokemonSource): number {
   const { s, self } = env;
   if ("pokemon" in src) return monsIn(s, self, src.pokemon, env.thisId).filter((m) => matchMon(s, m, src.filter)).length;
   const pl = s.players[whoIs(self, src.who)];
-  const zone = src.zone === "deckTop" ? pl.deck.slice(0, src.count ?? 1) : pl[src.zone];
+  const zone = zoneCards(pl, src);
   return zone.filter((u) => u !== env.source && matchCard(s, u, src.filter)).length;
 }
 

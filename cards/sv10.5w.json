@@ -605,12 +605,22 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
+   "status": "drafted",
+   "verdict": "partial",
    "missing": [
     "evolve during the first turn or the turn it was played, conditional on a named Pokémon in play"
    ],
-   "source": "llm"
+   "source": "llm",
+   "script": {},
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [
+     "no script for ability Stimulated Evolution"
+    ],
+    "l3": [],
+    "rendered": []
+   }
   },
   {
    "id": "sv10.5w-009",
@@ -2688,21 +2698,42 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
-   "verdict": "partial",
-   "missing": [
-    "return a Benched Pokémon and all attached cards to hand"
-   ],
+   "status": "verified",
+   "verdict": "full",
    "source": "llm",
-   "script": {},
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "choose",
+        "as": "b",
+        "from": {
+         "pokemon": "myBench"
+        },
+        "min": 1,
+        "max": 1,
+        "label": "Pilih 1 Pokémon di Bangku"
+       },
+       {
+        "op": "returnPokemon",
+        "target": {
+         "var": "b"
+        },
+        "to": "hand"
+       }
+      ]
+     }
+    }
+   },
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Happy Return"
-    ],
+    "l2": [],
     "l3": [],
-    "rendered": []
+    "rendered": [
+     "Attack 1: Choose 1 of your Benched Pokémon. Put the chosen Benched Pokémon and all attached cards into its owner's hand."
+    ]
    }
   },
   {

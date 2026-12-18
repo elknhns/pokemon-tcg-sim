@@ -3524,7 +3524,7 @@
     "resistances": [],
     "retreat": 0
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -3536,17 +3536,26 @@
        },
        {
         "op": "flip",
-        "as": "h",
-        "count": 1
+        "as": "f"
+       },
+       {
+        "op": "if",
+        "cond": {
+         "heads": "f",
+         "gte": 1
+        },
+        "then": [
+         {
+          "op": "knockOut",
+          "target": "oppActive"
+         }
+        ]
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "knock out the Defending Pokémon"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -3554,7 +3563,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This Pokémon also does 100 damage to itself. Flip a coin."
+     "Attack 1: This Pokémon also does 100 damage to itself. Flip a coin. If heads: Knock Out your opponent's Active Pokémon."
     ]
    }
   },
@@ -11171,7 +11180,8 @@
    "status": "unsupported",
    "verdict": "unsupported",
    "missing": [
-    "shuffle Prize cards to deck bottom and redraw Prize cards from deck top"
+    "shuffle Prize cards into the bottom of the deck",
+    "take new Prize cards from the top of the deck"
    ],
    "source": "llm"
   },

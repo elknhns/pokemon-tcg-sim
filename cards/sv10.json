@@ -1154,12 +1154,65 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "Knock Out the opponent's Active Pokémon directly"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "if",
+        "cond": {
+         "has": {
+          "zone": "hand",
+          "who": "self",
+          "filter": {
+           "basicEnergy": "Grass"
+          }
+         },
+         "gte": 6
+        },
+        "then": [
+         {
+          "op": "choose",
+          "as": "d",
+          "from": {
+           "zone": "hand",
+           "filter": {
+            "basicEnergy": "Grass"
+           }
+          },
+          "min": 6,
+          "max": 6,
+          "label": "Buang 6 Energi {G} Dasar dari tanganmu"
+         },
+         {
+          "op": "move",
+          "cards": {
+           "var": "d"
+          },
+          "to": "discard"
+         },
+         {
+          "op": "knockOut",
+          "target": "oppActive"
+         }
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: If there are at least 6 Basic Grass Energy from your hand: Choose 6 Basic Grass Energy from your hand. Discard the chosen Basic Grass Energy. Knock Out your opponent's Active Pokémon."
+    ]
+   }
   },
   {
    "id": "sv10-019",
@@ -2270,8 +2323,8 @@
    },
    "verdict": "partial",
    "missing": [
-    "discard a named Special Energy (Team Rocket's Energy) from this Pokémon as a cost",
-    "discard the opponent's Active Pokémon and all attached cards (not a Knock Out)"
+    "discard a named Special Energy from this Pokemon as a cost",
+    "discard the opponent's Active Pokemon and all attached cards without Knock Out"
    ],
    "source": "llm",
    "verify": {
@@ -3512,8 +3565,7 @@
    "status": "unsupported",
    "verdict": "unsupported",
    "missing": [
-    "discard the bottom card of your deck",
-    "discard all cards from this Pokémon and put it on top of your deck"
+    "discard all cards from this Pokemon and put it on top of the deck"
    ],
    "source": "llm"
   },
@@ -9605,12 +9657,12 @@
         "in": {
          "var": "t"
         },
-        "as": "m",
+        "as": "x",
         "do": [
          {
           "op": "placeCounters",
           "target": {
-           "var": "m"
+           "var": "x"
           },
           "n": 2
          }
@@ -9632,7 +9684,7 @@
    },
    "verdict": "partial",
    "missing": [
-    "put this Pokémon into hand while discarding all attached cards"
+    "put this Pokemon into hand while discarding all attached cards"
    ],
    "source": "llm",
    "verify": {
@@ -9688,7 +9740,7 @@
    "status": "unsupported",
    "verdict": "unsupported",
    "missing": [
-    "discard the Defending Pokémon and all attached cards at the end of the opponent's next turn"
+    "discard the Defending Pokemon and all attached cards at the end of the opponent's next turn"
    ],
    "source": "llm"
   },
@@ -13463,8 +13515,8 @@
    "status": "unsupported",
    "verdict": "unsupported",
    "missing": [
-    "Stadium trigger: if a player played a Supporter with a name containing X this turn",
-    "once per each player's turn trigger on a played-Supporter condition"
+    "trigger when a Supporter whose name contains a given word was played this turn",
+    "once per each player's turn Stadium draw"
    ],
    "source": "llm"
   },
@@ -13726,14 +13778,12 @@
     "aceSpec": false,
     "effect": "If you go first, you may use this card during your first turn. Search your deck for up to 3 Basic Team Rocket's Pokémon, reveal them, and put them into your hand. Then, shuffle your deck."
    },
-   "status": "drafted",
-   "verdict": "partial",
-   "missing": [
-    "play a Supporter during the first turn when going first"
-   ],
+   "status": "verified",
+   "verdict": "full",
    "source": "llm",
    "script": {
     "trainer": {
+     "firstTurnOk": true,
      "steps": [
       {
        "op": "choose",
@@ -13748,7 +13798,7 @@
        },
        "min": 0,
        "max": 3,
-       "label": "Pilih hingga 3 Pokémon Dasar Team Rocket's"
+       "label": "Pilih hingga 3 Pokémon Dasar Team Rocket"
       },
       {
        "op": "move",
@@ -13770,7 +13820,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Trainer: Choose up to 3 Basic Pokémon that has \"Team Rocket's\" in its name from your deck. Put the chosen Basic Pokémon that has \"Team Rocket's\" in its name into your hand (reveal them). Shuffle your deck."
+     "Trainer: You can play this card during your first turn even if you go first. Choose up to 3 Basic Pokémon that has \"Team Rocket's\" in its name from your deck. Put the chosen Basic Pokémon that has \"Team Rocket's\" in its name into your hand (reveal them). Shuffle your deck."
     ]
    }
   },

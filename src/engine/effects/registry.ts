@@ -115,13 +115,15 @@ const SHARED_DEFS: Record<string, JsonSchema> = {
     "hasAbility?": bool,
     "notName?": str,
     "evolvedThisTurn?": anyOf(lit(true), str),
+    "counters?": int,
+    "remainingHpLte?": int,
   }, "Predicate over a card, or over a Pokémon in play (its top card). All given fields must match."),
   CardSource: obj({
-    zone: oneOfValues(["hand", "deck", "discard", "deckTop"]),
+    zone: oneOfValues(["hand", "deck", "discard", "deckTop", "deckBottom"]),
     "who?": ref("Who"),
     "filter?": ref("Filter"),
     "count?": int,
-  }, "Cards in a zone. deckTop = the top `count` cards of the deck."),
+  }, "Cards in a zone. deckTop / deckBottom = the top / bottom `count` cards of the deck."),
   PokemonSource: obj({ pokemon: ref("PokemonScope"), "filter?": ref("Filter") }, "Pokémon in play."),
   Source: anyOf(
     ref("CardSource"),
@@ -143,7 +145,7 @@ type AmountTag =
 type CondTag =
   | "all" | "not" | "prizesLeft" | "benchCount" | "handCount" | "has" | "deckCount" | "inPlay" | "thisIs"
   | "thisMatches" | "thisMovedToActiveTurn" | "thisExtraEnergy" | "koDuringOpponentsLastTurn" | "varNotEmpty"
-  | "heads" | "canRareCandy" | "stadiumInPlay";
+  | "heads" | "canRareCandy" | "stadiumInPlay" | "myFirstTurn" | "goingSecond" | "playedThisTurn";
 
 // Compile-time completeness: every object Amount/Cond must carry one of the tags above.
 type Uncovered<U, T extends PropertyKey> = Exclude<U, { [K in T]: Record<K, unknown> }[T]>;
@@ -272,6 +274,13 @@ export const CONDS: { [K in CondTag]: Primitive<Tagged<Cond, K>> } = {
     schema: obj({ stadiumInPlay: anyOf(lit(true), ref("Who")) }),
     describe: (c) => (c.stadiumInPlay === true ? "a Stadium is in play" : `a Stadium ${c.stadiumInPlay === "opp" ? "your opponent" : "you"} played is in play`),
     example: { stadiumInPlay: true },
+  },
+  myFirstTurn: { schema: obj({ myFirstTurn: lit(true) }), describe: () => "it is your first turn", example: { myFirstTurn: true } },
+  goingSecond: { schema: obj({ goingSecond: lit(true) }), describe: () => "you went second", example: { goingSecond: true } },
+  playedThisTurn: {
+    schema: obj({ playedThisTurn: str }, "You played a card with this English name from your hand during this turn."),
+    describe: (c) => `you played ${c.playedThisTurn} from your hand during this turn`,
+    example: { playedThisTurn: "Cynthia" },
   },
 };
 
@@ -454,11 +463,11 @@ export const STEPS: { [K in Step["op"]]: Primitive<Extract<Step, { op: K }>> } =
     example: { op: "confirm", label: "Use it?" },
   },
   move: {
-    schema: obj({ op: lit("move"), cards: anyOf(VAR, ref("CardSource")), to: oneOfValues(Object.keys(DEST_TEXT)), "who?": ref("Who"), "reveal?": bool }),
+    schema: obj({ op: lit("move"), cards: anyOf(VAR, ref("CardSource")), to: oneOfValues(Object.keys(DEST_TEXT)), "who?": ref("Who"), "reveal?": bool, "shuffled?": bool }),
     describe: (x, d) => {
       const cards = "var" in x.cards ? d.ref(x.cards) : d.source(x.cards);
       if (x.to === "discard") return `Discard ${cards}`;
-      return `Put ${cards} ${DEST_TEXT[x.to]}${x.reveal ? " (reveal them)" : ""}`;
+      return `${x.shuffled ? `Shuffle ${cards} and put them` : `Put ${cards}`} ${DEST_TEXT[x.to]}${x.reveal ? " (reveal them)" : ""}`;
     },
     example: { op: "move", cards: { var: "found" }, to: "hand", reveal: true },
   },
@@ -584,6 +593,24 @@ export const STEPS: { [K in Step["op"]]: Primitive<Extract<Step, { op: K }>> } =
     describe: () => "Put this Pokémon and all attached cards into your hand",
     example: { op: "returnToHand", target: "this" },
   },
+  returnPokemon: {
+    schema: obj({ op: lit("returnPokemon"), target: MON_REF, to: oneOfValues(["hand", "deck"]) },
+      "Put the Pokémon and all attached cards into its owner's hand, or shuffle them into its owner's deck."),
+    describe: (x, d) => (x.to === "hand"
+      ? `Put ${d.ref(x.target)} and all attached cards into its owner's hand`
+      : `Shuffle ${d.ref(x.target)} and all attached cards into its owner's deck`),
+    example: { op: "returnPokemon", target: { var: "t" }, to: "deck" },
+  },
+  knockOut: {
+    schema: obj({ op: lit("knockOut"), target: anyOf(lit("this"), lit("oppActive"), VAR) }, "Knock Out the Pokémon outright."),
+    describe: (x, d) => `Knock Out ${x.target === "oppActive" ? "your opponent's Active Pokémon" : d.ref(x.target)}`,
+    example: { op: "knockOut", target: "oppActive" },
+  },
+  setRemainingHp: {
+    schema: obj({ op: lit("setRemainingHp"), target: anyOf(lit("this"), lit("oppActive"), VAR), hp: int }, "Put damage counters on the Pokémon until its remaining HP is hp."),
+    describe: (x, d) => `Put damage counters on ${x.target === "oppActive" ? "your opponent's Active Pokémon" : d.ref(x.target)} until its remaining HP is ${x.hp}`,
+    example: { op: "setRemainingHp", target: "oppActive", hp: 10 },
+  },
   evolveSkip: {
     schema: obj({ op: lit("evolveSkip"), basic: VAR, stage2: VAR }),
     describe: (x, d) => `Evolve ${d.ref(x.basic)} into ${d.ref(x.stage2)}, skipping the Stage 1`,
@@ -669,6 +696,8 @@ function describeFilter(f: Filter | undefined, noun = "card"): string {
   if (f.notName) post.push(`except any ${f.notName}`);
   if (f.hasAbility === true) post.push("that has an Ability");
   if (f.hasAbility === false) post.push("that has no Abilities");
+  if (f.counters !== undefined) post.push(`that has exactly ${f.counters} damage counters on it`);
+  if (f.remainingHpLte !== undefined) post.push(`that has ${f.remainingHpLte} HP or less remaining`);
   if (f.hasTool === true) post.push("that has a Pokémon Tool attached");
   if (f.hasTool === false) post.push("with no Pokémon Tool attached");
   if (f.evolvedThisTurn === true) post.push("that evolved during this turn");
@@ -700,6 +729,7 @@ function describeSource(src: Source, d: Describer): string {
       case "deck": return `${what} from ${w} deck`;
       case "discard": return `${what} from ${w} discard pile`;
       case "deckTop": return `${what} from the top ${src.count ?? 1} cards of ${w} deck`;
+      case "deckBottom": return `${what} from the bottom ${src.count ?? 1} cards of ${w} deck`;
     }
   }
   if ("pokemon" in src) {
@@ -764,10 +794,13 @@ function describeAbility(a: AbilityDef, d: Describer): string {
 export function describeScript(sc: CardScript): string[] {
   const out: string[] = [];
   for (const a of sc.abilities ?? []) out.push(describeAbility(a, newDescriber()));
-  for (const [i, atk] of Object.entries(sc.attacks ?? {})) out.push(`Attack ${Number(i) + 1}: ${atk.firstTurn ? "You can use this attack during your first turn even if you go first. " : ""}${newDescriber().steps(atk.steps)}`);
+  for (const [i, atk] of Object.entries(sc.attacks ?? {})) {
+    const d = newDescriber();
+    out.push(`Attack ${Number(i) + 1}: ${atk.firstTurn ? "You can use this attack during your first turn even if you go first. " : ""}${atk.cond ? `You can use this attack only if ${d.cond(atk.cond)}. ` : ""}${d.steps(atk.steps)}`);
+  }
   if (sc.trainer) {
     const d = newDescriber();
-    out.push(`Trainer: ${sc.trainer.cond ? `You can play this card only if ${d.cond(sc.trainer.cond)}. ` : ""}${d.steps(sc.trainer.steps)}`);
+    out.push(`Trainer: ${sc.trainer.firstTurnOk ? "You can play this card during your first turn even if you go first. " : ""}${sc.trainer.cond ? `You can play this card only if ${d.cond(sc.trainer.cond)}. ` : ""}${d.steps(sc.trainer.steps)}`);
   }
   if (sc.tool) {
     const d = newDescriber();
@@ -835,9 +868,9 @@ export function cardScriptSchema(): JsonSchema {
         "quick?": obj({ card: str, target: str }),
       }),
       CardScript: obj({
-        "attacks?": { type: "object", description: "Attack index (\"0\", \"1\") → { steps, firstTurn? }. firstTurn: true = \"You can use this attack during your first turn even if you go first\"." },
+        "attacks?": { type: "object", description: "Attack index (\"0\", \"1\") → { steps, firstTurn?, cond? }. firstTurn: true = \"You can use this attack during your first turn even if you go first\". cond = the attack can only be used when it holds." },
         "abilities?": arr(ref("AbilityDef")),
-        "trainer?": obj({ "cond?": ref("Cond"), steps: arr(ref("Step")) }),
+        "trainer?": obj({ "cond?": ref("Cond"), steps: arr(ref("Step")), "firstTurnOk?": bool }, "Item / Supporter. firstTurnOk = a Supporter that can be played during the first turn of the player going first."),
         "tool?": obj({
           "holder?": ref("Filter"),
           "modifiers?": arr(ref("Modifier")),
@@ -858,7 +891,7 @@ export function cardScriptSchema(): JsonSchema {
 }
 
 const SCHEMA = cardScriptSchema();
-const ATTACK_SCHEMA = obj({ steps: arr(ref("Step")), "firstTurn?": bool });
+const ATTACK_SCHEMA = obj({ steps: arr(ref("Step")), "firstTurn?": bool, "cond?": ref("Cond") });
 
 /** Problems with a drafted script (empty = it fits the DSL). */
 export function validateScript(sc: unknown): string[] {

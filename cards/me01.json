@@ -1039,9 +1039,43 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "flip",
+        "as": "f"
+       },
+       {
+        "op": "if",
+        "cond": {
+         "heads": "f",
+         "gte": 1
+        },
+        "then": [
+         {
+          "op": "choose",
+          "as": "t",
+          "from": {
+           "pokemon": "oppAll"
+          },
+          "min": 1,
+          "max": 1,
+          "label": "Pilih 1 Pokémon lawan"
+         },
+         {
+          "op": "returnPokemon",
+          "target": {
+           "var": "t"
+          },
+          "to": "deck"
+         }
+        ]
+       }
+      ]
+     },
      "1": {
       "steps": [
        {
@@ -1057,19 +1091,15 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "shuffle a chosen Pokémon and all attached cards into the deck"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Reversing Gust"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Attack 1: Flip a coin. If heads: Choose 1 of your opponent's Pokémon. Shuffle the chosen Pokémon and all attached cards into its owner's deck.",
      "Attack 2: This attack does 100 damage. Your opponent's Active Pokémon is now Confused."
     ]
    }
@@ -3201,7 +3231,7 @@
    },
    "verdict": "partial",
    "missing": [
-    "Knock Out the Pokémon with the least HP remaining"
+    "Knock Out the Pokémon with the least HP remaining among all Pokémon in play except this one"
    ],
    "source": "llm",
    "verify": {
@@ -6652,9 +6682,30 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "if",
+        "cond": {
+         "has": {
+          "pokemon": "oppActive",
+          "filter": {
+           "counters": 6
+          }
+         }
+        },
+        "then": [
+         {
+          "op": "knockOut",
+          "target": "oppActive"
+         }
+        ]
+       }
+      ]
+     },
      "1": {
       "steps": [
        {
@@ -6663,42 +6714,36 @@
        },
        {
         "op": "choose",
-        "as": "d",
+        "as": "c",
         "from": {
          "zone": "hand",
          "who": "opp"
         },
-        "min": 0,
+        "min": 1,
         "max": 1,
-        "chooser": "self",
         "label": "Pilih 1 kartu dari tangan lawan untuk dibuang"
        },
        {
         "op": "move",
         "cards": {
-         "var": "d"
+         "var": "c"
         },
-        "to": "discard",
-        "who": "opp"
+        "to": "discard"
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "Knock Out a Pokémon with exactly 6 damage counters"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Terminal Period"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 2: This attack does 200 damage. Choose up to 1 cards from your opponent's hand. Discard the chosen cards."
+     "Attack 1: If there is at least 1 Pokémon that has exactly 6 damage counters on it among your opponent's Active Pokémon: Knock Out your opponent's Active Pokémon.",
+     "Attack 2: This attack does 200 damage. Choose 1 cards from your opponent's hand. Discard the chosen cards."
     ]
    }
   },

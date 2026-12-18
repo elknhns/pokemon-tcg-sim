@@ -731,21 +731,11 @@
      "0": {
       "steps": [
        {
-        "op": "choose",
-        "as": "t",
-        "from": {
+        "op": "move",
+        "cards": {
          "zone": "deckTop",
          "who": "opp",
          "count": 1
-        },
-        "min": 1,
-        "max": 1,
-        "label": "Kartu teratas deck lawan"
-       },
-       {
-        "op": "move",
-        "cards": {
-         "var": "t"
         },
         "to": "discard"
        }
@@ -755,8 +745,8 @@
    },
    "verdict": "partial",
    "missing": [
-    "reveal bottom cards of own deck",
-    "count revealed Pokemon by attack name"
+    "count revealed Pokémon that have a named attack",
+    "reveal bottom cards of deck, shuffle revealed Pokémon back and discard the others"
    ],
    "source": "llm",
    "verify": {
@@ -767,7 +757,7 @@
     ],
     "l3": [],
     "rendered": [
-     "Attack 1: Choose 1 cards from the top 1 cards of your opponent's deck. Discard the chosen cards."
+     "Attack 1: Discard cards from the top 1 cards of your opponent's deck."
     ]
    }
   },
@@ -1463,7 +1453,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "abilities": [
      {
@@ -1471,14 +1461,6 @@
       "kind": "trigger",
       "on": "evolvedInto",
       "optional": true,
-      "cond": {
-       "has": {
-        "pokemon": "myAll",
-        "filter": {
-         "damaged": true
-        }
-       }
-      },
       "steps": [
        {
         "op": "choose",
@@ -1509,26 +1491,26 @@
        {
         "op": "mainDamage",
         "amount": 120
+       },
+       {
+        "op": "returnPokemon",
+        "target": "this",
+        "to": "deck"
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "shuffle this Pokémon and all attached cards into deck"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "text mentions shuffle, render doesn't"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Ability Enriching Melody: When you play this Pokémon from your hand to evolve 1 of your Pokémon during your turn and there is at least 1 Pokémon that has damage counters on it among your Pokémon, you may use this Ability. Choose 1 Pokémon that has damage counters on it among your Pokémon. Heal all damage from the chosen Pokémon that has damage counters on it.",
-     "Attack 1: This attack does 120 damage."
+     "Ability Enriching Melody: When you play this Pokémon from your hand to evolve 1 of your Pokémon during your turn, you may use this Ability. Choose 1 Pokémon that has damage counters on it among your Pokémon. Heal all damage from the chosen Pokémon that has damage counters on it.",
+     "Attack 1: This attack does 120 damage. Shuffle this Pokémon and all attached cards into its owner's deck."
     ]
    }
   },
@@ -3144,10 +3126,6 @@
      "0": {
       "steps": [
        {
-        "op": "mainDamage",
-        "amount": 100
-       },
-       {
         "op": "choose",
         "as": "t",
         "from": {
@@ -3170,7 +3148,7 @@
    },
    "verdict": "partial",
    "missing": [
-    "survive Knock Out on a coin flip heads (remaining HP 10)"
+    "survive Knock Out by coin flip (heads), remaining HP becomes 10"
    ],
    "source": "llm",
    "verify": {
@@ -3183,7 +3161,7 @@
     ],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 100 damage. Choose 1 of your opponent's Benched Pokémon. Put 5 damage counters on the chosen Benched Pokémon."
+     "Attack 1: Choose 1 of your opponent's Benched Pokémon. Put 5 damage counters on the chosen Benched Pokémon."
     ]
    }
   },
@@ -3713,7 +3691,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -3739,24 +3717,40 @@
         }
        }
       ]
+     },
+     "1": {
+      "steps": [
+       {
+        "op": "if",
+        "cond": {
+         "has": {
+          "pokemon": "oppActive",
+          "filter": {
+           "condition": true
+          }
+         }
+        },
+        "then": [
+         {
+          "op": "knockOut",
+          "target": "oppActive"
+         }
+        ]
+       }
+      ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "Knock Out a Pokémon directly",
-    "condition: Pokémon affected by any Special Condition (Abyss Eye)"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Abyss Eye"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 110 + 110 if there is at least 1 Pokémon that has damage counters on it among your Benched Pokémon, otherwise 0 damage."
+     "Attack 1: This attack does 110 + 110 if there is at least 1 Pokémon that has damage counters on it among your Benched Pokémon, otherwise 0 damage.",
+     "Attack 2: If there is at least 1 Pokémon that is affected by a Special Condition among your opponent's Active Pokémon: Knock Out your opponent's Active Pokémon."
     ]
    }
   },

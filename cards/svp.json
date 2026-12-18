@@ -295,73 +295,22 @@
     "retreat": 2
    },
    "status": "drafted",
-   "script": {
-    "abilities": [
-     {
-      "name": "Metal Maker",
-      "kind": "activated",
-      "steps": [
-       {
-        "op": "choose",
-        "as": "e",
-        "from": {
-         "zone": "deckTop",
-         "count": 4,
-         "filter": {
-          "basicEnergy": "Metal"
-         }
-        },
-        "min": 0,
-        "max": 99,
-        "label": "Pilih Energi Logam Dasar untuk dipasang"
-       },
-       {
-        "op": "forEach",
-        "in": {
-         "var": "e"
-        },
-        "as": "c",
-        "do": [
-         {
-          "op": "choose",
-          "as": "t",
-          "from": {
-           "pokemon": "myAll"
-          },
-          "min": 1,
-          "max": 1,
-          "label": "Pasang ke Pokémon yang mana?"
-         },
-         {
-          "op": "attach",
-          "cards": {
-           "var": "c"
-          },
-          "to": {
-           "var": "t"
-          }
-         }
-        ]
-       }
-      ]
-     }
-    ]
-   },
+   "script": {},
    "verdict": "partial",
    "missing": [
-    "put the other looked-at cards on the bottom of the deck after shuffling"
+    "attach energy found in looked-at deck cards to pokémon in any way you like (filtered), then the rest to the bottom"
    ],
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
     "l2": [
-     "text mentions shuffle, render doesn't"
+     "\"4\" from the text is not in the render",
+     "text mentions shuffle, render doesn't",
+     "no script for ability Metal Maker"
     ],
     "l3": [],
-    "rendered": [
-     "Ability Metal Maker: Once during your turn, you may use this Ability. Choose any number of Basic Metal Energy from the top 4 cards of your deck. For each of the chosen Basic Metal Energy: Choose 1 of your Pokémon. Attach that Pokémon to the chosen Pokémon."
-    ]
+    "rendered": []
    }
   },
   {
@@ -2368,13 +2317,47 @@
     "resistances": [],
     "retreat": 0
    },
-   "status": "drafted",
-   "verdict": "partial",
-   "missing": [
-    "filter benched Pokémon by remaining HP"
-   ],
+   "status": "verified",
+   "verdict": "full",
    "source": "llm",
    "script": {
+    "abilities": [
+     {
+      "name": "Glittering Star Pattern",
+      "kind": "trigger",
+      "on": "evolvedInto",
+      "optional": true,
+      "cond": {
+       "has": {
+        "pokemon": "oppBench",
+        "filter": {
+         "remainingHpLte": 90
+        }
+       }
+      },
+      "steps": [
+       {
+        "op": "choose",
+        "as": "t",
+        "from": {
+         "pokemon": "oppBench",
+         "filter": {
+          "remainingHpLte": 90
+         }
+        },
+        "min": 1,
+        "max": 1,
+        "label": "Tukar Pokémon di Bangku lawan yang mana?"
+       },
+       {
+        "op": "gust",
+        "target": {
+         "var": "t"
+        }
+       }
+      ]
+     }
+    ],
     "attacks": {
      "0": {
       "steps": [
@@ -2392,14 +2375,10 @@
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"90\" from the text is not in the render",
-     "text mentions Bench, render doesn't",
-     "text mentions switch, render doesn't",
-     "no script for ability Glittering Star Pattern"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Ability Glittering Star Pattern: When you play this Pokémon from your hand to evolve 1 of your Pokémon during your turn and there is at least 1 Pokémon that has 90 HP or less remaining among your opponent's Benched Pokémon, you may use this Ability. Choose 1 Pokémon that has 90 HP or less remaining among your opponent's Benched Pokémon. Switch the chosen Pokémon that has 90 HP or less remaining with your opponent's Active Pokémon.",
      "Attack 1: This attack does 70 damage. This attack's damage isn't affected by any effects on your opponent's Active Pokémon. This attack's damage isn't affected by Weakness or Resistance."
     ]
    }
@@ -3536,12 +3515,106 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "Knock Out this Pokémon as an effect"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "abilities": [
+     {
+      "name": "Overvolt Discharge",
+      "kind": "activated",
+      "cond": {
+       "all": [
+        {
+         "has": {
+          "zone": "discard",
+          "filter": {
+           "basicEnergy": true
+          }
+         }
+        },
+        {
+         "has": {
+          "pokemon": "myAll",
+          "filter": {
+           "type": "Lightning"
+          }
+         }
+        }
+       ]
+      },
+      "steps": [
+       {
+        "op": "choose",
+        "as": "e",
+        "from": {
+         "zone": "discard",
+         "filter": {
+          "basicEnergy": true
+         }
+        },
+        "min": 0,
+        "max": 3,
+        "label": "Pilih hingga 3 Energi Dasar dari tumpukan buangan"
+       },
+       {
+        "op": "select",
+        "as": "lp",
+        "from": {
+         "pokemon": "myAll",
+         "filter": {
+          "type": "Lightning"
+         }
+        }
+       },
+       {
+        "op": "forEach",
+        "in": {
+         "var": "lp"
+        },
+        "as": "t",
+        "do": [
+         {
+          "op": "choose",
+          "as": "x",
+          "from": {
+           "var": "e"
+          },
+          "min": 0,
+          "max": 3,
+          "label": "Pilih Energi untuk Pokémon ini",
+          "about": {
+           "var": "t"
+          }
+         },
+         {
+          "op": "attach",
+          "cards": {
+           "var": "x"
+          },
+          "to": {
+           "var": "t"
+          }
+         }
+        ]
+       },
+       {
+        "op": "knockOut",
+        "target": "this"
+       }
+      ]
+     }
+    ]
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Ability Overvolt Discharge: Once during your turn, you may use this Ability. Only if there is at least 1 Basic Energy from your discard pile and there is at least 1 Lightning Pokémon among your Pokémon. Choose up to 3 Basic Energy from your discard pile. Take every one Lightning Pokémon among your Pokémon. For each of Lightning Pokémon among your Pokémon: Choose up to 3 the chosen Basic Energy. Attach the chosen Basic Energy to that Pokémon. Knock Out this Pokémon."
+    ]
+   }
   },
   {
    "id": "svp-154",
@@ -4450,10 +4523,22 @@
      "Tera"
     ]
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
+      "cond": {
+       "not": {
+        "all": [
+         {
+          "goingSecond": true
+         },
+         {
+          "myFirstTurn": true
+         }
+        ]
+       }
+      },
       "steps": [
        {
         "op": "mainDamage",
@@ -4480,41 +4565,33 @@
          "kind": "damageShield",
          "duration": "oppNextTurn",
          "from": {
+          "stage": "Basic",
           "anyOf": [
            {
-            "stage": "Basic",
             "type": "Grass"
            },
            {
-            "stage": "Basic",
             "type": "Fire"
            },
            {
-            "stage": "Basic",
             "type": "Water"
            },
            {
-            "stage": "Basic",
             "type": "Lightning"
            },
            {
-            "stage": "Basic",
             "type": "Psychic"
            },
            {
-            "stage": "Basic",
             "type": "Fighting"
            },
            {
-            "stage": "Basic",
             "type": "Darkness"
            },
            {
-            "stage": "Basic",
             "type": "Metal"
            },
            {
-            "stage": "Basic",
             "type": "Dragon"
            }
           ]
@@ -4525,10 +4602,7 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "can't use attack during first turn if you go second"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -4536,7 +4610,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 30 × the number of your Benched Pokémon damage.",
+     "Attack 1: You can use this attack only if not (you went second and it is your first turn). This attack does 30 × the number of your Benched Pokémon damage.",
      "Attack 2: This attack does 180 damage. During your opponent's next turn, prevent all damage done to this Pokémon by attacks from your opponent's Basic Grass Pokémon or Basic Fire Pokémon or Basic Water Pokémon or Basic Lightning Pokémon or Basic Psychic Pokémon or Basic Fighting Pokémon or Basic Darkness Pokémon or Basic Metal Pokémon or Basic Dragon Pokémon."
     ]
    }
@@ -4992,7 +5066,7 @@
    },
    "verdict": "partial",
    "missing": [
-    "ability: Active Pokémon can evolve during first turn or the turn it was played"
+    "Active Pokémon can evolve during first turn or the turn it was played"
    ],
    "source": "llm",
    "verify": {

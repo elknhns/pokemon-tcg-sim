@@ -7,50 +7,50 @@ Playable = reviewed + verified (L0–L3 clean, verdict full) + vanilla.
 
 | | cards | reviewed | verified | drafted | vanilla | unsupported | missing | playable |
 |---|---|---|---|---|---|---|---|---|
-| all | 2296 | 57 | 1363 | 348 | 322 | 190 | 16 | **1742** (76%) |
-| Pokemon | 2025 | 32 | 1241 | 321 | 314 | 117 | 0 | **1587** (78%) |
-| Trainer | 244 | 24 | 121 | 27 | 0 | 58 | 14 | **145** (59%) |
+| all | 2296 | 57 | 1409 | 319 | 322 | 173 | 16 | **1788** (78%) |
+| Pokemon | 2025 | 32 | 1278 | 296 | 314 | 105 | 0 | **1624** (80%) |
+| Trainer | 244 | 24 | 130 | 23 | 0 | 53 | 14 | **154** (63%) |
 | Energy | 27 | 1 | 1 | 0 | 8 | 15 | 2 | **10** (37%) |
-| mark H | 873 | 12 | 524 | 144 | 126 | 67 | 0 | **662** (76%) |
-| mark I | 803 | 39 | 472 | 115 | 101 | 75 | 1 | **612** (76%) |
-| mark J | 612 | 6 | 367 | 89 | 87 | 48 | 15 | **460** (75%) |
+| mark H | 873 | 12 | 551 | 127 | 126 | 57 | 0 | **689** (79%) |
+| mark I | 803 | 39 | 484 | 106 | 101 | 72 | 1 | **624** (78%) |
+| mark J | 612 | 6 | 374 | 86 | 87 | 44 | 15 | **467** (76%) |
 
 ## Per set (first printing of each card)
 
 | | cards | reviewed | verified | drafted | vanilla | unsupported | missing | playable |
 |---|---|---|---|---|---|---|---|---|
-| svp SVP Black Star Promos | 100 | 2 | 53 | 30 | 12 | 3 | 0 | **67** (67%) |
-| sv05 Temporal Forces | 147 | 4 | 99 | 18 | 13 | 13 | 0 | **116** (79%) |
-| sv06 Twilight Masquerade | 160 | 1 | 104 | 32 | 9 | 14 | 0 | **114** (71%) |
-| sv06.5 Shrouded Fable | 65 | 3 | 31 | 19 | 5 | 7 | 0 | **39** (60%) |
-| sv07 Stellar Crown | 129 | 0 | 68 | 15 | 34 | 12 | 0 | **102** (79%) |
-| sv08 Surging Sparks | 187 | 2 | 124 | 28 | 19 | 14 | 0 | **145** (78%) |
-| sv08.5 Prismatic Evolutions | 52 | 0 | 28 | 8 | 15 | 1 | 0 | **43** (83%) |
-| sv09 Journey Together | 155 | 2 | 89 | 15 | 38 | 11 | 0 | **129** (83%) |
-| sv10 Destined Rivals | 180 | 2 | 112 | 22 | 19 | 25 | 0 | **133** (74%) |
-| sv10.5b Black Bolt | 84 | 2 | 59 | 8 | 8 | 7 | 0 | **69** (82%) |
-| sv10.5w White Flare | 86 | 6 | 48 | 10 | 14 | 8 | 0 | **68** (79%) |
+| svp SVP Black Star Promos | 100 | 2 | 56 | 28 | 12 | 2 | 0 | **70** (70%) |
+| sv05 Temporal Forces | 147 | 4 | 102 | 16 | 13 | 12 | 0 | **119** (81%) |
+| sv06 Twilight Masquerade | 160 | 1 | 110 | 31 | 9 | 9 | 0 | **120** (75%) |
+| sv06.5 Shrouded Fable | 65 | 3 | 36 | 14 | 5 | 7 | 0 | **44** (68%) |
+| sv07 Stellar Crown | 129 | 0 | 71 | 12 | 34 | 12 | 0 | **105** (81%) |
+| sv08 Surging Sparks | 187 | 2 | 130 | 25 | 19 | 11 | 0 | **151** (81%) |
+| sv08.5 Prismatic Evolutions | 52 | 0 | 29 | 7 | 15 | 1 | 0 | **44** (85%) |
+| sv09 Journey Together | 155 | 2 | 90 | 14 | 38 | 11 | 0 | **130** (84%) |
+| sv10 Destined Rivals | 180 | 2 | 114 | 21 | 19 | 24 | 0 | **135** (75%) |
+| sv10.5b Black Bolt | 84 | 2 | 60 | 8 | 8 | 6 | 0 | **70** (83%) |
+| sv10.5w White Flare | 86 | 6 | 49 | 10 | 14 | 7 | 0 | **69** (80%) |
 | mee Mega Evolution Energy | 6 | 0 | 0 | 0 | 6 | 0 | 0 | **6** (100%) |
-| me01 Mega Evolution | 132 | 9 | 70 | 21 | 18 | 14 | 0 | **97** (73%) |
-| mep MEP Black Star Promos | 111 | 1 | 64 | 21 | 22 | 3 | 0 | **87** (78%) |
-| me02 Phantasmal Flames | 95 | 14 | 52 | 14 | 12 | 3 | 0 | **78** (82%) |
-| me02.5 Ascended Heroes | 122 | 4 | 76 | 13 | 19 | 10 | 0 | **99** (81%) |
-| me03 Perfect Order | 87 | 3 | 56 | 12 | 9 | 7 | 0 | **68** (78%) |
-| me04 Chaos Rising | 85 | 2 | 46 | 15 | 12 | 10 | 0 | **60** (71%) |
-| me05 Pitch Black | 84 | 0 | 41 | 18 | 12 | 13 | 0 | **53** (63%) |
-| 30th 30th Celebration | 126 | 0 | 86 | 10 | 16 | 13 | 1 | **102** (81%) |
+| me01 Mega Evolution | 132 | 9 | 72 | 19 | 18 | 14 | 0 | **99** (75%) |
+| mep MEP Black Star Promos | 111 | 1 | 65 | 20 | 22 | 3 | 0 | **88** (79%) |
+| me02 Phantasmal Flames | 95 | 14 | 54 | 12 | 12 | 3 | 0 | **80** (84%) |
+| me02.5 Ascended Heroes | 122 | 4 | 78 | 11 | 19 | 10 | 0 | **101** (83%) |
+| me03 Perfect Order | 87 | 3 | 58 | 12 | 9 | 5 | 0 | **70** (80%) |
+| me04 Chaos Rising | 85 | 2 | 46 | 16 | 12 | 9 | 0 | **60** (71%) |
+| me05 Pitch Black | 84 | 0 | 43 | 16 | 12 | 13 | 0 | **55** (65%) |
+| 30th 30th Celebration | 126 | 0 | 89 | 8 | 16 | 12 | 1 | **105** (83%) |
 | me06 Delta Reign | 103 | 0 | 57 | 19 | 10 | 2 | 15 | **67** (65%) |
 
 ## Printed in Indonesia (the pack)
 
 | | cards | reviewed | verified | drafted | vanilla | unsupported | missing | playable |
 |---|---|---|---|---|---|---|---|---|
-| all | 2004 | 57 | 1199 | 310 | 249 | 178 | 11 | **1505** (75%) |
-| Pokemon | 1747 | 32 | 1084 | 284 | 241 | 106 | 0 | **1357** (78%) |
-| Trainer | 232 | 24 | 114 | 26 | 0 | 57 | 11 | **138** (59%) |
+| all | 2004 | 57 | 1245 | 281 | 249 | 161 | 11 | **1551** (77%) |
+| Pokemon | 1747 | 32 | 1121 | 259 | 241 | 94 | 0 | **1394** (80%) |
+| Trainer | 232 | 24 | 123 | 22 | 0 | 52 | 11 | **147** (63%) |
 | Energy | 25 | 1 | 1 | 0 | 8 | 15 | 0 | **10** (40%) |
 
-### Primitive backlog, Indonesian printings (499 cards not playable)
+### Primitive backlog, Indonesian printings (453 cards not playable)
 
 | # | needs | cards | examples |
 |---|---|---|---|
@@ -63,121 +63,604 @@ Playable = reviewed + verified (L0–L3 clean, verdict full) + vanilla.
 | 7 | evolve from deck | 3 | Pidove, Team Rocket's Pupitar, Duosion |
 | 8 | ignore colorless energy in attack costs when named pokemon are in play | 3 | Thundurus, Landorus, Tornadus |
 | 9 | play an item card as a basic pokémon | 3 | Antique Cover Fossil, Antique Root Fossil, Antique Plume Fossil |
-| 10 | reveal bottom cards of own deck | 3 | Sizzlipede, Combee, Spinarak |
-| 11 | shuffle this pokémon and all attached cards into deck | 3 | Dudunsparce, Abra, Primarina |
-| 12 | ability usable from hand to put this pokémon onto the bench | 2 | Klinklang, Talonflame ex |
-| 13 | attack copies another attack | 2 | Clefable, Thievul |
-| 14 | card can't be put into hand or deck from discard pile | 2 | Neutralization Zone, Poké Vital A |
-| 15 | change number of poison damage counters at pokémon checkup | 2 | Mega Dragalge ex, Ariados |
-| 16 | change number of poison damage counters during pokémon checkup | 2 | Pecharunt, Team Rocket's Nidoking ex |
-| 17 | check for a named special energy (team rocket's energy) attached to this pokémon | 2 | Team Rocket's Articuno, Team Rocket's Zapdos |
-| 18 | condition: played a named supporter from hand this turn | 2 | Crobat, Hippowdon |
-| 19 | count revealed pokemon by attack name | 2 | Sizzlipede, Combee |
-| 20 | defending pokémon's attack fails on tails during opponent's next turn | 2 | Sandygast, Palossand |
-| 21 | evolve during the first turn or the turn it was played, conditional on a named pokémon in play | 2 | Karrablast, Shelmet |
-| 22 | item played as a basic pokémon | 2 | Antique Jaw Fossil, Antique Sail Fossil |
-| 23 | knock out a pokémon directly | 2 | Haxorus, Mega Darkrai ex |
-| 24 | knock out this pokémon as an ability cost | 2 | Dusclops, Dusknoir |
-| 25 | play item card as a pokémon | 2 | Antique Armor Fossil, Antique Skull Fossil |
-| 26 | play only if going second and during your first turn | 2 | Call Bell, Chill Teaser Toy |
-| 27 | put damage counters until remaining hp is a set value | 2 | Scolipede, Medicham ex |
-| 28 | shuffle a chosen pokémon and all attached cards into the deck | 2 | Sylveon, Shiftry |
-| 29 | shuffle this pokémon and all attached cards into the deck | 2 | Gholdengo, Lokix |
-| 30 | take a prize card | 2 | Umbreon ex, Lt. Surge's Bargain |
-| 31 | trigger when opponent's active pokémon moves to the bench | 2 | Magcargo, Team Rocket's Dugtrio |
-| 32 | trigger when this pokémon moves from active spot to bench | 2 | Palafin, Clawitzer |
-| 33 | +hp aura for all your pokémon in play (non-stacking) | 1 | Ludicolo |
-| 34 | ability boosting damage of all your hop's pokémon (non-stacking) | 1 | Hop's Snorlax |
-| 35 | ability condition on remaining hp | 1 | Pidove |
-| 36 | ability condition: played a specific named card from hand this turn | 1 | Heliolisk |
-| 37 | ability damage boost for all your pokémon of a named group (cynthia's), not just the holder | 1 | Cynthia's Roserade |
-| 38 | ability that works only while this pokémon is on the bench | 1 | Gastrodon |
-| 39 | ability trigger when moving from bench to active spot | 1 | Cobalion ex |
-| 40 | ability trigger when this pokémon moves from bench to active spot | 1 | Yanmega ex |
-| 41 | ability usable only during your first turn | 1 | Fan Rotom |
-| 42 | ability: active pokémon can evolve during first turn or the turn it was played | 1 | Eevee |
-| 43 | ability: bonus damage if this pokémon has 2 or more damage counters (damage threshold check) | 1 | Annihilape |
-| 44 | ability: boost damage of your other evolution fire pokémon's attacks (ability modifiers only affect own pokémon) | 1 | Victini |
-| 45 | ability: can't attack unless you have 4 or more team rocket's pokémon in play | 1 | Team Rocket's Mewtwo ex |
-| 46 | ability: prevent all damage and effects of attacks done to this pokémon while on bench | 1 | Poltchageist |
-| 47 | ability: this pokémon can attack during first turn when going first | 1 | Meloetta ex |
-| 48 | ability: this pokémon is also grass and fire type | 1 | Scovillain ex |
-| 49 | ability: while on the bench, your pokémon of a named group take less damage (non-stacking) | 1 | Steven's Carbink |
-| 50 | allow evolving on the turn a pokémon was played | 1 | Forest of Vitality |
-| 51 | allow pokémon with a name word to have 2 pokémon tools attached, discarding down to 1 if the ability goes away | 1 | Rotom ex |
-| 52 | alternative: shuffle the looked-at cards and put them on the bottom of the deck | 1 | Deduction Kit |
-| 53 | apply weakness as x3 for both active pokemon when a named pokemon is in play | 1 | Illumise |
-| 54 | ask opponent a yes/no choice | 1 | Lt. Surge's Bargain |
-| 55 | attach found energy to tera pokémon in any distribution | 1 | Terapagos |
-| 56 | attach searched energy cards to pokémon of choice individually (any way you like) | 1 | Cherrim |
-| 57 | attach several cards in any distribution among own pokémon | 1 | Joltik |
-| 58 | attach to a pokémon from search in one step with different types constraint | 1 | Crispin |
-| 59 | attached-energy filter restricted to basic energy | 1 | Iono's Kilowattrel |
-| 60 | attack again after knock out | 1 | Seaking |
-| 61 | attack bonus when this pokémon has 2 or more energy of a type attached (threshold on energy count) | 1 | Abomasnow |
-| 62 | attack can't be used if a pokemon used it last turn | 1 | Giratina |
-| 63 | attack can't be used if used during your last turn | 1 | Sylveon ex |
-| 64 | attack can't be used next turn (specific attack lock) | 1 | Munkidori ex |
-| 65 | attack copies another attack (opponent's active pokémon's attack) | 1 | Zoroark |
-| 66 | attack cost reduction | 1 | Hop's Choice Band |
-| 67 | attack cost reduction conditional on opponent's discard pile | 1 | Kyurem |
-| 68 | attack cost reduction conditional on this pokémon having damage counters | 1 | Grapploct |
-| 69 | attack cost reduction modifier conditional on prize cards | 1 | Counter Gain |
-| 70 | attack cost reduction per named card in discard pile | 1 | Veluza |
-| 71 | attack cost reduction per named card in discard pile (kofu) | 1 | Crabominable |
-| 72 | attack cost reduction per opponent's benched pokémon | 1 | Incineroar ex |
-| 73 | attack cost reduction per prize taken | 1 | Bloodmoon Ursaluna ex |
-| 74 | attack cost reduction when this pokémon has damage counters | 1 | Crawdaunt |
-| 75 | attack damage bonus scaling with prize cards taken (30 per prize) | 1 | Kingambit |
-| 76 | attack damage bonus vs opponent's active evolution pokémon for all own pokémon | 1 | Carracosta |
-| 77 | attack lockout until this pokémon leaves the active spot | 1 | Gouging Fire ex |
-| 78 | attack usable only if going second during first turn | 1 | Illumise |
-| 79 | attack usable only when going second, only during first turn | 1 | Scream Tail ex |
-| 80 | attacks by this pokémon do 120 more damage during your next turn | 1 | Donphan |
-| 81 | auto-discard when attached to a non-matching pokémon | 1 | Team Rocket's Energy |
-| 82 | basic energy provides extra energy (energy provides more than one) | 1 | Meganium |
-| 83 | bonus damage equal to damage this pokemon took in opponent's last turn | 1 | Mega Heracross ex |
-| 84 | bonus damage if a stadium with a word in its name is in play | 1 | Groudon |
-| 85 | bonus damage if an ethan's pokémon was knocked out by attack damage last turn (ko check limited to a named group) | 1 | Ethan's Pinsir |
-| 86 | bonus damage if this pokemon was healed this turn | 1 | Vileplume |
-| 87 | bonus effect only if the attack knocks out the opponent pokemon (prevent damage and effects next turn) | 1 | Golisopod |
-| 88 | bonus if this pokémon used a specific attack last turn | 1 | Weezing |
-| 89 | boost attack damage of all your pokémon (not just this one) | 1 | Serperior ex |
-| 90 | branch on whether a "you may" choice was accepted (damage bonus only if the energy was shuffled) | 1 | Dialga |
-| 91 | can be put into play only via another card's ability | 1 | Palafin ex |
-| 92 | can only be played by discarding a prism tower in play (and same-turn exception) | 1 | Ange Floette |
-| 93 | can't use ability during first turn | 1 | Phantump |
-| 94 | can't use attack during first turn if you go second | 1 | Terapagos ex |
-| 95 | can't use this card during the first turn | 1 | Grimsley's Move |
-| 96 | card filter for stadium cards | 1 | Colress's Tenacity |
-| 97 | chained stage 2 evolve from deck | 1 | Grand Tree |
-| 98 | change defending pokémon's weakness type until end of your next turn | 1 | Oranguru |
-| 99 | change the defending pokemon weakness type until end of next turn | 1 | Pikachu |
-| 100 | change the number of damage counters a special condition places (8 instead of 3 for confusion) | 1 | Lanturn |
-| 101 | check a specific named special energy (voltaic lightning energy) attached to this pokémon | 1 | Vikavolt |
-| 102 | check a stadium by a word in its name | 1 | Kyogre |
-| 103 | check opponent active pokémon's resistance type | 1 | Boldore |
-| 104 | check that active pokémon has a named ability | 1 | Thwackey |
-| 105 | check that the knockout was caused by damage from an attack | 1 | Umbreon |
-| 106 | check this pokémon has special energy attached | 1 | Ferrothorn |
-| 107 | check whether energy was attached to the active pokémon in this way (then poison it) | 1 | Janine's Secret Art |
-| 108 | check whether this pokémon used a specific attack during your last turn | 1 | Falinks |
-| 109 | check whether this pokémon was healed this turn | 1 | Maractus |
-| 110 | choose 1 of 2 modes | 1 | Kieran |
-| 111 | choose a pokémon other than the source one as destination | 1 | Mega Venusaur ex |
-| 112 | choose a special condition to apply after a coin flip | 1 | Grafaiai |
-| 113 | choose benched pokémon and shuffle the rest with attached cards into deck | 1 | Shiftry |
-| 114 | choose between discarding an attached card or the stadium in play | 1 | Blowtorch |
-| 115 | choose cards of different types | 1 | Crispin |
-| 116 | choose energy from your other pokémon (excluding this pokémon) | 1 | Azumarill ex |
-| 117 | choose one of several special conditions to apply (selective slime ability) | 1 | Cradily |
-| 118 | choose one of the opponent's active pokémon's attacks and block it next turn | 1 | Klefki |
-| 119 | choose one of the opponent's active pokémon's attacks and prevent that attack next turn | 1 | Team Rocket's Murkrow |
-| 120 | choose only basic energy attached to this pokemon | 1 | Electivire |
-| 121 | choose only basic energy cards attached to pokémon (attached-energy source lacks a basic filter) | 1 | Raging Bolt ex |
-| 122 | choose up to 2 pokémon tools attached to pokémon of either player and discard them | 1 | Tool Scrapper |
-| 123 | compare a guess to a card's hp | 1 | Tyme |
-| 124 | compare energy counts between two pokémon | 1 | Medicham |
+| 10 | ability usable from hand to put this pokémon onto the bench | 2 | Klinklang, Talonflame ex |
+| 11 | attack copies another attack | 2 | Clefable, Thievul |
+| 12 | card can't be put into hand or deck from discard pile | 2 | Neutralization Zone, Poké Vital A |
+| 13 | change number of poison damage counters at pokémon checkup | 2 | Mega Dragalge ex, Ariados |
+| 14 | change number of poison damage counters during pokémon checkup | 2 | Pecharunt, Team Rocket's Nidoking ex |
+| 15 | check for a named special energy (team rocket's energy) attached to this pokémon | 2 | Team Rocket's Articuno, Team Rocket's Zapdos |
+| 16 | count revealed pokémon that have a named attack | 2 | Masquerain, Sizzlipede |
+| 17 | defending pokémon's attack fails on tails during opponent's next turn | 2 | Sandygast, Palossand |
+| 18 | evolve during the first turn or the turn it was played, conditional on a named pokémon in play | 2 | Karrablast, Shelmet |
+| 19 | item played as a basic pokémon | 2 | Antique Jaw Fossil, Antique Sail Fossil |
+| 20 | play item card as a pokémon | 2 | Antique Armor Fossil, Antique Skull Fossil |
+| 21 | reveal bottom cards of deck, shuffle revealed pokémon back and discard the others | 2 | Masquerain, Sizzlipede |
+| 22 | take a prize card | 2 | Umbreon ex, Lt. Surge's Bargain |
+| 23 | trigger when opponent's active pokémon moves to the bench | 2 | Magcargo, Team Rocket's Dugtrio |
+| 24 | trigger when this pokémon moves from active spot to bench | 2 | Palafin, Clawitzer |
+| 25 | +hp aura for all your pokémon in play (non-stacking) | 1 | Ludicolo |
+| 26 | ability boosting damage of all your hop's pokémon (non-stacking) | 1 | Hop's Snorlax |
+| 27 | ability damage boost for all your pokémon of a named group (cynthia's), not just the holder | 1 | Cynthia's Roserade |
+| 28 | ability that works only while this pokémon is on the bench | 1 | Gastrodon |
+| 29 | ability trigger when moving from bench to active spot | 1 | Cobalion ex |
+| 30 | ability trigger when played from hand onto bench | 1 | Mega Rayquaza ex |
+| 31 | ability trigger when this pokémon moves from bench to active spot | 1 | Yanmega ex |
+| 32 | ability: bonus damage if this pokémon has 2 or more damage counters (damage threshold check) | 1 | Annihilape |
+| 33 | ability: boost damage of your other evolution fire pokémon's attacks (ability modifiers only affect own pokémon) | 1 | Victini |
+| 34 | ability: can't attack unless you have 4 or more team rocket's pokémon in play | 1 | Team Rocket's Mewtwo ex |
+| 35 | ability: prevent all damage and effects of attacks done to this pokémon while on bench | 1 | Poltchageist |
+| 36 | ability: this pokémon is also grass and fire type | 1 | Scovillain ex |
+| 37 | ability: while on the bench, your pokémon of a named group take less damage (non-stacking) | 1 | Steven's Carbink |
+| 38 | active pokémon can evolve during first turn or the turn it was played | 1 | Eevee |
+| 39 | allow evolving on the turn a pokémon was played | 1 | Forest of Vitality |
+| 40 | allow pokémon with a name word to have 2 pokémon tools attached, discarding down to 1 if the ability goes away | 1 | Rotom ex |
+| 41 | apply weakness as x3 for both active pokemon when a named pokemon is in play | 1 | Illumise |
+| 42 | ask opponent a yes/no choice | 1 | Lt. Surge's Bargain |
+| 43 | attach chosen basic energy from hand to different pokemon in any way you like | 1 | Alolan Exeggutor ex |
+| 44 | attach energy found in looked-at deck cards to pokémon in any way you like (filtered), then the rest to the bottom | 1 | Metang |
+| 45 | attach found energy to tera pokémon in any distribution | 1 | Terapagos |
+| 46 | attach searched energy cards to pokémon of choice individually (any way you like) | 1 | Cherrim |
+| 47 | attach several cards in any distribution among own pokémon | 1 | Joltik |
+| 48 | attach to a pokémon from search in one step with different types constraint | 1 | Crispin |
+| 49 | attached-energy filter restricted to basic energy | 1 | Iono's Kilowattrel |
+| 50 | attack again after knock out | 1 | Seaking |
+| 51 | attack bonus when this pokémon has 2 or more energy of a type attached (threshold on energy count) | 1 | Abomasnow |
+| 52 | attack can't be used if a pokemon used it last turn | 1 | Giratina |
+| 53 | attack can't be used if it was used during your last turn | 1 | Sylveon ex |
+| 54 | attack can't be used next turn (specific attack lock) | 1 | Munkidori ex |
+| 55 | attack copies another attack (opponent's active pokémon's attack) | 1 | Zoroark |
+| 56 | attack cost reduction | 1 | Hop's Choice Band |
+| 57 | attack cost reduction conditional on opponent's discard pile | 1 | Kyurem |
+| 58 | attack cost reduction conditional on this pokémon having damage counters | 1 | Grapploct |
+| 59 | attack cost reduction modifier conditional on prize cards | 1 | Counter Gain |
+| 60 | attack cost reduction per named card in discard pile | 1 | Veluza |
+| 61 | attack cost reduction per named card in discard pile (kofu) | 1 | Crabominable |
+| 62 | attack cost reduction per opponent's benched pokémon | 1 | Incineroar ex |
+| 63 | attack cost reduction per prize taken | 1 | Bloodmoon Ursaluna ex |
+| 64 | attack cost reduction when this pokémon has damage counters | 1 | Crawdaunt |
+| 65 | attack damage bonus scaling with prize cards taken (30 per prize) | 1 | Kingambit |
+| 66 | attack damage bonus vs opponent's active evolution pokémon for all own pokémon | 1 | Carracosta |
+| 67 | attack lockout until this pokémon leaves the active spot | 1 | Gouging Fire ex |
+| 68 | attacks by this pokémon do 120 more damage during your next turn | 1 | Donphan |
+| 69 | auto-discard when attached to a non-matching pokémon | 1 | Team Rocket's Energy |
+| 70 | basic energy provides extra energy (energy provides more than one) | 1 | Meganium |
+| 71 | bonus damage equal to damage this pokemon took in opponent's last turn | 1 | Mega Heracross ex |
+| 72 | bonus damage if a stadium with a word in its name is in play | 1 | Groudon |
+| 73 | bonus damage if an ethan's pokémon was knocked out by attack damage last turn (ko check limited to a named group) | 1 | Ethan's Pinsir |
+| 74 | bonus damage if this pokemon was healed this turn | 1 | Vileplume |
+| 75 | bonus effect only if the attack knocks out the opponent pokemon (prevent damage and effects next turn) | 1 | Golisopod |
+| 76 | bonus if this pokémon used a specific attack last turn | 1 | Weezing |
+| 77 | boost attack damage of all your pokémon (not just this one) | 1 | Serperior ex |
+| 78 | branch on whether a "you may" choice was accepted (damage bonus only if the energy was shuffled) | 1 | Dialga |
+| 79 | can be put into play only via another card's ability | 1 | Palafin ex |
+| 80 | can only be played by discarding a prism tower in play (and same-turn exception) | 1 | Ange Floette |
+| 81 | can't use ability during first turn when evolving | 1 | Phantump |
+| 82 | card filter for stadium cards | 1 | Colress's Tenacity |
+| 83 | chained stage 2 evolve from deck | 1 | Grand Tree |
+| 84 | change defending pokémon's weakness type until end of your next turn | 1 | Oranguru |
+| 85 | change the defending pokemon weakness type until end of next turn | 1 | Pikachu |
+| 86 | change the number of damage counters a special condition places (8 instead of 3 for confusion) | 1 | Lanturn |
+| 87 | check a specific named special energy (voltaic lightning energy) attached to this pokémon | 1 | Vikavolt |
+| 88 | check a stadium by a word in its name | 1 | Kyogre |
+| 89 | check opponent active pokémon's resistance type | 1 | Boldore |
+| 90 | check that active pokémon has a named ability | 1 | Thwackey |
+| 91 | check that the knockout was caused by damage from an attack | 1 | Umbreon |
+| 92 | check this pokémon has special energy attached | 1 | Ferrothorn |
+| 93 | check whether energy was attached to the active pokémon in this way (then poison it) | 1 | Janine's Secret Art |
+| 94 | check whether this pokémon used a specific attack during your last turn | 1 | Falinks |
+| 95 | check whether this pokémon was healed this turn | 1 | Maractus |
+| 96 | choose 1 of 2 modes | 1 | Kieran |
+| 97 | choose a pokémon other than the source one as destination | 1 | Mega Venusaur ex |
+| 98 | choose a special condition to apply after a coin flip | 1 | Grafaiai |
+| 99 | choose benched pokémon and shuffle all the others with attached cards into deck | 1 | Shiftry |
+| 100 | choose between discarding an attached card or the stadium in play | 1 | Blowtorch |
+| 101 | choose cards of different types | 1 | Crispin |
+| 102 | choose energy from your other pokémon (excluding this pokémon) | 1 | Azumarill ex |
+| 103 | choose one of several special conditions to apply (selective slime ability) | 1 | Cradily |
+| 104 | choose one of the opponent's active pokémon's attacks and block it next turn | 1 | Klefki |
+| 105 | choose one of the opponent's active pokémon's attacks and prevent that attack next turn | 1 | Team Rocket's Murkrow |
+| 106 | choose only basic energy attached to this pokemon | 1 | Electivire |
+| 107 | choose only basic energy cards attached to pokémon (attached-energy source lacks a basic filter) | 1 | Raging Bolt ex |
+| 108 | choose up to 2 pokémon tools attached to pokémon of either player and discard them | 1 | Tool Scrapper |
+| 109 | compare a guess to a card's hp | 1 | Tyme |
+| 110 | compare energy counts between two pokémon | 1 | Medicham |
+| 111 | compare hand size with opponent's hand size | 1 | Iron Boulder |
+| 112 | compare hand sizes for equality | 1 | Gothitelle |
+| 113 | compare hand sizes of both players for a passive damage bonus | 1 | Ampharos |
+| 114 | compare number of attached energy with opponent's active pokémon | 1 | Swalot |
+| 115 | compare own prize cards remaining to opponent's | 1 | Tapu Koko |
+| 116 | compare own prize cards remaining with opponent's | 1 | Hawlucha |
+| 117 | compare the count of energy in play against a threshold | 1 | Entei |
+| 118 | compare the retreat cost of a pokémon to a number (at least 2) | 1 | Talonflame |
+| 119 | compare total energy in play (3 or more) | 1 | Sandy Shocks |
+| 120 | compare types of own pokémon in play with opponent's pokémon in play | 1 | Enamorus |
+| 121 | condition comparing energy count in play to a threshold | 1 | Absol |
+| 122 | condition comparing own prize cards remaining to the opponent's | 1 | Rosa's Encouragement |
+| 123 | condition comparing total water energy count in play (at least 4) | 1 | Suicune |
+| 124 | condition on exact retreat cost of the holder | 1 | Heavy Baton |
+| 125 | condition on having pokémon with specific names in play | 1 | Enamorus |
+| 126 | condition that a specific supporter (emma) was played this turn | 1 | Espurr |
+| 127 | condition: a hop's pokémon knocked out by damage from an attack (name filter on ko'd pokémon) | 1 | Hop's Trevenant |
+| 128 | condition: another ancient pokémon of yours used an attack during your last turn | 1 | Koraidon |
+| 129 | condition: at least n energy of a type in play (count threshold) | 1 | Raikou |
+| 130 | condition: attached pokémon has weakness to opponent's active pokémon's type | 1 | Adversity Policy |
+| 131 | condition: benched pokemon have a specific named energy (shadowy darkness energy) attached | 1 | Zarude |
+| 132 | condition: knocked out specifically by damage from an attack | 1 | Iron Leaves |
+| 133 | condition: only if any damage was healed | 1 | Celebratory Fanfare |
+| 134 | condition: opponent's active pokémon has no retreat cost | 1 | Carnivine |
+| 135 | condition: played any supporter from hand this turn | 1 | Community Center |
+| 136 | condition: this pokémon has any special energy attached | 1 | Stoutland |
+| 137 | condition: this pokemon has n or more damage counters | 1 | Chi-Yu |
+| 138 | condition: this pokémon used a specific attack last turn | 1 | Togedemaru ex |
+| 139 | condition: this pokémon was healed this turn | 1 | Lurantis ex |
+| 140 | conditional +hp bonus depending on attached energy | 1 | Okidogi |
+| 141 | conditional damage reduction while this pokémon has energy attached | 1 | Regirock |
+| 142 | confused pokémon keep confusion when evolving or devolving | 1 | Dizzying Valley |
+| 143 | count different pokémon types among revealed cards | 1 | Kecleon |
+| 144 | count distinct basic energy types attached | 1 | Sylveon ex |
+| 145 | count energy attached to all of your pokémon with a given name (iono's pokémon) | 1 | Iono's Voltorb |
+| 146 | count only basic energy attached to a pokémon | 1 | Palkia |
+| 147 | count own pokémon in play that have a specific attack | 1 | Wigglytuff |
+| 148 | count pokémon in discard pile by attack name | 1 | Dartrix |
+| 149 | count pokemon with a given attack name among revealed cards | 1 | Spinarak |
+| 150 | count prize cards taken during opponent's last turn | 1 | Okidogi |
+| 151 | count revealed pokemon by attack name | 1 | Combee |
+| 152 | count total damage counters on all opponent's pokémon | 1 | Trevenant |
+| 153 | damage boost against pokémon v (only ex supported) | 1 | Kieran |
+| 154 | damage boost conditional on opponent's active having an ability | 1 | Galvantula |
+| 155 | damage boost for this pokémon during my next turn | 1 | Komala |
+| 156 | damage boost lasting through your next turn | 1 | Kilowattrel |
+| 157 | damage boost limited to attacks by pokémon of a given type | 1 | Premium Power Pro |
+| 158 | damage boost limited to attacks of this pokémon only (boost applies to all own pokémon) | 1 | Feraligatr |
+| 159 | damage boost limited to pokémon without a rule box | 1 | Gladion's Final Battle |
+| 160 | damage equal to damage taken during opponent's last turn | 1 | Lycanroc |
+| 161 | damage per damage counter on all of opponent's pokémon | 1 | Azelf |
+| 162 | damage per tails (bench count minus heads) | 1 | Team Rocket's Hypno |
+| 163 | damage reduction for all own pokémon of a type next turn, including new ones | 1 | Iron Defender |
+| 164 | damage reduction for all own pokémon with a given energy attached (passive affecting other pokémon) | 1 | Aurorus |
+| 165 | damage reduction for all own pokémon with metal energy attached | 1 | Klinklang |
+| 166 | damage reduction on all own pokemon next turn, including new ones | 1 | Jasmine's Gaze |
+| 167 | damage reduction on own basic colorless pokémon conditional on another named pokémon in play | 1 | Bouffalant |
+| 168 | damage reduction only against attackers of given types | 1 | Thick Scale |
+| 169 | damage reduction only for a pokémon of a given type | 1 | Thick Scale |
+| 170 | damagewithoutbench | 1 | Druddigon |
+| 171 | defending pokémon must flip a coin to attack next turn, tails = attack doesn't happen | 1 | Sandslash |
+| 172 | defending pokémon takes extra damage from attacks during my next turn | 1 | Stunfisk |
+| 173 | delayed damage counters at end of opponent's next turn | 1 | Glaceon |
+| 174 | delayed effect: discard defending pokémon at end of opponent's next turn | 1 | Jynx |
+| 175 | delayed knock out of the defending pokémon at end of opponent's next turn | 1 | Pinsir |
+| 176 | destination must differ from the source pokémon | 1 | Energy Switch |
+| 177 | devolve a pokémon returning evolution cards to hand | 1 | Strange Timepiece |
+| 178 | devolve opponent's evolved pokémon, shuffling the evolution card into deck | 1 | Espeon ex |
+| 179 | devolve opponent's pokémon to hand | 1 | Archeops |
+| 180 | devolve opponent's pokémon, putting its highest stage card into their hand | 1 | Espathra |
+| 181 | devolve opponent's pokémon, returning highest evolution card to hand | 1 | Claydol |
+| 182 | devolve pokémon / put highest stage evolution card into hand | 1 | Espeon |
+| 183 | discard a named special energy from this pokemon as a cost | 1 | Team Rocket's Moltres ex |
+| 184 | discard all cards from this pokemon and put it on top of the deck | 1 | Misty's Psyduck |
+| 185 | discard energy for each tails (tails count / subtraction from coin results) | 1 | Heatmor |
+| 186 | discard from hand down to exactly n cards | 1 | Hand Trimmer |
+| 187 | discard the defending pokemon and all attached cards at the end of the opponent's next turn | 1 | Team Rocket's Grimer |
+| 188 | discard the opponent's active pokemon and all attached cards without knock out | 1 | Team Rocket's Moltres ex |
+| 189 | discard the top n cards of the opponent's deck with n variable | 1 | Tyrantrum |
+| 190 | discard this energy at end of turn | 1 | Ignition Energy |
+| 191 | discard this pokémon and all attached cards | 1 | Revavroom ex |
+| 192 | discard top card of deck | 1 | Slowking |
+| 193 | discard top card of each player's deck and count energy cards discarded | 1 | Magcargo ex |
+| 194 | discard top n cards of opponent's deck with n from a coin-flip count | 1 | Team Rocket's Diglett |
+| 195 | draw until 8 if all your pokémon in play are of a named group (team rocket's) | 1 | Team Rocket's Ariana |
+| 196 | draw until hand size equals a count of pokémon in play | 1 | Mystery Garden |
+| 197 | during your next turn, all your pokémon can't attack | 1 | Electivire |
+| 198 | each player attaches basic energy from hand to pokémon in any way, opponent first | 1 | Delibird |
+| 199 | end opponent's turn if they attach energy to the defending pokémon | 1 | Hypno |
+| 200 | end the player's turn after healing | 1 | Celebratory Fanfare |
+| 201 | end the player's turn after using a stadium effect | 1 | Lumiose City |
+| 202 | end the turn | 1 | Misty's Vitality |
+| 203 | end your turn | 1 | Boxed Order |
+| 204 | end-of-turn delayed effect: discard hand if 5 or more cards | 1 | Amarys |
+| 205 | energy provides {c} or {c}{c}{c} depending on evolution pokémon | 1 | Ignition Energy |
+| 206 | evolve a basic pokémon with a stage 1 from deck | 1 | Grand Tree |
+| 207 | evolve a benched pokémon from deck | 1 | Vivillon |
+| 208 | evolve during the first turn or the turn it was played, conditional on opponent's active pokémon being ex | 1 | Luxio |
+| 209 | evolve from deck onto own pokemon that evolves from it | 1 | Salvatore |
+| 210 | evolve from deck, once for each benched pokémon | 1 | Reuniclus |
+| 211 | evolve into any eevee-evolving ex from hand | 1 | Eevee ex |
+| 212 | evolve pokémon from deck onto chosen pokémon | 1 | Team Rocket's Nidorina |
+| 213 | evolve pokemon put into play this turn | 1 | Salvatore |
+| 214 | evolve this pokémon from deck | 1 | Dwebble |
+| 215 | evolve this pokémon from hand via an ability, then place damage counters on it | 1 | Phantump |
+| 216 | evolve this pokémon from the deck | 1 | Sandshrew |
+| 217 | evolve this pokémon from the deck (outside rare candy) | 1 | Exeggcute |
+| 218 | evolve this pokémon with a card from deck | 1 | Misdreavus |
+| 219 | evolved pokémon can use attacks of their previous evolutions | 1 | Relicanth |
+| 220 | extra poison damage counters during checkup | 1 | Perilous Jungle |
+| 221 | filter attached energy to basic energy | 1 | Tornadus |
+| 222 | filter attacker is a mega evolution pokémon ex | 1 | Tremendous Bomb |
+| 223 | filter by pokémon name matching opponent's pokémon in play | 1 | Love Ball |
+| 224 | filter for cards with no abilities | 1 | Salvatore |
+| 225 | filter pokémon by number of attached energy (3 or more) | 1 | Jumbo Ice Cream |
+| 226 | filter pokémon by resistance type | 1 | Fletchling |
+| 227 | filter pokémon that have any special energy attached | 1 | Mandibuzz |
+| 228 | filter stadium cards when searching | 1 | Celebi |
+| 229 | flip a coin to prevent damage done to this pokemon | 1 | Cinccino ex |
+| 230 | flip a coin to prevent damage done to this pokemon by attacks (ability) | 1 | Kecleon |
+| 231 | flip a coin to prevent damage when damaged by an attack (conditional on energy type attached) | 1 | Fezandipiti |
+| 232 | for each benched pokémon search deck for its evolution | 1 | Vivillon |
+| 233 | force discard down to bench limit | 1 | Area Zero Underdepths |
+| 234 | heal amount equal to damage dealt | 1 | Trevenant |
+| 235 | heal damage equal to damage dealt to the defending pokémon | 1 | Paras |
+| 236 | heal equal to damage dealt | 1 | Virizion |
+| 237 | heal equal to damage dealt to opponent's active pokémon | 1 | Iron Moth |
+| 238 | heal this pokémon by the amount of damage dealt | 1 | Volcarona |
+| 239 | hp bonus conditional on special energy attached | 1 | Tyrantrum |
+| 240 | hp bonus per energy attached to this pokémon | 1 | Conkeldurr |
+| 241 | hp bonus per prize card taken | 1 | Brambleghast |
+| 242 | hp bonus that depends on the number of energy attached to this pokémon | 1 | Alolan Exeggutor |
+| 243 | hp bonus to the attached pokémon conditional on its type | 1 | Growing Grass Energy |
+| 244 | ignore attack's energy cost when hand sizes are equal | 1 | Noivern |
+| 245 | ignore colorless energy in attack costs | 1 | Enamorus |
+| 246 | ignore colorless energy in attack costs conditionally | 1 | Decidueye ex |
+| 247 | ignore energy in attack cost while affected by a special condition | 1 | Conkeldurr |
+| 248 | increase attack cost of defending pokémon next turn | 1 | Rillaboom |
+| 249 | increase attack energy cost of tera pokémon | 1 | Nighttime Mine |
+| 250 | increase opponent's active pokémon retreat cost (passive ability) | 1 | Mega Chandelure ex |
+| 251 | increase retreat cost of defending pokémon next turn | 1 | Rillaboom |
+| 252 | knock out the pokémon with the least hp remaining among all pokémon in play except this one | 1 | Inteleon |
+| 253 | knocked out pokémon goes to hand instead of discard pile | 1 | Gengar |
+| 254 | knocked out specifically by damage from an attack (cond only checks knocked out during opponent's last turn) | 1 | Krookodile |
+| 255 | lock only one specific attack (not all attacks) during next turn | 1 | Cinderace ex |
+| 256 | look at a face-down prize card | 1 | Team Rocket's Blipbug |
+| 257 | look at and reorder top cards of opponent's deck | 1 | Gothorita |
+| 258 | look at and reorder top of opponent's deck | 1 | Team Rocket's Dottler |
+| 259 | look at top card of opponent's deck | 1 | Inkay |
+| 260 | look at top cards of deck and reorder them | 1 | Iron Valiant |
+| 261 | lose all abilities that require the pokémon to be knocked out | 1 | Psyduck |
+| 262 | move an energy from the opponent's active pokémon to a benched pokémon | 1 | Team Rocket's Zapdos |
+| 263 | move any amount of energy among your pokémon in any way | 1 | Delcatty |
+| 264 | move any amount of energy from benched pokémon to active pokémon | 1 | Latios |
+| 265 | move any number of damage counters among opponent's pokémon in any distribution | 1 | Alakazam |
+| 266 | move attached energy between pokémon | 1 | Tornadus |
+| 267 | move basic energy cards only (attached-energy filter for basic) | 1 | Miraidon |
+| 268 | move basic energy from knocked out pokémon to benched pokémon in any way | 1 | Heavy Baton |
+| 269 | move energy between opponent's pokémon | 1 | Gengar ex |
+| 270 | move energy between pokemon | 1 | Cobalion ex |
+| 271 | move energy from one of your pokémon to another | 1 | Scramble Switch |
+| 272 | move energy from one pokémon to another | 1 | Forretress |
+| 273 | move only a basic energy between own pokémon (no basic filter on attached energy) | 1 | Blissey ex |
+| 274 | next-turn bonus damage for a specific attack | 1 | Metagross |
+| 275 | next-turn damage bonus for a specific attack | 1 | Meloetta ex |
+| 276 | next-turn damage boost for a specific attack | 1 | Pecharunt |
+| 277 | next-turn damage boost for this pokémon's attacks (damageboost only thisturn) | 1 | Rampardos ex |
+| 278 | once per each player's turn stadium draw | 1 | Team Rocket's Factory |
+| 279 | opponent can't attach energy from hand to defending pokémon next turn | 1 | Trevenant |
+| 280 | opponent can't play ace spec cards | 1 | Genesect |
+| 281 | opponent can't play pokémon that have an ability from hand, except a named group | 1 | Team Rocket's Arbok |
+| 282 | opponent can't play stadium cards | 1 | Copperajah |
+| 283 | opponent can't play stadium cards during their next turn | 1 | Chi-Yu |
+| 284 | opponent can't play supporter cards from hand next turn | 1 | Scream Tail ex |
+| 285 | opponent coin flip when retreating to prevent retreat | 1 | Goodra |
+| 286 | opponent discards down to n cards in hand (hand-size amount) | 1 | Xerosic's Machinations |
+| 287 | opponent discards first then self | 1 | Hand Trimmer |
+| 288 | opponent flips 2 coins to attack next turn, attack fails on any tails | 1 | Octillery |
+| 289 | opponent flips a coin per benched pokémon | 1 | Team Rocket's Hypno |
+| 290 | opponent flips a coin when the defending pokémon tries to attack; tails stops the attack | 1 | Hippopotas |
+| 291 | opponent flips coin when playing trainer; tails discards it | 1 | Seismitoad |
+| 292 | opponent guesses a hidden card's hp | 1 | Tyme |
+| 293 | opponent takes no prize cards when this pokémon is knocked out by an attack from their pokémon ex | 1 | Shedinja |
+| 294 | optional discard in the middle of an attack for extra damage | 1 | Metagross |
+| 295 | optional extra damage paired with shuffling this pokémon and attached cards into deck | 1 | Poliwrath |
+| 296 | optional extra damage with conditional attack drawback | 1 | Copperajah |
+| 297 | optionally make opponent shuffle deck | 1 | Inkay |
+| 298 | optionally put all energy attached to this pokémon into hand for extra damage | 1 | Zarude |
+| 299 | passive damage bonus for all your fighting pokémon's attacks (not only this pokémon) | 1 | Garganacl |
+| 300 | passive damage reduction only while this pokémon has full hp | 1 | Steelix |
+| 301 | passive prevent all damage and effects of attacks from opponent's tera pokémon | 1 | Milotic ex |
+| 302 | passive prevent all damage to this pokémon from opponent's pokémon ex | 1 | Crustle |
+| 303 | passive reduce damage of opponent's active pokémon that has a pokémon tool attached | 1 | Garbodor |
+| 304 | passive: boost damage of own future pokémon except a named pokémon | 1 | Iron Crown ex |
+| 305 | passive: can't attack unless opponent has a pokémon ex or pokémon v in play | 1 | Slaking ex |
+| 306 | passive: damage of this pokémon's attacks ignores effects on opponent's active pokémon | 1 | Walking Wake ex |
+| 307 | place counters on attacker when damaged during the opponent's next turn (even if knocked out) | 1 | Iron Boulder ex |
+| 308 | place damage counters on attacker when this pokémon is damaged next turn | 1 | Mega Slowbro ex |
+| 309 | place damage counters on the attacking pokémon and discard only if counters placed | 1 | Tremendous Bomb |
+| 310 | place damage counters on the attacking pokémon when your active darkness pokémon is damaged by an attack (even if knocked out) | 1 | Spiritomb |
+| 311 | place damage counters when opponent attaches energy from hand to the defending pokémon next turn | 1 | Pachirisu |
+| 312 | play 2 copies of a card at once | 1 | Transformation Tome |
+| 313 | play only if one of your team rocket's pokémon was knocked out last opponent turn (ko check limited to a named group) | 1 | Team Rocket's Archer |
+| 314 | poison puts 2 damage counters during pokemon checkup | 1 | Crobat |
+| 315 | pokémon is also another type while in play | 1 | Carbink |
+| 316 | pokémon with energy recover from existing special conditions | 1 | Festival Grounds |
+| 317 | prevent all damage and effects of attacks done to this pokemon only while on the bench | 1 | Pikachu |
+| 318 | prevent all damage and effects of attacks to benched pokémon | 1 | Rabsca |
+| 319 | prevent attack effects on other basic pokémon of a named group | 1 | Team Rocket's Articuno |
+| 320 | prevent damage and effects from attackers that have special energy attached | 1 | Carracosta |
+| 321 | prevent damage and effects next turn if the opponent's pokémon is knocked out by damage from this attack | 1 | Marshadow |
+| 322 | prevent damage and effects of attacks from opponent's ex on a chosen pokémon (shield on a chosen pokémon, limited by attacker) | 1 | Acerola's Mischief |
+| 323 | prevent damage counters being placed on benched pokémon by opponent's attack effects and abilities | 1 | Battle Cage |
+| 324 | prevent damage counters from being moved | 1 | Patrat |
+| 325 | prevent damage done by attacks only if it is a threshold or less | 1 | Metapod |
+| 326 | prevent damage from opponent's basic pokémon ex attacks (permanent) | 1 | Farigiraf ex |
+| 327 | prevent damage from pokémon ex to each of your future pokémon, ending if this pokémon leaves the active spot | 1 | Miraidon |
+| 328 | prevent damage of 200 or more from opponent's attacks | 1 | Drednaw |
+| 329 | prevent damage of n or less from attacks next turn | 1 | Roggenrola |
+| 330 | prevent damage to non-rule-box pokémon from opponent's ex and v attacks | 1 | Neutralization Zone |
+| 331 | prevent damage to own benched non-rule-box pokémon from opponent's attacks | 1 | Shaymin |
+| 332 | prevent damage to own pokémon from attackers with 2 or fewer energy attached | 1 | Bastiodon |
+| 333 | prevent defending pokémon from attacking next turn | 1 | Frosmoth |
+| 334 | prevent effects of item/supporter cards played by opponent on this pokémon | 1 | Cetitan ex |
+| 335 | prevent effects of opponent's item/supporter on this pokémon | 1 | Fraxure |
+| 336 | prevent effects of opponent's pokémon abilities on this pokémon | 1 | Mega Clefable ex |
+| 337 | prevent effects of opponent's supporter cards on own pokémon while active | 1 | Rhyperior |
+| 338 | prevent energy attachment from hand to a specific pokémon during opponent's next turn | 1 | Glimmora |
+| 339 | prevent evolving this turn | 1 | Strange Timepiece |
+| 340 | prevent healing of opponent's active pokémon | 1 | Yveltal |
+| 341 | prevent opponent from evolving pokémon next turn | 1 | Bronzong |
+| 342 | prevent opponent's pokémon and attached cards from being put into their hand | 1 | Milotic |
+| 343 | prevent opponent's pokémon from using a chosen attack next turn | 1 | Pangoro |
+| 344 | prevent pokémon with 2 or less energy attached from attacking during opponent's next turn | 1 | Walrein |
+| 345 | prevent retreat of all opponent pokémon with a special condition, including newly affected ones | 1 | Roxie's Performance |
+| 346 | put a card face down and reveal it later | 1 | Tyme |
+| 347 | put a card from the opponents hand onto the opponents bench (renders as your own bench; unverified) | 1 | Mandibuzz |
+| 348 | put attached energy into hand instead of discard on knock out | 1 | Huntail |
+| 349 | put cards from the opponent's deck onto the opponent's bench (render says your bench) | 1 | Sableye |
+| 350 | put damage counters on opponent's evolving pokémon | 1 | Team Rocket's Ampharos |
+| 351 | put damage counters on the attacking pokémon equal to damage done to this pokémon during opponent's next turn | 1 | Zamazenta |
+| 352 | put the looked-at cards back in any order | 1 | Deduction Kit |
+| 353 | put this card face down in the active spot during setup | 1 | Cinderace |
+| 354 | put this card into deck | 1 | Ditto |
+| 355 | put this pokemon into hand while discarding all attached cards | 1 | Team Rocket's Crobat ex |
+| 356 | quadruple damage counters | 1 | Spiritomb |
+| 357 | raise bench size limit | 1 | Area Zero Underdepths |
+| 358 | raise opponent's active evolution pokémon's retreat cost | 1 | Ariados |
+| 359 | raise retreat cost of both active pokémon (incl. opponent's) while holder is active | 1 | Gravity Gemstone |
+| 360 | random card from opponent's hand swapped with a prize card | 1 | Team Rocket's Bother-Bot |
+| 361 | re-flip coins for an attack | 1 | Backtrack Badge |
+| 362 | recover from one chosen special condition (cure only removes all) | 1 | Indeedee |
+| 363 | reduce active pokémon's retreat cost from the bench (passive affecting another pokémon) | 1 | Zoroark |
+| 364 | reduce an attack's energy cost | 1 | Sparkling Crystal |
+| 365 | reduce damage dealt by opponent's active pokémon | 1 | Pyroar |
+| 366 | reduce damage dealt by the defending pokémon's attacks next turn | 1 | Hop's Rookidee |
+| 367 | reduce damage done by opponent's active pokémon's attacks while this is active | 1 | Pikachu |
+| 368 | reduce damage of attacks by the defending pokemon next turn | 1 | Pawmi |
+| 369 | reduce damage of attacks by the defending pokémon next turn | 1 | Houndoom |
+| 370 | reduce damage of attacks used by the opponent's defending pokémon next turn | 1 | Buneary |
+| 371 | reduce damage of opponent's defending pokémon attacks next turn | 1 | Mega Pyroar ex |
+| 372 | reduce damage of the opponent's attacking pokémon next turn | 1 | Chikorita |
+| 373 | reduce prize cards taken on knock out | 1 | Lillie's Pearl |
+| 374 | reduce prize cards taken once per game | 1 | Legacy Energy |
+| 375 | reduce prize cards taken when own pokémon is knocked out | 1 | Mega Gengar ex |
+| 376 | remove a single chosen special condition | 1 | Lumiose Galette |
+| 377 | restrict attached-energy choice to basic energy cards only | 1 | Mega Venusaur ex |
+| 378 | restrict attached-energy selection to basic energy | 1 | Jolteon ex |
+| 379 | restrict to basic energy cards attached | 1 | Energy Switch |
+| 380 | return energy from discard pile to pokémon after attack when discarded by its attack | 1 | Boomerang Energy |
+| 381 | reveal the randomly chosen card from opponent's hand before shuffling it into their deck | 1 | Snorunt |
+| 382 | reveal the randomly chosen cards from opponent's hand before shuffling them into their deck | 1 | Ambipom |
+| 383 | reveal top cards of opponent's deck and use an attack found there as this attack | 1 | Team Rocket's Persian ex |
+| 384 | search constraint: cards of different types | 1 | Eevee |
+| 385 | search deck by 'steven's' pokémon tag | 1 | Steven's Baltoy |
+| 386 | search deck by stadium card type | 1 | Xerneas |
+| 387 | search deck for a card that evolves from this pokémon | 1 | Eevee |
+| 388 | search deck for a stadium card | 1 | Sawsbuck |
+| 389 | search for a stadium card (no stadium trainer filter) | 1 | Secret Box |
+| 390 | search for a stadium card (trainer type filter lacks stadium) | 1 | Hop's Silicobra |
+| 391 | search for basic energy of different types | 1 | Terapagos |
+| 392 | search for basic energy of different types only | 1 | Energy Search Pro |
+| 393 | search for pokémon matching the type of attached basic energy | 1 | Alcremie |
+| 394 | shuffle prize cards into the bottom of the deck | 1 | Redeemable Ticket |
+| 395 | shuffle this trainer into deck instead of discarding when community center is in play | 1 | Caretaker |
+| 396 | special energy attach restriction by pokémon name | 1 | Team Rocket's Energy |
+| 397 | special energy continuous modifier preventing attack effects on the attached pokémon | 1 | Rocky Fighting Energy |
+| 398 | special energy continuous modifier: cure and immunity to special conditions | 1 | Bubbly Water Energy |
+| 399 | special energy continuous modifier: damage boost for attached pokémon | 1 | Voltaic Lightning Energy |
+| 400 | special energy continuous modifier: no retreat cost | 1 | Magnetic Metal Energy |
+| 401 | special energy continuous modifier: prevent damage to attached pokémon while on bench | 1 | Shadowy Darkness Energy |
+| 402 | special energy passive preventing attack effects on attached pokémon | 1 | Mist Energy |
+| 403 | special energy providing 2 energy in any combination of two types | 1 | Team Rocket's Energy |
+| 404 | special energy providing energy of a type | 1 | Growing Grass Energy |
+| 405 | special energy providing every type and 2 energy on stage 2 pokémon | 1 | Neo Upper Energy |
+| 406 | special energy providing every type as 1 energy | 1 | Legacy Energy |
+| 407 | special energy returns to hand when discarded by attached pokémon's attack | 1 | Nitro Fire Energy |
+| 408 | special energy that provides every type of energy (1 at a time) when attached to a basic pokémon | 1 | Prism Energy |
+| 409 | special energy trigger when its pokémon is damaged by an attack (place damage counters on attacker) | 1 | Spiky Energy |
+| 410 | stadium activated by both players with deck search evolve | 1 | Grand Tree |
+| 411 | stadium effect during pokémon checkup | 1 | Perilous Jungle |
+| 412 | stadium leaving play trigger | 1 | Area Zero Underdepths |
+| 413 | subtract an amount from damage (damage reduced per energy in opponent retreat cost) | 1 | Throh |
+| 414 | sum damage counters across several pokémon | 1 | Gigalith |
+| 415 | sum damage counters over several pokémon (benched rattata) | 1 | Raticate |
+| 416 | sum of damage counters across all benched pokémon of a named group | 1 | Cynthia's Spiritomb |
+| 417 | suppress abilities of rule box pokémon except future pokémon (no negated tag filter) | 1 | Iron Thorns ex |
+| 418 | suppress abilities on only the opponent's active pokémon (scope to active, with an exception by name) | 1 | Flutter Mane |
+| 419 | suppress abilities only of benched pokémon | 1 | Gastrodon |
+| 420 | suppress abilities that require the pokémon to knock out itself | 1 | Golduck |
+| 421 | survive a knock out from attack damage on a coin flip with 10 hp remaining | 1 | Mega Hawlucha ex |
+| 422 | survive knock out by coin flip (heads), remaining hp becomes 10 | 1 | Annihilape |
+| 423 | swap a pokémon in play with one from discard pile keeping attached cards and effects | 1 | Transformation Tome |
+| 424 | swap pokémon in play with one from discard pile keeping attached cards, counters and conditions | 1 | Ogre's Mask |
+| 425 | swap this pokémon for one from deck keeping attached cards, counters and conditions | 1 | Palafin |
+| 426 | swap this pokémon with a pokémon from deck keeping attached cards, damage, conditions and effects | 1 | Ditto |
+| 427 | switch opponent's active pokémon to the bench with the opponent choosing the replacement | 1 | Yanma |
+| 428 | switch out opponent's active pokémon with the opponent choosing the replacement | 1 | Repel |
+| 429 | take 1 more prize card on knocking out opponent's active on a coin flip | 1 | Togekiss |
+| 430 | take 1 more prize card when ko by a tera pokémon's attack this turn | 1 | Briar |
+| 431 | take extra prize card when ko by this attack | 1 | Unown |
+| 432 | take extra prize card when opponent's basic pokémon is knocked out by this pokémon's attack | 1 | Hydreigon ex |
+| 433 | take extra prize cards if the defending pokémon is knocked out next turn | 1 | Ribombee |
+| 434 | take extra prize cards when the opponent's active is knocked out by a named-pokémon attack this turn | 1 | Anthea & Concordia |
+| 435 | take fewer prize cards when knocked out | 1 | Munkidori ex |
+| 436 | take new prize cards from the top of the deck | 1 | Redeemable Ticket |
+| 437 | take prize cards | 1 | Gholdengo |
+| 438 | takes less damage only from attacks by fire or water pokémon | 1 | Dewgong |
+| 439 | target the attacking pokémon from a damaged-by-attack trigger (counters on the attacker) | 1 | Orthworm ex |
+| 440 | this pokémon can attack during first turn when going first | 1 | Meloetta ex |
+| 441 | this pokemon can not attack unless hand size is 10 or more | 1 | Mega Golurk ex |
+| 442 | this pokemon can't retreat during your next turn | 1 | Slakoth |
+| 443 | this pokémon can't retreat during your next turn | 1 | Skarmory |
+| 444 | this pokémon has no weakness during opponent's next turn | 1 | Archaludon ex |
+| 445 | this pokémon takes more damage from attacks next turn | 1 | Mabosstiff |
+| 446 | this pokémon's named attack has different base damage during your next turn | 1 | Watchog |
+| 447 | track ancient supporter played from hand this turn (discard 3 more cards) | 1 | Great Tusk |
+| 448 | track future supporter played from hand this turn | 1 | Iron Valiant |
+| 449 | trigger on being knocked out in the active spot (second trigger on the same ability) | 1 | Flygon |
+| 450 | trigger on damage threshold taken from attack | 1 | Tremendous Bomb |
+| 451 | trigger only when knocked out by attack damage while active | 1 | Miraidon |
+| 452 | trigger when a basic non-darkness pokémon is put onto the bench | 1 | Risky Ruins |
+| 453 | trigger when a named pokémon moves from bench to active spot | 1 | Latios |
+| 454 | trigger when a supporter whose name contains a given word was played this turn | 1 | Team Rocket's Factory |
+| 455 | trigger when an energy is attached to any of your pokémon (heal that pokémon) | 1 | Magearna |
+| 456 | trigger when another of your pokémon is knocked out | 1 | Huntail |
+| 457 | trigger when another of your wishiwashi or wishiwashi ex in the active spot is damaged | 1 | Wishiwashi |
+| 458 | trigger when opponent attaches energy | 1 | Gengar ex |
+| 459 | trigger when opponent evolves a pokémon from hand | 1 | Team Rocket's Ampharos |
+| 460 | trigger when opponent's active pokémon moves to the bench: new active becomes confused | 1 | Mismagius ex |
+| 461 | trigger when this pokémon is discarded from deck by opponent's effect | 1 | Ferrothorn |
+| 462 | turn a prize card face up | 1 | Cresselia |
+| 463 | turn prize card face up | 1 | Team Rocket's Bother-Bot |
+| 464 | type change while a specific tool is attached | 1 | Iron Treads |
+| 465 | until opponent's next turn, put damage counters on the attacker when this pokemon is damaged by an attack | 1 | Bouffalant |
+| 466 | use an attack of a benched pokémon as this attack | 1 | N's Zoroark ex |
+| 467 | use an attack twice when a stadium is in play | 1 | Seaking |
+| 468 | use an opponent's active pokémon's attack as this attack | 1 | Ethan's Sudowoodo |
+| 469 | use an opponent's active tera pokémon's attack as this attack | 1 | Team Rocket's Mimikyu |
+| 470 | use another card's attack as this attack | 1 | Slowking |
+| 471 | use attacks of benched pokémon | 1 | Mew ex |
+| 472 | use the effect of a discarded supporter as this attack's effect | 1 | Ninetales |
+| 473 | use the effect of a supporter card found in opponent's hand as this attack's effect | 1 | Mr. Mime |
+| 474 | when knocked out in active spot by attack damage, place damage counters on the attacking pokémon | 1 | Maractus |
+| 475 | while on the bench, prevent all damage and effects of attacks done to this pokémon | 1 | Misty's Magikarp |
+| 476 | win the game | 1 | N's Sigilyph |
+
+## Primitive backlog
+
+From the `missing` lists of 1901 drafted cards; ranked by cards waiting (meta weight comes later). Phrases are the drafter's, unmerged.
+
+| # | needs | cards | examples |
+|---|---|---|---|
+| 1 | discard from play at any time | 4 | Antique Jaw Fossil, Antique Sail Fossil, Antique Armor Fossil, Antique Skull Fossil |
+| 2 | ignore colorless energy in attack costs when named pokemon are in play | 4 | Thundurus, Enamorus, Landorus, Tornadus |
+| 3 | prevent all effects of opponent's pokémon attacks and abilities on this pokémon | 4 | Poltchageist, Sinistcha, Shuppet, Banette |
+| 4 | ability: use an attack twice / attack again after a knock out when a named stadium is in play | 3 | Dipplin, Goldeen, Swirlix |
+| 5 | count own pokémon in play that have a named attack | 3 | Tympole, Palpitoad, Seismitoad |
+| 6 | count pokémon with a given ability in discard pile | 3 | Sinistcha, Spiritomb, Dhelmise |
+| 7 | discard this card from play at any time | 3 | Antique Cover Fossil, Antique Root Fossil, Antique Plume Fossil |
+| 8 | evolve from deck | 3 | Pidove, Team Rocket's Pupitar, Duosion |
+| 9 | play an item card as a basic pokémon | 3 | Antique Cover Fossil, Antique Root Fossil, Antique Plume Fossil |
+| 10 | ability usable from hand to put this pokémon onto the bench | 2 | Klinklang, Talonflame ex |
+| 11 | attack copies another attack | 2 | Clefable, Thievul |
+| 12 | card can't be put into hand or deck from discard pile | 2 | Neutralization Zone, Poké Vital A |
+| 13 | change number of poison damage counters at pokémon checkup | 2 | Mega Dragalge ex, Ariados |
+| 14 | change number of poison damage counters during pokémon checkup | 2 | Pecharunt, Team Rocket's Nidoking ex |
+| 15 | check for a named special energy (team rocket's energy) attached to this pokémon | 2 | Team Rocket's Articuno, Team Rocket's Zapdos |
+| 16 | count revealed pokemon by attack name | 2 | Masquerain, Combee |
+| 17 | count revealed pokémon that have a named attack | 2 | Masquerain, Sizzlipede |
+| 18 | defending pokémon's attack fails on tails during opponent's next turn | 2 | Sandygast, Palossand |
+| 19 | evolve during the first turn or the turn it was played, conditional on a named pokémon in play | 2 | Karrablast, Shelmet |
+| 20 | item played as a basic pokémon | 2 | Antique Jaw Fossil, Antique Sail Fossil |
+| 21 | lose all abilities that require the pokémon to be knocked out | 2 | Psyduck, Golduck |
+| 22 | next-turn damage boost for a specific attack | 2 | Lucario ex, Pecharunt |
+| 23 | play item card as a pokémon | 2 | Antique Armor Fossil, Antique Skull Fossil |
+| 24 | reveal bottom cards of deck, shuffle revealed pokémon back and discard the others | 2 | Masquerain, Sizzlipede |
+| 25 | suppress abilities that require the pokémon to knock out itself | 2 | Psyduck, Golduck |
+| 26 | take a prize card | 2 | Umbreon ex, Lt. Surge's Bargain |
+| 27 | trigger when opponent's active pokémon moves to the bench | 2 | Magcargo, Team Rocket's Dugtrio |
+| 28 | trigger when this pokémon moves from active spot to bench | 2 | Palafin, Clawitzer |
+| 29 | +hp aura for all your pokémon in play (non-stacking) | 1 | Ludicolo |
+| 30 | ability boosting damage of all your hop's pokémon (non-stacking) | 1 | Hop's Snorlax |
+| 31 | ability damage boost for all your pokémon of a named group (cynthia's), not just the holder | 1 | Cynthia's Roserade |
+| 32 | ability that works only while this pokémon is on the bench | 1 | Gastrodon |
+| 33 | ability trigger when moving from bench to active spot | 1 | Cobalion ex |
+| 34 | ability trigger when played from hand onto bench | 1 | Mega Rayquaza ex |
+| 35 | ability trigger when this pokémon moves from bench to active spot | 1 | Yanmega ex |
+| 36 | ability: bonus damage if this pokémon has 2 or more damage counters (damage threshold check) | 1 | Annihilape |
+| 37 | ability: boost damage of your other evolution fire pokémon's attacks (ability modifiers only affect own pokémon) | 1 | Victini |
+| 38 | ability: can't attack unless you have 4 or more team rocket's pokémon in play | 1 | Team Rocket's Mewtwo ex |
+| 39 | ability: prevent all damage and effects of attacks done to this pokémon while on bench | 1 | Poltchageist |
+| 40 | ability: this pokémon is also grass and fire type | 1 | Scovillain ex |
+| 41 | ability: while on the bench, your pokémon of a named group take less damage (non-stacking) | 1 | Steven's Carbink |
+| 42 | active pokémon can evolve during first turn or the turn it was played | 1 | Eevee |
+| 43 | allow evolving on the turn a pokémon was played | 1 | Forest of Vitality |
+| 44 | allow pokémon with a name word to have 2 pokémon tools attached, discarding down to 1 if the ability goes away | 1 | Rotom ex |
+| 45 | apply a special condition to the attacking pokémon from a tool | 1 | Team Rocket's Hypnotizer |
+| 46 | apply weakness as x3 for both active pokemon when a named pokemon is in play | 1 | Illumise |
+| 47 | ask opponent a yes/no choice | 1 | Lt. Surge's Bargain |
+| 48 | attach chosen basic energy from hand to different pokemon in any way you like | 1 | Alolan Exeggutor ex |
+| 49 | attach energy found in looked-at deck cards to pokémon in any way you like (filtered), then the rest to the bottom | 1 | Metang |
+| 50 | attach found energy to tera pokémon in any distribution | 1 | Terapagos |
+| 51 | attach searched energy cards to pokémon of choice individually (any way you like) | 1 | Cherrim |
+| 52 | attach several cards in any distribution among own pokémon | 1 | Joltik |
+| 53 | attach to a pokémon from search in one step with different types constraint | 1 | Crispin |
+| 54 | attached-energy filter restricted to basic energy | 1 | Iono's Kilowattrel |
+| 55 | attack again after knock out | 1 | Seaking |
+| 56 | attack bonus when this pokémon has 2 or more energy of a type attached (threshold on energy count) | 1 | Abomasnow |
+| 57 | attack can't be used if a pokemon used it last turn | 1 | Giratina |
+| 58 | attack can't be used if it was used during your last turn | 1 | Sylveon ex |
+| 59 | attack can't be used next turn (specific attack lock) | 1 | Munkidori ex |
+| 60 | attack copies another attack (opponent's active pokémon's attack) | 1 | Zoroark |
+| 61 | attack cost reduction | 1 | Hop's Choice Band |
+| 62 | attack cost reduction conditional on opponent's discard pile | 1 | Kyurem |
+| 63 | attack cost reduction conditional on this pokémon having damage counters | 1 | Grapploct |
+| 64 | attack cost reduction modifier conditional on prize cards | 1 | Counter Gain |
+| 65 | attack cost reduction per named card in discard pile | 1 | Veluza |
+| 66 | attack cost reduction per named card in discard pile (kofu) | 1 | Crabominable |
+| 67 | attack cost reduction per opponent's benched pokémon | 1 | Incineroar ex |
+| 68 | attack cost reduction per prize card taken | 1 | Bloodmoon Ursaluna ex |
+| 69 | attack cost reduction per prize taken | 1 | Bloodmoon Ursaluna ex |
+| 70 | attack cost reduction when this pokémon has damage counters | 1 | Crawdaunt |
+| 71 | attack cost reduction while a tera pokémon is in play | 1 | Azumarill |
+| 72 | attack damage bonus scaling with prize cards taken (30 per prize) | 1 | Kingambit |
+| 73 | attack damage bonus vs opponent's active evolution pokémon for all own pokémon | 1 | Carracosta |
+| 74 | attack lockout until this pokémon leaves the active spot | 1 | Gouging Fire ex |
+| 75 | attack usable only if this pokémon used a specific attack last turn | 1 | Miltank |
+| 76 | attacks by this pokémon do 120 more damage during your next turn | 1 | Donphan |
+| 77 | auto-discard when attached to a non-matching pokémon | 1 | Team Rocket's Energy |
+| 78 | basic energy provides extra energy | 1 | Meganium |
+| 79 | basic energy provides extra energy (energy provides more than one) | 1 | Meganium |
+| 80 | bench pokémon reduces active pokémon's retreat cost | 1 | Toedscruel |
+| 81 | bonus damage equal to damage this pokemon took in opponent's last turn | 1 | Mega Heracross ex |
+| 82 | bonus damage if a stadium with a word in its name is in play | 1 | Groudon |
+| 83 | bonus damage if an ethan's pokémon was knocked out by attack damage last turn (ko check limited to a named group) | 1 | Ethan's Pinsir |
+| 84 | bonus damage if this pokemon was healed this turn | 1 | Vileplume |
+| 85 | bonus effect only if the attack knocks out the opponent pokemon (prevent damage and effects next turn) | 1 | Golisopod |
+| 86 | bonus if this pokémon used a specific attack last turn | 1 | Weezing |
+| 87 | boost attack damage of all your pokémon (not just this one) | 1 | Serperior ex |
+| 88 | branch on whether a "you may" choice was accepted (damage bonus only if the energy was shuffled) | 1 | Dialga |
+| 89 | can be put into play only via another card's ability | 1 | Palafin ex |
+| 90 | can only be played by discarding a prism tower in play (and same-turn exception) | 1 | Ange Floette |
+| 91 | can't attack unless 4 or more named pokémon in play | 1 | Team Rocket's Mewtwo ex |
+| 92 | can't use ability during first turn when evolving | 1 | Phantump |
+| 93 | card filter for stadium cards | 1 | Colress's Tenacity |
+| 94 | chained stage 2 evolve from deck | 1 | Grand Tree |
+| 95 | change defending pokémon's weakness type until end of your next turn | 1 | Oranguru |
+| 96 | change the defending pokemon weakness type until end of next turn | 1 | Pikachu |
+| 97 | change the number of damage counters a special condition places (8 instead of 3 for confusion) | 1 | Lanturn |
+| 98 | check a specific named special energy (voltaic lightning energy) attached to this pokémon | 1 | Vikavolt |
+| 99 | check a stadium by a word in its name | 1 | Kyogre |
+| 100 | check for a named special energy attached to pokémon | 1 | Zarude |
+| 101 | check opponent active pokémon's resistance type | 1 | Boldore |
+| 102 | check that active pokémon has a named ability | 1 | Thwackey |
+| 103 | check that the knockout was caused by damage from an attack | 1 | Umbreon |
+| 104 | check this pokémon has special energy attached | 1 | Ferrothorn |
+| 105 | check whether energy was attached to the active pokémon in this way (then poison it) | 1 | Janine's Secret Art |
+| 106 | check whether this pokémon used a specific attack during your last turn | 1 | Falinks |
+| 107 | check whether this pokémon was healed this turn | 1 | Maractus |
+| 108 | choose 1 of 2 modes | 1 | Kieran |
+| 109 | choose a pokémon other than the source one as destination | 1 | Mega Venusaur ex |
+| 110 | choose a special condition to apply after a coin flip | 1 | Grafaiai |
+| 111 | choose benched pokémon and shuffle all the others with attached cards into deck | 1 | Shiftry |
+| 112 | choose between discarding an attached card or the stadium in play | 1 | Blowtorch |
+| 113 | choose cards of different types | 1 | Crispin |
+| 114 | choose energy from your other pokémon (excluding this pokémon) | 1 | Azumarill ex |
+| 115 | choose one of several special conditions to apply (selective slime ability) | 1 | Cradily |
+| 116 | choose one of the opponent's active pokémon's attacks and block it next turn | 1 | Klefki |
+| 117 | choose one of the opponent's active pokémon's attacks and prevent that attack next turn | 1 | Team Rocket's Murkrow |
+| 118 | choose only basic energy attached to a pokémon (attached-energy source can't filter basic vs special) | 1 | Tornadus |
+| 119 | choose only basic energy attached to this pokemon | 1 | Electivire |
+| 120 | choose only basic energy cards attached to pokémon (attached-energy source lacks a basic filter) | 1 | Raging Bolt ex |
+| 121 | choose up to 2 pokémon tools attached to pokémon of either player and discard them | 1 | Tool Scrapper |
+| 122 | compare a guess to a card's hp | 1 | Tyme |
+| 123 | compare energy counts between two pokémon | 1 | Medicham |
+| 124 | compare hand size with opponent's | 1 | Gothitelle |
 | 125 | compare hand size with opponent's hand size | 1 | Iron Boulder |
 | 126 | compare hand sizes for equality | 1 | Gothitelle |
 | 127 | compare hand sizes of both players for a passive damage bonus | 1 | Ampharos |
@@ -189,968 +672,391 @@ Playable = reviewed + verified (L0–L3 clean, verdict full) + vanilla.
 | 133 | compare total energy in play (3 or more) | 1 | Sandy Shocks |
 | 134 | compare types of own pokémon in play with opponent's pokémon in play | 1 | Enamorus |
 | 135 | condition comparing energy count in play to a threshold | 1 | Absol |
-| 136 | condition comparing own prize cards remaining to the opponent's | 1 | Rosa's Encouragement |
-| 137 | condition comparing total water energy count in play (at least 4) | 1 | Suicune |
-| 138 | condition on exact retreat cost of the holder | 1 | Heavy Baton |
-| 139 | condition on having pokémon with specific names in play | 1 | Enamorus |
-| 140 | condition on this pokémon's remaining hp | 1 | Weavile |
-| 141 | condition that a specific supporter (emma) was played this turn | 1 | Espurr |
-| 142 | condition: a hop's pokémon knocked out by damage from an attack (name filter on ko'd pokémon) | 1 | Hop's Trevenant |
-| 143 | condition: another ancient pokémon of yours used an attack during your last turn | 1 | Koraidon |
-| 144 | condition: at least n energy of a type in play (count threshold) | 1 | Raikou |
-| 145 | condition: attached pokémon has weakness to opponent's active pokémon's type | 1 | Adversity Policy |
-| 146 | condition: benched pokemon have a specific named energy (shadowy darkness energy) attached | 1 | Zarude |
-| 147 | condition: knocked out specifically by damage from an attack | 1 | Iron Leaves |
-| 148 | condition: only if any damage was healed | 1 | Celebratory Fanfare |
-| 149 | condition: opponent's active pokémon has no retreat cost | 1 | Carnivine |
-| 150 | condition: played a named supporter this turn; attack does nothing unless condition | 1 | Malamar |
-| 151 | condition: played a supporter from hand this turn | 1 | Community Center |
-| 152 | condition: pokémon affected by any special condition (abyss eye) | 1 | Mega Darkrai ex |
-| 153 | condition: this pokémon has any special energy attached | 1 | Stoutland |
-| 154 | condition: this pokemon has n or more damage counters | 1 | Chi-Yu |
-| 155 | condition: this pokémon used a specific attack last turn | 1 | Togedemaru ex |
-| 156 | condition: this pokémon was healed this turn | 1 | Lurantis ex |
-| 157 | conditional +hp bonus depending on attached energy | 1 | Okidogi |
-| 158 | conditional damage reduction while this pokémon has energy attached | 1 | Regirock |
-| 159 | confused pokémon keep confusion when evolving or devolving | 1 | Dizzying Valley |
-| 160 | count different pokémon types among revealed cards | 1 | Kecleon |
-| 161 | count distinct basic energy types attached | 1 | Sylveon ex |
-| 162 | count energy attached to all of your pokémon with a given name (iono's pokémon) | 1 | Iono's Voltorb |
-| 163 | count only basic energy attached to a pokémon | 1 | Palkia |
-| 164 | count own pokémon in play that have a specific attack | 1 | Wigglytuff |
-| 165 | count pokémon in discard pile by attack name | 1 | Dartrix |
-| 166 | count pokémon with a given attack | 1 | Spinarak |
-| 167 | count prize cards taken during opponent's last turn | 1 | Okidogi |
-| 168 | count revealed pokémon that have a named attack | 1 | Masquerain |
-| 169 | count total damage counters on all opponent's pokémon | 1 | Trevenant |
-| 170 | damage boost against pokémon v (only ex supported) | 1 | Kieran |
-| 171 | damage boost conditional on opponent's active having an ability | 1 | Galvantula |
-| 172 | damage boost for this pokémon during my next turn | 1 | Komala |
-| 173 | damage boost lasting through your next turn | 1 | Kilowattrel |
-| 174 | damage boost limited to attacks by pokémon of a given type | 1 | Premium Power Pro |
-| 175 | damage boost limited to attacks of this pokémon only (boost applies to all own pokémon) | 1 | Feraligatr |
-| 176 | damage boost limited to pokémon without a rule box | 1 | Gladion's Final Battle |
-| 177 | damage equal to damage taken during opponent's last turn | 1 | Lycanroc |
-| 178 | damage per damage counter on all of opponent's pokémon | 1 | Azelf |
-| 179 | damage per tails (bench count minus heads) | 1 | Team Rocket's Hypno |
-| 180 | damage reduction for all own pokémon of a type next turn, including new ones | 1 | Iron Defender |
-| 181 | damage reduction for all own pokémon with a given energy attached (passive affecting other pokémon) | 1 | Aurorus |
-| 182 | damage reduction for all own pokémon with metal energy attached | 1 | Klinklang |
-| 183 | damage reduction on all own pokemon next turn, including new ones | 1 | Jasmine's Gaze |
-| 184 | damage reduction on own basic colorless pokémon conditional on another named pokémon in play | 1 | Bouffalant |
-| 185 | damage reduction only against attackers of given types | 1 | Thick Scale |
-| 186 | damage reduction only for a pokémon of a given type | 1 | Thick Scale |
-| 187 | damagewithoutbench | 1 | Druddigon |
-| 188 | defending pokémon must flip a coin to attack next turn, tails = attack doesn't happen | 1 | Sandslash |
-| 189 | defending pokémon takes extra damage from attacks during my next turn | 1 | Stunfisk |
-| 190 | delayed damage counters at end of opponent's next turn | 1 | Glaceon |
-| 191 | delayed effect: discard defending pokémon at end of opponent's next turn | 1 | Jynx |
-| 192 | delayed knock out of the defending pokémon at end of opponent's next turn | 1 | Pinsir |
-| 193 | destination must differ from the source pokémon | 1 | Energy Switch |
-| 194 | devolve a pokémon returning evolution cards to hand | 1 | Strange Timepiece |
-| 195 | devolve opponent's evolved pokémon, shuffling the evolution card into deck | 1 | Espeon ex |
-| 196 | devolve opponent's pokémon to hand | 1 | Archeops |
-| 197 | devolve opponent's pokémon, putting its highest stage card into their hand | 1 | Espathra |
-| 198 | devolve opponent's pokémon, returning highest evolution card to hand | 1 | Claydol |
-| 199 | devolve pokémon / put highest stage evolution card into hand | 1 | Espeon |
-| 200 | discard a named special energy (team rocket's energy) from this pokémon as a cost | 1 | Team Rocket's Moltres ex |
-| 201 | discard all cards from this pokémon and put it on top of your deck | 1 | Misty's Psyduck |
-| 202 | discard energy for each tails (tails count / subtraction from coin results) | 1 | Heatmor |
-| 203 | discard from hand down to exactly n cards | 1 | Hand Trimmer |
-| 204 | discard the bottom card of your deck | 1 | Misty's Psyduck |
-| 205 | discard the defending pokémon and all attached cards at the end of the opponent's next turn | 1 | Team Rocket's Grimer |
-| 206 | discard the opponent's active pokémon and all attached cards (not a knock out) | 1 | Team Rocket's Moltres ex |
-| 207 | discard the top n cards of the opponent's deck with n variable | 1 | Tyrantrum |
-| 208 | discard this energy at end of turn | 1 | Ignition Energy |
-| 209 | discard this pokémon and all attached cards | 1 | Revavroom ex |
-| 210 | discard top card of deck | 1 | Slowking |
-| 211 | discard top card of each player's deck and count energy cards discarded | 1 | Magcargo ex |
-| 212 | discard top cards of the opponent's deck | 1 | Hippowdon |
-| 213 | discard top n cards of opponent's deck with n from a coin-flip count | 1 | Team Rocket's Diglett |
-| 214 | draw until 8 if all your pokémon in play are of a named group (team rocket's) | 1 | Team Rocket's Ariana |
-| 215 | draw until hand size equals a count of pokémon in play | 1 | Mystery Garden |
-| 216 | during your next turn, all your pokémon can't attack | 1 | Electivire |
-| 217 | each player attaches basic energy from hand to pokémon in any way, opponent first | 1 | Delibird |
-| 218 | end opponent's turn if they attach energy to the defending pokémon | 1 | Hypno |
-| 219 | end the player's turn after healing | 1 | Celebratory Fanfare |
-| 220 | end the player's turn after using a stadium effect | 1 | Lumiose City |
-| 221 | end the turn | 1 | Misty's Vitality |
-| 222 | end your turn | 1 | Boxed Order |
-| 223 | end-of-turn delayed effect: discard hand if 5 or more cards | 1 | Amarys |
-| 224 | energy provides {c} or {c}{c}{c} depending on evolution pokémon | 1 | Ignition Energy |
-| 225 | evolve a basic pokémon with a stage 1 from deck | 1 | Grand Tree |
-| 226 | evolve a benched pokémon from deck | 1 | Vivillon |
-| 227 | evolve during first turn or turn played, conditional on opponent's active being ex | 1 | Luxio |
-| 228 | evolve from deck onto own pokemon that evolves from it | 1 | Salvatore |
-| 229 | evolve from deck, once for each benched pokémon | 1 | Reuniclus |
-| 230 | evolve into any eevee-evolving ex from hand | 1 | Eevee ex |
-| 231 | evolve pokémon from deck onto chosen pokémon | 1 | Team Rocket's Nidorina |
-| 232 | evolve pokemon put into play this turn | 1 | Salvatore |
-| 233 | evolve this pokémon from deck | 1 | Dwebble |
-| 234 | evolve this pokémon from hand via an ability | 1 | Phantump |
-| 235 | evolve this pokémon from the deck | 1 | Sandshrew |
-| 236 | evolve this pokémon from the deck (outside rare candy) | 1 | Exeggcute |
-| 237 | evolve this pokémon with a card from deck | 1 | Misdreavus |
-| 238 | evolved pokémon can use attacks of their previous evolutions | 1 | Relicanth |
-| 239 | extra damage counters from poison during checkup | 1 | Crobat |
-| 240 | extra poison damage counters during checkup | 1 | Perilous Jungle |
-| 241 | filter attached energy to basic energy | 1 | Tornadus |
-| 242 | filter attacker is a mega evolution pokémon ex | 1 | Tremendous Bomb |
-| 243 | filter benched pokémon by remaining hp | 1 | Ledian |
-| 244 | filter by pokémon name matching opponent's pokémon in play | 1 | Love Ball |
-| 245 | filter for cards with no abilities | 1 | Salvatore |
-| 246 | filter pokémon by number of attached energy (3 or more) | 1 | Jumbo Ice Cream |
-| 247 | filter pokémon by remaining hp | 1 | Bianca's Devotion |
-| 248 | filter pokémon by resistance type | 1 | Fletchling |
-| 249 | filter pokémon that have any special energy attached | 1 | Mandibuzz |
-| 250 | filter stadium cards when searching | 1 | Celebi |
-| 251 | flip a coin to prevent damage done to this pokemon | 1 | Cinccino ex |
-| 252 | flip a coin to prevent damage done to this pokemon by attacks (ability) | 1 | Kecleon |
-| 253 | flip a coin to prevent damage when damaged by an attack (conditional on energy type attached) | 1 | Fezandipiti |
-| 254 | for each benched pokémon search deck for its evolution | 1 | Vivillon |
-| 255 | force discard down to bench limit | 1 | Area Zero Underdepths |
-| 256 | heal amount equal to damage dealt | 1 | Trevenant |
-| 257 | heal damage equal to damage dealt to the defending pokémon | 1 | Paras |
-| 258 | heal equal to damage dealt | 1 | Virizion |
-| 259 | heal equal to damage dealt to opponent's active pokémon | 1 | Iron Moth |
-| 260 | heal this pokémon by the amount of damage dealt | 1 | Volcarona |
-| 261 | hp bonus conditional on special energy attached | 1 | Tyrantrum |
-| 262 | hp bonus per energy attached to this pokémon | 1 | Conkeldurr |
-| 263 | hp bonus per prize card taken | 1 | Brambleghast |
-| 264 | hp bonus that depends on the number of energy attached to this pokémon | 1 | Alolan Exeggutor |
-| 265 | hp bonus to the attached pokémon conditional on its type | 1 | Growing Grass Energy |
-| 266 | ignore attack's energy cost when hand sizes are equal | 1 | Noivern |
-| 267 | ignore colorless energy in attack costs | 1 | Enamorus |
-| 268 | ignore colorless energy in attack costs conditionally | 1 | Decidueye ex |
-| 269 | ignore energy in attack cost while affected by a special condition | 1 | Conkeldurr |
-| 270 | increase attack cost of defending pokémon next turn | 1 | Rillaboom |
-| 271 | increase attack energy cost of tera pokémon | 1 | Nighttime Mine |
-| 272 | increase opponent's active pokémon retreat cost (passive ability) | 1 | Mega Chandelure ex |
-| 273 | increase retreat cost of defending pokémon next turn | 1 | Rillaboom |
-| 274 | knock out a chosen pokémon directly | 1 | Alolan Exeggutor ex |
-| 275 | knock out a pokémon outright | 1 | Team Rocket's Exeggutor |
-| 276 | knock out a pokémon with exactly 6 damage counters | 1 | Mega Absol ex |
-| 277 | knock out a pokémon with exactly n damage counters | 1 | Glaceon ex |
-| 278 | knock out both active pokémon (attack 1) | 1 | Annihilape |
-| 279 | knock out every opponent pokémon with remaining hp at or below a threshold | 1 | Yveltal ex |
-| 280 | knock out the attacking pokémon on flip when knocked out | 1 | Gengar ex |
-| 281 | knock out the defending pokémon | 1 | Iono's Electrode |
-| 282 | knock out the defending pokémon outright | 1 | Haxorus |
-| 283 | knock out the opponent's active pokémon directly | 1 | Hydrapple |
-| 284 | knock out the pokémon with the least hp remaining | 1 | Inteleon |
-| 285 | knock out this pokémon as an effect | 1 | Magneton |
-| 286 | knocked out pokémon goes to hand instead of discard pile | 1 | Gengar |
-| 287 | knocked out specifically by damage from an attack (cond only checks knocked out during opponent's last turn) | 1 | Krookodile |
-| 288 | lock only one specific attack (not all attacks) during next turn | 1 | Cinderace ex |
-| 289 | look at a face-down prize card | 1 | Team Rocket's Blipbug |
-| 290 | look at and reorder top cards of opponent's deck | 1 | Gothorita |
-| 291 | look at and reorder top of opponent's deck | 1 | Team Rocket's Dottler |
-| 292 | look at the bottom n cards of the deck | 1 | Dusk Ball |
-| 293 | look at top card of opponent's deck | 1 | Inkay |
-| 294 | look at top cards of deck and put them back in any order | 1 | Iron Valiant |
-| 295 | lose all abilities that require the pokémon to be knocked out | 1 | Psyduck |
-| 296 | move an energy from the opponent's active pokémon to a benched pokémon | 1 | Team Rocket's Zapdos |
-| 297 | move any amount of energy among your pokémon in any way | 1 | Delcatty |
-| 298 | move any amount of energy from benched pokémon to active pokémon | 1 | Latios |
-| 299 | move any number of damage counters among opponent's pokémon in any distribution | 1 | Alakazam |
-| 300 | move attached energy between pokémon | 1 | Tornadus |
-| 301 | move basic energy cards only (attached-energy filter for basic) | 1 | Miraidon |
-| 302 | move basic energy from knocked out pokémon to benched pokémon in any way | 1 | Heavy Baton |
-| 303 | move energy between opponent's pokémon | 1 | Gengar ex |
-| 304 | move energy between pokemon | 1 | Cobalion ex |
-| 305 | move energy from one of your pokémon to another | 1 | Scramble Switch |
-| 306 | move energy from one pokémon to another | 1 | Forretress |
-| 307 | move only a basic energy between own pokémon (no basic filter on attached energy) | 1 | Blissey ex |
-| 308 | move opponent's attached energy to their hand | 1 | Chill Teaser Toy |
-| 309 | next-turn bonus damage for a specific attack | 1 | Metagross |
-| 310 | next-turn damage bonus for a specific attack | 1 | Meloetta ex |
-| 311 | next-turn damage boost for a specific attack | 1 | Pecharunt |
-| 312 | next-turn damage boost for this pokémon's attacks (damageboost only thisturn) | 1 | Rampardos ex |
-| 313 | no retreat cost when remaining hp is 30 or less | 1 | Rescue Board |
-| 314 | once per each player's turn trigger on a played-supporter condition | 1 | Team Rocket's Factory |
-| 315 | opponent can't attach energy from hand to defending pokémon next turn | 1 | Trevenant |
-| 316 | opponent can't play ace spec cards | 1 | Genesect |
-| 317 | opponent can't play pokémon that have an ability from hand, except a named group | 1 | Team Rocket's Arbok |
-| 318 | opponent can't play stadium cards | 1 | Copperajah |
-| 319 | opponent can't play stadium cards during their next turn | 1 | Chi-Yu |
-| 320 | opponent can't play supporter cards next turn | 1 | Scream Tail ex |
-| 321 | opponent coin flip when retreating to prevent retreat | 1 | Goodra |
-| 322 | opponent discards down to n cards in hand (hand-size amount) | 1 | Xerosic's Machinations |
-| 323 | opponent discards first then self | 1 | Hand Trimmer |
-| 324 | opponent flips 2 coins to attack next turn, attack fails on any tails | 1 | Octillery |
-| 325 | opponent flips a coin per benched pokémon | 1 | Team Rocket's Hypno |
-| 326 | opponent flips a coin when the defending pokémon tries to attack; tails stops the attack | 1 | Hippopotas |
-| 327 | opponent flips coin when playing trainer; tails discards it | 1 | Seismitoad |
-| 328 | opponent guesses a hidden card's hp | 1 | Tyme |
-| 329 | opponent takes no prize cards when this pokémon is knocked out by an attack from their pokémon ex | 1 | Shedinja |
-| 330 | optional discard in the middle of an attack for extra damage | 1 | Metagross |
-| 331 | optional extra damage paired with shuffling this pokémon and attached cards into deck | 1 | Poliwrath |
-| 332 | optional extra damage with conditional attack drawback | 1 | Copperajah |
-| 333 | optionally make opponent shuffle deck | 1 | Inkay |
-| 334 | optionally put all energy attached to this pokémon into hand for extra damage | 1 | Zarude |
-| 335 | optionally shuffle this pokémon and all attached cards into deck | 1 | Drifloon |
-| 336 | passive damage bonus for all your fighting pokémon's attacks (not only this pokémon) | 1 | Garganacl |
-| 337 | passive damage reduction only while this pokémon has full hp | 1 | Steelix |
-| 338 | passive prevent all damage and effects of attacks from opponent's tera pokémon | 1 | Milotic ex |
-| 339 | passive prevent all damage to this pokémon from opponent's pokémon ex | 1 | Crustle |
-| 340 | passive reduce damage of opponent's active pokémon that has a pokémon tool attached | 1 | Garbodor |
-| 341 | passive: boost damage of own future pokémon except a named pokémon | 1 | Iron Crown ex |
-| 342 | passive: can't attack unless opponent has a pokémon ex or pokémon v in play | 1 | Slaking ex |
-| 343 | passive: damage of this pokémon's attacks ignores effects on opponent's active pokémon | 1 | Walking Wake ex |
-| 344 | place counters on attacker when damaged during the opponent's next turn (even if knocked out) | 1 | Iron Boulder ex |
-| 345 | place damage counters on attacker when this pokémon is damaged next turn | 1 | Mega Slowbro ex |
-| 346 | place damage counters on opponent's benched pokémon until remaining hp is 100 | 1 | Palossand ex |
-| 347 | place damage counters on the attacking pokémon and discard only if counters placed | 1 | Tremendous Bomb |
-| 348 | place damage counters on the attacking pokémon when your active darkness pokémon is damaged by an attack (even if knocked out) | 1 | Spiritomb |
-| 349 | place damage counters until remaining hp equals a set value | 1 | Hisuian Zoroark |
-| 350 | place damage counters when opponent attaches energy from hand to the defending pokémon next turn | 1 | Pachirisu |
-| 351 | play 2 copies of a card at once | 1 | Transformation Tome |
-| 352 | play a supporter during the first turn when going first | 1 | Team Rocket's Proton |
-| 353 | play only if one of your team rocket's pokémon was knocked out last opponent turn (ko check limited to a named group) | 1 | Team Rocket's Archer |
-| 354 | play supporter during first turn when going first | 1 | Carmine |
-| 355 | pokémon is also another type while in play | 1 | Carbink |
-| 356 | pokémon with energy recover from existing special conditions | 1 | Festival Grounds |
-| 357 | prevent all damage and effects of attacks done to this pokemon only while on the bench | 1 | Pikachu |
-| 358 | prevent all damage and effects of attacks to benched pokémon | 1 | Rabsca |
-| 359 | prevent attack effects on other basic pokémon of a named group | 1 | Team Rocket's Articuno |
-| 360 | prevent damage and effects from attackers that have special energy attached | 1 | Carracosta |
-| 361 | prevent damage and effects next turn if the opponent's pokémon is knocked out by damage from this attack | 1 | Marshadow |
-| 362 | prevent damage and effects of attacks from opponent's ex on a chosen pokémon (shield on a chosen pokémon, limited by attacker) | 1 | Acerola's Mischief |
-| 363 | prevent damage counters being placed on benched pokémon by opponent's attack effects and abilities | 1 | Battle Cage |
-| 364 | prevent damage counters from being moved | 1 | Patrat |
-| 365 | prevent damage done by attacks only if it is a threshold or less | 1 | Metapod |
-| 366 | prevent damage from opponent's basic pokémon ex attacks (permanent) | 1 | Farigiraf ex |
-| 367 | prevent damage from pokémon ex to each of your future pokémon, ending if this pokémon leaves the active spot | 1 | Miraidon |
-| 368 | prevent damage of 200 or more from opponent's attacks | 1 | Drednaw |
-| 369 | prevent damage of n or less from attacks next turn | 1 | Roggenrola |
-| 370 | prevent damage to non-rule-box pokémon from opponent's ex and v attacks | 1 | Neutralization Zone |
-| 371 | prevent damage to own benched non-rule-box pokémon from opponent's attacks | 1 | Shaymin |
-| 372 | prevent damage to own pokémon from attackers with 2 or fewer energy attached | 1 | Bastiodon |
-| 373 | prevent defending pokémon from attacking next turn | 1 | Frosmoth |
-| 374 | prevent effects of item/supporter cards played by opponent on this pokémon | 1 | Cetitan ex |
-| 375 | prevent effects of opponent's item/supporter on this pokémon | 1 | Fraxure |
-| 376 | prevent effects of opponent's pokémon abilities on this pokémon | 1 | Mega Clefable ex |
-| 377 | prevent effects of opponent's supporter cards on own pokémon while active | 1 | Rhyperior |
-| 378 | prevent energy attachment from hand to a specific pokémon during opponent's next turn | 1 | Glimmora |
-| 379 | prevent evolving this turn | 1 | Strange Timepiece |
-| 380 | prevent healing of opponent's active pokémon | 1 | Yveltal |
-| 381 | prevent opponent from evolving pokémon next turn | 1 | Bronzong |
-| 382 | prevent opponent's pokémon and attached cards from being put into their hand | 1 | Milotic |
-| 383 | prevent opponent's pokémon from using a chosen attack next turn | 1 | Pangoro |
-| 384 | prevent pokémon with 2 or less energy attached from attacking during opponent's next turn | 1 | Walrein |
-| 385 | prevent retreat of all opponent pokémon with a special condition, including newly affected ones | 1 | Roxie's Performance |
-| 386 | put a card face down and reveal it later | 1 | Tyme |
-| 387 | put a card from the opponents hand onto the opponents bench (renders as your own bench; unverified) | 1 | Mandibuzz |
-| 388 | put attached energy into hand instead of discard on knock out | 1 | Huntail |
-| 389 | put cards from the opponent's deck onto the opponent's bench (render says your bench) | 1 | Sableye |
-| 390 | put damage counters on opponent's evolving pokémon | 1 | Team Rocket's Ampharos |
-| 391 | put damage counters on the attacking pokémon equal to damage done to this pokémon during opponent's next turn | 1 | Zamazenta |
-| 392 | put the other looked-at cards on the bottom of the deck after shuffling | 1 | Metang |
-| 393 | put this card face down in the active spot during setup | 1 | Cinderace |
-| 394 | put this card into deck | 1 | Ditto |
-| 395 | put this pokémon and all attached cards into the deck | 1 | Eldegoss |
-| 396 | put this pokémon into hand while discarding all attached cards | 1 | Team Rocket's Crobat ex |
-| 397 | quadruple damage counters | 1 | Spiritomb |
-| 398 | raise bench size limit | 1 | Area Zero Underdepths |
-| 399 | raise opponent's active evolution pokémon's retreat cost | 1 | Ariados |
-| 400 | raise retreat cost of both active pokémon (incl. opponent's) while holder is active | 1 | Gravity Gemstone |
-| 401 | random card from opponent's hand swapped with a prize card | 1 | Team Rocket's Bother-Bot |
-| 402 | re-flip coins for an attack | 1 | Backtrack Badge |
-| 403 | recover from one chosen special condition (cure only removes all) | 1 | Indeedee |
-| 404 | reduce active pokémon's retreat cost from the bench (passive affecting another pokémon) | 1 | Zoroark |
-| 405 | reduce an attack's energy cost | 1 | Sparkling Crystal |
-| 406 | reduce damage dealt by opponent's active pokémon | 1 | Pyroar |
-| 407 | reduce damage dealt by the defending pokémon's attacks next turn | 1 | Hop's Rookidee |
-| 408 | reduce damage done by opponent's active pokémon's attacks while this is active | 1 | Pikachu |
-| 409 | reduce damage of attacks by the defending pokemon next turn | 1 | Pawmi |
-| 410 | reduce damage of attacks by the defending pokémon next turn | 1 | Houndoom |
-| 411 | reduce damage of attacks used by the opponent's defending pokémon next turn | 1 | Buneary |
-| 412 | reduce damage of opponent's defending pokémon attacks next turn | 1 | Mega Pyroar ex |
-| 413 | reduce damage of the opponent's attacking pokémon next turn | 1 | Chikorita |
-| 414 | reduce prize cards taken on knock out | 1 | Lillie's Pearl |
-| 415 | reduce prize cards taken once per game | 1 | Legacy Energy |
-| 416 | reduce prize cards taken when own pokémon is knocked out | 1 | Mega Gengar ex |
-| 417 | remove a single chosen special condition | 1 | Lumiose Galette |
-| 418 | restrict attached-energy choice to basic energy cards only | 1 | Mega Venusaur ex |
-| 419 | restrict attached-energy selection to basic energy | 1 | Jolteon ex |
-| 420 | restrict to basic energy cards attached | 1 | Energy Switch |
-| 421 | return a benched pokémon and all attached cards to hand | 1 | Swoobat |
-| 422 | return a chosen pokémon and all attached cards to hand | 1 | Scoop Up Cyclone |
-| 423 | return energy from discard pile to pokémon after attack when discarded by its attack | 1 | Boomerang Energy |
-| 424 | reveal bottom cards of deck | 1 | Masquerain |
-| 425 | reveal the randomly chosen card from opponent's hand before shuffling it into their deck | 1 | Snorunt |
-| 426 | reveal the randomly chosen cards from opponent's hand before shuffling them into their deck | 1 | Ambipom |
-| 427 | reveal top cards of opponent's deck and use an attack found there as this attack | 1 | Team Rocket's Persian ex |
-| 428 | search constraint: cards of different types | 1 | Eevee |
-| 429 | search deck by 'steven's' pokémon tag | 1 | Steven's Baltoy |
-| 430 | search deck by stadium card type | 1 | Xerneas |
-| 431 | search deck for a card that evolves from this pokémon | 1 | Eevee |
-| 432 | search deck for a stadium card | 1 | Sawsbuck |
-| 433 | search for a stadium card (no stadium trainer filter) | 1 | Secret Box |
-| 434 | search for a stadium card (trainer type filter lacks stadium) | 1 | Hop's Silicobra |
-| 435 | search for basic energy of different types | 1 | Terapagos |
-| 436 | search for basic energy of different types only | 1 | Energy Search Pro |
-| 437 | search for pokémon matching the type of attached basic energy | 1 | Alcremie |
-| 438 | shuffle a benched pokémon and all attached cards into deck | 1 | Chimecho |
-| 439 | shuffle chosen pokémon and all attached cards into the deck | 1 | Sylveon ex |
-| 440 | shuffle opponent's benched pokémon and attached cards into deck | 1 | Illumise |
-| 441 | shuffle prize cards to deck bottom and redraw prize cards from deck top | 1 | Redeemable Ticket |
-| 442 | shuffle revealed pokémon back and discard the rest | 1 | Masquerain |
-| 443 | shuffle the other cards before putting them on the bottom of the deck | 1 | Grimsley's Move |
-| 444 | shuffle the other looked-at cards before putting them on the bottom of the deck | 1 | Mega Rayquaza ex |
-| 445 | shuffle this trainer into deck instead of discarding when community center is in play | 1 | Caretaker |
-| 446 | special energy attach restriction by pokémon name | 1 | Team Rocket's Energy |
-| 447 | special energy continuous modifier preventing attack effects on the attached pokémon | 1 | Rocky Fighting Energy |
-| 448 | special energy continuous modifier: cure and immunity to special conditions | 1 | Bubbly Water Energy |
-| 449 | special energy continuous modifier: damage boost for attached pokémon | 1 | Voltaic Lightning Energy |
-| 450 | special energy continuous modifier: no retreat cost | 1 | Magnetic Metal Energy |
-| 451 | special energy continuous modifier: prevent damage to attached pokémon while on bench | 1 | Shadowy Darkness Energy |
-| 452 | special energy passive preventing attack effects on attached pokémon | 1 | Mist Energy |
-| 453 | special energy providing 2 energy in any combination of two types | 1 | Team Rocket's Energy |
-| 454 | special energy providing energy of a type | 1 | Growing Grass Energy |
-| 455 | special energy providing every type and 2 energy on stage 2 pokémon | 1 | Neo Upper Energy |
-| 456 | special energy providing every type as 1 energy | 1 | Legacy Energy |
-| 457 | special energy returns to hand when discarded by attached pokémon's attack | 1 | Nitro Fire Energy |
-| 458 | special energy that provides every type of energy (1 at a time) when attached to a basic pokémon | 1 | Prism Energy |
-| 459 | special energy trigger when its pokémon is damaged by an attack (place damage counters on attacker) | 1 | Spiky Energy |
-| 460 | stadium activated by both players with deck search evolve | 1 | Grand Tree |
-| 461 | stadium effect during pokémon checkup | 1 | Perilous Jungle |
-| 462 | stadium leaving play trigger | 1 | Area Zero Underdepths |
-| 463 | stadium trigger: if a player played a supporter with a name containing x this turn | 1 | Team Rocket's Factory |
-| 464 | subtract an amount from damage (damage reduced per energy in opponent retreat cost) | 1 | Throh |
-| 465 | sum damage counters across several pokémon | 1 | Gigalith |
-| 466 | sum damage counters over several pokémon (benched rattata) | 1 | Raticate |
-| 467 | sum of damage counters across all benched pokémon of a named group | 1 | Cynthia's Spiritomb |
-| 468 | suppress abilities of rule box pokémon except future pokémon (no negated tag filter) | 1 | Iron Thorns ex |
-| 469 | suppress abilities on only the opponent's active pokémon (scope to active, with an exception by name) | 1 | Flutter Mane |
-| 470 | suppress abilities only of benched pokémon | 1 | Gastrodon |
-| 471 | suppress abilities that require the pokémon to knock out itself | 1 | Golduck |
-| 472 | survive a knock out from attack damage on a coin flip with 10 hp remaining | 1 | Mega Hawlucha ex |
-| 473 | survive knock out on a coin flip heads (remaining hp 10) | 1 | Annihilape |
-| 474 | swap a pokémon in play with one from discard pile keeping attached cards and effects | 1 | Transformation Tome |
-| 475 | swap pokémon in play with one from discard pile keeping attached cards, counters and conditions | 1 | Ogre's Mask |
-| 476 | swap this pokémon for one from deck keeping attached cards, counters and conditions | 1 | Palafin |
-| 477 | swap this pokémon with a pokémon from deck keeping attached cards, damage, conditions and effects | 1 | Ditto |
-| 478 | switch opponent's active pokémon to the bench with the opponent choosing the replacement | 1 | Yanma |
-| 479 | switch out opponent's active pokémon with the opponent choosing the replacement | 1 | Repel |
-| 480 | take 1 more prize card on knocking out opponent's active on a coin flip | 1 | Togekiss |
-| 481 | take 1 more prize card when ko by a tera pokémon's attack this turn | 1 | Briar |
-| 482 | take extra prize card when ko by this attack | 1 | Unown |
-| 483 | take extra prize card when opponent's basic pokémon is knocked out by this pokémon's attack | 1 | Hydreigon ex |
-| 484 | take extra prize cards if the defending pokémon is knocked out next turn | 1 | Ribombee |
-| 485 | take extra prize cards when the opponent's active is knocked out by a named-pokémon attack this turn | 1 | Anthea & Concordia |
-| 486 | take fewer prize cards when knocked out | 1 | Munkidori ex |
-| 487 | take prize cards | 1 | Gholdengo |
-| 488 | takes less damage only from attacks by fire or water pokémon | 1 | Dewgong |
-| 489 | target the attacking pokémon from a damaged-by-attack trigger (counters on the attacker) | 1 | Orthworm ex |
-| 490 | this pokemon can not attack unless hand size is 10 or more | 1 | Mega Golurk ex |
-| 491 | this pokemon can't retreat during your next turn | 1 | Slakoth |
-| 492 | this pokémon can't retreat during your next turn | 1 | Skarmory |
-| 493 | this pokémon has no weakness during opponent's next turn | 1 | Archaludon ex |
-| 494 | this pokémon takes more damage from attacks next turn | 1 | Mabosstiff |
-| 495 | this pokémon's named attack has different base damage during your next turn | 1 | Watchog |
-| 496 | track ancient supporter played from hand this turn (discard 3 more cards) | 1 | Great Tusk |
-| 497 | track future supporter played from hand this turn | 1 | Iron Valiant |
-| 498 | trigger on being knocked out in the active spot (second trigger on the same ability) | 1 | Flygon |
-| 499 | trigger on damage threshold taken from attack | 1 | Tremendous Bomb |
-| 500 | trigger only when knocked out by attack damage while active | 1 | Miraidon |
-| 501 | trigger when a basic non-darkness pokémon is put onto the bench | 1 | Risky Ruins |
-| 502 | trigger when a named pokémon moves from bench to active spot | 1 | Latios |
-| 503 | trigger when an energy is attached to any of your pokémon (heal that pokémon) | 1 | Magearna |
-| 504 | trigger when another of your pokémon is knocked out | 1 | Huntail |
-| 505 | trigger when another of your wishiwashi or wishiwashi ex in the active spot is damaged | 1 | Wishiwashi |
-| 506 | trigger when opponent attaches energy | 1 | Gengar ex |
-| 507 | trigger when opponent evolves a pokémon from hand | 1 | Team Rocket's Ampharos |
-| 508 | trigger when opponent's active pokémon moves to the bench: new active becomes confused | 1 | Mismagius ex |
-| 509 | trigger when this pokémon is discarded from deck by opponent's effect | 1 | Ferrothorn |
-| 510 | turn a prize card face up | 1 | Cresselia |
-| 511 | turn prize card face up | 1 | Team Rocket's Bother-Bot |
-| 512 | type change while a specific tool is attached | 1 | Iron Treads |
-| 513 | until opponent's next turn, put damage counters on the attacker when this pokemon is damaged by an attack | 1 | Bouffalant |
-| 514 | use an attack of a benched pokémon as this attack | 1 | N's Zoroark ex |
-| 515 | use an attack twice when a stadium is in play | 1 | Seaking |
-| 516 | use an opponent's active pokémon's attack as this attack | 1 | Ethan's Sudowoodo |
-| 517 | use an opponent's active tera pokémon's attack as this attack | 1 | Team Rocket's Mimikyu |
-| 518 | use another card's attack as this attack | 1 | Slowking |
-| 519 | use attacks of benched pokémon | 1 | Mew ex |
-| 520 | use the effect of a discarded supporter as this attack's effect | 1 | Ninetales |
-| 521 | use the effect of a supporter card found in opponent's hand as this attack's effect | 1 | Mr. Mime |
-| 522 | when knocked out in active spot by attack damage, place damage counters on the attacking pokémon | 1 | Maractus |
-| 523 | while on the bench, prevent all damage and effects of attacks done to this pokémon | 1 | Misty's Magikarp |
-| 524 | win the game | 1 | N's Sigilyph |
-
-## Primitive backlog
-
-From the `missing` lists of 1901 drafted cards; ranked by cards waiting (meta weight comes later). Phrases are the drafter's, unmerged.
-
-| # | needs | cards | examples |
-|---|---|---|---|
-| 1 | discard from play at any time | 4 | Antique Jaw Fossil, Antique Sail Fossil, Antique Armor Fossil, Antique Skull Fossil |
-| 2 | ignore colorless energy in attack costs when named pokemon are in play | 4 | Thundurus, Enamorus, Landorus, Tornadus |
-| 3 | prevent all effects of opponent's pokémon attacks and abilities on this pokémon | 4 | Poltchageist, Sinistcha, Shuppet, Banette |
-| 4 | reveal bottom cards of own deck | 4 | Sizzlipede, Masquerain, Combee, Spinarak |
-| 5 | ability: use an attack twice / attack again after a knock out when a named stadium is in play | 3 | Dipplin, Goldeen, Swirlix |
-| 6 | count own pokémon in play that have a named attack | 3 | Tympole, Palpitoad, Seismitoad |
-| 7 | count pokémon with a given ability in discard pile | 3 | Sinistcha, Spiritomb, Dhelmise |
-| 8 | count revealed pokemon by attack name | 3 | Sizzlipede, Masquerain, Combee |
-| 9 | discard this card from play at any time | 3 | Antique Cover Fossil, Antique Root Fossil, Antique Plume Fossil |
-| 10 | evolve from deck | 3 | Pidove, Team Rocket's Pupitar, Duosion |
-| 11 | play an item card as a basic pokémon | 3 | Antique Cover Fossil, Antique Root Fossil, Antique Plume Fossil |
-| 12 | shuffle this pokémon and all attached cards into deck | 3 | Dudunsparce, Abra, Primarina |
-| 13 | ability usable from hand to put this pokémon onto the bench | 2 | Klinklang, Talonflame ex |
-| 14 | attack copies another attack | 2 | Clefable, Thievul |
-| 15 | card can't be put into hand or deck from discard pile | 2 | Neutralization Zone, Poké Vital A |
-| 16 | change number of poison damage counters at pokémon checkup | 2 | Mega Dragalge ex, Ariados |
-| 17 | change number of poison damage counters during pokémon checkup | 2 | Pecharunt, Team Rocket's Nidoking ex |
-| 18 | check for a named special energy (team rocket's energy) attached to this pokémon | 2 | Team Rocket's Articuno, Team Rocket's Zapdos |
-| 19 | condition: played a named supporter from hand this turn | 2 | Crobat, Hippowdon |
-| 20 | defending pokémon's attack fails on tails during opponent's next turn | 2 | Sandygast, Palossand |
-| 21 | evolve during the first turn or the turn it was played, conditional on a named pokémon in play | 2 | Karrablast, Shelmet |
-| 22 | item played as a basic pokémon | 2 | Antique Jaw Fossil, Antique Sail Fossil |
-| 23 | knock out a pokémon directly | 2 | Haxorus, Mega Darkrai ex |
-| 24 | knock out this pokémon as an ability cost | 2 | Dusclops, Dusknoir |
-| 25 | lose all abilities that require the pokémon to be knocked out | 2 | Psyduck, Golduck |
-| 26 | next-turn damage boost for a specific attack | 2 | Lucario ex, Pecharunt |
-| 27 | play item card as a pokémon | 2 | Antique Armor Fossil, Antique Skull Fossil |
-| 28 | play only if going second and during your first turn | 2 | Call Bell, Chill Teaser Toy |
-| 29 | put damage counters until remaining hp is a set value | 2 | Scolipede, Medicham ex |
-| 30 | shuffle a chosen pokémon and all attached cards into the deck | 2 | Sylveon, Shiftry |
-| 31 | shuffle the other looked-at cards before putting them on the bottom of the deck | 2 | Delibird, Mega Rayquaza ex |
-| 32 | shuffle this pokémon and all attached cards into the deck | 2 | Gholdengo, Lokix |
-| 33 | suppress abilities that require the pokémon to knock out itself | 2 | Psyduck, Golduck |
-| 34 | take a prize card | 2 | Umbreon ex, Lt. Surge's Bargain |
-| 35 | trigger when opponent's active pokémon moves to the bench | 2 | Magcargo, Team Rocket's Dugtrio |
-| 36 | trigger when this pokémon moves from active spot to bench | 2 | Palafin, Clawitzer |
-| 37 | +hp aura for all your pokémon in play (non-stacking) | 1 | Ludicolo |
-| 38 | ability boosting damage of all your hop's pokémon (non-stacking) | 1 | Hop's Snorlax |
-| 39 | ability condition on remaining hp | 1 | Pidove |
-| 40 | ability condition: played a specific named card from hand this turn | 1 | Heliolisk |
-| 41 | ability damage boost for all your pokémon of a named group (cynthia's), not just the holder | 1 | Cynthia's Roserade |
-| 42 | ability that works only while this pokémon is on the bench | 1 | Gastrodon |
-| 43 | ability trigger when moving from bench to active spot | 1 | Cobalion ex |
-| 44 | ability trigger when this pokémon moves from bench to active spot | 1 | Yanmega ex |
-| 45 | ability usable only during your first turn | 1 | Fan Rotom |
-| 46 | ability: active pokémon can evolve during first turn or the turn it was played | 1 | Eevee |
-| 47 | ability: bonus damage if this pokémon has 2 or more damage counters (damage threshold check) | 1 | Annihilape |
-| 48 | ability: boost damage of your other evolution fire pokémon's attacks (ability modifiers only affect own pokémon) | 1 | Victini |
-| 49 | ability: can't attack unless you have 4 or more team rocket's pokémon in play | 1 | Team Rocket's Mewtwo ex |
-| 50 | ability: prevent all damage and effects of attacks done to this pokémon while on bench | 1 | Poltchageist |
-| 51 | ability: this pokémon can attack during first turn when going first | 1 | Meloetta ex |
-| 52 | ability: this pokémon is also grass and fire type | 1 | Scovillain ex |
-| 53 | ability: while on the bench, your pokémon of a named group take less damage (non-stacking) | 1 | Steven's Carbink |
-| 54 | allow evolving on the turn a pokémon was played | 1 | Forest of Vitality |
-| 55 | allow pokémon with a name word to have 2 pokémon tools attached, discarding down to 1 if the ability goes away | 1 | Rotom ex |
-| 56 | alternative: shuffle the looked-at cards and put them on the bottom of the deck | 1 | Deduction Kit |
-| 57 | apply a special condition to the attacking pokémon from a tool | 1 | Team Rocket's Hypnotizer |
-| 58 | apply weakness as x3 for both active pokemon when a named pokemon is in play | 1 | Illumise |
-| 59 | ask opponent a yes/no choice | 1 | Lt. Surge's Bargain |
-| 60 | attach found energy to tera pokémon in any distribution | 1 | Terapagos |
-| 61 | attach searched energy cards to pokémon of choice individually (any way you like) | 1 | Cherrim |
-| 62 | attach several cards in any distribution among own pokémon | 1 | Joltik |
-| 63 | attach to a pokémon from search in one step with different types constraint | 1 | Crispin |
-| 64 | attached-energy filter restricted to basic energy | 1 | Iono's Kilowattrel |
-| 65 | attack again after knock out | 1 | Seaking |
-| 66 | attack bonus when this pokémon has 2 or more energy of a type attached (threshold on energy count) | 1 | Abomasnow |
-| 67 | attack can't be used if a pokemon used it last turn | 1 | Giratina |
-| 68 | attack can't be used if used during your last turn | 1 | Sylveon ex |
-| 69 | attack can't be used next turn (specific attack lock) | 1 | Munkidori ex |
-| 70 | attack copies another attack (opponent's active pokémon's attack) | 1 | Zoroark |
-| 71 | attack cost reduction | 1 | Hop's Choice Band |
-| 72 | attack cost reduction conditional on opponent's discard pile | 1 | Kyurem |
-| 73 | attack cost reduction conditional on this pokémon having damage counters | 1 | Grapploct |
-| 74 | attack cost reduction modifier conditional on prize cards | 1 | Counter Gain |
-| 75 | attack cost reduction per named card in discard pile | 1 | Veluza |
-| 76 | attack cost reduction per named card in discard pile (kofu) | 1 | Crabominable |
-| 77 | attack cost reduction per opponent's benched pokémon | 1 | Incineroar ex |
-| 78 | attack cost reduction per prize card taken | 1 | Bloodmoon Ursaluna ex |
-| 79 | attack cost reduction per prize taken | 1 | Bloodmoon Ursaluna ex |
-| 80 | attack cost reduction when this pokémon has damage counters | 1 | Crawdaunt |
-| 81 | attack cost reduction while a tera pokémon is in play | 1 | Azumarill |
-| 82 | attack damage bonus scaling with prize cards taken (30 per prize) | 1 | Kingambit |
-| 83 | attack damage bonus vs opponent's active evolution pokémon for all own pokémon | 1 | Carracosta |
-| 84 | attack lockout until this pokémon leaves the active spot | 1 | Gouging Fire ex |
-| 85 | attack usable only if going second during first turn | 1 | Illumise |
-| 86 | attack usable only if this pokémon used a specific attack last turn | 1 | Miltank |
-| 87 | attack usable only when going second, only during first turn | 1 | Scream Tail ex |
-| 88 | attacks by this pokémon do 120 more damage during your next turn | 1 | Donphan |
-| 89 | auto-discard when attached to a non-matching pokémon | 1 | Team Rocket's Energy |
-| 90 | basic energy provides extra energy | 1 | Meganium |
-| 91 | basic energy provides extra energy (energy provides more than one) | 1 | Meganium |
-| 92 | bench pokémon reduces active pokémon's retreat cost | 1 | Toedscruel |
-| 93 | bonus damage equal to damage this pokemon took in opponent's last turn | 1 | Mega Heracross ex |
-| 94 | bonus damage if a stadium with a word in its name is in play | 1 | Groudon |
-| 95 | bonus damage if an ethan's pokémon was knocked out by attack damage last turn (ko check limited to a named group) | 1 | Ethan's Pinsir |
-| 96 | bonus damage if this pokemon was healed this turn | 1 | Vileplume |
-| 97 | bonus effect only if the attack knocks out the opponent pokemon (prevent damage and effects next turn) | 1 | Golisopod |
-| 98 | bonus if this pokémon used a specific attack last turn | 1 | Weezing |
-| 99 | boost attack damage of all your pokémon (not just this one) | 1 | Serperior ex |
-| 100 | branch on whether a "you may" choice was accepted (damage bonus only if the energy was shuffled) | 1 | Dialga |
-| 101 | can be put into play only via another card's ability | 1 | Palafin ex |
-| 102 | can only be played by discarding a prism tower in play (and same-turn exception) | 1 | Ange Floette |
-| 103 | can't attack unless 4 or more named pokémon in play | 1 | Team Rocket's Mewtwo ex |
-| 104 | can't use ability during first turn | 1 | Phantump |
-| 105 | can't use attack during first turn if you go second | 1 | Terapagos ex |
-| 106 | can't use this card during the first turn | 1 | Grimsley's Move |
-| 107 | card filter for stadium cards | 1 | Colress's Tenacity |
-| 108 | chained stage 2 evolve from deck | 1 | Grand Tree |
-| 109 | change defending pokémon's weakness type until end of your next turn | 1 | Oranguru |
-| 110 | change the defending pokemon weakness type until end of next turn | 1 | Pikachu |
-| 111 | change the number of damage counters a special condition places (8 instead of 3 for confusion) | 1 | Lanturn |
-| 112 | check a specific named special energy (voltaic lightning energy) attached to this pokémon | 1 | Vikavolt |
-| 113 | check a stadium by a word in its name | 1 | Kyogre |
-| 114 | check for a named special energy attached to pokémon | 1 | Zarude |
-| 115 | check opponent active pokémon's resistance type | 1 | Boldore |
-| 116 | check that active pokémon has a named ability | 1 | Thwackey |
-| 117 | check that the knockout was caused by damage from an attack | 1 | Umbreon |
-| 118 | check this pokémon has special energy attached | 1 | Ferrothorn |
-| 119 | check whether energy was attached to the active pokémon in this way (then poison it) | 1 | Janine's Secret Art |
-| 120 | check whether this pokémon used a specific attack during your last turn | 1 | Falinks |
-| 121 | check whether this pokémon was healed this turn | 1 | Maractus |
-| 122 | choose 1 of 2 modes | 1 | Kieran |
-| 123 | choose a pokémon other than the source one as destination | 1 | Mega Venusaur ex |
-| 124 | choose a special condition to apply after a coin flip | 1 | Grafaiai |
-| 125 | choose benched pokémon and shuffle the rest with attached cards into deck | 1 | Shiftry |
-| 126 | choose between discarding an attached card or the stadium in play | 1 | Blowtorch |
-| 127 | choose cards of different types | 1 | Crispin |
-| 128 | choose energy from your other pokémon (excluding this pokémon) | 1 | Azumarill ex |
-| 129 | choose one of several special conditions to apply (selective slime ability) | 1 | Cradily |
-| 130 | choose one of the opponent's active pokémon's attacks and block it next turn | 1 | Klefki |
-| 131 | choose one of the opponent's active pokémon's attacks and prevent that attack next turn | 1 | Team Rocket's Murkrow |
-| 132 | choose only basic energy attached to a pokémon (attached-energy source can't filter basic vs special) | 1 | Tornadus |
-| 133 | choose only basic energy attached to this pokemon | 1 | Electivire |
-| 134 | choose only basic energy cards attached to pokémon (attached-energy source lacks a basic filter) | 1 | Raging Bolt ex |
-| 135 | choose up to 2 pokémon tools attached to pokémon of either player and discard them | 1 | Tool Scrapper |
-| 136 | compare a guess to a card's hp | 1 | Tyme |
-| 137 | compare energy counts between two pokémon | 1 | Medicham |
-| 138 | compare hand size with opponent's | 1 | Gothitelle |
-| 139 | compare hand size with opponent's hand size | 1 | Iron Boulder |
-| 140 | compare hand sizes for equality | 1 | Gothitelle |
-| 141 | compare hand sizes of both players for a passive damage bonus | 1 | Ampharos |
-| 142 | compare number of attached energy with opponent's active pokémon | 1 | Swalot |
-| 143 | compare own prize cards remaining to opponent's | 1 | Tapu Koko |
-| 144 | compare own prize cards remaining with opponent's | 1 | Hawlucha |
-| 145 | compare the count of energy in play against a threshold | 1 | Entei |
-| 146 | compare the retreat cost of a pokémon to a number (at least 2) | 1 | Talonflame |
-| 147 | compare total energy in play (3 or more) | 1 | Sandy Shocks |
-| 148 | compare types of own pokémon in play with opponent's pokémon in play | 1 | Enamorus |
-| 149 | condition comparing energy count in play to a threshold | 1 | Absol |
-| 150 | condition comparing energy count on this pokemon vs opponent's active | 1 | Flamigo ex |
-| 151 | condition comparing own hand size with opponent hand size | 1 | Ampharos |
-| 152 | condition comparing own prize cards remaining to the opponent's | 1 | Rosa's Encouragement |
-| 153 | condition comparing total water energy count in play (at least 4) | 1 | Suicune |
-| 154 | condition on a stadium with a given word in its name being in play | 1 | Kyogre |
-| 155 | condition on exact retreat cost of the holder | 1 | Heavy Baton |
-| 156 | condition on having pokémon with specific names in play | 1 | Enamorus |
-| 157 | condition on this pokémon's remaining hp | 1 | Weavile |
-| 158 | condition that a specific supporter (emma) was played this turn | 1 | Espurr |
-| 159 | condition: a hop's pokémon knocked out by damage from an attack (name filter on ko'd pokémon) | 1 | Hop's Trevenant |
-| 160 | condition: another ancient pokémon of yours used an attack during your last turn | 1 | Koraidon |
-| 161 | condition: at least n energy of a type in play (count threshold) | 1 | Raikou |
-| 162 | condition: attached pokémon has weakness to opponent's active pokémon's type | 1 | Adversity Policy |
-| 163 | condition: benched pokemon have a specific named energy (shadowy darkness energy) attached | 1 | Zarude |
-| 164 | condition: knocked out specifically by damage from an attack | 1 | Iron Leaves |
-| 165 | condition: only if any damage was healed | 1 | Celebratory Fanfare |
-| 166 | condition: opponent's active pokémon has no retreat cost | 1 | Carnivine |
-| 167 | condition: played a named supporter this turn; attack does nothing unless condition | 1 | Malamar |
-| 168 | condition: played a supporter from hand this turn | 1 | Community Center |
-| 169 | condition: played a supporter with a given word in its name this turn | 1 | Team Rocket's Kangaskhan ex |
-| 170 | condition: pokémon affected by any special condition (abyss eye) | 1 | Mega Darkrai ex |
-| 171 | condition: this pokémon has any special energy attached | 1 | Stoutland |
-| 172 | condition: this pokemon has n or more damage counters | 1 | Chi-Yu |
-| 173 | condition: this pokémon used a specific attack last turn | 1 | Togedemaru ex |
-| 174 | condition: this pokémon was healed this turn | 1 | Lurantis ex |
-| 175 | conditional +hp bonus depending on attached energy | 1 | Okidogi |
-| 176 | conditional damage reduction while this pokémon has energy attached | 1 | Regirock |
-| 177 | conditional hp bonus based on attached energy count | 1 | Alolan Exeggutor |
-| 178 | conditional hp bonus while special energy attached | 1 | Tyrantrum |
-| 179 | confused pokémon keep confusion when evolving or devolving | 1 | Dizzying Valley |
-| 180 | count different pokémon types among revealed cards | 1 | Kecleon |
-| 181 | count distinct basic energy types attached | 1 | Sylveon ex |
-| 182 | count energy attached to all of your pokémon with a given name (iono's pokémon) | 1 | Iono's Voltorb |
-| 183 | count energy in opponent's active pokémon's retreat cost | 1 | Grimmsnarl |
-| 184 | count only basic energy attached to a pokémon | 1 | Palkia |
-| 185 | count own pokémon in play that have a specific attack | 1 | Wigglytuff |
-| 186 | count pokémon in discard pile by attack name | 1 | Dartrix |
-| 187 | count pokémon in discard pile that have a named ability | 1 | Dhelmise |
-| 188 | count pokémon with a given attack | 1 | Spinarak |
-| 189 | count prize cards taken during opponent's last turn | 1 | Okidogi |
-| 190 | count revealed pokémon that have a named attack | 1 | Masquerain |
-| 191 | count total damage counters on all opponent's pokémon | 1 | Trevenant |
-| 192 | damage boost against pokémon v (only ex supported) | 1 | Kieran |
-| 193 | damage boost conditional on opponent's active having an ability | 1 | Galvantula |
-| 194 | damage boost for all your hop's pokémon (name filter, non-stacking) | 1 | Hop's Snorlax |
-| 195 | damage boost for all your pokémon of given types (ability affecting other pokémon) | 1 | Lilligant |
-| 196 | damage boost for this pokémon during my next turn | 1 | Komala |
-| 197 | damage boost lasting through your next turn | 1 | Kilowattrel |
-| 198 | damage boost limited to attacks by pokémon of a given type | 1 | Premium Power Pro |
-| 199 | damage boost limited to attacks of this pokémon only (boost applies to all own pokémon) | 1 | Feraligatr |
-| 200 | damage boost limited to pokémon without a rule box | 1 | Gladion's Final Battle |
-| 201 | damage equal to damage taken during opponent's last turn | 1 | Lycanroc |
-| 202 | damage per damage counter on all of opponent's pokémon | 1 | Azelf |
-| 203 | damage per tails (bench count minus heads) | 1 | Team Rocket's Hypno |
-| 204 | damage reduction for all own pokémon of a type next turn, including new ones | 1 | Iron Defender |
-| 205 | damage reduction for all own pokémon with a given energy attached (passive affecting other pokémon) | 1 | Aurorus |
-| 206 | damage reduction for all own pokémon with metal energy attached | 1 | Klinklang |
-| 207 | damage reduction on all own pokemon next turn, including new ones | 1 | Jasmine's Gaze |
-| 208 | damage reduction on own basic colorless pokémon conditional on another named pokémon in play | 1 | Bouffalant |
-| 209 | damage reduction only against attackers of given types | 1 | Thick Scale |
-| 210 | damage reduction only for a pokémon of a given type | 1 | Thick Scale |
-| 211 | damagewithoutbench | 1 | Druddigon |
-| 212 | defending pokémon must flip a coin to attack next turn, tails = attack doesn't happen | 1 | Sandslash |
-| 213 | defending pokémon takes extra damage from attacks during my next turn | 1 | Stunfisk |
-| 214 | delayed damage counters at end of opponent's next turn | 1 | Glaceon |
-| 215 | delayed effect: discard defending pokémon at end of opponent's next turn | 1 | Jynx |
-| 216 | delayed knock out of the defending pokémon at end of opponent's next turn | 1 | Pinsir |
-| 217 | destination must differ from the source pokémon | 1 | Energy Switch |
-| 218 | devolve a pokémon returning evolution cards to hand | 1 | Strange Timepiece |
-| 219 | devolve opponent's evolved pokémon, shuffling the evolution card into deck | 1 | Espeon ex |
-| 220 | devolve opponent's pokémon to hand | 1 | Archeops |
-| 221 | devolve opponent's pokémon, putting its highest stage card into their hand | 1 | Espathra |
-| 222 | devolve opponent's pokémon, returning highest evolution card to hand | 1 | Claydol |
-| 223 | devolve pokémon / put highest stage evolution card into hand | 1 | Espeon |
-| 224 | discard a named special energy (team rocket's energy) from this pokémon as a cost | 1 | Team Rocket's Moltres ex |
-| 225 | discard a variable number of top cards of opponent's deck | 1 | Tyrantrum |
-| 226 | discard all cards from this pokémon and put it on top of your deck | 1 | Misty's Psyduck |
-| 227 | discard energy for each tails (tails count / subtraction from coin results) | 1 | Heatmor |
-| 228 | discard from hand down to exactly n cards | 1 | Hand Trimmer |
-| 229 | discard the bottom card of your deck | 1 | Misty's Psyduck |
-| 230 | discard the defending pokémon and all attached cards at the end of the opponent's next turn | 1 | Team Rocket's Grimer |
-| 231 | discard the opponent's active pokémon and all attached cards (not a knock out) | 1 | Team Rocket's Moltres ex |
-| 232 | discard the top n cards of the opponent's deck with n variable | 1 | Tyrantrum |
-| 233 | discard this energy at end of turn | 1 | Ignition Energy |
-| 234 | discard this pokémon and all attached cards | 1 | Revavroom ex |
-| 235 | discard top card of deck | 1 | Slowking |
-| 236 | discard top card of each player's deck and count energy cards discarded | 1 | Magcargo ex |
-| 237 | discard top cards of the opponent's deck | 1 | Hippowdon |
-| 238 | discard top n cards of opponent's deck with n from a coin-flip count | 1 | Team Rocket's Diglett |
-| 239 | draw cards from the bottom of the deck | 1 | Rabsca ex |
-| 240 | draw until 8 if all your pokémon in play are of a named group (team rocket's) | 1 | Team Rocket's Ariana |
-| 241 | draw until hand size equals a count of pokémon in play | 1 | Mystery Garden |
-| 242 | during your next turn, all your pokémon can't attack | 1 | Electivire |
-| 243 | each player attaches basic energy from hand to pokémon in any way, opponent first | 1 | Delibird |
-| 244 | end opponent's turn if they attach energy to the defending pokémon | 1 | Hypno |
-| 245 | end the player's turn after healing | 1 | Celebratory Fanfare |
-| 246 | end the player's turn after using a stadium effect | 1 | Lumiose City |
-| 247 | end the turn | 1 | Misty's Vitality |
-| 248 | end your turn | 1 | Boxed Order |
-| 249 | end-of-turn delayed effect: discard hand if 5 or more cards | 1 | Amarys |
-| 250 | energy provides {c} or {c}{c}{c} depending on evolution pokémon | 1 | Ignition Energy |
-| 251 | evolve a basic pokémon with a stage 1 from deck | 1 | Grand Tree |
-| 252 | evolve a benched pokémon from deck | 1 | Vivillon |
-| 253 | evolve benched pokémon from deck | 1 | Reuniclus |
-| 254 | evolve during first turn or the turn it was played | 1 | Eevee |
-| 255 | evolve during first turn or turn played, conditional on opponent's active being ex | 1 | Luxio |
-| 256 | evolve from deck onto own pokemon that evolves from it | 1 | Salvatore |
-| 257 | evolve from deck, once for each benched pokémon | 1 | Reuniclus |
-| 258 | evolve into any eevee-evolution ex | 1 | Eevee ex |
-| 259 | evolve into any eevee-evolving ex from hand | 1 | Eevee ex |
-| 260 | evolve pokémon from deck onto chosen pokémon | 1 | Team Rocket's Nidorina |
-| 261 | evolve pokemon put into play this turn | 1 | Salvatore |
-| 262 | evolve this pokémon from deck | 1 | Dwebble |
-| 263 | evolve this pokémon from hand via an ability | 1 | Phantump |
-| 264 | evolve this pokémon from the deck | 1 | Sandshrew |
-| 265 | evolve this pokémon from the deck (outside rare candy) | 1 | Exeggcute |
-| 266 | evolve this pokémon with a card from deck | 1 | Misdreavus |
-| 267 | evolved pokémon can use attacks of their previous evolutions | 1 | Relicanth |
-| 268 | extra damage counters from poison during checkup | 1 | Crobat |
-| 269 | extra poison damage counters during checkup | 1 | Perilous Jungle |
-| 270 | filter attached energy to basic energy | 1 | Tornadus |
-| 271 | filter attacker is a mega evolution pokémon ex | 1 | Tremendous Bomb |
-| 272 | filter benched pokémon by remaining hp | 1 | Ledian |
-| 273 | filter by pokémon name matching opponent's pokémon in play | 1 | Love Ball |
-| 274 | filter for cards with no abilities | 1 | Salvatore |
-| 275 | filter pokémon by number of attached energy (3 or more) | 1 | Jumbo Ice Cream |
-| 276 | filter pokémon by remaining hp | 1 | Bianca's Devotion |
-| 277 | filter pokémon by resistance type | 1 | Fletchling |
-| 278 | filter pokémon that have any special energy attached | 1 | Mandibuzz |
-| 279 | filter stadium cards when searching | 1 | Celebi |
-| 280 | flip a coin to prevent damage done to this pokemon | 1 | Cinccino ex |
-| 281 | flip a coin to prevent damage done to this pokemon by attacks (ability) | 1 | Kecleon |
-| 282 | flip a coin to prevent damage when damaged by an attack (conditional on energy type attached) | 1 | Fezandipiti |
-| 283 | for each benched pokémon search deck for its evolution | 1 | Vivillon |
-| 284 | force discard down to bench limit | 1 | Area Zero Underdepths |
-| 285 | heal amount equal to damage dealt | 1 | Trevenant |
-| 286 | heal damage equal to damage dealt to the defending pokémon | 1 | Paras |
-| 287 | heal equal to damage dealt | 1 | Virizion |
-| 288 | heal equal to damage dealt to opponent's active pokémon | 1 | Iron Moth |
-| 289 | heal this pokémon by the amount of damage dealt | 1 | Volcarona |
-| 290 | hp bonus conditional on special energy attached | 1 | Tyrantrum |
-| 291 | hp bonus per energy attached to this pokémon | 1 | Conkeldurr |
-| 292 | hp bonus per prize card taken | 1 | Brambleghast |
-| 293 | hp bonus that depends on the number of energy attached to this pokémon | 1 | Alolan Exeggutor |
-| 294 | hp bonus to the attached pokémon conditional on its type | 1 | Growing Grass Energy |
-| 295 | ignore attack's energy cost when hand sizes are equal | 1 | Noivern |
-| 296 | ignore colorless energy in attack costs | 1 | Enamorus |
-| 297 | ignore colorless energy in attack costs conditionally | 1 | Decidueye ex |
-| 298 | ignore energy in attack cost while affected by a special condition | 1 | Conkeldurr |
-| 299 | increase attack cost of defending pokémon next turn | 1 | Rillaboom |
-| 300 | increase attack energy cost of tera pokémon | 1 | Nighttime Mine |
-| 301 | increase opponent's active pokémon retreat cost (passive ability) | 1 | Mega Chandelure ex |
-| 302 | increase retreat cost of defending pokémon next turn | 1 | Rillaboom |
-| 303 | knock out a chosen pokémon directly | 1 | Alolan Exeggutor ex |
-| 304 | knock out a pokémon directly if it has a special condition | 1 | Mega Darkrai ex |
-| 305 | knock out a pokémon outright | 1 | Team Rocket's Exeggutor |
-| 306 | knock out a pokémon with exactly 6 damage counters | 1 | Mega Absol ex |
-| 307 | knock out a pokémon with exactly n damage counters | 1 | Glaceon ex |
-| 308 | knock out both active pokémon (attack 1) | 1 | Annihilape |
-| 309 | knock out every opponent pokémon with remaining hp at or below a threshold | 1 | Yveltal ex |
-| 310 | knock out the attacking pokémon on flip when knocked out | 1 | Gengar ex |
-| 311 | knock out the defending pokémon | 1 | Iono's Electrode |
-| 312 | knock out the defending pokémon outright | 1 | Haxorus |
-| 313 | knock out the opponent's active pokémon directly | 1 | Hydrapple |
-| 314 | knock out the pokémon in play with the least hp remaining | 1 | Inteleon |
-| 315 | knock out the pokémon with the least hp remaining | 1 | Inteleon |
-| 316 | knock out this pokémon as an effect | 1 | Magneton |
-| 317 | knocked out pokémon goes to hand instead of discard pile | 1 | Gengar |
-| 318 | knocked out specifically by damage from an attack (cond only checks knocked out during opponent's last turn) | 1 | Krookodile |
-| 319 | lock only one specific attack (not all attacks) during next turn | 1 | Cinderace ex |
-| 320 | look at a face-down prize card | 1 | Team Rocket's Blipbug |
-| 321 | look at and reorder top cards of opponent's deck | 1 | Gothorita |
-| 322 | look at and reorder top of opponent's deck | 1 | Team Rocket's Dottler |
-| 323 | look at the bottom n cards of the deck | 1 | Dusk Ball |
-| 324 | look at top card of opponent's deck | 1 | Inkay |
-| 325 | look at top cards of deck and put them back in any order | 1 | Iron Valiant |
-| 326 | move a basic energy from one pokémon to another | 1 | Mega Venusaur ex |
-| 327 | move an energy from the opponent's active pokémon to a benched pokémon | 1 | Team Rocket's Zapdos |
-| 328 | move any amount of energy among your pokémon in any way | 1 | Delcatty |
-| 329 | move any amount of energy from benched pokémon to active pokémon | 1 | Latios |
-| 330 | move any number of damage counters among opponent's pokémon in any distribution | 1 | Alakazam |
-| 331 | move attached energy between pokémon | 1 | Tornadus |
-| 332 | move basic energy cards only (attached-energy filter for basic) | 1 | Miraidon |
-| 333 | move basic energy from knocked out pokémon to benched pokémon in any way | 1 | Heavy Baton |
-| 334 | move energy between opponent's pokémon | 1 | Gengar ex |
-| 335 | move energy between pokemon | 1 | Cobalion ex |
-| 336 | move energy from one of your pokémon to another | 1 | Scramble Switch |
-| 337 | move energy from one pokémon to another | 1 | Forretress |
-| 338 | move only a basic energy between own pokémon (no basic filter on attached energy) | 1 | Blissey ex |
-| 339 | move only basic energy of a type from a pokémon when knocked out (basic filter on attached energy) | 1 | Miraidon |
-| 340 | move opponent's attached energy to their hand | 1 | Chill Teaser Toy |
-| 341 | next-turn bonus damage for a specific attack | 1 | Metagross |
-| 342 | next-turn damage bonus for a specific attack | 1 | Meloetta ex |
-| 343 | next-turn damage boost for this pokémon's attacks (damageboost only thisturn) | 1 | Rampardos ex |
-| 344 | no retreat cost when remaining hp is 30 or less | 1 | Rescue Board |
-| 345 | once per each player's turn trigger on a played-supporter condition | 1 | Team Rocket's Factory |
-| 346 | opponent can't attach energy from hand to defending pokémon next turn | 1 | Trevenant |
-| 347 | opponent can't play ace spec cards | 1 | Genesect |
-| 348 | opponent can't play pokémon that have an ability from hand, except a named group | 1 | Team Rocket's Arbok |
-| 349 | opponent can't play stadium cards | 1 | Copperajah |
-| 350 | opponent can't play stadium cards during their next turn | 1 | Chi-Yu |
-| 351 | opponent can't play supporter cards next turn | 1 | Scream Tail ex |
-| 352 | opponent coin flip when retreating to prevent retreat | 1 | Goodra |
-| 353 | opponent discards down to n cards in hand (hand-size amount) | 1 | Xerosic's Machinations |
-| 354 | opponent discards first then self | 1 | Hand Trimmer |
-| 355 | opponent flips 2 coins to attack next turn, attack fails on any tails | 1 | Octillery |
-| 356 | opponent flips a coin per benched pokémon | 1 | Team Rocket's Hypno |
-| 357 | opponent flips a coin when the defending pokémon tries to attack; tails stops the attack | 1 | Hippopotas |
-| 358 | opponent flips coin when playing trainer; tails discards it | 1 | Seismitoad |
-| 359 | opponent guesses a hidden card's hp | 1 | Tyme |
-| 360 | opponent takes no prize cards when this pokémon is knocked out by an attack from their pokémon ex | 1 | Shedinja |
-| 361 | optional discard in the middle of an attack for extra damage | 1 | Metagross |
-| 362 | optional extra damage paired with shuffling this pokémon and attached cards into deck | 1 | Poliwrath |
-| 363 | optional extra damage with conditional attack drawback | 1 | Copperajah |
-| 364 | optionally make opponent shuffle deck | 1 | Inkay |
-| 365 | optionally put all energy attached to this pokémon into hand for extra damage | 1 | Zarude |
-| 366 | optionally shuffle this pokémon and all attached cards into deck | 1 | Drifloon |
-| 367 | passive damage bonus for all your fighting pokémon's attacks (not only this pokémon) | 1 | Garganacl |
-| 368 | passive damage reduction for all own pokémon | 1 | Bronzong |
-| 369 | passive damage reduction only while this pokémon has full hp | 1 | Steelix |
-| 370 | passive prevent all damage and effects of attacks from opponent's tera pokémon | 1 | Milotic ex |
-| 371 | passive prevent all damage from opponent's pokémon ex | 1 | Sylveon |
-| 372 | passive prevent all damage to this pokémon from opponent's pokémon ex | 1 | Crustle |
-| 373 | passive reduce damage of opponent's active pokémon that has a pokémon tool attached | 1 | Garbodor |
-| 374 | passive: boost damage of own future pokémon except a named pokémon | 1 | Iron Crown ex |
-| 375 | passive: can't attack unless opponent has a pokémon ex or pokémon v in play | 1 | Slaking ex |
-| 376 | passive: damage of this pokémon's attacks ignores effects on opponent's active pokémon | 1 | Walking Wake ex |
-| 377 | place counters on attacker when damaged during the opponent's next turn (even if knocked out) | 1 | Iron Boulder ex |
-| 378 | place damage counters on attacker when this pokémon is damaged next turn | 1 | Mega Slowbro ex |
-| 379 | place damage counters on opponent's benched pokémon until remaining hp is 100 | 1 | Palossand ex |
-| 380 | place damage counters on the attacking pokémon and discard only if counters placed | 1 | Tremendous Bomb |
-| 381 | place damage counters on the attacking pokémon when your active darkness pokémon is damaged by an attack (even if knocked out) | 1 | Spiritomb |
-| 382 | place damage counters until remaining hp equals a set value | 1 | Hisuian Zoroark |
-| 383 | place damage counters when opponent attaches energy from hand to the defending pokémon next turn | 1 | Pachirisu |
-| 384 | play 2 copies of a card at once | 1 | Transformation Tome |
-| 385 | play a supporter during the first turn when going first | 1 | Team Rocket's Proton |
-| 386 | play only if one of your team rocket's pokémon was knocked out last opponent turn (ko check limited to a named group) | 1 | Team Rocket's Archer |
-| 387 | play supporter during first turn when going first | 1 | Carmine |
-| 388 | poison puts extra damage counters during checkup | 1 | Team Rocket's Nidoking ex |
-| 389 | pokémon is also another type while in play | 1 | Carbink |
-| 390 | pokémon with energy recover from existing special conditions | 1 | Festival Grounds |
-| 391 | prevent all damage and effects of attacks done to this pokemon only while on the bench | 1 | Pikachu |
-| 392 | prevent all damage and effects of attacks to benched pokémon | 1 | Rabsca |
-| 393 | prevent attack effects on other basic pokémon of a named group | 1 | Team Rocket's Articuno |
-| 394 | prevent damage and effects from attackers that have special energy attached | 1 | Carracosta |
-| 395 | prevent damage and effects next turn if the opponent's pokémon is knocked out by damage from this attack | 1 | Marshadow |
-| 396 | prevent damage and effects of attacks from opponent's ex on a chosen pokémon (shield on a chosen pokémon, limited by attacker) | 1 | Acerola's Mischief |
-| 397 | prevent damage counters being placed on benched pokémon by opponent's attack effects and abilities | 1 | Battle Cage |
-| 398 | prevent damage counters from being moved | 1 | Patrat |
-| 399 | prevent damage done by attacks only if it is a threshold or less | 1 | Metapod |
-| 400 | prevent damage from attackers with 2 or less energy while on bench | 1 | Bastiodon |
-| 401 | prevent damage from opponent's basic pokémon ex attacks (permanent) | 1 | Farigiraf ex |
-| 402 | prevent damage from pokémon ex to each of your future pokémon, ending if this pokémon leaves the active spot | 1 | Miraidon |
-| 403 | prevent damage of 200 or more from opponent's attacks | 1 | Drednaw |
-| 404 | prevent damage of n or less from attacks next turn | 1 | Roggenrola |
-| 405 | prevent damage to non-rule-box pokémon from opponent's ex and v attacks | 1 | Neutralization Zone |
-| 406 | prevent damage to own benched non-rule-box pokémon from opponent's attacks | 1 | Shaymin |
-| 407 | prevent damage to own pokémon from attackers with 2 or fewer energy attached | 1 | Bastiodon |
-| 408 | prevent defending pokémon from attacking next turn | 1 | Frosmoth |
-| 409 | prevent effects of item/supporter cards played by opponent on this pokémon | 1 | Cetitan ex |
-| 410 | prevent effects of opponent's item/supporter on this pokémon | 1 | Fraxure |
-| 411 | prevent effects of opponent's pokémon abilities on this pokémon | 1 | Mega Clefable ex |
-| 412 | prevent effects of opponent's supporter cards on own pokémon while active | 1 | Rhyperior |
-| 413 | prevent energy attachment from hand to a specific pokémon during opponent's next turn | 1 | Glimmora |
-| 414 | prevent evolving this turn | 1 | Strange Timepiece |
-| 415 | prevent healing of opponent's active pokémon | 1 | Yveltal |
-| 416 | prevent opponent from evolving pokémon next turn | 1 | Bronzong |
-| 417 | prevent opponent's pokémon and attached cards from being put into their hand | 1 | Milotic |
-| 418 | prevent opponent's pokémon from using a chosen attack next turn | 1 | Pangoro |
-| 419 | prevent pokémon with 2 or less energy attached from attacking during opponent's next turn | 1 | Walrein |
-| 420 | prevent retreat of all opponent pokémon with a special condition, including newly affected ones | 1 | Roxie's Performance |
-| 421 | put a card face down and reveal it later | 1 | Tyme |
-| 422 | put a card from the opponents hand onto the opponents bench (renders as your own bench; unverified) | 1 | Mandibuzz |
-| 423 | put attached energy into hand instead of discard on knock out | 1 | Huntail |
-| 424 | put cards from the opponent's deck onto the opponent's bench (render says your bench) | 1 | Sableye |
-| 425 | put damage counters on opponent's evolving pokémon | 1 | Team Rocket's Ampharos |
-| 426 | put damage counters on the attacking pokémon equal to damage done to this pokémon during opponent's next turn | 1 | Zamazenta |
-| 427 | put damage counters on the defending pokémon at end of opponent's next turn | 1 | Glaceon |
-| 428 | put the other looked-at cards on the bottom of the deck after shuffling | 1 | Metang |
-| 429 | put this card face down in the active spot during setup | 1 | Cinderace |
-| 430 | put this card into deck | 1 | Ditto |
-| 431 | put this pokémon and all attached cards into the deck | 1 | Eldegoss |
-| 432 | put this pokémon into hand while discarding all attached cards | 1 | Team Rocket's Crobat ex |
-| 433 | quadruple damage counters | 1 | Spiritomb |
-| 434 | raise bench size limit | 1 | Area Zero Underdepths |
-| 435 | raise opponent's active evolution pokémon's retreat cost | 1 | Ariados |
-| 436 | raise retreat cost of both active pokémon (incl. opponent's) while holder is active | 1 | Gravity Gemstone |
-| 437 | random card from opponent's hand swapped with a prize card | 1 | Team Rocket's Bother-Bot |
-| 438 | re-flip coins for an attack | 1 | Backtrack Badge |
-| 439 | recover from one chosen special condition (cure only removes all) | 1 | Indeedee |
-| 440 | reduce active pokémon's retreat cost from the bench (passive affecting another pokémon) | 1 | Zoroark |
-| 441 | reduce an attack's energy cost | 1 | Sparkling Crystal |
-| 442 | reduce damage dealt by opponent's active pokémon | 1 | Pyroar |
-| 443 | reduce damage dealt by the defending pokémon's attacks next turn | 1 | Hop's Rookidee |
-| 444 | reduce damage done by opponent's active pokémon's attacks while this is active | 1 | Pikachu |
-| 445 | reduce damage of attacks by the defending pokemon next turn | 1 | Pawmi |
-| 446 | reduce damage of attacks by the defending pokémon next turn | 1 | Houndoom |
-| 447 | reduce damage of attacks used by the opponent's defending pokémon next turn | 1 | Buneary |
-| 448 | reduce damage of defending pokémon attacks next turn | 1 | Nidoran♀ |
-| 449 | reduce damage of opponent's defending pokémon attacks next turn | 1 | Mega Pyroar ex |
-| 450 | reduce damage of the opponent's attacking pokémon next turn | 1 | Chikorita |
-| 451 | reduce prize cards taken on knock out | 1 | Lillie's Pearl |
-| 452 | reduce prize cards taken once per game | 1 | Legacy Energy |
-| 453 | reduce prize cards taken when own pokémon is knocked out | 1 | Mega Gengar ex |
-| 454 | remove a single chosen special condition | 1 | Lumiose Galette |
-| 455 | remove all special conditions from a pokémon | 1 | Pokémon Center Lady |
-| 456 | restrict attached-energy choice to basic energy cards only | 1 | Mega Venusaur ex |
-| 457 | restrict attached-energy cost to basic energy | 1 | Iono's Kilowattrel |
-| 458 | restrict attached-energy selection to basic energy | 1 | Jolteon ex |
-| 459 | restrict to basic energy cards attached | 1 | Energy Switch |
-| 460 | return a benched pokémon and all attached cards to hand | 1 | Swoobat |
-| 461 | return a chosen pokémon and all attached cards to hand | 1 | Scoop Up Cyclone |
-| 462 | return energy from discard pile to pokémon after attack when discarded by its attack | 1 | Boomerang Energy |
-| 463 | reveal bottom cards of deck | 1 | Masquerain |
-| 464 | reveal the randomly chosen card from opponent's hand before shuffling it into their deck | 1 | Snorunt |
-| 465 | reveal the randomly chosen cards from opponent's hand before shuffling them into their deck | 1 | Ambipom |
-| 466 | reveal top cards of opponent's deck and use an attack found there as this attack | 1 | Team Rocket's Persian ex |
-| 467 | search constraint: cards of different types | 1 | Eevee |
-| 468 | search deck by 'steven's' pokémon tag | 1 | Steven's Baltoy |
-| 469 | search deck by stadium card type | 1 | Xerneas |
-| 470 | search deck for a card that evolves from this pokémon | 1 | Eevee |
-| 471 | search deck for a stadium card | 1 | Sawsbuck |
-| 472 | search for a stadium card (no stadium trainer filter) | 1 | Secret Box |
-| 473 | search for a stadium card (trainer type filter lacks stadium) | 1 | Hop's Silicobra |
-| 474 | search for basic energy of different types | 1 | Terapagos |
-| 475 | search for basic energy of different types only | 1 | Energy Search Pro |
-| 476 | search for pokémon matching the type of attached basic energy | 1 | Alcremie |
-| 477 | shuffle a benched pokémon and all attached cards into deck | 1 | Chimecho |
-| 478 | shuffle chosen pokémon and all attached cards into the deck | 1 | Sylveon ex |
-| 479 | shuffle opponent's benched pokémon and attached cards into deck | 1 | Illumise |
-| 480 | shuffle opponent's pokémon and attached cards into deck | 1 | Sylveon |
-| 481 | shuffle prize cards to deck bottom and redraw prize cards from deck top | 1 | Redeemable Ticket |
-| 482 | shuffle revealed pokémon back and discard the rest | 1 | Masquerain |
-| 483 | shuffle the other cards before putting them on the bottom of the deck | 1 | Grimsley's Move |
-| 484 | shuffle this trainer into deck instead of discarding when community center is in play | 1 | Caretaker |
-| 485 | special energy attach restriction by pokémon name | 1 | Team Rocket's Energy |
-| 486 | special energy continuous modifier preventing attack effects on the attached pokémon | 1 | Rocky Fighting Energy |
-| 487 | special energy continuous modifier: cure and immunity to special conditions | 1 | Bubbly Water Energy |
-| 488 | special energy continuous modifier: damage boost for attached pokémon | 1 | Voltaic Lightning Energy |
-| 489 | special energy continuous modifier: no retreat cost | 1 | Magnetic Metal Energy |
-| 490 | special energy continuous modifier: prevent damage to attached pokémon while on bench | 1 | Shadowy Darkness Energy |
-| 491 | special energy passive preventing attack effects on attached pokémon | 1 | Mist Energy |
-| 492 | special energy providing 2 energy in any combination of two types | 1 | Team Rocket's Energy |
-| 493 | special energy providing energy of a type | 1 | Growing Grass Energy |
-| 494 | special energy providing every type and 2 energy on stage 2 pokémon | 1 | Neo Upper Energy |
-| 495 | special energy providing every type as 1 energy | 1 | Legacy Energy |
-| 496 | special energy returns to hand when discarded by attached pokémon's attack | 1 | Nitro Fire Energy |
-| 497 | special energy that provides every type of energy (1 at a time) when attached to a basic pokémon | 1 | Prism Energy |
-| 498 | special energy trigger when its pokémon is damaged by an attack (place damage counters on attacker) | 1 | Spiky Energy |
-| 499 | stadium activated by both players with deck search evolve | 1 | Grand Tree |
-| 500 | stadium effect during pokémon checkup | 1 | Perilous Jungle |
-| 501 | stadium leaving play trigger | 1 | Area Zero Underdepths |
-| 502 | stadium trigger: if a player played a supporter with a name containing x this turn | 1 | Team Rocket's Factory |
-| 503 | subtract an amount from damage (damage reduced per energy in opponent retreat cost) | 1 | Throh |
-| 504 | sum damage counters across several pokémon | 1 | Gigalith |
-| 505 | sum damage counters over several pokémon (benched rattata) | 1 | Raticate |
-| 506 | sum of damage counters across all benched pokémon of a named group | 1 | Cynthia's Spiritomb |
-| 507 | suppress abilities of rule box pokémon except future pokémon (no negated tag filter) | 1 | Iron Thorns ex |
-| 508 | suppress abilities on only the opponent's active pokémon (scope to active, with an exception by name) | 1 | Flutter Mane |
-| 509 | suppress abilities only of benched pokémon | 1 | Gastrodon |
-| 510 | survive a knock out from attack damage on a coin flip with 10 hp remaining | 1 | Mega Hawlucha ex |
-| 511 | survive knock out on a coin flip heads (remaining hp 10) | 1 | Annihilape |
-| 512 | swap a pokémon in play with one from discard pile keeping attached cards and effects | 1 | Transformation Tome |
-| 513 | swap pokémon in play with one from discard pile keeping attached cards, counters and conditions | 1 | Ogre's Mask |
-| 514 | swap this pokémon for one from deck keeping attached cards, counters and conditions | 1 | Palafin |
-| 515 | swap this pokémon with a pokémon from deck keeping attached cards, damage, conditions and effects | 1 | Ditto |
-| 516 | switch a pokémon from deck with this pokémon keeping attached cards and state | 1 | Ditto |
-| 517 | switch opponent's active pokémon to the bench with the opponent choosing the replacement | 1 | Yanma |
-| 518 | switch out opponent's active pokémon with the opponent choosing the replacement | 1 | Repel |
-| 519 | take 1 fewer prize card when a pokémon is knocked out by an ex | 1 | Mega Gengar ex |
-| 520 | take 1 more prize card on knocking out opponent's active on a coin flip | 1 | Togekiss |
-| 521 | take 1 more prize card when ko by a tera pokémon's attack this turn | 1 | Briar |
-| 522 | take extra prize card when ko by this attack | 1 | Unown |
-| 523 | take extra prize card when opponent's basic pokémon is knocked out by this pokémon's attack | 1 | Hydreigon ex |
-| 524 | take extra prize cards if the defending pokémon is knocked out next turn | 1 | Ribombee |
-| 525 | take extra prize cards when the opponent's active is knocked out by a named-pokémon attack this turn | 1 | Anthea & Concordia |
-| 526 | take fewer prize cards when knocked out | 1 | Munkidori ex |
-| 527 | take prize cards | 1 | Gholdengo |
-| 528 | takes less damage only from attacks by fire or water pokémon | 1 | Dewgong |
-| 529 | target the attacking pokémon from a damaged-by-attack trigger (counters on the attacker) | 1 | Orthworm ex |
-| 530 | this pokemon can not attack unless hand size is 10 or more | 1 | Mega Golurk ex |
-| 531 | this pokemon can't retreat during your next turn | 1 | Slakoth |
-| 532 | this pokémon can't retreat during your next turn | 1 | Skarmory |
-| 533 | this pokémon has no weakness during opponent's next turn | 1 | Archaludon ex |
-| 534 | this pokémon takes more damage from attacks next turn | 1 | Mabosstiff |
-| 535 | this pokémon's named attack has different base damage during your next turn | 1 | Watchog |
-| 536 | tool trigger when the attached pokémon is damaged by an attack | 1 | Team Rocket's Hypnotizer |
-| 537 | track ancient supporter played from hand this turn (discard 3 more cards) | 1 | Great Tusk |
-| 538 | track future supporter played from hand this turn | 1 | Iron Valiant |
-| 539 | trigger on being knocked out in the active spot (second trigger on the same ability) | 1 | Flygon |
-| 540 | trigger on damage threshold taken from attack | 1 | Tremendous Bomb |
-| 541 | trigger only when knocked out by attack damage while active | 1 | Miraidon |
-| 542 | trigger when a basic non-darkness pokémon is put onto the bench | 1 | Risky Ruins |
-| 543 | trigger when a named pokémon moves from bench to active spot | 1 | Latios |
-| 544 | trigger when an energy is attached to any of your pokémon (heal that pokémon) | 1 | Magearna |
-| 545 | trigger when another of your pokémon is knocked out | 1 | Huntail |
-| 546 | trigger when another of your wishiwashi or wishiwashi ex in the active spot is damaged | 1 | Wishiwashi |
-| 547 | trigger when knocked out by damage from an attack while in the active spot | 1 | Flygon |
-| 548 | trigger when opponent attaches energy | 1 | Gengar ex |
-| 549 | trigger when opponent evolves a pokémon from hand | 1 | Team Rocket's Ampharos |
-| 550 | trigger when opponent's active pokémon moves to the bench: new active becomes confused | 1 | Mismagius ex |
-| 551 | trigger when this pokémon is discarded from deck by opponent's effect | 1 | Ferrothorn |
-| 552 | turn a prize card face up | 1 | Cresselia |
-| 553 | turn prize card face up | 1 | Team Rocket's Bother-Bot |
-| 554 | type change while a specific tool is attached | 1 | Iron Treads |
-| 555 | until opponent's next turn, put damage counters on the attacker when this pokemon is damaged by an attack | 1 | Bouffalant |
-| 556 | use an attack of a benched pokémon as this attack | 1 | N's Zoroark ex |
-| 557 | use an attack twice when a stadium is in play | 1 | Seaking |
-| 558 | use an opponent's active pokémon's attack as this attack | 1 | Ethan's Sudowoodo |
-| 559 | use an opponent's active tera pokémon's attack as this attack | 1 | Team Rocket's Mimikyu |
-| 560 | use another card's attack as this attack | 1 | Slowking |
-| 561 | use attacks of benched pokémon | 1 | Mew ex |
-| 562 | use the effect of a discarded supporter as this attack's effect | 1 | Ninetales |
-| 563 | use the effect of a supporter card found in opponent's hand as this attack's effect | 1 | Mr. Mime |
-| 564 | when knocked out in active spot by attack damage, place damage counters on the attacking pokémon | 1 | Maractus |
-| 565 | while on the bench, prevent all damage and effects of attacks done to this pokémon | 1 | Misty's Magikarp |
-| 566 | win the game | 1 | N's Sigilyph |
+| 136 | condition comparing energy count on this pokemon vs opponent's active | 1 | Flamigo ex |
+| 137 | condition comparing own hand size with opponent hand size | 1 | Ampharos |
+| 138 | condition comparing own prize cards remaining to the opponent's | 1 | Rosa's Encouragement |
+| 139 | condition comparing total water energy count in play (at least 4) | 1 | Suicune |
+| 140 | condition on a stadium with a given word in its name being in play | 1 | Kyogre |
+| 141 | condition on exact retreat cost of the holder | 1 | Heavy Baton |
+| 142 | condition on having pokémon with specific names in play | 1 | Enamorus |
+| 143 | condition that a specific supporter (emma) was played this turn | 1 | Espurr |
+| 144 | condition: a hop's pokémon knocked out by damage from an attack (name filter on ko'd pokémon) | 1 | Hop's Trevenant |
+| 145 | condition: another ancient pokémon of yours used an attack during your last turn | 1 | Koraidon |
+| 146 | condition: at least n energy of a type in play (count threshold) | 1 | Raikou |
+| 147 | condition: attached pokémon has weakness to opponent's active pokémon's type | 1 | Adversity Policy |
+| 148 | condition: benched pokemon have a specific named energy (shadowy darkness energy) attached | 1 | Zarude |
+| 149 | condition: knocked out specifically by damage from an attack | 1 | Iron Leaves |
+| 150 | condition: only if any damage was healed | 1 | Celebratory Fanfare |
+| 151 | condition: opponent's active pokémon has no retreat cost | 1 | Carnivine |
+| 152 | condition: played a supporter with a given word in its name this turn | 1 | Team Rocket's Kangaskhan ex |
+| 153 | condition: played any supporter from hand this turn | 1 | Community Center |
+| 154 | condition: this pokémon has any special energy attached | 1 | Stoutland |
+| 155 | condition: this pokemon has n or more damage counters | 1 | Chi-Yu |
+| 156 | condition: this pokémon used a specific attack last turn | 1 | Togedemaru ex |
+| 157 | condition: this pokémon was healed this turn | 1 | Lurantis ex |
+| 158 | conditional +hp bonus depending on attached energy | 1 | Okidogi |
+| 159 | conditional damage reduction while this pokémon has energy attached | 1 | Regirock |
+| 160 | conditional hp bonus based on attached energy count | 1 | Alolan Exeggutor |
+| 161 | conditional hp bonus while special energy attached | 1 | Tyrantrum |
+| 162 | confused pokémon keep confusion when evolving or devolving | 1 | Dizzying Valley |
+| 163 | count different pokémon types among revealed cards | 1 | Kecleon |
+| 164 | count distinct basic energy types attached | 1 | Sylveon ex |
+| 165 | count energy attached to all of your pokémon with a given name (iono's pokémon) | 1 | Iono's Voltorb |
+| 166 | count energy in opponent's active pokémon's retreat cost | 1 | Grimmsnarl |
+| 167 | count only basic energy attached to a pokémon | 1 | Palkia |
+| 168 | count own pokémon in play that have a specific attack | 1 | Wigglytuff |
+| 169 | count pokémon in discard pile by attack name | 1 | Dartrix |
+| 170 | count pokémon in discard pile that have a named ability | 1 | Dhelmise |
+| 171 | count pokemon with a given attack name among revealed cards | 1 | Spinarak |
+| 172 | count prize cards taken during opponent's last turn | 1 | Okidogi |
+| 173 | count total damage counters on all opponent's pokémon | 1 | Trevenant |
+| 174 | damage boost against pokémon v (only ex supported) | 1 | Kieran |
+| 175 | damage boost conditional on opponent's active having an ability | 1 | Galvantula |
+| 176 | damage boost for all your hop's pokémon (name filter, non-stacking) | 1 | Hop's Snorlax |
+| 177 | damage boost for all your pokémon of given types (ability affecting other pokémon) | 1 | Lilligant |
+| 178 | damage boost for this pokémon during my next turn | 1 | Komala |
+| 179 | damage boost lasting through your next turn | 1 | Kilowattrel |
+| 180 | damage boost limited to attacks by pokémon of a given type | 1 | Premium Power Pro |
+| 181 | damage boost limited to attacks of this pokémon only (boost applies to all own pokémon) | 1 | Feraligatr |
+| 182 | damage boost limited to pokémon without a rule box | 1 | Gladion's Final Battle |
+| 183 | damage equal to damage taken during opponent's last turn | 1 | Lycanroc |
+| 184 | damage per damage counter on all of opponent's pokémon | 1 | Azelf |
+| 185 | damage per tails (bench count minus heads) | 1 | Team Rocket's Hypno |
+| 186 | damage reduction for all own pokémon of a type next turn, including new ones | 1 | Iron Defender |
+| 187 | damage reduction for all own pokémon with a given energy attached (passive affecting other pokémon) | 1 | Aurorus |
+| 188 | damage reduction for all own pokémon with metal energy attached | 1 | Klinklang |
+| 189 | damage reduction on all own pokemon next turn, including new ones | 1 | Jasmine's Gaze |
+| 190 | damage reduction on own basic colorless pokémon conditional on another named pokémon in play | 1 | Bouffalant |
+| 191 | damage reduction only against attackers of given types | 1 | Thick Scale |
+| 192 | damage reduction only for a pokémon of a given type | 1 | Thick Scale |
+| 193 | damagewithoutbench | 1 | Druddigon |
+| 194 | defending pokémon must flip a coin to attack next turn, tails = attack doesn't happen | 1 | Sandslash |
+| 195 | defending pokémon takes extra damage from attacks during my next turn | 1 | Stunfisk |
+| 196 | delayed damage counters at end of opponent's next turn | 1 | Glaceon |
+| 197 | delayed effect: discard defending pokémon at end of opponent's next turn | 1 | Jynx |
+| 198 | delayed knock out of the defending pokémon at end of opponent's next turn | 1 | Pinsir |
+| 199 | destination must differ from the source pokémon | 1 | Energy Switch |
+| 200 | devolve a pokémon returning evolution cards to hand | 1 | Strange Timepiece |
+| 201 | devolve opponent's evolved pokémon, shuffling the evolution card into deck | 1 | Espeon ex |
+| 202 | devolve opponent's pokémon to hand | 1 | Archeops |
+| 203 | devolve opponent's pokémon, putting its highest stage card into their hand | 1 | Espathra |
+| 204 | devolve opponent's pokémon, returning highest evolution card to hand | 1 | Claydol |
+| 205 | devolve pokémon / put highest stage evolution card into hand | 1 | Espeon |
+| 206 | discard a named special energy from this pokemon as a cost | 1 | Team Rocket's Moltres ex |
+| 207 | discard a variable number of top cards of opponent's deck | 1 | Tyrantrum |
+| 208 | discard all cards from this pokemon and put it on top of the deck | 1 | Misty's Psyduck |
+| 209 | discard energy for each tails (tails count / subtraction from coin results) | 1 | Heatmor |
+| 210 | discard from hand down to exactly n cards | 1 | Hand Trimmer |
+| 211 | discard the defending pokemon and all attached cards at the end of the opponent's next turn | 1 | Team Rocket's Grimer |
+| 212 | discard the opponent's active pokemon and all attached cards without knock out | 1 | Team Rocket's Moltres ex |
+| 213 | discard the top n cards of the opponent's deck with n variable | 1 | Tyrantrum |
+| 214 | discard this energy at end of turn | 1 | Ignition Energy |
+| 215 | discard this pokémon and all attached cards | 1 | Revavroom ex |
+| 216 | discard top card of deck | 1 | Slowking |
+| 217 | discard top card of each player's deck and count energy cards discarded | 1 | Magcargo ex |
+| 218 | discard top n cards of opponent's deck with n from a coin-flip count | 1 | Team Rocket's Diglett |
+| 219 | draw cards from the bottom of the deck | 1 | Rabsca ex |
+| 220 | draw until 8 if all your pokémon in play are of a named group (team rocket's) | 1 | Team Rocket's Ariana |
+| 221 | draw until hand size equals a count of pokémon in play | 1 | Mystery Garden |
+| 222 | during your next turn, all your pokémon can't attack | 1 | Electivire |
+| 223 | each player attaches basic energy from hand to pokémon in any way, opponent first | 1 | Delibird |
+| 224 | end opponent's turn if they attach energy to the defending pokémon | 1 | Hypno |
+| 225 | end the player's turn after healing | 1 | Celebratory Fanfare |
+| 226 | end the player's turn after using a stadium effect | 1 | Lumiose City |
+| 227 | end the turn | 1 | Misty's Vitality |
+| 228 | end your turn | 1 | Boxed Order |
+| 229 | end-of-turn delayed effect: discard hand if 5 or more cards | 1 | Amarys |
+| 230 | energy provides {c} or {c}{c}{c} depending on evolution pokémon | 1 | Ignition Energy |
+| 231 | evolve a basic pokémon with a stage 1 from deck | 1 | Grand Tree |
+| 232 | evolve a benched pokémon from deck | 1 | Vivillon |
+| 233 | evolve benched pokémon from deck | 1 | Reuniclus |
+| 234 | evolve during first turn or the turn it was played | 1 | Eevee |
+| 235 | evolve during the first turn or the turn it was played, conditional on opponent's active pokémon being ex | 1 | Luxio |
+| 236 | evolve from deck onto own pokemon that evolves from it | 1 | Salvatore |
+| 237 | evolve from deck, once for each benched pokémon | 1 | Reuniclus |
+| 238 | evolve into any eevee-evolution ex | 1 | Eevee ex |
+| 239 | evolve into any eevee-evolving ex from hand | 1 | Eevee ex |
+| 240 | evolve pokémon from deck onto chosen pokémon | 1 | Team Rocket's Nidorina |
+| 241 | evolve pokemon put into play this turn | 1 | Salvatore |
+| 242 | evolve this pokémon from deck | 1 | Dwebble |
+| 243 | evolve this pokémon from hand via an ability, then place damage counters on it | 1 | Phantump |
+| 244 | evolve this pokémon from the deck | 1 | Sandshrew |
+| 245 | evolve this pokémon from the deck (outside rare candy) | 1 | Exeggcute |
+| 246 | evolve this pokémon with a card from deck | 1 | Misdreavus |
+| 247 | evolved pokémon can use attacks of their previous evolutions | 1 | Relicanth |
+| 248 | extra poison damage counters during checkup | 1 | Perilous Jungle |
+| 249 | filter attached energy to basic energy | 1 | Tornadus |
+| 250 | filter attacker is a mega evolution pokémon ex | 1 | Tremendous Bomb |
+| 251 | filter by pokémon name matching opponent's pokémon in play | 1 | Love Ball |
+| 252 | filter for cards with no abilities | 1 | Salvatore |
+| 253 | filter pokémon by number of attached energy (3 or more) | 1 | Jumbo Ice Cream |
+| 254 | filter pokémon by resistance type | 1 | Fletchling |
+| 255 | filter pokémon that have any special energy attached | 1 | Mandibuzz |
+| 256 | filter stadium cards when searching | 1 | Celebi |
+| 257 | flip a coin to prevent damage done to this pokemon | 1 | Cinccino ex |
+| 258 | flip a coin to prevent damage done to this pokemon by attacks (ability) | 1 | Kecleon |
+| 259 | flip a coin to prevent damage when damaged by an attack (conditional on energy type attached) | 1 | Fezandipiti |
+| 260 | for each benched pokémon search deck for its evolution | 1 | Vivillon |
+| 261 | force discard down to bench limit | 1 | Area Zero Underdepths |
+| 262 | heal amount equal to damage dealt | 1 | Trevenant |
+| 263 | heal damage equal to damage dealt to the defending pokémon | 1 | Paras |
+| 264 | heal equal to damage dealt | 1 | Virizion |
+| 265 | heal equal to damage dealt to opponent's active pokémon | 1 | Iron Moth |
+| 266 | heal this pokémon by the amount of damage dealt | 1 | Volcarona |
+| 267 | hp bonus conditional on special energy attached | 1 | Tyrantrum |
+| 268 | hp bonus per energy attached to this pokémon | 1 | Conkeldurr |
+| 269 | hp bonus per prize card taken | 1 | Brambleghast |
+| 270 | hp bonus that depends on the number of energy attached to this pokémon | 1 | Alolan Exeggutor |
+| 271 | hp bonus to the attached pokémon conditional on its type | 1 | Growing Grass Energy |
+| 272 | ignore attack's energy cost when hand sizes are equal | 1 | Noivern |
+| 273 | ignore colorless energy in attack costs | 1 | Enamorus |
+| 274 | ignore colorless energy in attack costs conditionally | 1 | Decidueye ex |
+| 275 | ignore energy in attack cost while affected by a special condition | 1 | Conkeldurr |
+| 276 | increase attack cost of defending pokémon next turn | 1 | Rillaboom |
+| 277 | increase attack energy cost of tera pokémon | 1 | Nighttime Mine |
+| 278 | increase opponent's active pokémon retreat cost (passive ability) | 1 | Mega Chandelure ex |
+| 279 | increase retreat cost of defending pokémon next turn | 1 | Rillaboom |
+| 280 | knock out a pokémon directly if it has a special condition | 1 | Mega Darkrai ex |
+| 281 | knock out the pokémon in play with the least hp remaining | 1 | Inteleon |
+| 282 | knock out the pokémon with the least hp remaining among all pokémon in play except this one | 1 | Inteleon |
+| 283 | knocked out pokémon goes to hand instead of discard pile | 1 | Gengar |
+| 284 | knocked out specifically by damage from an attack (cond only checks knocked out during opponent's last turn) | 1 | Krookodile |
+| 285 | lock only one specific attack (not all attacks) during next turn | 1 | Cinderace ex |
+| 286 | look at a face-down prize card | 1 | Team Rocket's Blipbug |
+| 287 | look at and reorder top cards of opponent's deck | 1 | Gothorita |
+| 288 | look at and reorder top of opponent's deck | 1 | Team Rocket's Dottler |
+| 289 | look at top card of opponent's deck | 1 | Inkay |
+| 290 | look at top cards of deck and reorder them | 1 | Iron Valiant |
+| 291 | move a basic energy from one pokémon to another | 1 | Mega Venusaur ex |
+| 292 | move an energy from the opponent's active pokémon to a benched pokémon | 1 | Team Rocket's Zapdos |
+| 293 | move any amount of energy among your pokémon in any way | 1 | Delcatty |
+| 294 | move any amount of energy from benched pokémon to active pokémon | 1 | Latios |
+| 295 | move any number of damage counters among opponent's pokémon in any distribution | 1 | Alakazam |
+| 296 | move attached energy between pokémon | 1 | Tornadus |
+| 297 | move basic energy cards only (attached-energy filter for basic) | 1 | Miraidon |
+| 298 | move basic energy from knocked out pokémon to benched pokémon in any way | 1 | Heavy Baton |
+| 299 | move energy between opponent's pokémon | 1 | Gengar ex |
+| 300 | move energy between pokemon | 1 | Cobalion ex |
+| 301 | move energy from one of your pokémon to another | 1 | Scramble Switch |
+| 302 | move energy from one pokémon to another | 1 | Forretress |
+| 303 | move only a basic energy between own pokémon (no basic filter on attached energy) | 1 | Blissey ex |
+| 304 | move only basic energy of a type from a pokémon when knocked out (basic filter on attached energy) | 1 | Miraidon |
+| 305 | next-turn bonus damage for a specific attack | 1 | Metagross |
+| 306 | next-turn damage bonus for a specific attack | 1 | Meloetta ex |
+| 307 | next-turn damage boost for this pokémon's attacks (damageboost only thisturn) | 1 | Rampardos ex |
+| 308 | once per each player's turn stadium draw | 1 | Team Rocket's Factory |
+| 309 | opponent can't attach energy from hand to defending pokémon next turn | 1 | Trevenant |
+| 310 | opponent can't play ace spec cards | 1 | Genesect |
+| 311 | opponent can't play pokémon that have an ability from hand, except a named group | 1 | Team Rocket's Arbok |
+| 312 | opponent can't play stadium cards | 1 | Copperajah |
+| 313 | opponent can't play stadium cards during their next turn | 1 | Chi-Yu |
+| 314 | opponent can't play supporter cards from hand next turn | 1 | Scream Tail ex |
+| 315 | opponent coin flip when retreating to prevent retreat | 1 | Goodra |
+| 316 | opponent discards down to n cards in hand (hand-size amount) | 1 | Xerosic's Machinations |
+| 317 | opponent discards first then self | 1 | Hand Trimmer |
+| 318 | opponent flips 2 coins to attack next turn, attack fails on any tails | 1 | Octillery |
+| 319 | opponent flips a coin per benched pokémon | 1 | Team Rocket's Hypno |
+| 320 | opponent flips a coin when the defending pokémon tries to attack; tails stops the attack | 1 | Hippopotas |
+| 321 | opponent flips coin when playing trainer; tails discards it | 1 | Seismitoad |
+| 322 | opponent guesses a hidden card's hp | 1 | Tyme |
+| 323 | opponent takes no prize cards when this pokémon is knocked out by an attack from their pokémon ex | 1 | Shedinja |
+| 324 | optional discard in the middle of an attack for extra damage | 1 | Metagross |
+| 325 | optional extra damage paired with shuffling this pokémon and attached cards into deck | 1 | Poliwrath |
+| 326 | optional extra damage with conditional attack drawback | 1 | Copperajah |
+| 327 | optionally make opponent shuffle deck | 1 | Inkay |
+| 328 | optionally put all energy attached to this pokémon into hand for extra damage | 1 | Zarude |
+| 329 | passive damage bonus for all your fighting pokémon's attacks (not only this pokémon) | 1 | Garganacl |
+| 330 | passive damage reduction for all own pokémon | 1 | Bronzong |
+| 331 | passive damage reduction only while this pokémon has full hp | 1 | Steelix |
+| 332 | passive prevent all damage and effects of attacks from opponent's tera pokémon | 1 | Milotic ex |
+| 333 | passive prevent all damage from opponent's pokémon ex | 1 | Sylveon |
+| 334 | passive prevent all damage to this pokémon from opponent's pokémon ex | 1 | Crustle |
+| 335 | passive reduce damage of opponent's active pokémon that has a pokémon tool attached | 1 | Garbodor |
+| 336 | passive: boost damage of own future pokémon except a named pokémon | 1 | Iron Crown ex |
+| 337 | passive: can't attack unless opponent has a pokémon ex or pokémon v in play | 1 | Slaking ex |
+| 338 | passive: damage of this pokémon's attacks ignores effects on opponent's active pokémon | 1 | Walking Wake ex |
+| 339 | place counters on attacker when damaged during the opponent's next turn (even if knocked out) | 1 | Iron Boulder ex |
+| 340 | place damage counters on attacker when this pokémon is damaged next turn | 1 | Mega Slowbro ex |
+| 341 | place damage counters on the attacking pokémon and discard only if counters placed | 1 | Tremendous Bomb |
+| 342 | place damage counters on the attacking pokémon when your active darkness pokémon is damaged by an attack (even if knocked out) | 1 | Spiritomb |
+| 343 | place damage counters when opponent attaches energy from hand to the defending pokémon next turn | 1 | Pachirisu |
+| 344 | play 2 copies of a card at once | 1 | Transformation Tome |
+| 345 | play only if one of your team rocket's pokémon was knocked out last opponent turn (ko check limited to a named group) | 1 | Team Rocket's Archer |
+| 346 | poison puts 2 damage counters during pokemon checkup | 1 | Crobat |
+| 347 | poison puts extra damage counters during checkup | 1 | Team Rocket's Nidoking ex |
+| 348 | pokémon is also another type while in play | 1 | Carbink |
+| 349 | pokémon with energy recover from existing special conditions | 1 | Festival Grounds |
+| 350 | prevent all damage and effects of attacks done to this pokemon only while on the bench | 1 | Pikachu |
+| 351 | prevent all damage and effects of attacks to benched pokémon | 1 | Rabsca |
+| 352 | prevent attack effects on other basic pokémon of a named group | 1 | Team Rocket's Articuno |
+| 353 | prevent damage and effects from attackers that have special energy attached | 1 | Carracosta |
+| 354 | prevent damage and effects next turn if the opponent's pokémon is knocked out by damage from this attack | 1 | Marshadow |
+| 355 | prevent damage and effects of attacks from opponent's ex on a chosen pokémon (shield on a chosen pokémon, limited by attacker) | 1 | Acerola's Mischief |
+| 356 | prevent damage counters being placed on benched pokémon by opponent's attack effects and abilities | 1 | Battle Cage |
+| 357 | prevent damage counters from being moved | 1 | Patrat |
+| 358 | prevent damage done by attacks only if it is a threshold or less | 1 | Metapod |
+| 359 | prevent damage from attackers with 2 or less energy while on bench | 1 | Bastiodon |
+| 360 | prevent damage from opponent's basic pokémon ex attacks (permanent) | 1 | Farigiraf ex |
+| 361 | prevent damage from pokémon ex to each of your future pokémon, ending if this pokémon leaves the active spot | 1 | Miraidon |
+| 362 | prevent damage of 200 or more from opponent's attacks | 1 | Drednaw |
+| 363 | prevent damage of n or less from attacks next turn | 1 | Roggenrola |
+| 364 | prevent damage to non-rule-box pokémon from opponent's ex and v attacks | 1 | Neutralization Zone |
+| 365 | prevent damage to own benched non-rule-box pokémon from opponent's attacks | 1 | Shaymin |
+| 366 | prevent damage to own pokémon from attackers with 2 or fewer energy attached | 1 | Bastiodon |
+| 367 | prevent defending pokémon from attacking next turn | 1 | Frosmoth |
+| 368 | prevent effects of item/supporter cards played by opponent on this pokémon | 1 | Cetitan ex |
+| 369 | prevent effects of opponent's item/supporter on this pokémon | 1 | Fraxure |
+| 370 | prevent effects of opponent's pokémon abilities on this pokémon | 1 | Mega Clefable ex |
+| 371 | prevent effects of opponent's supporter cards on own pokémon while active | 1 | Rhyperior |
+| 372 | prevent energy attachment from hand to a specific pokémon during opponent's next turn | 1 | Glimmora |
+| 373 | prevent evolving this turn | 1 | Strange Timepiece |
+| 374 | prevent healing of opponent's active pokémon | 1 | Yveltal |
+| 375 | prevent opponent from evolving pokémon next turn | 1 | Bronzong |
+| 376 | prevent opponent's pokémon and attached cards from being put into their hand | 1 | Milotic |
+| 377 | prevent opponent's pokémon from using a chosen attack next turn | 1 | Pangoro |
+| 378 | prevent pokémon with 2 or less energy attached from attacking during opponent's next turn | 1 | Walrein |
+| 379 | prevent retreat of all opponent pokémon with a special condition, including newly affected ones | 1 | Roxie's Performance |
+| 380 | put a card face down and reveal it later | 1 | Tyme |
+| 381 | put a card from the opponents hand onto the opponents bench (renders as your own bench; unverified) | 1 | Mandibuzz |
+| 382 | put attached energy into hand instead of discard on knock out | 1 | Huntail |
+| 383 | put cards from the opponent's deck onto the opponent's bench (render says your bench) | 1 | Sableye |
+| 384 | put damage counters on opponent's evolving pokémon | 1 | Team Rocket's Ampharos |
+| 385 | put damage counters on the attacking pokémon equal to damage done to this pokémon during opponent's next turn | 1 | Zamazenta |
+| 386 | put damage counters on the defending pokémon at end of opponent's next turn | 1 | Glaceon |
+| 387 | put the looked-at cards back in any order | 1 | Deduction Kit |
+| 388 | put this card face down in the active spot during setup | 1 | Cinderace |
+| 389 | put this card into deck | 1 | Ditto |
+| 390 | put this pokemon into hand while discarding all attached cards | 1 | Team Rocket's Crobat ex |
+| 391 | quadruple damage counters | 1 | Spiritomb |
+| 392 | raise bench size limit | 1 | Area Zero Underdepths |
+| 393 | raise opponent's active evolution pokémon's retreat cost | 1 | Ariados |
+| 394 | raise retreat cost of both active pokémon (incl. opponent's) while holder is active | 1 | Gravity Gemstone |
+| 395 | random card from opponent's hand swapped with a prize card | 1 | Team Rocket's Bother-Bot |
+| 396 | re-flip coins for an attack | 1 | Backtrack Badge |
+| 397 | recover from one chosen special condition (cure only removes all) | 1 | Indeedee |
+| 398 | reduce active pokémon's retreat cost from the bench (passive affecting another pokémon) | 1 | Zoroark |
+| 399 | reduce an attack's energy cost | 1 | Sparkling Crystal |
+| 400 | reduce damage dealt by opponent's active pokémon | 1 | Pyroar |
+| 401 | reduce damage dealt by the defending pokémon's attacks next turn | 1 | Hop's Rookidee |
+| 402 | reduce damage done by opponent's active pokémon's attacks while this is active | 1 | Pikachu |
+| 403 | reduce damage of attacks by the defending pokemon next turn | 1 | Pawmi |
+| 404 | reduce damage of attacks by the defending pokémon next turn | 1 | Houndoom |
+| 405 | reduce damage of attacks used by the opponent's defending pokémon next turn | 1 | Buneary |
+| 406 | reduce damage of defending pokémon attacks next turn | 1 | Nidoran♀ |
+| 407 | reduce damage of opponent's defending pokémon attacks next turn | 1 | Mega Pyroar ex |
+| 408 | reduce damage of the opponent's attacking pokémon next turn | 1 | Chikorita |
+| 409 | reduce prize cards taken on knock out | 1 | Lillie's Pearl |
+| 410 | reduce prize cards taken once per game | 1 | Legacy Energy |
+| 411 | reduce prize cards taken when own pokémon is knocked out | 1 | Mega Gengar ex |
+| 412 | remove a single chosen special condition | 1 | Lumiose Galette |
+| 413 | remove all special conditions from a pokémon | 1 | Pokémon Center Lady |
+| 414 | restrict attached-energy choice to basic energy cards only | 1 | Mega Venusaur ex |
+| 415 | restrict attached-energy cost to basic energy | 1 | Iono's Kilowattrel |
+| 416 | restrict attached-energy selection to basic energy | 1 | Jolteon ex |
+| 417 | restrict to basic energy cards attached | 1 | Energy Switch |
+| 418 | return energy from discard pile to pokémon after attack when discarded by its attack | 1 | Boomerang Energy |
+| 419 | reveal bottom cards of own deck | 1 | Masquerain |
+| 420 | reveal the randomly chosen card from opponent's hand before shuffling it into their deck | 1 | Snorunt |
+| 421 | reveal the randomly chosen cards from opponent's hand before shuffling them into their deck | 1 | Ambipom |
+| 422 | reveal top cards of opponent's deck and use an attack found there as this attack | 1 | Team Rocket's Persian ex |
+| 423 | search constraint: cards of different types | 1 | Eevee |
+| 424 | search deck by 'steven's' pokémon tag | 1 | Steven's Baltoy |
+| 425 | search deck by stadium card type | 1 | Xerneas |
+| 426 | search deck for a card that evolves from this pokémon | 1 | Eevee |
+| 427 | search deck for a stadium card | 1 | Sawsbuck |
+| 428 | search for a stadium card (no stadium trainer filter) | 1 | Secret Box |
+| 429 | search for a stadium card (trainer type filter lacks stadium) | 1 | Hop's Silicobra |
+| 430 | search for basic energy of different types | 1 | Terapagos |
+| 431 | search for basic energy of different types only | 1 | Energy Search Pro |
+| 432 | search for pokémon matching the type of attached basic energy | 1 | Alcremie |
+| 433 | shuffle opponent's pokémon and attached cards into deck | 1 | Sylveon |
+| 434 | shuffle prize cards into the bottom of the deck | 1 | Redeemable Ticket |
+| 435 | shuffle the other looked-at cards before putting them on the bottom of the deck | 1 | Delibird |
+| 436 | shuffle this trainer into deck instead of discarding when community center is in play | 1 | Caretaker |
+| 437 | special energy attach restriction by pokémon name | 1 | Team Rocket's Energy |
+| 438 | special energy continuous modifier preventing attack effects on the attached pokémon | 1 | Rocky Fighting Energy |
+| 439 | special energy continuous modifier: cure and immunity to special conditions | 1 | Bubbly Water Energy |
+| 440 | special energy continuous modifier: damage boost for attached pokémon | 1 | Voltaic Lightning Energy |
+| 441 | special energy continuous modifier: no retreat cost | 1 | Magnetic Metal Energy |
+| 442 | special energy continuous modifier: prevent damage to attached pokémon while on bench | 1 | Shadowy Darkness Energy |
+| 443 | special energy passive preventing attack effects on attached pokémon | 1 | Mist Energy |
+| 444 | special energy providing 2 energy in any combination of two types | 1 | Team Rocket's Energy |
+| 445 | special energy providing energy of a type | 1 | Growing Grass Energy |
+| 446 | special energy providing every type and 2 energy on stage 2 pokémon | 1 | Neo Upper Energy |
+| 447 | special energy providing every type as 1 energy | 1 | Legacy Energy |
+| 448 | special energy returns to hand when discarded by attached pokémon's attack | 1 | Nitro Fire Energy |
+| 449 | special energy that provides every type of energy (1 at a time) when attached to a basic pokémon | 1 | Prism Energy |
+| 450 | special energy trigger when its pokémon is damaged by an attack (place damage counters on attacker) | 1 | Spiky Energy |
+| 451 | stadium activated by both players with deck search evolve | 1 | Grand Tree |
+| 452 | stadium effect during pokémon checkup | 1 | Perilous Jungle |
+| 453 | stadium leaving play trigger | 1 | Area Zero Underdepths |
+| 454 | subtract an amount from damage (damage reduced per energy in opponent retreat cost) | 1 | Throh |
+| 455 | sum damage counters across several pokémon | 1 | Gigalith |
+| 456 | sum damage counters over several pokémon (benched rattata) | 1 | Raticate |
+| 457 | sum of damage counters across all benched pokémon of a named group | 1 | Cynthia's Spiritomb |
+| 458 | suppress abilities of rule box pokémon except future pokémon (no negated tag filter) | 1 | Iron Thorns ex |
+| 459 | suppress abilities on only the opponent's active pokémon (scope to active, with an exception by name) | 1 | Flutter Mane |
+| 460 | suppress abilities only of benched pokémon | 1 | Gastrodon |
+| 461 | survive a knock out from attack damage on a coin flip with 10 hp remaining | 1 | Mega Hawlucha ex |
+| 462 | survive knock out by coin flip (heads), remaining hp becomes 10 | 1 | Annihilape |
+| 463 | swap a pokémon in play with one from discard pile keeping attached cards and effects | 1 | Transformation Tome |
+| 464 | swap pokémon in play with one from discard pile keeping attached cards, counters and conditions | 1 | Ogre's Mask |
+| 465 | swap this pokémon for one from deck keeping attached cards, counters and conditions | 1 | Palafin |
+| 466 | swap this pokémon with a pokémon from deck keeping attached cards, damage, conditions and effects | 1 | Ditto |
+| 467 | switch a pokémon from deck with this pokémon keeping attached cards and state | 1 | Ditto |
+| 468 | switch opponent's active pokémon to the bench with the opponent choosing the replacement | 1 | Yanma |
+| 469 | switch out opponent's active pokémon with the opponent choosing the replacement | 1 | Repel |
+| 470 | take 1 fewer prize card when a pokémon is knocked out by an ex | 1 | Mega Gengar ex |
+| 471 | take 1 more prize card on knocking out opponent's active on a coin flip | 1 | Togekiss |
+| 472 | take 1 more prize card when ko by a tera pokémon's attack this turn | 1 | Briar |
+| 473 | take extra prize card when ko by this attack | 1 | Unown |
+| 474 | take extra prize card when opponent's basic pokémon is knocked out by this pokémon's attack | 1 | Hydreigon ex |
+| 475 | take extra prize cards if the defending pokémon is knocked out next turn | 1 | Ribombee |
+| 476 | take extra prize cards when the opponent's active is knocked out by a named-pokémon attack this turn | 1 | Anthea & Concordia |
+| 477 | take fewer prize cards when knocked out | 1 | Munkidori ex |
+| 478 | take new prize cards from the top of the deck | 1 | Redeemable Ticket |
+| 479 | take prize cards | 1 | Gholdengo |
+| 480 | takes less damage only from attacks by fire or water pokémon | 1 | Dewgong |
+| 481 | target the attacking pokémon from a damaged-by-attack trigger (counters on the attacker) | 1 | Orthworm ex |
+| 482 | this pokémon can attack during first turn when going first | 1 | Meloetta ex |
+| 483 | this pokemon can not attack unless hand size is 10 or more | 1 | Mega Golurk ex |
+| 484 | this pokemon can't retreat during your next turn | 1 | Slakoth |
+| 485 | this pokémon can't retreat during your next turn | 1 | Skarmory |
+| 486 | this pokémon has no weakness during opponent's next turn | 1 | Archaludon ex |
+| 487 | this pokémon takes more damage from attacks next turn | 1 | Mabosstiff |
+| 488 | this pokémon's named attack has different base damage during your next turn | 1 | Watchog |
+| 489 | tool trigger when the attached pokémon is damaged by an attack | 1 | Team Rocket's Hypnotizer |
+| 490 | track ancient supporter played from hand this turn (discard 3 more cards) | 1 | Great Tusk |
+| 491 | track future supporter played from hand this turn | 1 | Iron Valiant |
+| 492 | trigger on being knocked out in the active spot (second trigger on the same ability) | 1 | Flygon |
+| 493 | trigger on damage threshold taken from attack | 1 | Tremendous Bomb |
+| 494 | trigger only when knocked out by attack damage while active | 1 | Miraidon |
+| 495 | trigger when a basic non-darkness pokémon is put onto the bench | 1 | Risky Ruins |
+| 496 | trigger when a named pokémon moves from bench to active spot | 1 | Latios |
+| 497 | trigger when a supporter whose name contains a given word was played this turn | 1 | Team Rocket's Factory |
+| 498 | trigger when an energy is attached to any of your pokémon (heal that pokémon) | 1 | Magearna |
+| 499 | trigger when another of your pokémon is knocked out | 1 | Huntail |
+| 500 | trigger when another of your wishiwashi or wishiwashi ex in the active spot is damaged | 1 | Wishiwashi |
+| 501 | trigger when knocked out by damage from an attack while in the active spot | 1 | Flygon |
+| 502 | trigger when opponent attaches energy | 1 | Gengar ex |
+| 503 | trigger when opponent evolves a pokémon from hand | 1 | Team Rocket's Ampharos |
+| 504 | trigger when opponent's active pokémon moves to the bench: new active becomes confused | 1 | Mismagius ex |
+| 505 | trigger when this pokémon is discarded from deck by opponent's effect | 1 | Ferrothorn |
+| 506 | turn a prize card face up | 1 | Cresselia |
+| 507 | turn prize card face up | 1 | Team Rocket's Bother-Bot |
+| 508 | type change while a specific tool is attached | 1 | Iron Treads |
+| 509 | until opponent's next turn, put damage counters on the attacker when this pokemon is damaged by an attack | 1 | Bouffalant |
+| 510 | use an attack of a benched pokémon as this attack | 1 | N's Zoroark ex |
+| 511 | use an attack twice when a stadium is in play | 1 | Seaking |
+| 512 | use an opponent's active pokémon's attack as this attack | 1 | Ethan's Sudowoodo |
+| 513 | use an opponent's active tera pokémon's attack as this attack | 1 | Team Rocket's Mimikyu |
+| 514 | use another card's attack as this attack | 1 | Slowking |
+| 515 | use attacks of benched pokémon | 1 | Mew ex |
+| 516 | use the effect of a discarded supporter as this attack's effect | 1 | Ninetales |
+| 517 | use the effect of a supporter card found in opponent's hand as this attack's effect | 1 | Mr. Mime |
+| 518 | when knocked out in active spot by attack damage, place damage counters on the attacking pokémon | 1 | Maractus |
+| 519 | while on the bench, prevent all damage and effects of attacks done to this pokémon | 1 | Misty's Magikarp |
+| 520 | win the game | 1 | N's Sigilyph |
 
 ## No text in the source
 

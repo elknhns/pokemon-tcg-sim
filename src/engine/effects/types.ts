@@ -47,6 +47,10 @@ export interface Filter {
   hasAbility?: boolean;
   /** In-play only: evolved during this turn (true), or evolved this turn from a Pokémon with this name. */
   evolvedThisTurn?: true | string;
+  /** In-play only: has exactly this many damage counters. */
+  counters?: number;
+  /** In-play only: its remaining HP is this much or less. */
+  remainingHpLte?: number;
 }
 
 // -------------------------------------------------------------- selectors
@@ -55,10 +59,10 @@ export type Who = "self" | "opp";
 
 /** A set of cards in a zone (card uids). */
 export interface CardSource {
-  zone: "hand" | "deck" | "discard" | "deckTop";
+  zone: "hand" | "deck" | "discard" | "deckTop" | "deckBottom";
   who?: Who;
   filter?: Filter;
-  /** For deckTop: how many cards from the top. */
+  /** For deckTop / deckBottom: how many cards from the top (bottom). */
   count?: number;
 }
 
@@ -132,7 +136,13 @@ export type Cond =
   | { heads: string; eq?: number; gte?: number; lte?: number }
   | { canRareCandy: true }
   /** A Stadium is in play (true), or one that `self` / `opp` played. */
-  | { stadiumInPlay: true | Who };
+  | { stadiumInPlay: true | Who }
+  /** It is your first turn (the effect's owner). */
+  | { myFirstTurn: true }
+  /** You went second this game. */
+  | { goingSecond: true }
+  /** You played a card with this English name from your hand during this turn ("if you played Cynthia from your hand"). */
+  | { playedThisTurn: string };
 
 // ------------------------------------------------------------------ steps
 
@@ -155,7 +165,8 @@ export type Step =
    * `reveal`: the card text says "reveal them" — deck → hand moves are shown
    * to the opponent. Without it they stay secret (only the count is public).
    */
-  | { op: "move"; cards: { var: string } | CardSource; to: Destination; who?: Who; reveal?: boolean }
+  /** `shuffled`: in random order (to deckBottom: "shuffle the other cards and put them on the bottom of your deck"). */
+  | { op: "move"; cards: { var: string } | CardSource; to: Destination; who?: Who; reveal?: boolean; shuffled?: boolean }
   | { op: "draw"; n: Amount; who?: Who }
   | { op: "drawUntil"; n: number; who?: Who }
   | { op: "shuffleDeck"; who?: Who }
@@ -194,6 +205,15 @@ export type Step =
   /** Swap the opponent's Active with the chosen opponent Benched Pokémon. */
   | { op: "gust"; target: { var: string } }
   | { op: "returnToHand"; target: "this" }
+  /**
+   * Put a Pokémon in play and all attached cards into its owner's hand, or
+   * shuffle them into its owner's deck. A missing Active is replaced after the effect.
+   */
+  | { op: "returnPokemon"; target: "this" | { var: string }; to: "hand" | "deck" }
+  /** "Knock Out" a Pokémon outright (its damage becomes its HP); Prizes as usual. */
+  | { op: "knockOut"; target: "this" | "oppActive" | { var: string } }
+  /** "Put damage counters on it until its remaining HP is N" (never removes counters). */
+  | { op: "setRemainingHp"; target: "this" | "oppActive" | { var: string }; hp: number }
   /** Evolve a Basic in play straight to a Stage 2 from hand (Rare Candy). */
   | { op: "evolveSkip"; basic: { var: string }; stage2: { var: string } }
   | { op: "addEffect"; effect: TimedEffect }
@@ -328,13 +348,15 @@ export interface AttackDef {
   steps: Step[];
   /** "You can use this attack during your first turn even if you go first." */
   firstTurn?: boolean;
+  /** The attack can only be used when this holds ("only if you go second, during your first turn"). */
+  cond?: Cond;
 }
 
 export interface CardScript {
   attacks?: Record<number, AttackDef>;
   abilities?: AbilityDef[];
   /** Item / Supporter. */
-  trainer?: { cond?: Cond; steps: Step[] };
+  trainer?: { cond?: Cond; steps: Step[]; /** A Supporter the player going first may play during their first turn. */ firstTurnOk?: boolean };
   /**
    * Pokémon Tool: modifiers apply to the Pokémon it's attached to; triggers run like trigger
    * Abilities of that Pokémon; `attacks` (keyed by the index of the attack printed on the Tool)

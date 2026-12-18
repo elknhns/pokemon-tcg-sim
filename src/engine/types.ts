@@ -63,6 +63,8 @@ export interface TurnFlags {
   stadiumPlayed?: boolean;
   /** The Stadium's "once during each player's turn" effect was used this turn. */
   stadiumUsed?: boolean;
+  /** English names of the cards played from hand this turn (Trainers, Pokémon, Stadiums). */
+  played?: string[];
 }
 
 /**

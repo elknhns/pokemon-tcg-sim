@@ -4361,14 +4361,48 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
+    "abilities": [
+     {
+      "name": "Frilled Generator",
+      "kind": "activated",
+      "cond": {
+       "playedThisTurn": "Canari"
+      },
+      "steps": [
+       {
+        "op": "choose",
+        "as": "e",
+        "from": {
+         "zone": "deck",
+         "filter": {
+          "basicEnergy": "Lightning"
+         }
+        },
+        "min": 0,
+        "max": 2,
+        "label": "Pilih hingga 2 Energi Petir Dasar"
+       },
+       {
+        "op": "attach",
+        "cards": {
+         "var": "e"
+        },
+        "to": "this"
+       },
+       {
+        "op": "shuffleDeck"
+       }
+      ]
+     }
+    ],
     "attacks": {
      "0": {
       "steps": [
        {
         "op": "flip",
-        "as": "f",
+        "as": "h",
         "count": {
          "countEnergy": "this"
         }
@@ -4379,7 +4413,7 @@
          "times": [
           70,
           {
-           "heads": "f"
+           "heads": "h"
           }
          ]
         }
@@ -4388,25 +4422,20 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "Ability condition: played a specific named card from hand this turn"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
     "l2": [
-     "\"2\" from the text is not in the render",
-     "text mentions shuffle, render doesn't",
-     "no script for ability Frilled Generator"
+     "ability Frilled Generator could not run on the smoke board: Frilled Generator belum bisa dipakai sekarang"
     ],
     "l3": [],
     "rendered": [
+     "Ability Frilled Generator: Once during your turn, you may use this Ability. Only if you played Canari from your hand during this turn. Choose up to 2 Basic Lightning Energy from your deck. Attach the chosen Basic Lightning Energy to this Pokémon. Shuffle your deck.",
      "Attack 1: Flip the number of Energy attached to this Pokémon coins. This attack does 70 × the number of heads damage."
     ]
-   },
-   "note": "Frilled Generator omitted"
+   }
   },
   {
    "id": "me02.5-065",
@@ -5229,9 +5258,43 @@
     ],
     "retreat": 3
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "flip",
+        "as": "f",
+        "count": 3
+       },
+       {
+        "op": "if",
+        "cond": {
+         "heads": "f",
+         "gte": 3
+        },
+        "then": [
+         {
+          "op": "choose",
+          "as": "t",
+          "from": {
+           "pokemon": "oppAll"
+          },
+          "min": 1,
+          "max": 1,
+          "label": "Pilih 1 Pokémon lawan"
+         },
+         {
+          "op": "knockOut",
+          "target": {
+           "var": "t"
+          }
+         }
+        ]
+       }
+      ]
+     },
      "1": {
       "steps": [
        {
@@ -5247,19 +5310,15 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "Knock Out a Pokémon outright"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Tri Kinesis"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Attack 1: Flip 3 coins. If the number of heads is at least 3: Choose 1 of your opponent's Pokémon. Knock Out the chosen Pokémon.",
      "Attack 2: This attack does 150 damage. This Pokémon also does 30 damage to itself."
     ]
    }

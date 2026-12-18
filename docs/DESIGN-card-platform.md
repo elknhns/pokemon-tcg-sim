@@ -384,3 +384,17 @@ Draft ulang 95 kartu (4 drafter Sonnet): 34 full → pack `eaff85`: **1.505 kart
 
 Puncak backlog berikutnya (laporan drafter): mengocok/membuang Pokémon beserta kartu terpasangnya ke deck (Sylveon, Eldegoss, Gholdengo, Swoobat, Lokix), efek pasif Energi Spesial (Energi Rocky/Bubbly/Magnetic/…, Spiky, Prism, Team Rocket's), "koin → tidak Pingsan" (Annihilape, Mega Hawlucha ex), Tool yang mengubah biaya mundur kedua Aktif (Gravity Gemstone), memilih Tool dari kedua pihak sekaligus (Tool Scrapper), filter "punya Energi Spesial".
 
+### 13.14 Status C5 gelombang 4 (2026-12-18) ✅
+
+Primitif murah yang membuka banyak kartu sekaligus:
+
+- **`returnPokemon { target, to: hand | deck }`**: Pokémon beserta semua kartu terpasang ke tangan atau dikocok ke deck pemiliknya (juga milik lawan; hormat `preventAttackEffects`). `returnToHand` kini alias. Aktif yang kosong diganti lewat prompt `promote` biasa sesudah efek; Pokémon terakhir yang kembali = kalah (`checkWin`).
+- **`knockOut { target }`** dan **`setRemainingHp { target, hp }`**: menaruh damage counter sampai HP habis / tersisa `hp` (tidak pernah menyembuhkan), lewat `addCounters` sehingga client menampilkan counternya; Hadiah dan trigger berjalan seperti KO lain. Filter in-play **`counters`** (tepat N counter) dan **`remainingHpLte`**.
+- **Bawah deck**: sumber zona `deckBottom` + `count` (pemain melihat semua kartunya, seperti `deckTop`); `move.shuffled` = urutan acak ("kocok sisanya lalu taruh di bawah deck"). `zoneCards()` jadi satu pintu untuk zona.
+- **Giliran pertama**: Cond `myFirstTurn`, `goingSecond`; `trainer.firstTurnOk` (Pendukung yang boleh dimainkan pemain pertama di giliran 1: Carmine, Team Rocket's Proton); **`attacks[i].cond`** dicek di `canAttack` ("hanya jika jalan kedua, di giliran pertamamu").
+- **Cond `playedThisTurn: "<Nama>"`**: `TurnFlags.played` mencatat nama Inggris kartu yang dimainkan dari tangan (Trainer, Stadion, Basic, evolusi).
+
+Draft ulang 78 kartu (4 drafter Sonnet): 47 full → pack `9fac9e`: **1.551 kartu** (77% dari 2.004 cetakan Indonesia; sebelumnya 1.505 / 75%). Spot-review: Sylveon, Haxorus (dua cetakan), Carmine, Scoop Up Cyclone, Medicham ex, Glaceon ex, Call Bell, Iono's Electrode, Magneton, Gengar ex, Grimsley's Move cocok. Draft Metang diturunkan ke partial (memilih dari kartu yang dilihat tanpa filter Energi {M}, dan memindahkan Energi yang sudah terpasang kembali ke deck).
+
+Puncak backlog berikutnya: Fosil Antik (Item dimainkan sebagai Basic + dibuang kapan saja), "cegah efek serangan *dan Kemampuan*", evolusi dari deck / di giliran pertama, menghitung Pokémon berdasarkan nama serangan (Bug Out, Tympole), Energi Spesial pasif, membagi Energi temuan "sesukamu" ke beberapa Pokémon (Metang, Alolan Exeggutor ex), syarat "Pendukung yang namanya mengandung X" (Team Rocket's Factory, Iron Valiant/Great Tusk).
+
