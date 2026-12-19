@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28">
+  <!-- The brand ball (PokeBall in src/client/ui/Loading.tsx), with thicker lines to stay readable at 16px. -->
+  <g fill="#0B1020" stroke="#F5C443" stroke-width="3">
+    <circle cx="14" cy="14" r="12.25" />
+    <path d="M2 14h24" />
+    <circle cx="14" cy="14" r="4.25" />
+  </g>
+</svg>
