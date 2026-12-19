@@ -11,7 +11,7 @@
 import { card, isBasicPokemon, isEnergy } from "./catalog";
 import { canAttack, prizeSlots } from "./combat";
 import { cardOf, inPlay, topCard } from "./core";
-import { attacksOf, benchLimit, cantRetreatReason, retreatCost } from "./effects/query";
+import { attachedProvides, attacksOf, benchLimit, cantRetreatReason, retreatCost } from "./effects/query";
 import { canEvolve, handAbilityBlocked, toolBlocked, trainerBlocked, abilityUseBlocked, quickPicks, stadiumUseBlocked } from "./turn";
 import type { Action, GameState, PlayerId, Prompt, PromptChoice } from "./types";
 
@@ -146,9 +146,16 @@ export function legalActions(s: GameState, p: PlayerId): Action[] {
   const active = pl.active;
   if (active && !s.flags.retreated && !active.conditions.some((c) => c === "Asleep" || c === "Paralyzed") && !cantRetreatReason(s, active)) {
     const cost = retreatCost(s, p, active);
-    if (active.energy.length >= cost) {
-      pl.bench.forEach((_, i) => out.push({ type: "retreat", benchIndex: i, energy: active.energy.slice(0, cost) }));
+    // The fewest cards that pay it: those worth the most units first (a doubled Energy pays for two).
+    const worth = new Map(active.energy.map((e) => [e, attachedProvides(s, active, [e]).length]));
+    const energy: string[] = [];
+    let paid = 0;
+    for (const e of [...active.energy].sort((a, b) => worth.get(b)! - worth.get(a)!)) {
+      if (paid >= cost) break;
+      energy.push(e);
+      paid += worth.get(e)!;
     }
+    if (paid >= cost) pl.bench.forEach((_, i) => out.push({ type: "retreat", benchIndex: i, energy }));
   }
   if (active) {
     for (const { index } of attacksOf(s, active)) if (!canAttack(s, p, index)) out.push({ type: "attack", index });

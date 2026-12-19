@@ -6235,16 +6235,18 @@
     "aceSpec": false,
     "effect": "You can use this card only if you discard a Basic {R} Energy card from your hand. Discard a Pokémon Tool or Special Energy card from 1 of your opponent's Pokémon, or discard a Stadium in play."
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [],
+    "l2": [
+     "Item text could not run on the smoke board: Blowtorch belum bisa dipakai sekarang"
+    ],
     "l3": [],
     "rendered": [
-     "Trainer: Choose 1 Basic Fire Energy from your hand. Discard the chosen Basic Fire Energy. Choose up to 1 Pokémon Tool or Special Energy attached to your opponent's Pokémon. Discard the chosen Pokémon Tool or Special Energy. If not (there is at least 1 of the chosen Pokémon Tool or Special Energy) and a Stadium is in play: You may do the following. Discard the Stadium in play."
+     "Trainer: You can play this card only if not (not (there is at least 1 Pokémon that has a Pokémon Tool attached among your opponent's Pokémon) and not (there is at least 1 Pokémon that has any Special Energy attached among your opponent's Pokémon) and not (a Stadium is in play)). Choose 1 Basic Fire Energy from your hand. Discard the chosen Basic Fire Energy. Choose 0 if a Stadium is in play, otherwise 1 to 1 Pokémon Tool or Special Energy attached to your opponent's Pokémon. Discard the chosen Pokémon Tool or Special Energy. If not (there is at least 1 of the chosen Pokémon Tool or Special Energy): Discard the Stadium in play."
     ]
    },
    "script": {
@@ -6278,7 +6280,13 @@
         "tools": "also",
         "special": true
        },
-       "min": 0,
+       "min": {
+        "ifThen": {
+         "stadiumInPlay": true
+        },
+        "then": 0,
+        "else": 1
+       },
        "max": 1,
        "label": "Pilih 1 Alat Pokémon atau Energi Spesial lawan (atau lewati untuk membuang Stadion)"
       },
@@ -6292,28 +6300,48 @@
       {
        "op": "if",
        "cond": {
-        "all": [
-         {
-          "not": {
-           "varNotEmpty": "d"
-          }
-         },
-         {
-          "stadiumInPlay": true
-         }
-        ]
+        "not": {
+         "varNotEmpty": "d"
+        }
        },
        "then": [
-        {
-         "op": "confirm",
-         "label": "Buang Stadion di arena?"
-        },
         {
          "op": "discardStadium"
         }
        ]
       }
-     ]
+     ],
+     "cond": {
+      "not": {
+       "all": [
+        {
+         "not": {
+          "has": {
+           "pokemon": "oppAll",
+           "filter": {
+            "hasTool": true
+           }
+          }
+         }
+        },
+        {
+         "not": {
+          "has": {
+           "pokemon": "oppAll",
+           "filter": {
+            "specialEnergy": true
+           }
+          }
+         }
+        },
+        {
+         "not": {
+          "stadiumInPlay": true
+         }
+        }
+       ]
+      }
+     }
     }
    }
   },
@@ -6475,7 +6503,7 @@
     "aceSpec": false,
     "effect": "Heal 80 damage from your Active Pokémon that has 3 or more Energy attached."
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -6484,7 +6512,8 @@
       "has": {
        "pokemon": "myActive",
        "filter": {
-        "minEnergy": 3
+        "minEnergy": 3,
+        "damaged": true
        }
       }
      },
@@ -6517,7 +6546,7 @@
     ],
     "l3": [],
     "rendered": [
-     "Trainer: You can play this card only if there is at least 1 Pokémon that has 3 or more Energy attached among your Active Pokémon. Take every one Pokémon that has 3 or more Energy attached among your Active Pokémon. Heal 80 damage from Pokémon that has 3 or more Energy attached among your Active Pokémon."
+     "Trainer: You can play this card only if there is at least 1 Pokémon that has damage counters on it that has 3 or more Energy attached among your Active Pokémon. Take every one Pokémon that has 3 or more Energy attached among your Active Pokémon. Heal 80 damage from Pokémon that has 3 or more Energy attached among your Active Pokémon."
     ]
    }
   },

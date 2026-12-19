@@ -2439,7 +2439,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {

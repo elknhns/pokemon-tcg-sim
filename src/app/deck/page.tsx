@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageFade } from "@/client/ui/PageFade";
 import { DeckBuilder } from "@/client/ui/builder/DeckBuilder";
 
 export const metadata: Metadata = { title: "Deck saya · Mega Arena" };
@@ -8,5 +9,5 @@ const safeBack = (b: string | undefined) => (b && b.startsWith("/") && !b.starts
 
 export default async function DeckPage({ searchParams }: { searchParams: Promise<{ back?: string }> }) {
   const { back } = await searchParams;
-  return <DeckBuilder back={safeBack(back)} />;
+  return <PageFade><DeckBuilder back={safeBack(back)} /></PageFade>;
 }

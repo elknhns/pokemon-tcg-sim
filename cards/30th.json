@@ -110,7 +110,8 @@
      }
     ],
     "resistances": [],
-    "retreat": 4
+    "retreat": 4,
+    "evolveFrom": "Exeggcute"
    },
    "status": "drafted",
    "script": {
@@ -491,7 +492,8 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "evolveFrom": "Cherubi"
    },
    "status": "unsupported",
    "verdict": "unsupported",
@@ -541,7 +543,8 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "evolveFrom": "Spewpa"
    },
    "status": "verified",
    "script": {
@@ -726,7 +729,8 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "evolveFrom": "Vulpix"
    },
    "status": "vanilla"
   },
@@ -1096,7 +1100,7 @@
        "Colorless"
       ],
       "damage": "80+",
-      "effect": "If this Pokémon has any <span class=\"energy-symbol Lightning\" title=\"Lightning\">Lightning</span> Energy attached, this attack does 80 more damage."
+      "effect": "If this Pokémon has any {L} Energy attached, this attack does 80 more damage."
      }
     ],
     "weaknesses": [
@@ -1599,7 +1603,7 @@
        "Colorless"
       ],
       "damage": "60+",
-      "effect": "This attack does 30 more damage for each <span class=\"energy-symbol Water\" title=\"Water\">Water</span> Energy attached to this Pokémon."
+      "effect": "This attack does 30 more damage for each {W} Energy attached to this Pokémon."
      }
     ],
     "weaknesses": [
@@ -3071,7 +3075,7 @@
        "Lightning"
       ],
       "damage": "10",
-      "effect": "The Defending Pokémon's Weakness is now <span class=\"energy-symbol Lightning\" title=\"Lightning\">Lightning</span> until the end of your next turn. <em>(Apply Weakness as ×2.)</em>"
+      "effect": "The Defending Pokémon's Weakness is now {L} until the end of your next turn. <em>(Apply Weakness as ×2.)</em>"
      }
     ],
     "weaknesses": [
@@ -3183,7 +3187,7 @@
        "Colorless"
       ],
       "damage": "",
-      "effect": "Flip a coin until you get tails. Search your deck for an amount of Basic <span class=\"energy-symbol Lightning\" title=\"Lightning\">Lightning</span> Energy up to the number of heads and attach it to this Pokémon. Then, shuffle your deck."
+      "effect": "Flip a coin until you get tails. Search your deck for an amount of Basic {L} Energy up to the number of heads and attach it to this Pokémon. Then, shuffle your deck."
      },
      {
       "name": "Pika Bolt",
@@ -3841,7 +3845,7 @@
        "Lightning"
       ],
       "damage": "",
-      "effect": "Discard all <span class=\"energy-symbol Lightning\" title=\"Lightning\">Lightning</span> Energy from this Pokémon, and this attack does 90 damage to 1 of your opponent's Pokémon. <em>(Don't apply Weakness and Resistance for Benched Pokémon.)</em>"
+      "effect": "Discard all {L} Energy from this Pokémon, and this attack does 90 damage to 1 of your opponent's Pokémon. <em>(Don't apply Weakness and Resistance for Benched Pokémon.)</em>"
      }
     ],
     "weaknesses": [
@@ -4386,7 +4390,7 @@
        "Colorless"
       ],
       "damage": "80+",
-      "effect": "If this Pokémon has any <span class=\"energy-symbol Fire\" title=\"Fire\">Fire</span> Energy attached, this attack does 80 more damage."
+      "effect": "If this Pokémon has any {R} Energy attached, this attack does 80 more damage."
      }
     ],
     "weaknesses": [
@@ -4607,7 +4611,8 @@
      }
     ],
     "resistances": [],
-    "retreat": 2
+    "retreat": 2,
+    "evolveFrom": "Toxel"
    },
    "status": "vanilla"
   },
@@ -4654,7 +4659,8 @@
      }
     ],
     "resistances": [],
-    "retreat": 2
+    "retreat": 2,
+    "evolveFrom": "Toxel"
    },
    "status": "verified",
    "script": {
@@ -4817,7 +4823,7 @@
        "Colorless"
       ],
       "damage": "140",
-      "effect": "Discard 2 <span class=\"energy-symbol Lightning\" title=\"Lightning\">Lightning</span> Energy from this Pokémon."
+      "effect": "Discard 2 {L} Energy from this Pokémon."
      }
     ],
     "weaknesses": [
@@ -5247,7 +5253,7 @@
     ],
     "retreat": 0
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "abilities": [
      {
@@ -5388,7 +5394,8 @@
      }
     ],
     "resistances": [],
-    "retreat": 2
+    "retreat": 2,
+    "evolveFrom": "Marill"
    },
    "status": "verified",
    "script": {
@@ -5482,7 +5489,8 @@
       "value": "-30"
      }
     ],
-    "retreat": 1
+    "retreat": 1,
+    "evolveFrom": "Eevee"
    },
    "status": "verified",
    "verdict": "full",
@@ -5897,7 +5905,8 @@
       "value": "-30"
      }
     ],
-    "retreat": 2
+    "retreat": 2,
+    "evolveFrom": "Lampent"
    },
    "status": "verified",
    "script": {
@@ -6149,7 +6158,8 @@
       "value": "-30"
      }
     ],
-    "retreat": 3
+    "retreat": 3,
+    "evolveFrom": "Cosmog"
    },
    "status": "verified",
    "script": {
@@ -6228,7 +6238,8 @@
       "value": "-30"
      }
     ],
-    "retreat": 2
+    "retreat": 2,
+    "evolveFrom": "Cosmoem"
    },
    "status": "verified",
    "script": {
@@ -6478,7 +6489,8 @@
      }
     ],
     "resistances": [],
-    "retreat": 2
+    "retreat": 2,
+    "evolveFrom": "Riolu"
    },
    "status": "verified",
    "script": {
@@ -6566,7 +6578,8 @@
      }
     ],
     "resistances": [],
-    "retreat": 3
+    "retreat": 3,
+    "evolveFrom": "Palpitoad"
    },
    "status": "drafted",
    "script": {
@@ -6641,7 +6654,8 @@
      }
     ],
     "resistances": [],
-    "retreat": 2
+    "retreat": 2,
+    "evolveFrom": "Rockruff"
    },
    "status": "unsupported",
    "verdict": "unsupported",
@@ -6684,7 +6698,7 @@
        "Colorless"
       ],
       "damage": "140",
-      "effect": "Discard 2 <span class=\"energy-symbol Fighting\" title=\"Fighting\">Fighting</span> Energy from this Pokémon."
+      "effect": "Discard 2 {F} Energy from this Pokémon."
      }
     ],
     "weaknesses": [
@@ -6829,7 +6843,8 @@
      }
     ],
     "resistances": [],
-    "retreat": 2
+    "retreat": 2,
+    "evolveFrom": "Nidoran♀"
    },
    "status": "verified",
    "script": {
@@ -7099,7 +7114,8 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "evolveFrom": "Eevee"
    },
    "status": "drafted",
    "script": {
@@ -7461,7 +7477,8 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "evolveFrom": "Zorua"
    },
    "status": "drafted",
    "verdict": "partial",
@@ -7567,7 +7584,8 @@
      }
     ],
     "resistances": [],
-    "retreat": 2
+    "retreat": 2,
+    "evolveFrom": "Deino"
    },
    "status": "vanilla"
   },
@@ -7613,7 +7631,8 @@
      }
     ],
     "resistances": [],
-    "retreat": 2
+    "retreat": 2,
+    "evolveFrom": "Zweilous"
    },
    "status": "verified",
    "script": {
@@ -8056,7 +8075,8 @@
       "value": "-30"
      }
     ],
-    "retreat": 3
+    "retreat": 3,
+    "evolveFrom": "Ferroseed"
    },
    "status": "verified",
    "script": {
@@ -8141,7 +8161,8 @@
       "value": "-30"
      }
     ],
-    "retreat": 2
+    "retreat": 2,
+    "evolveFrom": "Cosmoem"
    },
    "status": "verified",
    "script": {
@@ -8462,7 +8483,8 @@
       "value": "-30"
      }
     ],
-    "retreat": 2
+    "retreat": 2,
+    "evolveFrom": "Gimmighoul"
    },
    "status": "drafted",
    "script": {
@@ -8531,7 +8553,7 @@
        "Colorless"
       ],
       "damage": "",
-      "effect": "Put up to 3 <span class=\"energy-symbol Dragon\" title=\"Dragon\">Dragon</span> Pokémon from your discard pile onto your Bench."
+      "effect": "Put up to 3 {N} Pokémon from your discard pile onto your Bench."
      },
      {
       "name": "Dragon Pulse",
@@ -8718,7 +8740,8 @@
     ],
     "weaknesses": [],
     "resistances": [],
-    "retreat": 2
+    "retreat": 2,
+    "evolveFrom": "Jangmo-o"
    },
    "status": "vanilla"
   },
@@ -8752,7 +8775,8 @@
     ],
     "weaknesses": [],
     "resistances": [],
-    "retreat": 2
+    "retreat": 2,
+    "evolveFrom": "Hakamo-o"
    },
    "status": "vanilla"
   },
@@ -9352,7 +9376,7 @@
        "Lightning"
       ],
       "damage": "250",
-      "effect": "Discard a <span class=\"energy-symbol Fire\" title=\"Fire\">Fire</span> Energy, a <span class=\"energy-symbol Water\" title=\"Water\">Water</span> Energy, and a <span class=\"energy-symbol Lightning\" title=\"Lightning\">Lightning</span> Energy from this Pokémon."
+      "effect": "Discard a {R} Energy, a {W} Energy, and a {L} Energy from this Pokémon."
      }
     ],
     "weaknesses": [
@@ -9528,7 +9552,8 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "evolveFrom": "Hisuian Zorua"
    },
    "status": "verified",
    "verdict": "full",
@@ -9684,7 +9709,8 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "evolveFrom": "Tandemaus"
    },
    "status": "verified",
    "verdict": "full",
@@ -9959,7 +9985,8 @@
      }
     ],
     "resistances": [],
-    "retreat": 4
+    "retreat": 4,
+    "evolveFrom": "Exeggcute"
    },
    "status": "missing"
   },
@@ -10193,7 +10220,8 @@
      }
     ],
     "resistances": [],
-    "retreat": 2
+    "retreat": 2,
+    "evolveFrom": "Toxel"
    },
    "status": "missing"
   },
@@ -10325,7 +10353,8 @@
       "value": "-30"
      }
     ],
-    "retreat": 2
+    "retreat": 2,
+    "evolveFrom": "Lampent"
    },
    "status": "missing"
   },
@@ -10371,7 +10400,8 @@
      }
     ],
     "resistances": [],
-    "retreat": 2
+    "retreat": 2,
+    "evolveFrom": "Rockruff"
    },
    "status": "missing"
   },
@@ -10555,7 +10585,8 @@
       "value": "-30"
      }
     ],
-    "retreat": 2
+    "retreat": 2,
+    "evolveFrom": "Gimmighoul"
    },
    "status": "missing"
   },
@@ -10589,7 +10620,8 @@
     ],
     "weaknesses": [],
     "resistances": [],
-    "retreat": 2
+    "retreat": 2,
+    "evolveFrom": "Hakamo-o"
    },
    "status": "vanilla"
   },
@@ -10710,7 +10742,8 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "evolveFrom": "Tandemaus"
    },
    "status": "missing"
   },
@@ -11179,7 +11212,7 @@
        "Colorless"
       ],
       "damage": "",
-      "effect": "Put up to 3 <span class=\"energy-symbol Dragon\" title=\"Dragon\">Dragon</span> Pokémon from your discard pile onto your Bench."
+      "effect": "Put up to 3 {N} Pokémon from your discard pile onto your Bench."
      },
      {
       "name": "Dragon Pulse",

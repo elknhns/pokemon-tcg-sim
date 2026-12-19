@@ -230,7 +230,8 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "evolveFrom": "Surskit"
    },
    "script": {
     "attacks": {
@@ -390,7 +391,8 @@
      }
     ],
     "resistances": [],
-    "retreat": 2
+    "retreat": 2,
+    "evolveFrom": "Cacnea"
    },
    "script": {
     "attacks": {
@@ -580,7 +582,8 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "evolveFrom": "Combee"
    },
    "script": {
     "attacks": {
@@ -870,8 +873,8 @@
      "Grass"
     ],
     "stage": "Basic",
-    "suffix": "EX",
-    "mega": false,
+    "suffix": "ex",
+    "mega": true,
     "abilities": [],
     "attacks": [
      {
@@ -1071,7 +1074,8 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "evolveFrom": "Sprigatito"
    },
    "status": "vanilla"
   },
@@ -1090,7 +1094,7 @@
      "Grass"
     ],
     "stage": "Basic",
-    "suffix": "EX",
+    "suffix": "ex",
     "mega": false,
     "abilities": [],
     "attacks": [
@@ -1241,7 +1245,8 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "evolveFrom": "Smoliv"
    },
    "status": "vanilla"
   },
@@ -1286,7 +1291,8 @@
      }
     ],
     "resistances": [],
-    "retreat": 2
+    "retreat": 2,
+    "evolveFrom": "Dolliv"
    },
    "script": {
     "abilities": [
@@ -1487,7 +1493,8 @@
      }
     ],
     "resistances": [],
-    "retreat": 4
+    "retreat": 4,
+    "evolveFrom": "Growlithe"
    },
    "script": {
     "attacks": {
@@ -1670,7 +1677,8 @@
      }
     ],
     "resistances": [],
-    "retreat": 3
+    "retreat": 3,
+    "evolveFrom": "Magmar"
    },
    "source": "llm",
    "verdict": "full",
@@ -1932,7 +1940,7 @@
      "Fire"
     ],
     "stage": "Basic",
-    "suffix": "EX",
+    "suffix": "ex",
     "mega": false,
     "abilities": [],
     "attacks": [
@@ -1943,7 +1951,7 @@
        "Colorless"
       ],
       "damage": "30×",
-      "effect": "This attack does 30 damage for each Basic <span class=\"energy-symbol Fire\" title=\"Fire\">Fire</span> Energy card in your discard pile. Then, shuffle those cards into your deck."
+      "effect": "This attack does 30 damage for each Basic {R} Energy card in your discard pile. Then, shuffle those cards into your deck."
      },
      {
       "name": "Strong Flare",
@@ -2373,7 +2381,8 @@
      }
     ],
     "resistances": [],
-    "retreat": 2
+    "retreat": 2,
+    "evolveFrom": "Frillish"
    },
    "script": {
     "abilities": [
@@ -2442,7 +2451,7 @@
      "Water"
     ],
     "stage": "Basic",
-    "suffix": "EX",
+    "suffix": "ex",
     "mega": false,
     "abilities": [
      {
@@ -2646,7 +2655,8 @@
      }
     ],
     "resistances": [],
-    "retreat": 3
+    "retreat": 3,
+    "evolveFrom": "Electabuzz"
    },
    "script": {
     "attacks": {
@@ -2739,7 +2749,8 @@
      }
     ],
     "resistances": [],
-    "retreat": 0
+    "retreat": 0,
+    "evolveFrom": "Eevee"
    },
    "script": {
     "attacks": {
@@ -2785,7 +2796,7 @@
      "Lightning"
     ],
     "stage": "Basic",
-    "suffix": "EX",
+    "suffix": "ex",
     "mega": false,
     "abilities": [],
     "attacks": [
@@ -3225,7 +3236,8 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "evolveFrom": "Pawmi"
    },
    "status": "vanilla"
   },
@@ -3269,7 +3281,8 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "evolveFrom": "Pawmo"
    },
    "script": {
     "abilities": [
@@ -3470,7 +3483,8 @@
       "value": "-30"
      }
     ],
-    "retreat": 1
+    "retreat": 1,
+    "evolveFrom": "Wattrel"
    },
    "script": {
     "attacks": {
@@ -3679,7 +3693,8 @@
       "value": "-30"
      }
     ],
-    "retreat": 2
+    "retreat": 2,
+    "evolveFrom": "Drowzee"
    },
    "script": {
     "attacks": {
@@ -3871,8 +3886,8 @@
      "Psychic"
     ],
     "stage": "Basic",
-    "suffix": "EX",
-    "mega": false,
+    "suffix": "ex",
+    "mega": true,
     "abilities": [
      {
       "name": "Restricted Activation",
@@ -4150,7 +4165,8 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "evolveFrom": "Sandshrew"
    },
    "script": {
     "abilities": [
@@ -4313,7 +4329,8 @@
      }
     ],
     "resistances": [],
-    "retreat": 4
+    "retreat": 4,
+    "evolveFrom": "Onix"
    },
    "script": {
     "attacks": {
@@ -4609,7 +4626,8 @@
      }
     ],
     "resistances": [],
-    "retreat": 2
+    "retreat": 2,
+    "evolveFrom": "Nidoran♀"
    },
    "status": "vanilla"
   },
@@ -4655,7 +4673,8 @@
      }
     ],
     "resistances": [],
-    "retreat": 3
+    "retreat": 3,
+    "evolveFrom": "Nidorina"
    },
    "script": {
     "abilities": [
@@ -4853,7 +4872,8 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "evolveFrom": "Spinarak"
    },
    "script": {
     "attacks": {
@@ -5139,7 +5159,8 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "evolveFrom": "Carvanha"
    },
    "script": {
     "attacks": {
@@ -5232,7 +5253,7 @@
        "Darkness"
       ],
       "damage": "",
-      "effect": "Search your deck for up to 2 Basic <span class=\"energy-symbol Darkness\" title=\"Darkness\">Darkness</span> Energy cards and attach them to this Pokémon. Then, shuffle your deck."
+      "effect": "Search your deck for up to 2 Basic {D} Energy cards and attach them to this Pokémon. Then, shuffle your deck."
      },
      {
       "name": "Dark Cutter",
@@ -5377,7 +5398,8 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "evolveFrom": "Purrloin"
    },
    "script": {
     "attacks": {
@@ -5478,7 +5500,7 @@
      "Darkness"
     ],
     "stage": "Basic",
-    "suffix": "EX",
+    "suffix": "ex",
     "mega": false,
     "abilities": [],
     "attacks": [
@@ -5654,8 +5676,8 @@
      "Darkness"
     ],
     "stage": "Basic",
-    "suffix": "EX",
-    "mega": false,
+    "suffix": "ex",
+    "mega": true,
     "abilities": [],
     "attacks": [
      {
@@ -6104,7 +6126,8 @@
     ],
     "weaknesses": [],
     "resistances": [],
-    "retreat": 2
+    "retreat": 2,
+    "evolveFrom": "Jangmo-o"
    },
    "script": {
     "attacks": {
@@ -6179,7 +6202,8 @@
     ],
     "weaknesses": [],
     "resistances": [],
-    "retreat": 2
+    "retreat": 2,
+    "evolveFrom": "Hakamo-o"
    },
    "script": {
     "abilities": [
@@ -6654,23 +6678,31 @@
           "label": "Pilih 1 kartu Energi"
          },
          {
-          "op": "choose",
-          "as": "t",
-          "from": {
-           "pokemon": "myBench"
+          "op": "if",
+          "cond": {
+           "varNotEmpty": "e"
           },
-          "min": 1,
-          "max": 1,
-          "label": "Pasang ke Pokémon di Bangku yang mana?"
-         },
-         {
-          "op": "attach",
-          "cards": {
-           "var": "e"
-          },
-          "to": {
-           "var": "t"
-          }
+          "then": [
+           {
+            "op": "choose",
+            "as": "t",
+            "from": {
+             "pokemon": "myBench"
+            },
+            "min": 1,
+            "max": 1,
+            "label": "Pasang ke Pokémon di Bangku yang mana?"
+           },
+           {
+            "op": "attach",
+            "cards": {
+             "var": "e"
+            },
+            "to": {
+             "var": "t"
+            }
+           }
+          ]
          }
         ]
        },
@@ -6683,7 +6715,7 @@
    },
    "source": "llm",
    "verdict": "full",
-   "status": "verified",
+   "status": "reviewed",
    "note": "TCGdex lists Bouncy-Bounce Charge as an Ability; Limitless and the Indonesian printing: a 0-cost attack.",
    "verify": {
     "l0": [],
@@ -6691,7 +6723,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: If there is at least 1 of your Benched Pokémon: Choose up to 1 Energy from your deck. Choose 1 of your Benched Pokémon. Attach the chosen Energy to the chosen Benched Pokémon. Shuffle your deck."
+     "Attack 1: If there is at least 1 of your Benched Pokémon: Choose up to 1 Energy from your deck. If there is at least 1 of the chosen Energy: Choose 1 of your Benched Pokémon. Attach the chosen Energy to the chosen Benched Pokémon. Shuffle your deck."
     ]
    }
   },
@@ -6827,7 +6859,8 @@
       "value": "-30"
      }
     ],
-    "retreat": 1
+    "retreat": 1,
+    "evolveFrom": "Swablu"
    },
    "script": {
     "abilities": [
@@ -6918,8 +6951,8 @@
      "Colorless"
     ],
     "stage": "Basic",
-    "suffix": "EX",
-    "mega": false,
+    "suffix": "ex",
+    "mega": true,
     "abilities": [
      {
       "name": "Ruler's Roar",
@@ -6936,7 +6969,7 @@
        "Colorless"
       ],
       "damage": "50×",
-      "effect": "This attack does 50 damage for each <span class=\"energy-symbol Fire\" title=\"Fire\">Fire</span> Energy and each <span class=\"energy-symbol Lightning\" title=\"Lightning\">Lightning</span> Energy attached to all of your Pokémon."
+      "effect": "This attack does 50 damage for each {R} Energy and each {L} Energy attached to all of your Pokémon."
      }
     ],
     "weaknesses": [
@@ -7026,15 +7059,10 @@
          "times": [
           50,
           {
-           "plus": [
-            {
-             "countEnergy": "myAll",
-             "energy": "Fire"
-            },
-            {
-             "countEnergy": "myAll",
-             "energy": "Lightning"
-            }
+           "countEnergy": "myAll",
+           "energy": [
+            "Fire",
+            "Lightning"
            ]
           }
          ]
@@ -7053,10 +7081,10 @@
     "l3": [],
     "rendered": [
      "Ability Ruler's Roar: When you play this Pokémon from your hand onto your Bench during your turn, you may use this Ability. Choose up to 1 Basic Energy from the top 4 cards of your deck. Attach the chosen Basic Energy to this Pokémon. If there is at least 1 of the chosen Basic Energy: Take every one cards from the top 3 cards of your deck. Otherwise: Take every one cards from the top 4 cards of your deck. Shuffle cards from the top 4 cards of your deck and put them on the bottom of your deck.",
-     "Attack 1: This attack does 50 × (the number of Fire Energy attached to your Pokémon + the number of Lightning Energy attached to your Pokémon) damage."
+     "Attack 1: This attack does 50 × the number of Fire and Lightning Energy attached to your Pokémon damage."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me06-085",
@@ -7264,7 +7292,8 @@
       "value": "-30"
      }
     ],
-    "retreat": 0
+    "retreat": 0,
+    "evolveFrom": "Fletchling"
    },
    "script": {
     "attacks": {
@@ -7314,7 +7343,7 @@
      "Colorless"
     ],
     "stage": "Stage2",
-    "suffix": "EX",
+    "suffix": "ex",
     "mega": false,
     "abilities": [
      {
@@ -7347,7 +7376,7 @@
      }
     ],
     "retreat": 0,
-    "evolveFrom": "Fletchling"
+    "evolveFrom": "Fletchinder"
    },
    "script": {
     "abilities": [
@@ -7411,7 +7440,7 @@
      "Attack 1: This attack does 150 damage. You may do the following. Choose up to 2 cards from your deck. Put the chosen cards into your hand. Shuffle your deck."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me06-089",
@@ -7443,7 +7472,7 @@
     "aceSpec": false,
     "effect": "Search your deck for a Basic {R} Energy card and a Basic {L} Energy card, reveal them, and put them into your hand. Then, shuffle your deck."
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "trainer": {
      "steps": [
@@ -7569,7 +7598,7 @@
     "aceSpec": false,
     "effect": "Evolution Pokémon in play (both yours and your opponent's) have no Abilities."
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "stadium": {
      "modifiers": [
@@ -7707,7 +7736,7 @@
     "aceSpec": false,
     "effect": "Heal 30 damage from your Active Pokémon. For each Tasty Rice Ball card (not including this card) in your discard pile, heal 30 more damage."
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "trainer": {
      "steps": [
@@ -7752,7 +7781,15 @@
         ]
        }
       }
-     ]
+     ],
+     "cond": {
+      "has": {
+       "pokemon": "myActive",
+       "filter": {
+        "damaged": true
+       }
+      }
+     }
     }
    },
    "verdict": "full",
@@ -7764,7 +7801,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Trainer: Take every one Tasty Rice Ball from your discard pile. Take every one of your Active Pokémon. Heal 30 + 30 × the number of Tasty Rice Ball from your discard pile minus 1 damage from your Active Pokémon."
+     "Trainer: You can play this card only if there is at least 1 Pokémon that has damage counters on it among your Active Pokémon. Take every one Tasty Rice Ball from your discard pile. Take every one of your Active Pokémon. Heal 30 + 30 × the number of Tasty Rice Ball from your discard pile minus 1 damage from your Active Pokémon."
     ]
    }
   },
@@ -7842,7 +7879,8 @@
      }
     ],
     "resistances": [],
-    "retreat": 1
+    "retreat": 1,
+    "evolveFrom": "Surskit"
    },
    "status": "missing"
   },
@@ -7972,7 +8010,8 @@
      }
     ],
     "resistances": [],
-    "retreat": 3
+    "retreat": 3,
+    "evolveFrom": "Magmar"
    },
    "status": "missing"
   },
@@ -8022,7 +8061,8 @@
      }
     ],
     "resistances": [],
-    "retreat": 3
+    "retreat": 3,
+    "evolveFrom": "Electabuzz"
    },
    "status": "missing"
   },
@@ -8370,7 +8410,8 @@
       "value": "-30"
      }
     ],
-    "retreat": 1
+    "retreat": 1,
+    "evolveFrom": "Swablu"
    },
    "status": "missing"
   },
@@ -8428,8 +8469,8 @@
      "Grass"
     ],
     "stage": "Basic",
-    "suffix": "EX",
-    "mega": false,
+    "suffix": "ex",
+    "mega": true,
     "abilities": [],
     "attacks": [
      {
@@ -8477,7 +8518,7 @@
      "Fire"
     ],
     "stage": "Basic",
-    "suffix": "EX",
+    "suffix": "ex",
     "mega": false,
     "abilities": [],
     "attacks": [
@@ -8488,7 +8529,7 @@
        "Colorless"
       ],
       "damage": "30×",
-      "effect": "This attack does 30 damage for each Basic <span class=\"energy-symbol Fire\" title=\"Fire\">Fire</span> Energy card in your discard pile. Then, shuffle those cards into your deck."
+      "effect": "This attack does 30 damage for each Basic {R} Energy card in your discard pile. Then, shuffle those cards into your deck."
      },
      {
       "name": "Strong Flare",
@@ -8527,7 +8568,7 @@
      "Water"
     ],
     "stage": "Basic",
-    "suffix": "EX",
+    "suffix": "ex",
     "mega": false,
     "abilities": [
      {
@@ -8574,7 +8615,7 @@
      "Lightning"
     ],
     "stage": "Basic",
-    "suffix": "EX",
+    "suffix": "ex",
     "mega": false,
     "abilities": [],
     "attacks": [
@@ -8623,8 +8664,8 @@
      "Psychic"
     ],
     "stage": "Basic",
-    "suffix": "EX",
-    "mega": false,
+    "suffix": "ex",
+    "mega": true,
     "abilities": [
      {
       "name": "Restricted Activation",
@@ -8674,8 +8715,8 @@
      "Darkness"
     ],
     "stage": "Basic",
-    "suffix": "EX",
-    "mega": false,
+    "suffix": "ex",
+    "mega": true,
     "abilities": [],
     "attacks": [
      {
@@ -8724,7 +8765,7 @@
      "Colorless"
     ],
     "stage": "Stage2",
-    "suffix": "EX",
+    "suffix": "ex",
     "mega": false,
     "abilities": [
      {
@@ -8757,7 +8798,7 @@
      }
     ],
     "retreat": 0,
-    "evolveFrom": "Fletchling"
+    "evolveFrom": "Fletchinder"
    },
    "status": "missing"
   },
@@ -8918,8 +8959,8 @@
      "Grass"
     ],
     "stage": "Basic",
-    "suffix": "EX",
-    "mega": false,
+    "suffix": "ex",
+    "mega": true,
     "abilities": [],
     "attacks": [
      {
@@ -8967,7 +9008,7 @@
      "Lightning"
     ],
     "stage": "Basic",
-    "suffix": "EX",
+    "suffix": "ex",
     "mega": false,
     "abilities": [],
     "attacks": [
@@ -9016,8 +9057,8 @@
      "Psychic"
     ],
     "stage": "Basic",
-    "suffix": "EX",
-    "mega": false,
+    "suffix": "ex",
+    "mega": true,
     "abilities": [
      {
       "name": "Restricted Activation",
@@ -9067,8 +9108,8 @@
      "Colorless"
     ],
     "stage": "Basic",
-    "suffix": "EX",
-    "mega": false,
+    "suffix": "ex",
+    "mega": true,
     "abilities": [
      {
       "name": "Ruler's Roar",
@@ -9085,7 +9126,7 @@
        "Colorless"
       ],
       "damage": "50×",
-      "effect": "This attack does 50 damage for each <span class=\"energy-symbol Fire\" title=\"Fire\">Fire</span> Energy and each <span class=\"energy-symbol Lightning\" title=\"Lightning\">Lightning</span> Energy attached to all of your Pokémon."
+      "effect": "This attack does 50 damage for each {R} Energy and each {L} Energy attached to all of your Pokémon."
      }
     ],
     "weaknesses": [
@@ -9151,8 +9192,8 @@
      "Colorless"
     ],
     "stage": "Basic",
-    "suffix": "EX",
-    "mega": false,
+    "suffix": "ex",
+    "mega": true,
     "abilities": [
      {
       "name": "Ruler's Roar",
@@ -9169,7 +9210,7 @@
        "Colorless"
       ],
       "damage": "50×",
-      "effect": "This attack does 50 damage for each <span class=\"energy-symbol Fire\" title=\"Fire\">Fire</span> Energy and each <span class=\"energy-symbol Lightning\" title=\"Lightning\">Lightning</span> Energy attached to all of your Pokémon."
+      "effect": "This attack does 50 damage for each {R} Energy and each {L} Energy attached to all of your Pokémon."
      }
     ],
     "weaknesses": [

@@ -4369,7 +4369,7 @@
      "Attack 2: This attack does 100 damage. This Pokémon also does 70 damage to itself. Your opponent's Active Pokémon is now Paralyzed. Your opponent's Active Pokémon is now Poisoned."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me03-053",
@@ -5736,7 +5736,7 @@
          "from": {
           "attachedTo": "oppAll"
          },
-         "min": 0,
+         "min": 1,
          "max": 1,
          "label": "Pilih 1 Energi dari Pokémon lawan"
         },
@@ -5749,7 +5749,15 @@
         }
        ]
       }
-     ]
+     ],
+     "cond": {
+      "has": {
+       "pokemon": "oppAll",
+       "filter": {
+        "hasEnergy": true
+       }
+      }
+     }
     }
    },
    "source": "llm",
@@ -5760,10 +5768,10 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Trainer: Flip a coin. If heads: Choose up to 1 Energy attached to your opponent's Pokémon. Discard the chosen Energy."
+     "Trainer: You can play this card only if there is at least 1 Pokémon with Energy attached among your opponent's Pokémon. Flip a coin. If heads: Choose 1 Energy attached to your opponent's Pokémon. Discard the chosen Energy."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me03-072",
@@ -6020,7 +6028,7 @@
      "Trainer: Shuffle your hand into your deck. Your opponent shuffles their hand into their deck. Draw 4 cards. Your opponent draws 4 cards."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me03-077",
@@ -6086,7 +6094,7 @@
      "Stadium: Once during each player's turn, that player may use this card if you have 4 or fewer Benched Pokémon: Choose up to 1 Basic Pokémon from your deck. Put the chosen Basic Pokémon onto your Bench. Shuffle your deck. Your turn ends."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me03-078",
@@ -6407,7 +6415,7 @@
          "basicEnergy": true
         }
        },
-       "min": 0,
+       "min": 1,
        "max": 2,
        "label": "Pilih hingga 2 Energi Dasar"
       },
@@ -6433,10 +6441,10 @@
     ],
     "l3": [],
     "rendered": [
-     "Trainer: You can play this card only if you have more Prize cards remaining than your opponent. Choose 1 Stage 2 Pokémon among your Pokémon. Choose up to 2 Basic Energy from your discard pile. Attach the chosen Basic Energy to the chosen Stage 2 Pokémon."
+     "Trainer: You can play this card only if you have more Prize cards remaining than your opponent. Choose 1 Stage 2 Pokémon among your Pokémon. Choose 1 to 2 Basic Energy from your discard pile. Attach the chosen Basic Energy to the chosen Stage 2 Pokémon."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me03-085",
@@ -6514,7 +6522,7 @@
    },
    "source": "llm",
    "verdict": "full",
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "energy": {
      "holder": {

@@ -5,6 +5,14 @@ const partyHost = process.env.NEXT_PUBLIC_PARTY_HOST ?? "localhost:8799";
 const partyOrigin = `${/^(localhost|127\.0\.0\.1)(:|$)/.test(partyHost) ? "http" : "https"}://${partyHost}`;
 
 const nextConfig: NextConfig = {
+  // Crossfades between routes (PageFade, Loading).
+  experimental: { viewTransition: true },
+  // Card and coin art rarely changes: keep it a day instead of asking again on every use.
+  async headers() {
+    return ["/cards/:path*", "/coins/:path*"].map((source) => ({
+      source, headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
+    }));
+  },
   // Accounts (A1) live on the Worker; proxying them through this origin keeps the session cookie first-party.
   async rewrites() {
     return [{ source: "/api/:path*", destination: `${partyOrigin}/api/:path*` }];

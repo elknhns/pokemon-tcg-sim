@@ -56,6 +56,20 @@ describe("functional identity", () => {
   });
 });
 
+describe("repairing what the source gets wrong", () => {
+  it('"EX" becomes "ex" (with mega), without changing the key', () => {
+    const raw = fromTcgdex(tc({ name: "Mega Testmon ex", suffix: "EX" })) as PokemonData;
+    expect(raw).toMatchObject({ suffix: "ex", mega: true });
+    expect(raw.key).not.toBe(fromTcgdex(tc({ name: "Mega Testmon ex", suffix: "ex" })).key);
+  });
+
+  it("fills a missing evolveFrom and turns HTML Energy symbols into {R}", () => {
+    const d = fromTcgdex(tc({ name: "Arboliva", stage: "Stage2", attacks: [{ name: "Zap", cost: ["Grass"], effect: 'Discard a <span class="energy-symbol Fire" title="Fire">Fire</span> Energy.' }] })) as PokemonData;
+    expect(d.evolveFrom).toBe("Dolliv");
+    expect(d.attacks[0].effect).toBe("Discard a {R} Energy.");
+  });
+});
+
 describe("text units and status", () => {
   it("lists uncovered text; Stadiums need a stadium part", () => {
     const st = fromTcgdex({ id: "s-1", localId: "1", name: "Test Town", category: "Trainer", trainerType: "Stadium", effect: "x" });
