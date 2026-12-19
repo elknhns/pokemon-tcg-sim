@@ -15,7 +15,7 @@ import { Children, useCallback, useEffect, useMemo, useRef, useState, type CSSPr
 import type { RoomClient, RoomSnapshot } from "@/client/net/room-client";
 import type { Action, InPlay, PlayerId, PlayerView, Prompt } from "@/engine";
 import { card, isBasicPokemon } from "@/engine/catalog";
-import { nothingText } from "../describe";
+import { abilitiesOffText, nothingText } from "../describe";
 import { idName } from "../card-text";
 import { Buffs } from "./Buffs";
 import { Result } from "./Result";
@@ -205,11 +205,16 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
     for (let i = fresh.length - 1; i >= 0; i--) {
       const { e, v: after } = fresh[i];
       if (e.t === "nothingFound") return { at: after.version, text: nothingText(live, e), player: e.player };
+      // Your Pokémon came into play with its Abilities turned off: say why nothing is offered.
+      if ((e.t === "playBasic" || e.t === "evolve") && e.player === after.you && !after.spectator) {
+        const text = abilitiesOffText(after, e.card);
+        if (text) return { at: after.version, text, player: null };
+      }
     }
     return null;
   }, [fresh, live]);
   // An Ability that found nothing says so in its own spotlight, which stays up a little longer to be read.
-  const spotNote = spotNow && nothing?.at === spotNow.at ? nothing.text : undefined;
+  const spotNote = spotNow && nothing?.at === spotNow.at && nothing.player !== null ? nothing.text : undefined;
   const spotFor = spotNow ? spotMs(spotNow.player === live.you) + (spotNote ? NOTE_EXTRA_MS : 0) : 0;
   useEffect(() => {
     if (!spotLive || !spotNow) return;
@@ -752,7 +757,7 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
         )}
       </AnimatePresence>
       {nothingLive && nothing && !spotLive && !evoLive && (
-        <NothingNote key={`nothing-${nothing.at}`} text={`${nothing.player === v.you ? "Kamu" : oppSeat?.name || "Lawan"}: ${nothing.text}`}
+        <NothingNote key={`nothing-${nothing.at}`} text={nothing.player === null ? nothing.text : `${nothing.player === v.you ? "Kamu" : oppSeat?.name || "Lawan"}: ${nothing.text}`}
           onEnd={() => setNothingDone(nothing.at)} />
       )}
       {!busy && myPrompt && !boardPick && v.phase !== "finished" && <PromptHost key={`prompt-${myPrompt.id}`} v={v} pr={myPrompt} act={act} />}

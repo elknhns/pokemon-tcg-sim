@@ -675,6 +675,8 @@ export interface Env {
   self: PlayerId;
   thisId: string | null;
   frame?: Frame;
+  /** Previewing an attack before it's used (no frame yet): which one. */
+  attackIndex?: number;
   /** The Trainer card being played (excluded from hand counts). */
   source?: string;
   ctx?: Ctx;
@@ -712,8 +714,9 @@ export function evalCond(env: Env, c: Cond): boolean {
   if ("thisMatches" in c) return !!me && matchMon(s, me, c.thisMatches);
   if ("thisMovedToActiveTurn" in c) return !!me && me.movedToActiveTurn === s.turn;
   if ("thisExtraEnergy" in c) {
-    if (!me || !env.frame) return false;
-    const atk = attacksOf(s, me).find((a) => a.index === attackIndexOf(env.frame!))?.data;
+    const index = env.frame ? attackIndexOf(env.frame) : env.attackIndex;
+    if (!me || index === undefined) return false;
+    const atk = attacksOf(s, me).find((a) => a.index === index)?.data;
     return attachedProvides(s, me).length - (atk?.cost.length ?? 0) >= c.thisExtraEnergy;
   }
   if ("koDuringOpponentsLastTurn" in c) {
@@ -825,6 +828,9 @@ export function evalAmount(env: Env, a: Amount): number {
   throw new Error(`Unknown amount ${JSON.stringify(a)}`);
 }
 
+/** A condition about a choice, a count or a coin of the effect itself: unknown before it's used. */
+export const hangsOnChoice = (c: Cond) => /"(varNotEmpty|varMatches|isActive|heads|num|count)":/.test(JSON.stringify(c));
+
 /**
  * An Amount worked out ahead of time, for showing an attack's damage before
  * it's used. Parts that depend on a choice or a coin (a discarded count, a
@@ -848,7 +854,7 @@ export function peekAmount(env: Env, a: Amount): { n: number; more: boolean } | 
   }
   if ("ifThen" in a) {
     // It hangs on a choice or a coin ("you may … If you do, 120 more damage"): at least the smaller of the two.
-    if (/"(varNotEmpty|varMatches|isActive|heads|num|count)":/.test(JSON.stringify(a.ifThen))) {
+    if (hangsOnChoice(a.ifThen)) {
       const parts = [a.then, a.else].map((x) => peekAmount(env, x));
       return parts.some((x) => !x) ? null : { n: Math.min(...parts.map((x) => x!.n)), more: true };
     }

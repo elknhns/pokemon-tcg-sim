@@ -104,6 +104,13 @@ export function nothingText(v: { you: PlayerId; spectator?: true }, e: { player:
   return `tidak ada kartu yang bisa diambil di ${where}${whose}`;
 }
 
+/** "Tangkapan Pemungkas tidak berfungsi: dimatikan oleh …", for the Pokémon this card is part of; null when its Abilities work. */
+export function abilitiesOffText(v: PlayerView, uid: string): string | null {
+  const m = v.players.flatMap((p) => [p.active, ...p.bench]).find((x) => x?.stack.includes(uid));
+  const by = m && v.abilitiesOff?.[m.id];
+  return by ? `${monData(v, m).abilities.map(nameOf).join(", ")} tidak berfungsi: dimatikan oleh ${card(by).nameId}` : null;
+}
+
 /** One line per event; null for events not worth a line. */
 export function eventText(e: GameEvent, v: ViewCtx): string | null {
   switch (e.t) {
