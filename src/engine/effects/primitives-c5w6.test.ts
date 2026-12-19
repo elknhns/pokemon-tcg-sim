@@ -128,7 +128,7 @@ describe("turn and Prize card effects", () => {
   });
 
   it("prizeDelta: the attacker takes 1 fewer Prize card; oncePerGame only works once", () => {
-    withScript("dratini", atk({ op: "knockOut", target: "oppActive" }));
+    withScript("dratini", atk({ op: "mainDamage", amount: 400 })); // "by damage from an attack"
     withScript("heros-cape", { tool: { modifiers: [{ mod: "prizeDelta", amount: -1 }] } });
     const vs = () => board({ active: { key: "dratini", energy: "WL" } }, { active: { key: "keldeo-ex", tool: "heros-cape" }, bench: ["ralts"] });
     const s = attack(vs(), 0);

@@ -29,13 +29,13 @@ export function PromptHost({ v, pr, act }: { v: PlayerView; pr: Prompt; act: (a:
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/55 md:items-center" role="dialog" aria-modal="true" aria-label={title(pr)}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/55 md:items-center" role="dialog" aria-modal="true" aria-label={title(v, pr)}>
       <motion.div initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }}
         // Capped to the visible height (dvh: a phone's browser bars excluded). Only a long list of cards scrolls,
         // so the button under it always stays on screen.
         className="flex max-h-[85dvh] w-full flex-col gap-4 overflow-y-auto rounded-t-3xl bg-[#151B2E] px-6 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-slate-100 shadow-2xl md:max-w-xl md:rounded-3xl md:p-7">
         <div className="flex shrink-0 items-start justify-between gap-3">
-          <h2 className="text-base font-bold">{title(pr)}</h2>
+          <h2 className="text-base font-bold">{title(v, pr)}</h2>
           <button type="button" className="shrink-0 text-xs text-slate-400 underline" onClick={() => setPeek(true)}>Lihat papan</button>
         </div>
         <Body v={v} pr={pr} resolve={resolve} />
@@ -44,13 +44,13 @@ export function PromptHost({ v, pr, act }: { v: PlayerView; pr: Prompt; act: (a:
   );
 }
 
-function title(pr: Prompt) {
+function title(v: PlayerView, pr: Prompt) {
   switch (pr.kind) {
     case "chooseFirst": return "Kamu menang lempar koin! Mau jalan duluan atau kedua?";
     case "mulliganDraw": return "Lawan melakukan mulligan. Ambil kartu tambahan?";
     case "promote": return "Pilih Pokémon dari Bangku untuk maju ke Arena";
     case "takePrize": return pr.count > 1 ? `Knock Out! Ambil ${pr.count} kartu Hadiah` : "Knock Out! Ambil 1 kartu Hadiah";
-    case "effectConfirm": if (pr.use) return `Gunakan ${idName(pr.use)}?`; return pr.label;
+    case "effectConfirm": return pr.use ? `Gunakan ${idName(pr.use, pr.source ? v.cards[pr.source] : undefined)}?` : pr.label;
     case "effectChoose": case "effectNumber": case "effectOption": return pr.kind === "effectChoose" && pr.about ? pr.label.replace(/ untuk Pokémon ini$/, "") : pr.label;
     default: return "Versi baru tersedia";
   }

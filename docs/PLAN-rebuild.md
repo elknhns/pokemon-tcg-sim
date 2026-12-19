@@ -1,6 +1,6 @@
 # Plan: Rebuild — Deck Taktik Evolusi Mega (online-first)
 
-Branch: `rebuild/mega-evolution` · Status: **M0 ✅ · M1 ✅ · M2 ✅ (efek 64 kartu, 0 custom) · M3 ✅ (room online, live di Cloudflare) · M4 ✅ (papan + lobby) · M5 🚧 (sudah live, tinggal playtest manusia 4×4 deck) · platform kartu H/I/J: C1–C4, C5b ✅, C5–C8 🚧 · A1 🚧 (lihat §9)**
+Branch: `rebuild/mega-evolution` · Status: **M0 ✅ · M1 ✅ · M2 ✅ (efek 64 kartu, 0 custom) · M3 ✅ (room online, live di Cloudflare) · M4 ✅ (papan + lobby) · M5 ✅ (live, 4 deck dicek pemilik) · platform kartu H/I/J: C1–C4, C5b ✅, C5–C8 🚧 · A1 🚧 (lihat §9)**
 
 ## 1. Scope
 
@@ -302,7 +302,7 @@ Kode lama tidak dihapus di awal: sudah dipindah ke `src/legacy/` (import `@/lega
 | M2 ✅ | Effect DSL + interpreter + modifier, semua kartu 4 deck — `src/engine/effects/`, `npm run coverage:cards` | coverage 64/64 (0 custom), 72 test kartu, `npm run sim` 1.600 game acak tanpa pelanggaran invariant |
 | M3 ✅ | Room server + protokol + redaksi view + reconnect — `src/server/`, `party/`, `/r/[code]` | 2 tab browser main sampai selesai, refresh tidak merusak game |
 | M4 ✅ | UI board responsive + DnD + prompt generik + animasi dasar — `src/client/ui/game/` | main penuh di desktop & mobile (375px) |
-| M5 🚧 | Polish: log, rematch, teks ID, animasi, deploy, jam catur 25 menit, penonton, akun (A1) | deploy publik, playtest 4 deck × 4 deck (otomatis ✅, manusia belum) |
+| M5 ✅ | Polish: log, rematch, teks ID, animasi, deploy, jam catur 25 menit, penonton, akun (A1) | deploy publik, playtest 4 deck × 4 deck (otomatis ✅, manusia ✅ 2026-12-19) |
 
 **Scope kartu: regulasi H/I/J** (keputusan 2026-12-17). Set mark G ke bawah (sv01–sv04.5: Iono, Nest Ball, Professor's Research, …) tidak dikerjakan sampai H/I/J tercapai. Ini mengesampingkan usulan ingest mark G di DESIGN-card-platform §13.11.
 
@@ -318,10 +318,12 @@ Track kartu dan akun (detail C1–C5b di DESIGN-card-platform §13):
 | C8 | Sisa teks Inggris di prompt kartu pool (mis. Meowth ex "Use Last-Ditch Catch?") | semua label prompt Bahasa Indonesia |
 | A1 🚧 | Akun + sinkron deck ✅; riwayat match dan replay belum (kalau dibutuhkan) | riwayat tersimpan di D1, replay bisa diputar |
 
-Sisa M5: playtest manusia 4 × 4 deck.
+M5 selesai 2026-12-19: pemilik sudah mencoba keempat deck awal dan hasilnya oke.
 
 Selesai di M5 (2026-12-17): koin, hit, angka damage, KO, Hadiah terakhir dan banner giliran dimulai dari akhir panggilan serangan (`onEnd`), bukan setelah `CALL_MS` tetap, jadi halaman yang tersendat tidak lagi menumpuknya (`GameScreen` `callWait`; flight kartu tetap memakai `CALL_MS` sebagai perkiraan). Penonton melihat kartu pemain 1 terbang tertutup dari/ke strip tangannya (draw, tangan → deck, kartu dimainkan), karena `flights.ts` kini memperlakukan setiap tangan yang tidak terlihat (`hand: null`) seperti tangan lawan. Fix Lillie dicek ulang di room dua pemain lokal: 3 kartu masuk deck, 8 kartu ditarik, tidak ada kartu yang tertahan tersembunyi. Papan 1024×768: layout lebar (kolom samping 180 px, Hadiah 6 sejajar, Deck/Trash berdampingan) kini ikut lebar papan lewat container query `lg:@min-[800px]:`, bukan lebar layar (di 1024 sidebar menyisakan papan 636 px, Bangku jadi 3 baris); batas bawah `--active-w`/`--hand-w` desktop turun ke 84 px. Papan HP: Bangku selalu satu baris (tidak lagi 3+2 = 185 px per sisi). Di papan sempit Bangku memakai dua kolom (Hadiah tetap di kolom kiri), Deck/Trash lawan pindah ke kanan Arena lawan seperti milikmu, dan kartu Bangku mengecil secukupnya kalau 5 kartu tidak muat (`benchFit`: `min(--bench-cap, (100cqw − …)/n)`, 48 px di 360 px). Diukur dengan sandbox `full` (dua Bangku penuh): 360×640, 375×667, 375×812, 768×1024, 1024×768, 1280×800, 1366×768, 1440×1000 dan 1920×1080 muat, tanpa scroll horizontal, tangan terlihat 44–56%. Rasa animasi serangan/evolusi di HP asli dicek pemilik: oke.
 
-Urutan: playtest M5 → C7 bertahap bersama C5 → C6 → C8. Rotasi G atau lebih lama baru dipertimbangkan setelah C5 dan C6 selesai.
+C7 berjalan (2026-12-19): 115 kartu `verified` di 12 deck meta Limitless dibandingkan dengan teksnya dan ditandai `reviewed`. Aturan yang diperbaiki punya tes di `src/engine/effects/audit-meta.test.ts`. Data sumber yang salah (`EX`, `evolveFrom` kosong, HTML di teks) diperbaiki `repairData` di `pool.ts` setelah kunci dihitung, jadi kunci kartu tidak berubah.
+
+Urutan: C7 bertahap bersama C5 → C6 → C8. Rotasi G atau lebih lama baru dipertimbangkan setelah C5 dan C6 selesai.
 
 Testing: Vitest unit (rules, tiap kartu), pengecekan invariant di simulasi acak `npm run sim` (kartu tidak pernah hilang/duplikat, total 60 terjaga, view tidak bocor hidden info), integration test server (2 client simulasi).

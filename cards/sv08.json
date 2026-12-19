@@ -8274,7 +8274,7 @@
      "Attack 2: Knock Out your opponent's Active Pokémon. Knock Out this Pokémon."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-101",
@@ -9229,7 +9229,7 @@
      "Attack 1: This attack does 20 × the number of Basic Pokémon among your Pokémon damage."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-112",
@@ -14093,7 +14093,7 @@
      "Trainer: Choose up to 3 Pokémon ex from your deck. Put the chosen Pokémon ex into your hand (reveal them). Shuffle your deck."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-171",
@@ -14462,7 +14462,7 @@
      "Stadium: Each Stage 2 Pokémon in play (both yours and your opponent's): this Pokémon gets +-30 HP."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-178",
@@ -15047,7 +15047,7 @@
      "Trainer: Choose up to 1 Tera Pokémon from your deck. Put the chosen Tera Pokémon into your hand (reveal them). Shuffle your deck."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-190",

@@ -120,6 +120,7 @@ const SHARED_DEFS: Record<string, JsonSchema> = {
     "specialEnergy?": anyOf(bool, str),
     "enteredThisTurn?": bool,
     "minEnergy?": int,
+    "hasBasicEnergy?": bool,
     "notTag?": oneOfValues(["Tera", "Ancient", "Future", "V"]),
     "abilityName?": str,
     "selfKOAbility?": bool,
@@ -188,8 +189,8 @@ export const AMOUNTS: { [K in AmountTag]: Primitive<Tagged<Amount, K>> } = {
     example: { countPokemon: "myBench" },
   },
   countEnergy: {
-    schema: obj({ countEnergy: ref("PokemonScope"), "energy?": ref("EnergyType") }),
-    describe: (a) => `the number of ${a.energy ? `${a.energy} ` : ""}Energy attached to ${SCOPE_TEXT[a.countEnergy]}`,
+    schema: obj({ countEnergy: ref("PokemonScope"), "energy?": anyOf(ref("EnergyType"), arr(ref("EnergyType"))) }, "A list of types = Energy of any of them (one that provides several counts once)."),
+    describe: (a) => `the number of ${a.energy ? `${[a.energy].flat().join(" and ")} ` : ""}Energy attached to ${SCOPE_TEXT[a.countEnergy]}`,
     example: { countEnergy: "myAll", energy: "Psychic" },
   },
   retreatCost: {
@@ -266,8 +267,8 @@ export const CONDS: { [K in CondTag]: Primitive<Tagged<Cond, K>> } = {
     example: { thisExtraEnergy: 2 },
   },
   koDuringOpponentsLastTurn: {
-    schema: obj({ koDuringOpponentsLastTurn: lit(true) }),
-    describe: () => "any of your Pokémon were Knocked Out by damage from an attack during your opponent's last turn",
+    schema: obj({ koDuringOpponentsLastTurn: anyOf(lit(true), lit("any")) }, "true = \"Knocked Out by damage from an attack\"; \"any\" = \"Knocked Out\" with no cause named."),
+    describe: (c) => `any of your Pokémon were Knocked Out${c.koDuringOpponentsLastTurn === "any" ? "" : " by damage from an attack"} during your opponent's last turn`,
     example: { koDuringOpponentsLastTurn: true },
   },
   varNotEmpty: { schema: obj({ varNotEmpty: str }), describe: (c, d) => `there is at least 1 of ${d.ref({ var: c.varNotEmpty })}`, example: { varNotEmpty: "e" } },
@@ -778,6 +779,8 @@ function describeFilter(f: Filter | undefined, noun = "card"): string {
   if (f.remainingHpLte !== undefined) post.push(`that has ${f.remainingHpLte} HP or less remaining`);
   if (f.hasTool === true) post.push("that has a Pokémon Tool attached");
   if (f.hasTool === false) post.push("with no Pokémon Tool attached");
+  if (f.hasBasicEnergy === true) post.push("that has any Basic Energy attached");
+  if (f.hasBasicEnergy === false) post.push("with no Basic Energy attached");
   if (f.minEnergy !== undefined) post.push(`that has ${f.minEnergy} or more Energy attached`);
   if (f.notTag) post.push(`except ${f.notTag} Pokémon`);
   if (f.abilityName) post.push(`that has the ${f.abilityName} Ability`);
@@ -1008,7 +1011,7 @@ export function cardScriptSchema(): JsonSchema {
 }
 
 const SCHEMA = cardScriptSchema();
-const ATTACK_SCHEMA = obj({ steps: arr(ref("Step")), "firstTurn?": bool, "cond?": ref("Cond"), "altCost?": obj({ if: ref("Cond"), cost: arr(ref("EnergyType")) }), "costLess?": obj({ type: ref("EnergyType"), per: ref("Amount"), "ability?": str }) });
+const ATTACK_SCHEMA = obj({ steps: arr(ref("Step")), "firstTurn?": bool, "cond?": ref("Cond"), "altCost?": obj({ if: ref("Cond"), cost: arr(ref("EnergyType")), "ability?": str }), "costLess?": obj({ type: ref("EnergyType"), per: ref("Amount"), "ability?": str }) });
 
 /** Problems with a drafted script (empty = it fits the DSL). */
 export function validateScript(sc: unknown): string[] {

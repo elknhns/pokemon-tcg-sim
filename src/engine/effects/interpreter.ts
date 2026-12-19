@@ -7,7 +7,7 @@
  */
 
 import { card, isPokemon, printedDamage } from "../catalog";
-import { attachedProvides, canPayCost, dealAttackDamage, finishTurn, previewSteps, resolveKnockOuts } from "../combat";
+import { canPayCost, dealAttackDamage, finishTurn, previewSteps, resolveKnockOuts } from "../combat";
 import { fireTriggers } from "./triggers";
 import { assert, draw, findInPlay, inPlay, leaveActiveEffects, newInPlay, pushPrompt, removeFromHand, topCard, type Ctx } from "../core";
 import { flipCoin, shuffle } from "../rng";
@@ -15,7 +15,7 @@ import {
   other, type Frame, type GameState, type InPlay, type PlayerId, type Prompt, type PromptChoice, type SpecialCondition,
 } from "../types";
 import {
-  attackEffectsBlocked, benchLimit, evalAmount, evalCond, findAnywhere, immuneTo, matchCard, matchData, matchMon, maxHp, monsIn, ownerOfMon, provides, rareCandyBasics, scriptOf, skipsFrom, stadiumOf, whoIs, zoneCards, type Env,
+  attachedProvides, attackEffectsBlocked, benchLimit, evalAmount, evalCond, findAnywhere, immuneTo, matchCard, matchData, matchMon, maxHp, monsIn, ownerOfMon, provides, rareCandyBasics, scriptOf, skipsFrom, stadiumOf, whoIs, zoneCards, type Env,
 } from "./query";
 import type { Destination, Source, Step } from "./types";
 
@@ -74,7 +74,7 @@ function frameDone(ctx: Ctx, f: Frame): void {
     return;
   }
   // Effects during the main phase can Knock Out Pokémon (e.g. moved damage counters).
-  resolveKnockOuts(ctx);
+  resolveKnockOuts(ctx, undefined, ctx.s.continuation === "promote");
   // "… their turn ends" (Lumiose City): once the effect is done, like ending the turn by hand.
   if (f.vars.__endTurn && ctx.s.phase === "playing" && ctx.s.current === f.player && !ctx.s.continuation) {
     finishTurn(ctx, f.player);
@@ -301,8 +301,9 @@ export function moveCards(ctx: Ctx, uids: string[], to: Destination, reveal = fa
   if (!moved.length) return;
   ctx.ev.push({
     t: "move", player: owner, cards: moved, keys: moved.map((u) => s.cards[u].key), from, to,
-    // Hand → deck, and deck → hand unless the card says "reveal", are secret from the opponent.
-    ...((from === "hand" && (to === "deck" || to === "deckBottom" || to === "deckTop")) || (from === "deck" && to === "hand" && !reveal) ? { hidden: true } : {}),
+    // Hand → deck, deck → deck (looked at, then put on top or under it), and deck → hand unless the
+    // card says "reveal", are secret from the opponent.
+    ...(((from === "hand" || from === "deck") && (to === "deck" || to === "deckBottom" || to === "deckTop")) || (from === "deck" && to === "hand" && !reveal) ? { hidden: true } : {}),
     ...(from === "deck" && to === "hand" && reveal ? { reveal: true } : {}),
   });
 }
@@ -596,7 +597,9 @@ function run(ctx: Ctx, f: Frame, step: Step): void {
     }
     case "gust": {
       const id = f.vars[step.target.var]?.[0];
-      if (id) switchIn(ctx, other(p), id);
+      // An attack can't move a Pokémon that prevents effects of attacks, in either direction.
+      if (!id || shielded(s, f, findAnywhere(s, id)) || shielded(s, f, s.players[other(p)].active)) return;
+      switchIn(ctx, other(p), id);
       return;
     }
     case "returnToHand":

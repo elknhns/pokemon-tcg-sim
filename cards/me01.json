@@ -622,7 +622,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -718,7 +718,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -4212,7 +4212,7 @@
     ],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -4309,7 +4309,7 @@
     ],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "abilities": [
      {
@@ -4386,7 +4386,7 @@
     ],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "abilities": [
      {
@@ -5700,7 +5700,7 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "abilities": [
      {
@@ -5910,7 +5910,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -5986,7 +5986,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -6066,7 +6066,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -8870,7 +8870,7 @@
     "aceSpec": false,
     "effect": "Move a Basic Energy from 1 of your Pokémon to another of your Pokémon."
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "trainer": {
      "steps": [
@@ -8880,7 +8880,7 @@
        "from": {
         "pokemon": "myAll",
         "filter": {
-         "hasEnergy": true
+         "hasBasicEnergy": true
         }
        },
        "min": 1,
@@ -8920,7 +8920,13 @@
         "var": "to"
        }
       }
-     ]
+     ],
+     "cond": {
+      "has": {
+       "pokemon": "myAll"
+      },
+      "gte": 2
+     }
     }
    },
    "verdict": "full",
@@ -8928,12 +8934,10 @@
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "Item text could not run on the smoke board: Energy Switch belum bisa dipakai sekarang"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Trainer: Choose 1 Pokémon with Energy attached among your Pokémon. Choose 1 Basic Energy attached to the chosen Pokémon with Energy attached. Choose 1 of your Pokémon other than the chosen Pokémon with Energy attached. Attach the chosen Basic Energy to the chosen Pokémon."
+     "Trainer: You can play this card only if there are at least 2 of your Pokémon. Choose 1 Pokémon that has any Basic Energy attached among your Pokémon. Choose 1 Basic Energy attached to the chosen Pokémon that has any Basic Energy attached. Choose 1 of your Pokémon other than the chosen Pokémon that has any Basic Energy attached. Attach the chosen Basic Energy to the chosen Pokémon."
     ]
    }
   },
@@ -8951,7 +8955,7 @@
     "aceSpec": false,
     "effect": "Search your deck for a Basic {F} Energy card or a Basic {F} Pokémon, reveal it, and put it into your hand. Then, shuffle your deck."
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "trainer": {
      "steps": [
@@ -9017,7 +9021,7 @@
     "aceSpec": false,
     "effect": "Each player's {G} Pokémon can evolve into {G} Pokémon during the turn they play those Pokémon, except during their first turn."
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -9244,7 +9248,7 @@
     "aceSpec": false,
     "effect": "During this turn, attacks used by your {F} Pokémon do 30 more damage to your opponent's Active Pokémon (before applying Weakness and Resistance)."
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "trainer": {
      "steps": [
@@ -9326,7 +9330,7 @@
     "aceSpec": false,
     "effect": "Whenever any player puts a Basic non-{D} Pokémon onto their Bench during their turn, place 2 damage counters on that Pokémon."
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -9398,7 +9402,7 @@
     "aceSpec": false,
     "effect": "Devolve 1 of your evolved {P} Pokémon by putting any number of Evolution cards on it into your hand. (That Pokémon can't evolve this turn.)"
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -9591,7 +9595,7 @@
     "aceSpec": false,
     "effect": "Heal all damage from 1 of your Mega Evolution Pokémon ex. If you healed any damage in this way, put all Energy attached to that Pokémon into your hand."
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {

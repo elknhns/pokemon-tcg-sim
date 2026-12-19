@@ -4521,7 +4521,7 @@
     ],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -4717,7 +4717,7 @@
     ],
     "retreat": 3
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "1": {
@@ -7377,7 +7377,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "abilities": [
      {
@@ -7445,7 +7445,7 @@
     "l3": [],
     "rendered": [
      "Ability Trade: Once during your turn, you may use this Ability. Only if you have at least 1 other cards in hand. Choose 1 cards from your hand. Discard the chosen cards. Draw 2 cards.",
-     "Attack 1: Choose 1 Pokémon that has \"N's\" in its name except any N's Zoroark ex among your Benched Pokémon. Choose 1 of the chosen Pokémon that has \"N's\" in its name except any N's Zoroark ex's attacks and use it as this attack."
+     "Attack 1: Take every one Pokémon that has \"N's\" in its name except any N's Zoroark ex among your Benched Pokémon. Choose 1 of Pokémon that has \"N's\" in its name except any N's Zoroark ex among your Benched Pokémon's attacks and use it as this attack."
     ]
    }
   },
@@ -9109,7 +9109,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -9204,7 +9204,7 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -10743,7 +10743,7 @@
     "aceSpec": false,
     "effect": "Search your deck for up to 2 Basic Pokémon or 1 Evolution Pokémon, reveal them, and put them into your hand. Then, shuffle your deck."
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "trainer": {
      "steps": [
@@ -11021,7 +11021,7 @@
     "aceSpec": false,
     "effect": "If the Lillie's Pokémon this card is attached to is Knocked Out by damage from an attack from your opponent's Pokémon, that player takes 1 fewer Prize card."
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -11061,7 +11061,7 @@
     "aceSpec": false,
     "effect": "N's Pokémon in play (both yours and your opponent's) have no Retreat Cost."
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -11103,7 +11103,7 @@
     "aceSpec": false,
     "effect": "Attach a Basic Energy card from your discard pile to 1 of your Benched N's Pokémon."
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -11391,7 +11391,7 @@
     "energyType": "Special",
     "effect": "As long as this card is attached to a Pokémon, it provides {C} Energy. If the Pokémon this card is attached to is in the Active Spot and is damaged by an attack from your opponent's Pokémon (even if this Pokémon is Knocked Out), put 2 damage counters on the Attacking Pokémon."
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {

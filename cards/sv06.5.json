@@ -1404,7 +1404,7 @@
      "Attack 1: Choose up to (the smallest of 3 and the open spaces on your Bench) Duskull from your discard pile. Put the chosen Duskull onto your Bench."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv06.5-019",
@@ -1496,7 +1496,7 @@
      "Ability Cursed Blast: Once during your turn, you may use this Ability. Choose 1 of your opponent's Pokémon. Put 5 damage counters on the chosen Pokémon. Knock Out this Pokémon."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv06.5-020",
@@ -1609,7 +1609,7 @@
      "Attack 1: This attack does 150 damage. During your opponent's next turn, the Defending Pokémon can't retreat."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv06.5-021",
@@ -3851,7 +3851,8 @@
        },
        "cost": [
         "Colorless"
-       ]
+       ],
+       "ability": "Plasma Bane"
       },
       "steps": [
        {
@@ -3909,7 +3910,7 @@
      "Attack 1: If there is at least 1 card that has \"Colress\" in its name from your opponent's discard pile, this attack costs {Colorless}. Discard all Energy from this Pokémon. Choose the smallest of 3 and the number of your opponent's Pokémon to 3 of your opponent's Pokémon. For each of the chosen Pokémon: This attack does 110 damage to that Pokémon."
     ]
    },
-   "status": "verified",
+   "status": "reviewed",
    "note": "Plasma Bane is the attack's altCost."
   },
   {
@@ -4491,7 +4492,7 @@
      "Stadium: Once during each player's turn, that player may use this card if you have at least 1 other cards in hand: Choose 1 cards from your hand. Put the chosen cards on top of your deck."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv06.5-055",
@@ -4509,7 +4510,7 @@
    },
    "source": "llm",
    "verdict": "full",
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "tool": {
      "modifiers": [
@@ -4802,7 +4803,7 @@
      "Trainer: Choose 1 to 2 Darkness Pokémon among your Pokémon. For each of the chosen Darkness Pokémon: Choose up to 1 Basic Darkness Energy from your deck. Attach the chosen Basic Darkness Energy to that Pokémon. If there is at least 1 of the chosen Basic Darkness Energy and that Pokémon is in the Active Spot: That Pokémon is now Poisoned. Shuffle your deck."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv06.5-060",
@@ -4914,14 +4915,26 @@
    },
    "source": "llm",
    "verdict": "full",
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "tool": {
      "triggers": [
       {
        "on": "endOfTurn",
        "cond": {
-        "thisIs": "active"
+        "all": [
+         {
+          "thisIs": "active"
+         },
+         {
+          "has": {
+           "zone": "discard",
+           "filter": {
+            "basicEnergy": true
+           }
+          }
+         }
+        ]
        },
        "optional": true,
        "steps": [
@@ -4956,7 +4969,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Tool: The Pokémon this card is attached to: At the end of your turn and this Pokémon is in the Active Spot, you may use this card: Choose 1 Basic Energy from your discard pile. Attach the chosen Basic Energy to this Pokémon."
+     "Tool: The Pokémon this card is attached to: At the end of your turn and this Pokémon is in the Active Spot and there is at least 1 Basic Energy from your discard pile, you may use this card: Choose 1 Basic Energy from your discard pile. Attach the chosen Basic Energy to this Pokémon."
     ]
    }
   },
@@ -4976,7 +4989,7 @@
    },
    "source": "llm",
    "verdict": "full",
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "trainer": {
      "steps": [
@@ -5021,16 +5034,22 @@
        },
        "to": "discard"
       }
-     ]
+     ],
+     "cond": {
+      "handCount": "opp",
+      "gte": 4
+     }
     }
    },
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [],
+    "l2": [
+     "Supporter text could not run on the smoke board: Xerosic's Machinations belum bisa dipakai sekarang"
+    ],
     "l3": [],
     "rendered": [
-     "Trainer: Take every one cards from your opponent's hand. Your opponent chooses the number of cards from your opponent's hand minus 3 cards from your opponent's hand. Discard the chosen cards."
+     "Trainer: You can play this card only if your opponent has at least 4 other cards in hand. Take every one cards from your opponent's hand. Your opponent chooses the number of cards from your opponent's hand minus 3 cards from your opponent's hand. Discard the chosen cards."
     ]
    }
   },

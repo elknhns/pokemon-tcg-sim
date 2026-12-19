@@ -10,7 +10,7 @@ import {
 } from "./core";
 import { optionsFor, pushFrame, stadiumOnBench } from "./effects/interpreter";
 import { missingRequiredChoice } from "./effects/playability";
-import { abilityDefs, benchLimit, cantRetreatReason, evalCond, immuneTo, itemLockReason, matchCard, matchMon, retreatCost, scriptOf, stadiumOf, suppressedBy } from "./effects/query";
+import { abilityDefs, attachedProvides, benchLimit, cantRetreatReason, evalCond, immuneTo, itemLockReason, matchCard, matchMon, retreatCost, scriptOf, stadiumOf, suppressedBy } from "./effects/query";
 import { fireTriggers } from "./effects/triggers";
 import type { AbilityDef, Step } from "./effects/types";
 import { other, type GameState, type InPlay, type PlayerId } from "./types";
@@ -127,7 +127,9 @@ export function retreat(ctx: Ctx, p: PlayerId, benchIndex: number, energy: strin
   const cost = retreatCost(s, p, active);
   assert(new Set(energy).size === energy.length, "Energi yang sama dipilih dua kali");
   assert(energy.every((e) => active.energy.includes(e)), "Buang Energi yang terpasang pada Pokémon yang Mundur");
-  assert(energy.length === cost, `Biaya Mundur ${cost} Energi`);
+  // Paid in units (a doubled Energy pays for two), with no card more than needed.
+  const paid = (uids: string[]) => attachedProvides(s, active, uids).length;
+  assert(paid(energy) >= cost && energy.every((e) => paid(energy.filter((x) => x !== e)) < cost), `Biaya Mundur ${cost} Energi`);
 
   active.energy = active.energy.filter((e) => !energy.includes(e));
   pl.discard.push(...energy);

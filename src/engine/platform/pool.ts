@@ -116,7 +116,40 @@ export function fromTcgdex(c: TcgdexCard): CardData {
       ...(basicType ? { nameEn: `${basicType} Energy`, provides: basicType } : { effect: clean(c.effect) }),
     };
   }
-  d.key = fidOf(d);
+  d.key = fidOf(d); // from the source as it is, so a repair never changes a card's key
+  return repairData(d);
+}
+
+/** What these evolve from, for sets TCGdex publishes without it (MA7 / me06 and 30th). By English name. */
+const EVOLVES_FROM: Record<string, string> = {
+  "Alolan Exeggutor": "Exeggcute", Cherrim: "Cherubi", Vivillon: "Spewpa", Ninetales: "Vulpix", Toxtricity: "Toxel", Azumarill: "Marill",
+  Espeon: "Eevee", Umbreon: "Eevee", Jolteon: "Eevee", Chandelure: "Lampent", Cosmoem: "Cosmog", Lunala: "Cosmoem", Solgaleo: "Cosmoem",
+  Lucario: "Riolu", Seismitoad: "Palpitoad", Lycanroc: "Rockruff", Nidorina: "Nidoran♀", Nidoqueen: "Nidorina", Zoroark: "Zorua",
+  "Hisuian Zoroark": "Hisuian Zorua", Zweilous: "Deino", Hydreigon: "Zweilous", Ferrothorn: "Ferroseed", Gholdengo: "Gimmighoul",
+  "Hakamo-o": "Jangmo-o", "Kommo-o": "Hakamo-o", Maushold: "Tandemaus", Masquerain: "Surskit", Cacturne: "Cacnea", Vespiquen: "Combee",
+  Floragato: "Sprigatito", Dolliv: "Smoliv", Arboliva: "Dolliv", Arcanine: "Growlithe", Magmortar: "Magmar", Jellicent: "Frillish",
+  Electivire: "Electabuzz", Pawmo: "Pawmi", Pawmot: "Pawmo", Kilowattrel: "Wattrel", Hypno: "Drowzee", Sandslash: "Sandshrew",
+  Steelix: "Onix", Ariados: "Spinarak", Sharpedo: "Carvanha", Liepard: "Purrloin", Altaria: "Swablu", Fletchinder: "Fletchling",
+};
+
+const SYMBOL_OF: Record<string, string> = {
+  Grass: "G", Fire: "R", Water: "W", Lightning: "L", Psychic: "P", Fighting: "F", Darkness: "D", Metal: "M", Dragon: "N", Colorless: "C",
+};
+/** Energy symbols some sets have as HTML: `<span class="energy-symbol Fire" …>Fire</span>` → {R}. */
+const plainSymbols = (t: string) => t.replace(/<span class="energy-symbol (\w+)"[^>]*>[^<]*<\/span>/g, (all, t: string) => (SYMBOL_OF[t] ? `{${SYMBOL_OF[t]}}` : all));
+
+/**
+ * Fix what the source gets wrong, in place: "EX" for "ex" (the rules only know "ex": Prize cards, Rule Box),
+ * the missing "evolves from", and HTML in rules text.
+ */
+export function repairData<T extends CardData>(d: T): T {
+  if (d.category === "Pokemon") {
+    if (d.suffix === "EX" && d.nameEn.endsWith(" ex")) d.suffix = "ex";
+    d.mega = d.suffix === "ex" && d.nameEn.startsWith("Mega ");
+    if (d.stage !== "Basic" && !d.evolveFrom && EVOLVES_FROM[d.nameEn]) d.evolveFrom = EVOLVES_FROM[d.nameEn];
+    if (d.nameEn === "Talonflame ex") d.evolveFrom = "Fletchinder"; // TCGdex says Fletchling, its Basic
+    for (const x of [...d.attacks, ...d.abilities]) if (x.effect) x.effect = plainSymbols(x.effect);
+  } else if (d.effect) d.effect = plainSymbols(d.effect);
   return d;
 }
 

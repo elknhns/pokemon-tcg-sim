@@ -31,6 +31,8 @@ export interface Filter {
   notName?: string;
   /** In-play only: has at least one Energy attached (optionally providing a type). */
   hasEnergy?: boolean | EnergyType;
+  /** In-play only: has a Basic Energy card attached. */
+  hasBasicEnergy?: boolean;
   /** In-play only: has damage counters. */
   damaged?: boolean;
   /** The card's English name is exactly this (or one of these), e.g. "Pikachu ex". */
@@ -55,7 +57,7 @@ export interface Filter {
   specialEnergy?: boolean | string;
   /** In-play only: put into play during this turn (true), or not (false). */
   enteredThisTurn?: boolean;
-  /** In-play only: has at least this many Energy attached. */
+  /** In-play only: has at least this many Energy attached (units: a doubled Energy counts twice). */
   minEnergy?: number;
   /** Has an Ability that Knocks Out the Pokémon itself (its script has knockOut "this"): Damp's target. */
   selfKOAbility?: boolean;
@@ -127,7 +129,8 @@ export type Amount =
   | { times: [Amount, Amount] }
   | { plus: Amount[] }
   | { countPokemon: PokemonScope; filter?: Filter }
-  | { countEnergy: PokemonScope; energy?: EnergyType }
+  /** Energy units attached (a doubled Energy counts twice), optionally of a type, or of any of several types (each unit once). */
+  | { countEnergy: PokemonScope; energy?: EnergyType | EnergyType[] }
   | { prizesTaken: Who }
   /** The first amount minus the second, never below 0. */
   | { minus: [Amount, Amount] }
@@ -156,7 +159,8 @@ export type Cond =
   | { thisMatches: Filter }
   | { thisMovedToActiveTurn: true }
   | { thisExtraEnergy: number } // energy attached beyond the current attack's cost
-  | { koDuringOpponentsLastTurn: true }
+  /** true: "Knocked Out by damage from an attack"; "any": "Knocked Out", however it happened (Cursed Blast counts). */
+  | { koDuringOpponentsLastTurn: true | "any" }
   | { varNotEmpty: string }
   /** Heads from a `flip` step: one coin "if heads" = { gte: 1 }, "if tails" = { eq: 0 }. */
   | { heads: string; eq?: number; gte?: number; lte?: number }
@@ -422,7 +426,7 @@ export interface AttackDef {
   /** The attack can only be used when this holds ("only if you go second, during your first turn"). */
   cond?: Cond;
   /** While `if` holds, the attack costs `cost` instead ("this Pokémon can use the Trifrost attack for {C}"). */
-  altCost?: { if: Cond; cost: EnergyType[] };
+  altCost?: { if: Cond; cost: EnergyType[]; /** Only while this Pokémon's Ability of that name works. */ ability?: string };
   /**
    * The attack costs `per` fewer `type` Energy ("costs {C} less for each Prize card your opponent has taken").
    * `ability`: only while this Pokémon's Ability of that name works.

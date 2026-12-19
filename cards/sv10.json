@@ -692,7 +692,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -2970,7 +2970,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "abilities": [
      {
@@ -13534,7 +13534,7 @@
     "aceSpec": false,
     "effect": "Shuffle up to 5 Pokémon from your discard pile into your deck."
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "trainer": {
      "steps": [
@@ -13975,7 +13975,7 @@
     "aceSpec": false,
     "effect": "Search your deck for a Trainer card, reveal it, and put it into your hand. Then, shuffle your deck."
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "trainer": {
      "steps": [
@@ -14092,7 +14092,7 @@
     "aceSpec": false,
     "effect": "Search your deck for a Supporter card that has \"Team Rocket\" in its name, reveal it, and put it into your hand. Then, shuffle your deck."
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -14232,7 +14232,7 @@
     "aceSpec": false,
     "effect": "{C} Pokémon in play (both yours and your opponent's) have no Abilities."
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "stadium": {
      "modifiers": [

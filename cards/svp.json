@@ -632,12 +632,11 @@
     "l0": [],
     "l1": [],
     "l2": [
-     "\"2\" from the text is not in the render",
      "no script for ability Midnight Fluttering"
     ],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 90 damage. Choose 1 of your opponent's Benched Pokémon. Put 1 damage counters on the chosen Benched Pokémon. Choose 1 of your opponent's Benched Pokémon. Put 1 damage counters on the chosen Benched Pokémon."
+     "Attack 1: This attack does 90 damage. Choose where 2 damage counters go of your opponent's Benched Pokémon (in any way you like). Put 1 damage counters on the Pokémon the counters go on."
     ]
    }
   },
@@ -1258,7 +1257,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -2022,7 +2021,7 @@
      "Future"
     ]
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "abilities": [
      {
@@ -2913,7 +2912,7 @@
      "Ancient"
     ]
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -3463,7 +3462,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "abilities": [
      {
@@ -5460,7 +5459,7 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "abilities": [
      {

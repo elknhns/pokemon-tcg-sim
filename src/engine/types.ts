@@ -33,6 +33,8 @@ export interface InPlay {
   evolvedTurn: number;
   /** Devolved during this turn: it can't evolve again until the next one. */
   noEvolveTurn?: number;
+  /** Its HP ran out from an attack's damage (not from damage counters or an effect): "Knocked Out by damage from an attack". */
+  koByDamage?: true;
   /** Turn it last moved from the Bench to the Active Spot (Keldeo ex's Gale Thrust). */
   movedToActiveTurn: number;
 }

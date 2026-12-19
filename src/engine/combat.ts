@@ -5,27 +5,16 @@
  */
 
 import type { EnergyType } from "@/data/card-data";
-import { card, energyProvides, isEnergy, prizeValue } from "./catalog";
+import { prizeValue } from "./catalog";
 import { moveCards, pushFrame } from "./effects/interpreter";
 import type { Step } from "./effects/types";
 import { fireTriggers } from "./effects/triggers";
 import {
-  attackerBonus, attacksOf, cantAttackReason, damageShields, defenderReduction, energyMultipliers, evalCond, immuneTo, matchData, maxHp, prizesFor, survivor, mustFlipToAttack, peekAmount, retaliation, vulnerability, weaknessesOf,
+  attachedProvides, attackerBonus, attacksOf, cantAttackReason, damageShields, defenderReduction, evalCond, immuneTo, maxHp, prizesFor, survivor, mustFlipToAttack, peekAmount, retaliation, vulnerability, weaknessesOf,
 } from "./effects/query";
 import { assert, endGame, inPlay, pushPrompt, topCard, type Ctx } from "./core";
 import { flipCoin } from "./rng";
 import { other, type DamagePart, type GameState, type InPlay, type PlayerId } from "./types";
-
-/** Energy types provided by each Energy card attached to a Pokémon (one unit per card). */
-export function attachedProvides(s: GameState, mon: InPlay): EnergyType[][] {
-  const multi = energyMultipliers(s, s.cards[mon.stack[0]].owner);
-  return mon.energy.flatMap((uid) => {
-    const c = card(s.cards[uid].key);
-    const unit = isEnergy(c) ? energyProvides(c) : ["Colorless" as EnergyType];
-    const times = Math.max(1, ...multi.filter((m) => matchData(c, m.energy)).map((m) => m.times));
-    return Array.from({ length: times }, () => unit);
-  });
-}
 
 /**
  * Can these attached units pay `cost`? Each unit pays one symbol. Typed
@@ -94,6 +83,7 @@ export function dealAttackDamage(
     amount = hp - 10;
     if (keep.discard) discardTool(ctx, target);
   }
+  if (target.damage < hp && target.damage + amount >= hp) target.koByDamage = true;
   target.damage += amount;
   ctx.ev.push({ t: "damage", target: target.id, amount, weak, resisted, ...(parts.length > 1 ? { parts } : {}) });
   if (s.players[other(p)].active !== target) return;
@@ -245,23 +235,26 @@ export function attack(ctx: Ctx, p: PlayerId, index: number): void {
 
 /**
  * Move every Knocked Out Pokémon to the discard pile and award Prize cards; then check win conditions.
- * `attackBy`: the player whose attack just ended — their opponent's Pokémon were Knocked Out by its damage.
+ * `attackBy`: the player whose attack just ended — their opponent's Pokémon whose HP ran out from its damage
+ * were "Knocked Out by damage from an attack" (damage counters it placed don't count as damage).
+ * `checkup`: between turns, so not "during" either player's turn.
  */
-export function resolveKnockOuts(ctx: Ctx, attackBy?: PlayerId): void {
+export function resolveKnockOuts(ctx: Ctx, attackBy?: PlayerId, checkup = false): void {
   const s = ctx.s;
   for (const p of [0, 1] as PlayerId[]) {
     const pl = s.players[p];
     for (const mon of inPlay(pl)) {
       const top = topCard(s, mon);
       if (mon.damage < maxHp(s, mon)) continue;
-      if (attackBy === other(p)) {
-        const attacker = s.players[attackBy].active;
+      const byDamage = attackBy === other(p) && !!mon.koByDamage;
+      if (byDamage) {
+        const attacker = s.players[other(p)].active;
         fireTriggers(ctx, "knockedOut", mon, p, attacker ? { attacker: [attacker.id] } : {});
       }
       // Read while it's still in play: its Tool and Energy can change how many Prize cards it's worth.
-      const prizes = attackBy === other(p) ? prizesFor(s, mon, prizeValue(top), true) : prizeValue(top);
-      s.koTurn[p] = s.turn;
-      if (attackBy === other(p)) (s.koByAttackTurn ??= [-1, -1])[p] = s.turn;
+      const prizes = byDamage ? prizesFor(s, mon, prizeValue(top), true) : prizeValue(top);
+      if (!checkup) s.koTurn[p] = s.turn;
+      if (byDamage) (s.koByAttackTurn ??= [-1, -1])[p] = s.turn;
       pl.discard.push(...mon.stack, ...mon.energy, ...(mon.tool ? [mon.tool] : []));
       if (pl.active === mon) pl.active = null;
       else pl.bench = pl.bench.filter((b) => b !== mon);
@@ -392,7 +385,7 @@ export function betweenTurns(ctx: Ctx): void {
   const p = s.current;
   ctx.ev.push({ t: "turnEnd", player: p });
   checkup(ctx, p);
-  resolveKnockOuts(ctx);
+  resolveKnockOuts(ctx, undefined, true);
   if (s.phase !== "playing") return;
   // Promotion waits until the Prize cards are taken: the last one ends the game,
   // and then there's nothing to promote. A continuation only runs once no prompt is open.

@@ -79,7 +79,7 @@ export const SCRIPTS: Record<string, CardScript> = {
   "fezandipiti-ex": {
     abilities: [{
       name: "Flip the Script", kind: "activated", sharedLimit: "Flip the Script",
-      cond: { koDuringOpponentsLastTurn: true },
+      cond: { koDuringOpponentsLastTurn: "any" },
       steps: [{ op: "draw", n: 3 }],
     }],
     attacks: {

@@ -61,8 +61,9 @@ export function matchMon(s: GameState, mon: InPlay, f: Filter = {}): boolean {
     if (f.hasEnergy === true && !mon.energy.length) return false;
     if (typeof f.hasEnergy === "string" && !mon.energy.some((e) => provides(s, e).includes(f.hasEnergy as EnergyType))) return false;
   }
+  if (f.hasBasicEnergy !== undefined && mon.energy.some((e) => matchCard(s, e, { basicEnergy: true })) !== f.hasBasicEnergy) return false;
   if (f.damaged !== undefined && (mon.damage > 0) !== f.damaged) return false;
-  if (f.minEnergy !== undefined && mon.energy.length < f.minEnergy) return false;
+  if (f.minEnergy !== undefined && attachedProvides(s, mon).length < f.minEnergy) return false;
   if (f.condition !== undefined && !(f.condition === true ? mon.conditions.length > 0 : mon.conditions.includes(f.condition))) return false;
   if (f.hasTool !== undefined && !!mon.tool !== f.hasTool) return false;
   if (f.evolvedThisTurn !== undefined) {
@@ -193,12 +194,24 @@ export function energyMultipliers(s: GameState, owner: PlayerId): { energy: Filt
   return out;
 }
 
+/**
+ * The Energy attached to a Pokémon, one entry per unit (the types it provides): a card counts twice while
+ * Wild Growth doubles it. "For each Energy attached", "3 or more Energy" and costs count units, not cards.
+ */
+export function attachedProvides(s: GameState, mon: InPlay, uids: string[] = mon.energy): EnergyType[][] {
+  const multi = energyMultipliers(s, ownerOfMon(s, mon));
+  return uids.flatMap((uid) => {
+    const times = Math.max(1, ...multi.filter((m) => matchCard(s, uid, m.energy)).map((m) => m.times));
+    return Array.from({ length: times }, () => provides(s, uid));
+  });
+}
+
 export function attacksOf(s: GameState, mon: InPlay): AttackOption[] {
   const top = topCard(s, mon);
   const own = top.attacks.map((data, i) => {
     const def = scriptOf(top.key)?.attacks?.[i];
     const env = { s, self: ownerOfMon(s, mon), thisId: mon.id };
-    if (def?.altCost && evalCond(env, def.altCost.if)) data = { ...data, cost: def.altCost.cost };
+    if (def?.altCost && !(def.altCost.ability && suppressedBy(s, mon, "abilities")) && evalCond(env, def.altCost.if)) data = { ...data, cost: def.altCost.cost };
     const less = def?.costLess;
     if (less && !(less.ability && suppressedBy(s, mon, "abilities"))) data = { ...data, cost: lessCost(data.cost, less.type, evalAmount(env, less.per)) };
     return { index: i, data, steps: def?.steps ?? [{ op: "mainDamage" as const, amount: printedDamage(data.damage) }], firstTurn: !!def?.firstTurn, cond: def?.cond };
@@ -511,9 +524,12 @@ export function evalCond(env: Env, c: Cond): boolean {
   if ("thisExtraEnergy" in c) {
     if (!me || !env.frame) return false;
     const atk = attacksOf(s, me).find((a) => a.index === attackIndexOf(env.frame!))?.data;
-    return me.energy.length - (atk?.cost.length ?? 0) >= c.thisExtraEnergy;
+    return attachedProvides(s, me).length - (atk?.cost.length ?? 0) >= c.thisExtraEnergy;
   }
-  if ("koDuringOpponentsLastTurn" in c) return s.turn > 1 && (s.koByAttackTurn ?? s.koTurn)[self] === s.turn - 1;
+  if ("koDuringOpponentsLastTurn" in c) {
+    const at = c.koDuringOpponentsLastTurn === "any" ? s.koTurn : s.koByAttackTurn ?? s.koTurn;
+    return s.turn > 1 && at[self] === s.turn - 1;
+  }
   if ("varNotEmpty" in c) return (env.frame?.vars[c.varNotEmpty]?.length ?? 0) > 0;
   if ("heads" in c) return cmp(Number(env.frame?.vars[c.heads]?.[0] ?? 0), c);
   if ("canRareCandy" in c) return rareCandyBasics(s, self).length > 0;
@@ -570,9 +586,11 @@ export function evalAmount(env: Env, a: Amount): number {
   }
   if ("countPokemon" in a) return monsIn(s, self, a.countPokemon, env.thisId).filter((m) => matchMon(s, m, a.filter)).length;
   if ("countEnergy" in a) {
+    // A unit that provides several types (Legacy Energy) counts once.
+    const types = a.energy === undefined ? null : [a.energy].flat();
     return monsIn(s, self, a.countEnergy, env.thisId)
-      .flatMap((m) => m.energy)
-      .filter((e) => !a.energy || provides(s, e).includes(a.energy)).length;
+      .flatMap((m) => attachedProvides(s, m))
+      .filter((unit) => !types || types.some((t) => unit.includes(t))).length;
   }
   if ("prizesTaken" in a) return 6 - s.players[whoIs(self, a.prizesTaken)].prizes.length;
   if ("retreatCost" in a) {

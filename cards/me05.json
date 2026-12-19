@@ -3506,7 +3506,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -5037,7 +5037,7 @@
     ],
     "retreat": 4
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -5929,7 +5929,7 @@
     "aceSpec": false,
     "effect": "You can use this card only when it is the last card in your hand. During this turn, attacks used by your Pokémon that don't have a Rule Box do 80 more damage to your opponent's Active Pokémon (before applying Weakness and Resistance). (Pokémon ex, Pokémon V, etc. have Rule Boxes.)"
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -5979,7 +5979,7 @@
     "aceSpec": false,
     "effect": "Discard up to 2 Pokémon that don't have a Rule Box from your hand, and draw 3 cards for each card you discarded in this way. (Pokémon ex, Pokémon V, etc. have Rule Boxes.)"
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "trainer": {
      "steps": [
@@ -5993,7 +5993,7 @@
          "ruleBox": false
         }
        },
-       "min": 0,
+       "min": 1,
        "max": 2,
        "label": "Buang hingga 2 Pokémon tanpa Rule Box"
       },
@@ -6026,7 +6026,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Trainer: Choose up to 2 Pokémon that doesn't have a Rule Box from your hand. Discard the chosen Pokémon that doesn't have a Rule Box. Draw 3 × the number of the chosen Pokémon that doesn't have a Rule Box cards."
+     "Trainer: Choose 1 to 2 Pokémon that doesn't have a Rule Box from your hand. Discard the chosen Pokémon that doesn't have a Rule Box. Draw 3 × the number of the chosen Pokémon that doesn't have a Rule Box cards."
     ]
    }
   },
@@ -6162,7 +6162,7 @@
    "script": {
     "trainer": {
      "cond": {
-      "koDuringOpponentsLastTurn": true
+      "koDuringOpponentsLastTurn": "any"
      },
      "steps": [
       {
@@ -6210,7 +6210,7 @@
     ],
     "l3": [],
     "rendered": [
-     "Trainer: You can play this card only if any of your Pokémon were Knocked Out by damage from an attack during your opponent's last turn. Choose 1 Pokémon with Energy attached among your opponent's Pokémon. Choose 1 Energy attached to the chosen Pokémon with Energy attached. Discard the chosen Energy."
+     "Trainer: You can play this card only if any of your Pokémon were Knocked Out during your opponent's last turn. Choose 1 Pokémon with Energy attached among your opponent's Pokémon. Choose 1 Energy attached to the chosen Pokémon with Energy attached. Discard the chosen Energy."
     ]
    }
   },

@@ -132,7 +132,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -940,7 +940,7 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "abilities": [
      {
@@ -3753,7 +3753,7 @@
     ],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -3859,7 +3859,7 @@
     ],
     "retreat": 3
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -8934,7 +8934,7 @@
     "aceSpec": false,
     "effect": "Each player who has any Tera Pokémon in play can have up to 8 Pokémon on their Bench. If a player no longer has any Tera Pokémon in play, that player discards Pokémon from their Bench until they have 5. When this card leaves play, both players discard Pokémon from their Bench until they have 5, and the player who played this card discards first."
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -8993,7 +8993,7 @@
     "aceSpec": false,
     "effect": "Search your deck for up to 2 Basic Energy cards of different types, reveal them, and put 1 of them into your hand. Attach the other to 1 of your Pokémon. Then, shuffle your deck."
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -9148,16 +9148,28 @@
     "aceSpec": false,
     "effect": "You can use this card only if you have any Tera Pokémon in play. Choose up to 2 of your Benched {C} Pokémon and attach a Basic Energy card from your discard pile to each of them."
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "trainer": {
      "cond": {
-      "has": {
-       "pokemon": "myAll",
-       "filter": {
-        "tag": "Tera"
+      "all": [
+       {
+        "has": {
+         "pokemon": "myAll",
+         "filter": {
+          "tag": "Tera"
+         }
+        }
+       },
+       {
+        "has": {
+         "zone": "discard",
+         "filter": {
+          "basicEnergy": true
+         }
+        }
        }
-      }
+      ]
      },
      "steps": [
       {
@@ -9189,7 +9201,7 @@
            "basicEnergy": true
           }
          },
-         "min": 0,
+         "min": 1,
          "max": 1,
          "label": "Pilih 1 Energi Dasar dari tumpukan buangan untuk Pokémon ini",
          "about": {
@@ -9220,7 +9232,7 @@
     ],
     "l3": [],
     "rendered": [
-     "Trainer: You can play this card only if there is at least 1 Tera Pokémon among your Pokémon. Choose 1 to 2 Colorless Pokémon among your Benched Pokémon. For each of the chosen Colorless Pokémon: Choose up to 1 Basic Energy from your discard pile. Attach the chosen Basic Energy to that Pokémon."
+     "Trainer: You can play this card only if there is at least 1 Tera Pokémon among your Pokémon and there is at least 1 Basic Energy from your discard pile. Choose 1 to 2 Colorless Pokémon among your Benched Pokémon. For each of the chosen Colorless Pokémon: Choose 1 Basic Energy from your discard pile. Attach the chosen Basic Energy to that Pokémon."
     ]
    }
   },
