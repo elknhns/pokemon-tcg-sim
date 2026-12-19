@@ -7,41 +7,56 @@
  *   anything later              → GameScreen
  * A spectator (both seats taken) waits through the lobby and coin flip, then watches the board.
  */
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import type { RoomSnapshot } from "@/client/net/room-client";
 import { useGameRoom } from "@/client/net/use-game-room";
 import { GameScreen } from "./game/GameScreen";
 import { CoinFlip } from "./lobby/CoinFlip";
 import { DeckSelect } from "./lobby/DeckSelect";
+import { Loading } from "./Loading";
+import { loadDeckThumbs, warmLobby } from "./lobby/lobby-art";
+import { useReady } from "./preload";
 import { BackBar, Shell } from "./lobby/parts";
 import { WaitingRoom } from "./lobby/WaitingRoom";
 import { sfxLater } from "@/client/audio/sfx";
 
+/** The deck pick waits at most this long for its thumbnails. */
+const THUMBS_WAIT_MS = 1500;
+
 export function RoomScreen({ code }: { code: string }) {
   const { snap, client } = useGameRoom(code);
   const r = snap.room;
-  const screen = (() => {
-    if (!r) return <Notice code={code} text={snap.status === "closed" ? "Koneksi terputus, menyambung ulang…" : "Menghubungkan…"} />;
+  useEffect(() => warmLobby(), []);
+  const thumbs = useReady(loadDeckThumbs, THUMBS_WAIT_MS);
+  // `kind` names the screen: a change of it plays the curtain.
+  const [kind, screen] = ((): [kind: string, screen: ReactNode] => {
+    const game = r && r.phase !== "lobby" ? snap.game : null;
+    const tossed = game && game.view.phase !== "chooseFirst";
+    if (!r) return ["loading", <RoomLoading key="l" code={code} text={snap.status === "closed" ? "Koneksi terputus, menyambung ulang…" : "Menghubungkan ke room…"} />];
+    if (tossed) return ["game", <GameScreen key="g" snap={snap} client={client} code={code} />];
     if (snap.spectator) {
       const names = r.seats.map((s, i) => s?.name ?? `Pemain ${i + 1}`).join(" vs ");
-      if (r.phase !== "lobby" && snap.game && snap.game.view.phase !== "chooseFirst") return <GameScreen snap={snap} client={client} code={code} />;
-      return <Notice code={code} text={`Room ini sudah penuh, kamu menonton ${names}. Papan muncul begitu game dimulai.`} />;
+      return ["notice", <Notice key="n" code={code} text={`Room ini sudah penuh, kamu menonton ${names}. Papan muncul begitu game dimulai.`} />];
     }
-    if (r.phase !== "lobby" && snap.game) {
-      return snap.game.view.phase === "chooseFirst"
-        ? <CoinFlip snap={snap} client={client} code={code} />
-        : <GameScreen snap={snap} client={client} code={code} />;
-    }
-    if (snap.seat === null || !r.seats[snap.seat]) return <Notice code={code} text="Room ini sudah penuh." />;
-    return r.seats[1 - snap.seat] ? <DeckSelect snap={snap} client={client} code={code} /> : <WaitingRoom snap={snap} code={code} />;
+    if (game) return ["coin", <CoinFlip key="c" snap={snap} client={client} code={code} />];
+    if (snap.seat === null || !r.seats[snap.seat]) return ["notice", <Notice key="n" code={code} text="Room ini sudah penuh." />];
+    if (!r.seats[1 - snap.seat]) return ["waiting", <WaitingRoom key="w" snap={snap} code={code} />];
+    if (!thumbs) return ["loading", <RoomLoading key="l" code={code} text="Menyiapkan deck…" />];
+    return ["decks", <DeckSelect key="d" snap={snap} client={client} code={code} />];
   })();
   return (
     <>
       {screen}
+      {/* A new screen fades in from the background colour (an overlay, so the board's own layers stay untouched). */}
+      {kind !== "loading" && <div key={kind} className="curtain pointer-events-none fixed inset-0 z-[90] bg-[#0B1020]" aria-hidden />}
       <ErrorToast error={snap.error} />
     </>
   );
 }
+
+const RoomLoading = ({ code, text }: { code: string; text: string }) => (
+  <Loading text={text}><div className="relative mx-auto w-full max-w-md px-5 pt-3"><BackBar title={`Room ${code}`} /></div></Loading>
+);
 
 function Notice({ code, text }: { code: string; text: string }) {
   return (

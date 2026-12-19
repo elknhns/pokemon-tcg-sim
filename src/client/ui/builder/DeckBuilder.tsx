@@ -17,6 +17,7 @@ import { energyIcon, TYPE_COLOR, TYPE_ID } from "../game/model";
 import { CATEGORY_LABEL, deckStats, deckToText, sortedEntries, textToDeck } from "./deck-text";
 import { AccountButton } from "../AccountButton";
 import { CoinFace } from "../lobby/CoinFace";
+import { Loading } from "../Loading";
 import { COIN_CHOICES, coinConfig } from "../lobby/coins";
 import { deckCount, deleteDeck, saveDeck, savedDecks, type SavedDeck } from "./saved-decks";
 
@@ -37,7 +38,7 @@ export function DeckBuilder({ back = "/" }: { back?: string }) {
     // ~1.2 MB of card data: its own chunk, loaded only here.
     import("@/data/generated/cardpack.json").then((m) => setPack(m.default as unknown as CardPack));
   }, []);
-  if (!pack) return <p className="p-8 text-center text-[#A7B0C6]">Memuat kartu…</p>;
+  if (!pack) return <Loading text="Memuat kartu…" />;
   return <Builder pack={pack} back={back} />;
 }
 
@@ -357,7 +358,7 @@ const limitText = (c: PackCard) => isAce(c)
 const STAT = "rounded-md bg-[#0F1526] px-2 py-1 text-[11px] text-[#A7B0C6]";
 /** The deck's make-up at a glance: categories, evolution stages, Trainer kinds, Energy types. */
 /**
- * How the deck shows in a room: its cover card (the VS screen before the coin toss; default its first Pokémon)
+ * How the deck shows in a room: its cover card (in your deck pick and on the result screen; default its first Pokémon)
  * and the heads side of its coin (default the coin of the official deck of its main type).
  */
 function Look({ list, index, set }: {

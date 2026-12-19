@@ -10,13 +10,14 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import type { DeckId, EnergyType } from "@/data/card-data";
 import { DECK_IDS } from "@/engine";
-import { coverOf } from "@/engine/deck";
-import { packIndex, type CardPack, type PackCard } from "@/engine/platform/cardpack";
+import type { PackCard } from "@/engine/platform/cardpack";
 import { TYPE_COLOR, TYPE_ID } from "../game/model";
 import type { RoomClient, RoomSnapshot } from "@/client/net/room-client";
 import { deckCount, savedDecks, type SavedDeck } from "../builder/saved-decks";
 import { DECK_META, type DeckMeta } from "./deck-meta";
+import { coverArt, loadDeckCards, THUMB_SIZES, usePackIndex } from "./lobby-art";
 import { BackBar, Shell } from "./parts";
+import { SoftImage } from "./SoftImage";
 
 export function DeckSelect({ snap, client, code }: { snap: RoomSnapshot; client: RoomClient; code: string }) {
   const r = snap.room!;
@@ -56,6 +57,14 @@ export function DeckSelect({ snap, client, code }: { snap: RoomSnapshot; client:
     client.send({ t: "ready", ready: on });
   };
 
+  // Locked: fetch the deck's cards while waiting, so the board opens with them.
+  useEffect(() => {
+    if (!ready || !deck || deck === "random") return;
+    const own = deck.startsWith("custom:") ? mine.find((d) => `custom:${d.id}` === deck) : undefined;
+    if (own && index) void loadDeckCards(customView(own, index).cards);
+    else if (!deck.startsWith("custom:")) void loadDeckCards(DECK_META[deck as DeckId].cards);
+  }, [ready, deck, mine, index]);
+
   return (
     <Shell wide>
       <BackBar title={<span className="text-sm font-normal text-[#A7B0C6]">Room <b className="tracking-[.1em] text-[#EEF1F8]">{code}</b></span>}
@@ -63,7 +72,7 @@ export function DeckSelect({ snap, client, code }: { snap: RoomSnapshot; client:
 
       <div className="flex flex-col gap-1">
         <h1 className="m-0 font-[family-name:var(--font-dmg)] text-[26px] font-bold">Pilih deck kamu</h1>
-        <p className="m-0 text-[13px] text-[#A7B0C6]">Pilihan lawan tetap rahasia sampai kalian berdua mengunci.</p>
+        <p className="m-0 text-[13px] text-[#A7B0C6]">Pilihan lawan tetap rahasia, kamu baru tahu dari kartu yang dimainkannya.</p>
       </div>
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4" role="radiogroup" aria-label="Deck">
@@ -74,7 +83,7 @@ export function DeckSelect({ snap, client, code }: { snap: RoomSnapshot; client:
             <button key={id} type="button" role="radio" aria-checked={on} disabled={ready && !on} onClick={() => pick(id)}
               className={`flex flex-col overflow-hidden rounded-xl bg-[#151B2E] text-left transition-[box-shadow,opacity,transform] active:scale-[.98] disabled:opacity-40 ${on ? "shadow-[0_0_0_2.5px_#F5C443]" : "shadow-[0_0_0_1px_#2A3350] hover:shadow-[0_0_0_1px_#4A5577]"}`}>
               <div className="relative h-[120px] w-full md:h-[150px]">
-                <Image src={d.ace.image} alt={d.name} fill sizes="(min-width: 768px) 180px, 50vw" className="object-cover object-[center_18%]" />
+                <SoftImage src={d.ace.image} alt={d.name} sizes={THUMB_SIZES} className="object-cover object-[center_18%]" />
                 {on && ready && <span className="absolute top-2 right-2 rounded-full bg-[#F5C443] px-2 py-0.5 text-[11px] font-bold text-[#1A1404]">Terkunci</span>}
               </div>
               <div className="flex flex-col gap-1.5 px-2.5 pt-2.5 pb-3">
@@ -109,7 +118,7 @@ export function DeckSelect({ snap, client, code }: { snap: RoomSnapshot; client:
               return d && index ? <button type="button" onClick={() => setViewing(customView(d, index))} className="py-1.5 text-[13px] font-semibold text-[#F5C443] hover:text-[#FFD86E]">Lihat 60 kartu</button> : null;
             })()}
           </div>
-          <p className="m-0 text-[13px] leading-normal text-[#A7B0C6]">Deck buatanmu. Room memeriksanya dengan kartu terbaru; lawan baru tahu namanya saat game dimulai.</p>
+          <p className="m-0 text-[13px] leading-normal text-[#A7B0C6]">Deck buatanmu. Room memeriksanya dengan kartu terbaru; lawan baru tahu namanya setelah game selesai.</p>
         </section>
       ) : deck === "random" ? (
         <section className="flex flex-col gap-2 rounded-[14px] bg-[#151B2E] p-3.5">
@@ -179,7 +188,7 @@ function MyDecks({ decks, index, deck, ready, pick }: {
                 className={`flex flex-col overflow-hidden rounded-xl bg-[#151B2E] text-left transition-[box-shadow,opacity,transform] active:scale-[.98] disabled:opacity-40 ${on ? "shadow-[0_0_0_2.5px_#F5C443]" : "shadow-[0_0_0_1px_#2A3350] hover:shadow-[0_0_0_1px_#4A5577]"}`}>
                 <div className="relative h-[120px] w-full bg-[#0B1020] md:h-[150px]">
                   {look?.cover
-                    ? <Image src={look.cover} alt="" fill sizes="(min-width: 768px) 180px, 50vw" className="object-cover object-[center_18%]" />
+                    ? <SoftImage src={look.cover} alt="" sizes={THUMB_SIZES} className="object-cover object-[center_18%]" />
                     : <div className="card-back absolute inset-0 opacity-60" aria-hidden />}
                   {on && ready && <span className="absolute top-2 right-2 rounded-full bg-[#F5C443] px-2 py-0.5 text-[11px] font-bold text-[#1A1404]">Terkunci</span>}
                   {n !== 60 && <span className="absolute top-2 right-2 rounded-full bg-[#0B1020]/90 px-2 py-0.5 text-[11px] font-bold text-[#A7B0C6]">{n}/60</span>}
@@ -202,29 +211,13 @@ function MyDecks({ decks, index, deck, ready, pick }: {
   );
 }
 
-/** The card pack's index, loaded once (the deck builder's own chunk) when `want` turns on. */
-let packCache: Promise<Map<string, PackCard>> | null = null;
-function usePackIndex(want: boolean): Map<string, PackCard> | null {
-  const [index, setIndex] = useState<Map<string, PackCard> | null>(null);
-  useEffect(() => {
-    if (!want) return;
-    packCache ??= import("@/data/generated/cardpack.json").then((m) => packIndex(m.default as unknown as CardPack));
-    let live = true;
-    packCache.then((x) => live && setIndex(x));
-    return () => { live = false; };
-  }, [want]);
-  return index;
-}
-
 /**
  * How an own deck looks in the list: its cover card's art, and its main Energy type(s) read from its
  * Pokémon (copies counted; a second type shows too when it has at least half as many, Colorless only
  * when there's nothing else).
  */
 function lookOf(d: SavedDeck, index: Map<string, PackCard>): { cover?: string; types: EnergyType[] } {
-  const isMon = (key: string) => index.get(key)?.data.category === "Pokemon";
-  const key = coverOf(d, isMon);
-  const art = key ? index.get(key)?.art : undefined;
+  const cover = coverArt(d, index);
   const count = new Map<EnergyType, number>();
   for (const e of d.cards) {
     const c = index.get(e.key)?.data;
@@ -234,7 +227,7 @@ function lookOf(d: SavedDeck, index: Map<string, PackCard>): { cover?: string; t
   const typed = ranked.filter(([t]) => t !== "Colorless");
   const top = (typed.length ? typed : ranked).slice(0, 2);
   const types = top.filter(([, n], i) => i === 0 || n * 2 >= top[0][1]).map(([t]) => t);
-  return { ...(art ? { cover: art.small || art.image } : {}), types };
+  return { ...(cover ? { cover } : {}), types };
 }
 
 /** An own deck as the "Lihat 60 kartu" sheet shows it: every card with its art, Pokémon first. */

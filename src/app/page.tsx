@@ -7,10 +7,12 @@ import { motion, useReducedMotion } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore, useTransition, ViewTransition } from "react";
 import { savedName, saveName } from "@/client/net/room-client";
 import { AccountButton } from "@/client/ui/AccountButton";
 import { SoundButton } from "@/client/audio/SoundSettings";
+import { HoppingBall, PokeBall } from "@/client/ui/Loading";
+import { PageFade } from "@/client/ui/PageFade";
 import { CoinFace } from "@/client/ui/lobby/CoinFace";
 import { DECK_META } from "@/client/ui/lobby/deck-meta";
 import { DECK_IDS } from "@/engine";
@@ -23,14 +25,10 @@ const noop = () => () => {};
 
 export default function Home() {
   return (
-    <main className="relative w-full flex-1 overflow-x-clip bg-[#0B1020] text-[#EEF1F8]">
+    <PageFade><main className="relative w-full flex-1 overflow-x-clip bg-[#0B1020] text-[#EEF1F8]">
       <div className="mx-auto flex max-w-[1240px] flex-col gap-8 px-5 pt-4 pb-10 md:gap-12 md:px-10 md:pt-6 md:pb-14">
         <header className="flex items-center gap-2.5">
-          <svg width="30" height="30" viewBox="0 0 28 28" aria-hidden>
-            <circle cx="14" cy="14" r="12" fill="none" stroke="#F5C443" strokeWidth="2.5" />
-            <path d="M2 14h24" stroke="#F5C443" strokeWidth="2.5" />
-            <circle cx="14" cy="14" r="4" fill="#0B1020" stroke="#F5C443" strokeWidth="2.5" />
-          </svg>
+          <ViewTransition name="brand-ball" share="brand-ball" enter="none" exit="none" default="none"><div><PokeBall /></div></ViewTransition>
           <span className="font-[family-name:var(--font-dmg)] text-lg font-bold tracking-[.04em] md:text-xl">MEGA ARENA</span>
           <span className="ml-auto flex items-center gap-2"><SoundButton className="size-9 rounded-full bg-[#151B2E] ring-1 ring-[#2A3350] hover:ring-[#F5C443]/60" /><AccountButton /></span>
         </header>
@@ -72,7 +70,7 @@ export default function Home() {
           </div>
         </section>
       </div>
-    </main>
+    </main></PageFade>
   );
 }
 
@@ -84,10 +82,22 @@ const FAN = [
   { x: 70, y: 12, r: 12 },
 ];
 
+/** The fan opens once all its cards are here (or after this long), not one empty card at a time. */
+const FAN_WAIT_MS = 2500;
+
 function Fan() {
   const reduce = useReducedMotion();
+  const [loaded, setLoaded] = useState<string[]>([]);
+  const [waited, setWaited] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setWaited(true), FAN_WAIT_MS);
+    return () => clearTimeout(t);
+  }, []);
+  const ready = waited || loaded.length === DECK_IDS.length;
+  const arrived = (id: string) => setLoaded((l) => (l.includes(id) ? l : [...l, id]));
   return (
     <div className="relative aspect-[100/58] w-full max-w-[620px]">
+      {!ready && <div className="absolute inset-0 flex items-center justify-center" style={{ animation: "appear .2s .25s both" }}><HoppingBall size={56} /></div>}
       {/* A glow in each deck's colour behind its card. */}
       {DECK_IDS.map((id, i) => (
         <div key={id} aria-hidden className="absolute top-[18%] size-[34%] rounded-full opacity-40 blur-3xl"
@@ -98,11 +108,11 @@ function Fan() {
         const f = FAN[i];
         return (
           <motion.div key={id} className="absolute w-[30%]" style={{ left: `${f.x}%`, top: `${f.y}%`, zIndex: i === 1 || i === 2 ? 2 : 1 }}
-            initial={reduce ? false : { opacity: 0, y: 60, rotate: 0 }} animate={{ opacity: 1, y: 0, rotate: f.r }}
-            transition={{ delay: 0.1 + i * 0.08, type: "spring", stiffness: 170, damping: 18 }}
+            initial={{ opacity: 0, y: 60, rotate: 0 }} animate={ready ? { opacity: 1, y: 0, rotate: f.r } : { opacity: 0, y: 60, rotate: 0 }}
+            transition={reduce ? { duration: 0 } : { delay: i * 0.08, type: "spring", stiffness: 170, damping: 18 }}
             whileHover={reduce ? undefined : { y: -14, rotate: f.r * 0.5, zIndex: 3, transition: { duration: 0.2 } }}>
             <motion.div animate={reduce ? undefined : { y: [0, -6, 0] }} transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut", delay: 1 + i * 0.4 }}>
-              <Image src={d.ace.image} alt={d.name} width={315} height={440} priority sizes="(min-width: 768px) 190px, 30vw"
+              <Image src={d.ace.image} alt={d.name} width={315} height={440} priority sizes="(min-width: 768px) 190px, 30vw" onLoad={() => arrived(id)} onError={() => arrived(id)}
                 className="h-auto w-full rounded-[4.5%] shadow-[0_14px_30px_rgba(0,0,0,.55)]" />
             </motion.div>
           </motion.div>
@@ -127,9 +137,13 @@ function RoomForm() {
   const router = useRouter();
   const [name, setName] = useState(savedName);
   const [code, setCode] = useState("");
+  // The new room's code is drawn ahead, so its page is already fetched when the button is tapped.
+  const [fresh] = useState(newCode);
+  useEffect(() => router.prefetch(`/r/${fresh}`), [router, fresh]);
+  const [opening, startOpening] = useTransition();
   const go = (c: string) => {
     saveName(name.trim());
-    router.push(`/r/${c}`);
+    startOpening(() => router.push(`/r/${c}`));
   };
   const cleanCode = code.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
   const field = "box-border rounded-xl bg-[#0F1526] text-[#EEF1F8] shadow-[0_0_0_1px_#2A3350] outline-none placeholder:text-[#7E88A3] focus:shadow-[0_0_0_2px_#F5C443]";
@@ -140,9 +154,9 @@ function RoomForm() {
         <span className="text-xs font-semibold tracking-[.06em] text-[#A7B0C6] uppercase">Nama pelatih</span>
         <input className={`${field} h-12 px-3.5 text-base font-medium`} value={name} maxLength={20} onChange={(e) => setName(e.target.value)} placeholder="Pemain" />
       </label>
-      <button type="button" onClick={() => go(newCode())}
+      <button type="button" disabled={opening} onClick={() => go(fresh)}
         className="h-[52px] rounded-[14px] bg-[#F5C443] text-base font-bold text-[#1A1404] transition-colors hover:bg-[#FFD86E] active:scale-[.99]">
-        Buat room baru
+        {opening ? "Membuka room…" : "Buat room baru"}
       </button>
       <div className="flex items-center gap-2.5 text-xs text-[#7E88A3]">
         <span className="h-px flex-1 bg-[#2A3350]" />atau gabung<span className="h-px flex-1 bg-[#2A3350]" />
@@ -151,7 +165,7 @@ function RoomForm() {
         <label className="sr-only" htmlFor="kode">Kode room</label>
         <input id="kode" className={`${field} h-[52px] min-w-0 flex-1 text-center font-[family-name:var(--font-dmg)] text-lg font-bold tracking-[.3em] uppercase`}
           value={cleanCode} onChange={(e) => setCode(e.target.value)} placeholder="KODE ROOM" autoCapitalize="characters" autoComplete="off" />
-        <button disabled={cleanCode.length !== 6}
+        <button disabled={cleanCode.length !== 6 || opening}
           className="h-[52px] w-[104px] rounded-[14px] text-[15px] font-bold text-[#F5C443] shadow-[inset_0_0_0_1.5px_#F5C443] transition-opacity disabled:opacity-40">
           Gabung
         </button>

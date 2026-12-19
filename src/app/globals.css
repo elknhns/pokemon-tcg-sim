@@ -226,3 +226,37 @@
 html, body {
   overscroll-behavior-y: none;
 }
+
+/* ── Loading and transitions ────────────────────────────── */
+/* The loading Poké Ball hops, rocking as it lands; its shadow shrinks while it's up. */
+@keyframes ball-hop {
+  0%, 100% { transform: translateY(0) rotate(0deg); animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+  30% { transform: translateY(-26px) rotate(-10deg); animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.3); }
+  55% { transform: translateY(0) rotate(0deg); }
+  68% { transform: rotate(12deg); }
+  82% { transform: rotate(-8deg); }
+}
+@keyframes ball-shadow {
+  0%, 55%, 100% { transform: scaleX(1); opacity: 1; }
+  30% { transform: scaleX(0.55); opacity: 0.5; }
+}
+.ball-hop { animation: ball-hop 1.1s infinite; transform-origin: 50% 100%; }
+.ball-shadow { animation: ball-shadow 1.1s infinite; }
+
+/* Between the room's own screens (RoomScreen): the new one comes up out of the background colour. */
+@keyframes curtain {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+/* Clear by itself: without the animation nothing may stay covered. */
+.curtain { opacity: 0; animation: curtain 320ms ease-out; }
+
+/* Between routes (PageFade): a short crossfade; the header's ball glides to the loading screen's. */
+::view-transition-old(.page) { animation: 160ms ease-in both curtain; }
+::view-transition-new(.page) { animation: 240ms ease-out 60ms both appear; }
+::view-transition-group(.brand-ball) { animation-duration: 340ms; animation-timing-function: cubic-bezier(0.3, 0.8, 0.3, 1); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ball-hop, .ball-shadow { animation: none; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 0s !important; animation-delay: 0s !important; }
+}

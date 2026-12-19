@@ -9,7 +9,7 @@ import type { CardData, DeckId, EnergyType } from "@/data/card-data";
 export interface DeckList {
   name: string;
   cards: { key: string; qty: number }[];
-  /** The card shown for the deck (VS screen, coin toss): a key in `cards`. Default: its first Pokémon (coverOf). */
+  /** The card shown for the deck (deck pick, result screen, coin): a key in `cards`. Default: its first Pokémon (coverOf). */
   cover?: string;
   /** The heads side of the deck's coin. Default: the official deck whose look it borrows. */
   coin?: CoinId;

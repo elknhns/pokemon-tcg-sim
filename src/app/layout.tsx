@@ -39,7 +39,7 @@ export default function RootLayout({
       lang="id"
       className={`${geistSans.variable} ${geistMono.variable} ${outfit.variable} ${barlow.variable} ${grotesk.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col bg-slate-950 text-slate-100">
+      <body className="flex min-h-full flex-col bg-[#0B1020] text-slate-100">
         {children}
         <AudioRoot />
       </body>
