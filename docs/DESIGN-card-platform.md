@@ -424,3 +424,20 @@ Gelombang 6 (commit `6601a4a`, `8e9c9b8`) menaikkan pack ke 1.627 kartu. Gelomba
 Draft 384 kartu ditulis sebagai data, teks setiap kartu dibandingkan dengan hasil render-nya. Pack: **1.967 kartu dari 2.014** cetakan Indonesia (98%; sebelumnya 1.627 / 81%). Uji: tes primitif `primitives-c5w7.test.ts` dan `primitives-c5w7b.test.ts`, dan ±9.600 permainan acak dengan deck dari kartu gelombang ini tanpa pelanggaran aturan.
 
 Sisa 47 kartu cetakan Indonesia butuh aturan khusus: Fosil Antik (Trainer yang jadi Pokémon), Ditto, Palafin, Hadiah terbuka (Cresselia), dan beberapa Trainer serta Pokémon lain (lihat `cards/REPORT.md`).
+
+### 13.17 Status C6 (2026-12-20) ✅
+
+Semua cetakan Indonesia H/I/J kini cocok ke pool, dan tidak ada lagi kartu `missing`.
+
+**Data**
+
+- `cards/text.json`: teks resmi per id cetakan untuk kartu yang teksnya masih kosong di TCGdex (Delta Reign). Dipakai `pool -- ingest` hanya selama sumbernya kosong.
+- `cards/asia.json` (`pool -- asia`, parser di `scripts/asia.ts`): 85 kartu yang sudah terbit di Asia tetapi belum dalam bahasa Inggris, dari terjemahan Limitless. Teks itu hanya dipakai untuk menulis dan memeriksa naskah; pemain membaca teks kartu Indonesia. Tiga terjemahan yang berbeda dari kartu Indonesia dikoreksi di `TEXT_FIXES`. Begitu kartu Inggris resminya masuk pool, `id-match.ts` memilih yang resmi.
+- `ingest` mempertahankan data tersimpan kalau fid tidak berubah, supaya koreksi manual (Ability Azurill, dll.) tidak hilang.
+- Kesalahan data di sumber Indonesia dicatat di `ID_FIXES` (`scripts/id-cards.ts`), misalnya HP dan Kelemahan Marill SV8s.
+
+**Primitif baru**: modifier `noPrizes`, `benchDamageDealt`, `healMore`, `pierce.resistance`, `attackCost.attack`, `types.plusBench`; langkah `reveal` (kartu dari tangan ditunjukkan ke lawan, event `reveal`) dan `returnThis`; `fromHand.discard` (Vibrava: kartu dibuang, bukan ditaruh di Bangku); filter `retreat` dan `basicEnergy: false` (Energi Spesial); `damageBoost.amount` boleh berupa Amount dan boleh negatif.
+
+**Pratinjau kerusakan**: jumlah penanda kerusakan di Pokémon ini atau Pokémon Arena lawan, dan pengurangan (`minus`), kini dihitung tepat.
+
+Pack: **2.061 kartu dari 2.101** cetakan Indonesia (98%). Tes: `primitives-c6.test.ts`, `asia.test.ts`, `id-match.test.ts`, dan ±6.000 permainan acak tanpa pelanggaran aturan.

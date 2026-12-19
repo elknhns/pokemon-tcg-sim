@@ -2,6 +2,7 @@
  * Card pool pipeline (C3, DESIGN §13.4). One command, several steps:
  *
  *   npm run pool -- ingest [setId…]        TCGdex → cards/<set>.json (keeps drafts)
+ *   npm run pool -- asia                   cards not out in English yet → cards/asia.json (scripts/asia.ts)
  *   npm run pool -- prompt <setId> [size]  batch prompts for undrafted cards → .cache/pool/prompts/
  *   npm run pool -- redraft <regex> [size] partial/unsupported cards whose missing phrases match → prompts
  *   npm run pool -- check <drafts.json…>   dry run: L0–L3 on drafts, prints the render-back
@@ -29,9 +30,10 @@ import { SCRIPTS } from "../src/engine/effects/cards";
 import { cardScriptSchema } from "../src/engine/effects/registry";
 import type { CardScript } from "../src/engine/effects/types";
 import {
-  canonical, cardText, fidOf, fromTcgdex, hasSourceText, STANDARD_MARKS, statusOf, textUnits,
+  ASIA_ID, canonical, cardText, fidOf, fromTcgdex, hasSourceText, STANDARD_MARKS, statusOf, textUnits,
   type PoolRecord, type SetFile, type TcgdexCard,
 } from "../src/engine/platform/pool";
+import { ASIA_CARDS, ASIA_SOURCE, parseLimitless } from "./asia";
 
 const ROOT = path.resolve(__dirname, "..");
 const STORE = path.join(ROOT, "cards");
@@ -46,10 +48,12 @@ const DEFAULT_SETS = [
 
 // ------------------------------------------------------------------ I/O
 
-async function fetchJson<T>(url: string): Promise<T> {
+const fetchJson = async <T>(url: string): Promise<T> => JSON.parse(await fetchText(url)) as T;
+
+async function fetchText(url: string): Promise<string> {
   const file = path.join(CACHE, "http", createHash("sha1").update(url).digest("hex"));
   try {
-    return JSON.parse(await readFile(file, "utf8")) as T;
+    return await readFile(file, "utf8");
   } catch {}
   let last: unknown;
   for (let attempt = 0; attempt < 5; attempt++) {
@@ -59,7 +63,7 @@ async function fetchJson<T>(url: string): Promise<T> {
       const text = await res.text();
       await mkdir(path.dirname(file), { recursive: true });
       await writeFile(file, text);
-      return JSON.parse(text) as T;
+      return text;
     } catch (e) {
       last = e;
       await new Promise((r) => setTimeout(r, 500 * 2 ** attempt));
@@ -96,10 +100,11 @@ async function saveSet(f: SetFile): Promise<void> {
 /** Every stored set, in release order. */
 async function loadAll(): Promise<SetFile[]> {
   if (!existsSync(STORE)) return [];
-  const ids = (await readdir(STORE)).filter((f) => f.endsWith(".json") && f !== "tags.json").map((f) => f.slice(0, -5));
+  const ids = (await readdir(STORE)).filter((f) => f.endsWith(".json") && !["tags.json", "text.json"].includes(f)).map((f) => f.slice(0, -5));
   const sets = (await Promise.all(ids.map(loadSet))).filter((f): f is SetFile => !!f);
   await applyTags(sets);
-  return sets.sort((a, b) => (a.set.releaseDate ?? "").localeCompare(b.set.releaseDate ?? "") || a.set.id.localeCompare(b.set.id));
+  const asia = (f: SetFile) => Number(f.set.id === "asia"); // last: the official card holds the script when both exist
+  return sets.sort((a, b) => asia(a) - asia(b) || (a.set.releaseDate ?? "").localeCompare(b.set.releaseDate ?? "") || a.set.id.localeCompare(b.set.id));
 }
 
 /**
@@ -132,6 +137,7 @@ function builtinByFid(): Map<string, string> {
 
 async function ingest(ids: string[]) {
   const builtin = builtinByFid();
+  const texts = await sourceTexts();
   for (const id of ids) {
     const set = await fetchJson<{ id: string; name: string; releaseDate?: string; cards: { id: string }[] }>(`${TCGDEX}/sets/${id}`);
     const full = await mapLimit(set.cards, 4, (b) => fetchJson<TcgdexCard>(`${TCGDEX}/cards/${b.id}`));
@@ -139,7 +145,8 @@ async function ingest(ids: string[]) {
     const cards: PoolRecord[] = [];
     let skipped = 0;
     for (const c of full) {
-      const data = fromTcgdex(c);
+      // Rules text from cards/text.json where TCGdex has none yet.
+      const data = fromTcgdex(hasSourceText(fromTcgdex(c)) ? c : { ...c, ...texts[c.id] });
       const basicEnergy = data.category === "Energy" && data.energyType === "Basic";
       if (!basicEnergy && !STANDARD_MARKS.includes(c.regulationMark ?? "")) {
         skipped++;
@@ -151,11 +158,32 @@ async function ingest(ids: string[]) {
         ? { script: prev.script, source: prev.source, verdict: prev.verdict, missing: prev.missing, note: prev.note, verify: prev.verify, status: prev.status }
         : { status: "missing" as const };
       const b = builtin.get(data.key);
-      cards.push(clean({ id: c.id, fid: data.key, data, ...keep, ...(b ? { builtin: b } : {}) }));
+      // Same source as before: the stored data wins, it may hold corrections made by hand (Azurill's Ability).
+      cards.push(clean({ id: c.id, fid: data.key, data: prev?.fid === data.key ? prev.data : data, ...keep, ...(b ? { builtin: b } : {}) }));
     }
     await saveSet({ set: { id: set.id, name: set.name, releaseDate: set.releaseDate }, cards });
     console.log(`${id}: ${cards.length} printings stored${skipped ? `, ${skipped} skipped (not H/I/J)` : ""}`);
   }
+}
+
+/** Official rules text TCGdex doesn't have yet, by printing id. Not needed (and not used) once it does. */
+const sourceTexts = async (): Promise<Record<string, Partial<TcgdexCard>>> =>
+  JSON.parse(await readFile(path.join(STORE, "text.json"), "utf8").catch(() => "{}"));
+
+/** Cards Asia has and English doesn't yet: cards/asia.json, scripts kept like a re-ingest. */
+async function asia() {
+  const old = new Map((await loadSet("asia"))?.cards.map((r) => [r.id, r]) ?? []);
+  const cards: PoolRecord[] = [];
+  for (const [set, want] of Object.entries(ASIA_CARDS)) {
+    for (const c of parseLimitless(await fetchText(ASIA_SOURCE(set)), set)) {
+      if (want !== "all" && !want.includes(c.localId)) continue;
+      const data = fromTcgdex(c);
+      const prev = old.get(c.id);
+      cards.push(clean({ ...(prev && prev.fid === data.key ? prev : { status: "missing" as const }), id: c.id, fid: data.key, data }));
+    }
+  }
+  await saveSet({ set: { id: "asia", name: "Asia, not in English yet" }, cards });
+  console.log(`asia: ${cards.length} cards (ids ${ASIA_ID}…)`);
 }
 
 /** Drop undefined fields so the JSON stays tidy. */
@@ -587,6 +615,7 @@ async function pack() {
 async function main() {
   const [cmd, ...args] = process.argv.slice(2);
   if (cmd === "ingest") return ingest(args.length ? args : DEFAULT_SETS);
+  if (cmd === "asia") return asia();
   if (cmd === "prompt") return prompt(args[0], Number(args[1] ?? 25));
   if (cmd === "redraft") return redraft(args[0], Number(args[1] ?? 25));
   if (cmd === "import") return importDrafts(args);
@@ -595,7 +624,7 @@ async function main() {
   if (cmd === "report") return report();
   if (cmd === "review") return review(args[0], args[1], args.slice(2));
   if (cmd === "pack") return pack();
-  console.log("usage: npm run pool -- ingest [set…] | prompt <set> [size] | redraft <pattern> [size] | check <file…> | import <file…> | verify [set…] | review <fid> approve|reject <need…> | report | pack");
+  console.log("usage: npm run pool -- ingest [set…] | asia | prompt <set> [size] | redraft <pattern> [size] | check <file…> | import <file…> | verify [set…] | review <fid> approve|reject <need…> | report | pack");
   process.exit(1);
 }
 

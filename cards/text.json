@@ -1,0 +1,77 @@
+{
+ "me06-089": {
+  "effect": "Search your deck for up to 3 in any combination of Supporter and Stadium cards, reveal them, and put them into your hand. Then, shuffle your deck."
+ },
+ "me06-125": {
+  "effect": "Search your deck for up to 3 in any combination of Supporter and Stadium cards, reveal them, and put them into your hand. Then, shuffle your deck."
+ },
+ "me06-139": {
+  "effect": "Search your deck for up to 3 in any combination of Supporter and Stadium cards, reveal them, and put them into your hand. Then, shuffle your deck."
+ },
+ "me06-091": {
+  "effect": "If the Pokémon this card is attached to isn't a Mega Evolution Pokémon ex, it takes 60 less damage from attacks from your opponent's Mega Evolution Pokémon ex (after applying Weakness and Resistance)."
+ },
+ "me06-127": {
+  "effect": "If the Pokémon this card is attached to isn't a Mega Evolution Pokémon ex, it takes 60 less damage from attacks from your opponent's Mega Evolution Pokémon ex (after applying Weakness and Resistance)."
+ },
+ "me06-092": {
+  "effect": "Draw 2 cards. If your opponent has 3 or fewer Prize cards remaining, draw 2 more cards."
+ },
+ "me06-128": {
+  "effect": "Draw 2 cards. If your opponent has 3 or fewer Prize cards remaining, draw 2 more cards."
+ },
+ "me06-093": {
+  "effect": "Heal 50 damage from each Pokémon (both yours and your opponent's)."
+ },
+ "me06-096": {
+  "effect": "Whenever a {C} Pokémon (yours or your opponent's) is Knocked Out by damage from an attack from the opponent's Pokémon, that player takes 1 fewer Prize card."
+ },
+ "me06-097": {
+  "effect": "Whenever a {C} Pokémon (yours or your opponent's) is Knocked Out by damage from an attack from the opponent's Pokémon, that player takes 1 fewer Prize card."
+ },
+ "me06-098": {
+  "effect": "Whenever a Pokémon (yours or your opponent's) is healed, double the amount of damage healed."
+ },
+ "me06-099": {
+  "effect": "Whenever a Pokémon (yours or your opponent's) is healed, double the amount of damage healed."
+ },
+ "me06-100": {
+  "effect": "The Pokémon this card is attached to can use the attack on this card. (You still need the necessary Energy to use this attack.)",
+  "attacks": [
+   {
+    "name": "Delta Gift",
+    "cost": [
+     "Colorless"
+    ],
+    "effect": "For each of your Pokémon that has a Mega Rayquaza Cap attached, search your deck for a Basic Energy card and attach it to that Pokémon. Then, shuffle your deck."
+   }
+  ]
+ },
+ "me06-102": {
+  "effect": "Draw 2 cards. If you drew any cards in this way, and if a Stadium that has \"Legendary\" in its name is in play, put this Tate & Liza's Training into your hand instead of the discard pile."
+ },
+ "me06-130": {
+  "effect": "Draw 2 cards. If you drew any cards in this way, and if a Stadium that has \"Legendary\" in its name is in play, put this Tate & Liza's Training into your hand instead of the discard pile."
+ },
+ "me06-103": {
+  "effect": "Switch your Active Pokémon with 1 of your Benched Pokémon. If you do, move an Energy from the Pokémon you moved to your Bench to the new Active Pokémon."
+ },
+ "me06-131": {
+  "effect": "Switch your Active Pokémon with 1 of your Benched Pokémon. If you do, move an Energy from the Pokémon you moved to your Bench to the new Active Pokémon."
+ },
+ "me06-140": {
+  "effect": "Switch your Active Pokémon with 1 of your Benched Pokémon. If you do, move an Energy from the Pokémon you moved to your Bench to the new Active Pokémon."
+ },
+ "me06-129": {
+  "effect": "Flip a coin. If heads, switch in 1 of your opponent's Benched Pokémon to the Active Spot."
+ },
+ "me06-132": {
+  "effect": "As long as this card is attached to a Pokémon, it provides {W} Energy. The {W} Pokémon this card is attached to recovers from all Special Conditions and can't be affected by any Special Conditions."
+ },
+ "me06-134": {
+  "effect": "As long as this card is attached to a Pokémon, it provides {R} Energy. If this card is discarded by an effect of an attack used by the {R} Pokémon this card is attached to, put this card into your hand after attack damage and effects."
+ },
+ "30th-128": {
+  "effect": "You can use this card only if you discard 2 other cards from your hand. Search your deck for a Pokémon, reveal it, and put it into your hand. Then, shuffle your deck."
+ }
+}

@@ -258,7 +258,8 @@ export type Action =
    */
   | { type: "useAbility"; pokemon: string; ability: number; picks?: Record<string, string[]> }
   /** An Ability used from the hand ("if this Pokémon is in your hand … put it onto your Bench"). */
-  | { type: "useHandAbility"; card: string; ability: number }
+  /** `discards`: the Ability discards the card (it isn't put onto the Bench). */
+  | { type: "useHandAbility"; card: string; ability: number; discards?: true }
   /** The Stadium in play's "once during each player's turn, that player may …" effect. */
   | { type: "useStadium" }
   | { type: "attack"; index: number }
@@ -300,7 +301,10 @@ export type GameEvent =
   | { t: "stadiumDiscarded"; player: PlayerId; card: string; key: string }
   | { t: "useStadium"; player: PlayerId; card: string; key: string }
   /** An Ability was used, or (with `tool`, its card key) a Pokémon Tool's own effect went off. */
-  | { t: "ability"; player: PlayerId; pokemon: string; name: string; tool?: string }
+  /** `key`: used from the hand by a card that then left it (pokemon is ""). */
+  | { t: "ability"; player: PlayerId; pokemon: string; name: string; tool?: string; key?: string }
+  /** A player showed cards from their hand, which stay there for now ("you may reveal … from your hand"). */
+  | { t: "reveal"; player: PlayerId; cards: string[]; keys: string[] }
   /**
    * Cards moved by an effect. `hidden`: only the owner may see which cards.
    * `reveal`: searched from the deck and shown to both players before going to hand.

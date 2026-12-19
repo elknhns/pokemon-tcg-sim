@@ -1,6 +1,6 @@
 # Plan: Rebuild — Deck Taktik Evolusi Mega (online-first)
 
-Branch: `rebuild/mega-evolution` · Status: **M0 ✅ · M1 ✅ · M2 ✅ (efek 64 kartu, 0 custom) · M3 ✅ (room online, live di Cloudflare) · M4 ✅ (papan + lobby) · M5 ✅ (live, 4 deck dicek pemilik) · platform kartu H/I/J: C1–C5, C5b, C7, C8 ✅, C6 🚧 · A1 🚧 (lihat §9)**
+Branch: `rebuild/mega-evolution` · Status: **M0 ✅ · M1 ✅ · M2 ✅ (efek 64 kartu, 0 custom) · M3 ✅ (room online, live di Cloudflare) · M4 ✅ (papan + lobby) · M5 ✅ (live, 4 deck dicek pemilik) · platform kartu H/I/J: C1–C8 ✅ · A1 🚧 (lihat §9)**
 
 ## 1. Scope
 
@@ -314,7 +314,7 @@ Track kartu dan akun (detail C1–C5b di DESIGN-card-platform §13):
 | C1–C4 ✅ | Registry primitif, event bus + Stadium, pipeline kartu, card pack + deck builder | §13.6–§13.9 |
 | C5b ✅ | Pack hanya kartu terbitan Indonesia | §13.11 |
 | C5 ✅ | Primitif untuk sisa kartu H/I/J (gelombang 1–7). Dari 2.014 kartu cetakan Indonesia yang cocok ke pool, 1.966 bisa dimainkan (98%). Sisa 48 butuh aturan khusus (Fosil Antik, Ditto, Hadiah terbuka, …), dikerjakan bila ada deck yang memakainya | kartu yang dipakai deck nyata bisa dimainkan |
-| C6 | Data H/I/J yang belum lengkap: 28 kartu tanpa teks efek di sumber, dan 115 cetakan (±95 kartu, 79 cetakan di antaranya dari MA7) yang belum cocok ke pool | 0 kartu `missing`, 0 cetakan H/I/J tak cocok |
+| C6 ✅ | Data H/I/J dilengkapi (§13.17): teks resmi untuk kartu yang kosong di sumber (`cards/text.json`), 85 kartu yang belum terbit dalam bahasa Inggris (`cards/asia.json`), dan pencocokan cetakan. 81 naskah baru, dibandingkan dengan teks kartunya. 2.061 dari 2.101 kartu cetakan Indonesia bisa dimainkan (98%); sisanya butuh aturan khusus | 0 kartu `missing`, 0 cetakan H/I/J tak cocok |
 | C7 ✅ | Lepas Beta (L5): 1.546 kartu `verified` di pack dibandingkan dengan teksnya (serangan yang sama persis dibaca sekali), kartu yang salah diperbaiki, 1 ditolak (Fossil Quarry, butuh aturan Fosil Antik). Batch: `npm run pool -- review @<file fid> approve`. Tes: `audit-pool.test.ts` | 0 kartu `verified` di pack |
 | C8 ✅ | Semua label prompt Bahasa Indonesia dengan istilah yang sama (glosarium di instruksi drafter `scripts/pool.ts`, dijaga tes) | semua label prompt Bahasa Indonesia |
 | A1 🚧 | Akun + sinkron deck ✅; riwayat match dan replay belum (kalau dibutuhkan) | riwayat tersimpan di D1, replay bisa diputar |

@@ -2,23 +2,28 @@
 /**
  * When the opponent searches their deck with a card that says "reveal them",
  * the found cards are shown here for a second before they disappear into
- * their hand (engine `move` events with `reveal`). It never blocks the board.
+ * their hand (engine `move` events with `reveal`); so are cards they show
+ * from their hand (`reveal` events). It never blocks the board.
  */
 import { idName } from "../card-text";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useMemo, useState } from "react";
 import type { LogEntry } from "@/client/net/room-client";
-import type { PlayerView } from "@/engine";
+import type { PlayerId, PlayerView } from "@/engine";
 import { card } from "@/engine/catalog";
 import { CardFace } from "./CardFace";
+
+/** Cards shown to both players: taken from the deck, or from a hand. */
+const shown = (e: LogEntry["e"], you: PlayerId): string[] => ((e.t === "reveal" || (e.t === "move" && e.reveal)) && e.player !== you ? e.keys : []);
 
 export function RevealHost({ v, log, name }: { v: PlayerView; log: LogEntry[]; name: string }) {
   const latest = useMemo(() => {
     let last = -1;
-    log.forEach(({ e }, i) => { if (e.t === "move" && e.reveal && e.player !== v.you) last = i; });
+    log.forEach(({ e }, i) => { if (shown(e, v.you).length) last = i; });
     if (last < 0) return null;
     const at = log[last].v.version;
-    const keys = log.flatMap(({ e, v: after }) => (after.version === at && e.t === "move" && e.reveal && e.player !== v.you ? e.keys : []));
+    const keys = log.flatMap(({ e, v: after }) => (after.version === at ? shown(e, v.you) : []));
+    const fromHand = log[last].e.t === "reveal";
     // What caused it: often played an update earlier, before the "choose cards" prompt was answered.
     let src = null;
     for (let i = last; i >= 0 && !src; i--) {
@@ -27,7 +32,7 @@ export function RevealHost({ v, log, name }: { v: PlayerView; log: LogEntry[]; n
       if (e.t === "turnStart") break;
     }
     const via = !src ? null : src.t === "playTrainer" ? card(src.key).nameId : src.t === "ability" || src.t === "attack" ? idName(src.name) : null;
-    return { at, keys, via };
+    return { at, keys, via, fromHand };
   }, [log, v.you]);
   const [seen, setSeen] = useState(-1);
   const showing = !!latest && latest.at > seen;
@@ -47,7 +52,7 @@ export function RevealHost({ v, log, name }: { v: PlayerView; log: LogEntry[]; n
             className="m-auto flex w-full max-w-xl flex-col items-center gap-3 rounded-3xl bg-[#151B2E]/95 p-5 text-center text-[#EEF1F8] shadow-2xl">
             <span className="text-xs font-semibold tracking-[.08em] text-[#A7B0C6] uppercase">Ditunjukkan lawan</span>
             <p className="m-0 text-base font-bold">
-              {name}{latest.via ? <> memakai <span className="text-[#F5C443]">{latest.via}</span> dan</> : ""} mengambil {latest.keys.length} kartu dari deck
+              {name}{latest.via ? <> memakai <span className="text-[#F5C443]">{latest.via}</span> dan</> : ""} {latest.fromHand ? "menunjukkan" : "mengambil"} {latest.keys.length} kartu dari {latest.fromHand ? "tangan" : "deck"}
             </p>
             <div className="flex flex-wrap justify-center gap-2.5">
               {latest.keys.map((k, i) => (

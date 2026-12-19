@@ -26,6 +26,9 @@ export interface VerifyResult {
   rendered: string[];
 }
 
+/** Printing ids of cards not out in English yet (scripts/asia.ts): stand-ins until the official card arrives. */
+export const ASIA_ID = "asia-";
+
 export interface PoolRecord {
   /** TCGdex printing id, e.g. "sv06.5-012". */
   id: string;

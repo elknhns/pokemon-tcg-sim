@@ -83,7 +83,8 @@ export const targetId = (t: DropTarget) => (t.kind === "mon" ? `mon:${t.id}` : t
 export function playsFor(legal: Action[], uid: string): { action: Action; target: DropTarget }[] {
   const out: { action: Action; target: DropTarget }[] = [];
   for (const a of legal) {
-    if ((a.type === "playBasic" || a.type === "useHandAbility") && a.card === uid) out.push({ action: a, target: { kind: "bench" } });
+    if (a.type === "useHandAbility" && a.discards && a.card === uid) out.push({ action: a, target: { kind: "play" } });
+    else if ((a.type === "playBasic" || a.type === "useHandAbility") && a.card === uid) out.push({ action: a, target: { kind: "bench" } });
     else if (a.type === "playTrainer" && a.card === uid) out.push({ action: a, target: { kind: "play" } });
     else if ((a.type === "attachEnergy" || a.type === "evolve" || a.type === "attachTool") && a.card === uid)
       out.push({ action: a, target: { kind: "mon", id: a.target } });

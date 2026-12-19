@@ -7,13 +7,13 @@ Playable = reviewed + verified (L0–L3 clean, verdict full) + vanilla.
 
 | | cards | reviewed | verified | drafted | vanilla | unsupported | missing | playable |
 |---|---|---|---|---|---|---|---|---|
-| all | 2296 | 1717 | 202 | 13 | 322 | 29 | 13 | **2241** (98%) |
-| Pokemon | 2025 | 1495 | 193 | 11 | 314 | 12 | 0 | **2002** (99%) |
-| Trainer | 244 | 205 | 9 | 2 | 0 | 17 | 11 | **214** (88%) |
-| Energy | 27 | 17 | 0 | 0 | 8 | 0 | 2 | **25** (93%) |
-| mark H | 873 | 634 | 101 | 3 | 126 | 9 | 0 | **861** (99%) |
-| mark I | 803 | 637 | 50 | 5 | 101 | 9 | 1 | **788** (98%) |
-| mark J | 612 | 446 | 51 | 5 | 87 | 11 | 12 | **584** (95%) |
+| all | 2376 | 1799 | 200 | 13 | 335 | 29 | 0 | **2334** (98%) |
+| Pokemon | 2102 | 1561 | 191 | 11 | 327 | 12 | 0 | **2079** (99%) |
+| Trainer | 249 | 221 | 9 | 2 | 0 | 17 | 0 | **230** (92%) |
+| Energy | 25 | 17 | 0 | 0 | 8 | 0 | 0 | **25** (100%) |
+| mark H | 873 | 636 | 99 | 3 | 126 | 9 | 0 | **861** (99%) |
+| mark I | 803 | 638 | 50 | 5 | 101 | 9 | 0 | **789** (98%) |
+| mark J | 692 | 525 | 51 | 5 | 100 | 11 | 0 | **676** (98%) |
 
 ## Per set (first printing of each card)
 
@@ -24,7 +24,7 @@ Playable = reviewed + verified (L0–L3 clean, verdict full) + vanilla.
 | sv06 Twilight Masquerade | 160 | 143 | 4 | 0 | 9 | 4 | 0 | **156** (98%) |
 | sv06.5 Shrouded Fable | 65 | 59 | 0 | 1 | 5 | 0 | 0 | **64** (98%) |
 | sv07 Stellar Crown | 129 | 81 | 11 | 0 | 34 | 3 | 0 | **126** (98%) |
-| sv08 Surging Sparks | 187 | 159 | 7 | 0 | 19 | 2 | 0 | **185** (99%) |
+| sv08 Surging Sparks | 187 | 161 | 5 | 0 | 19 | 2 | 0 | **185** (99%) |
 | sv08.5 Prismatic Evolutions | 52 | 15 | 22 | 0 | 15 | 0 | 0 | **52** (100%) |
 | sv09 Journey Together | 155 | 85 | 31 | 0 | 38 | 1 | 0 | **154** (99%) |
 | sv10 Destined Rivals | 180 | 150 | 8 | 0 | 19 | 3 | 0 | **177** (98%) |
@@ -38,19 +38,20 @@ Playable = reviewed + verified (L0–L3 clean, verdict full) + vanilla.
 | me03 Perfect Order | 87 | 74 | 2 | 0 | 9 | 2 | 0 | **85** (98%) |
 | me04 Chaos Rising | 85 | 65 | 3 | 2 | 12 | 3 | 0 | **80** (94%) |
 | me05 Pitch Black | 84 | 68 | 0 | 1 | 12 | 3 | 0 | **80** (95%) |
-| 30th 30th Celebration | 126 | 99 | 7 | 1 | 16 | 2 | 1 | **122** (97%) |
-| me06 Delta Reign | 103 | 76 | 4 | 0 | 10 | 1 | 12 | **90** (87%) |
+| 30th 30th Celebration | 125 | 99 | 7 | 1 | 16 | 2 | 0 | **122** (98%) |
+| me06 Delta Reign | 99 | 84 | 4 | 0 | 10 | 1 | 0 | **98** (99%) |
+| asia Asia, not in English yet | 85 | 72 | 0 | 0 | 13 | 0 | 0 | **85** (100%) |
 
 ## Printed in Indonesia (the pack)
 
 | | cards | reviewed | verified | drafted | vanilla | unsupported | missing | playable |
 |---|---|---|---|---|---|---|---|---|
-| all | 2014 | 1717 | 0 | 12 | 249 | 28 | 8 | **1966** (98%) |
-| Pokemon | 1757 | 1495 | 0 | 10 | 241 | 11 | 0 | **1736** (99%) |
-| Trainer | 232 | 205 | 0 | 2 | 0 | 17 | 8 | **205** (88%) |
+| all | 2101 | 1799 | 0 | 12 | 262 | 28 | 0 | **2061** (98%) |
+| Pokemon | 1836 | 1561 | 0 | 10 | 254 | 11 | 0 | **1815** (99%) |
+| Trainer | 240 | 221 | 0 | 2 | 0 | 17 | 0 | **221** (92%) |
 | Energy | 25 | 17 | 0 | 0 | 8 | 0 | 0 | **25** (100%) |
 
-### Primitive backlog, Indonesian printings (48 cards not playable)
+### Primitive backlog, Indonesian printings (40 cards not playable)
 
 | # | needs | cards | examples |
 |---|---|---|---|
@@ -104,7 +105,7 @@ Playable = reviewed + verified (L0–L3 clean, verdict full) + vanilla.
 
 ## Primitive backlog
 
-From the `missing` lists of 1904 drafted cards; ranked by cards waiting (meta weight comes later). Phrases are the drafter's, unmerged.
+From the `missing` lists of 1984 drafted cards; ranked by cards waiting (meta weight comes later). Phrases are the drafter's, unmerged.
 
 | # | needs | cards | examples |
 |---|---|---|---|
@@ -160,7 +161,7 @@ From the `missing` lists of 1904 drafted cards; ranked by cards waiting (meta we
 
 ## No text in the source
 
-13 card(s) have no rules text on TCGdex yet (counted as missing; re-ingest to pick it up): Ultra Ball, Aarune, Custom Vest, Emcee's Hype, Grisham, Legendary Summit, Legendary Trench, Mega Rayquaza Cap, Tate & Liza's Training, Zinnia's Trust, Pokémon Catcher, Bubbly Water Energy, Nitro Fire Energy.
+(none)
 
 ## Failing verification
 

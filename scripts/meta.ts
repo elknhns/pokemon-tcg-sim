@@ -18,7 +18,7 @@ import { loadIdProducts, loadNames } from "./id-cards";
 const ROOT = path.resolve(__dirname, "..");
 const file = process.argv[2] ?? path.join(ROOT, "cards/meta/limitless-2026-12.txt");
 const pack = packJson as unknown as CardPack;
-const sets: SetFile[] = fs.readdirSync(path.join(ROOT, "cards")).filter((f) => /^[\w.]+\.json$/.test(f) && f !== "tags.json")
+const sets: SetFile[] = fs.readdirSync(path.join(ROOT, "cards")).filter((f) => /^[\w.]+\.json$/.test(f) && !["tags.json", "text.json"].includes(f))
   .map((f) => JSON.parse(fs.readFileSync(path.join(ROOT, "cards", f), "utf8")) as SetFile);
 const byId = new Map(sets.flatMap((s) => s.cards.map((r) => [r.id, r] as const)));
 const best = canonical(sets);

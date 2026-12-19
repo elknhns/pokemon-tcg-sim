@@ -122,7 +122,7 @@ function HandPlays({ v, uid, legal, act, setupPlays, pickOnBoard }: {
 }) {
   const plays: ZoomPlay[] = setupPlays ?? playsFor(legal, uid).map(({ action: a, target }) => {
     if (target.kind === "bench") return { label: "Taruh di Bangku", run: () => act(a), primary: true };
-    if (target.kind === "play") return { label: "Mainkan", run: () => act(a), primary: true };
+    if (target.kind === "play") return { label: a.type === "useHandAbility" ? "Pakai Kemampuan (buang kartu ini)" : "Mainkan", run: () => act(a), primary: true };
     const m = findMon(v, target.id)!;
     const where = v.players[v.you].active?.id === m.id ? "Arena" : "Bangku";
     const verb = a.type === "evolve" ? "Evolusikan" : "Pasang ke";

@@ -5953,7 +5953,7 @@
      "Attack 1: If there is at least 1 Tera Pokémon among your Pokémon, this attack costs {Psychic}. This attack does 230 damage. This Pokémon also does 50 damage to itself."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-075",
@@ -6057,7 +6057,7 @@
      "Attack 1: If you have at least 1 Benched Pokémon: Choose 1 of your Benched Pokémon. Choose up to 2 Basic Psychic Energy from your deck. Attach the chosen Basic Psychic Energy to the chosen Benched Pokémon. Shuffle your deck."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-076",
