@@ -7,50 +7,50 @@ Playable = reviewed + verified (L0–L3 clean, verdict full) + vanilla.
 
 | | cards | reviewed | verified | drafted | vanilla | unsupported | missing | playable |
 |---|---|---|---|---|---|---|---|---|
-| all | 2296 | 172 | 1748 | 12 | 322 | 29 | 13 | **2242** (98%) |
-| Pokemon | 2025 | 93 | 1595 | 11 | 314 | 12 | 0 | **2002** (99%) |
-| Trainer | 244 | 73 | 142 | 1 | 0 | 17 | 11 | **215** (88%) |
-| Energy | 27 | 6 | 11 | 0 | 8 | 0 | 2 | **25** (93%) |
-| mark H | 873 | 67 | 668 | 3 | 126 | 9 | 0 | **861** (99%) |
-| mark I | 803 | 81 | 606 | 5 | 101 | 9 | 1 | **788** (98%) |
-| mark J | 612 | 24 | 474 | 4 | 87 | 11 | 12 | **585** (96%) |
+| all | 2296 | 1717 | 202 | 13 | 322 | 29 | 13 | **2241** (98%) |
+| Pokemon | 2025 | 1495 | 193 | 11 | 314 | 12 | 0 | **2002** (99%) |
+| Trainer | 244 | 205 | 9 | 2 | 0 | 17 | 11 | **214** (88%) |
+| Energy | 27 | 17 | 0 | 0 | 8 | 0 | 2 | **25** (93%) |
+| mark H | 873 | 634 | 101 | 3 | 126 | 9 | 0 | **861** (99%) |
+| mark I | 803 | 637 | 50 | 5 | 101 | 9 | 1 | **788** (98%) |
+| mark J | 612 | 446 | 51 | 5 | 87 | 11 | 12 | **584** (95%) |
 
 ## Per set (first printing of each card)
 
 | | cards | reviewed | verified | drafted | vanilla | unsupported | missing | playable |
 |---|---|---|---|---|---|---|---|---|
-| svp SVP Black Star Promos | 100 | 7 | 80 | 1 | 12 | 0 | 0 | **99** (99%) |
-| sv05 Temporal Forces | 147 | 13 | 120 | 1 | 13 | 0 | 0 | **146** (99%) |
-| sv06 Twilight Masquerade | 160 | 20 | 127 | 0 | 9 | 4 | 0 | **156** (98%) |
-| sv06.5 Shrouded Fable | 65 | 12 | 47 | 1 | 5 | 0 | 0 | **64** (98%) |
-| sv07 Stellar Crown | 129 | 7 | 85 | 0 | 34 | 3 | 0 | **126** (98%) |
-| sv08 Surging Sparks | 187 | 7 | 159 | 0 | 19 | 2 | 0 | **185** (99%) |
-| sv08.5 Prismatic Evolutions | 52 | 1 | 36 | 0 | 15 | 0 | 0 | **52** (100%) |
-| sv09 Journey Together | 155 | 12 | 104 | 0 | 38 | 1 | 0 | **154** (99%) |
-| sv10 Destined Rivals | 180 | 8 | 150 | 0 | 19 | 3 | 0 | **177** (98%) |
-| sv10.5b Black Bolt | 84 | 5 | 71 | 0 | 8 | 0 | 0 | **84** (100%) |
-| sv10.5w White Flare | 86 | 8 | 63 | 0 | 14 | 1 | 0 | **85** (99%) |
+| svp SVP Black Star Promos | 100 | 49 | 38 | 1 | 12 | 0 | 0 | **99** (99%) |
+| sv05 Temporal Forces | 147 | 133 | 0 | 1 | 13 | 0 | 0 | **146** (99%) |
+| sv06 Twilight Masquerade | 160 | 143 | 4 | 0 | 9 | 4 | 0 | **156** (98%) |
+| sv06.5 Shrouded Fable | 65 | 59 | 0 | 1 | 5 | 0 | 0 | **64** (98%) |
+| sv07 Stellar Crown | 129 | 81 | 11 | 0 | 34 | 3 | 0 | **126** (98%) |
+| sv08 Surging Sparks | 187 | 159 | 7 | 0 | 19 | 2 | 0 | **185** (99%) |
+| sv08.5 Prismatic Evolutions | 52 | 15 | 22 | 0 | 15 | 0 | 0 | **52** (100%) |
+| sv09 Journey Together | 155 | 85 | 31 | 0 | 38 | 1 | 0 | **154** (99%) |
+| sv10 Destined Rivals | 180 | 150 | 8 | 0 | 19 | 3 | 0 | **177** (98%) |
+| sv10.5b Black Bolt | 84 | 74 | 2 | 0 | 8 | 0 | 0 | **84** (100%) |
+| sv10.5w White Flare | 86 | 70 | 1 | 0 | 14 | 1 | 0 | **85** (99%) |
 | mee Mega Evolution Energy | 6 | 0 | 0 | 0 | 6 | 0 | 0 | **6** (100%) |
-| me01 Mega Evolution | 132 | 25 | 85 | 2 | 18 | 2 | 0 | **128** (97%) |
-| mep MEP Black Star Promos | 111 | 3 | 83 | 2 | 22 | 1 | 0 | **108** (97%) |
-| me02 Phantasmal Flames | 95 | 16 | 65 | 1 | 12 | 1 | 0 | **93** (98%) |
-| me02.5 Ascended Heroes | 122 | 5 | 97 | 1 | 19 | 0 | 0 | **121** (99%) |
-| me03 Perfect Order | 87 | 9 | 67 | 0 | 9 | 2 | 0 | **85** (98%) |
-| me04 Chaos Rising | 85 | 3 | 65 | 2 | 12 | 3 | 0 | **80** (94%) |
-| me05 Pitch Black | 84 | 4 | 65 | 0 | 12 | 3 | 0 | **81** (96%) |
-| 30th 30th Celebration | 126 | 1 | 105 | 1 | 16 | 2 | 1 | **122** (97%) |
-| me06 Delta Reign | 103 | 6 | 74 | 0 | 10 | 1 | 12 | **90** (87%) |
+| me01 Mega Evolution | 132 | 107 | 3 | 2 | 18 | 2 | 0 | **128** (97%) |
+| mep MEP Black Star Promos | 111 | 38 | 48 | 2 | 22 | 1 | 0 | **108** (97%) |
+| me02 Phantasmal Flames | 95 | 76 | 5 | 1 | 12 | 1 | 0 | **93** (98%) |
+| me02.5 Ascended Heroes | 122 | 96 | 6 | 1 | 19 | 0 | 0 | **121** (99%) |
+| me03 Perfect Order | 87 | 74 | 2 | 0 | 9 | 2 | 0 | **85** (98%) |
+| me04 Chaos Rising | 85 | 65 | 3 | 2 | 12 | 3 | 0 | **80** (94%) |
+| me05 Pitch Black | 84 | 68 | 0 | 1 | 12 | 3 | 0 | **80** (95%) |
+| 30th 30th Celebration | 126 | 99 | 7 | 1 | 16 | 2 | 1 | **122** (97%) |
+| me06 Delta Reign | 103 | 76 | 4 | 0 | 10 | 1 | 12 | **90** (87%) |
 
 ## Printed in Indonesia (the pack)
 
 | | cards | reviewed | verified | drafted | vanilla | unsupported | missing | playable |
 |---|---|---|---|---|---|---|---|---|
-| all | 2014 | 172 | 1546 | 11 | 249 | 28 | 8 | **1967** (98%) |
-| Pokemon | 1757 | 93 | 1402 | 10 | 241 | 11 | 0 | **1736** (99%) |
-| Trainer | 232 | 73 | 133 | 1 | 0 | 17 | 8 | **206** (89%) |
-| Energy | 25 | 6 | 11 | 0 | 8 | 0 | 0 | **25** (100%) |
+| all | 2014 | 1717 | 0 | 12 | 249 | 28 | 8 | **1966** (98%) |
+| Pokemon | 1757 | 1495 | 0 | 10 | 241 | 11 | 0 | **1736** (99%) |
+| Trainer | 232 | 205 | 0 | 2 | 0 | 17 | 8 | **205** (88%) |
+| Energy | 25 | 17 | 0 | 0 | 8 | 0 | 0 | **25** (100%) |
 
-### Primitive backlog, Indonesian printings (47 cards not playable)
+### Primitive backlog, Indonesian printings (48 cards not playable)
 
 | # | needs | cards | examples |
 |---|---|---|---|
@@ -76,30 +76,31 @@ Playable = reviewed + verified (L0–L3 clean, verdict full) + vanilla.
 | 20 | opponent flips coin when playing trainer; tails discards it | 1 | Seismitoad |
 | 21 | opponent guesses a hidden card's hp | 1 | Tyme |
 | 22 | play 2 copies of a card at once | 1 | Transformation Tome |
-| 23 | prevent damage counters from being moved | 1 | Patrat |
-| 24 | prevent opponent's pokémon and attached cards from being put into their hand | 1 | Milotic |
-| 25 | put a card face down and reveal it later | 1 | Tyme |
-| 26 | put attached energy into hand instead of discard on knock out | 1 | Huntail |
-| 27 | put this card face down in the active spot during setup | 1 | Cinderace |
-| 28 | put this card into deck | 1 | Ditto |
-| 29 | random card from opponent's hand swapped with a prize card | 1 | Team Rocket's Bother-Bot |
-| 30 | re-flip coins for an attack | 1 | Backtrack Badge |
-| 31 | search for pokémon matching the type of attached basic energy | 1 | Alcremie |
-| 32 | shuffle prize cards into the bottom of the deck | 1 | Redeemable Ticket |
-| 33 | swap a pokémon in play with one from discard pile keeping attached cards and effects | 1 | Transformation Tome |
-| 34 | swap pokémon in play with one from discard pile keeping attached cards, counters and conditions | 1 | Ogre's Mask |
-| 35 | swap this pokémon for one from deck keeping attached cards, counters and conditions | 1 | Palafin |
-| 36 | swap this pokémon with a pokémon from deck keeping attached cards, damage, conditions and effects | 1 | Ditto |
-| 37 | take 1 more prize card on knocking out opponent's active on a coin flip | 1 | Togekiss |
-| 38 | take a prize card | 1 | Lt. Surge's Bargain |
-| 39 | take new prize cards from the top of the deck | 1 | Redeemable Ticket |
-| 40 | trigger when another of your pokémon is knocked out | 1 | Huntail |
-| 41 | trigger when this pokémon is discarded from the deck by an opponent's effect, discarding top cards of the opponent's deck | 1 | Ferrothorn |
-| 42 | trigger when this pokémon moves from active spot to bench | 1 | Palafin |
-| 43 | turn a prize card face up | 1 | Cresselia |
-| 44 | turn prize card face up | 1 | Team Rocket's Bother-Bot |
-| 45 | use the effect of a discarded supporter as this attack's effect | 1 | Ninetales |
-| 46 | use the effect of a supporter card found in opponent's hand as this attack's effect | 1 | Mr. Mime |
+| 23 | play antique fossil items as pokémon | 1 | Fossil Quarry |
+| 24 | prevent damage counters from being moved | 1 | Patrat |
+| 25 | prevent opponent's pokémon and attached cards from being put into their hand | 1 | Milotic |
+| 26 | put a card face down and reveal it later | 1 | Tyme |
+| 27 | put attached energy into hand instead of discard on knock out | 1 | Huntail |
+| 28 | put this card face down in the active spot during setup | 1 | Cinderace |
+| 29 | put this card into deck | 1 | Ditto |
+| 30 | random card from opponent's hand swapped with a prize card | 1 | Team Rocket's Bother-Bot |
+| 31 | re-flip coins for an attack | 1 | Backtrack Badge |
+| 32 | search for pokémon matching the type of attached basic energy | 1 | Alcremie |
+| 33 | shuffle prize cards into the bottom of the deck | 1 | Redeemable Ticket |
+| 34 | swap a pokémon in play with one from discard pile keeping attached cards and effects | 1 | Transformation Tome |
+| 35 | swap pokémon in play with one from discard pile keeping attached cards, counters and conditions | 1 | Ogre's Mask |
+| 36 | swap this pokémon for one from deck keeping attached cards, counters and conditions | 1 | Palafin |
+| 37 | swap this pokémon with a pokémon from deck keeping attached cards, damage, conditions and effects | 1 | Ditto |
+| 38 | take 1 more prize card on knocking out opponent's active on a coin flip | 1 | Togekiss |
+| 39 | take a prize card | 1 | Lt. Surge's Bargain |
+| 40 | take new prize cards from the top of the deck | 1 | Redeemable Ticket |
+| 41 | trigger when another of your pokémon is knocked out | 1 | Huntail |
+| 42 | trigger when this pokémon is discarded from the deck by an opponent's effect, discarding top cards of the opponent's deck | 1 | Ferrothorn |
+| 43 | trigger when this pokémon moves from active spot to bench | 1 | Palafin |
+| 44 | turn a prize card face up | 1 | Cresselia |
+| 45 | turn prize card face up | 1 | Team Rocket's Bother-Bot |
+| 46 | use the effect of a discarded supporter as this attack's effect | 1 | Ninetales |
+| 47 | use the effect of a supporter card found in opponent's hand as this attack's effect | 1 | Mr. Mime |
 
 ## Primitive backlog
 
@@ -130,31 +131,32 @@ From the `missing` lists of 1904 drafted cards; ranked by cards waiting (meta we
 | 21 | opponent flips coin when playing trainer; tails discards it | 1 | Seismitoad |
 | 22 | opponent guesses a hidden card's hp | 1 | Tyme |
 | 23 | play 2 copies of a card at once | 1 | Transformation Tome |
-| 24 | prevent damage counters from being moved | 1 | Patrat |
-| 25 | prevent opponent's pokémon and attached cards from being put into their hand | 1 | Milotic |
-| 26 | put a card face down and reveal it later | 1 | Tyme |
-| 27 | put attached energy into hand instead of discard on knock out | 1 | Huntail |
-| 28 | put this card face down in the active spot during setup | 1 | Cinderace |
-| 29 | put this card into deck | 1 | Ditto |
-| 30 | random card from opponent's hand swapped with a prize card | 1 | Team Rocket's Bother-Bot |
-| 31 | re-flip coins for an attack | 1 | Backtrack Badge |
-| 32 | search for pokémon matching the type of attached basic energy | 1 | Alcremie |
-| 33 | shuffle prize cards into the bottom of the deck | 1 | Redeemable Ticket |
-| 34 | swap a pokémon in play with one from discard pile keeping attached cards and effects | 1 | Transformation Tome |
-| 35 | swap pokémon in play with one from discard pile keeping attached cards, counters and conditions | 1 | Ogre's Mask |
-| 36 | swap this pokémon for one from deck keeping attached cards, counters and conditions | 1 | Palafin |
-| 37 | swap this pokémon with a pokémon from deck keeping attached cards, damage, conditions and effects | 1 | Ditto |
-| 38 | switch a pokémon from deck with this pokémon keeping attached cards and state | 1 | Ditto |
-| 39 | take 1 more prize card on knocking out opponent's active on a coin flip | 1 | Togekiss |
-| 40 | take a prize card | 1 | Lt. Surge's Bargain |
-| 41 | take new prize cards from the top of the deck | 1 | Redeemable Ticket |
-| 42 | trigger when another of your pokémon is knocked out | 1 | Huntail |
-| 43 | trigger when this pokémon is discarded from the deck by an opponent's effect, discarding top cards of the opponent's deck | 1 | Ferrothorn |
-| 44 | trigger when this pokémon moves from active spot to bench | 1 | Palafin |
-| 45 | turn a prize card face up | 1 | Cresselia |
-| 46 | turn prize card face up | 1 | Team Rocket's Bother-Bot |
-| 47 | use the effect of a discarded supporter as this attack's effect | 1 | Ninetales |
-| 48 | use the effect of a supporter card found in opponent's hand as this attack's effect | 1 | Mr. Mime |
+| 24 | play antique fossil items as pokémon | 1 | Fossil Quarry |
+| 25 | prevent damage counters from being moved | 1 | Patrat |
+| 26 | prevent opponent's pokémon and attached cards from being put into their hand | 1 | Milotic |
+| 27 | put a card face down and reveal it later | 1 | Tyme |
+| 28 | put attached energy into hand instead of discard on knock out | 1 | Huntail |
+| 29 | put this card face down in the active spot during setup | 1 | Cinderace |
+| 30 | put this card into deck | 1 | Ditto |
+| 31 | random card from opponent's hand swapped with a prize card | 1 | Team Rocket's Bother-Bot |
+| 32 | re-flip coins for an attack | 1 | Backtrack Badge |
+| 33 | search for pokémon matching the type of attached basic energy | 1 | Alcremie |
+| 34 | shuffle prize cards into the bottom of the deck | 1 | Redeemable Ticket |
+| 35 | swap a pokémon in play with one from discard pile keeping attached cards and effects | 1 | Transformation Tome |
+| 36 | swap pokémon in play with one from discard pile keeping attached cards, counters and conditions | 1 | Ogre's Mask |
+| 37 | swap this pokémon for one from deck keeping attached cards, counters and conditions | 1 | Palafin |
+| 38 | swap this pokémon with a pokémon from deck keeping attached cards, damage, conditions and effects | 1 | Ditto |
+| 39 | switch a pokémon from deck with this pokémon keeping attached cards and state | 1 | Ditto |
+| 40 | take 1 more prize card on knocking out opponent's active on a coin flip | 1 | Togekiss |
+| 41 | take a prize card | 1 | Lt. Surge's Bargain |
+| 42 | take new prize cards from the top of the deck | 1 | Redeemable Ticket |
+| 43 | trigger when another of your pokémon is knocked out | 1 | Huntail |
+| 44 | trigger when this pokémon is discarded from the deck by an opponent's effect, discarding top cards of the opponent's deck | 1 | Ferrothorn |
+| 45 | trigger when this pokémon moves from active spot to bench | 1 | Palafin |
+| 46 | turn a prize card face up | 1 | Cresselia |
+| 47 | turn prize card face up | 1 | Team Rocket's Bother-Bot |
+| 48 | use the effect of a discarded supporter as this attack's effect | 1 | Ninetales |
+| 49 | use the effect of a supporter card found in opponent's hand as this attack's effect | 1 | Mr. Mime |
 
 ## No text in the source
 

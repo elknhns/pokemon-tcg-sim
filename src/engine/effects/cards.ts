@@ -64,7 +64,7 @@ export const SCRIPTS: Record<string, CardScript> = {
       name: "Dynamotor", kind: "activated",
       cond: { all: [{ has: { zone: "discard", filter: { basicEnergy: "Lightning" } } }, { has: { pokemon: "myBench" } }] },
       steps: [
-        { op: "choose", as: "e", from: { zone: "discard", filter: { basicEnergy: "Lightning" } }, min: 1, max: 1, label: "Pilih 1 Energi Petir Dasar" },
+        { op: "choose", as: "e", from: { zone: "discard", filter: { basicEnergy: "Lightning" } }, min: 1, max: 1, label: "Pilih 1 Energi Listrik Dasar" },
         chooseMyBench("t", "Pasang ke Pokémon di Bangku yang mana?"),
         { op: "attach", cards: { var: "e" }, to: { var: "t" } },
       ],
@@ -206,7 +206,7 @@ export const SCRIPTS: Record<string, CardScript> = {
   "meowth-ex": {
     abilities: [{
       name: "Last-Ditch Catch", kind: "onBench", sharedLimit: "Last-Ditch",
-      steps: [...searchToHand({ trainerType: "Supporter" }, 1, "Pilih 1 kartu Pendukung"), shuffleDeck],
+      steps: [...searchToHand({ trainerType: "Supporter" }, 1, "Pilih 1 kartu Supporter"), shuffleDeck],
     }],
     attacks: { 0: { steps: [dmg(60), { op: "returnToHand", target: "this" }] } },
   },
@@ -269,7 +269,7 @@ export const SCRIPTS: Record<string, CardScript> = {
       name: "Attract Customers", kind: "activated",
       cond: { all: [{ thisIs: "active" }, { deckCount: "self", gte: 1 }] },
       steps: [
-        { op: "choose", as: "s", from: { zone: "deckTop", count: 6, filter: { trainerType: "Supporter" } }, min: 0, max: 1, label: "Ambil 1 kartu Pendukung dari 6 kartu teratas" },
+        { op: "choose", as: "s", from: { zone: "deckTop", count: 6, filter: { trainerType: "Supporter" } }, min: 0, max: 1, label: "Ambil 1 kartu Supporter dari 6 kartu teratas" },
         { op: "move", cards: { var: "s" }, to: "hand", reveal: true },
         shuffleDeck,
       ],
@@ -416,7 +416,7 @@ export const SCRIPTS: Record<string, CardScript> = {
         { op: "gust", target: { var: "t" } },
         {
           op: "if", cond: { has: { pokemon: "myBench" } },
-          then: [chooseMyBench("m", "Tukar dengan Pokémon di Bangkumu yang mana?"), { op: "switchActive", with: { var: "m" } }],
+          then: [chooseMyBench("m", "Tukar dengan Pokémon di Bangku-mu yang mana?"), { op: "switchActive", with: { var: "m" } }],
         },
       ],
     },

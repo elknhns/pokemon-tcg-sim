@@ -41,7 +41,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -121,7 +121,7 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "abilities": [
      {
@@ -186,7 +186,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -262,7 +262,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -395,7 +395,7 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -488,7 +488,7 @@
     "resistances": [],
     "retreat": 4
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "abilities": [
      {
@@ -582,7 +582,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -653,7 +653,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -765,7 +765,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -973,7 +973,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -1059,7 +1059,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "abilities": [
      {
@@ -1225,7 +1225,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -1362,7 +1362,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -1454,7 +1454,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -1614,7 +1614,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -1755,7 +1755,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -1825,7 +1825,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -2123,7 +2123,7 @@
     "resistances": [],
     "retreat": 4
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -2273,7 +2273,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -2367,7 +2367,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -2448,7 +2448,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -2679,7 +2679,7 @@
     ],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -2787,7 +2787,7 @@
     ],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -2888,7 +2888,7 @@
     ],
     "retreat": 3
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -2964,7 +2964,7 @@
     ],
     "retreat": 0
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -3044,7 +3044,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -3138,7 +3138,10 @@
             },
             "min": 1,
             "max": 1,
-            "label": "Pasang Energi ini ke Pokémon di Bangku yang mana?"
+            "label": "Pasang Energi ini ke Pokémon di Bangku yang mana?",
+            "about": {
+             "var": "c"
+            }
            },
            {
             "op": "attach",
@@ -3214,7 +3217,7 @@
     ],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -3293,7 +3296,7 @@
     ],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -3323,7 +3326,7 @@
         "then": [
          {
           "op": "confirm",
-          "label": "Pindahkan 1 Energi dari Pokémon Aktif lawan ke Bangkunya?"
+          "label": "Pindahkan 1 Energi dari Pokémon Arena lawan ke Bangkunya?"
          },
          {
           "op": "choose",
@@ -3418,7 +3421,7 @@
     ],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -3439,7 +3442,7 @@
          "evolutionOf": "this",
          "zone": "hand"
         },
-        "min": 0,
+        "min": 1,
         "max": 1,
         "label": "Pilih kartu evolusi dari tanganmu"
        },
@@ -3471,10 +3474,12 @@
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [],
+    "l2": [
+     "ability Spiteful Evolution could not run on the smoke board: Spiteful Evolution belum bisa dipakai sekarang"
+    ],
     "l3": [],
     "rendered": [
-     "Ability Spiteful Evolution: Once during your turn, you may use this Ability. Only if not (it is your first turn). Choose up to 1 a card that evolves from this Pokémon from your hand. If there is at least 1 of the chosen card that evolves from it: Put the chosen card that evolves from it onto this Pokémon to evolve it. Put 2 damage counters on this Pokémon."
+     "Ability Spiteful Evolution: Once during your turn, you may use this Ability. Only if not (it is your first turn). Choose 1 a card that evolves from this Pokémon from your hand. If there is at least 1 of the chosen card that evolves from it: Put the chosen card that evolves from it onto this Pokémon to evolve it. Put 2 damage counters on this Pokémon."
     ]
    }
   },
@@ -3529,7 +3534,7 @@
     ],
     "retreat": 3
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -3675,7 +3680,7 @@
     ],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -3781,7 +3786,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -3858,7 +3863,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -3876,7 +3881,7 @@
         },
         "min": 0,
         "max": 2,
-        "label": "Pilih hingga 2 Transformation Tome"
+        "label": "Pilih hingga 2 Buku Perubahan Wujud"
        },
        {
         "op": "move",
@@ -4007,7 +4012,7 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -4103,7 +4108,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -4177,7 +4182,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -4267,7 +4272,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -4346,7 +4351,7 @@
     ],
     "retreat": 0
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -4414,7 +4419,7 @@
     ],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -4497,7 +4502,7 @@
     ],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "abilities": [
      {
@@ -4606,20 +4611,19 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "abilities": [
      {
       "name": "Poison Point",
       "kind": "trigger",
       "on": "damagedByAttack",
-      "cond": {
-       "thisIs": "active"
-      },
       "steps": [
        {
         "op": "condition",
-        "target": "oppActive",
+        "target": {
+         "var": "attacker"
+        },
         "condition": "Poisoned"
        }
       ]
@@ -4660,7 +4664,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Ability Poison Point: If this Pokémon is in the Active Spot and is damaged by an attack from your opponent's Pokémon and this Pokémon is in the Active Spot. Your opponent's Active Pokémon is now Poisoned.",
+     "Ability Poison Point: If this Pokémon is in the Active Spot and is damaged by an attack from your opponent's Pokémon. The Attacking Pokémon is now Poisoned.",
      "Attack 1: This attack does 30 + 50 if there is at least 1 Pokémon that is Poisoned among your opponent's Active Pokémon, otherwise 0 damage."
     ]
    }
@@ -4748,7 +4752,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "1": {
@@ -4847,7 +4851,7 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -4938,7 +4942,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -4964,9 +4968,9 @@
           "from": {
            "attachedTo": "oppActive"
           },
-          "min": 0,
+          "min": 1,
           "max": 1,
-          "label": "Buang 1 Energi dari Pokémon Aktif lawan"
+          "label": "Buang 1 Energi dari Pokémon Arena lawan"
          },
          {
           "op": "move",
@@ -4989,7 +4993,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 10 damage. Flip a coin. If heads: Choose up to 1 Energy attached to your opponent's Active Pokémon. Discard the chosen Energy."
+     "Attack 1: This attack does 10 damage. Flip a coin. If heads: Choose 1 Energy attached to your opponent's Active Pokémon. Discard the chosen Energy."
     ]
    }
   },
@@ -5037,7 +5041,7 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "verify": {
@@ -5207,7 +5211,7 @@
     ],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "1": {
@@ -5293,7 +5297,7 @@
     ],
     "retreat": 3
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -5318,7 +5322,7 @@
           "min": 1,
           "max": 1,
           "chooser": "opp",
-          "label": "Pilih Pokémon Aktif baru"
+          "label": "Pilih Pokémon Arena baru"
          },
          {
           "op": "gust",
@@ -5591,7 +5595,7 @@
     ],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -5697,7 +5701,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -5791,7 +5795,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -5933,7 +5937,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -6082,7 +6086,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -6180,7 +6184,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -6254,7 +6258,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -6380,7 +6384,7 @@
     "aceSpec": false,
     "effect": "Switch your Active Pokémon with 1 of your Benched Pokémon. If you moved a Pokémon ex to your Bench in this way, heal 80 damage from that Pokémon."
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "trainer": {
      "steps": [
@@ -6454,10 +6458,21 @@
     "aceSpec": false,
     "effect": "Your opponent reveals their hand, and you draw a card for each Pokémon you find there."
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "trainer": {
      "steps": [
+      {
+       "op": "choose",
+       "as": "seen",
+       "from": {
+        "zone": "hand",
+        "who": "opp"
+       },
+       "min": 0,
+       "max": 0,
+       "label": "Tangan lawan"
+      },
       {
        "op": "select",
        "as": "p",
@@ -6486,7 +6501,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Trainer: Take every one Pokémon from your opponent's hand. Draw the number of Pokémon from your opponent's hand cards."
+     "Trainer: Look at cards from your opponent's hand. Take every one Pokémon from your opponent's hand. Draw the number of Pokémon from your opponent's hand cards."
     ]
    }
   },
@@ -6504,7 +6519,7 @@
     "aceSpec": false,
     "effect": "Choose 1 or both: • Shuffle up to 3 {W} Pokémon from your discard pile into your deck. • Shuffle up to 3 Basic {W} Energy cards from your discard pile into your deck."
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "trainer": {
      "cond": {
@@ -6610,7 +6625,7 @@
     "aceSpec": false,
     "effect": "Attach up to 2 Basic {M} Energy cards from your discard pile to 1 of your {M} Pokémon."
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "trainer": {
      "steps": [
@@ -6740,7 +6755,7 @@
     "aceSpec": false,
     "effect": "During your opponent's next turn, their Poisoned Pokémon can't retreat. (This includes newly Poisoned Pokémon.)"
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -6822,7 +6837,7 @@
     "energyType": "Special",
     "effect": "As long as this card is attached to a Pokémon, it provides {W} Energy. The {W} Pokémon this card is attached to recovers from all Special Conditions and can't be affected by any Special Conditions."
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -6860,7 +6875,7 @@
     "energyType": "Special",
     "effect": "As long as this card is attached to a Pokémon, it provides {M} Energy. The {M} Pokémon this card is attached to has no Retreat Cost."
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -6899,7 +6914,7 @@
     "energyType": "Special",
     "effect": "As long as this card is attached to a Pokémon, it provides {R} Energy. If this card is discarded by an effect of an attack used by the {R} Pokémon this card is attached to, put this card into your hand after attack damage and effects."
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {

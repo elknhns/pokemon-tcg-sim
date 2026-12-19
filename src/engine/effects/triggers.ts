@@ -14,7 +14,7 @@ import { inPlay, type Ctx } from "../core";
 import { other, type Frame, type InPlay, type PlayerId } from "../types";
 import { pushFrame } from "./interpreter";
 import { card } from "../catalog";
-import { abilityDefs, activeTool, evalCond, suppressedBy } from "./query";
+import { abilityDefs, activeTool, evalCond, matchMon, scriptOf, suppressedBy } from "./query";
 import type { AbilityDef, Step, TriggerEvent } from "./types";
 
 /** Usage keys for a trigger: only limited when the card says so ("once per turn", a shared name). */
@@ -83,6 +83,24 @@ export function runLater(ctx: Ctx, on: "endOfTurn" | "energyAttached", mon?: InP
     pushFrame(ctx, { player: e.player, kind: "later", source: e.source, thisId: e.from || null, steps: e.steps, vars: e.mon ? { defending: [e.mon] } : {} });
     s.frames.splice(at, 0, s.frames.pop()!);
   }
+}
+
+/**
+ * Player p attached Energy `uid` from their hand to `target`: for the turn's attachment and by an effect alike
+ * ("whenever you attach an Energy card from your hand"). The Energy's own text comes first, then the Abilities.
+ */
+export function energyFromHand(ctx: Ctx, p: PlayerId, uid: string, target: InPlay): void {
+  const s = ctx.s;
+  const own = scriptOf(s.cards[uid].key)?.energy?.onAttachFromHand;
+  if (own && (!own.if || matchMon(s, target, own.if))) {
+    const at = Math.max(0, s.frames.length - 1);
+    pushFrame(ctx, { player: p, kind: "energy", source: uid, thisId: target.id, steps: own.steps });
+    s.frames.splice(at, 0, s.frames.pop()!);
+  }
+  fireTriggers(ctx, "energyAttached", target, p, { energy: [uid] });
+  fireAll(ctx, "allyEnergyAttached", p, { mon: [target.id], energy: [uid] });
+  fireAll(ctx, "oppEnergyAttached", other(p), { mon: [target.id], energy: [uid] });
+  runLater(ctx, "energyAttached", target);
 }
 
 /**

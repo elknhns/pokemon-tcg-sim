@@ -101,7 +101,7 @@ function effectChip(v: PlayerView, e: ActiveEffect): Omit<Chip, "key"> | null {
     case "extraPrize":
       return { mine, art: on(e.mon).art, title: `${whose}+${e.amount} kartu Hadiah`, sub: `untuk KO, ${when}` };
     case "playLock":
-      return { mine: !mine, art: null, title: `${whose}${e.cards.trainerType === "Stadium" ? "Kartu Stadion" : e.cards.trainerType === "Supporter" ? "Kartu Pendukung" : e.evolve ? "Evolusi" : "Sebagian kartu"} terkunci`, sub: when };
+      return { mine: !mine, art: null, title: `${whose}${e.cards.trainerType === "Stadium" ? "Kartu Stadion" : e.cards.trainerType === "Supporter" ? "Kartu Supporter" : e.evolve ? "Evolusi" : "Sebagian kartu"} terkunci`, sub: when };
     case "energyLock": {
       const { art, name } = on(e.mon);
       return { mine: !mine, art, title: `${whose}${name} tidak bisa dipasangi Energi`, sub: when };

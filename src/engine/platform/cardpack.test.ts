@@ -13,7 +13,7 @@ const index = packIndex(pack);
 describe("card pack", () => {
   it("holds only playable cards, built-ins under their own key and without a pool script", () => {
     expect(pack.cards.length).toBeGreaterThan(1000);
-    expect(new Set(pack.cards.map((c) => c.status))).toEqual(new Set(["reviewed", "verified", "vanilla"]));
+    expect(pack.cards.filter((c) => !["reviewed", "verified", "vanilla"].includes(c.status))).toEqual([]);
     const ultra = index.get("ultra-ball")!;
     expect(ultra.builtin).toBe(true);
     expect(ultra.script).toBeUndefined();

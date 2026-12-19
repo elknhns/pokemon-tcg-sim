@@ -9,7 +9,7 @@
  * options right now are exactly what the player would be offered.
  */
 
-import type { GameState, PlayerId } from "../types";
+import { other, type GameState, type PlayerId } from "../types";
 import { optionsFor } from "./interpreter";
 import { evalAmount, type Env } from "./query";
 import type { Amount, Step } from "./types";
@@ -23,10 +23,11 @@ const readsVars = (a: Amount) => /"(count|num|heads|counters)":/.test(JSON.strin
 /**
  * The label of the first required choice that can't be made, or null.
  * `source` is the card being played: it's still in the hand, but it can't
- * pick itself (Ultra Ball discards 2 *other* cards).
+ * pick itself (Ultra Ball discards 2 *other* cards). `thisId`: the Pokémon
+ * whose Ability it is.
  */
-export function missingRequiredChoice(s: GameState, p: PlayerId, steps: Step[], source: string): string | null {
-  const env: Env = { s, self: p, thisId: null, source };
+export function missingRequiredChoice(s: GameState, p: PlayerId, steps: Step[], source: string, thisId: string | null = null): string | null {
+  const env: Env = { s, self: p, thisId, source };
   for (const step of steps) {
     if (!READ_ONLY.has(step.op)) return null;
     if (step.op !== "choose" || step.random) continue;
@@ -36,6 +37,11 @@ export function missingRequiredChoice(s: GameState, p: PlayerId, steps: Step[], 
     const f = step.from;
     if ("var" in f || "rareCandyStage2For" in f || ("attachedTo" in f && typeof f.attachedTo !== "string")
       || ("evolutionOf" in f && f.evolutionOf !== "this") || ("pokemon" in f && f.exclude)) continue;
+    // What the opponent holds is a secret: the card stays playable, and finding nothing is part of playing it.
+    if ("zone" in f && !("evolutionOf" in f) && f.zone === "hand" && f.who === "opp") {
+      if (s.players[other(p)].hand.length) continue;
+      return step.label;
+    }
     const options = optionsFor(env, step.from).options.filter((u) => u !== source);
     const max = readsVars(step.max) ? Infinity : evalAmount(env, step.max);
     if (Math.min(options.length, max) < need) return step.label;

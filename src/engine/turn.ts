@@ -11,7 +11,7 @@ import {
 import { optionsFor, pushFrame, stadiumOnBench } from "./effects/interpreter";
 import { missingRequiredChoice } from "./effects/playability";
 import { abilityDefs, attachedProvides, benchLimit, cantRetreatReason, energyBlockedReason, evalCond, evolvesOnto, hasMod, immuneTo, itemLockReason, matchCard, matchMon, playLockReason, retreatCost, scriptOf, stadiumOf, suppressedBy } from "./effects/query";
-import { fireAll, fireTriggers, movedIn, runLater } from "./effects/triggers";
+import { energyFromHand, fireAll, fireTriggers, movedIn } from "./effects/triggers";
 import type { AbilityDef, Step } from "./effects/types";
 import { other, type GameState, type InPlay, type PlayerId } from "./types";
 
@@ -82,14 +82,7 @@ export function attachEnergy(ctx: Ctx, p: PlayerId, uid: string, targetId: strin
   ctx.ev.push({ t: "attach", player: p, card: uid, target: targetId });
   // A Special Energy that makes its Pokémon immune ("recovers from all Special Conditions"): at once.
   dropImmune(ctx, target);
-  const trigger = scriptOf(s.cards[uid].key)?.energy?.onAttachFromHand;
-  if (trigger && (!trigger.if || matchMon(s, target, trigger.if))) {
-    pushFrame(ctx, { player: p, kind: "energy", source: uid, thisId: target.id, steps: trigger.steps });
-  }
-  fireTriggers(ctx, "energyAttached", target, p, { energy: [uid] });
-  fireAll(ctx, "allyEnergyAttached", p, { mon: [target.id], energy: [uid] });
-  fireAll(ctx, "oppEnergyAttached", other(p), { mon: [target.id], energy: [uid] });
-  runLater(ctx, "energyAttached", target);
+  energyFromHand(ctx, p, uid, target);
 }
 
 export function canEvolve(ctx: Ctx | { s: Ctx["s"] }, p: PlayerId, uid: string, target: InPlay): boolean {
@@ -167,15 +160,15 @@ export function trainerBlocked(s: GameState, p: PlayerId, uid: string): string |
   const no = playLockReason(s, p, uid);
   if (no) return no;
   if (c.category === "Trainer" && c.trainerType === "Stadium") return stadiumBlocked(s, uid);
-  if (c.category !== "Trainer" || (c.trainerType !== "Item" && c.trainerType !== "Supporter")) return "Kartu itu bukan Barang, Pendukung, atau Stadion";
+  if (c.category !== "Trainer" || (c.trainerType !== "Item" && c.trainerType !== "Supporter")) return "Kartu itu bukan Barang, Supporter, atau Stadion";
   if (c.trainerType === "Item") {
     const lock = itemLockReason(s, p, false);
     if (lock) return lock;
   } else {
-    if (s.flags.supporterPlayed) return "Kamu sudah memainkan Pendukung giliran ini";
+    if (s.flags.supporterPlayed) return "Kamu sudah memainkan Supporter giliran ini";
   }
   const script = scriptOf(c.key)?.trainer;
-  if (c.trainerType === "Supporter" && s.turn === 1 && !script?.firstTurnOk) return "Pemain yang jalan duluan tidak bisa memainkan Pendukung di giliran pertamanya";
+  if (c.trainerType === "Supporter" && s.turn === 1 && !script?.firstTurnOk) return "Pemain yang jalan duluan tidak bisa memainkan Supporter di giliran pertamanya";
   if (!script) return `${c.nameId} belum didukung`;
   if (script.cond && !evalCond({ s, self: p, thisId: null, source: uid }, script.cond)) return `${c.nameId} belum bisa dipakai sekarang`;
   // General rule: not when a choice the card requires has nothing to pick.
@@ -341,7 +334,10 @@ export function abilityUseBlocked(s: GameState, p: PlayerId, mon: InPlay | undef
   const def = abilityDefs(s, mon).find((d) => d.name === data.name);
   if (!def) return `${data.nameId ?? data.name} belum didukung`;
   if (def.kind !== "activated") return `${data.nameId ?? data.name} tidak bisa dipakai dengan cara ini`;
-  return abilityBlocked(s, p, mon, def);
+  const off = abilityBlocked(s, p, mon, def);
+  if (off) return off;
+  // Same rule as for Trainers: a cost or a target it needs, and there is none.
+  return missingRequiredChoice(s, p, def.steps ?? [], "", mon.id) ? `${data.nameId ?? data.name} belum bisa dipakai sekarang` : null;
 }
 
 /**

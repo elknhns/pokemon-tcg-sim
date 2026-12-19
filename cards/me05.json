@@ -49,7 +49,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -131,7 +131,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -211,7 +211,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -288,7 +288,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -385,7 +385,7 @@
     "resistances": [],
     "retreat": 0
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -478,7 +478,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -589,7 +589,7 @@
     "resistances": [],
     "retreat": 4
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -682,7 +682,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -799,7 +799,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -932,7 +932,7 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -1012,7 +1012,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -1088,7 +1088,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -1205,7 +1205,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -1351,7 +1351,7 @@
     "resistances": [],
     "retreat": 4
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "1": {
@@ -1417,7 +1417,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -1576,7 +1576,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "abilities": [
      {
@@ -1584,6 +1584,14 @@
       "kind": "trigger",
       "on": "evolvedInto",
       "optional": true,
+      "cond": {
+       "has": {
+        "pokemon": "myAll",
+        "filter": {
+         "damaged": true
+        }
+       }
+      },
       "steps": [
        {
         "op": "choose",
@@ -1596,7 +1604,7 @@
         },
         "min": 1,
         "max": 1,
-        "label": "Pilih 1 Pokémon-mu untuk disembuhkan sepenuhnya"
+        "label": "Pilih 1 Pokémon-mu untuk dipulihkan sepenuhnya"
        },
        {
         "op": "heal",
@@ -1632,7 +1640,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Ability Enriching Melody: When you play this Pokémon from your hand to evolve 1 of your Pokémon during your turn, you may use this Ability. Choose 1 Pokémon that has damage counters on it among your Pokémon. Heal all damage from the chosen Pokémon that has damage counters on it.",
+     "Ability Enriching Melody: When you play this Pokémon from your hand to evolve 1 of your Pokémon during your turn and there is at least 1 Pokémon that has damage counters on it among your Pokémon, you may use this Ability. Choose 1 Pokémon that has damage counters on it among your Pokémon. Heal all damage from the chosen Pokémon that has damage counters on it.",
      "Attack 1: This attack does 120 damage. Shuffle this Pokémon and all attached cards into its owner's deck."
     ]
    }
@@ -1674,7 +1682,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -1742,7 +1750,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -1823,7 +1831,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -1896,7 +1904,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -2033,7 +2041,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -2139,7 +2147,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -2249,7 +2257,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -2390,7 +2398,7 @@
     ],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -2479,7 +2487,7 @@
     ],
     "retreat": 3
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -2561,7 +2569,7 @@
     ],
     "retreat": 3
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -2643,7 +2651,7 @@
     ],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -2754,7 +2762,7 @@
     ],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -2831,7 +2839,7 @@
     ],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -2932,7 +2940,7 @@
     ],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -3085,7 +3093,7 @@
     ],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -3186,7 +3194,7 @@
     ],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -3281,7 +3289,7 @@
     ],
     "retreat": 3
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -3365,7 +3373,7 @@
     ],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -3446,7 +3454,7 @@
     ],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -3615,7 +3623,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -3640,7 +3648,7 @@
           "chooser": "opp",
           "min": 1,
           "max": 1,
-          "label": "Pilih Pokémon Bangku untuk menjadi Pokémon Aktif"
+          "label": "Pilih Pokémon Bangku untuk jadi Pokémon Arena"
          },
          {
           "op": "gust",
@@ -3711,7 +3719,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "abilities": [
      {
@@ -3739,9 +3747,9 @@
           "from": {
            "attachedTo": "oppActive"
           },
-          "min": 0,
+          "min": 1,
           "max": 1,
-          "label": "Buang 1 Energi dari Pokémon Aktif lawan"
+          "label": "Buang 1 Energi dari Pokémon Arena lawan"
          },
          {
           "op": "move",
@@ -3783,7 +3791,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Ability Destructive Headbutting: Once during your turn, you may use this Ability. Only if this Pokémon is in the Active Spot. Flip a coin. If heads: Choose up to 1 Energy attached to your opponent's Active Pokémon. Discard the chosen Energy.",
+     "Ability Destructive Headbutting: Once during your turn, you may use this Ability. Only if this Pokémon is in the Active Spot. Flip a coin. If heads: Choose 1 Energy attached to your opponent's Active Pokémon. Discard the chosen Energy.",
      "Attack 1: This attack does 150 damage. During your next turn, attacks used by this Pokémon do 150 more damage to your opponent's Active Pokémon (before applying Weakness and Resistance)."
     ]
    }
@@ -3931,7 +3939,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -4033,7 +4041,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -4197,7 +4205,7 @@
     ],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -4284,7 +4292,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -4301,7 +4309,7 @@
         },
         "min": 0,
         "max": 1,
-        "label": "Pilih 1 kartu Item"
+        "label": "Pilih 1 kartu Barang"
        },
        {
         "op": "move",
@@ -4375,7 +4383,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -4520,7 +4528,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -4609,7 +4617,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -4711,7 +4719,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -4863,7 +4871,7 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "1": {
@@ -4932,7 +4940,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -5016,7 +5024,7 @@
     ],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -5032,7 +5040,7 @@
         },
         "min": 0,
         "max": 2,
-        "label": "Buang hingga 2 Energi Metal Dasar dari tanganmu"
+        "label": "Buang hingga 2 Energi Logam Dasar dari tanganmu"
        },
        {
         "op": "move",
@@ -5111,7 +5119,7 @@
     ],
     "retreat": 3
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -5126,7 +5134,7 @@
         "from": {
          "attachedTo": "oppActive"
         },
-        "min": 0,
+        "min": 1,
         "max": 1,
         "label": "Pilih 1 Energi untuk dibuang"
        },
@@ -5149,7 +5157,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 50 damage. Choose up to 1 Energy attached to your opponent's Active Pokémon. Discard the chosen Energy."
+     "Attack 1: This attack does 50 damage. Choose 1 Energy attached to your opponent's Active Pokémon. Discard the chosen Energy."
     ]
    }
   },
@@ -5202,7 +5210,7 @@
     ],
     "retreat": 4
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -5281,7 +5289,7 @@
     ],
     "retreat": 3
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -5373,7 +5381,7 @@
     ],
     "retreat": 3
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "1": {
@@ -5558,7 +5566,7 @@
     ],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -5637,7 +5645,7 @@
     ],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -5731,7 +5739,7 @@
     ],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "abilities": [
      {
@@ -5871,7 +5879,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "abilities": [
      {
@@ -6004,7 +6012,7 @@
     ],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -6148,7 +6156,7 @@
     "aceSpec": false,
     "effect": "Both Active non-{D} Pokémon are now Confused."
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "trainer": {
      "steps": [
@@ -6289,8 +6297,8 @@
     "aceSpec": false,
     "effect": "Once during each player's turn, that player may search their deck for up to 2 Item cards that have \"Antique\" in their name and put them onto their Bench. Then, that player shuffles their deck."
    },
-   "status": "verified",
-   "verdict": "full",
+   "status": "drafted",
+   "verdict": "partial",
    "source": "llm",
    "script": {
     "stadium": {
@@ -6315,7 +6323,7 @@
           }
          ]
         },
-        "label": "Pilih hingga 2 kartu Item Antique"
+        "label": "Pilih hingga 2 kartu Barang Usang"
        },
        {
         "op": "move",
@@ -6339,7 +6347,11 @@
     "rendered": [
      "Stadium: Once during each player's turn, that player may use this card: Choose up to (the smallest of 2 and the open spaces on your Bench) Item that has \"Antique\" in its name from your deck. Put the chosen Item that has \"Antique\" in its name onto your Bench. Shuffle your deck."
     ]
-   }
+   },
+   "missing": [
+    "play Antique fossil Items as Pokémon"
+   ],
+   "note": "review: play Antique fossil Items as Pokémon"
   },
   {
    "id": "me05-077",
@@ -6421,7 +6433,7 @@
        },
        "min": 1,
        "max": 2,
-       "label": "Buang hingga 2 Pokémon tanpa Rule Box"
+       "label": "Buang hingga 2 Pokémon tanpa Peraturan"
       },
       {
        "op": "move",
@@ -6470,9 +6482,18 @@
     "aceSpec": false,
     "effect": "Draw a card for each of your opponent's Mega Evolution Pokémon ex in play."
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "trainer": {
+     "cond": {
+      "has": {
+       "pokemon": "oppAll",
+       "filter": {
+        "mega": true,
+        "ex": true
+       }
+      }
+     },
      "steps": [
       {
        "op": "draw",
@@ -6495,7 +6516,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Trainer: Draw the number of Mega Evolution Pokémon ex among your opponent's Pokémon cards."
+     "Trainer: You can play this card only if there is at least 1 Mega Evolution Pokémon ex among your opponent's Pokémon. Draw the number of Mega Evolution Pokémon ex among your opponent's Pokémon cards."
     ]
    }
   },
@@ -6513,7 +6534,7 @@
     "aceSpec": false,
     "effect": "Search your deck for up to 4 Basic {W} Energy cards and attach them to 1 of your Pokémon. Then, shuffle your deck. Your turn ends."
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "trainer": {
      "steps": [
@@ -6584,7 +6605,7 @@
     "aceSpec": false,
     "effect": "You can use this card only if any of your Pokémon were Knocked Out during your opponent's last turn. Discard an Energy from 1 of your opponent's Pokémon."
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "trainer": {
      "cond": {
@@ -6654,7 +6675,7 @@
     "aceSpec": false,
     "effect": "If the Pokémon this card is attached to isn't a Mega Evolution Pokémon ex, is in the Active Spot, and takes 240 or more damage from an attack from your opponent's Mega Evolution Pokémon ex (even if this Pokémon is Knocked Out), place 12 damage counters on the Attacking Pokémon. If you placed any damage counters in this way, discard this card."
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -6722,7 +6743,7 @@
     "energyType": "Special",
     "effect": "As long as this card is attached to a Pokémon, it provides {D} Energy. As long as the {D} Pokémon this card is attached to is on your Bench, prevent all damage done to it by attacks from your opponent's Pokémon."
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -6779,7 +6800,7 @@
     "energyType": "Special",
     "effect": "As long as this card is attached to a Pokémon, it provides {L} Energy. Attacks used by the {L} Pokémon this card is attached to do 20 more damage to your opponent's Active Pokémon (before applying Weakness and Resistance)."
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {

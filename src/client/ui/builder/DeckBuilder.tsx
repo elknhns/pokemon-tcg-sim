@@ -51,6 +51,7 @@ function Builder({ pack, back }: { pack: CardPack; back: string }) {
   const [cat, setCat] = useState<Category>("all");
   const [type, setType] = useState<EnergyType | null>(null);
   const [reviewedOnly, setReviewedOnly] = useState(false);
+  const hasBeta = useMemo(() => pack.cards.some((c) => c.status === "verified"), [pack]);
   const [limit, setLimit] = useState(PAGE);
   const [detail, setDetail] = useState<PackCard | null>(null);
   const [showDeck, setShowDeck] = useState(false);
@@ -206,10 +207,12 @@ function Builder({ pack, back }: { pack: CardPack; back: string }) {
             className="h-11 rounded-xl bg-[#0F1526] px-3.5 text-[#EEF1F8] shadow-[0_0_0_1px_#2A3350] outline-none placeholder:text-[#7E88A3] focus:shadow-[0_0_0_2px_#F5C443]" />
           <div className="flex gap-2 overflow-x-auto pb-1">
             {CATEGORY.map((c) => <button key={c.id} type="button" onClick={() => { setCat(c.id); setLimit(PAGE); }} className={chip(cat === c.id)}>{c.label}</button>)}
-            <label className="flex h-9 shrink-0 items-center gap-2 px-2 text-[13px] text-[#A7B0C6]">
-              <input type="checkbox" checked={reviewedOnly} onChange={(e) => setReviewedOnly(e.target.checked)} className="accent-[#F5C443]" />
-              Tanpa Beta
-            </label>
+            {hasBeta && (
+              <label className="flex h-9 shrink-0 items-center gap-2 px-2 text-[13px] text-[#A7B0C6]">
+                <input type="checkbox" checked={reviewedOnly} onChange={(e) => setReviewedOnly(e.target.checked)} className="accent-[#F5C443]" />
+                Tanpa Beta
+              </label>
+            )}
           </div>
           <div className="flex gap-1.5 overflow-x-auto pb-1" role="group" aria-label="Tipe">
             {TYPES.map((t) => (
@@ -219,7 +222,7 @@ function Builder({ pack, back }: { pack: CardPack; back: string }) {
               </button>
             ))}
           </div>
-          <p className="m-0 text-xs text-[#7E88A3]">{shown.length} kartu · Beta = lolos pemeriksaan otomatis, belum dibaca manusia</p>
+          <p className="m-0 text-xs text-[#7E88A3]">{shown.length} kartu{hasBeta && " · Beta = lolos pemeriksaan otomatis, belum dibaca manusia"}</p>
           <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 lg:grid-cols-6">
             {shown.slice(0, limit).map((c) => (
               <Tile key={c.data.key} c={c} qty={editing.qty[c.data.key] ?? 0} full={!left(c)} add={() => add(c.data.key, 1)} info={() => setDetail(c)} />

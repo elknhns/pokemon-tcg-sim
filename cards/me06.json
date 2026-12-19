@@ -92,7 +92,7 @@
      "Attack 2: This attack does 130 damage. This Pokémon also does 30 damage to itself."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me06-002",
@@ -139,7 +139,7 @@
    },
    "source": "llm",
    "verdict": "full",
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -396,7 +396,7 @@
      "Attack 1: Flip a coin. This attack does 10 + 10 if heads, otherwise 0 damage."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me06-005",
@@ -505,7 +505,7 @@
      "Attack 2: This attack does 10 + 50 × the number of card that has an Ability among your opponent's Pokémon damage."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me06-006",
@@ -636,7 +636,7 @@
      "Attack 2: Take every one cards from the bottom 7 cards of your deck. This attack does 50 × the number of Pokémon that has the Bug Out attack among cards from the bottom 7 cards of your deck damage. Take every one Trainer or Energy among cards from the bottom 7 cards of your deck. Discard Trainer or Energy among cards from the bottom 7 cards of your deck. Shuffle your deck."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me06-007",
@@ -723,7 +723,7 @@
      "Attack 2: This attack does 80 + 80 if there is at least 1 Evolution Pokémon among your opponent's Active Pokémon, otherwise 0 damage."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me06-008",
@@ -811,7 +811,7 @@
      "Attack 1: This attack does 20 damage. If there is at least 1 of your opponent's Benched Pokémon: Choose 1 of your opponent's Benched Pokémon. This attack also does 20 damage to the chosen Benched Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)"
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me06-009",
@@ -881,7 +881,7 @@
      "Attack 1: Draw 2 cards."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me06-010",
@@ -955,7 +955,7 @@
      "Ability Punk Out: This Pokémon has no Retreat Cost as long as your opponent has Pokémon ex in play."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me06-011",
@@ -1060,7 +1060,7 @@
      "Attack 2: This attack does 160 damage. During your opponent's next turn, the Defending Pokémon can't retreat."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me06-012",
@@ -1137,7 +1137,7 @@
      "Attack 1: Flip a coin. This attack does 10 + 20 if heads, otherwise 0 damage."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me06-013",
@@ -1272,7 +1272,7 @@
      "Attack 1: This attack does 120 damage. If there is at least 1 Pokémon that has damage counters on it among your opponent's Benched Pokémon: Choose 1 Pokémon that has damage counters on it among your opponent's Benched Pokémon. This attack also does 120 damage to the chosen Pokémon that has damage counters on it. (Don't apply Weakness and Resistance for Benched Pokémon.)"
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me06-015",
@@ -1412,7 +1412,7 @@
         "min": 1,
         "max": 1,
         "chooser": "opp",
-        "label": "Pilih Pokémon Active baru"
+        "label": "Pilih Pokémon Arena baru"
        },
        {
         "op": "gust",
@@ -1451,7 +1451,7 @@
      "Attack 1: This attack does 100 damage. Heal 30 damage from this Pokémon."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me06-018",
@@ -1518,7 +1518,7 @@
           "min": 1,
           "max": 1,
           "chooser": "opp",
-          "label": "Pilih Pokémon Active baru"
+          "label": "Pilih Pokémon Arena baru"
          },
          {
           "op": "gust",
@@ -1543,7 +1543,7 @@
      "Attack 1: If your opponent has at least 1 Benched Pokémon: Your opponent chooses 1 of your opponent's Benched Pokémon. Switch the chosen Benched Pokémon with your opponent's Active Pokémon."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me06-019",
@@ -1644,7 +1644,7 @@
      "Attack 2: This attack does 200 damage. This Pokémon also does 50 damage to itself."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me06-020",
@@ -1733,7 +1733,7 @@
      "Attack 1: Choose up to 2 Basic Energy from your deck. Put the chosen Basic Energy into your hand (reveal them). Shuffle your deck."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me06-021",
@@ -1878,7 +1878,7 @@
         },
         "min": 0,
         "max": 1,
-        "label": "Pilih hingga 1 Energi Petir Dasar"
+        "label": "Pilih hingga 1 Energi Listrik Dasar"
        },
        {
         "op": "if",
@@ -1900,7 +1900,7 @@
           },
           "min": 1,
           "max": 1,
-          "label": "Pasang Energi Petir ke Pokémon mana?",
+          "label": "Pasang Energi Listrik ke Pokémon mana?",
           "about": {
            "var": "el"
           }
@@ -2022,7 +2022,7 @@
      "Attack 2: This attack does 120 damage. During your next turn, this Pokémon can't use Combustion Blast."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me06-023",
@@ -2148,7 +2148,7 @@
      "Attack 2: This attack does 170 damage. Choose 2 Energy attached to this Pokémon. Discard the chosen Energy."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me06-024",
@@ -2211,9 +2211,9 @@
           "from": {
            "attachedTo": "oppActive"
           },
-          "min": 0,
+          "min": 1,
           "max": 1,
-          "label": "Buang 1 Energi dari Pokémon Active lawan"
+          "label": "Buang 1 Energi dari Pokémon Arena lawan"
          },
          {
           "op": "move",
@@ -2236,10 +2236,10 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 30 damage. Flip a coin. If heads: Choose up to 1 Energy attached to your opponent's Active Pokémon. Discard the chosen Energy."
+     "Attack 1: This attack does 30 damage. Flip a coin. If heads: Choose 1 Energy attached to your opponent's Active Pokémon. Discard the chosen Energy."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me06-025",
@@ -2337,7 +2337,7 @@
      "Attack 2: This attack does 30 damage. Heal 30 damage from this Pokémon."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me06-026",
@@ -2423,7 +2423,7 @@
      "Attack 2: This attack does 100 damage. If a Stadium that has \"Legendary\" in its name is in play: This attack also does 50 damage to each of your opponent's Benched Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)"
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me06-027",
@@ -2556,7 +2556,7 @@
      "Ability Deep Sea Draw: Once during your turn, you may use this Ability. Only if your deck has at least 1 card. Draw 1 card. You may do the following. Choose 1 cards from your hand. Put the chosen cards on the bottom of your deck."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me06-029",
@@ -2632,7 +2632,7 @@
      "Ability Oceanic Gain: Once during your turn, you may use this Ability. Only if this Pokémon is in the Active Spot. Heal 50 damage from this Pokémon."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me06-030",
@@ -2729,7 +2729,7 @@
      "Attack 1: Choose up to (the smallest of 2 and the open spaces on your Bench) Basic Pokémon from your deck. Put the chosen Basic Pokémon onto your Bench. Shuffle your deck."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me06-031",
@@ -2855,7 +2855,7 @@
      "Attack 2: Choose any number of Basic Energy attached to this Pokémon. Discard the chosen Basic Energy. This attack does 60 × the number of the chosen Basic Energy damage."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me06-032",
@@ -2930,7 +2930,7 @@
      "Attack 2: This attack does 220 damage. Discard all Energy from this Pokémon."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me06-033",
@@ -3051,7 +3051,7 @@
      "Attack 2: This attack does 200 damage. Flip a coin. If tails: During your next turn, this Pokémon can't attack."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me06-034",
@@ -3131,7 +3131,7 @@
      "Attack 1: This attack does 50 damage. Flip a coin. If heads: Your opponent's Active Pokémon is now Paralyzed."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me06-035",
@@ -3245,7 +3245,7 @@
      "Attack 1: While the Incarnate Solidarity Ability works, this attack costs N fewer {Colorless} Energy, where N is 9 if you have Tornadus in play and you have Thundurus in play and you have Landorus in play and you have Enamorus in play, otherwise 0. This attack does 90 damage. This attack's damage isn't affected by any effects on your opponent's Active Pokémon."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me06-036",
@@ -3314,7 +3314,7 @@
      "Attack 1: This attack does 20 × the number of Energy attached to your opponent's Pokémon damage."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me06-037",
@@ -3391,7 +3391,7 @@
      "Attack 1: Flip a coin. This attack does 10 + 20 if heads, otherwise 0 damage."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me06-038",
@@ -3499,7 +3499,7 @@
         },
         "min": 1,
         "max": 1,
-        "label": "Pilih 1 Energi Petir Dasar"
+        "label": "Pilih 1 Energi Listrik Dasar"
        },
        {
         "op": "choose",
@@ -3537,7 +3537,7 @@
      "Ability Generator's Touch: Once during your turn, you may use this Ability. Only if there is at least 1 Basic Lightning Energy from your discard pile. Choose 1 Basic Lightning Energy from your discard pile. Choose 1 of your Pokémon. Attach the chosen Basic Lightning Energy to the chosen Pokémon."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me06-040",
@@ -3624,7 +3624,7 @@
      "Attack 1: This attack does 10 damage. Flip a coin. If heads: During your opponent's next turn, prevent all damage and effects of attacks done to this Pokémon."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me06-041",
@@ -3712,7 +3712,7 @@
      "Attack 1: This attack does 30 + 90 if this Pokémon evolved from Wattrel during this turn, otherwise 0 damage."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me06-042",
@@ -3791,7 +3791,7 @@
      "Attack 2: This attack does 120 damage. During your next turn, this Pokémon can't use Flashing Bolt."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me06-043",
@@ -3938,7 +3938,7 @@
      "Attack 2: This attack does 50 damage. Your opponent's Active Pokémon is now Asleep."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me06-045",
@@ -4019,7 +4019,7 @@
      "Attack 1: You can use this attack only if not (1 of your Pokémon used Chaos Crawler during your last turn). This attack does 120 damage. During your opponent's next turn, prevent all damage done to this Pokémon by attacks."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me06-046",
@@ -4159,7 +4159,7 @@
      "Attack 1: This attack does 300 damage. This Pokémon also does 30 damage to itself."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me06-048",
@@ -4329,7 +4329,7 @@
    },
    "source": "llm",
    "verdict": "full",
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -4457,7 +4457,7 @@
      "Attack 1: This attack does 60 damage. Discard cards from the top 1 cards of your opponent's deck."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me06-051",
@@ -4528,7 +4528,7 @@
      "Attack 1: This attack does 80 damage. During your opponent's next turn, this Pokémon takes 30 less damage from attacks (after applying Weakness and Resistance)."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me06-052",
@@ -4619,7 +4619,7 @@
      "Attack 1: This attack does 150 damage. This attack's damage isn't affected by Resistance."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me06-053",
@@ -4703,7 +4703,7 @@
      "Attack 2: This attack does 100 + 170 if a Stadium that has \"Legendary\" in its name is in play, otherwise 0 damage."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me06-054",
@@ -4819,7 +4819,7 @@
      "Attack 1: While the Incarnate Solidarity Ability works, this attack costs N fewer {Colorless} Energy, where N is 9 if you have Tornadus in play and you have Thundurus in play and you have Landorus in play and you have Enamorus in play, otherwise 0. This attack does 110 damage. Discard the Stadium in play."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me06-055",
@@ -4907,7 +4907,7 @@
      "Attack 1: Choose up to 1 Pokémon from your deck. Put the chosen Pokémon into your hand (reveal them). Shuffle your deck."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me06-056",
@@ -5066,7 +5066,7 @@
      "Attack 1: This attack does 150 damage. During your next turn, this Pokémon can't attack."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me06-058",
@@ -5193,7 +5193,7 @@
      "Attack 2: Take every one cards from the bottom 7 cards of your deck. This attack does 50 × the number of Pokémon that has the Bug Out attack among cards from the bottom 7 cards of your deck damage. Take every one Trainer or Energy among cards from the bottom 7 cards of your deck. Discard Trainer or Energy among cards from the bottom 7 cards of your deck. Shuffle your deck."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me06-059",
@@ -5286,7 +5286,7 @@
      "Attack 2: This attack does 80 damage. During your opponent's next turn, prevent all damage done to this Pokémon by attacks from your opponent's Basic Pokémon."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me06-060",
@@ -5403,7 +5403,7 @@
      "Attack 2: Choose 1 of your opponent's Pokémon. Put 5 damage counters on the chosen Pokémon."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me06-061",
@@ -5481,7 +5481,7 @@
      "Attack 1: Flip a coin. This attack does 20 + 20 × the number of heads damage."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me06-062",
@@ -5560,7 +5560,7 @@
           },
           "min": 1,
           "max": 1,
-          "label": "Buang 1 Energi dari Pokémon Aktif lawan"
+          "label": "Buang 1 Energi dari Pokémon Arena lawan"
          },
          {
           "op": "move",
@@ -5586,7 +5586,7 @@
      "Attack 1: This attack does 60 damage. Flip a coin. If heads and there is at least 1 Pokémon with Energy attached among your opponent's Active Pokémon: Choose 1 Energy attached to your opponent's Active Pokémon. Discard the chosen Energy."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me06-063",
@@ -5675,7 +5675,7 @@
      "Attack 1: Choose up to 2 Basic Darkness Energy from your deck. Attach the chosen Basic Darkness Energy to this Pokémon. Shuffle your deck."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me06-064",
@@ -5797,7 +5797,7 @@
      "Attack 1: Take every one of your opponent's Active Pokémon. This attack does 20 × the number of damage counters on your opponent's Active Pokémon damage."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me06-066",
@@ -5938,7 +5938,7 @@
      "Attack 2: This attack does 210 damage. During your next turn, this Pokémon can't use Slashing Strike."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me06-068",
@@ -6018,7 +6018,7 @@
      "Attack 1: This attack does 10 damage. Choose 1 at random cards from your opponent's hand. Discard the randomly chosen cards."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me06-069",
@@ -6112,7 +6112,7 @@
      "Attack 2: This attack does 200 damage. Your opponent's Active Pokémon is now Confused."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me06-070",
@@ -6206,7 +6206,7 @@
      "Attack 1: Choose up to (the smallest of 2 and the open spaces on your Bench) Basic Pokémon from your deck. Put the chosen Basic Pokémon onto your Bench. Shuffle your deck."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me06-071",
@@ -6292,7 +6292,7 @@
      "Attack 2: Flip 2 coins. This attack does 50 + 150 if the number of heads is exactly 2, otherwise 0 damage."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me06-072",
@@ -6384,7 +6384,7 @@
      "Attack 1: If there is at least 1 of your opponent's Benched Pokémon: Choose 1 of your opponent's Benched Pokémon. Switch the chosen Benched Pokémon with your opponent's Active Pokémon. This attack does 40 damage."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me06-073",
@@ -6449,7 +6449,7 @@
      "Attack 1: This attack does 30 damage. During your opponent's next turn, this Pokémon takes 30 less damage from attacks (after applying Weakness and Resistance)."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me06-074",
@@ -6519,7 +6519,7 @@
      "Attack 1: Flip 2 coins. This attack does 70 × the number of heads damage."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me06-075",
@@ -6598,7 +6598,10 @@
           },
           "min": 1,
           "max": 1,
-          "label": "Pasang Energi ini ke Pokémon Naga yang mana?"
+          "label": "Pasang Energi ini ke Pokémon Naga yang mana?",
+          "about": {
+           "var": "c"
+          }
          },
          {
           "op": "attach",
@@ -6629,7 +6632,7 @@
      "Ability Beat Scales: Once during your turn, you may use this Ability. Choose any number of Basic Energy from the top 6 cards of your deck. For each of the chosen Basic Energy: Choose 1 Dragon Pokémon among your Pokémon. Attach that Pokémon to the chosen Dragon Pokémon. Shuffle your deck."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me06-076",
@@ -6722,7 +6725,7 @@
      "Attack 2: This attack does 110 damage. If there is at least 1 of your opponent's Benched Pokémon: Choose 1 of your opponent's Benched Pokémon. This attack also does 30 damage to the chosen Benched Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)"
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me06-077",
@@ -6803,7 +6806,7 @@
      "Attack 1: Take every one this Pokémon. This attack does 50 + 10 × the number of damage counters on this Pokémon damage."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me06-078",
@@ -6872,7 +6875,7 @@
      "Attack 1: Heal 20 damage from this Pokémon."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me06-079",
@@ -7170,7 +7173,7 @@
      "Attack 1: Choose 1 of your Benched Pokémon. Switch your Active Pokémon with the chosen Benched Pokémon."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me06-082",
@@ -7249,7 +7252,7 @@
      "Ability Cottony Carrier: Your Basic Pokémon in play have no Retreat Cost."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me06-083",
@@ -7569,7 +7572,7 @@
      "Attack 1: While the Incarnate Solidarity Ability works, this attack costs N fewer {Colorless} Energy, where N is 9 if you have Tornadus in play and you have Thundurus in play and you have Landorus in play and you have Enamorus in play, otherwise 0. This attack does 70 damage. You may do the following. Draw cards until you have 6 cards in hand."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me06-086",
@@ -7648,7 +7651,7 @@
      "Attack 1: Flip a coin. If heads: This attack does 30 damage."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me06-087",
@@ -7724,7 +7727,7 @@
      "Attack 1: This attack does 40 damage. During your opponent's next turn, the Defending Pokémon can't retreat."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me06-088",

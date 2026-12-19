@@ -86,7 +86,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -171,7 +171,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -269,7 +269,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -366,7 +366,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -449,7 +449,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -543,7 +543,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -617,7 +617,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "verify": {
@@ -680,7 +680,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -746,7 +746,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -899,7 +899,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -986,7 +986,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -1054,7 +1054,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "abilities": [
      {
@@ -1149,7 +1149,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -1240,7 +1240,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -1317,7 +1317,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "verify": {
@@ -1396,7 +1396,7 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "verify": {
@@ -1472,7 +1472,7 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -1555,7 +1555,7 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "abilities": [
      {
@@ -1648,7 +1648,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "abilities": [
      {
@@ -1747,7 +1747,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -1823,7 +1823,7 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -1915,7 +1915,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -2008,7 +2008,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "1": {
@@ -2083,7 +2083,7 @@
     "resistances": [],
     "retreat": 0
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -2266,7 +2266,7 @@
         },
         "min": 1,
         "max": 1,
-        "label": "Pilih 1 Energi Petir Dasar"
+        "label": "Pilih 1 Energi Listrik Dasar"
        },
        {
         "op": "choose",
@@ -2348,7 +2348,7 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -2453,7 +2453,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -2469,7 +2469,7 @@
         },
         "min": 0,
         "max": 1,
-        "label": "Pilih 1 Energi Petir Dasar"
+        "label": "Pilih 1 Energi Listrik Dasar"
        },
        {
         "op": "attach",
@@ -2565,7 +2565,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "1": {
@@ -2645,7 +2645,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -2716,7 +2716,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -2846,7 +2846,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -2942,7 +2942,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -3071,39 +3071,73 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
       "steps": [
        {
-        "op": "choose",
-        "as": "e",
-        "from": {
-         "attachedTo": "oppAll"
+        "op": "if",
+        "cond": {
+         "has": {
+          "pokemon": "oppBench"
+         }
         },
-        "min": 1,
-        "max": 1,
-        "label": "Pilih Energi dari Pokémon lawan"
-       },
-       {
-        "op": "choose",
-        "as": "t",
-        "from": {
-         "pokemon": "oppAll"
-        },
-        "min": 1,
-        "max": 1,
-        "label": "Pindahkan ke Pokémon lawan yang mana?"
-       },
-       {
-        "op": "attach",
-        "cards": {
-         "var": "e"
-        },
-        "to": {
-         "var": "t"
-        }
+        "then": [
+         {
+          "op": "choose",
+          "as": "s",
+          "from": {
+           "pokemon": "oppAll",
+           "filter": {
+            "hasEnergy": true
+           }
+          },
+          "min": 1,
+          "max": 1,
+          "label": "Pindahkan Energi dari Pokémon lawan yang mana?"
+         },
+         {
+          "op": "if",
+          "cond": {
+           "varNotEmpty": "s"
+          },
+          "then": [
+           {
+            "op": "choose",
+            "as": "e",
+            "from": {
+             "attachedTo": {
+              "var": "s"
+             }
+            },
+            "min": 1,
+            "max": 1,
+            "label": "Pilih 1 Energi untuk dipindahkan"
+           },
+           {
+            "op": "choose",
+            "as": "t",
+            "from": {
+             "pokemon": "oppAll",
+             "exclude": "s"
+            },
+            "min": 1,
+            "max": 1,
+            "label": "Pindahkan ke Pokémon lawan yang mana?"
+           },
+           {
+            "op": "attach",
+            "cards": {
+             "var": "e"
+            },
+            "to": {
+             "var": "t"
+            }
+           }
+          ]
+         }
+        ]
        }
       ]
      }
@@ -3117,7 +3151,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: Choose 1 Energy attached to your opponent's Pokémon. Choose 1 of your opponent's Pokémon. Attach the chosen Energy to the chosen Pokémon."
+     "Attack 1: If there is at least 1 of your opponent's Benched Pokémon: Choose 1 Pokémon with Energy attached among your opponent's Pokémon. If there is at least 1 of the chosen Pokémon with Energy attached: Choose 1 Energy attached to the chosen Pokémon with Energy attached. Choose 1 of your opponent's Pokémon other than the chosen Pokémon with Energy attached. Attach the chosen Energy to the chosen Pokémon."
     ]
    }
   },
@@ -3163,7 +3197,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -3242,7 +3276,7 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -3325,7 +3359,7 @@
     "resistances": [],
     "retreat": 4
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -3400,7 +3434,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -3531,7 +3565,7 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -3668,7 +3702,7 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "1": {
@@ -3743,7 +3777,7 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -3838,7 +3872,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -3914,7 +3948,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -4087,7 +4121,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -4101,9 +4135,9 @@
           "basicEnergy": "Fighting"
          }
         },
-        "min": 0,
+        "min": 1,
         "max": 1,
-        "label": "Pilih 1 Energi Petarung Dasar dari tumpukan buangan"
+        "label": "Pilih 1 Energi Petarung Dasar dari Trash"
        },
        {
         "op": "attach",
@@ -4137,7 +4171,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: Choose up to 1 Basic Fighting Energy from your discard pile. Attach the chosen Basic Fighting Energy to this Pokémon.",
+     "Attack 1: Choose 1 Basic Fighting Energy from your discard pile. Attach the chosen Basic Fighting Energy to this Pokémon.",
      "Attack 2: This attack does 110 damage. This attack also does 10 damage to each of your Benched Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)"
     ]
    }
@@ -4173,7 +4207,7 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -4231,7 +4265,7 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -4311,20 +4345,19 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "abilities": [
      {
       "name": "Poison Point",
       "kind": "trigger",
       "on": "damagedByAttack",
-      "cond": {
-       "thisIs": "active"
-      },
       "steps": [
        {
         "op": "condition",
-        "target": "oppActive",
+        "target": {
+         "var": "attacker"
+        },
         "condition": "Poisoned"
        }
       ]
@@ -4365,7 +4398,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Ability Poison Point: If this Pokémon is in the Active Spot and is damaged by an attack from your opponent's Pokémon and this Pokémon is in the Active Spot. Your opponent's Active Pokémon is now Poisoned.",
+     "Ability Poison Point: If this Pokémon is in the Active Spot and is damaged by an attack from your opponent's Pokémon. The Attacking Pokémon is now Poisoned.",
      "Attack 1: This attack does 90 + 90 if there is at least 1 Pokémon that is Poisoned among your opponent's Active Pokémon, otherwise 0 damage."
     ]
    }
@@ -4401,7 +4434,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -4479,7 +4512,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -4567,7 +4600,7 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -4667,7 +4700,7 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -4728,7 +4761,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -4794,7 +4827,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -4866,7 +4899,7 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -4928,7 +4961,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -5001,7 +5034,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "1": {
@@ -5083,7 +5116,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -5099,7 +5132,7 @@
          "attachedTo": "oppActive",
          "special": true
         },
-        "min": 0,
+        "min": 1,
         "max": 1,
         "label": "Pilih 1 Energi Spesial untuk dibuang"
        },
@@ -5143,7 +5176,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 20 damage. Choose up to 1 Special Energy attached to your opponent's Active Pokémon. Discard the chosen Special Energy.",
+     "Attack 1: This attack does 20 damage. Choose 1 Special Energy attached to your opponent's Active Pokémon. Discard the chosen Special Energy.",
      "Attack 2: This attack does 80 + 40 if this Pokémon has a Pokémon Tool attached, otherwise 0 damage."
     ]
    }
@@ -5208,7 +5241,7 @@
         },
         "min": 0,
         "max": 2,
-        "label": "Pilih hingga 2 Pokémon Evolusi Metal"
+        "label": "Pilih hingga 2 Pokémon Evolusi Logam"
        },
        {
         "op": "move",
@@ -5287,7 +5320,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -5372,7 +5405,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "1": {
@@ -5447,7 +5480,7 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -5548,7 +5581,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -5612,7 +5645,7 @@
     "resistances": [],
     "retreat": 0
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -5699,7 +5732,7 @@
     "resistances": [],
     "retreat": 0
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -5785,7 +5818,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -5849,7 +5882,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -5918,7 +5951,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -6037,7 +6070,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -6126,7 +6159,7 @@
     "aceSpec": false,
     "effect": "Flip 2 coins. If both of them are heads, search your deck for a Basic Energy card and attach it to 1 of your Pokémon. Then, shuffle your deck."
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "trainer": {
      "steps": [
@@ -6156,23 +6189,31 @@
          "label": "Pilih 1 Energi Dasar"
         },
         {
-         "op": "choose",
-         "as": "t",
-         "from": {
-          "pokemon": "myAll"
+         "op": "if",
+         "cond": {
+          "varNotEmpty": "e"
          },
-         "min": 1,
-         "max": 1,
-         "label": "Pasang ke Pokémon yang mana?"
-        },
-        {
-         "op": "attach",
-         "cards": {
-          "var": "e"
-         },
-         "to": {
-          "var": "t"
-         }
+         "then": [
+          {
+           "op": "choose",
+           "as": "t",
+           "from": {
+            "pokemon": "myAll"
+           },
+           "min": 1,
+           "max": 1,
+           "label": "Pasang ke Pokémon yang mana?"
+          },
+          {
+           "op": "attach",
+           "cards": {
+            "var": "e"
+           },
+           "to": {
+            "var": "t"
+           }
+          }
+         ]
         },
         {
          "op": "shuffleDeck"
@@ -6190,7 +6231,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Trainer: Flip 2 coins. If the number of heads is at least 2: Choose up to 1 Basic Energy from your deck. Choose 1 of your Pokémon. Attach the chosen Basic Energy to the chosen Pokémon. Shuffle your deck."
+     "Trainer: Flip 2 coins. If the number of heads is at least 2: Choose up to 1 Basic Energy from your deck. If there is at least 1 of the chosen Basic Energy: Choose 1 of your Pokémon. Attach the chosen Basic Energy to the chosen Pokémon. Shuffle your deck."
     ]
    }
   },
@@ -6208,9 +6249,17 @@
     "aceSpec": false,
     "effect": "Heal 40 damage from each of your Pokémon."
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "trainer": {
+     "cond": {
+      "has": {
+       "pokemon": "myAll",
+       "filter": {
+        "damaged": true
+       }
+      }
+     },
      "steps": [
       {
        "op": "select",
@@ -6246,7 +6295,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Trainer: Take every one of your Pokémon. For each of your Pokémon: Heal 40 damage from that Pokémon."
+     "Trainer: You can play this card only if there is at least 1 Pokémon that has damage counters on it among your Pokémon. Take every one of your Pokémon. For each of your Pokémon: Heal 40 damage from that Pokémon."
     ]
    }
   },
@@ -6264,7 +6313,7 @@
     "aceSpec": false,
     "effect": "Move up to 2 Energy from your Benched Pokémon to your Active Pokémon."
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "trainer": {
      "steps": [
@@ -6274,7 +6323,7 @@
        "from": {
         "attachedTo": "myBench"
        },
-       "min": 0,
+       "min": 1,
        "max": 2,
        "label": "Pilih hingga 2 Energi dari Pokémon di Bangku"
       },
@@ -6305,7 +6354,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Trainer: Choose up to 2 Energy attached to your Benched Pokémon. Take every one of your Active Pokémon. Attach the chosen Energy to your Active Pokémon."
+     "Trainer: Choose 1 to 2 Energy attached to your Benched Pokémon. Take every one of your Active Pokémon. Attach the chosen Energy to your Active Pokémon."
     ]
    }
   },
@@ -6380,7 +6429,7 @@
     "energyType": "Special",
     "effect": "As long as this card is attached to a Pokémon, it provides {C} Energy. If this card is attached to a Basic Pokémon, this card provides every type of Energy but provides only 1 Energy at a time."
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
