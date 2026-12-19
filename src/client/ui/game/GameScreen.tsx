@@ -416,7 +416,21 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
     if (!active) return;
     const energy = retreatEnergy(v.cards, active.energy, retreatCost);
     if (energy) return act({ type: "retreat", benchIndex: i, energy });
-    ui.set({ retreat: { energy: [], to: i }, zoom: { kind: "mon", id: active.id } });
+    ui.set({ retreat: { energy: [], to: i }, zoom: null });
+  };
+  // Different kinds of Energy could pay: the same popup as an effect that discards Energy. The choice stays
+  // here until the retreat itself is sent.
+  const retreatPay: Prompt | null = ui.retreat && !ui.draggingMon && canRetreat && me.active && ui.retreat.energy.length < retreatCost
+    ? {
+      kind: "effectChoose", id: -1, player: v.you, frame: -1, zone: "energy", options: me.active.energy, min: retreatCost, max: retreatCost,
+      label: `Buang ${retreatCost} Energi untuk mundur`,
+    } : null;
+  const payRetreat = (a: Action) => {
+    if (!ui.retreat || a.type !== "resolvePrompt" || a.choice.kind !== "effectChoose") return;
+    const energy = a.choice.picks;
+    if (ui.retreat.to === undefined) return ui.set({ retreat: { energy } });
+    ui.set({ retreat: null });
+    act({ type: "retreat", benchIndex: ui.retreat.to, energy });
   };
 
   // Choosing Pokémon for an effect (or which one to promote) happens on the board itself, like TCG Live:
@@ -705,7 +719,7 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
 
       {pile !== null && <PileViewer v={v} p={pile} onClose={() => setPile(null)} onOpen={(uid, from) => ui.set({ zoom: { kind: "card", uid, from } })} />}
       {/* Hidden (not closed) while a retreat waits for its bench tap. */}
-      {zoom && !zoomGone && !retreatReady && (
+      {zoom && !zoomGone && !retreatReady && !retreatPay && (
         <CardZoom key={`zoom-${zoom.kind === "mon" ? zoom.id : zoom.uid}`} z={zoom} v={v} legal={legal} act={act}
           setupPlays={settingUp && zoom.kind === "hand" ? setupPlays(zoom.uid) : undefined}
           pickOnBoard={(uid) => ui.set({ handPick: uid, zoom: null })}
@@ -742,6 +756,7 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
           onEnd={() => setNothingDone(nothing.at)} />
       )}
       {!busy && myPrompt && !boardPick && v.phase !== "finished" && <PromptHost key={`prompt-${myPrompt.id}`} v={v} pr={myPrompt} act={act} />}
+      {retreatPay && <PromptHost key="retreat" v={v} pr={retreatPay} act={payRetreat} onCancel={() => ui.set({ retreat: null })} />}
       {!busy && v.phase === "finished" && <Result v={v} snap={snap} client={client} />}
 
       <DragOverlay dropAnimation={null}>
