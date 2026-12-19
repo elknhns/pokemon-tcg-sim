@@ -87,6 +87,7 @@ async function main() {
   }
 
   let seq = 0, rnd = 12345, reconnected = false, rtt = 0, n = 0;
+  let logged = 0; // the last version that told B something: a few choices leave no log line
   const random = () => ((rnd = (rnd * 16807) % 2147483647) / 2147483647);
   for (let i = 0; i < 4000; i++) {
     const actor = [a, b].find((c) => latest.get(c)?.legal.some((x) => x.type !== "concede"));
@@ -108,6 +109,7 @@ async function main() {
     const theirs = await other.waitFor((m) => m.t === "game" && m.version >= version);
     latest.set(actor, reply as Extract<ServerMsg, { t: "game" }>);
     latest.set(other, theirs as Extract<ServerMsg, { t: "game" }>);
+    if (latest.get(b)!.events.length) logged = latest.get(b)!.version;
     for (const c of [a, b]) sync(c);
     if (c_finished(latest)) break;
 
@@ -124,7 +126,7 @@ async function main() {
       assert(w.t === "welcome" && w.seat === b.seat, "same seat after reconnect");
       const snap = await b.waitFor((m) => m.t === "game");
       assert(snap.t === "game" && snap.version >= before, "snapshot is current");
-      assert(snap.t === "game" && (snap.history?.length ?? 0) > 10 && snap.history!.at(-1)!.v === snap.version, "log history restored");
+      assert(snap.t === "game" && (snap.history?.length ?? 0) > 10 && snap.history!.at(-1)!.v === logged, `log history restored: ends at ${snap.t === "game" ? snap.history?.at(-1)?.v : "?"}, expected ${logged}`);
       latest.set(b, snap);
       reconnected = true;
       console.log(`reconnect ok at action ${i}, version ${snap.version}, ${snap.t === "game" ? snap.history?.length : 0} log events restored`);

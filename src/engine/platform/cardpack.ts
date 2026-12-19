@@ -88,7 +88,8 @@ export function buildPack(
     if (!PLAYABLE.has(status)) continue;
     const id = opts.printed?.get(r.fid);
     if (opts.printed && !id && !r.builtin) continue; // not printed in Indonesia
-    const data = r.builtin ? { ...card(r.builtin), ...(r.data.tags ? { tags: r.data.tags } : {}) } : id ? withIdText(r.data, id) : r.data;
+    const raw = r.builtin ? { ...card(r.builtin), ...(r.data.tags ? { tags: r.data.tags } : {}) } : id ? withIdText(r.data, id) : r.data;
+    const data = JSON.parse(JSON.stringify(raw).replace(/<\/?em>/g, "")) as CardData; // the source's markup for italics
     if (seen.has(data.key)) continue;
     seen.add(data.key);
     const art = (r.builtin && opts.builtinArt(r.builtin)) || (id && opts.printedArt?.(id)) || (!opts.printed ? opts.printingArt(r.id) : undefined);

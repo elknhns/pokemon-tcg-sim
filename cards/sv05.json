@@ -49,7 +49,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "1": {
@@ -165,7 +165,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -239,7 +239,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "1": {
@@ -322,7 +322,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -456,7 +456,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -538,7 +538,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "1": {
@@ -611,7 +611,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "abilities": [
      {
@@ -686,7 +686,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "abilities": [
      {
@@ -779,7 +779,7 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "abilities": [
      {
@@ -852,7 +852,7 @@
     "resistances": [],
     "retreat": 4
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "1": {
@@ -933,7 +933,7 @@
     "resistances": [],
     "retreat": 4
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -1110,7 +1110,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -1189,7 +1189,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "abilities": [
      {
@@ -1296,7 +1296,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "1": {
@@ -1383,7 +1383,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -1474,7 +1474,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -1695,7 +1695,7 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -1790,7 +1790,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -1863,7 +1863,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -2018,7 +2018,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -2108,7 +2108,7 @@
     "resistances": [],
     "retreat": 0
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "1": {
@@ -2174,7 +2174,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -2259,7 +2259,7 @@
     "resistances": [],
     "retreat": 4
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -2334,7 +2334,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -2363,7 +2363,7 @@
         },
         "min": 1,
         "max": 1,
-        "label": "Pilih 1 Energi Spesial dari Pokémon Aktif lawan"
+        "label": "Pilih 1 Energi Spesial dari Pokémon Arena lawan"
        },
        {
         "op": "move",
@@ -2434,7 +2434,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "1": {
@@ -2470,7 +2470,7 @@
           }
          ]
         },
-        "label": "Buang Energi sebanyak hasil buntut"
+        "label": "Buang Energi sebanyak hasil sisi belakang"
        },
        {
         "op": "move",
@@ -2531,7 +2531,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -2621,7 +2621,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "1": {
@@ -2702,7 +2702,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -2793,7 +2793,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -2867,7 +2867,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -2943,7 +2943,7 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -3079,7 +3079,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -3149,7 +3149,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -3331,7 +3331,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -3429,7 +3429,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -3494,7 +3494,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -3562,7 +3562,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -3640,7 +3640,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -3656,7 +3656,7 @@
         },
         "min": 0,
         "max": 1,
-        "label": "Pilih 1 kartu Item"
+        "label": "Pilih 1 kartu Barang"
        },
        {
         "op": "move",
@@ -3792,7 +3792,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -3943,7 +3943,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -4030,7 +4030,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -4206,7 +4206,7 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -4329,7 +4329,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -4415,7 +4415,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -4520,7 +4520,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -4595,7 +4595,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -4623,7 +4623,7 @@
           },
           "min": 0,
           "max": 2,
-          "label": "Pilih hingga 2 Energi Petir Dasar"
+          "label": "Pilih hingga 2 Energi Listrik Dasar"
          },
          {
           "op": "forEach",
@@ -4640,7 +4640,10 @@
             },
             "min": 1,
             "max": 1,
-            "label": "Pasang Energi ke Pokémon Bangku yang mana?"
+            "label": "Pasang Energi ke Pokémon Bangku yang mana?",
+            "about": {
+             "var": "c"
+            }
            },
            {
             "op": "attach",
@@ -4724,7 +4727,7 @@
      "Tera"
     ]
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -4858,7 +4861,7 @@
      "Future"
     ]
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -5114,7 +5117,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -5198,7 +5201,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -5297,7 +5300,7 @@
     ],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -5390,7 +5393,7 @@
     ],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -5456,7 +5459,7 @@
     ],
     "retreat": 3
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -5548,7 +5551,7 @@
     ],
     "retreat": 3
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -5624,7 +5627,7 @@
     ],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -5704,7 +5707,7 @@
     ],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -5792,7 +5795,7 @@
     ],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -5895,7 +5898,7 @@
     ],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -5979,7 +5982,7 @@
     ],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -6047,7 +6050,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -6114,7 +6117,7 @@
     "resistances": [],
     "retreat": 0
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -6199,7 +6202,7 @@
      "Ancient"
     ]
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -6217,7 +6220,7 @@
         },
         "min": 1,
         "max": 1,
-        "label": "Pilih Pokémon Ancient di Bangku untuk disembuhkan"
+        "label": "Pilih Pokémon Purba di Bangku untuk dipulihkan"
        },
        {
         "op": "heal",
@@ -6338,7 +6341,7 @@
      "Future"
     ]
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -6446,7 +6449,7 @@
      "Future"
     ]
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -6462,7 +6465,7 @@
         },
         "min": 4,
         "max": 4,
-        "label": "Susun urutan kartu teratas deckmu",
+        "label": "Susun urutan kartu teratas deck-mu",
         "ordered": true
        },
        {
@@ -6698,7 +6701,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -6770,7 +6773,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "abilities": [
      {
@@ -6788,7 +6791,7 @@
         },
         "min": 0,
         "max": 3,
-        "label": "Pilih hingga 3 Energi Bertarung Dasar untuk dibuang"
+        "label": "Pilih hingga 3 Energi Petarung Dasar untuk dibuang"
        },
        {
         "op": "move",
@@ -6862,7 +6865,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "1": {
@@ -6937,7 +6940,7 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -7026,7 +7029,7 @@
     "resistances": [],
     "retreat": 4
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -7173,7 +7176,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -7201,7 +7204,7 @@
           },
           "min": 0,
           "max": 2,
-          "label": "Pilih hingga 2 Energi Bertarung Dasar dari tumpukan buangan"
+          "label": "Pilih hingga 2 Energi Petarung Dasar dari Trash"
          },
          {
           "op": "forEach",
@@ -7218,7 +7221,10 @@
             },
             "min": 1,
             "max": 1,
-            "label": "Pasang Energi ke Pokémon Bangku yang mana?"
+            "label": "Pasang Energi ke Pokémon Bangku yang mana?",
+            "about": {
+             "var": "c"
+            }
            },
            {
             "op": "attach",
@@ -7342,7 +7348,7 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -7370,9 +7376,9 @@
             "basicEnergy": "Fighting"
            }
           },
-          "min": 0,
+          "min": 1,
           "max": 1,
-          "label": "Pilih 1 Energi Bertarung Dasar untuk Pokémon ini",
+          "label": "Pilih 1 Energi Petarung Dasar untuk Pokémon ini",
           "about": {
            "var": "t"
           }
@@ -7413,7 +7419,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: Take every one of your Benched Pokémon. For each of your Benched Pokémon: Choose up to 1 Basic Fighting Energy from your discard pile. Attach the chosen Basic Fighting Energy to that Pokémon.",
+     "Attack 1: Take every one of your Benched Pokémon. For each of your Benched Pokémon: Choose 1 Basic Fighting Energy from your discard pile. Attach the chosen Basic Fighting Energy to that Pokémon.",
      "Attack 2: This attack does 140 damage. This Pokémon also does 40 damage to itself."
     ]
    }
@@ -7510,7 +7516,7 @@
     "resistances": [],
     "retreat": 4
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -7599,7 +7605,7 @@
     "resistances": [],
     "retreat": 4
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -7704,7 +7710,7 @@
      "Ancient"
     ]
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "1": {
@@ -7795,7 +7801,7 @@
      "Ancient"
     ]
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -7892,7 +7898,7 @@
      "Ancient"
     ]
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -8032,7 +8038,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -8121,7 +8127,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -8201,7 +8207,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -8225,7 +8231,7 @@
           },
           "min": 1,
           "max": 1,
-          "label": "Buang 1 Energi dari Pokémon Aktif lawan"
+          "label": "Buang 1 Energi dari Pokémon Arena lawan"
          },
          {
           "op": "move",
@@ -8290,7 +8296,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -8365,7 +8371,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -8491,7 +8497,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -8579,7 +8585,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -8597,7 +8603,7 @@
         "min": 1,
         "max": 1,
         "chooser": "opp",
-        "label": "Pilih Pokémon Aktif baru"
+        "label": "Pilih Pokémon Arena baru"
        },
        {
         "op": "gust",
@@ -8665,7 +8671,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "1": {
@@ -8782,7 +8788,7 @@
      "Tera"
     ]
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -8891,7 +8897,7 @@
      "Ancient"
     ]
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -8990,7 +8996,7 @@
     ],
     "retreat": 3
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -9094,7 +9100,7 @@
     ],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -9124,7 +9130,7 @@
         },
         "min": 0,
         "max": 2,
-        "label": "Buang hingga 2 Energi Metal"
+        "label": "Buang hingga 2 Energi Logam"
        },
        {
         "op": "move",
@@ -9212,7 +9218,7 @@
     ],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -9447,7 +9453,7 @@
     ],
     "retreat": 3
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -9658,7 +9664,7 @@
      "Future"
     ]
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -9668,33 +9674,43 @@
         "amount": 60
        },
        {
-        "op": "choose",
-        "as": "e",
-        "from": {
-         "attachedTo": "this"
+        "op": "if",
+        "cond": {
+         "has": {
+          "pokemon": "myBench"
+         }
         },
-        "min": 1,
-        "max": 1,
-        "label": "Pilih 1 Energi dari Pokémon ini"
-       },
-       {
-        "op": "choose",
-        "as": "b",
-        "from": {
-         "pokemon": "myBench"
-        },
-        "min": 1,
-        "max": 1,
-        "label": "Pindahkan ke Pokémon Bangku yang mana?"
-       },
-       {
-        "op": "attach",
-        "cards": {
-         "var": "e"
-        },
-        "to": {
-         "var": "b"
-        }
+        "then": [
+         {
+          "op": "choose",
+          "as": "e",
+          "from": {
+           "attachedTo": "this"
+          },
+          "min": 1,
+          "max": 1,
+          "label": "Pilih 1 Energi dari Pokémon ini"
+         },
+         {
+          "op": "choose",
+          "as": "b",
+          "from": {
+           "pokemon": "myBench"
+          },
+          "min": 1,
+          "max": 1,
+          "label": "Pindahkan ke Pokémon Bangku yang mana?"
+         },
+         {
+          "op": "attach",
+          "cards": {
+           "var": "e"
+          },
+          "to": {
+           "var": "b"
+          }
+         }
+        ]
        }
       ]
      }
@@ -9729,7 +9745,7 @@
     "l3": [],
     "rendered": [
      "Ability Dual Core: This Pokémon is Fighting and Metal type as long as this Pokémon has Future Booster Energy Capsule attached.",
-     "Attack 1: This attack does 60 damage. Choose 1 Energy attached to this Pokémon. Choose 1 of your Benched Pokémon. Attach the chosen Energy to the chosen Benched Pokémon."
+     "Attack 1: This attack does 60 damage. If there is at least 1 of your Benched Pokémon: Choose 1 Energy attached to this Pokémon. Choose 1 of your Benched Pokémon. Attach the chosen Energy to the chosen Benched Pokémon."
     ]
    }
   },
@@ -9826,7 +9842,7 @@
      "Ancient"
     ]
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -9975,7 +9991,7 @@
      "Future"
     ]
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -10124,7 +10140,7 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -10224,7 +10240,7 @@
     "resistances": [],
     "retreat": 4
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -10330,7 +10346,7 @@
     ],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -10409,7 +10425,7 @@
     ],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -10668,7 +10684,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -10767,7 +10783,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -10898,7 +10914,7 @@
     ],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -10996,7 +11012,7 @@
     ],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -11101,7 +11117,7 @@
     ],
     "retreat": 0
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "1": {
@@ -11186,7 +11202,7 @@
     ],
     "retreat": 0
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -11197,7 +11213,7 @@
        },
        {
         "op": "confirm",
-        "label": "Taruh 2 Energi dari Pokémon Aktif lawan ke tangannya?"
+        "label": "Taruh 2 Energi dari Pokémon Arena lawan ke tangannya?"
        },
        {
         "op": "choose",
@@ -11293,7 +11309,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -11377,7 +11393,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -11462,7 +11478,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "1": {
@@ -11474,14 +11490,23 @@
           100,
           {
            "ifThen": {
-            "not": {
-             "has": {
-              "pokemon": "myBench",
-              "filter": {
-               "damaged": false
+            "all": [
+             {
+              "has": {
+               "pokemon": "myBench"
+              }
+             },
+             {
+              "not": {
+               "has": {
+                "pokemon": "myBench",
+                "filter": {
+                 "damaged": false
+                }
+               }
               }
              }
-            }
+            ]
            },
            "then": 120,
            "else": 0
@@ -11501,7 +11526,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 2: This attack does 100 + 120 if not (there is at least 1 Pokémon with no damage counters among your Benched Pokémon), otherwise 0 damage."
+     "Attack 2: This attack does 100 + 120 if there is at least 1 of your Benched Pokémon and not (there is at least 1 Pokémon with no damage counters among your Benched Pokémon), otherwise 0 damage."
     ]
    }
   },
@@ -11556,7 +11581,7 @@
      "Future"
     ]
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "abilities": [
      {
@@ -11604,11 +11629,19 @@
      "Ancient"
     ]
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
     "trainer": {
+     "cond": {
+      "has": {
+       "pokemon": "myAll",
+       "filter": {
+        "tag": "Ancient"
+       }
+      }
+     },
      "steps": [
       {
        "op": "draw",
@@ -11625,10 +11658,12 @@
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [],
+    "l2": [
+     "Item text could not run on the smoke board: Awakening Drum belum bisa dipakai sekarang"
+    ],
     "l3": [],
     "rendered": [
-     "Trainer: Draw the number of Ancient card among your Pokémon cards."
+     "Trainer: You can play this card only if there is at least 1 Ancient Pokémon among your Pokémon. Draw the number of Ancient card among your Pokémon cards."
     ]
    }
   },
@@ -11646,7 +11681,7 @@
     "aceSpec": false,
     "effect": "Heal all damage from 1 of your Pokémon that has 30 HP or less remaining."
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -11658,7 +11693,8 @@
        "from": {
         "pokemon": "myAll",
         "filter": {
-         "remainingHpLte": 30
+         "remainingHpLte": 30,
+         "damaged": true
         }
        },
        "min": 1,
@@ -11683,7 +11719,7 @@
     ],
     "l3": [],
     "rendered": [
-     "Trainer: Choose 1 Pokémon that has 30 HP or less remaining among your Pokémon. Heal all damage from the chosen Pokémon that has 30 HP or less remaining."
+     "Trainer: Choose 1 Pokémon that has damage counters on it that has 30 HP or less remaining among your Pokémon. Heal all damage from the chosen Pokémon that has damage counters on it that has 30 HP or less remaining."
     ]
    }
   },
@@ -11701,7 +11737,7 @@
     "aceSpec": false,
     "effect": "Search your deck for up to 2 Item cards, reveal them, and put them into your hand. Then, shuffle your deck. Your turn ends."
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "trainer": {
      "steps": [
@@ -11868,7 +11904,7 @@
        },
        "min": 0,
        "max": 2,
-       "label": "Buang hingga 2 kartu Item dari tangan lawan"
+       "label": "Buang hingga 2 kartu Barang dari tangan lawan"
       },
       {
        "op": "move",
@@ -11976,7 +12012,7 @@
     "aceSpec": false,
     "effect": "{M} Pokémon (both yours and your opponent's) take 30 less damage from attacks from the opponent's Pokémon (after applying Weakness and Resistance)."
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "stadium": {
      "modifiers": [
@@ -11986,7 +12022,8 @@
        },
        "mod": {
         "mod": "damageTaken",
-        "amount": 30
+        "amount": 30,
+        "oppOnly": true
        }
       }
      ]
@@ -12018,7 +12055,7 @@
     "aceSpec": false,
     "effect": "Each player discards cards from their hand until they have 5 cards in their hand. Your opponent discards first. (If a player has 5 or fewer cards in their hand, they do not discard.)"
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -12135,7 +12172,7 @@
     "aceSpec": false,
     "effect": "If the Pokémon this card is attached to has a Retreat Cost of exactly 4, is in the Active Spot, and is Knocked Out by damage from an attack from your opponent's Pokémon, move up to 3 Basic Energy cards from that Pokémon to your Benched Pokémon in any way you like."
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -12255,7 +12292,7 @@
     "aceSpec": true,
     "effect": "Search your deck for a Pokémon, reveal it, and put it into your hand. Then, shuffle your deck."
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "trainer": {
      "steps": [
@@ -12329,7 +12366,7 @@
     "aceSpec": false,
     "effect": "You can use this card only if you discard another card from your hand. Draw a card for each of your opponent's Benched Pokémon."
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "trainer": {
      "steps": [
@@ -12385,7 +12422,7 @@
     "aceSpec": false,
     "effect": "During Pokémon Checkup, put 2 more damage counters on each Poisoned non-{D} Pokémon (both yours and your opponent's)."
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -12448,11 +12485,31 @@
      "Future"
     ]
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
     "trainer": {
+     "cond": {
+      "all": [
+       {
+        "has": {
+         "pokemon": "myAll",
+         "filter": {
+          "tag": "Future"
+         }
+        }
+       },
+       {
+        "has": {
+         "zone": "discard",
+         "filter": {
+          "basicEnergy": true
+         }
+        }
+       }
+      ]
+     },
      "steps": [
       {
        "op": "select",
@@ -12482,7 +12539,7 @@
          },
          "min": 1,
          "max": 1,
-         "label": "Pilih 1 Energi Dasar dari tumpukan buang untuk Pokémon ini",
+         "label": "Pilih 1 Energi Dasar dari Trash untuk Pokémon ini",
          "about": {
           "var": "t"
          }
@@ -12504,10 +12561,12 @@
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [],
+    "l2": [
+     "Item text could not run on the smoke board: Reboot Pod belum bisa dipakai sekarang"
+    ],
     "l3": [],
     "rendered": [
-     "Trainer: Take every one Future Pokémon among your Pokémon. For each of Future Pokémon among your Pokémon: Choose 1 Basic Energy from your discard pile. Attach the chosen Basic Energy to that Pokémon."
+     "Trainer: You can play this card only if there is at least 1 Future Pokémon among your Pokémon and there is at least 1 Basic Energy from your discard pile. Take every one Future Pokémon among your Pokémon. For each of Future Pokémon among your Pokémon: Choose 1 Basic Energy from your discard pile. Attach the chosen Basic Energy to that Pokémon."
     ]
    }
   },
@@ -12525,7 +12584,7 @@
     "aceSpec": false,
     "effect": "The Retreat Cost of the Pokémon this card is attached to is {C} less. If that Pokémon's remaining HP is 30 or less, it has no Retreat Cost."
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "tool": {
      "modifiers": [
@@ -12571,7 +12630,7 @@
     "aceSpec": false,
     "effect": "Search your deck for a card that has no Abilities and evolves from 1 of your Pokémon, and put it onto that Pokémon to evolve it. Then, shuffle your deck. You can use this card on a Pokémon you put down when you were setting up to play or on a Pokémon that was put into play this turn."
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -12676,7 +12735,7 @@
     "energyType": "Special",
     "effect": "As long as this card is attached to a Pokémon, it provides {C} Energy. If this card is attached to a Stage 2 Pokémon, this card provides every type of Energy but provides only 2 Energy at a time."
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {

@@ -228,6 +228,7 @@ Rules:
 - "Put them back in any order" = choose all of them from deckTop with "ordered": true, then move to "deckTop" (the first pick ends up on top). "Look at" without taking = choose with min 0, max 0. A card source's "count" may be an Amount ({ heads: "f" }).
 - "Move any amount of Energy between your Pokémon" = select myAll + forEach: choose attachedTo "myAll" (min 0, max 99, "about": the Pokémon) → attach to it.
 - Trigger events on other Pokémon: allyEnergyAttached, oppEnergyAttached, oppEvolved (var "mon"), oppMovedToBench (vars "mon", "promoted"), movedToActive, movedToBench, allyMovedToActive. knockedOut has vars "attacker", "attached" (its Energy, now in the discard pile) and "stack" (its own cards).
+- Every "label" is Indonesian, shown to the player: no English card, Ability or attack names, no {L}-style symbols. Words: Active Pokémon = "Pokémon Arena", Bench = "Bangku", deck = "deck" ("deck-mu", "deck lawan"), discard pile = "Trash", Item = "Barang", Supporter, Stadium = "Stadion", Pokémon Tool = "Alat Pokémon", damage = "kerusakan", heal = "pulihkan", Rule Box = "Peraturan", Tera = "Terastal", Ancient = "Purba", Future = "Futur", Team Rocket's = "Tim Roket". Types: Rumput, Api, Air, Listrik, Psikis, Petarung, Kegelapan, Logam, Naga, Tak berwarna ("Energi Listrik Dasar"). Trainers' names without "'s" (Arven = Arvin, Larry = Dafin, Iono = Mistika).
 - Output ONLY a JSON array of these objects, nothing else.`;
 
 async function prompt(setId: string, size: number) {
@@ -378,10 +379,24 @@ function printSummary(sets: SetFile[], only?: Set<string>) {
 /**
  * L5, the human step: `review <fid> approve` marks a verified/drafted script
  * as reviewed (legal for the deck builder); `review <fid> reject <need…>`
- * sends it back as partial, with what it needs in `missing`.
+ * sends it back as partial, with what it needs in `missing`. `review @file
+ * approve` approves every fid listed in the file.
  */
 async function review(fid: string, verdict: string, needs: string[]) {
   const sets = await loadAll();
+  // `review @file approve`: a whole audited group at once, one fid per line.
+  if (fid.startsWith("@")) {
+    if (verdict !== "approve") throw new Error("a list can only be approved");
+    const canon = canonical(sets);
+    const fids = (await readFile(fid.slice(1), "utf8")).split(/\s+/).filter(Boolean);
+    const records = fids.map((f) => canon.get(f));
+    const bad = fids.filter((_, i) => !records[i]?.script || !["verified", "reviewed"].includes(statusOf(records[i]!)));
+    if (bad.length) throw new Error(`Not verified: ${bad.join(", ")}`);
+    for (const r of records) r!.status = "reviewed";
+    for (const f of sets) if (f.cards.some((r) => records.includes(r))) await saveSet(f);
+    console.log(`reviewed ${fids.length} cards`);
+    return;
+  }
   const r = canonical(sets).get(fid);
   if (!r?.script) throw new Error(`No drafted script for ${fid}`);
   if (verdict === "approve") {

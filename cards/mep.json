@@ -1008,7 +1008,10 @@
           },
           "min": 1,
           "max": 1,
-          "label": "Pasang Energi ini ke Pokémon Bangku yang mana?"
+          "label": "Pasang Energi ini ke Pokémon Bangku yang mana?",
+          "about": {
+           "var": "c"
+          }
          },
          {
           "op": "attach",
@@ -1101,7 +1104,7 @@
     "resistances": [],
     "retreat": 4
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "abilities": [
      {
@@ -1228,7 +1231,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -1324,7 +1327,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -1404,7 +1407,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "abilities": [
      {
@@ -1625,7 +1628,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -1695,7 +1698,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -1722,7 +1725,7 @@
           },
           "min": 1,
           "max": 1,
-          "label": "Sembuhkan Pokémon di Bangku yang mana?"
+          "label": "Pulihkan Pokémon di Bangku yang mana?"
          },
          {
           "op": "heal",
@@ -1875,7 +1878,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -2380,7 +2383,7 @@
     ],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -2407,7 +2410,7 @@
           },
           "min": 1,
           "max": 1,
-          "label": "Sembuhkan Pokémon Psikis di Bangku yang mana?"
+          "label": "Pulihkan Pokémon Psikis di Bangku yang mana?"
          },
          {
           "op": "heal",
@@ -2486,7 +2489,7 @@
     "aceSpec": false,
     "effect": "Once during each player's turn, that player may heal 10 damage from each of their Pokémon. If a player healed any damage in this way, their turn ends."
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "stadium": {
      "activated": {
@@ -2987,7 +2990,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -3212,7 +3215,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -3278,7 +3281,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -3356,7 +3359,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -3476,7 +3479,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -3625,7 +3628,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -3692,7 +3695,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -3912,7 +3915,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -4029,7 +4032,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -4254,7 +4257,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -4444,7 +4447,7 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -4571,7 +4574,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -4711,7 +4714,7 @@
         },
         "min": 1,
         "max": 1,
-        "label": "Pilih 1 Energi Bertarung Dasar dari tangan"
+        "label": "Pilih 1 Energi Petarung Dasar dari tangan"
        },
        {
         "op": "choose",
@@ -4724,7 +4727,7 @@
         },
         "min": 1,
         "max": 1,
-        "label": "Pasang ke Pokémon Bertarung yang mana?"
+        "label": "Pasang ke Pokémon Petarung yang mana?"
        },
        {
         "op": "attach",
@@ -5647,7 +5650,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -6083,7 +6086,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -6180,7 +6183,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "abilities": [
      {
@@ -6738,7 +6741,7 @@
     ],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -6899,7 +6902,7 @@
         },
         "min": 1,
         "max": 1,
-        "label": "Pilih 1 Pokémon di Bangkumu"
+        "label": "Pilih 1 Pokémon di Bangku-mu"
        },
        {
         "op": "benchDamage",
@@ -7453,7 +7456,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -7595,7 +7598,7 @@
         },
         "min": 1,
         "max": 1,
-        "label": "Pilih 1 Energi Fire Dasar dari tangan"
+        "label": "Pilih 1 Energi Api Dasar dari tangan"
        },
        {
         "op": "attach",
@@ -7740,7 +7743,7 @@
         },
         "min": 1,
         "max": 1,
-        "label": "Pilih 1 Energi Water Dasar dari tangan"
+        "label": "Pilih 1 Energi Air Dasar dari tangan"
        },
        {
         "op": "attach",
@@ -7874,7 +7877,7 @@
         },
         "min": 1,
         "max": 1,
-        "label": "Pilih 1 Energi Lightning Dasar dari tangan"
+        "label": "Pilih 1 Energi Listrik Dasar dari tangan"
        },
        {
         "op": "attach",
@@ -7963,7 +7966,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -8151,7 +8154,7 @@
         },
         "min": 1,
         "max": 1,
-        "label": "Sembuhkan Pokémon-mu yang mana?"
+        "label": "Pulihkan Pokémon-mu yang mana?"
        },
        {
         "op": "heal",
@@ -8220,7 +8223,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -8317,7 +8320,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -8433,7 +8436,7 @@
     ],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -8459,7 +8462,7 @@
         },
         "min": 0,
         "max": 2,
-        "label": "Pilih hingga 2 Energi Dasar dari tumpukan buangan"
+        "label": "Pilih hingga 2 Energi Dasar dari Trash"
        },
        {
         "op": "attach",
@@ -8787,7 +8790,7 @@
     ],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -9067,7 +9070,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -9199,7 +9202,7 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -9208,15 +9211,34 @@
       "name": "Buddy Boost",
       "kind": "activated",
       "cond": {
-       "has": {
-        "pokemon": "myAll",
-        "filter": {
-         "name": [
-          "Electivire",
-          "Magmortar"
-         ]
+       "all": [
+        {
+         "has": {
+          "pokemon": "myAll",
+          "filter": {
+           "name": [
+            "Electivire",
+            "Magmortar"
+           ]
+          }
+         }
+        },
+        {
+         "has": {
+          "zone": "hand",
+          "filter": {
+           "anyOf": [
+            {
+             "basicEnergy": "Fire"
+            },
+            {
+             "basicEnergy": "Lightning"
+            }
+           ]
+          }
+         }
         }
-       }
+       ]
       },
       "steps": [
        {
@@ -9243,7 +9265,7 @@
         },
         "min": 0,
         "max": 1,
-        "label": "Pilih 1 Energi Petir Dasar"
+        "label": "Pilih 1 Energi Listrik Dasar"
        },
        {
         "op": "if",
@@ -9298,7 +9320,7 @@
           },
           "min": 1,
           "max": 1,
-          "label": "Pasang Energi Petir ke Pokémon mana?"
+          "label": "Pasang Energi Listrik ke Pokémon mana?"
          },
          {
           "op": "attach",
@@ -9321,7 +9343,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Ability Buddy Boost: Once during your turn, you may use this Ability. Only if there is at least 1 Electivire or Magmortar among your Pokémon. Choose up to 1 Basic Fire Energy from your hand. Choose up to 1 Basic Lightning Energy from your hand. If there is at least 1 of the chosen Basic Fire Energy: Choose 1 Electivire or Magmortar among your Pokémon. Attach the chosen Basic Fire Energy to the chosen Electivire or Magmortar. If there is at least 1 of the chosen Basic Lightning Energy: Choose 1 Electivire or Magmortar among your Pokémon. Attach the chosen Basic Lightning Energy to the chosen Electivire or Magmortar."
+     "Ability Buddy Boost: Once during your turn, you may use this Ability. Only if there is at least 1 Electivire or Magmortar among your Pokémon and there is at least 1 Basic Fire Energy or Basic Lightning Energy from your hand. Choose up to 1 Basic Fire Energy from your hand. Choose up to 1 Basic Lightning Energy from your hand. If there is at least 1 of the chosen Basic Fire Energy: Choose 1 Electivire or Magmortar among your Pokémon. Attach the chosen Basic Fire Energy to the chosen Electivire or Magmortar. If there is at least 1 of the chosen Basic Lightning Energy: Choose 1 Electivire or Magmortar among your Pokémon. Attach the chosen Basic Lightning Energy to the chosen Electivire or Magmortar."
     ]
    }
   },
@@ -9370,7 +9392,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -9618,7 +9640,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -9634,7 +9656,7 @@
         },
         "min": 1,
         "max": 1,
-        "label": "Sembuhkan Pokémon-mu yang mana?"
+        "label": "Pulihkan Pokémon-mu yang mana?"
        },
        {
         "op": "heal",

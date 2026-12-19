@@ -323,7 +323,7 @@
      "Tera"
     ]
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -700,7 +700,7 @@
      "Tera"
     ]
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -1058,7 +1058,7 @@
        },
        {
         "op": "confirm",
-        "label": "Taruh 2 Energi dari Pokémon Aktif lawan ke tangannya?"
+        "label": "Taruh 2 Energi dari Pokémon Arena lawan ke tangannya?"
        },
        {
         "op": "choose",
@@ -1182,7 +1182,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -1280,7 +1280,7 @@
      "Tera"
     ]
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -1542,7 +1542,7 @@
      "Tera"
     ]
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -1791,7 +1791,7 @@
      "Tera"
     ]
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -1805,7 +1805,7 @@
         },
         "min": 0,
         "max": 2,
-        "label": "Buang hingga 2 Energi Dasar dari Pokémon Bangkumu"
+        "label": "Buang hingga 2 Energi Dasar dari Pokémon Bangku-mu"
        },
        {
         "op": "move",
@@ -3281,7 +3281,10 @@
           },
           "min": 1,
           "max": 1,
-          "label": "Pasang Energi ke Pokémon yang mana?"
+          "label": "Pasang Energi ke Pokémon yang mana?",
+          "about": {
+           "var": "c"
+          }
          },
          {
           "op": "attach",
@@ -4160,7 +4163,7 @@
     ],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "abilities": [
      {
@@ -4476,7 +4479,7 @@
         "max": {
          "heads": "h"
         },
-        "label": "Buang Energi dari Pokémon Aktif lawan"
+        "label": "Buang Energi dari Pokémon Arena lawan"
        },
        {
         "op": "move",
@@ -4665,7 +4668,7 @@
     "resistances": [],
     "retreat": 4
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -5195,7 +5198,7 @@
     "aceSpec": false,
     "effect": "Draw 4 cards. At the end of this turn, if you have 5 or more cards in your hand, discard your hand."
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "trainer": {
      "steps": [
@@ -5500,7 +5503,7 @@
     "aceSpec": false,
     "effect": "Draw 3 cards."
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "trainer": {
      "steps": [
@@ -5553,7 +5556,7 @@
     "aceSpec": false,
     "effect": "If the Pokémon this card is attached to is damaged by an attack from your opponent's {N} Pokémon, it takes 60 less damage (after applying Weakness and Resistance), and discard this card."
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -5642,7 +5645,7 @@
     "aceSpec": false,
     "effect": "Discard your hand and search your deck for a Pokémon, a Supporter card, and a Basic Energy card, reveal them, and put them into your hand. Then, shuffle your deck."
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "trainer": {
      "steps": [
@@ -5748,7 +5751,7 @@
     "aceSpec": true,
     "effect": "Put up to 5 in any combination of Pokémon and Basic Energy cards from your discard pile into your hand."
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "trainer": {
      "steps": [
@@ -5768,7 +5771,7 @@
          ]
         }
        },
-       "min": 0,
+       "min": 1,
        "max": 5,
        "label": "Pilih hingga 5 Pokémon dan Energi Dasar"
       },
@@ -5790,7 +5793,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Trainer: Choose up to 5 Pokémon or Basic Energy from your discard pile. Put the chosen Pokémon or Basic Energy into your hand."
+     "Trainer: Choose 1 to 5 Pokémon or Basic Energy from your discard pile. Put the chosen Pokémon or Basic Energy into your hand."
     ]
    }
   },
@@ -5964,7 +5967,7 @@
     "aceSpec": true,
     "effect": "Search your deck for up to 5 Pokémon Tool cards, reveal them, and put them into your hand. Then, shuffle your deck."
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "trainer": {
      "steps": [
@@ -5979,7 +5982,7 @@
        },
        "min": 0,
        "max": 5,
-       "label": "Pilih hingga 5 Pokémon Tool"
+       "label": "Pilih hingga 5 Alat Pokémon"
       },
       {
        "op": "move",

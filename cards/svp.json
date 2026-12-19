@@ -58,7 +58,14 @@
          }
         },
         "min": 0,
-        "max": 1,
+        "max": {
+         "min": [
+          1,
+          {
+           "benchSpace": "self"
+          }
+         ]
+        },
         "label": "Pilih kartu Pikachu"
        },
        {
@@ -81,7 +88,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: Choose up to 1 Pikachu from your deck. Put the chosen Pikachu onto your Bench. Shuffle your deck."
+     "Attack 1: Choose up to (the smallest of 1 and the open spaces on your Bench) Pikachu from your deck. Put the chosen Pikachu onto your Bench. Shuffle your deck."
     ]
    }
   },
@@ -131,7 +138,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "1": {
@@ -205,7 +212,7 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -310,7 +317,7 @@
     ],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "abilities": [
      {
@@ -432,7 +439,7 @@
      "Ancient"
     ]
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -520,7 +527,7 @@
      "Future"
     ]
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -533,7 +540,7 @@
        },
        {
         "op": "choose",
-        "as": "e1",
+        "as": "e",
         "from": {
          "zone": "deck",
          "filter": {
@@ -541,65 +548,42 @@
          }
         },
         "min": 0,
-        "max": 1,
-        "label": "Pilih Energi Dasar pertama"
+        "max": 2,
+        "label": "Pilih hingga 2 Energi Dasar"
        },
        {
-        "op": "choose",
-        "as": "t1",
-        "from": {
-         "pokemon": "myAll",
-         "filter": {
-          "tag": "Future"
+        "op": "forEach",
+        "in": {
+         "var": "e"
+        },
+        "as": "c",
+        "do": [
+         {
+          "op": "choose",
+          "as": "t",
+          "from": {
+           "pokemon": "myAll",
+           "filter": {
+            "tag": "Future"
+           }
+          },
+          "min": 1,
+          "max": 1,
+          "label": "Pasang ke Pokémon Futur yang mana?",
+          "about": {
+           "var": "c"
+          }
+         },
+         {
+          "op": "attach",
+          "cards": {
+           "var": "c"
+          },
+          "to": {
+           "var": "t"
+          }
          }
-        },
-        "min": 1,
-        "max": 1,
-        "label": "Pasang ke Pokémon Future yang mana?"
-       },
-       {
-        "op": "attach",
-        "cards": {
-         "var": "e1"
-        },
-        "to": {
-         "var": "t1"
-        }
-       },
-       {
-        "op": "choose",
-        "as": "e2",
-        "from": {
-         "zone": "deck",
-         "filter": {
-          "basicEnergy": true
-         }
-        },
-        "min": 0,
-        "max": 1,
-        "label": "Pilih Energi Dasar kedua"
-       },
-       {
-        "op": "choose",
-        "as": "t2",
-        "from": {
-         "pokemon": "myAll",
-         "filter": {
-          "tag": "Future"
-         }
-        },
-        "min": 1,
-        "max": 1,
-        "label": "Pasang ke Pokémon Future yang mana?"
-       },
-       {
-        "op": "attach",
-        "cards": {
-         "var": "e2"
-        },
-        "to": {
-         "var": "t2"
-        }
+        ]
        },
        {
         "op": "shuffleDeck"
@@ -611,12 +595,10 @@
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"2\" from the text is not in the render"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 40 damage. Choose up to 1 Basic Energy from your deck. Choose 1 Future Pokémon among your Pokémon. Attach the chosen Basic Energy to the chosen Future Pokémon. Choose up to 1 Basic Energy from your deck. Choose 1 Future Pokémon among your Pokémon. Attach the chosen Basic Energy to the chosen Future Pokémon. Shuffle your deck."
+     "Attack 1: This attack does 40 damage. Choose up to 2 Basic Energy from your deck. For each of the chosen Basic Energy: Choose 1 Future Pokémon among your Pokémon. Attach that Pokémon to the chosen Future Pokémon. Shuffle your deck."
     ]
    }
   },
@@ -667,7 +649,7 @@
      "Ancient"
     ]
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -778,7 +760,7 @@
      "Future"
     ]
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -1443,12 +1425,27 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "abilities": [
      {
       "name": "Pyro Dance",
       "kind": "activated",
+      "cond": {
+       "has": {
+        "zone": "hand",
+        "filter": {
+         "anyOf": [
+          {
+           "basicEnergy": "Fire"
+          },
+          {
+           "basicEnergy": "Fighting"
+          }
+         ]
+        }
+       }
+      },
       "steps": [
        {
         "op": "choose",
@@ -1501,7 +1498,7 @@
         },
         "min": 0,
         "max": 1,
-        "label": "Pilih 1 Energi Bertarung Dasar dari tangan"
+        "label": "Pilih 1 Energi Petarung Dasar dari tangan"
        },
        {
         "op": "if",
@@ -1517,7 +1514,7 @@
           },
           "min": 1,
           "max": 1,
-          "label": "Pasang Energi Bertarung ke Pokémon yang mana?"
+          "label": "Pasang Energi Petarung ke Pokémon yang mana?"
          },
          {
           "op": "attach",
@@ -1569,7 +1566,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Ability Pyro Dance: Once during your turn, you may use this Ability. Choose up to 1 Basic Fire Energy from your hand. If there is at least 1 of the chosen Basic Fire Energy: Choose 1 of your Pokémon. Attach the chosen Basic Fire Energy to the chosen Pokémon. Choose up to 1 Basic Fighting Energy from your hand. If there is at least 1 of the chosen Basic Fighting Energy: Choose 1 of your Pokémon. Attach the chosen Basic Fighting Energy to the chosen Pokémon.",
+     "Ability Pyro Dance: Once during your turn, you may use this Ability. Only if there is at least 1 Basic Fire Energy or Basic Fighting Energy from your hand. Choose up to 1 Basic Fire Energy from your hand. If there is at least 1 of the chosen Basic Fire Energy: Choose 1 of your Pokémon. Attach the chosen Basic Fire Energy to the chosen Pokémon. Choose up to 1 Basic Fighting Energy from your hand. If there is at least 1 of the chosen Basic Fighting Energy: Choose 1 of your Pokémon. Attach the chosen Basic Fighting Energy to the chosen Pokémon.",
      "Attack 1: This attack does 200 damage. Choose 1 Energy attached to this Pokémon. Discard the chosen Energy."
     ]
    }
@@ -1617,7 +1614,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -1820,7 +1817,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -2015,7 +2012,7 @@
      "Ancient"
     ]
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -2125,7 +2122,7 @@
       "steps": [
        {
         "op": "confirm",
-        "label": "Tukar Pokémon ini dengan Pokémon Aktif?"
+        "label": "Tukar Pokémon ini dengan Pokémon Arena?"
        },
        {
         "op": "select",
@@ -2234,7 +2231,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -2339,7 +2336,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -2454,7 +2451,7 @@
     "resistances": [],
     "retreat": 0
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -2567,7 +2564,7 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -2662,7 +2659,7 @@
     ],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -2769,7 +2766,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -2877,7 +2874,7 @@
     ],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -2985,7 +2982,7 @@
      "Ancient"
     ]
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "1": {
@@ -3188,7 +3185,7 @@
      "Future"
     ]
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -3307,7 +3304,7 @@
      "Future"
     ]
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -3469,7 +3466,7 @@
     "aceSpec": false,
     "effect": "The Retreat Cost of each Psyduck in play (both yours and your opponent's) is {C} less."
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -3545,7 +3542,7 @@
      "Ancient"
     ]
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "1": {
@@ -3641,7 +3638,7 @@
         "then": [
          {
           "op": "confirm",
-          "label": "Buang Stadium yang sedang dimainkan?"
+          "label": "Buang Stadion yang sedang dimainkan?"
          },
          {
           "op": "discardStadium"
@@ -3735,7 +3732,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -3773,44 +3770,37 @@
           "basicEnergy": true
          }
         },
-        "min": 0,
+        "min": 1,
         "max": 3,
-        "label": "Pilih hingga 3 Energi Dasar dari tumpukan buangan"
-       },
-       {
-        "op": "select",
-        "as": "lp",
-        "from": {
-         "pokemon": "myAll",
-         "filter": {
-          "type": "Lightning"
-         }
-        }
+        "label": "Pilih hingga 3 Energi Dasar dari Trash"
        },
        {
         "op": "forEach",
         "in": {
-         "var": "lp"
+         "var": "e"
         },
-        "as": "t",
+        "as": "c",
         "do": [
          {
           "op": "choose",
-          "as": "x",
+          "as": "t",
           "from": {
-           "var": "e"
+           "pokemon": "myAll",
+           "filter": {
+            "type": "Lightning"
+           }
           },
-          "min": 0,
-          "max": 3,
-          "label": "Pilih Energi untuk Pokémon ini",
+          "min": 1,
+          "max": 1,
+          "label": "Pasang Energi ini ke Pokémon Listrik yang mana?",
           "about": {
-           "var": "t"
+           "var": "c"
           }
          },
          {
           "op": "attach",
           "cards": {
-           "var": "x"
+           "var": "c"
           },
           "to": {
            "var": "t"
@@ -3832,7 +3822,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Ability Overvolt Discharge: Once during your turn, you may use this Ability. Only if there is at least 1 Basic Energy from your discard pile and there is at least 1 Lightning Pokémon among your Pokémon. Choose up to 3 Basic Energy from your discard pile. Take every one Lightning Pokémon among your Pokémon. For each of Lightning Pokémon among your Pokémon: Choose up to 3 the chosen Basic Energy. Attach the chosen Basic Energy to that Pokémon. Knock Out this Pokémon."
+     "Ability Overvolt Discharge: Once during your turn, you may use this Ability. Only if there is at least 1 Basic Energy from your discard pile and there is at least 1 Lightning Pokémon among your Pokémon. Choose 1 to 3 Basic Energy from your discard pile. For each of the chosen Basic Energy: Choose 1 Lightning Pokémon among your Pokémon. Attach that Pokémon to the chosen Lightning Pokémon. Knock Out this Pokémon."
     ]
    }
   },
@@ -3883,7 +3873,7 @@
     ],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "abilities": [
      {
@@ -4170,7 +4160,7 @@
     ],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -4281,7 +4271,7 @@
         "max": {
          "heads": "h"
         },
-        "label": "Pilih Energi Petir Dasar untuk dipasang"
+        "label": "Pilih Energi Listrik Dasar untuk dipasang"
        },
        {
         "op": "forEach",
@@ -4298,7 +4288,10 @@
           },
           "min": 1,
           "max": 1,
-          "label": "Pasang ke Pokémon Bangku yang mana?"
+          "label": "Pasang ke Pokémon Bangku yang mana?",
+          "about": {
+           "var": "c"
+          }
          },
          {
           "op": "attach",
@@ -4512,7 +4505,7 @@
      "Tera"
     ]
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -4619,7 +4612,7 @@
      "Tera"
     ]
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -4668,7 +4661,10 @@
           },
           "min": 1,
           "max": 1,
-          "label": "Pasang ke Pokémon yang mana?"
+          "label": "Pasang ke Pokémon yang mana?",
+          "about": {
+           "var": "c"
+          }
          },
          {
           "op": "attach",
@@ -4752,7 +4748,7 @@
      "Tera"
     ]
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -5022,7 +5018,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -5130,7 +5126,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -5238,7 +5234,7 @@
           },
           "min": 1,
           "max": 1,
-          "label": "Pilih Pokémon Bangku lawan untuk dikocok ke decknya"
+          "label": "Pilih Pokémon Bangku lawan untuk dikocok ke deck-nya"
          },
          {
           "op": "returnPokemon",
@@ -5317,7 +5313,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -5404,7 +5400,7 @@
      "Tera"
     ]
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -5492,7 +5488,7 @@
      "Tera"
     ]
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -5621,7 +5617,7 @@
      "Tera"
     ]
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -5816,7 +5812,7 @@
         "then": [
          {
           "op": "confirm",
-          "label": "Tukar Pokémon Aktif lawan ke Bangku?"
+          "label": "Tukar Pokémon Arena lawan ke Bangku?"
          },
          {
           "op": "choose",
@@ -5827,7 +5823,7 @@
           "min": 1,
           "max": 1,
           "chooser": "opp",
-          "label": "Pilih Pokémon Aktif baru"
+          "label": "Pilih Pokémon Arena baru"
          },
          {
           "op": "gust",
@@ -6233,7 +6229,7 @@
         },
         "min": 1,
         "max": 1,
-        "label": "Buang 1 Energi Petir Dasar"
+        "label": "Buang 1 Energi Listrik Dasar"
        },
        {
         "op": "if",
@@ -6307,7 +6303,7 @@
     "resistances": [],
     "retreat": 0
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "abilities": [
      {
@@ -7040,7 +7036,7 @@
         },
         "min": 1,
         "max": 1,
-        "label": "Pilih Energi {L} Dasar dari tangan"
+        "label": "Pilih Energi Listrik Dasar dari tangan"
        },
        {
         "op": "choose",
@@ -7053,7 +7049,7 @@
         },
         "min": 1,
         "max": 1,
-        "label": "Pasang ke Pokémon Iono yang mana?"
+        "label": "Pasang ke Pokémon Mistika yang mana?"
        },
        {
         "op": "attach",
@@ -7346,7 +7342,7 @@
         },
         "min": 0,
         "max": 1,
-        "label": "Pilih 1 Energi {M} Dasar"
+        "label": "Pilih 1 Energi Logam Dasar"
        },
        {
         "op": "attach",
@@ -7826,7 +7822,7 @@
     ],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -7844,7 +7840,7 @@
         },
         "min": 1,
         "max": 1,
-        "label": "Pindahkan penanda dari Pokémon Team Rocket di Bangku yang mana?"
+        "label": "Pindahkan penanda dari Pokémon Tim Roket di Bangku yang mana?"
        },
        {
         "op": "select",
@@ -7926,7 +7922,7 @@
     "resistances": [],
     "retreat": 0
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -8445,7 +8441,7 @@
     ],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -8479,34 +8475,44 @@
         "amount": 100
        },
        {
-        "op": "choose",
-        "as": "e",
-        "from": {
-         "attachedTo": "this",
-         "basic": true
+        "op": "if",
+        "cond": {
+         "has": {
+          "pokemon": "myBench"
+         }
         },
-        "min": 1,
-        "max": 1,
-        "label": "Pilih 1 Energi Dasar untuk dipindahkan"
-       },
-       {
-        "op": "choose",
-        "as": "b",
-        "from": {
-         "pokemon": "myBench"
-        },
-        "min": 1,
-        "max": 1,
-        "label": "Pindahkan ke Pokémon Bangku mana?"
-       },
-       {
-        "op": "attach",
-        "cards": {
-         "var": "e"
-        },
-        "to": {
-         "var": "b"
-        }
+        "then": [
+         {
+          "op": "choose",
+          "as": "e",
+          "from": {
+           "attachedTo": "this",
+           "basic": true
+          },
+          "min": 1,
+          "max": 1,
+          "label": "Pilih 1 Energi Dasar untuk dipindahkan"
+         },
+         {
+          "op": "choose",
+          "as": "b",
+          "from": {
+           "pokemon": "myBench"
+          },
+          "min": 1,
+          "max": 1,
+          "label": "Pindahkan ke Pokémon Bangku mana?"
+         },
+         {
+          "op": "attach",
+          "cards": {
+           "var": "e"
+          },
+          "to": {
+           "var": "b"
+          }
+         }
+        ]
        }
       ]
      }
@@ -8521,7 +8527,7 @@
     "l3": [],
     "rendered": [
      "Attack 1: Choose up to 1 Basic Energy from your hand. Attach the chosen Basic Energy to this Pokémon.",
-     "Attack 2: This attack does 100 damage. Choose 1 Basic Energy attached to this Pokémon. Choose 1 of your Benched Pokémon. Attach the chosen Basic Energy to the chosen Benched Pokémon."
+     "Attack 2: This attack does 100 damage. If there is at least 1 of your Benched Pokémon: Choose 1 Basic Energy attached to this Pokémon. Choose 1 of your Benched Pokémon. Attach the chosen Basic Energy to the chosen Benched Pokémon."
     ]
    }
   },
@@ -9110,7 +9116,7 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -9190,7 +9196,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -9338,7 +9344,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {

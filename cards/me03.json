@@ -72,7 +72,7 @@
      "Attack 1: This attack does 10 damage. During your opponent's next turn, the Defending Pokémon can't retreat."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me03-002",
@@ -147,7 +147,7 @@
      "Attack 1: This attack does 50 damage. Your opponent's Active Pokémon is now Poisoned. During your opponent's next turn, the Defending Pokémon can't retreat."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me03-003",
@@ -249,7 +249,7 @@
      "Attack 1: Choose up to 1 Grass Pokémon among your Benched Pokémon. Choose up to 1 Energy from your deck. Attach the chosen Energy to the chosen Grass Pokémon. Shuffle your deck."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me03-004",
@@ -315,7 +315,7 @@
      "Attack 1: This attack does 30 damage. This Pokémon also does 10 damage to itself."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me03-005",
@@ -574,7 +574,7 @@
      "Attack 1: Flip a coin. If heads: During your opponent's next turn, prevent all damage and effects of attacks done to this Pokémon."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me03-009",
@@ -681,7 +681,7 @@
      "Attack 1: This attack does 60 + 60 if a Stadium is in play, otherwise 0 damage."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me03-010",
@@ -771,7 +771,7 @@
      "Attack 1: Choose up to 1 Pokémon from your deck. Put the chosen Pokémon into your hand (reveal them). Shuffle your deck."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me03-011",
@@ -861,7 +861,7 @@
      "Attack 2: Discard all Energy from this Pokémon. Choose 1 of your opponent's Pokémon. This attack does 90 damage to the chosen Pokémon."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me03-012",
@@ -936,9 +936,9 @@
         "from": {
          "attachedTo": "oppActive"
         },
-        "min": 0,
+        "min": 1,
         "max": 1,
-        "label": "Buang 1 Energi dari Pokémon Aktif lawan"
+        "label": "Buang 1 Energi dari Pokémon Arena lawan"
        },
        {
         "op": "move",
@@ -967,10 +967,10 @@
     "l3": [],
     "rendered": [
      "Ability Sniper's Eye:",
-     "Attack 1: While the Sniper's Eye Ability works, this attack costs N fewer {Colorless} Energy, where N is 9 if your opponent has exactly 4 other cards in hand, otherwise 0. This attack does 240 damage. Choose up to 1 Energy attached to your opponent's Active Pokémon. Discard the chosen Energy."
+     "Attack 1: While the Sniper's Eye Ability works, this attack costs N fewer {Colorless} Energy, where N is 9 if your opponent has exactly 4 other cards in hand, otherwise 0. This attack does 240 damage. Choose 1 Energy attached to your opponent's Active Pokémon. Discard the chosen Energy."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me03-013",
@@ -1119,7 +1119,7 @@
      "Ability Sky Hunt: Once during your turn, you may use this Ability. Flip a coin. If heads: Choose 1 at random cards from your opponent's hand. Discard the randomly chosen cards."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me03-015",
@@ -1288,7 +1288,7 @@
      "Attack 2: This attack does 100 damage. Your opponent's Active Pokémon is now Burned. Your opponent's Active Pokémon is now Poisoned. If you have at least 1 Benched Pokémon: Choose 1 of your Benched Pokémon. Switch your Active Pokémon with the chosen Benched Pokémon."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me03-017",
@@ -1402,7 +1402,7 @@
      "Attack 1: Flip a coin. This attack does 80 + 80 if heads, otherwise 0 damage."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me03-018",
@@ -1564,7 +1564,7 @@
      "Ability Wash Out: As often as you like during your turn, you may use this Ability. Only if there is at least 1 Pokémon with Water Energy attached among your Benched Pokémon. Choose 1 Pokémon with Water Energy attached among your Benched Pokémon. Choose 1 Water Energy attached to the chosen Pokémon with Water Energy attached. Take every one of your Active Pokémon. Attach the chosen Water Energy to your Active Pokémon."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me03-020",
@@ -1703,7 +1703,7 @@
      "Attack 2: This attack does 210 damage. This attack's damage isn't affected by any effects on your opponent's Active Pokémon. This attack's damage isn't affected by Weakness or Resistance."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me03-022",
@@ -1807,7 +1807,7 @@
      "Attack 1: This attack does 30 × the number of Water Energy attached to this Pokémon damage. If you have at least 1 Benched Pokémon: Choose 1 of your Benched Pokémon. Switch your Active Pokémon with the chosen Benched Pokémon."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me03-023",
@@ -1875,7 +1875,7 @@
      "Attack 1: This attack does 50 damage. Your opponent's Active Pokémon is now Asleep."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me03-024",
@@ -1971,7 +1971,7 @@
      "Attack 1: This attack does 150 damage. During your opponent's next turn, the Defending Pokémon can't attack."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me03-025",
@@ -2057,7 +2057,7 @@
      "Attack 2: Flip the number of Water Energy attached to this Pokémon coins. This attack does 90 × the number of heads damage."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me03-026",
@@ -2130,7 +2130,7 @@
      "Attack 1: Flip 2 coins. This attack does 10 × the number of heads damage."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me03-027",
@@ -2177,7 +2177,7 @@
    },
    "source": "llm",
    "verdict": "full",
-   "status": "verified",
+   "status": "reviewed",
    "verify": {
     "l0": [],
     "l1": [],
@@ -2313,7 +2313,7 @@
      "Attack 2: This attack does 200 damage. Choose 2 Energy attached to this Pokémon. Discard the chosen Energy."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me03-029",
@@ -2377,7 +2377,7 @@
         "max": {
          "countEnergy": "oppAll"
         },
-        "label": "Pilih Energi Petir Dasar dari tumpukan buangan"
+        "label": "Pilih Energi Listrik Dasar dari Trash"
        },
        {
         "op": "forEach",
@@ -2397,7 +2397,10 @@
           },
           "min": 1,
           "max": 1,
-          "label": "Pasang ke Pokémon Petir yang mana?"
+          "label": "Pasang ke Pokémon Listrik yang mana?",
+          "about": {
+           "var": "card"
+          }
          },
          {
           "op": "attach",
@@ -2452,7 +2455,7 @@
      "Attack 2: This attack does 30 damage. Flip a coin. If heads: Your opponent's Active Pokémon is now Paralyzed."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me03-030",
@@ -2533,7 +2536,7 @@
      "Attack 1: Choose 1 of your opponent's Benched Pokémon. Switch the chosen Benched Pokémon with your opponent's Active Pokémon."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me03-031",
@@ -2647,7 +2650,7 @@
      "Attack 1: Choose up to 4 Energy from your hand. Discard the chosen Energy. This attack does 120 + 40 × the number of the chosen Energy damage."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me03-032",
@@ -2736,7 +2739,7 @@
      "Attack 1: Choose up to 2 Energy from your hand. Discard the chosen Energy. This attack does 60 × the number of the chosen Energy damage."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me03-033",
@@ -2810,7 +2813,7 @@
      "Attack 1: Heal 20 damage from this Pokémon."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me03-034",
@@ -2907,7 +2910,7 @@
      "Attack 2: This attack does 30 + 30 × the number of Energy attached to your opponent's Active Pokémon damage."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me03-035",
@@ -2964,7 +2967,7 @@
         },
         "min": 1,
         "max": 1,
-        "label": "Sembuhkan Pokémon yang mana?"
+        "label": "Pulihkan Pokémon yang mana?"
        },
        {
         "op": "heal",
@@ -3095,7 +3098,7 @@
      "Attack 1: This attack does 50 damage. Heal 30 damage from this Pokémon."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me03-037",
@@ -3223,7 +3226,7 @@
      "Attack 2: This attack does 260 damage. Choose 3 Energy attached to this Pokémon. Discard the chosen Energy."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me03-039",
@@ -3302,7 +3305,7 @@
      "Attack 1: This attack does 10 damage. During your opponent's next turn, if the Defending Pokémon tries to attack, your opponent flips a coin. If tails, that attack doesn't happen."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me03-040",
@@ -3364,7 +3367,7 @@
      "Attack 1: This attack does 80 damage. If you played Tarragon from your hand during this turn: Discard cards from the top 3 cards of your opponent's deck."
     ]
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -3492,7 +3495,7 @@
      "Attack 2: This attack does 120 damage. Choose 1 Energy attached to this Pokémon. Put the chosen Energy into your hand."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me03-042",
@@ -3561,7 +3564,7 @@
      "Attack 1: Draw 2 cards."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me03-043",
@@ -3632,7 +3635,7 @@
         },
         "min": 1,
         "max": 1,
-        "label": "Pilih 1 Energi Bertarung Dasar dari tanganmu"
+        "label": "Pilih 1 Energi Petarung Dasar dari tanganmu"
        },
        {
         "op": "choose",
@@ -3645,7 +3648,7 @@
         },
         "min": 1,
         "max": 1,
-        "label": "Pasang ke Pokémon Bertarung yang mana?"
+        "label": "Pasang ke Pokémon Petarung yang mana?"
        },
        {
         "op": "attach",
@@ -3673,7 +3676,7 @@
      "Ability Stone Arms: Once during your turn, you may use this Ability. Only if there is at least 1 Basic Fighting Energy from your hand. Choose 1 Basic Fighting Energy from your hand. Choose 1 Fighting Pokémon among your Pokémon. Attach the chosen Basic Fighting Energy to the chosen Fighting Pokémon."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me03-044",
@@ -3750,7 +3753,7 @@
      "Attack 1: Take every one this Pokémon. This attack does 20 × the number of damage counters on this Pokémon damage."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me03-045",
@@ -3853,7 +3856,7 @@
      "Attack 1: This attack does 160 damage. Flip a coin until you get tails. Discard cards from the top the number of heads cards of your opponent's deck."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me03-046",
@@ -3930,7 +3933,7 @@
      "Attack 1: This attack does 30 + 60 if there is at least 1 Pokémon that has damage counters on it among your Benched Pokémon, otherwise 0 damage."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me03-047",
@@ -4057,7 +4060,7 @@
      "Attack 2: Take every one of your opponent's Pokémon. For each of your opponent's Pokémon: Flip a coin. If heads: This attack does 150 damage to that Pokémon."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me03-048",
@@ -4131,7 +4134,7 @@
      "Attack 1: Flip a coin. If heads: This attack does 30 damage."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me03-049",
@@ -4182,7 +4185,7 @@
         },
         "min": 1,
         "max": 1,
-        "label": "Pilih Pokémon Aktif lawan"
+        "label": "Pilih Pokémon Arena lawan"
        },
        {
         "op": "placeCounters",
@@ -4206,7 +4209,7 @@
      "Attack 1: Choose 1 of your opponent's Active Pokémon. Put 3 damage counters on the chosen Active Pokémon."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me03-050",
@@ -4305,7 +4308,7 @@
      "Attack 1: This attack does 10 + 30 × the number of your opponent's Benched Pokémon damage."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me03-051",
@@ -4372,7 +4375,7 @@
      "Attack 1: This attack does 20 damage. Your opponent's Active Pokémon is now Poisoned."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me03-052",
@@ -4576,7 +4579,7 @@
      "Attack 2: This attack does 210 damage. During your next turn, this Pokémon can't use Dark Strike."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me03-054",
@@ -4701,7 +4704,7 @@
      "Attack 2: This attack does 80 + 80 if there is at least 1 Pokémon ex among your opponent's Active Pokémon, otherwise 0 damage."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me03-055",
@@ -4802,7 +4805,7 @@
      "Attack 1: Take every one Energy attached to this Pokémon. Put Energy attached to this Pokémon into your deck. Shuffle your deck. Choose 1 of your opponent's Pokémon. This attack does 220 damage to the chosen Pokémon."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me03-056",
@@ -4936,7 +4939,7 @@
      "Attack 1: Choose any number of Honedge or Doublade or Aegislash from your hand. This attack does 60 × the number of the chosen Honedge or Doublade or Aegislash damage."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me03-058",
@@ -5022,7 +5025,7 @@
      "Attack 2: This attack does 230 damage. During your next turn, this Pokémon can't attack."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me03-059",
@@ -5091,7 +5094,7 @@
      "Attack 1: This attack does 30 damage. Choose 1 of your opponent's Active Pokémon's attacks. During your opponent's next turn, that Pokémon can't use that attack."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me03-060",
@@ -5157,7 +5160,7 @@
      "Attack 1: This attack does 30 damage. This Pokémon also does 10 damage to itself."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me03-061",
@@ -5250,7 +5253,7 @@
      "Attack 2: This attack does 40 × the number of damage counters on Rattata among your Benched Pokémon damage."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me03-062",
@@ -5410,7 +5413,7 @@
      "Attack 2: This attack does 160 damage. This Pokémon is now Asleep."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me03-064",
@@ -5523,7 +5526,7 @@
      "Attack 1: This attack does 140 damage. This attack also does 30 damage to each of your Benched Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)"
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me03-066",
@@ -5576,7 +5579,7 @@
    },
    "source": "llm",
    "verdict": "full",
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -5737,7 +5740,7 @@
      "Attack 1: Take every one cards from your opponent's hand. Choose the number of cards from your opponent's hand + -5 if your opponent has at least 6 other cards in hand, otherwise 0 at random cards from your opponent's hand. Discard the randomly chosen cards from your opponent's hand."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me03-068",
@@ -5812,7 +5815,7 @@
    },
    "source": "llm",
    "verdict": "full",
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "tool": {
      "holder": {
@@ -5971,7 +5974,7 @@
      "Trainer: Choose up to 1 Basic Energy from your deck. Put the chosen Basic Energy into your hand (reveal them). Shuffle your deck."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me03-073",
@@ -6000,7 +6003,7 @@
          "category": "Energy"
         }
        },
-       "min": 0,
+       "min": 1,
        "max": 1,
        "label": "Pilih 1 kartu Energi dari tangan lawan"
       },
@@ -6023,10 +6026,10 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Trainer: Choose up to 1 Energy from your opponent's hand. Put the chosen Energy on the bottom of your deck."
+     "Trainer: Choose 1 Energy from your opponent's hand. Put the chosen Energy on the bottom of your deck."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me03-074",
@@ -6067,7 +6070,7 @@
      "Trainer: Discard cards from the top 2 cards of your deck."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me03-075",
@@ -6092,12 +6095,13 @@
        "from": {
         "pokemon": "myAll",
         "filter": {
-         "type": "Psychic"
+         "type": "Psychic",
+         "damaged": true
         }
        },
        "min": 1,
        "max": 1,
-       "label": "Pilih Pokémon Psikis untuk disembuhkan"
+       "label": "Pilih Pokémon Psikis untuk dipulihkan"
       },
       {
        "op": "heal",
@@ -6117,10 +6121,10 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Trainer: Choose 1 Psychic Pokémon among your Pokémon. Heal 150 damage from the chosen Psychic Pokémon."
+     "Trainer: Choose 1 Psychic Pokémon that has damage counters on it among your Pokémon. Heal 150 damage from the chosen Psychic Pokémon that has damage counters on it."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me03-076",
@@ -6255,6 +6259,21 @@
    },
    "script": {
     "trainer": {
+     "cond": {
+      "has": {
+       "pokemon": "myActive",
+       "filter": {
+        "anyOf": [
+         {
+          "damaged": true
+         },
+         {
+          "condition": true
+         }
+        ]
+       }
+      }
+     },
      "steps": [
       {
        "op": "select",
@@ -6288,10 +6307,10 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Trainer: Take every one of your Active Pokémon. Heal 20 damage from your Active Pokémon. Your Active Pokémon recovers from a Special Condition."
+     "Trainer: You can play this card only if there is at least 1 Pokémon that has damage counters on it or Pokémon that is affected by a Special Condition among your Active Pokémon. Take every one of your Active Pokémon. Heal 20 damage from your Active Pokémon. Your Active Pokémon recovers from a Special Condition."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me03-079",
@@ -6378,7 +6397,7 @@
      "Trainer: Flip a coin. If heads: Choose up to 1 Pokémon from your deck. Put the chosen Pokémon into your hand (reveal them). Shuffle your deck."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me03-081",
@@ -6465,7 +6484,7 @@
      "Trainer: Flip a coin. If heads and your opponent has at least 1 Benched Pokémon: Choose 1 of your opponent's Benched Pokémon. Switch the chosen Benched Pokémon with your opponent's Active Pokémon."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me03-083",
@@ -6495,7 +6514,7 @@
        },
        "min": 1,
        "max": 1,
-       "label": "Pilih Pokémon untuk disembuhkan"
+       "label": "Pilih Pokémon untuk dipulihkan"
       },
       {
        "op": "heal",
@@ -6518,7 +6537,7 @@
      "Trainer: Choose 1 Pokémon that has damage counters on it among your Pokémon. Heal 30 damage from the chosen Pokémon that has damage counters on it."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me03-084",
@@ -6627,9 +6646,9 @@
          ]
         }
        },
-       "min": 0,
+       "min": 1,
        "max": 4,
-       "label": "Pilih hingga 4 Pokémon Bertarung / Energi Bertarung Dasar"
+       "label": "Pilih hingga 4 Pokémon Petarung / Energi Petarung Dasar"
       },
       {
        "op": "move",
@@ -6646,13 +6665,15 @@
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [],
+    "l2": [
+     "Supporter text could not run on the smoke board: Tarragon belum bisa dipakai sekarang"
+    ],
     "l3": [],
     "rendered": [
-     "Trainer: Choose up to 4 Fighting Pokémon or Basic Fighting Energy from your discard pile. Put the chosen Fighting Pokémon or Basic Fighting Energy into your hand."
+     "Trainer: Choose 1 to 4 Fighting Pokémon or Basic Fighting Energy from your discard pile. Put the chosen Fighting Pokémon or Basic Fighting Energy into your hand."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "me03-086",
@@ -6708,7 +6729,7 @@
    },
    "source": "llm",
    "verdict": "full",
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "energy": {
      "holder": {

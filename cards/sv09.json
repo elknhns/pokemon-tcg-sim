@@ -79,7 +79,7 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -145,7 +145,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -232,7 +232,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -310,7 +310,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -524,7 +524,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -613,7 +613,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -639,7 +639,7 @@
           "chooser": "opp",
           "min": 1,
           "max": 1,
-          "label": "Pilih Pokémon Bangku untuk menjadi Pokémon Aktif"
+          "label": "Pilih Pokémon Bangku untuk jadi Pokémon Arena"
          },
          {
           "op": "gust",
@@ -871,7 +871,7 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -955,7 +955,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -1082,7 +1082,7 @@
           },
           "min": 1,
           "max": 1,
-          "label": "Buang 1 Energi dari Pokémon Aktif lawan"
+          "label": "Buang 1 Energi dari Pokémon Arena lawan"
          },
          {
           "op": "move",
@@ -1221,7 +1221,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -1296,7 +1296,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -1396,7 +1396,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "abilities": [
      {
@@ -1541,7 +1541,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -1630,7 +1630,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "abilities": [
      {
@@ -1857,7 +1857,7 @@
         },
         "min": 1,
         "max": 1,
-        "label": "Pilih 1 Energi Dasar dari tumpukan buangan"
+        "label": "Pilih 1 Energi Dasar dari Trash"
        },
        {
         "op": "choose",
@@ -2053,7 +2053,7 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -2345,7 +2345,7 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "abilities": [
      {
@@ -2476,7 +2476,7 @@
     ],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -2564,7 +2564,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -2650,7 +2650,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -2672,7 +2672,7 @@
         "then": [
          {
           "op": "confirm",
-          "label": "Taruh 1 Energi dari Pokémon Aktif lawan ke tangannya?"
+          "label": "Taruh 1 Energi dari Pokémon Arena lawan ke tangannya?"
          },
          {
           "op": "choose",
@@ -2806,7 +2806,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -2882,7 +2882,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -3083,7 +3083,7 @@
     "resistances": [],
     "retreat": 4
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -3534,7 +3534,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -3622,7 +3622,7 @@
     "resistances": [],
     "retreat": 0
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -3702,7 +3702,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -3989,7 +3989,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "abilities": [
      {
@@ -4032,7 +4032,7 @@
         },
         "min": 1,
         "max": 1,
-        "label": "Pilih 1 Energi {L} Dasar dari tanganmu"
+        "label": "Pilih 1 Energi Listrik Dasar dari tanganmu"
        },
        {
         "op": "choose",
@@ -4045,7 +4045,7 @@
         },
         "min": 1,
         "max": 1,
-        "label": "Pasang ke Pokémon Iono yang mana?"
+        "label": "Pasang ke Pokémon Mistika yang mana?"
        },
        {
         "op": "attach",
@@ -4133,7 +4133,7 @@
     ],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -4224,7 +4224,7 @@
     ],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "abilities": [
      {
@@ -4247,7 +4247,7 @@
         },
         "min": 1,
         "max": 1,
-        "label": "Buang 1 Energi Petir Dasar"
+        "label": "Buang 1 Energi Listrik Dasar"
        },
        {
         "op": "if",
@@ -4469,7 +4469,7 @@
     ],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -4925,7 +4925,7 @@
     ],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -5095,7 +5095,7 @@
     "resistances": [],
     "retreat": 0
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -5262,7 +5262,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -5282,7 +5282,7 @@
         "max": {
          "benchSpace": "self"
         },
-        "label": "Pilih Pokémon Dasar Lillie's"
+        "label": "Pilih Pokémon Dasar Lillie"
        },
        {
         "op": "move",
@@ -5791,7 +5791,7 @@
         },
         "min": 1,
         "max": 1,
-        "label": "Sembuhkan Pokémon yang mana?"
+        "label": "Pulihkan Pokémon yang mana?"
        },
        {
         "op": "heal",
@@ -5904,7 +5904,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -6046,7 +6046,7 @@
     "resistances": [],
     "retreat": 4
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "abilities": [
      {
@@ -6156,7 +6156,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -6184,7 +6184,7 @@
           },
           "min": 1,
           "max": 1,
-          "label": "Buang 1 Energi dari Pokémon Aktif lawan"
+          "label": "Buang 1 Energi dari Pokémon Arena lawan"
          },
          {
           "op": "move",
@@ -6249,7 +6249,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -6323,7 +6323,7 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -6412,7 +6412,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "1": {
@@ -6494,7 +6494,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -6578,7 +6578,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "abilities": [
      {
@@ -6598,7 +6598,7 @@
         },
         "min": 0,
         "max": 2,
-        "label": "Pilih hingga 2 Spiky Energy"
+        "label": "Pilih hingga 2 Energi Duri"
        },
        {
         "op": "attach",
@@ -6697,7 +6697,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -6790,7 +6790,7 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -7002,7 +7002,7 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -7018,11 +7018,13 @@
         "from": {
          "attachedTo": "oppActive"
         },
-        "min": 0,
+        "min": {
+         "heads": "f"
+        },
         "max": {
          "heads": "f"
         },
-        "label": "Buang Energi dari Pokémon Aktif lawan"
+        "label": "Buang Energi dari Pokémon Arena lawan"
        },
        {
         "op": "move",
@@ -7043,7 +7045,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: Flip 2 coins. Choose up to (the number of heads) Energy attached to your opponent's Active Pokémon. Discard the chosen Energy."
+     "Attack 1: Flip 2 coins. Choose the number of heads Energy attached to your opponent's Active Pokémon. Discard the chosen Energy."
     ]
    }
   },
@@ -7138,7 +7140,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -7225,7 +7227,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -7413,7 +7415,7 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "abilities": [
      {
@@ -7497,7 +7499,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -7742,7 +7744,7 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -7968,7 +7970,7 @@
     ],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "1": {
@@ -8041,7 +8043,7 @@
     ],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -8128,7 +8130,7 @@
     ],
     "retreat": 3
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -8209,7 +8211,7 @@
     ],
     "retreat": 3
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "1": {
@@ -8374,7 +8376,7 @@
     ],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -8475,7 +8477,7 @@
     ],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -8686,7 +8688,7 @@
     ],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -8784,7 +8786,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "1": {
@@ -8856,7 +8858,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -8935,7 +8937,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -9027,7 +9029,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -9045,7 +9047,7 @@
           "basicEnergy": "Fire"
          }
         },
-        "min": 0,
+        "min": 1,
         "max": 1,
         "label": "Pilih 1 Energi Api Dasar"
        },
@@ -9083,7 +9085,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 20 damage. Choose up to 1 Basic Fire Energy from your discard pile. Choose 1 Dragon Pokémon among your Pokémon. Attach the chosen Basic Fire Energy to the chosen Dragon Pokémon."
+     "Attack 1: This attack does 20 damage. Choose 1 Basic Fire Energy from your discard pile. Choose 1 Dragon Pokémon among your Pokémon. Attach the chosen Basic Fire Energy to the chosen Dragon Pokémon."
     ]
    }
   },
@@ -9129,7 +9131,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -9212,7 +9214,7 @@
     "resistances": [],
     "retreat": 4
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -9661,7 +9663,7 @@
     ],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -9927,7 +9929,7 @@
     ],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -10006,7 +10008,7 @@
     ],
     "retreat": 0
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -10095,7 +10097,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -10369,7 +10371,7 @@
     ],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -10533,7 +10535,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "abilities": [
      {
@@ -10699,7 +10701,7 @@
     ],
     "retreat": 1
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -11153,7 +11155,7 @@
     "aceSpec": false,
     "effect": "Search your deck for up to 2 Basic Hop's Pokémon and put them onto your Bench. Then, shuffle your deck."
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -11179,7 +11181,7 @@
          }
         ]
        },
-       "label": "Pilih hingga 2 Pokémon Dasar Hop's"
+       "label": "Pilih hingga 2 Pokémon Dasar Hop"
       },
       {
        "op": "move",
@@ -11218,7 +11220,7 @@
     "aceSpec": false,
     "effect": "Attacks used by the Hop's Pokémon this card is attached to cost {C} less and do 30 more damage to your opponent's Active Pokémon (before applying Weakness and Resistance)."
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -11279,7 +11281,7 @@
     "aceSpec": false,
     "effect": "Once during each player's turn, that player may put up to 2 Basic {L} Energy cards from their discard pile into their hand."
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "stadium": {
      "activated": {
@@ -11301,9 +11303,9 @@
           "basicEnergy": "Lightning"
          }
         },
-        "min": 0,
+        "min": 1,
         "max": 2,
-        "label": "Pilih hingga 2 Energi Petir Dasar"
+        "label": "Pilih hingga 2 Energi Listrik Dasar"
        },
        {
         "op": "move",
@@ -11324,7 +11326,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Stadium: Once during each player's turn, that player may use this card if there is at least 1 Basic Lightning Energy from your discard pile: Choose up to 2 Basic Lightning Energy from your discard pile. Put the chosen Basic Lightning Energy into your hand."
+     "Stadium: Once during each player's turn, that player may use this card if there is at least 1 Basic Lightning Energy from your discard pile: Choose 1 to 2 Basic Lightning Energy from your discard pile. Put the chosen Basic Lightning Energy into your hand."
     ]
    }
   },
@@ -11441,7 +11443,7 @@
        },
        "min": 1,
        "max": 1,
-       "label": "Pilih Pokémon N's di Bangku"
+       "label": "Pilih Pokémon N di Bangku"
       },
       {
        "op": "choose",
@@ -11454,7 +11456,7 @@
        },
        "min": 1,
        "max": 1,
-       "label": "Pilih 1 Energi Dasar dari tumpukan buangan"
+       "label": "Pilih 1 Energi Dasar dari Trash"
       },
       {
        "op": "attach",
@@ -11494,7 +11496,7 @@
     "aceSpec": false,
     "effect": "Attacks used by Hop's Pokémon (both yours and your opponent's) do 30 more damage to the opponent's Active Pokémon (before applying Weakness and Resistance)."
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -11558,7 +11560,7 @@
     "aceSpec": false,
     "effect": "Discard a Pokémon Tool and a Special Energy from 1 of your opponent's Pokémon."
    },
-   "status": "verified",
+   "status": "reviewed",
    "verdict": "full",
    "source": "llm",
    "script": {
@@ -11568,7 +11570,17 @@
        "op": "choose",
        "as": "p",
        "from": {
-        "pokemon": "oppAll"
+        "pokemon": "oppAll",
+        "filter": {
+         "anyOf": [
+          {
+           "hasTool": true
+          },
+          {
+           "specialEnergy": true
+          }
+         ]
+        }
        },
        "min": 1,
        "max": 1,
@@ -11583,9 +11595,9 @@
         },
         "tools": true
        },
-       "min": 0,
+       "min": 1,
        "max": 1,
-       "label": "Pilih 1 Pokémon Tool untuk dibuang"
+       "label": "Pilih 1 Alat Pokémon untuk dibuang"
       },
       {
        "op": "move",
@@ -11603,7 +11615,7 @@
         },
         "special": true
        },
-       "min": 0,
+       "min": 1,
        "max": 1,
        "label": "Pilih 1 Energi Spesial untuk dibuang"
       },
@@ -11620,10 +11632,12 @@
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [],
+    "l2": [
+     "Supporter text could not run on the smoke board: Ruffian belum bisa dipakai sekarang"
+    ],
     "l3": [],
     "rendered": [
-     "Trainer: Choose 1 of your opponent's Pokémon. Choose up to 1 Pokémon Tool attached to the chosen Pokémon. Discard the chosen Pokémon Tool. Choose up to 1 Special Energy attached to the chosen Pokémon. Discard the chosen Special Energy."
+     "Trainer: Choose 1 Pokémon that has a Pokémon Tool attached or Pokémon that has any Special Energy attached among your opponent's Pokémon. Choose 1 Pokémon Tool attached to the chosen Pokémon that has a Pokémon Tool attached or Pokémon that has any Special Energy attached. Discard the chosen Pokémon Tool. Choose 1 Special Energy attached to the chosen Pokémon that has a Pokémon Tool attached or Pokémon that has any Special Energy attached. Discard the chosen Special Energy."
     ]
    }
   },
@@ -11641,7 +11655,7 @@
     "aceSpec": false,
     "effect": "Heal 60 damage from 1 of your Pokémon. If you healed any damage in this way, discard an Energy from that Pokémon."
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "trainer": {
      "steps": [
@@ -11656,7 +11670,7 @@
        },
        "min": 1,
        "max": 1,
-       "label": "Sembuhkan Pokémon-mu yang mana?"
+       "label": "Pulihkan Pokémon-mu yang mana?"
       },
       {
        "op": "heal",

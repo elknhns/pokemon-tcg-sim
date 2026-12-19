@@ -6,9 +6,9 @@
  * an effect can pause across requests (or a server restart) mid-resolution.
  */
 
-import { card, isPokemon, printedDamage } from "../catalog";
+import { card, isEnergy, isPokemon, printedDamage } from "../catalog";
 import { attackAgain, canPayCost, dealAttackDamage, finishTurn, previewSteps, resolveKnockOuts, takeMorePrizes } from "../combat";
-import { fireTriggers, movedIn } from "./triggers";
+import { energyFromHand, fireTriggers, movedIn } from "./triggers";
 import { assert, draw, findInPlay, inPlay, leaveActiveEffects, newInPlay, pushPrompt, removeFromHand, topCard, type Ctx } from "../core";
 import { flipCoin, shuffle } from "../rng";
 import {
@@ -361,10 +361,21 @@ function shuffleDeck(ctx: Ctx, p: PlayerId): void {
 }
 
 function attachCards(ctx: Ctx, uids: string[], target: InPlay): void {
+  const s = ctx.s;
   for (const uid of uids) {
-    detach(ctx.s, uid);
+    const owner = s.cards[uid].owner;
+    if (!isEnergy(card(s.cards[uid].key))) {
+      // A Pokémon Tool found by an effect (Farfetch'd): one per Pokémon.
+      if (target.tool) continue;
+      detach(s, uid);
+      target.tool = uid;
+      ctx.ev.push({ t: "attachTool", player: owner, card: uid, target: target.id });
+      continue;
+    }
+    const from = detach(s, uid);
     target.energy.push(uid);
-    ctx.ev.push({ t: "attach", player: ctx.s.cards[uid].owner, card: uid, target: target.id });
+    ctx.ev.push({ t: "attach", player: owner, card: uid, target: target.id });
+    if (from === "hand") energyFromHand(ctx, owner, uid, target);
   }
 }
 

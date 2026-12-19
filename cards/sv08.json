@@ -43,7 +43,7 @@
    },
    "source": "llm",
    "verdict": "full",
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -148,7 +148,7 @@
      "Attack 1: This attack does 10 damage. Heal 10 damage from this Pokémon."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-003",
@@ -231,7 +231,7 @@
      "Attack 1: Flip the number of Energy attached to your Active Pokémon + the number of Energy attached to your opponent's Active Pokémon coins. This attack does 60 × the number of heads damage."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-004",
@@ -333,7 +333,7 @@
      "Attack 1: This attack does 120 + 30 × the number of Prize cards your opponent has taken damage."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-005",
@@ -421,7 +421,7 @@
      "Attack 1: Choose up to (the smallest of 1 and the open spaces on your Bench) Basic Pokémon from your deck. Put the chosen Basic Pokémon onto your Bench. Shuffle your deck."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-006",
@@ -502,7 +502,7 @@
      "Attack 1: Choose 1 of your Benched Pokémon. Switch your Active Pokémon with the chosen Benched Pokémon."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-007",
@@ -550,7 +550,7 @@
    },
    "source": "llm",
    "verdict": "full",
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -751,7 +751,7 @@
      "Attack 1: Flip a coin until you get tails. This attack does 60 + 30 × the number of heads damage."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-010",
@@ -851,7 +851,7 @@
      "Attack 2: Discard all Pokémon Tools attached to your opponent's Active Pokémon. This attack does 80 damage."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-011",
@@ -968,7 +968,7 @@
      "Attack 2: You may do this: Take every one Energy attached to this Pokémon. Put Energy attached to this Pokémon into your hand. This attack does 80 + 80 if there is at least 1 of what you chose to do, otherwise 0 damage."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-012",
@@ -1074,7 +1074,7 @@
      "Attack 1: Draw 1 card."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-014",
@@ -1167,7 +1167,7 @@
      "Attack 2: This attack does 40 + 200 if not (your deck has at least 4 cards), otherwise 0 damage."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-015",
@@ -1285,7 +1285,7 @@
      "Attack 2: This attack does 130 damage. Discard cards from the top 3 cards of your deck."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-016",
@@ -1351,7 +1351,7 @@
      "Attack 1: This attack does 30 damage. This Pokémon also does 10 damage to itself."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-017",
@@ -1430,7 +1430,7 @@
      "Attack 1: This attack does 50 damage. Choose 1 of your opponent's Benched Pokémon. This attack also does 30 damage to the chosen Benched Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)"
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-018",
@@ -1516,7 +1516,7 @@
      "Attack 2: This attack does 90 + 90 if there is at least 1 Stage 1 Pokémon among your opponent's Active Pokémon, otherwise 0 damage."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-019",
@@ -1608,7 +1608,7 @@
      "Attack 2: This attack does 100 + 100 if there is at least 1 Tera Pokémon among your Benched Pokémon, otherwise 0 damage."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-020",
@@ -1714,7 +1714,7 @@
      "Attack 2: This attack does 50 damage. Choose 1 of your Benched Pokémon. Take every one Energy attached to this Pokémon. Attach Energy attached to this Pokémon to the chosen Benched Pokémon."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-021",
@@ -1788,7 +1788,7 @@
      "Ability Victory Cheer: For each of your Evolution Fire Pokémon in play: that Pokémon's attacks do 10 more damage to your opponent's Active Pokémon (before applying Weakness and Resistance)."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-022",
@@ -1899,7 +1899,7 @@
      "Attack 1: Flip 2 coins. This attack does 70 × the number of heads damage."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-024",
@@ -2037,7 +2037,7 @@
      "Attack 2: This attack does 150 damage. This Pokémon also does 50 damage to itself."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-026",
@@ -2108,7 +2108,7 @@
         },
         "min": 0,
         "max": 2,
-        "label": "Pilih hingga 2 Energi Dasar dari tumpukan buangan"
+        "label": "Pilih hingga 2 Energi Dasar dari Trash"
        },
        {
         "op": "attach",
@@ -2160,7 +2160,7 @@
      "Attack 2: This attack does 30 damage. Choose 1 Energy attached to this Pokémon. Discard the chosen Energy."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-027",
@@ -2282,7 +2282,7 @@
      "Attack 1: This attack does 130 damage. This attack also does 30 damage to each of your Benched Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)"
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-029",
@@ -2349,7 +2349,7 @@
      "Attack 1: This attack does 20 damage. Your opponent's Active Pokémon is now Burned."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-030",
@@ -2429,7 +2429,7 @@
      "Attack 1: Flip a coin. This attack does 30 + 50 × the number of heads damage."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-031",
@@ -2529,7 +2529,7 @@
      "Attack 1: This attack does 60 + 20 × (the number of your Benched Pokémon + the number of your opponent's Benched Pokémon) damage."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-032",
@@ -2653,7 +2653,7 @@
      "Attack 2: This attack does 70 damage. Choose 1 Energy attached to this Pokémon. Discard the chosen Energy."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-034",
@@ -2753,7 +2753,7 @@
      "Attack 2: Take every one Fire Energy attached to this Pokémon. Discard Fire Energy attached to this Pokémon. Choose 1 of your opponent's Benched Pokémon. This attack also does 180 damage to the chosen Benched Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)"
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-035",
@@ -2852,7 +2852,7 @@
      "Attack 2: This attack does 160 damage. During your next turn, this Pokémon can't attack."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-036",
@@ -2963,7 +2963,7 @@
      "Attack 2: This attack does 280 damage. Discard all Energy from this Pokémon."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-037",
@@ -3068,7 +3068,7 @@
      "Attack 1: Take every one this Pokémon. This attack does 10 + 70 × the number of damage counters on this Pokémon damage."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-038",
@@ -3187,7 +3187,7 @@
         "then": [
          {
           "op": "confirm",
-          "label": "Taruh 2 Energi dari Pokémon Aktif lawan ke tangan mereka?"
+          "label": "Taruh 2 Energi dari Pokémon Arena lawan ke tangan mereka?"
          },
          {
           "op": "choose",
@@ -3224,7 +3224,7 @@
      "Attack 1: This attack does 30 damage. If there is at least 1 Stage 2 Pokémon among your opponent's Active Pokémon: You may do the following. Choose 2 Energy attached to your opponent's Active Pokémon. Put the chosen Energy into your hand."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-040",
@@ -3308,7 +3308,7 @@
      "Attack 2: Choose 1 of your opponent's Pokémon. This attack does 50 damage to the chosen Pokémon."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-041",
@@ -3381,7 +3381,7 @@
      "Attack 1: Choose 1 of your Benched Pokémon. Switch your Active Pokémon with the chosen Benched Pokémon."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-042",
@@ -3479,7 +3479,7 @@
      "Attack 1: This attack does 160 damage. Your opponent's Active Pokémon is now Asleep."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-043",
@@ -3545,7 +3545,7 @@
      "Attack 1: This attack does 10 damage. Your opponent's Active Pokémon is now Asleep."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-044",
@@ -3686,7 +3686,7 @@
      "Attack 2: This attack does 170 damage. This Pokémon also does 50 damage to itself."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-046",
@@ -3841,7 +3841,7 @@
      "Attack 2: This attack does 30 damage. Flip a coin. If heads: Your opponent's Active Pokémon is now Paralyzed."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-048",
@@ -3948,7 +3948,7 @@
      "Attack 2: This attack does 250 damage. This Pokémon also does 30 damage to itself."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-049",
@@ -4041,7 +4041,7 @@
      "Attack 1: This attack does 50 damage. During your opponent's next turn, the Defending Pokémon can't retreat."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-050",
@@ -4118,7 +4118,7 @@
      "Attack 1: Flip a coin. This attack does 10 + 20 if heads, otherwise 0 damage."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-051",
@@ -4219,7 +4219,7 @@
         },
         "min": 1,
         "max": 1,
-        "label": "Taruh 1 kartu dari tanganmu di bawah dek"
+        "label": "Taruh 1 kartu dari tanganmu di bawah deck"
        },
        {
         "op": "move",
@@ -4247,7 +4247,7 @@
      "Ability Up-Tempo: Once during your turn, you may use this Ability. Only if you have at least 1 other cards in hand. Choose 1 cards from your hand. Put the chosen cards on the bottom of your deck. Draw cards until you have 5 cards in hand."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-053",
@@ -4314,7 +4314,7 @@
      "Attack 1: This attack does 20 damage. Heal 20 damage from this Pokémon."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-054",
@@ -4386,7 +4386,7 @@
      "Ability Solid Body: This Pokémon takes 30 less damage from attacks (after applying Weakness and Resistance)."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-055",
@@ -4464,7 +4464,7 @@
      "Attack 1: This attack does 200 + -50 × the number of Energy in your opponent's Active Pokémon's Retreat Cost damage."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-056",
@@ -4612,7 +4612,7 @@
      "Attack 1: This attack does 300 damage. Choose 3 Energy attached to this Pokémon. Discard the chosen Energy."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-058",
@@ -4799,7 +4799,7 @@
      "Attack 2: This attack does 180 damage. During your next turn, this Pokémon can't use Zap Cannon."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-061",
@@ -4850,6 +4850,17 @@
      "0": {
       "steps": [
        {
+        "op": "choose",
+        "as": "seen",
+        "from": {
+         "zone": "hand",
+         "who": "opp"
+        },
+        "min": 0,
+        "max": 0,
+        "label": "Tangan lawan"
+       },
+       {
         "op": "move",
         "cards": {
          "zone": "hand",
@@ -4896,11 +4907,11 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: Discard Item or Pokémon Tool from your opponent's hand.",
+     "Attack 1: Look at cards from your opponent's hand. Discard Item or Pokémon Tool from your opponent's hand.",
      "Attack 2: This attack does 20 × the number of Energy attached to your opponent's Active Pokémon damage."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-062",
@@ -4969,7 +4980,7 @@
      "Attack 1: Draw 1 card."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-063",
@@ -5085,9 +5096,9 @@
           "from": {
            "attachedTo": "oppActive"
           },
-          "min": 0,
+          "min": 1,
           "max": 1,
-          "label": "Buang 1 Energi dari Pokémon Aktif lawan"
+          "label": "Buang 1 Energi dari Pokémon Arena lawan"
          },
          {
           "op": "move",
@@ -5110,10 +5121,10 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 50 damage. Flip a coin. If heads: Your opponent's Active Pokémon is now Paralyzed. Choose up to 1 Energy attached to your opponent's Active Pokémon. Discard the chosen Energy."
+     "Attack 1: This attack does 50 damage. Flip a coin. If heads: Your opponent's Active Pokémon is now Paralyzed. Choose 1 Energy attached to your opponent's Active Pokémon. Discard the chosen Energy."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-065",
@@ -5225,7 +5236,7 @@
      "Attack 2: This attack does 90 + 90 if you have more Prize cards remaining than your opponent, otherwise 0 damage."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-066",
@@ -5307,7 +5318,7 @@
      "Attack 1: Flip a coin. This attack does 10 + 20 if heads, otherwise 0 damage."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-067",
@@ -5391,7 +5402,10 @@
           },
           "min": 1,
           "max": 1,
-          "label": "Pindahkan Energi ini ke Pokémon di Bangku yang mana?"
+          "label": "Pindahkan Energi ini ke Pokémon di Bangku yang mana?",
+          "about": {
+           "var": "c"
+          }
          },
          {
           "op": "attach",
@@ -5419,7 +5433,7 @@
      "Attack 2: This attack does 160 damage. Take every one Energy attached to this Pokémon. For each of Energy attached to this Pokémon: Choose 1 of your Benched Pokémon. Attach that Pokémon to the chosen Benched Pokémon."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-068",
@@ -5511,7 +5525,7 @@
           },
           "min": 0,
           "max": 2,
-          "label": "Pasang hingga 2 Energi Petir Dasar"
+          "label": "Pasang hingga 2 Energi Listrik Dasar"
          },
          {
           "op": "attach",
@@ -5647,7 +5661,7 @@
      "Attack 1: This attack does 40 damage. During your opponent's next turn, prevent all damage done to all of your Future Pokémon by attacks (until this Pokémon leaves the Active Spot) from your opponent's Pokémon ex."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-070",
@@ -5753,7 +5767,7 @@
      "Attack 1: This attack does 30 damage. Heal 30 damage from this Pokémon."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-072",
@@ -6187,7 +6201,7 @@
      "Attack 1: Choose 1 of your opponent's Pokémon. This attack does 50 damage to the chosen Pokémon."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-078",
@@ -6272,7 +6286,7 @@
      "Attack 1: Take every one of your opponent's Pokémon. For each of your opponent's Pokémon: Put 2 damage counters on that Pokémon."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-079",
@@ -6339,7 +6353,7 @@
         },
         "min": 0,
         "max": 1,
-        "label": "Pilih 1 Energi {P} Dasar dari tanganmu"
+        "label": "Pilih 1 Energi Psikis Dasar dari tanganmu"
        },
        {
         "op": "if",
@@ -6379,7 +6393,7 @@
         },
         "min": 0,
         "max": 1,
-        "label": "Pilih 1 Energi {P} Dasar dari tanganmu"
+        "label": "Pilih 1 Energi Psikis Dasar dari tanganmu"
        },
        {
         "op": "if",
@@ -6457,7 +6471,7 @@
      "Attack 2: If there is at least 1 Uxie among your Benched Pokémon and there is at least 1 Azelf among your Benched Pokémon: This attack does 160 damage."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-080",
@@ -6503,7 +6517,7 @@
    },
    "source": "llm",
    "verdict": "full",
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -6639,7 +6653,7 @@
      "Attack 2: This attack does 60 damage. Flip a coin. If heads: Your opponent's Active Pokémon is now Paralyzed."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-082",
@@ -6744,7 +6758,7 @@
    },
    "source": "llm",
    "verdict": "full",
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -6894,7 +6908,7 @@
      "Attack 1: Look at cards from your opponent's hand."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-085",
@@ -6979,7 +6993,7 @@
         },
         "min": 1,
         "max": 1,
-        "label": "Buang 1 Chill Teaser Toy dari tanganmu"
+        "label": "Buang 1 Mainan Santai dari tanganmu"
        },
        {
         "op": "move",
@@ -7021,7 +7035,7 @@
      "Ability Beckoning Tail: Once during your turn, you may use this Ability. Only if there is at least 1 Chill Teaser Toy from your hand and there is at least 1 of your opponent's Benched Pokémon. Choose 1 Chill Teaser Toy from your hand. Discard the chosen Chill Teaser Toy. Choose 1 of your opponent's Benched Pokémon. Switch the chosen Benched Pokémon with your opponent's Active Pokémon."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-086",
@@ -7110,7 +7124,7 @@
         },
         "min": 2,
         "max": 2,
-        "label": "Pilih 2 Pokémon Bangku lawan untuk dikocok ke decknya"
+        "label": "Pilih 2 Pokémon Bangku lawan untuk dikocok ke deck-nya"
        },
        {
         "op": "forEach",
@@ -7144,7 +7158,7 @@
      "Attack 2: You can use this attack only if not (1 of your Pokémon used Angelite during your last turn). Choose 2 of your opponent's Benched Pokémon. For each of the chosen Benched Pokémon: Shuffle that Pokémon and all attached cards into its owner's deck."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-087",
@@ -7228,7 +7242,7 @@
      "Attack 1: Choose 1 Trainer from your discard pile. Put the chosen Trainer into your hand."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-088",
@@ -7321,7 +7335,7 @@
      "Attack 2: This attack does 130 damage. During your next turn, this Pokémon can't attack."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-089",
@@ -7438,7 +7452,7 @@
      "Attack 2: This attack does 20 damage. Your opponent's Active Pokémon is now Confused."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-090",
@@ -7601,7 +7615,7 @@
      "Attack 2: Take every one of your opponent's Benched Pokémon. For each of your opponent's Benched Pokémon: Put damage counters on that Pokémon until its remaining HP is 100."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-092",
@@ -7703,7 +7717,7 @@
      "Attack 2: This attack does 90 + 90 if there is at least 1 Pokémon that is Confused among your opponent's Active Pokémon, otherwise 0 damage."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-093",
@@ -7840,7 +7854,7 @@
      "Attack 1: This attack does 10 damage. Flip a coin. If heads: During your opponent's next turn, prevent all damage and effects of attacks done to this Pokémon."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-095",
@@ -7946,7 +7960,7 @@
      "Attack 2: This attack does 60 damage. Heal 30 damage from this Pokémon."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-096",
@@ -8012,7 +8026,7 @@
         },
         "min": 1,
         "max": 1,
-        "label": "Pilih Pokémon Kuno di Bangku-mu"
+        "label": "Pilih Pokémon Purba di Bangku-mu"
        },
        {
         "op": "select",
@@ -8065,7 +8079,7 @@
      "Attack 2: This attack does 70 damage. During your opponent's next turn, attacks used by the Defending Pokémon do 30 less damage (before applying Weakness and Resistance)."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-097",
@@ -8160,7 +8174,7 @@
      "Attack 1: Choose up to 2 Basic Energy from your deck. Put the chosen Basic Energy into your hand (reveal them). Shuffle your deck."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-098",
@@ -8233,7 +8247,7 @@
      "Attack 1: Flip 2 coins. This attack does 10 × the number of heads damage."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-099",
@@ -8307,7 +8321,7 @@
           },
           "min": 1,
           "max": 1,
-          "label": "Buang 1 Energi dari Pokémon Aktif lawan"
+          "label": "Buang 1 Energi dari Pokémon Arena lawan"
          },
          {
           "op": "move",
@@ -8333,7 +8347,7 @@
      "Attack 1: This attack does 30 damage. Flip a coin. If heads: Choose 1 Energy attached to your opponent's Active Pokémon. Discard the chosen Energy."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-100",
@@ -8514,7 +8528,7 @@
      "Attack 2: This attack does 90 damage. If there is at least 1 Basic Pokémon among your opponent's Active Pokémon: During your opponent's next turn, the Defending Pokémon can't attack."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-102",
@@ -8658,7 +8672,7 @@
      "Attack 2: This attack does 120 damage. Choose 2 Energy attached to this Pokémon. Discard the chosen Energy. During your opponent's next turn, this Pokémon takes 100 less damage from attacks (after applying Weakness and Resistance)."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-104",
@@ -8754,7 +8768,7 @@
      "Attack 1: Choose up to (the smallest of 2 and the open spaces on your Bench) Basic Pokémon from your deck. Put the chosen Basic Pokémon onto your Bench. Shuffle your deck."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-105",
@@ -8828,7 +8842,7 @@
      "Attack 1: During your next turn, the Defending Pokémon takes 50 more damage from attacks (after applying Weakness and Resistance)."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-106",
@@ -8973,7 +8987,7 @@
      "Attack 2: Take every one Pokémon ex or Pokémon V among your opponent's Pokémon. For each of Pokémon ex or Pokémon V among your opponent's Pokémon: This attack does 100 damage to that Pokémon. This attack's damage isn't affected by Weakness or Resistance."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-107",
@@ -9021,7 +9035,7 @@
    },
    "source": "llm",
    "verdict": "full",
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "abilities": [
      {
@@ -9127,7 +9141,7 @@
      "Attack 1: Discard cards from the top 1 cards of your opponent's deck."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-109",
@@ -9232,7 +9246,7 @@
      "Attack 2: This attack does 60 + 80 if there is at least 1 Metal Pokémon among your Benched Pokémon, otherwise 0 damage."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-110",
@@ -9298,9 +9312,9 @@
           "category": "Energy"
          }
         },
-        "min": 0,
+        "min": 1,
         "max": 1,
-        "label": "Pilih 1 kartu Energi dari tumpukan buangan"
+        "label": "Pilih 1 kartu Energi dari Trash"
        },
        {
         "op": "attach",
@@ -9330,11 +9344,11 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 30 damage. Choose up to 1 Energy from your discard pile. Attach the chosen Energy to this Pokémon.",
+     "Attack 1: This attack does 30 damage. Choose 1 Energy from your discard pile. Attach the chosen Energy to this Pokémon.",
      "Attack 2: This attack does 130 damage. This attack's damage isn't affected by Resistance."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-111",
@@ -9472,7 +9486,7 @@
      "Attack 1: This attack does 30 damage. This Pokémon also does 10 damage to itself."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-113",
@@ -9553,7 +9567,7 @@
      "Attack 2: If this Pokémon has damage counters on it, this attack costs {Fighting}. This attack does 130 damage."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-114",
@@ -9615,7 +9629,7 @@
      "Attack 1: This attack does 10 damage. This attack's damage isn't affected by Resistance."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-115",
@@ -9696,7 +9710,7 @@
      "Attack 1: This attack does 20 damage. Your opponent's Active Pokémon is now Poisoned. During your opponent's next turn, Energy can't be attached from their hand to the Defending Pokémon."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-116",
@@ -9785,7 +9799,7 @@
      "Attack 1: This attack does 30 + 150 if another of your Ancient Pokémon used an attack during your last turn, otherwise 0 damage."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-117",
@@ -9859,7 +9873,7 @@
      "Attack 1: Discard cards from the top 1 cards of your opponent's deck."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-118",
@@ -9935,7 +9949,7 @@
      "Attack 1: Discard cards from the top 2 cards of your opponent's deck."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-119",
@@ -10073,7 +10087,7 @@
      "Attack 2: This attack does 130 damage. If your opponent has 2 or fewer Benched Pokémon: Take every one of your opponent's Benched Pokémon. This attack also does 130 damage to your opponent's Benched Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.) Otherwise: Choose 2 of your opponent's Benched Pokémon. This attack also does 130 damage to the chosen Benched Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)"
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-120",
@@ -10174,7 +10188,7 @@
         },
         "min": 0,
         "max": 3,
-        "label": "Pilih hingga 3 kartu Energi dari tumpukan buangan lawan"
+        "label": "Pilih hingga 3 kartu Energi dari Trash lawan"
        },
        {
         "op": "forEach",
@@ -10191,7 +10205,10 @@
           },
           "min": 1,
           "max": 1,
-          "label": "Pasangkan Energi ke Pokémon lawan yang mana?"
+          "label": "Pasang Energi ke Pokémon lawan yang mana?",
+          "about": {
+           "var": "c"
+          }
          },
          {
           "op": "attach",
@@ -10235,7 +10252,7 @@
      "Attack 2: This attack does 40 × the number of Energy attached to your opponent's Pokémon damage."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-122",
@@ -10312,7 +10329,7 @@
      "Attack 1: Flip a coin. If heads: This attack does 30 damage."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-123",
@@ -10387,7 +10404,7 @@
      "Attack 1: If you have at least 3 and fewer than 4 other cards in hand: This attack does 120 damage."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-124",
@@ -10462,7 +10479,7 @@
      "Attack 1: This attack does 50 damage. During your opponent's next turn, this Pokémon takes 30 less damage from attacks (after applying Weakness and Resistance)."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-125",
@@ -10548,7 +10565,7 @@
      "Attack 1: Take every one this Pokémon. This attack does 60 + 10 × the number of damage counters on this Pokémon damage."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-126",
@@ -10631,7 +10648,7 @@
      "Attack 1: Flip a coin. This attack does 20 + 20 × the number of heads damage."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-127",
@@ -10720,7 +10737,7 @@
      "Attack 2: Flip 2 coins. This attack does 100 × the number of heads damage."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-128",
@@ -10819,7 +10836,7 @@
      "Attack 1: If you have at least 1 other cards in hand: Choose 1 cards from your hand. Discard the chosen cards. Draw 2 cards."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-129",
@@ -10912,7 +10929,7 @@
      "Attack 2: This attack does 130 damage. Choose 2 Energy attached to this Pokémon. Discard the chosen Energy."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-130",
@@ -10984,7 +11001,7 @@
         },
         "min": 0,
         "max": 1,
-        "label": "Pilih 1 Energi {M} Dasar dari tumpukan buangan"
+        "label": "Pilih 1 Energi Logam Dasar dari Trash"
        },
        {
         "op": "if",
@@ -11027,7 +11044,7 @@
         },
         "min": 0,
         "max": 1,
-        "label": "Pilih 1 Energi {M} Dasar dari tumpukan buangan"
+        "label": "Pilih 1 Energi Logam Dasar dari Trash"
        },
        {
         "op": "if",
@@ -11095,7 +11112,7 @@
      "Attack 1: This attack does 220 damage. During your opponent's next turn, this Pokémon has no Weakness."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-131",
@@ -11180,7 +11197,7 @@
        },
        {
         "op": "confirm",
-        "label": "Kocok Pokémon ini dan semua kartu yang menempel ke dalam dek?"
+        "label": "Kocok Pokémon ini dan semua kartu yang terpasang ke dalam deck?"
        },
        {
         "op": "returnPokemon",
@@ -11203,7 +11220,7 @@
      "Attack 2: This attack does 100 damage. You may do the following. Shuffle this Pokémon and all attached cards into its owner's deck."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-132",
@@ -11294,7 +11311,7 @@
      "Attack 1: This attack does 40 + 80 if your opponent has at least 3 Benched Pokémon, otherwise 0 damage."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-133",
@@ -11480,7 +11497,7 @@
      "Attack 2: Flip a coin. If heads: Take every one Basic Pokémon among your opponent's Active Pokémon. For each of Basic Pokémon among your opponent's Active Pokémon: Knock Out that Pokémon. Otherwise: Choose 1 Basic Pokémon among your opponent's Benched Pokémon. For each of the chosen Basic Pokémon: Knock Out that Pokémon."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-134",
@@ -11555,7 +11572,10 @@
           },
           "min": 1,
           "max": 1,
-          "label": "Pasangkan Energi ke Pokémon yang mana?"
+          "label": "Pasang Energi ke Pokémon yang mana?",
+          "about": {
+           "var": "c"
+          }
          },
          {
           "op": "attach",
@@ -11615,7 +11635,7 @@
      "Attack 2: This attack does 100 damage. Flip a coin. If heads: During your opponent's next turn, prevent all damage done to this Pokémon by attacks."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-135",
@@ -11669,7 +11689,7 @@
         },
         "min": 2,
         "max": 2,
-        "label": "Pilih 2 kartu dari dekmu"
+        "label": "Pilih 2 kartu dari deck-mu"
        },
        {
         "op": "shuffleDeck"
@@ -11714,7 +11734,7 @@
      "Attack 1: Choose 2 cards from your deck. Shuffle your deck. Put the chosen cards on top of your deck. Choose 1 cards from the top 2 cards of your deck. Put the chosen cards on top of your deck."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-136",
@@ -11786,7 +11806,7 @@
      "Attack 1: Take every one Basic Energy attached to this Pokémon. This attack does 40 × the number of Basic Energy attached to this Pokémon damage."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-137",
@@ -11852,7 +11872,7 @@
           },
           "min": 1,
           "max": 1,
-          "label": "Buang 1 Energi dari Pokémon Aktif lawan"
+          "label": "Buang 1 Energi dari Pokémon Arena lawan"
          },
          {
           "op": "move",
@@ -11878,7 +11898,7 @@
      "Attack 1: If there is at least 1 Pokémon ex with Energy attached among your opponent's Active Pokémon: Choose 1 Energy attached to your opponent's Active Pokémon. Discard the chosen Energy."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-138",
@@ -11935,7 +11955,7 @@
         },
         "min": 1,
         "max": 1,
-        "label": "Sembuhkan Pokémon yang mana?"
+        "label": "Pulihkan Pokémon yang mana?"
        },
        {
         "op": "heal",
@@ -11984,7 +12004,7 @@
      "Attack 2: Flip a coin. This attack does 20 + 30 if heads, otherwise 0 damage."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-139",
@@ -12063,7 +12083,7 @@
      "Attack 1: Take every one of your opponent's Active Pokémon. This attack does 20 × the number of damage counters on your opponent's Active Pokémon damage."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-140",
@@ -12152,7 +12172,7 @@
      "Attack 2: This attack does 130 damage. This Pokémon also does 20 damage to itself."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-141",
@@ -12254,7 +12274,7 @@
      "Attack 2: If a Stadium is in play: Discard the Stadium in play. This attack does 230 damage."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-142",
@@ -12357,7 +12377,7 @@
      "Attack 2: Choose up to (the open spaces on your Bench) Pokémon from the top 10 cards of your deck. Put the chosen Pokémon onto your Bench. Shuffle your deck."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-143",
@@ -12589,7 +12609,7 @@
      "Attack 1: Heal 60 damage from this Pokémon. During your next turn, this Pokémon can't retreat."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-146",
@@ -12744,7 +12764,7 @@
      "Attack 1: This attack does 280 damage. Choose 1 Energy attached to this Pokémon. Discard the chosen Energy."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-148",
@@ -12815,7 +12835,7 @@
      "Attack 1: This attack does 10 damage. Your opponent's Active Pokémon is now Confused."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-149",
@@ -12907,7 +12927,7 @@
      "Attack 1: Flip 3 coins. This attack does 10 + 20 if the number of heads is exactly 1, otherwise 50 if the number of heads is exactly 2, otherwise 80 if the number of heads is exactly 3, otherwise 0 damage."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-150",
@@ -13002,7 +13022,7 @@
      "Attack 1: Choose 1 of your opponent's Pokémon. This attack does 30 damage to the chosen Pokémon."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-151",
@@ -13108,7 +13128,7 @@
      "Attack 2: This attack does 150 damage. Choose 2 Energy attached to this Pokémon. Discard the chosen Energy."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-152",
@@ -13254,7 +13274,7 @@
      "Attack 1: If there is at least 1 of your opponent's Benched Pokémon: Choose 1 of your opponent's Benched Pokémon. Switch the chosen Benched Pokémon with your opponent's Active Pokémon. This attack does 40 damage."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-154",
@@ -13329,7 +13349,7 @@
      "Attack 2: This attack does 40 damage. This Pokémon also does 10 damage to itself."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-155",
@@ -13420,7 +13440,7 @@
      "Attack 1: Choose up to 4 Energy from your deck. Put the chosen Energy into your hand (reveal them). Shuffle your deck."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-156",
@@ -13469,7 +13489,7 @@
    },
    "source": "llm",
    "verdict": "full",
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -13572,7 +13592,7 @@
      "Attack 1: Flip a coin. This attack does 10 + 10 if heads, otherwise 0 damage."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-158",
@@ -13692,7 +13712,7 @@
      "Attack 2: Flip 4 coins. This attack does 30 × the number of heads damage."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-159",
@@ -13813,7 +13833,7 @@
      "Attack 2: This attack does 180 damage. You may do the following. Draw 5 cards."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-160",
@@ -13974,7 +13994,7 @@
    },
    "source": "llm",
    "verdict": "full",
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -14071,7 +14091,7 @@
    },
    "source": "llm",
    "verdict": "full",
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "tool": {
      "triggers": [
@@ -14129,7 +14149,7 @@
    },
    "source": "llm",
    "verdict": "full",
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "tool": {
      "modifiers": [
@@ -14234,7 +14254,7 @@
      "Trainer: You can play this card only if you went second and it is your first turn. Choose up to 1 Supporter from your deck. Put the chosen Supporter into your hand (reveal them). Shuffle your deck."
     ]
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "trainer": {
      "cond": {
@@ -14303,7 +14323,7 @@
      "Trainer: You can play this card only if you went second and it is your first turn. Choose 1 Pokémon with Energy attached among your opponent's Pokémon. Choose 1 Energy attached to the chosen Pokémon with Energy attached. Put the chosen Energy into your hand."
     ]
    },
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "trainer": {
      "cond": {
@@ -14340,7 +14360,7 @@
        },
        "min": 1,
        "max": 1,
-       "label": "Pilih 1 Energi yang menempel"
+       "label": "Pilih 1 Energi yang terpasang"
       },
       {
        "op": "move",
@@ -14370,6 +14390,15 @@
    },
    "script": {
     "trainer": {
+     "cond": {
+      "has": {
+       "pokemon": "myAll",
+       "filter": {
+        "type": "Lightning",
+        "damaged": true
+       }
+      }
+     },
      "steps": [
       {
        "op": "select",
@@ -14405,13 +14434,15 @@
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [],
+    "l2": [
+     "Supporter text could not run on the smoke board: Clemont's Quick Wit belum bisa dipakai sekarang"
+    ],
     "l3": [],
     "rendered": [
-     "Trainer: Take every one Lightning Pokémon among your Pokémon. For each of Lightning Pokémon among your Pokémon: Heal 60 damage from that Pokémon."
+     "Trainer: You can play this card only if there is at least 1 Lightning Pokémon that has damage counters on it among your Pokémon. Take every one Lightning Pokémon among your Pokémon. For each of Lightning Pokémon among your Pokémon: Heal 60 damage from that Pokémon."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-168",
@@ -14429,7 +14460,7 @@
    },
    "source": "llm",
    "verdict": "full",
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "tool": {
      "modifiers": [
@@ -14470,7 +14501,7 @@
    },
    "source": "llm",
    "verdict": "full",
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "tool": {
      "modifiers": [
@@ -14578,7 +14609,7 @@
        },
        "min": 0,
        "max": 0,
-       "label": "3 kartu teratas deckmu"
+       "label": "3 kartu teratas deck-mu"
       },
       {
        "op": "oneOf",
@@ -14596,7 +14627,7 @@
            },
            "min": 3,
            "max": 3,
-           "label": "Susun urutan kartu teratas deckmu",
+           "label": "Susun urutan kartu teratas deck-mu",
            "ordered": true
           },
           {
@@ -14638,7 +14669,7 @@
      "Trainer: Look at cards from the top 3 cards of your deck. Choose 1: • Choose 3 cards from the top 3 cards of your deck in any order. Put the chosen cards on top of your deck. • Shuffle cards from the top 3 cards of your deck and put them on the bottom of your deck."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-172",
@@ -14663,12 +14694,13 @@
        "from": {
         "pokemon": "myActive",
         "filter": {
-         "type": "Dragon"
+         "type": "Dragon",
+         "damaged": true
         }
        },
        "min": 1,
        "max": 1,
-       "label": "Pilih Pokémon Naga Aktif"
+       "label": "Pilih Pokémon Naga di Arena"
       },
       {
        "op": "heal",
@@ -14690,10 +14722,10 @@
     ],
     "l3": [],
     "rendered": [
-     "Trainer: Choose 1 Dragon Pokémon among your Active Pokémon. Heal 60 damage from the chosen Dragon Pokémon."
+     "Trainer: Choose 1 Dragon Pokémon that has damage counters on it among your Active Pokémon. Heal 60 damage from the chosen Dragon Pokémon that has damage counters on it."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-173",
@@ -14745,7 +14777,7 @@
      "Trainer: Shuffle your hand into your deck. Flip a coin. Draw 8 if heads, otherwise 3 cards."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-174",
@@ -14825,7 +14857,7 @@
      "Trainer: Choose up to 1 Pokémon from the top 7 cards of your deck. Choose up to 1 Trainer from the top 7 cards of your deck. Put the chosen Pokémon into your hand (reveal them). Put the chosen Trainer into your hand (reveal them). Shuffle your deck."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-175",
@@ -14843,7 +14875,7 @@
    },
    "source": "llm",
    "verdict": "full",
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "trainer": {
      "steps": [
@@ -14902,7 +14934,7 @@
    },
    "source": "llm",
    "verdict": "full",
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "trainer": {
      "steps": [
@@ -15002,7 +15034,7 @@
    },
    "source": "llm",
    "verdict": "full",
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "trainer": {
      "steps": [
@@ -15085,7 +15117,7 @@
      "Trainer: Choose 1 Basic Pokémon among your opponent's Benched Pokémon. Switch the chosen Basic Pokémon with your opponent's Active Pokémon. The chosen Basic Pokémon is now Confused."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-180",
@@ -15127,7 +15159,7 @@
      "Stadium: Each Basic Pokémon in play (both yours and your opponent's): this Pokémon gets +30 HP."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-181",
@@ -15145,6 +15177,10 @@
    },
    "script": {
     "trainer": {
+     "cond": {
+      "handCount": "opp",
+      "gte": 1
+     },
      "steps": [
       {
        "op": "shuffleHandIntoDeck",
@@ -15170,10 +15206,10 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Trainer: Your opponent shuffles their hand and puts it on the bottom of their deck. Your opponent draws the number of the cards from that hand cards."
+     "Trainer: You can play this card only if your opponent has at least 1 other cards in hand. Your opponent shuffles their hand and puts it on the bottom of their deck. Your opponent draws the number of the cards from that hand cards."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-182",
@@ -15191,6 +15227,34 @@
    },
    "script": {
     "trainer": {
+     "cond": {
+      "not": {
+       "all": [
+        {
+         "not": {
+          "has": {
+           "pokemon": "oppAll",
+           "filter": {
+            "anyOf": [
+             {
+              "hasTool": true
+             },
+             {
+              "specialEnergy": true
+             }
+            ]
+           }
+          }
+         }
+        },
+        {
+         "not": {
+          "stadiumInPlay": true
+         }
+        }
+       ]
+      }
+     },
      "steps": [
       {
        "op": "discardTools",
@@ -15222,13 +15286,15 @@
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [],
+    "l2": [
+     "Item text could not run on the smoke board: Megaton Blower belum bisa dipakai sekarang"
+    ],
     "l3": [],
     "rendered": [
-     "Trainer: Discard all Pokémon Tools attached to your opponent's Pokémon. Take every one Special Energy attached to your opponent's Pokémon. Discard Special Energy attached to your opponent's Pokémon. Discard the Stadium in play."
+     "Trainer: You can play this card only if not (not (there is at least 1 Pokémon that has a Pokémon Tool attached or Pokémon that has any Special Energy attached among your opponent's Pokémon) and not (a Stadium is in play)). Discard all Pokémon Tools attached to your opponent's Pokémon. Take every one Special Energy attached to your opponent's Pokémon. Discard Special Energy attached to your opponent's Pokémon. Discard the Stadium in play."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-183",
@@ -15281,7 +15347,7 @@
      "Trainer: Choose 1 to 2 Supporter from your discard pile. Put the chosen Supporter into your hand."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-184",
@@ -15299,7 +15365,7 @@
    },
    "source": "llm",
    "verdict": "full",
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "tool": {
      "modifiers": [
@@ -15416,7 +15482,7 @@
      "Trainer: Take every one of your Active Pokémon. Choose 1 of your Benched Pokémon. Switch your Active Pokémon with the chosen Benched Pokémon. Choose any number of Energy attached to your Active Pokémon. Attach the chosen Energy to the chosen Benched Pokémon."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-187",
@@ -15469,7 +15535,7 @@
      "Trainer: Choose 1 of your Benched Pokémon. Switch your Active Pokémon with the chosen Benched Pokémon. Draw cards until you have 5 cards in hand."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-188",
@@ -15499,7 +15565,7 @@
    },
    "source": "llm",
    "verdict": "full",
-   "status": "verified",
+   "status": "reviewed",
    "script": {
     "tool": {
      "triggers": [
@@ -15587,7 +15653,7 @@
        },
        "min": 0,
        "max": 1,
-       "label": "Pilih 1 Pokémon Tera"
+       "label": "Pilih 1 Pokémon Terastal"
       },
       {
        "op": "move",
@@ -15675,7 +15741,7 @@
      "Energy: When you attach this card from your hand to a Pokémon: Draw 4 cards."
     ]
    },
-   "status": "verified"
+   "status": "reviewed"
   },
   {
    "id": "sv08-192",
