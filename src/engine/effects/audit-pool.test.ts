@@ -6,11 +6,12 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import packJson from "@/data/generated/cardpack.json";
 import { registerCards } from "../catalog";
-import { applyAction, type GameState } from "../index";
+import { applyAction, viewFor, type GameState } from "../index";
+import { abilitiesOffText } from "@/client/ui/describe";
 import type { CardPack } from "../platform/cardpack";
 import { SCRIPTS } from "./cards";
 import { registerScripts } from "./query";
-import { ability, act, attack, board, handUid, keys, monOf, oppActive, pick, play, rejected, top } from "./testkit";
+import { ability, act, attack, board, handUid, keys, mk, monOf, oppActive, pick, play, rejected, top } from "./testkit";
 
 const pack = packJson as unknown as CardPack;
 beforeAll(() => {
@@ -65,6 +66,66 @@ describe("Abilities and Trainers that need something", () => {
     const s = (damage: number) => board({ active: { key: "charmander", damage }, hand: [fennel] });
     expect(applyAction(s(0), 0, { type: "playTrainer", card: handUid(s(0), 0, fennel) }).ok).toBe(false);
     expect(play(s(50), fennel).players[0].active!.damage).toBe(10);
+  });
+});
+
+describe("Abilities turned off by another card", () => {
+  it("Team Rocket's Watchtower: Meowth ex gets no prompt, and the view names the Stadium", () => {
+    const tower = find("Team Rocket's Watchtower");
+    const start = board({ active: "munkidori", hand: [tower, "meowth-ex"], deck: ["dawn", "switch"] });
+    const bench = (s: GameState) => act(s, 0, { type: "playBasic", card: handUid(s, 0, "meowth-ex") });
+
+    const on = bench(start);
+    expect(top(on).kind).toBe("effectConfirm");
+    expect(viewFor(on, 0).abilitiesOff).toBeUndefined();
+
+    const s = bench(play(start, tower));
+    const meowth = monOf(s, 0, "meowth-ex");
+    expect(s.pending).toEqual([]);
+    for (const seat of [0, 1] as const) expect(viewFor(s, seat).abilitiesOff).toEqual({ [meowth.id]: tower }); // not Munkidori: Psychic
+    expect(abilitiesOffText(viewFor(s, 0), meowth.stack[0])).toBe("Tangkapan Pemungkas tidak berfungsi: dimatikan oleh Menara Pemantau Tim Roket");
+    expect(abilitiesOffText(viewFor(s, 0), s.players[0].active!.stack[0])).toBeNull();
+  });
+});
+
+describe("an attack's damage shown before it's used is what it does", () => {
+  /** The preview of attack `i` of the Active, checked against really using it. */
+  const shown = (s: GameState, i: number) => {
+    const pv = viewFor(s, 0).attackPreview[s.players[0].active!.id][i]!;
+    expect(oppActive(attack(s, i)).damage).toBe(pv.damage);
+    return pv;
+  };
+  const foe = "mega-kangaskhan-ex"; // 300 HP, Colorless: no Weakness to these
+
+  it("extra Energy beyond the cost: Mega Excadrill ex's Maximum Drilling", () => {
+    const drill = find("Mega Excadrill ex");
+    const metal = "metal-energy";
+    const s = (n: number) => {
+      const g = board({ active: drill }, { active: foe });
+      for (let i = 0; i < n; i++) g.players[0].active!.energy.push(mk(g, 0, metal));
+      return g;
+    };
+    expect(shown(s(3), 1)).toMatchObject({ damage: 200, more: false });
+    expect(shown(s(4), 1).damage).toBe(200);
+    const five = s(5); // Knocks it Out, so only the preview is left to read
+    expect(viewFor(five, 0).attackPreview[five.players[0].active!.id][1]).toEqual({ damage: 330, base: 330, more: false });
+  });
+
+  it("\"this attack does nothing\" shows 0: Malamar without a Confused opponent", () => {
+    const malamar = find("Malamar", "b613e7");
+    const s = board({ active: { key: malamar, energy: "PPP" } }, { active: foe });
+    const id = s.players[0].active!.id;
+    expect(viewFor(s, 0).attackPreview[id][1]).toMatchObject({ damage: 0 });
+    s.players[1].active!.conditions = ["Confused"];
+    expect(viewFor(s, 0).attackPreview[id][1]!.damage).toBeGreaterThan(0);
+  });
+
+  it("Melmetal needs a Tool to discard", () => {
+    const melmetal = find("Melmetal", "7b0fcb");
+    const s = (tool?: string) => board({ active: { key: melmetal, ...(tool ? { tool } : {}) } }, { active: foe });
+    const pv = (g: GameState) => viewFor(g, 0).attackPreview[g.players[0].active!.id][1]!;
+    expect(pv(s()).damage).toBe(0);
+    expect(pv(s("air-balloon")).damage).toBe(250);
   });
 });
 

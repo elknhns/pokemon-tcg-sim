@@ -10,7 +10,7 @@ import { moveCards, pushFrame } from "./effects/interpreter";
 import type { Step } from "./effects/types";
 import { fireAll, fireTriggers, movedIn, runLater } from "./effects/triggers";
 import {
-  attachedProvides, attackerBonus, ownerOfMon, attacksOf, bonusPrizes, cantAttackReason, damageShields, defenderReduction, evalCond, flipsToAttack, hasMod, immuneTo, maxHp, peekAmount, poisonCounters, prizesFor, retaliation, scriptOf, survivor, typesOf, vulnerability, weaknessesOf,
+  attachedProvides, attackerBonus, ownerOfMon, attacksOf, bonusPrizes, cantAttackReason, damageShields, defenderReduction, evalCond, flipsToAttack, hangsOnChoice, hasMod, immuneTo, maxHp, peekAmount, poisonCounters, prizesFor, retaliation, scriptOf, survivor, typesOf, vulnerability, weaknessesOf, type Env,
 } from "./effects/query";
 import { assert, endGame, inPlay, pushPrompt, topCard, type Ctx } from "./core";
 import { flipCoin } from "./rng";
@@ -197,19 +197,40 @@ export interface AttackPreview {
  * number you pick, or it hits a Benched Pokémon).
  */
 export function previewAttacks(s: GameState, p: PlayerId, mon: InPlay): (AttackPreview | null)[] {
-  return attacksOf(s, mon).map(({ steps, data }) => previewSteps(s, p, mon, steps, data.name));
+  return attacksOf(s, mon).map(({ steps, data, index }) => previewSteps(s, p, mon, steps, index, data.name));
 }
 
-/** What an attack's steps would do to the opponent's Active if `mon` used them (also another Pokémon's attack it borrows). */
-export function previewSteps(s: GameState, p: PlayerId, mon: InPlay, steps: Step[], attack?: string): AttackPreview | null {
+/**
+ * What an attack's steps would do to the opponent's Active if `mon` used them with its attack `index` (they may
+ * be another Pokémon's, borrowed).
+ */
+export function previewSteps(s: GameState, p: PlayerId, mon: InPlay, steps: Step[], index: number, attack?: string): AttackPreview | null {
   const target = s.players[other(p)].active;
   if (!target) return null;
-  const step = steps.find((x) => x.op === "mainDamage");
+  const at = steps.findIndex((x) => x.op === "mainDamage");
+  const step = steps[at];
   if (!step || step.op !== "mainDamage" || step.target) return null;
-  const base = peekAmount({ s, self: p, thisId: mon.id }, step.amount);
+  const env = { s, self: p, thisId: mon.id, attackIndex: index };
+  const base = peekAmount(env, step.amount);
   if (!base) return null;
+  const before = steps.slice(0, at);
+  if (before.some((x) => doesNothing(env, mon, x, before))) return { damage: 0, base: base.n, more: false };
+  // Energy attached to this Pokémon first (Gorebyss) can only add to it.
+  const more = base.more || before.some((x) => x.op === "attach" && x.to === "this");
   const { amount } = attackAmount(s, p, mon, target, base.n, !!step.ignoreDefenderEffects, { ...step, attack });
-  return { damage: base.n > 0 ? amount : 0, base: base.n, more: base.more };
+  return { damage: base.n > 0 ? amount : 0, base: base.n, more };
+}
+
+/** Is `step` an "If …, this attack does nothing" that already holds? One that hangs on a choice still to come doesn't count. */
+function doesNothing(env: Env, mon: InPlay, step: Step, before: Step[]): boolean {
+  if (step.op !== "if" || step.then[0]?.op !== "stop") return false;
+  const { cond } = step;
+  // "Discard all Pokémon Tools from this Pokémon. If you can't …" (Melmetal).
+  if ("not" in cond && "varNotEmpty" in cond.not) {
+    const v = cond.not.varNotEmpty;
+    return !mon.tool && before.some((x) => x.op === "discardTools" && x.from === "this" && x.as === v);
+  }
+  return !hangsOnChoice(cond) && evalCond(env, cond);
 }
 
 export function attack(ctx: Ctx, p: PlayerId, index: number): void {

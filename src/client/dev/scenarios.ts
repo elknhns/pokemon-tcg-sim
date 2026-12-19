@@ -19,6 +19,10 @@ registerCards([
 ] as CardData[]);
 registerScripts({ "paradise-resort-15ef20": {"stadium": {"modifiers": [{"to": {"name": "Psyduck"}, "mod": {"mod": "retreatDelta", "amount": -1}}]}}, "levincia-b41d5c": {"stadium": {"activated": {"cond": {"has": {"zone": "discard", "filter": {"basicEnergy": "Lightning"}}}, "steps": [{"op": "choose", "as": "e", "from": {"zone": "discard", "filter": {"basicEnergy": "Lightning"}}, "min": 0, "max": 2, "label": "Pilih hingga 2 Energi Petir Dasar"}, {"op": "move", "cards": {"var": "e"}, "to": "hand"}]}}} } as Record<string, CardScript>);
 registerArt({ "paradise-resort-15ef20": {"image": "https://asia.pokemon-card.com/id/card-img/id00019117.png", "small": "https://asia.pokemon-card.com/id/card-img/id00019117.png"}, "levincia-b41d5c": {"image": "https://asia.pokemon-card.com/id/card-img/id00017423.png", "small": "https://asia.pokemon-card.com/id/card-img/id00017423.png"} });
+// Team Rocket's Watchtower: Colorless Pokémon have no Abilities (the watchtower scenario).
+registerCards([{"key": "team-rockets-watchtower-fc5155", "tcgdexId": "sv10-180", "nameEn": "Team Rocket's Watchtower", "nameId": "Menara Pemantau Tim Roket", "regulationMark": "I", "category": "Trainer", "trainerType": "Stadium", "aceSpec": false, "effect": "{C} Pokémon in play (both yours and your opponent's) have no Abilities.", "effectId": "Semua Pokémon {Bening} di Arena kedua pemain menjadi tidak memiliki Ability."}] as CardData[]);
+registerScripts({ "team-rockets-watchtower-fc5155": {"stadium": {"modifiers": [{"mod": {"mod": "suppress", "what": "abilities", "filter": {"type": "Colorless"}}}]}} } as Record<string, CardScript>);
+registerArt({ "team-rockets-watchtower-fc5155": {"image": "https://asia.pokemon-card.com/id/card-img/id00017427.png", "small": "https://asia.pokemon-card.com/id/card-img/id00017427.png"} });
 // Pool cards from the card pack for the dudunsparce, phantom and nightjoker scenarios.
 registerCards([
   {"key": "dunsparce-db7bdb", "tcgdexId": "sv05-128", "nameEn": "Dunsparce", "nameId": "Dunsparce", "regulationMark": "H", "category": "Pokemon", "hp": 60, "types": ["Colorless"], "stage": "Basic", "mega": false, "abilities": [], "attacks": [{"name": "Gnaw", "cost": ["Colorless"], "damage": "10", "nameId": "Menggerogot"}, {"name": "Dig", "cost": ["Colorless", "Colorless"], "damage": "30", "effect": "Flip a coin. If heads, during your opponent's next turn, prevent all damage from and effects of attacks done to this Pokémon.", "nameId": "Menggali", "effectId": "Lempar koin 1 kali. Jika hasilnya sisi depan, pada giliran lawan berikutnya, Pokémon ini tidak menerima kerusakan dan efek akibat serangan."}], "weaknesses": [{"type": "Fighting", "value": "×2"}], "resistances": [], "retreat": 0},
@@ -203,6 +207,14 @@ export const SCENARIOS: Record<string, { label: string; decks: [DeckId, DeckId];
     decks: ["dragonite", "gardevoir"],
     sides: [
       { active: "dratini", bench: ["eelektrik", "dratini"], discard: ["lightning-energy", "lightning-energy"] },
+      { active: "ralts" },
+    ],
+  },
+  watchtower: {
+    label: "Team Rocket's Watchtower in hand: play it, then Meowth ex from the hand. A note says why its Ability isn't offered, its panel too",
+    decks: ["dragonite", "gardevoir"],
+    sides: [
+      { active: "dratini", hand: ["team-rockets-watchtower-fc5155", "meowth-ex"], deck: ["dawn", "water-energy", "hilda", "water-energy"] },
       { active: "ralts" },
     ],
   },

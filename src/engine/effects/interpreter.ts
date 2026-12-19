@@ -15,7 +15,7 @@ import {
   other, UNTIL_LEAVES, type ActiveEffect, type Frame, type GameState, type InPlay, type PlayerId, type Prompt, type PromptChoice, type SpecialCondition,
 } from "../types";
 import {
-  attachedProvides, attackEffectsBlocked, benchLimit, evalAmount, evalCond, evolvesOnto, excludes, findAnywhere, hasMod, immuneTo, matchCard, matchData, matchMon, maxHp, monsIn, ownerOfMon, provides, rareCandyBasics, scriptOf, skipsFrom, stadiumOf, trainerProof, whoIs, zoneCards, type Env,
+  attackIndexOf, attachedProvides, attackEffectsBlocked, benchLimit, evalAmount, evalCond, evolvesOnto, excludes, findAnywhere, hasMod, immuneTo, matchCard, matchData, matchMon, maxHp, monsIn, ownerOfMon, provides, rareCandyBasics, scriptOf, skipsFrom, stadiumOf, trainerProof, whoIs, zoneCards, type Env,
 } from "./query";
 import type { Destination, Source, Step } from "./types";
 
@@ -910,7 +910,7 @@ function run(ctx: Ctx, f: Frame, step: Step): void {
       const attacks = opts.map((o) => {
         const c = card(o.key);
         const steps = scriptOf(o.key)?.attacks?.[o.i]?.steps ?? (isPokemon(c) ? [{ op: "mainDamage" as const, amount: printedDamage(c.attacks[o.i].damage) }] : []);
-        const pv = me ? previewSteps(s, p, me, steps, isPokemon(c) ? c.attacks[o.i].name : undefined) : null;
+        const pv = me ? previewSteps(s, p, me, steps, attackIndexOf(f), isPokemon(c) ? c.attacks[o.i].name : undefined) : null;
         return { key: o.key, index: o.i, ...(pv ? { damage: pv.damage, base: pv.base, more: pv.more } : {}) };
       });
       pushPrompt(ctx, { kind: "effectOption", player: p, frame: f.id, label: "Pilih serangan yang dipakai", options: opts.map((o) => o.label), attacks });

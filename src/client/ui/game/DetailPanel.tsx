@@ -7,6 +7,7 @@
  */
 import { nameOf, RulesText, textOf } from "../card-text";
 import type { Action, InPlay, PlayerId, PlayerView } from "@/engine";
+import { card } from "@/engine/catalog";
 import { costPips, damagePreview, energyIcon, hpLeft, maxHpOf, monAttacks, monData, monProvides, retreatEnergy, TYPE_ID } from "./model";
 import { useUi } from "./ui-store";
 
@@ -23,6 +24,7 @@ export function DetailPanel({ v, m, legal, act }: { v: PlayerView; m: InPlay; le
   const foe = v.players[1 - owner].active;
   const defender = foe ? monData(v, foe) : null;
   const provides = monProvides(v, m);
+  const off = v.abilitiesOff?.[m.id];
   const retreats = isMyActive ? legal.filter((a): a is Extract<Action, { type: "retreat" }> => a.type === "retreat") : [];
   const retreatCost = retreats[0]?.energy.length ?? d.retreat;
 
@@ -45,7 +47,8 @@ export function DetailPanel({ v, m, legal, act }: { v: PlayerView; m: InPlay; le
               <span className="flex-1 text-sm font-bold">{nameOf(ab)}</span>
               {a && <button type="button" className="rounded-lg bg-[#F5C443] px-3 py-1 text-xs font-bold text-slate-950" onClick={() => act(a)}>Pakai</button>}
             </span>
-            <RulesText text={textOf(ab)} className="text-xs leading-snug text-slate-300" />
+            {off && <span className="text-xs font-semibold text-amber-200">Tidak berfungsi: dimatikan oleh {card(off).nameId}</span>}
+            <RulesText text={textOf(ab)} className={`text-xs leading-snug text-slate-300 ${off ? "opacity-50" : ""}`} />
           </div>
         );
       })}
