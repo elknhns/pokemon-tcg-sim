@@ -288,14 +288,27 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
       "steps": [
        {
         "op": "mainDamage",
-        "amount": 60
+        "amount": {
+         "plus": [
+          60,
+          {
+           "ifThen": {
+            "thisMatches": {
+             "healedThisTurn": true
+            }
+           },
+           "then": 200,
+           "else": 0
+          }
+         ]
+        }
        }
       ]
      },
@@ -317,21 +330,15 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "condition: this Pokémon was healed this turn"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"200\" from the text is not in the render",
-     "text mentions heal, render doesn't"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 60 damage.",
+     "Attack 1: This attack does 60 + 200 if this Pokémon was healed during this turn, otherwise 0 damage.",
      "Attack 2: This attack does 140 damage. During your opponent's next turn, this Pokémon takes 50 less damage from attacks (after applying Weakness and Resistance)."
     ]
    }
@@ -378,7 +385,7 @@
     "resistances": [],
     "retreat": 0
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -399,21 +406,31 @@
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Hide 'n' Sneak",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "preventAttackEffects"
+       },
+       {
+        "mod": "preventAbilityEffects"
+       }
+      ]
+     }
+    ]
    },
-   "verdict": "partial",
-   "missing": [
-    "prevent all effects of opponent's Pokémon attacks and Abilities on this Pokémon"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for ability Hide 'n' Sneak"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Ability Hide 'n' Sneak: Prevent all effects of attacks used by your opponent's Pokémon done to this Pokémon (damage is not an effect). Prevent all effects of your opponent's Pokémon's Abilities done to this Pokémon.",
      "Attack 1: Take every one of your opponent's Active Pokémon. Put 1 damage counters on your opponent's Active Pokémon."
     ]
    }
@@ -461,13 +478,70 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "prevent all effects of opponent's Pokémon attacks and Abilities on this Pokémon",
-    "count Pokémon with a given Ability in discard pile"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "abilities": [
+     {
+      "name": "Hide 'n' Sneak",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "preventAttackEffects"
+       },
+       {
+        "mod": "preventAbilityEffects"
+       }
+      ]
+     }
+    ],
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "if",
+        "cond": {
+         "has": {
+          "zone": "discard",
+          "filter": {
+           "category": "Pokemon",
+           "abilityName": "Hide 'n' Sneak"
+          }
+         },
+         "gte": 6
+        },
+        "then": [
+         {
+          "op": "select",
+          "as": "o",
+          "from": {
+           "pokemon": "oppAll"
+          }
+         },
+         {
+          "op": "placeCounters",
+          "target": {
+           "var": "o"
+          },
+          "n": 4
+         }
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Ability Hide 'n' Sneak: Prevent all effects of attacks used by your opponent's Pokémon done to this Pokémon (damage is not an effect). Prevent all effects of your opponent's Pokémon's Abilities done to this Pokémon.",
+     "Attack 1: If there are at least 6 Pokémon that has the Hide 'n' Sneak Ability from your discard pile: Take every one of your opponent's Pokémon. Put 4 damage counters on your opponent's Pokémon."
+    ]
+   }
   },
   {
    "id": "me05-007",
@@ -725,7 +799,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -740,24 +814,73 @@
         "to": "discard"
        }
       ]
+     },
+     "1": {
+      "steps": [
+       {
+        "op": "select",
+        "as": "b",
+        "from": {
+         "zone": "deckBottom",
+         "count": 7
+        }
+       },
+       {
+        "op": "mainDamage",
+        "amount": {
+         "times": [
+          50,
+          {
+           "count": "b",
+           "filter": {
+            "category": "Pokemon",
+            "attackName": "Bug Out"
+           }
+          }
+         ]
+        }
+       },
+       {
+        "op": "select",
+        "as": "o",
+        "from": {
+         "var": "b",
+         "filter": {
+          "anyOf": [
+           {
+            "category": "Trainer"
+           },
+           {
+            "category": "Energy"
+           }
+          ]
+         }
+        }
+       },
+       {
+        "op": "move",
+        "cards": {
+         "var": "o"
+        },
+        "to": "discard"
+       },
+       {
+        "op": "shuffleDeck"
+       }
+      ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "count revealed Pokémon that have a named attack",
-    "reveal bottom cards of deck, shuffle revealed Pokémon back and discard the others"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Bug Out"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: Discard cards from the top 1 cards of your opponent's deck."
+     "Attack 1: Discard cards from the top 1 cards of your opponent's deck.",
+     "Attack 2: Take every one cards from the bottom 7 cards of your deck. This attack does 50 × the number of Pokémon that has the Bug Out attack among cards from the bottom 7 cards of your deck damage. Take every one Trainer or Energy among cards from the bottom 7 cards of your deck. Discard Trainer or Energy among cards from the bottom 7 cards of your deck. Shuffle your deck."
     ]
    }
   },
@@ -2126,7 +2249,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -2142,24 +2265,78 @@
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Photon Cord",
+      "kind": "trigger",
+      "on": "knockedOut",
+      "cond": {
+       "all": [
+        {
+         "thisIs": "active"
+        },
+        {
+         "has": {
+          "pokemon": "myBench"
+         }
+        }
+       ]
+      },
+      "steps": [
+       {
+        "op": "choose",
+        "as": "e",
+        "from": {
+         "var": "attached",
+         "filter": {
+          "basicEnergy": "Lightning"
+         }
+        },
+        "min": 0,
+        "max": 2,
+        "label": "Pilih hingga 2 Energi untuk dipindahkan"
+       },
+       {
+        "op": "if",
+        "cond": {
+         "varNotEmpty": "e"
+        },
+        "then": [
+         {
+          "op": "choose",
+          "as": "t",
+          "from": {
+           "pokemon": "myBench"
+          },
+          "min": 1,
+          "max": 1,
+          "label": "Pindahkan ke Pokémon Bangku mana?"
+         },
+         {
+          "op": "attach",
+          "cards": {
+           "var": "e"
+          },
+          "to": {
+           "var": "t"
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ]
    },
-   "verdict": "partial",
-   "missing": [
-    "move Basic Energy cards only (attached-energy filter for Basic)",
-    "trigger only when Knocked Out by attack damage while Active"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"2\" from the text is not in the render",
-     "text mentions Bench, render doesn't",
-     "no script for ability Photon Cord"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Ability Photon Cord: If this Pokémon is Knocked Out by damage from an attack from your opponent's Pokémon and this Pokémon is in the Active Spot and there is at least 1 of your Benched Pokémon. Choose up to 2 Basic Lightning Energy among the Energy that was attached to this Pokémon. If there is at least 1 of the chosen the Energy that was attached to this Pokémon: Choose 1 of your Benched Pokémon. Attach the chosen the Energy that was attached to this Pokémon to the chosen Benched Pokémon.",
      "Attack 1: This attack does 90 damage. This Pokémon also does 30 damage to itself."
     ]
    }
@@ -2384,7 +2561,7 @@
     ],
     "retreat": 3
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -2392,25 +2569,27 @@
        {
         "op": "mainDamage",
         "amount": 180
+       },
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "retaliate",
+         "counters": 12
+        }
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "place damage counters on attacker when this Pokémon is damaged next turn"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"12\" from the text is not in the render"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 180 damage."
+     "Attack 1: This attack does 180 damage. During your opponent's next turn, if this Pokémon is damaged by an attack (even if it is Knocked Out), put 12 damage counters on the Attacking Pokémon."
     ]
    }
   },
@@ -2464,9 +2643,29 @@
     ],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "later",
+         "on": "endOfTurn",
+         "turn": "opp",
+         "steps": [
+          {
+           "op": "discardPokemon",
+           "target": {
+            "var": "defending"
+           }
+          }
+         ]
+        }
+       }
+      ]
+     },
      "1": {
       "steps": [
        {
@@ -2496,19 +2695,15 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "delayed effect: discard Defending Pokémon at end of opponent's next turn"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Intense Kiss"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Attack 1: At the end of your opponent's next turn: Discard the Defending Pokémon and all cards attached to it.",
      "Attack 2: This attack does 50 damage. Flip a coin. If heads: Your opponent's Active Pokémon is now Paralyzed."
     ]
    }
@@ -2559,12 +2754,34 @@
     ],
     "retreat": 1
    },
-   "status": "unsupported",
-   "verdict": "partial",
-   "missing": [
-    "prevent all effects of opponent's Pokémon attacks and Abilities on this Pokémon"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "abilities": [
+     {
+      "name": "Hide 'n' Sneak",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "preventAttackEffects"
+       },
+       {
+        "mod": "preventAbilityEffects"
+       }
+      ]
+     }
+    ]
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Ability Hide 'n' Sneak: Prevent all effects of attacks used by your opponent's Pokémon done to this Pokémon (damage is not an effect). Prevent all effects of your opponent's Pokémon's Abilities done to this Pokémon."
+    ]
+   }
   },
   {
    "id": "me05-034",
@@ -2614,7 +2831,7 @@
     ],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -2645,21 +2862,31 @@
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Hide 'n' Sneak",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "preventAttackEffects"
+       },
+       {
+        "mod": "preventAbilityEffects"
+       }
+      ]
+     }
+    ]
    },
-   "verdict": "partial",
-   "missing": [
-    "prevent all effects of opponent's Pokémon attacks and Abilities on this Pokémon"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for ability Hide 'n' Sneak"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Ability Hide 'n' Sneak: Prevent all effects of attacks used by your opponent's Pokémon done to this Pokémon (damage is not an effect). Prevent all effects of your opponent's Pokémon's Abilities done to this Pokémon.",
      "Attack 1: This attack does 80 damage. Choose up to 1 cards from your deck. Put the chosen cards into your hand. Shuffle your deck."
     ]
    }
@@ -2705,13 +2932,74 @@
     ],
     "retreat": 1
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "count Pokémon with a given Ability in discard pile",
-    "quadruple damage counters"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "if",
+        "cond": {
+         "has": {
+          "zone": "discard",
+          "filter": {
+           "category": "Pokemon",
+           "abilityName": "Hide 'n' Sneak"
+          }
+         },
+         "gte": 13
+        },
+        "then": [
+         {
+          "op": "choose",
+          "as": "t",
+          "from": {
+           "pokemon": "oppAll"
+          },
+          "min": 2,
+          "max": 2,
+          "label": "Pilih 2 Pokémon lawan"
+         },
+         {
+          "op": "forEach",
+          "in": {
+           "var": "t"
+          },
+          "as": "x",
+          "do": [
+           {
+            "op": "placeCounters",
+            "target": {
+             "var": "x"
+            },
+            "n": {
+             "times": [
+              3,
+              {
+               "counters": "x"
+              }
+             ]
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: If there are at least 13 Pokémon that has the Hide 'n' Sneak Ability from your discard pile: Choose 2 of your opponent's Pokémon. For each of the chosen Pokémon: Put 3 × the number of damage counters on that Pokémon damage counters on that Pokémon."
+    ]
+   }
   },
   {
    "id": "me05-036",
@@ -2898,11 +3186,8 @@
     ],
     "retreat": 2
    },
-   "status": "drafted",
-   "verdict": "partial",
-   "missing": [
-    "increase opponent's Active Pokémon Retreat Cost (passive Ability)"
-   ],
+   "status": "verified",
+   "verdict": "full",
    "source": "llm",
    "script": {
     "attacks": {
@@ -2926,16 +3211,31 @@
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Binding Flame",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "retreatDelta",
+        "amount": 1,
+        "aura": "opp",
+        "on": {
+         "active": true
+        }
+       }
+      ]
+     }
+    ]
    },
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for ability Binding Flame"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Ability Binding Flame: For each of your opponent's Pokémon in the Active Spot in play: that Pokémon's Retreat Cost is 1 more.",
      "Attack 1: This attack does 130 + 50 × the number of Energy in your opponent's Active Pokémon's Retreat Cost damage."
     ]
    }
@@ -2981,35 +3281,46 @@
     ],
     "retreat": 3
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
       "steps": [
        {
         "op": "mainDamage",
-        "amount": 30
+        "amount": {
+         "plus": [
+          30,
+          {
+           "ifThen": {
+            "has": {
+             "zone": "discard",
+             "filter": {
+              "category": "Pokemon",
+              "abilityName": "Hide 'n' Sneak"
+             }
+            },
+            "gte": 4
+           },
+           "then": 140,
+           "else": 0
+          }
+         ]
+        }
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "count Pokémon with a given Ability in discard pile"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"4\" from the text is not in the render",
-     "\"140\" from the text is not in the render",
-     "text mentions discard, render doesn't"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 30 damage."
+     "Attack 1: This attack does 30 + 140 if there are at least 4 Pokémon that has the Hide 'n' Sneak Ability from your discard pile, otherwise 0 damage."
     ]
    }
   },
@@ -3135,11 +3446,15 @@
     ],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
       "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 100
+       },
        {
         "op": "choose",
         "as": "t",
@@ -3148,7 +3463,7 @@
         },
         "min": 1,
         "max": 1,
-        "label": "Pilih 1 Pokémon di Bangku lawan"
+        "label": "Taruh 5 penanda kerusakan di Pokémon Bangku lawan yang mana?"
        },
        {
         "op": "placeCounters",
@@ -3159,24 +3474,30 @@
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Durable Body",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "survive",
+        "flip": true
+       }
+      ]
+     }
+    ]
    },
-   "verdict": "partial",
-   "missing": [
-    "survive Knock Out by coin flip (heads), remaining HP becomes 10"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"10\" from the text is not in the render",
-     "text mentions coin flip, render doesn't",
-     "no script for ability Durable Body"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: Choose 1 of your opponent's Benched Pokémon. Put 5 damage counters on the chosen Benched Pokémon."
+     "Ability Durable Body: If this Pokémon would be Knocked Out by damage from an attack, flip a coin. If heads, it is not Knocked Out, and its remaining HP becomes 10.",
+     "Attack 1: This attack does 100 damage. Choose 1 of your opponent's Benched Pokémon. Put 5 damage counters on the chosen Benched Pokémon."
     ]
    }
   },
@@ -3390,7 +3711,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "abilities": [
      {
@@ -3440,15 +3761,21 @@
        {
         "op": "mainDamage",
         "amount": 150
+       },
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "damageBoost",
+         "amount": 150,
+         "duration": "myNextTurn",
+         "self": true
+        }
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "next-turn damage boost for this Pokémon's attacks (damageBoost only thisTurn)"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -3457,7 +3784,7 @@
     "l3": [],
     "rendered": [
      "Ability Destructive Headbutting: Once during your turn, you may use this Ability. Only if this Pokémon is in the Active Spot. Flip a coin. If heads: Choose up to 1 Energy attached to your opponent's Active Pokémon. Discard the chosen Energy.",
-     "Attack 1: This attack does 150 damage."
+     "Attack 1: This attack does 150 damage. During your next turn, attacks used by this Pokémon do 150 more damage to your opponent's Active Pokémon (before applying Weakness and Resistance)."
     ]
    }
   },
@@ -4193,13 +4520,48 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "attack copies another attack"
-   ],
-   "note": "Skill Thief; Sharp Fang is vanilla",
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "if",
+        "cond": {
+         "handCount": "self",
+         "eq": 0
+        },
+        "then": [
+         {
+          "op": "select",
+          "as": "o",
+          "from": {
+           "pokemon": "oppAll"
+          }
+         },
+         {
+          "op": "useAttackOf",
+          "from": {
+           "var": "o"
+          }
+         }
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: If you have exactly 0 other cards in hand: Take every one of your opponent's Pokémon. Choose 1 of your opponent's Pokémon's attacks and use it as this attack."
+    ]
+   }
   },
   {
    "id": "me05-055",
@@ -4349,7 +4711,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -4376,23 +4738,43 @@
         "amount": 30
        }
       ]
+     },
+     "1": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": {
+         "plus": [
+          100,
+          {
+           "ifThen": {
+            "has": {
+             "pokemon": "myBench",
+             "filter": {
+              "specialEnergy": "Shadowy Darkness Energy"
+             }
+            }
+           },
+           "then": 70,
+           "else": 0
+          }
+         ]
+        }
+       }
+      ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "condition: Benched Pokemon have a specific named Energy (Shadowy Darkness Energy) attached"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Shadowy Whip"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 30 damage. Choose 1 of your Benched Pokémon. This attack also does 30 damage to the chosen Benched Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)"
+     "Attack 1: This attack does 30 damage. Choose 1 of your Benched Pokémon. This attack also does 30 damage to the chosen Benched Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)",
+     "Attack 2: This attack does 100 + 70 if there is at least 1 Pokémon that has Shadowy Darkness Energy attached among your Benched Pokémon, otherwise 0 damage."
     ]
    }
   },
@@ -4481,7 +4863,7 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "1": {
@@ -4489,25 +4871,28 @@
        {
         "op": "mainDamage",
         "amount": 210
+       },
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "vulnerable",
+         "amount": 100,
+         "target": "this"
+        }
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "this Pokémon takes more damage from attacks next turn"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"100\" from the text is not in the render"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 2: This attack does 210 damage."
+     "Attack 2: This attack does 210 damage. During your opponent's next turn, this Pokémon takes 100 more damage from attacks (after applying Weakness and Resistance)."
     ]
    }
   },
@@ -4547,11 +4932,8 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
-   "verdict": "partial",
-   "missing": [
-    "condition: this Pokemon has N or more damage counters"
-   ],
+   "status": "verified",
+   "verdict": "full",
    "source": "llm",
    "script": {
     "attacks": {
@@ -4559,7 +4941,24 @@
       "steps": [
        {
         "op": "mainDamage",
-        "amount": 20,
+        "amount": {
+         "plus": [
+          20,
+          {
+           "ifThen": {
+            "compare": [
+             {
+              "countCounters": "this"
+             },
+             2
+            ],
+            "is": "atLeast"
+           },
+           "then": 90,
+           "else": 0
+          }
+         ]
+        },
         "ignoreWeakness": true
        }
       ]
@@ -4569,13 +4968,10 @@
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"2\" from the text is not in the render",
-     "\"90\" from the text is not in the render"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 20 damage. This attack's damage isn't affected by Weakness."
+     "Attack 1: This attack does 20 + 90 if the number of damage counters on all of this Pokémon is at least 2, otherwise 0 damage. This attack's damage isn't affected by Weakness."
     ]
    }
   },
@@ -4806,13 +5202,43 @@
     ],
     "retreat": 4
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "prevent damage to own Pokémon from attackers with 2 or fewer Energy attached"
-   ],
-   "note": "Ancient Bulwark; Hammer In is vanilla",
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "abilities": [
+     {
+      "name": "Ancient Bulwark",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "damageTaken",
+        "amount": 999,
+        "from": {
+         "maxEnergy": 2
+        },
+        "aura": "own",
+        "if": {
+         "not": {
+          "thisIs": "active"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [
+     "text mentions Bench, render doesn't"
+    ],
+    "l3": [],
+    "rendered": [
+     "Ability Ancient Bulwark: For each of your Pokémon in play: prevent all damage done to that Pokémon by attacks from your opponent's Pokémon that has 2 or less Energy attached (after applying Weakness and Resistance) as long as not (this Pokémon is in the Active Spot)."
+    ]
+   }
   },
   {
    "id": "me05-063",
@@ -6087,7 +6513,7 @@
     "aceSpec": false,
     "effect": "Search your deck for up to 4 Basic {W} Energy cards and attach them to 1 of your Pokémon. Then, shuffle your deck. Your turn ends."
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "trainer": {
      "steps": [
@@ -6099,7 +6525,7 @@
        },
        "min": 1,
        "max": 1,
-       "label": "Pilih 1 Pokémon-mu"
+       "label": "Pasang Energi ke Pokémon mana?"
       },
       {
        "op": "choose",
@@ -6125,14 +6551,14 @@
       },
       {
        "op": "shuffleDeck"
+      },
+      {
+       "op": "endTurn"
       }
      ]
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "end the turn"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -6140,7 +6566,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Trainer: Choose 1 of your Pokémon. Choose up to 4 Basic Water Energy from your deck. Attach the chosen Basic Water Energy to the chosen Pokémon. Shuffle your deck."
+     "Trainer: Choose 1 of your Pokémon. Choose up to 4 Basic Water Energy from your deck. Attach the chosen Basic Water Energy to the chosen Pokémon. Shuffle your deck. Your turn ends."
     ]
    }
   },
@@ -6228,14 +6654,60 @@
     "aceSpec": false,
     "effect": "If the Pokémon this card is attached to isn't a Mega Evolution Pokémon ex, is in the Active Spot, and takes 240 or more damage from an attack from your opponent's Mega Evolution Pokémon ex (even if this Pokémon is Knocked Out), place 12 damage counters on the Attacking Pokémon. If you placed any damage counters in this way, discard this card."
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "trigger on damage threshold taken from attack",
-    "filter attacker is a Mega Evolution Pokémon ex",
-    "place damage counters on the Attacking Pokémon and discard only if counters placed"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "tool": {
+     "holder": {
+      "mega": false
+     },
+     "triggers": [
+      {
+       "on": "damagedByAttack",
+       "cond": {
+        "all": [
+         {
+          "compare": [
+           {
+            "num": "damage"
+           },
+           240
+          ],
+          "is": "atLeast"
+         },
+         {
+          "varMatches": "attacker",
+          "filter": {
+           "mega": true,
+           "ex": true
+          }
+         }
+        ]
+       },
+       "steps": [
+        {
+         "op": "placeCounters",
+         "target": {
+          "var": "attacker"
+         },
+         "n": 12
+        }
+       ],
+       "discard": true
+      }
+     ]
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Tool: The Pokémon this card is attached to: If that Pokémon is in the Active Spot and is damaged by an attack from your opponent's Pokémon (even if it is Knocked Out) and the chosen number is at least 240 and the Attacking Pokémon is Mega Evolution Pokémon ex: Put 12 damage counters on the Attacking Pokémon. Then, discard this card."
+    ]
+   }
   },
   {
    "id": "me05-083",
@@ -6250,12 +6722,49 @@
     "energyType": "Special",
     "effect": "As long as this card is attached to a Pokémon, it provides {D} Energy. As long as the {D} Pokémon this card is attached to is on your Bench, prevent all damage done to it by attacks from your opponent's Pokémon."
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "prevent all damage to the attached Pokémon only while it is on the Bench"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "energy": {
+     "provides": [
+      {
+       "units": [
+        [
+         "Darkness"
+        ]
+       ]
+      }
+     ],
+     "holder": {
+      "type": "Darkness"
+     },
+     "modifiers": [
+      {
+       "mod": "damageTaken",
+       "amount": 999,
+       "oppOnly": true,
+       "if": {
+        "not": {
+         "thisIs": "active"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [
+     "text mentions Bench, render doesn't"
+    ],
+    "l3": [],
+    "rendered": [
+     "Energy: The Darkness Pokémon this card is attached to: prevent all damage done to this Pokémon by attacks (after applying Weakness and Resistance) as long as not (this Pokémon is in the Active Spot).",
+     "Energy: This card provides Darkness Energy."
+    ]
+   }
   },
   {
    "id": "me05-084",

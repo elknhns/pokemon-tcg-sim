@@ -10,8 +10,8 @@ import {
 } from "./core";
 import { optionsFor, pushFrame, stadiumOnBench } from "./effects/interpreter";
 import { missingRequiredChoice } from "./effects/playability";
-import { abilityDefs, attachedProvides, benchLimit, cantRetreatReason, evalCond, immuneTo, itemLockReason, matchCard, matchMon, retreatCost, scriptOf, stadiumOf, suppressedBy } from "./effects/query";
-import { fireTriggers } from "./effects/triggers";
+import { abilityDefs, attachedProvides, benchLimit, cantRetreatReason, energyBlockedReason, evalCond, evolvesOnto, hasMod, immuneTo, itemLockReason, matchCard, matchMon, playLockReason, retreatCost, scriptOf, stadiumOf, suppressedBy } from "./effects/query";
+import { fireAll, fireTriggers, movedIn, runLater } from "./effects/triggers";
 import type { AbilityDef, Step } from "./effects/types";
 import { other, type GameState, type InPlay, type PlayerId } from "./types";
 
@@ -19,7 +19,10 @@ import { other, type GameState, type InPlay, type PlayerId } from "./types";
 export const playerTurnNumber = (turn: number) => Math.ceil(turn / 2);
 
 /** Remember the card played from hand this turn, by English name ("if you played Cynthia from your hand during this turn"). */
-const played = (s: GameState, uid: string) => (s.flags.played ??= []).push(cardOf(s, uid).nameEn);
+const played = (s: GameState, uid: string) => {
+  (s.flags.played ??= []).push(cardOf(s, uid).nameEn);
+  (s.flags.playedKeys ??= []).push(s.cards[uid].key);
+};
 
 export function startTurn(ctx: Ctx): void {
   const s = ctx.s;
@@ -45,6 +48,8 @@ export function playBasic(ctx: Ctx, p: PlayerId, uid: string): void {
   assert(pl.hand.includes(uid), "Kartu itu tidak ada di tanganmu");
   assert(isBasicPokemon(cardOf(s, uid)), "Hanya Pokémon Dasar yang bisa ditaruh di Bangku");
   assert(pl.bench.length < benchLimit(s, p), "Bangku-mu sudah penuh");
+  const lock = playLockReason(s, p, uid);
+  assert(!lock, lock ?? "");
   removeFromHand(pl, uid);
   const mon = newInPlay(s, uid);
   pl.bench.push(mon);
@@ -69,6 +74,8 @@ export function attachEnergy(ctx: Ctx, p: PlayerId, uid: string, targetId: strin
   assert(isEnergy(cardOf(s, uid)), "Kartu itu bukan Energi");
   const target = findInPlay(s, p, targetId);
   assert(target, "Pilih salah satu Pokémon-mu");
+  const no = energyBlockedReason(s, uid, target);
+  assert(!no, no ?? "");
   removeFromHand(pl, uid);
   target.energy.push(uid);
   s.flags.energyAttached = true;
@@ -80,20 +87,23 @@ export function attachEnergy(ctx: Ctx, p: PlayerId, uid: string, targetId: strin
     pushFrame(ctx, { player: p, kind: "energy", source: uid, thisId: target.id, steps: trigger.steps });
   }
   fireTriggers(ctx, "energyAttached", target, p, { energy: [uid] });
+  fireAll(ctx, "allyEnergyAttached", p, { mon: [target.id], energy: [uid] });
+  fireAll(ctx, "oppEnergyAttached", other(p), { mon: [target.id], energy: [uid] });
+  runLater(ctx, "energyAttached", target);
 }
 
 export function canEvolve(ctx: Ctx | { s: Ctx["s"] }, p: PlayerId, uid: string, target: InPlay): boolean {
   const s = ctx.s;
   const evo = cardOf(s, uid);
   if (!isPokemon(evo) || evo.stage === "Basic") return false;
+  if (!evolvesOnto(s, evo, target) || target.noEvolveTurn === s.turn || playLockReason(s, p, uid, true)) return false;
+  if (hasMod(s, target, "evolveEarly")) return true; // "can evolve during your first turn or the turn you play it"
   if (playerTurnNumber(s.turn) <= 1) return false; // no evolving on your first turn
   // Forest of Vitality: matching Pokémon may evolve during the turn they were played.
   const st = stadiumOf(s);
   const same = st ? scriptOf(st.key)?.stadium?.evolveSameTurn : undefined;
   const sameTurnOk = !!same && matchCard(s, uid, same) && matchMon(s, target, same);
-  if (!sameTurnOk && (target.enteredTurn >= s.turn || target.evolvedTurn >= s.turn)) return false;
-  if (target.noEvolveTurn === s.turn) return false;
-  return evo.evolveFrom === topCard(s, target).nameEn;
+  return sameTurnOk || (target.enteredTurn < s.turn && target.evolvedTurn < s.turn);
 }
 
 export function evolve(ctx: Ctx, p: PlayerId, uid: string, targetId: string): void {
@@ -111,6 +121,7 @@ export function evolve(ctx: Ctx, p: PlayerId, uid: string, targetId: string): vo
   played(s, uid);
   ctx.ev.push({ t: "evolve", player: p, card: uid, target: targetId });
   fireTriggers(ctx, "evolvedInto", target, p);
+  fireAll(ctx, "oppEvolved", other(p), { mon: [target.id] });
 }
 
 export function retreat(ctx: Ctx, p: PlayerId, benchIndex: number, energy: string[]): void {
@@ -140,6 +151,7 @@ export function retreat(ctx: Ctx, p: PlayerId, benchIndex: number, energy: strin
   to.movedToActiveTurn = s.turn;
   s.flags.retreated = true;
   ctx.ev.push({ t: "retreat", player: p, from: active.id, to: to.id, discarded: energy });
+  movedIn(ctx, p, to, active);
 }
 
 export function endTurn(ctx: Ctx, p: PlayerId): void {
@@ -152,6 +164,8 @@ export function endTurn(ctx: Ctx, p: PlayerId): void {
 export function trainerBlocked(s: GameState, p: PlayerId, uid: string): string | null {
   if (!s.players[p].hand.includes(uid)) return "Kartu itu tidak ada di tanganmu";
   const c = cardOf(s, uid);
+  const no = playLockReason(s, p, uid);
+  if (no) return no;
   if (c.category === "Trainer" && c.trainerType === "Stadium") return stadiumBlocked(s, uid);
   if (c.category !== "Trainer" || (c.trainerType !== "Item" && c.trainerType !== "Supporter")) return "Kartu itu bukan Barang, Pendukung, atau Stadion";
   if (c.trainerType === "Item") {
@@ -248,7 +262,7 @@ export function toolBlocked(s: GameState, p: PlayerId, uid: string, target: InPl
   if (!s.players[p].hand.includes(uid)) return "Kartu itu tidak ada di tanganmu";
   const c = cardOf(s, uid);
   if (c.category !== "Trainer" || c.trainerType !== "Tool") return "Kartu itu bukan Alat Pokémon";
-  const lock = itemLockReason(s, p, true);
+  const lock = itemLockReason(s, p, true) ?? playLockReason(s, p, uid);
   if (lock) return lock;
   if (!target) return "Pilih salah satu Pokémon-mu";
   if (target.tool) return "Pokémon itu sudah memasang Alat Pokémon";

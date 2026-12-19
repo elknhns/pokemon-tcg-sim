@@ -262,23 +262,37 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
       "steps": [
        {
         "op": "mainDamage",
-        "amount": 80
+        "amount": {
+         "plus": [
+          80,
+          {
+           "ifThen": {
+            "compare": [
+             {
+              "retreatCost": "oppActive"
+             },
+             0
+            ],
+            "is": "same"
+           },
+           "then": 80,
+           "else": 0
+          }
+         ]
+        }
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "condition: opponent's Active Pokémon has no Retreat Cost"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -286,7 +300,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 80 damage."
+     "Attack 1: This attack does 80 + 80 if the number of Energy in your opponent's Active Pokémon's Retreat Cost is the same as 0, otherwise 0 damage."
     ]
    }
   },
@@ -1211,7 +1225,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -1219,28 +1233,29 @@
        {
         "op": "mainDamage",
         "amount": 80
+       },
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "weaken",
+         "amount": 50,
+         "duration": "oppNextTurn"
+        }
        }
       ]
      },
      "1": {
       "steps": [
        {
-        "op": "select",
-        "as": "me",
-        "from": {
-         "pokemon": "this"
-        }
-       },
-       {
         "op": "mainDamage",
         "amount": {
-         "plus": [
+         "minus": [
           290,
           {
            "times": [
-            -10,
+            10,
             {
-             "counters": "me"
+             "countCounters": "this"
             }
            ]
           }
@@ -1251,21 +1266,16 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "reduce damage of opponent's Defending Pokémon attacks next turn"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"50\" from the text is not in the render"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 80 damage.",
-     "Attack 2: Take every one this Pokémon. This attack does 290 + -10 × the number of damage counters on this Pokémon damage."
+     "Attack 1: This attack does 80 damage. During your opponent's next turn, attacks used by the Defending Pokémon do 50 less damage (before applying Weakness and Resistance).",
+     "Attack 2: This attack does 290 minus 10 × the number of damage counters on all of this Pokémon damage."
     ]
    }
   },
@@ -1352,7 +1362,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -1360,6 +1370,15 @@
        {
         "op": "mainDamage",
         "amount": 30
+       },
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "cantAttack",
+         "duration": "oppNextTurn",
+         "target": "oppActive",
+         "flip": 2
+        }
        }
       ]
      },
@@ -1378,10 +1397,7 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "opponent flips 2 coins to attack next turn, attack fails on any tails"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -1389,7 +1405,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 30 damage.",
+     "Attack 1: This attack does 30 damage. During your opponent's next turn, if the Defending Pokémon tries to attack, your opponent flips 2 coins. If any of them are tails, that attack doesn't happen.",
      "Attack 2: This attack does 120 damage. This Pokémon is now Confused."
     ]
    }
@@ -1438,12 +1454,120 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "each player attaches Basic Energy from hand to Pokémon in any way, opponent first"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "choose",
+        "as": "gopp",
+        "from": {
+         "zone": "hand",
+         "filter": {
+          "basicEnergy": true
+         },
+         "who": "opp"
+        },
+        "min": 0,
+        "max": 3,
+        "label": "Pilih hingga 3 Energi Dasar dari tanganmu untuk dipasang",
+        "chooser": "opp"
+       },
+       {
+        "op": "forEach",
+        "in": {
+         "var": "gopp"
+        },
+        "as": "copp",
+        "do": [
+         {
+          "op": "choose",
+          "as": "topp",
+          "from": {
+           "pokemon": "oppAll"
+          },
+          "min": 1,
+          "max": 1,
+          "label": "Pasang Energi ini ke Pokémon mana?",
+          "chooser": "opp",
+          "about": {
+           "var": "copp"
+          }
+         },
+         {
+          "op": "attach",
+          "cards": {
+           "var": "copp"
+          },
+          "to": {
+           "var": "topp"
+          }
+         }
+        ]
+       },
+       {
+        "op": "choose",
+        "as": "gself",
+        "from": {
+         "zone": "hand",
+         "filter": {
+          "basicEnergy": true
+         },
+         "who": "self"
+        },
+        "min": 0,
+        "max": 3,
+        "label": "Pilih hingga 3 Energi Dasar dari tanganmu untuk dipasang",
+        "chooser": "self"
+       },
+       {
+        "op": "forEach",
+        "in": {
+         "var": "gself"
+        },
+        "as": "cself",
+        "do": [
+         {
+          "op": "choose",
+          "as": "tself",
+          "from": {
+           "pokemon": "myAll"
+          },
+          "min": 1,
+          "max": 1,
+          "label": "Pasang Energi ini ke Pokémon mana?",
+          "chooser": "self",
+          "about": {
+           "var": "cself"
+          }
+         },
+         {
+          "op": "attach",
+          "cards": {
+           "var": "cself"
+          },
+          "to": {
+           "var": "tself"
+          }
+         }
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: Your opponent chooses up to 3 Basic Energy from your opponent's hand. For each of the chosen Basic Energy: Your opponent chooses 1 of your opponent's Pokémon. Attach that Pokémon to the chosen Pokémon. Choose up to 3 Basic Energy from your hand. For each of the chosen Basic Energy: Choose 1 of your Pokémon. Attach that Pokémon to the chosen Pokémon."
+    ]
+   }
   },
   {
    "id": "me04-019",
@@ -2149,9 +2273,33 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 30
+       },
+       {
+        "op": "if",
+        "cond": {
+         "attackKO": true
+        },
+        "then": [
+         {
+          "op": "addEffect",
+          "effect": {
+           "kind": "damageShield",
+           "duration": "oppNextTurn",
+           "effects": true
+          }
+         }
+        ]
+       }
+      ]
+     },
      "1": {
       "steps": [
        {
@@ -2169,19 +2317,15 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "bonus effect only if the attack Knocks Out the opponent Pokemon (prevent damage and effects next turn)"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Critical Slash"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Attack 1: This attack does 30 damage. If your opponent's Active Pokémon is Knocked Out by damage from this attack: During your opponent's next turn, prevent all damage and effects of attacks done to this Pokémon.",
      "Attack 2: This attack does 150 damage. During your next turn, this Pokémon can't attack."
     ]
    }
@@ -2380,7 +2524,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -2399,22 +2543,40 @@
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Synchro Pulse",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "damageDealt",
+        "amount": 80,
+        "if": {
+         "compare": [
+          {
+           "handSize": "self"
+          },
+          {
+           "handSize": "opp"
+          }
+         ],
+         "is": "same"
+        }
+       }
+      ]
+     }
+    ]
    },
-   "verdict": "partial",
-   "missing": [
-    "condition comparing own hand size with opponent hand size"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"80\" from the text is not in the render",
-     "no script for ability Synchro Pulse"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Ability Synchro Pulse: This Pokémon's attacks do 80 more damage to your opponent's Active Pokémon (before applying Weakness and Resistance) as long as the number of cards in your hand is the same as the number of cards in your opponent's hand.",
      "Attack 1: This attack does 140 damage. During your next turn, this Pokémon can't use Flashing Bolt."
     ]
    }
@@ -3052,33 +3214,39 @@
     ],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
       "steps": [
        {
         "op": "mainDamage",
-        "amount": 10
+        "amount": {
+         "plus": [
+          10,
+          {
+           "ifThen": {
+            "playedThisTurn": "Emma"
+           },
+           "then": 60,
+           "else": 0
+          }
+         ]
+        }
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "condition that a specific Supporter (Emma) was played this turn"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"60\" from the text is not in the render"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 10 damage."
+     "Attack 1: This attack does 10 + 60 if you played Emma from your hand during this turn, otherwise 0 damage."
     ]
    }
   },
@@ -3361,7 +3529,7 @@
     ],
     "retreat": 3
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -3369,6 +3537,12 @@
        {
         "op": "mainDamage",
         "amount": 30
+       },
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "energyLock"
+        }
        }
       ]
      },
@@ -3376,28 +3550,34 @@
       "steps": [
        {
         "op": "mainDamage",
-        "amount": 60
+        "amount": {
+         "plus": [
+          60,
+          {
+           "times": [
+            10,
+            {
+             "countCounters": "oppAll"
+            }
+           ]
+          }
+         ]
+        }
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "opponent can't attach Energy from hand to Defending Pokémon next turn",
-    "count total damage counters on all opponent's Pokémon"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"10\" from the text is not in the render"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 30 damage.",
-     "Attack 2: This attack does 60 damage."
+     "Attack 1: This attack does 30 damage. During your opponent's next turn, Energy can't be attached from their hand to the Defending Pokémon.",
+     "Attack 2: This attack does 60 + 10 × the number of damage counters on all of your opponent's Pokémon damage."
     ]
    }
   },
@@ -3827,7 +4007,7 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -3835,6 +4015,15 @@
        {
         "op": "mainDamage",
         "amount": 20
+       },
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "damageBoost",
+         "amount": 120,
+         "duration": "myNextTurn",
+         "self": true
+        }
        }
       ]
      },
@@ -3865,21 +4054,15 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "attacks by this Pokémon do 120 more damage during your next turn"
-   ],
-   "note": "damage boost for next turn not expressible",
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"120\" from the text is not in the render"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 20 damage.",
+     "Attack 1: This attack does 20 damage. During your next turn, attacks used by this Pokémon do 120 more damage to your opponent's Active Pokémon (before applying Weakness and Resistance).",
      "Attack 2: This attack does 180 damage. Choose 2 Energy attached to this Pokémon. Discard the chosen Energy."
     ]
    }
@@ -4854,21 +5037,36 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "passive reduce damage of opponent's Active Pokémon that has a Pokémon Tool attached"
-   ],
+   "status": "verified",
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"20\" from the text is not in the render",
-     "no script for ability Gloomy Garbage"
-    ],
+    "l2": [],
     "l3": [],
-    "rendered": []
+    "rendered": [
+     "Ability Gloomy Garbage: For each of your opponent's Pokémon that has a Pokémon Tool attached in the Active Spot in play: that Pokémon's attacks do 20 less damage to your opponent's Active Pokémon (before applying Weakness and Resistance)."
+    ]
+   },
+   "script": {
+    "abilities": [
+     {
+      "name": "Gloomy Garbage",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "damageDealt",
+        "amount": -20,
+        "aura": "opp",
+        "on": {
+         "active": true,
+         "hasTool": true
+        }
+       }
+      ]
+     }
+    ]
    }
   },
   {
@@ -5095,7 +5293,7 @@
     ],
     "retreat": 3
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -5135,30 +5333,74 @@
      "1": {
       "steps": [
        {
+        "op": "if",
+        "cond": {
+         "compare": [
+          {
+           "countEnergy": "this",
+           "energy": "Metal"
+          },
+          3
+         ],
+         "is": "atLeast"
+        },
+        "then": [
+         {
+          "op": "may",
+          "label": "Buang 3 Energi Logam untuk +150 kerusakan?",
+          "as": "y",
+          "then": [
+           {
+            "op": "choose",
+            "as": "d",
+            "from": {
+             "attachedTo": "this",
+             "energy": "Metal"
+            },
+            "min": 3,
+            "max": 3,
+            "label": "Buang 3 Energi Logam"
+           },
+           {
+            "op": "move",
+            "cards": {
+             "var": "d"
+            },
+            "to": "discard"
+           }
+          ]
+         }
+        ]
+       },
+       {
         "op": "mainDamage",
-        "amount": 150
+        "amount": {
+         "plus": [
+          150,
+          {
+           "ifThen": {
+            "varNotEmpty": "y"
+           },
+           "then": 150,
+           "else": 0
+          }
+         ]
+        }
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "optional discard in the middle of an attack for extra damage"
-   ],
-   "note": "Metallic Hammer optional +150 not scripted.",
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"3\" from the text is not in the render",
-     "text mentions discard, render doesn't"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
      "Attack 1: This attack does 60 damage. If your opponent has at least 1 Benched Pokémon: Your opponent chooses 1 of your opponent's Benched Pokémon. Switch the chosen Benched Pokémon with your opponent's Active Pokémon.",
-     "Attack 2: This attack does 150 damage."
+     "Attack 2: If the number of Metal Energy attached to this Pokémon is at least 3: You may do this: Choose 3 Metal Energy attached to this Pokémon. Discard the chosen Metal Energy. This attack does 150 + 150 if there is at least 1 of what you chose to do, otherwise 0 damage."
     ]
    }
   },
@@ -5349,7 +5591,7 @@
     ],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -5367,24 +5609,47 @@
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Metal Road",
+      "kind": "trigger",
+      "on": "movedToActive",
+      "optional": true,
+      "oncePerTurn": true,
+      "steps": [
+       {
+        "op": "choose",
+        "as": "e",
+        "from": {
+         "attachedTo": "myAll",
+         "energy": "Metal",
+         "notThis": true
+        },
+        "min": 0,
+        "max": 99,
+        "label": "Pilih Energi Logam untuk dipindahkan ke Pokémon ini"
+       },
+       {
+        "op": "attach",
+        "cards": {
+         "var": "e"
+        },
+        "to": "this"
+       }
+      ]
+     }
+    ]
    },
-   "verdict": "partial",
-   "missing": [
-    "ability trigger when moving from Bench to Active Spot",
-    "move Energy between Pokemon"
-   ],
-   "note": "Metal Road not scripted.",
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "text mentions Bench, render doesn't",
-     "no script for ability Metal Road"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Ability Metal Road: When this Pokémon moves from your Bench to the Active Spot during your turn, you may use this Ability (once per turn). Choose any number of Metal Energy attached to your Pokémon other than this Pokémon. Attach the chosen Metal Energy to this Pokémon.",
      "Attack 1: This attack does 200 damage. During your next turn, this Pokémon can't attack."
     ]
    }
@@ -5432,7 +5697,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -5474,27 +5739,23 @@
        {
         "op": "condition",
         "target": "oppActive",
-        "condition": "Poisoned"
+        "condition": "Poisoned",
+        "counters": 16
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "change number of Poison damage counters at Pokémon Checkup"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"16\" from the text is not in the render"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
      "Attack 1: Take every one of your opponent's Pokémon. Discard all Pokémon Tools attached to your opponent's Pokémon. Take every one Special Energy attached to your opponent's Pokémon. Discard Special Energy attached to your opponent's Pokémon.",
-     "Attack 2: Your opponent's Active Pokémon is now Poisoned."
+     "Attack 2: Your opponent's Active Pokémon is now Poisoned. Put 16 damage counters on it for that Special Condition instead of the usual number."
     ]
    }
   },
@@ -5993,7 +6254,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -6011,23 +6272,28 @@
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Smooth Coat",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "flipPrevent"
+       }
+      ]
+     }
+    ]
    },
-   "verdict": "partial",
-   "missing": [
-    "flip a coin to prevent damage done to this Pokemon"
-   ],
-   "note": "Smooth Coat not scripted.",
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "text mentions coin flip, render doesn't",
-     "no script for ability Smooth Coat"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Ability Smooth Coat: If any damage is done to this Pokémon by attacks, flip a coin. If heads, prevent that damage.",
      "Attack 1: This attack does 40 × the number of Energy attached to this Pokémon damage."
     ]
    }
@@ -6474,12 +6740,35 @@
     "aceSpec": false,
     "effect": "During your opponent's next turn, their Poisoned Pokémon can't retreat. (This includes newly Poisoned Pokémon.)"
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "prevent retreat of all opponent Pokémon with a Special Condition, including newly affected ones"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "trainer": {
+     "steps": [
+      {
+       "op": "addEffect",
+       "effect": {
+        "kind": "cantRetreat",
+        "target": "oppActive",
+        "duration": "oppNextTurn",
+        "team": {
+         "condition": "Poisoned"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Trainer: During your opponent's next turn, their Pokémon that is Poisoned can't retreat."
+    ]
+   }
   },
   {
    "id": "me04-082",
@@ -6610,12 +6899,36 @@
     "energyType": "Special",
     "effect": "As long as this card is attached to a Pokémon, it provides {R} Energy. If this card is discarded by an effect of an attack used by the {R} Pokémon this card is attached to, put this card into your hand after attack damage and effects."
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "Special Energy returns to hand when discarded by an attack of the Pokémon it is attached to"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "energy": {
+     "provides": [
+      {
+       "units": [
+        [
+         "Fire"
+        ]
+       ]
+      }
+     ],
+     "holder": {
+      "type": "Fire"
+     },
+     "returnAfterAttack": "hand"
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Energy: If this card is discarded by an effect of an attack used by the Pokémon this card is attached to, put this card from your discard pile into your hand after attacking.",
+     "Energy: This card provides Fire Energy."
+    ]
+   }
   },
   {
    "id": "me04-087",

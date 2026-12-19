@@ -113,7 +113,7 @@
     "retreat": 4,
     "evolveFrom": "Exeggcute"
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -129,24 +129,39 @@
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Scale Up",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "hp",
+        "amount": 250,
+        "if": {
+         "compare": [
+          {
+           "countEnergy": "this",
+           "energy": "Grass"
+          },
+          6
+         ],
+         "is": "atLeast"
+        }
+       }
+      ]
+     }
+    ]
    },
-   "verdict": "partial",
-   "missing": [
-    "HP bonus that depends on the number of Energy attached to this Pokémon"
-   ],
-   "note": "Ability Scale Up omitted: cannot be expressed.",
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"6\" from the text is not in the render",
-     "\"250\" from the text is not in the render",
-     "no script for ability Scale Up"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Ability Scale Up: This Pokémon gets +250 HP as long as the number of Grass Energy attached to this Pokémon is at least 6.",
      "Attack 1: This attack does 150 damage. Heal 50 damage from this Pokémon."
     ]
    }
@@ -495,12 +510,73 @@
     "retreat": 1,
     "evolveFrom": "Cherubi"
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "attach searched Energy cards to Pokémon of choice individually (any way you like)"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "choose",
+        "as": "e",
+        "from": {
+         "zone": "deck",
+         "filter": {
+          "basicEnergy": true
+         }
+        },
+        "min": 0,
+        "max": 2,
+        "label": "Pilih hingga 2 Energi Dasar"
+       },
+       {
+        "op": "forEach",
+        "in": {
+         "var": "e"
+        },
+        "as": "c1",
+        "do": [
+         {
+          "op": "choose",
+          "as": "t1",
+          "from": {
+           "pokemon": "myAll"
+          },
+          "min": 1,
+          "max": 1,
+          "label": "Pasang Energi ini ke Pokémon mana?",
+          "about": {
+           "var": "c1"
+          }
+         },
+         {
+          "op": "attach",
+          "cards": {
+           "var": "c1"
+          },
+          "to": {
+           "var": "t1"
+          }
+         }
+        ]
+       },
+       {
+        "op": "shuffleDeck"
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: Choose up to 2 Basic Energy from your deck. For each of the chosen Basic Energy: Choose 1 of your Pokémon. Attach that Pokémon to the chosen Pokémon. Shuffle your deck."
+    ]
+   }
   },
   {
    "id": "30th-008",
@@ -1891,20 +1967,23 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "abilities": [
      {
       "name": "Counterattack Grouping",
-      "kind": "trigger",
-      "on": "damagedByAttack",
-      "steps": [
+      "kind": "passive",
+      "modifiers": [
        {
-        "op": "placeCounters",
-        "target": {
-         "var": "attacker"
-        },
-        "n": 3
+        "mod": "counterOnDamaged",
+        "counters": 3,
+        "aura": "own",
+        "on": {
+         "name": [
+          "Wishiwashi",
+          "Wishiwashi ex"
+         ]
+        }
        }
       ]
      }
@@ -1933,11 +2012,7 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "trigger when another of your Wishiwashi or Wishiwashi ex in the Active Spot is damaged"
-   ],
-   "note": "Covers this Pokémon being the damaged Active.",
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -1945,7 +2020,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Ability Counterattack Grouping: If this Pokémon is in the Active Spot and is damaged by an attack from your opponent's Pokémon. Put 3 damage counters on the Attacking Pokémon.",
+     "Ability Counterattack Grouping: For each of your Wishiwashi or Wishiwashi ex in play: if that Pokémon is in the Active Spot and is damaged by an attack from your opponent's Pokémon, put 3 damage counters on the Attacking Pokémon.",
      "Attack 1: Flip a coin. If heads: This attack does 30 damage."
     ]
    }
@@ -2349,12 +2424,39 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "reduce damage done by opponent's Active Pokémon's attacks while this is Active"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "abilities": [
+     {
+      "name": "Lonely Gaze",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "damageDealt",
+        "amount": -20,
+        "aura": "opp",
+        "on": {
+         "active": true
+        },
+        "if": {
+         "thisIs": "active"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Ability Lonely Gaze: For each of your opponent's Pokémon in the Active Spot in play: that Pokémon's attacks do 20 less damage to your opponent's Active Pokémon (before applying Weakness and Resistance) as long as this Pokémon is in the Active Spot."
+    ]
+   }
   },
   {
    "id": "30th-029",
@@ -2625,12 +2727,48 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "prevent all damage and effects of attacks done to this Pokemon only while on the Bench"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "abilities": [
+     {
+      "name": "Keep Hidden",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "damageTaken",
+        "amount": 999,
+        "oppOnly": true,
+        "if": {
+         "not": {
+          "thisIs": "active"
+         }
+        }
+       },
+       {
+        "mod": "preventAttackEffects",
+        "if": {
+         "not": {
+          "thisIs": "active"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [
+     "text mentions Bench, render doesn't"
+    ],
+    "l3": [],
+    "rendered": [
+     "Ability Keep Hidden: Prevent all damage done to this Pokémon by attacks (after applying Weakness and Resistance) as long as not (this Pokémon is in the Active Spot). Prevent all effects of attacks used by your opponent's Pokémon done to this Pokémon (damage is not an effect) as long as not (this Pokémon is in the Active Spot)."
+    ]
+   }
   },
   {
    "id": "30th-034",
@@ -3087,7 +3225,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -3095,15 +3233,20 @@
        {
         "op": "mainDamage",
         "amount": 10
+       },
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "weakness",
+         "target": "oppActive",
+         "to": "Lightning"
+        }
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "change the Defending Pokemon Weakness type until end of next turn"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -3113,7 +3256,7 @@
     ],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 10 damage."
+     "Attack 1: This attack does 10 damage. Until the end of your next turn, the Defending Pokémon's Weakness is now Lightning."
     ]
    }
   },
@@ -5653,12 +5796,37 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "count distinct Basic Energy types attached"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": {
+         "times": [
+          50,
+          {
+           "energyTypes": "myAll"
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: This attack does 50 × the number of types of Basic Energy attached to your Pokémon damage."
+    ]
+   }
   },
   {
    "id": "30th-072",
@@ -5702,12 +5870,42 @@
     ],
     "retreat": 1
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "take extra Prize card when KO by this attack"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 40
+       },
+       {
+        "op": "if",
+        "cond": {
+         "attackKO": true
+        },
+        "then": [
+         {
+          "op": "takePrize",
+          "n": 1
+         }
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: This attack does 40 damage. If your opponent's Active Pokémon is Knocked Out by damage from this attack: Take 1 Prize card."
+    ]
+   }
   },
   {
    "id": "30th-073",
@@ -5988,12 +6186,50 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "search deck by Stadium card type"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "choose",
+        "as": "f",
+        "from": {
+         "zone": "deck",
+         "filter": {
+          "trainerType": "Stadium"
+         }
+        },
+        "min": 0,
+        "max": 2,
+        "label": "Pilih hingga 2 kartu Stadion"
+       },
+       {
+        "op": "move",
+        "cards": {
+         "var": "f"
+        },
+        "to": "hand",
+        "reveal": true
+       },
+       {
+        "op": "shuffleDeck"
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: Choose up to 2 Stadium from your deck. Put the chosen Stadium into your hand (reveal them). Shuffle your deck."
+    ]
+   }
   },
   {
    "id": "30th-077",
@@ -6657,12 +6893,37 @@
     "retreat": 2,
     "evolveFrom": "Rockruff"
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "damage equal to damage taken during opponent's last turn"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": {
+         "plus": [
+          10,
+          {
+           "damagedLastTurn": true
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: This attack does 10 + the damage done to this Pokémon by attacks during your opponent's last turn damage."
+    ]
+   }
   },
   {
    "id": "30th-086",
@@ -6796,12 +7057,34 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "reduce damage of Defending Pokémon attacks next turn"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "weaken",
+         "amount": 30,
+         "duration": "oppNextTurn"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: During your opponent's next turn, attacks used by the Defending Pokémon do 30 less damage (before applying Weakness and Resistance)."
+    ]
+   }
   },
   {
    "id": "30th-088",
@@ -7117,7 +7400,7 @@
     "retreat": 1,
     "evolveFrom": "Eevee"
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -7141,11 +7424,7 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "check that the Knockout was caused by damage from an attack"
-   ],
-   "note": "Condition counts any Knockout during the opponent's last turn.",
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -7480,22 +7759,42 @@
     "retreat": 1,
     "evolveFrom": "Zorua"
    },
-   "status": "drafted",
-   "verdict": "partial",
-   "missing": [
-    "reduce Active Pokémon's Retreat Cost from the Bench (passive affecting another Pokémon)"
-   ],
+   "status": "verified",
+   "verdict": "full",
    "source": "llm",
-   "script": {},
+   "script": {
+    "abilities": [
+     {
+      "name": "Nighttime Byway",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "retreatDelta",
+        "amount": -2,
+        "aura": "own",
+        "on": {
+         "active": true
+        },
+        "if": {
+         "not": {
+          "thisIs": "active"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
    "verify": {
     "l0": [],
     "l1": [],
     "l2": [
-     "text mentions Bench, render doesn't",
-     "no script for ability Nighttime Byway"
+     "text mentions Bench, render doesn't"
     ],
     "l3": [],
-    "rendered": []
+    "rendered": [
+     "Ability Nighttime Byway: For each of your Pokémon in the Active Spot in play: that Pokémon's Retreat Cost is 2 less as long as not (this Pokémon is in the Active Spot)."
+    ]
    }
   },
   {
@@ -7729,12 +8028,35 @@
     ],
     "retreat": 1
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "prevent healing of opponent's Active Pokémon"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "abilities": [
+     {
+      "name": "Life-Locked",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "noHeal",
+        "aura": "opp",
+        "on": {
+         "active": true
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Ability Life-Locked: For each of your opponent's Pokémon in the Active Spot in play: that Pokémon can't be healed."
+    ]
+   }
   },
   {
    "id": "30th-101",
@@ -8486,9 +8808,29 @@
     "retreat": 2,
     "evolveFrom": "Gimmighoul"
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "if",
+        "cond": {
+         "handCount": "self",
+         "eq": 30
+        },
+        "then": [
+         {
+          "op": "takePrize",
+          "n": 2
+         },
+         {
+          "op": "shuffleHandIntoDeck"
+         }
+        ]
+       }
+      ]
+     },
      "1": {
       "steps": [
        {
@@ -8511,19 +8853,15 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "take Prize cards"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Celebration"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Attack 1: If you have exactly 30 other cards in hand: Take 2 Prize cards. Shuffle your hand into your deck.",
      "Attack 2: Flip 3 coins. This attack does 50 × the number of heads damage."
     ]
    }

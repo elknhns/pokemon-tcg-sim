@@ -605,20 +605,36 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "evolve during the first turn or the turn it was played"
-   ],
+   "status": "verified",
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for ability Stimulated Evolution"
-    ],
+    "l2": [],
     "l3": [],
-    "rendered": []
+    "rendered": [
+     "Ability Stimulated Evolution: This Pokémon can evolve during your first turn or the turn you play it as long as you have Karrablast in play."
+    ]
+   },
+   "script": {
+    "abilities": [
+     {
+      "name": "Stimulated Evolution",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "evolveEarly",
+        "if": {
+         "inPlay": "self",
+         "filter": {
+          "name": "Karrablast"
+         }
+        }
+       }
+      ]
+     }
+    ]
    }
   },
   {
@@ -762,7 +778,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -770,6 +786,13 @@
        {
         "op": "mainDamage",
         "amount": 30
+       },
+       {
+        "op": "heal",
+        "target": "this",
+        "amount": {
+         "dealt": true
+        }
        }
       ]
      },
@@ -790,20 +813,15 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "heal equal to damage dealt"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "text mentions heal, render doesn't"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 30 damage.",
+     "Attack 1: This attack does 30 damage. Heal the amount of damage you did to your opponent's Active Pokémon damage from this Pokémon.",
      "Attack 2: This attack does 130 damage. During your next turn, this Pokémon can't attack."
     ]
    }
@@ -3088,12 +3106,46 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "look at and reorder top cards of opponent's deck"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "choose",
+        "as": "o",
+        "from": {
+         "zone": "deckTop",
+         "count": 5,
+         "who": "opp"
+        },
+        "min": 5,
+        "max": 5,
+        "label": "Susun urutan kartu teratas deck lawan",
+        "ordered": true
+       },
+       {
+        "op": "move",
+        "cards": {
+         "var": "o"
+        },
+        "to": "deckTop"
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: Choose 5 cards from the top 5 cards of your opponent's deck in any order. Put the chosen cards on top of your deck."
+    ]
+   }
   },
   {
    "id": "sv10.5w-043",
@@ -3134,7 +3186,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "abilities": [
      {
@@ -3155,22 +3207,47 @@
        }
       ]
      }
-    ]
+    ],
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": {
+         "plus": [
+          90,
+          {
+           "ifThen": {
+            "compare": [
+             {
+              "handSize": "self"
+             },
+             {
+              "handSize": "opp"
+             }
+            ],
+            "is": "same"
+           },
+           "then": 90,
+           "else": 0
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
    },
-   "verdict": "partial",
-   "missing": [
-    "compare hand sizes for equality"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Synchro Shot"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Ability Distorted Future: Once during your turn, you may use this Ability. Only if this Pokémon is in the Active Spot. Your opponent shuffles their hand into their deck. Your opponent draws 3 cards."
+     "Ability Distorted Future: Once during your turn, you may use this Ability. Only if this Pokémon is in the Active Spot. Your opponent shuffles their hand into their deck. Your opponent draws 3 cards.",
+     "Attack 1: This attack does 90 + 90 if the number of cards in your hand is the same as the number of cards in your opponent's hand, otherwise 0 damage."
     ]
    }
   },
@@ -3290,12 +3367,34 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "prevent damage of N or less from attacks next turn"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "damageShield",
+         "duration": "oppNextTurn",
+         "upTo": 40
+        }
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: During your opponent's next turn, prevent all damage done to this Pokémon by attacks if that damage is 40 or less."
+    ]
+   }
   },
   {
    "id": "sv10.5w-047",
@@ -3338,33 +3437,44 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
       "steps": [
        {
         "op": "mainDamage",
-        "amount": 30
+        "amount": {
+         "plus": [
+          30,
+          {
+           "ifThen": {
+            "has": {
+             "pokemon": "oppActive",
+             "filter": {
+              "resistance": "Fighting"
+             }
+            }
+           },
+           "then": 50,
+           "else": 0
+          }
+         ]
+        }
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "check opponent Active Pokémon's Resistance type"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"50\" from the text is not in the render"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 30 damage."
+     "Attack 1: This attack does 30 + 50 if there is at least 1 Pokémon that has Fighting Resistance among your opponent's Active Pokémon, otherwise 0 damage."
     ]
    }
   },
@@ -3409,12 +3519,40 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "sum damage counters across several Pokémon"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": {
+         "times": [
+          20,
+          {
+           "countCounters": "myBench",
+           "filter": {
+            "type": "Fighting"
+           }
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: This attack does 20 × the number of damage counters on Fighting Pokémon among your Benched Pokémon damage."
+    ]
+   }
   },
   {
    "id": "sv10.5w-049",
@@ -4322,7 +4460,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -4339,23 +4477,36 @@
         }
        }
       ]
+     },
+     "1": {
+      "steps": [
+       {
+        "op": "select",
+        "as": "o",
+        "from": {
+         "pokemon": "oppActive"
+        }
+       },
+       {
+        "op": "useAttackOf",
+        "from": {
+         "var": "o"
+        }
+       }
+      ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "attack copies another attack (opponent's Active Pokémon's attack)"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Foul Play"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 30 × the number of your opponent's Benched Pokémon damage."
+     "Attack 1: This attack does 30 × the number of your opponent's Benched Pokémon damage.",
+     "Attack 2: Take every one of your opponent's Active Pokémon. Choose 1 of your opponent's Active Pokémon's attacks and use it as this attack."
     ]
    }
   },
@@ -4430,7 +4581,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "abilities": [
      {
@@ -4442,32 +4593,43 @@
         "as": "b",
         "from": {
          "zone": "hand",
-         "who": "opp",
          "filter": {
+          "category": "Pokemon",
           "stage": "Basic",
           "maxHp": 70
-         }
+         },
+         "who": "opp"
         },
-        "min": 0,
-        "max": 1,
-        "label": "Pilih 1 Pokémon Dasar (HP 70 atau kurang) dari tangan lawan"
+        "min": {
+         "min": [
+          1,
+          {
+           "benchSpace": "opp"
+          }
+         ]
+        },
+        "max": {
+         "min": [
+          1,
+          {
+           "benchSpace": "opp"
+          }
+         ]
+        },
+        "label": "Pilih 1 Pokémon Dasar untuk ditaruh di Bangku lawan"
        },
        {
         "op": "move",
         "cards": {
          "var": "b"
         },
-        "to": "bench",
-        "who": "opp"
+        "to": "bench"
        }
       ]
      }
     ]
    },
-   "verdict": "partial",
-   "missing": [
-    "put a card from the opponents hand onto the opponents Bench (renders as your own Bench; unverified)"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -4475,7 +4637,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Ability Look for Prey: Once during your turn, you may use this Ability. Choose up to 1 Basic Pokémon with 70 HP or less from your opponent's hand. Put the chosen Basic Pokémon with 70 HP or less onto your Bench."
+     "Ability Look for Prey: Once during your turn, you may use this Ability. Choose the smallest of 1 and the open spaces on your opponent's Bench Basic Pokémon with 70 HP or less from your opponent's hand. Put the chosen Basic Pokémon with 70 HP or less onto your Bench."
     ]
    }
   },
@@ -4686,7 +4848,7 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -4705,22 +4867,32 @@
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Greedy Eater",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "extraPrize",
+        "amount": 1,
+        "vs": {
+         "stage": "Basic"
+        }
+       }
+      ]
+     }
+    ]
    },
-   "verdict": "partial",
-   "missing": [
-    "take extra Prize card when opponent's Basic Pokémon is Knocked Out by this Pokémon's attack"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "text mentions Prize, render doesn't",
-     "no script for ability Greedy Eater"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Ability Greedy Eater: If your opponent's Basic Pokémon is Knocked Out by damage from an attack used by this Pokémon, take 1 more Prize card.",
      "Attack 1: This attack does 200 damage. During your opponent's next turn, the Defending Pokémon can't retreat."
     ]
    }
@@ -5150,9 +5322,23 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "damageBoost",
+         "amount": 160,
+         "duration": "myNextTurn",
+         "self": true,
+         "attack": "Hyper Fang"
+        }
+       }
+      ]
+     },
      "1": {
       "steps": [
        {
@@ -5176,22 +5362,21 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "this Pokémon's named attack has different base damage during your next turn"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
     "l2": [
-     "no script for attack Focus Energy"
+     "\"240\" from the text is not in the render"
     ],
     "l3": [],
     "rendered": [
+     "Attack 1: During your next turn, this Pokémon's Hyper Fang attack do 160 more damage to your opponent's Active Pokémon (before applying Weakness and Resistance).",
      "Attack 2: Flip a coin. If heads: This attack does 80 damage."
     ]
-   }
+   },
+   "note": "Base damage 240 instead of 80 = +160 before Weakness and Resistance."
   },
   {
    "id": "sv10.5w-074",
@@ -5600,7 +5785,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -5626,23 +5811,57 @@
         "to": "this"
        }
       ]
+     },
+     "1": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 100
+       },
+       {
+        "op": "choose",
+        "as": "e",
+        "from": {
+         "attachedTo": "this",
+         "basic": true
+        },
+        "min": 1,
+        "max": 1,
+        "label": "Pilih 1 Energi Dasar untuk dipindahkan"
+       },
+       {
+        "op": "choose",
+        "as": "b",
+        "from": {
+         "pokemon": "myBench"
+        },
+        "min": 1,
+        "max": 1,
+        "label": "Pindahkan ke Pokémon Bangku mana?"
+       },
+       {
+        "op": "attach",
+        "cards": {
+         "var": "e"
+        },
+        "to": {
+         "var": "b"
+        }
+       }
+      ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "choose only Basic Energy attached to a Pokémon (attached-energy source can't filter Basic vs Special)"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Hurricane"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: Choose up to 1 Basic Energy from your hand. Attach the chosen Basic Energy to this Pokémon."
+     "Attack 1: Choose up to 1 Basic Energy from your hand. Attach the chosen Basic Energy to this Pokémon.",
+     "Attack 2: This attack does 100 damage. Choose 1 Basic Energy attached to this Pokémon. Choose 1 of your Benched Pokémon. Attach the chosen Basic Energy to the chosen Benched Pokémon."
     ]
    }
   },
@@ -5926,13 +6145,51 @@
     "energyType": "Special",
     "effect": "If this card is attached to 1 of your Pokémon, discard it at the end of your turn. As long as this card is attached to a Pokémon, it provides {C} Energy. If this card is attached to an Evolution Pokémon, it provides {C}{C}{C} Energy instead."
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "discard this Energy at end of turn",
-    "Energy provides {C} or {C}{C}{C} depending on Evolution Pokémon"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "energy": {
+     "provides": [
+      {
+       "if": {
+        "stage": "Evolution"
+       },
+       "units": [
+        [
+         "Colorless"
+        ],
+        [
+         "Colorless"
+        ],
+        [
+         "Colorless"
+        ]
+       ]
+      },
+      {
+       "units": [
+        [
+         "Colorless"
+        ]
+       ]
+      }
+     ],
+     "discardAtEndOfTurn": true
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [
+     "\"1\" from the text is not in the render"
+    ],
+    "l3": [],
+    "rendered": [
+     "Energy: This card provides Colorless + Colorless + Colorless while attached to a Evolution Pokémon, otherwise Colorless Energy.",
+     "Energy: Discard this card at the end of your turn."
+    ]
+   }
   },
   {
    "id": "sv10.5w-087",

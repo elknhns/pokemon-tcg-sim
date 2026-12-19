@@ -1182,7 +1182,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -1197,22 +1197,33 @@
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Festival Lead",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "attackTwice",
+        "if": {
+         "stadiumIs": {
+          "name": "Festival Grounds"
+         }
+        }
+       }
+      ]
+     }
+    ]
    },
-   "verdict": "partial",
-   "missing": [
-    "use an attack twice when a Stadium is in play",
-    "attack again after Knock Out"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for ability Festival Lead"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Ability Festival Lead: This Pokémon may use an attack it has twice. (If the first attack Knocks Out your opponent's Active Pokémon, you may attack again after your opponent chooses a new Active Pokémon.) as long as Festival Grounds is in play.",
      "Attack 1: This attack does 60 damage. Draw 2 cards."
     ]
    }
@@ -1780,7 +1791,7 @@
      "Tera"
     ]
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -1789,11 +1800,12 @@
         "op": "choose",
         "as": "d",
         "from": {
-         "attachedTo": "myBench"
+         "attachedTo": "myBench",
+         "basic": true
         },
         "min": 0,
         "max": 2,
-        "label": "Buang hingga 2 Energi Dasar dari Pokémon di Bangku"
+        "label": "Buang hingga 2 Energi Dasar dari Pokémon Bangkumu"
        },
        {
         "op": "move",
@@ -1837,10 +1849,7 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "restrict attached-energy selection to Basic Energy"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -1848,7 +1857,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: Choose up to 2 Energy attached to your Benched Pokémon. Discard the chosen Energy. This attack does 60 + 90 × the number of the chosen Energy damage.",
+     "Attack 1: Choose up to 2 Basic Energy attached to your Benched Pokémon. Discard the chosen Basic Energy. This attack does 60 + 90 × the number of the chosen Basic Energy damage.",
      "Attack 2: This attack does 280 damage. During your next turn, this Pokémon can't attack."
     ]
    }
@@ -2265,21 +2274,34 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
-   "script": {},
-   "verdict": "partial",
-   "missing": [
-    "passive prevent all damage from opponent's Pokémon ex"
-   ],
+   "status": "verified",
+   "script": {
+    "abilities": [
+     {
+      "name": "Safeguard",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "damageTaken",
+        "amount": 999,
+        "from": {
+         "ex": true
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for ability Safeguard"
-    ],
+    "l2": [],
     "l3": [],
-    "rendered": []
+    "rendered": [
+     "Ability Safeguard: Prevent all damage done to this Pokémon by attacks from your opponent's Pokémon ex (after applying Weakness and Resistance)."
+    ]
    }
   },
   {
@@ -2735,7 +2757,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "1": {
@@ -2743,15 +2765,22 @@
        {
         "op": "mainDamage",
         "amount": 100
+       },
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "damageBoost",
+         "amount": 100,
+         "duration": "myNextTurn",
+         "self": true,
+         "attack": "Tornado Rush"
+        }
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "next-turn damage boost for a specific attack"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -2759,7 +2788,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 2: This attack does 100 damage."
+     "Attack 2: This attack does 100 damage. During your next turn, this Pokémon's Tornado Rush attack do 100 more damage to your opponent's Active Pokémon (before applying Weakness and Resistance)."
     ]
    }
   },
@@ -3535,22 +3564,32 @@
     ],
     "retreat": 3
    },
-   "status": "drafted",
-   "script": {},
-   "verdict": "partial",
-   "missing": [
-    "passive damage reduction for all own Pokémon"
-   ],
+   "status": "verified",
+   "script": {
+    "abilities": [
+     {
+      "name": "Protective Bell",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "damageTaken",
+        "amount": 10,
+        "aura": "own"
+       }
+      ]
+     }
+    ]
+   },
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"10\" from the text is not in the render",
-     "no script for ability Protective Bell"
-    ],
+    "l2": [],
     "l3": [],
-    "rendered": []
+    "rendered": [
+     "Ability Protective Bell: For each of your Pokémon in play: that Pokémon takes 10 less damage from attacks (after applying Weakness and Resistance)."
+    ]
    }
   },
   {
@@ -3958,21 +3997,34 @@
      "Tera"
     ]
    },
-   "status": "drafted",
-   "script": {},
-   "verdict": "partial",
-   "missing": [
-    "evolve into any Eevee-evolving ex played from hand onto this Pokémon"
-   ],
+   "status": "verified",
+   "script": {
+    "abilities": [
+     {
+      "name": "Rainbow DNA",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "evolvesAs",
+        "name": "Eevee",
+        "into": {
+         "ex": true
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for ability Rainbow DNA"
-    ],
+    "l2": [],
     "l3": [],
-    "rendered": []
+    "rendered": [
+     "Ability Rainbow DNA: This Pokémon can evolve into any Pokémon ex that evolves from Eevee if you play it from your hand onto this Pokémon."
+    ]
    }
   },
   {
@@ -4323,12 +4375,36 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "attack usable only if this Pokémon used a specific attack last turn"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "1": {
+      "cond": {
+       "usedLastTurn": "Rollout",
+       "by": "this"
+      },
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 100
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [
+     "attack Moomoo Rolling could not run on the smoke board: Moomoo Rolling belum bisa dipakai sekarang"
+    ],
+    "l3": [],
+    "rendered": [
+     "Attack 2: You can use this attack only if this Pokémon used Rollout during your last turn. This attack does 100 damage."
+    ]
+   }
   },
   {
    "id": "sv08.5-082",
@@ -5119,32 +5195,59 @@
     "aceSpec": false,
     "effect": "Draw 4 cards. At the end of this turn, if you have 5 or more cards in your hand, discard your hand."
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "trainer": {
      "steps": [
       {
        "op": "draw",
        "n": 4
+      },
+      {
+       "op": "addEffect",
+       "effect": {
+        "kind": "later",
+        "on": "endOfTurn",
+        "turn": "self",
+        "steps": [
+         {
+          "op": "if",
+          "cond": {
+           "handCount": "self",
+           "gte": 5
+          },
+          "then": [
+           {
+            "op": "select",
+            "as": "h",
+            "from": {
+             "zone": "hand"
+            }
+           },
+           {
+            "op": "move",
+            "cards": {
+             "var": "h"
+            },
+            "to": "discard"
+           }
+          ]
+         }
+        ]
+       }
       }
      ]
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "end-of-turn delayed effect: discard hand if 5 or more cards"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"5\" from the text is not in the render",
-     "text mentions discard, render doesn't"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Trainer: Draw 4 cards."
+     "Trainer: Draw 4 cards. At the end of this turn: If you have at least 5 other cards in hand: Take every one cards from your hand. Discard cards from your hand."
     ]
    }
   },

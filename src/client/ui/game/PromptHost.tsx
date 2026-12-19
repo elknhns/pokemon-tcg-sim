@@ -11,6 +11,7 @@ import { card } from "@/engine/catalog";
 import { idName, nameOf, RulesText, textOf } from "../card-text";
 import { CardFace } from "./CardFace";
 import { monData, topUid } from "./model";
+import { AboutBanner } from "./AboutBanner";
 import { EnergyPick } from "./EnergyPick";
 import { NumberWheel } from "./NumberWheel";
 import { SlotPick } from "./SlotPick";
@@ -222,21 +223,12 @@ function Choose({ v, pr, resolve }: {
   const toggle = (id: string) => setPicks((ps) => ps.includes(id) ? ps.filter((x) => x !== id) : pr.max === 1 ? [id] : ps.length < pr.max && !clash(ps, id) ? [...ps, id] : ps);
   const all = pr.shown ?? pr.options;
   const none = pr.options.length === 0;
-  const target = pr.about ? monFace(pr.about) : null;
+  const look = !none && pr.max === 0; // only looking at the cards: nothing to take
   return (
     <>
-      {target && (
-        // "For this Pokémon": its card, so the player knows which one the pick goes to.
-        <div className="flex shrink-0 items-center gap-3 rounded-2xl bg-[#0B1020]/60 p-2 ring-1 ring-[#7DD3FC]/50">
-          <CardFace cardKey={target.key} width={72} />
-          <div className="flex flex-col text-sm">
-            <span className="text-xs text-slate-400">Untuk Pokémon</span>
-            <span className="font-bold text-[#7DD3FC]">{target.name}{target.foe ? " (lawan)" : ""}</span>
-          </div>
-        </div>
-      )}
+      {pr.about && <AboutBanner v={v} id={pr.about} />}
       <p className="shrink-0 text-xs text-slate-400">
-        {none ? "Tidak ada kartu yang bisa diambil." : <>Pilih {pr.min === pr.max ? pr.min : `${pr.min}–${pr.max}`} · terpilih {picks.length}</>}
+        {none ? "Tidak ada kartu yang bisa diambil." : look ? "Lihat kartunya dulu." : pr.ordered ? <>Ketuk berurutan: nomor 1 paling atas · terpilih {picks.length} dari {pr.max}</> : <>Pilih {pr.min === pr.max ? pr.min : `${pr.min}–${pr.max}`} · terpilih {picks.length}</>}
       </p>
       {/* The one part that scrolls (a deck search can list dozens); padded so a picked card's ring isn't cut off. */}
       <div className="-mx-1.5 grid min-h-0 shrink grid-cols-3 gap-2.5 overflow-y-auto p-1.5 sm:grid-cols-4">
@@ -247,7 +239,10 @@ function Choose({ v, pr, resolve }: {
           return (
             <button key={id} type="button" aria-pressed={on} disabled={!can} onClick={() => toggle(id)}
               className={`flex flex-col items-center gap-1 rounded-xl p-1 transition ${on ? "bg-[#F5C443]/15 ring-2 ring-[#F5C443]" : can ? "opacity-85 hover:opacity-100" : none ? "cursor-default" : "cursor-default opacity-40 grayscale"}`}>
-              <CardFace cardKey={f.key} width="100%" />
+              <div className="relative w-full">
+                <CardFace cardKey={f.key} width="100%" />
+                {pr.ordered && on && <span className="absolute left-1 top-1 flex size-6 items-center justify-center rounded-full bg-[#F5C443] text-xs font-bold text-slate-950">{picks.indexOf(id) + 1}</span>}
+              </div>
               <span className="line-clamp-2 text-[11px] leading-tight">{f.name}{f.foe ? " (lawan)" : ""}</span>
             </button>
           );
@@ -255,7 +250,7 @@ function Choose({ v, pr, resolve }: {
       </div>
       <button type="button" disabled={!ok} className="h-12 shrink-0 rounded-2xl bg-[#F5C443] text-sm font-bold text-slate-950 disabled:opacity-40"
         onClick={() => resolve({ kind: "effectChoose", picks })}>
-        {none ? "OK" : picks.length === 0 && pr.min === 0 ? "Lewati" : "Selesai"}
+        {none || look ? "OK" : picks.length === 0 && pr.min === 0 ? "Lewati" : "Selesai"}
       </button>
     </>
   );

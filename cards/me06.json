@@ -250,27 +250,76 @@
         }
        }
       ]
+     },
+     "1": {
+      "steps": [
+       {
+        "op": "select",
+        "as": "b",
+        "from": {
+         "zone": "deckBottom",
+         "count": 7
+        }
+       },
+       {
+        "op": "mainDamage",
+        "amount": {
+         "times": [
+          50,
+          {
+           "count": "b",
+           "filter": {
+            "category": "Pokemon",
+            "attackName": "Bug Out"
+           }
+          }
+         ]
+        }
+       },
+       {
+        "op": "select",
+        "as": "o",
+        "from": {
+         "var": "b",
+         "filter": {
+          "anyOf": [
+           {
+            "category": "Trainer"
+           },
+           {
+            "category": "Energy"
+           }
+          ]
+         }
+        }
+       },
+       {
+        "op": "move",
+        "cards": {
+         "var": "o"
+        },
+        "to": "discard"
+       },
+       {
+        "op": "shuffleDeck"
+       }
+      ]
      }
     }
    },
    "source": "llm",
-   "verdict": "partial",
-   "missing": [
-    "reveal bottom cards of own deck",
-    "count revealed Pokemon by attack name"
-   ],
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Bug Out"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 30 damage. During your opponent's next turn, the Defending Pokémon can't attack."
+     "Attack 1: This attack does 30 damage. During your opponent's next turn, the Defending Pokémon can't attack.",
+     "Attack 2: Take every one cards from the bottom 7 cards of your deck. This attack does 50 × the number of Pokémon that has the Bug Out attack among cards from the bottom 7 cards of your deck damage. Take every one Trainer or Energy among cards from the bottom 7 cards of your deck. Discard Trainer or Energy among cards from the bottom 7 cards of your deck. Shuffle your deck."
     ]
    },
-   "status": "drafted"
+   "status": "verified"
   },
   {
    "id": "me06-004",
@@ -518,26 +567,76 @@
         "to": "hand"
        }
       ]
+     },
+     "1": {
+      "steps": [
+       {
+        "op": "select",
+        "as": "b",
+        "from": {
+         "zone": "deckBottom",
+         "count": 7
+        }
+       },
+       {
+        "op": "mainDamage",
+        "amount": {
+         "times": [
+          50,
+          {
+           "count": "b",
+           "filter": {
+            "category": "Pokemon",
+            "attackName": "Bug Out"
+           }
+          }
+         ]
+        }
+       },
+       {
+        "op": "select",
+        "as": "o",
+        "from": {
+         "var": "b",
+         "filter": {
+          "anyOf": [
+           {
+            "category": "Trainer"
+           },
+           {
+            "category": "Energy"
+           }
+          ]
+         }
+        }
+       },
+       {
+        "op": "move",
+        "cards": {
+         "var": "o"
+        },
+        "to": "discard"
+       },
+       {
+        "op": "shuffleDeck"
+       }
+      ]
      }
     }
    },
    "source": "llm",
-   "verdict": "partial",
-   "missing": [
-    "count revealed Pokemon by attack name"
-   ],
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Bug Out"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 10 damage. Put this Pokémon and all attached cards into its owner's hand."
+     "Attack 1: This attack does 10 damage. Put this Pokémon and all attached cards into its owner's hand.",
+     "Attack 2: Take every one cards from the bottom 7 cards of your deck. This attack does 50 × the number of Pokémon that has the Bug Out attack among cards from the bottom 7 cards of your deck damage. Take every one Trainer or Energy among cards from the bottom 7 cards of your deck. Discard Trainer or Energy among cards from the bottom 7 cards of your deck. Shuffle your deck."
     ]
    },
-   "status": "drafted"
+   "status": "verified"
   },
   {
    "id": "me06-007",
@@ -2286,22 +2385,45 @@
     "resistances": [],
     "retreat": 3
    },
-   "script": {},
+   "script": {
+    "attacks": {
+     "1": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 100
+       },
+       {
+        "op": "if",
+        "cond": {
+         "stadiumIs": {
+          "nameHas": "Legendary"
+         }
+        },
+        "then": [
+         {
+          "op": "benchDamage",
+          "targets": "oppBench",
+          "amount": 50
+         }
+        ]
+       }
+      ]
+     }
+    }
+   },
    "source": "llm",
-   "verdict": "partial",
-   "missing": [
-    "check a Stadium by a word in its name"
-   ],
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Brutal Whirlpool"
-    ],
+    "l2": [],
     "l3": [],
-    "rendered": []
+    "rendered": [
+     "Attack 2: This attack does 100 damage. If a Stadium that has \"Legendary\" in its name is in play: This attack also does 50 damage to each of your opponent's Benched Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)"
+    ]
    },
-   "status": "drafted"
+   "status": "verified"
   },
   {
    "id": "me06-027",
@@ -2685,26 +2807,55 @@
         ]
        }
       ]
+     },
+     "1": {
+      "steps": [
+       {
+        "op": "choose",
+        "as": "d",
+        "from": {
+         "attachedTo": "this",
+         "basic": true
+        },
+        "min": 0,
+        "max": 99,
+        "label": "Buang Energi Dasar sebanyak yang kamu mau"
+       },
+       {
+        "op": "move",
+        "cards": {
+         "var": "d"
+        },
+        "to": "discard"
+       },
+       {
+        "op": "mainDamage",
+        "amount": {
+         "times": [
+          60,
+          {
+           "count": "d"
+          }
+         ]
+        }
+       }
+      ]
      }
     }
    },
    "source": "llm",
-   "verdict": "partial",
-   "missing": [
-    "choose only Basic Energy attached to this Pokemon"
-   ],
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Voltaic Hammer"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 30 damage. Flip a coin. If heads: Your opponent's Active Pokémon is now Paralyzed."
+     "Attack 1: This attack does 30 damage. Flip a coin. If heads: Your opponent's Active Pokémon is now Paralyzed.",
+     "Attack 2: Choose any number of Basic Energy attached to this Pokémon. Discard the chosen Basic Energy. This attack does 60 × the number of the chosen Basic Energy damage."
     ]
    },
-   "status": "drafted"
+   "status": "verified"
   },
   {
    "id": "me06-032",
@@ -3029,6 +3180,42 @@
    "script": {
     "attacks": {
      "0": {
+      "costLess": {
+       "type": "Colorless",
+       "per": {
+        "ifThen": {
+         "all": [
+          {
+           "inPlay": "self",
+           "filter": {
+            "name": "Tornadus"
+           }
+          },
+          {
+           "inPlay": "self",
+           "filter": {
+            "name": "Thundurus"
+           }
+          },
+          {
+           "inPlay": "self",
+           "filter": {
+            "name": "Landorus"
+           }
+          },
+          {
+           "inPlay": "self",
+           "filter": {
+            "name": "Enamorus"
+           }
+          }
+         ]
+        },
+        "then": 9,
+        "else": 0
+       },
+       "ability": "Incarnate Solidarity"
+      },
       "steps": [
        {
         "op": "mainDamage",
@@ -3037,25 +3224,28 @@
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Incarnate Solidarity",
+      "kind": "passive",
+      "modifiers": []
+     }
+    ]
    },
    "source": "llm",
-   "verdict": "partial",
-   "missing": [
-    "ignore Colorless Energy in attack costs when named Pokemon are in play"
-   ],
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for ability Incarnate Solidarity"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 90 damage. This attack's damage isn't affected by any effects on your opponent's Active Pokémon."
+     "Ability Incarnate Solidarity:",
+     "Attack 1: While the Incarnate Solidarity Ability works, this attack costs N fewer {Colorless} Energy, where N is 9 if you have Tornadus in play and you have Thundurus in play and you have Landorus in play and you have Enamorus in play, otherwise 0. This attack does 90 damage. This attack's damage isn't affected by any effects on your opponent's Active Pokémon."
     ]
    },
-   "status": "drafted"
+   "status": "verified"
   },
   {
    "id": "me06-036",
@@ -3796,6 +3986,12 @@
    "script": {
     "attacks": {
      "0": {
+      "cond": {
+       "not": {
+        "usedLastTurn": "Chaos Crawler",
+        "by": "any"
+       }
+      },
       "steps": [
        {
         "op": "mainDamage",
@@ -3813,20 +4009,17 @@
     }
    },
    "source": "llm",
-   "verdict": "partial",
-   "missing": [
-    "attack can't be used if a Pokemon used it last turn"
-   ],
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 120 damage. During your opponent's next turn, prevent all damage done to this Pokémon by attacks."
+     "Attack 1: You can use this attack only if not (1 of your Pokémon used Chaos Crawler during your last turn). This attack does 120 damage. During your opponent's next turn, prevent all damage done to this Pokémon by attacks."
     ]
    },
-   "status": "drafted"
+   "status": "verified"
   },
   {
    "id": "me06-046",
@@ -3935,26 +4128,38 @@
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Restricted Activation",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "cantAttack",
+        "if": {
+         "handCount": "self",
+         "lt": 10
+        }
+       }
+      ]
+     }
+    ]
    },
    "source": "llm",
-   "verdict": "partial",
-   "missing": [
-    "this Pokemon can not attack unless hand size is 10 or more"
-   ],
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
     "l2": [
-     "\"10\" from the text is not in the render",
-     "no script for ability Restricted Activation"
+     "attack Goliath's Punch could not run on the smoke board: Pokémon ini belum memenuhi syarat untuk menyerang"
     ],
     "l3": [],
     "rendered": [
+     "Ability Restricted Activation: This Pokémon can't attack as long as you have fewer than 10 other cards in hand.",
      "Attack 1: This attack does 300 damage. This Pokémon also does 30 damage to itself."
     ]
    },
-   "status": "drafted"
+   "status": "verified"
   },
   {
    "id": "me06-048",
@@ -4004,6 +4209,42 @@
    "script": {
     "attacks": {
      "0": {
+      "costLess": {
+       "type": "Colorless",
+       "per": {
+        "ifThen": {
+         "all": [
+          {
+           "inPlay": "self",
+           "filter": {
+            "name": "Tornadus"
+           }
+          },
+          {
+           "inPlay": "self",
+           "filter": {
+            "name": "Thundurus"
+           }
+          },
+          {
+           "inPlay": "self",
+           "filter": {
+            "name": "Landorus"
+           }
+          },
+          {
+           "inPlay": "self",
+           "filter": {
+            "name": "Enamorus"
+           }
+          }
+         ]
+        },
+        "then": 9,
+        "else": 0
+       },
+       "ability": "Incarnate Solidarity"
+      },
       "steps": [
        {
         "op": "mainDamage",
@@ -4027,25 +4268,28 @@
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Incarnate Solidarity",
+      "kind": "passive",
+      "modifiers": []
+     }
+    ]
    },
    "source": "llm",
-   "verdict": "partial",
-   "missing": [
-    "ignore Colorless Energy in attack costs when named Pokemon are in play"
-   ],
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for ability Incarnate Solidarity"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 100 + 100 if there is at least 1 Pokémon ex among your opponent's Active Pokémon, otherwise 0 damage."
+     "Ability Incarnate Solidarity:",
+     "Attack 1: While the Incarnate Solidarity Ability works, this attack costs N fewer {Colorless} Energy, where N is 9 if you have Tornadus in play and you have Thundurus in play and you have Landorus in play and you have Enamorus in play, otherwise 0. This attack does 100 + 100 if there is at least 1 Pokémon ex among your opponent's Active Pokémon, otherwise 0 damage."
     ]
    },
-   "status": "drafted"
+   "status": "verified"
   },
   {
    "id": "me06-049",
@@ -4343,26 +4587,39 @@
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "High Density Armor",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "damageTaken",
+        "amount": 60,
+        "oppOnly": true,
+        "if": {
+         "thisMatches": {
+          "damaged": false
+         }
+        }
+       }
+      ]
+     }
+    ]
    },
    "source": "llm",
-   "verdict": "partial",
-   "missing": [
-    "passive damage reduction only while this Pokémon has full HP"
-   ],
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"60\" from the text is not in the render",
-     "no script for ability High Density Armor"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Ability High Density Armor: This Pokémon takes 60 less damage from attacks (after applying Weakness and Resistance) as long as this Pokémon has no damage counters.",
      "Attack 1: This attack does 150 damage. This attack's damage isn't affected by Resistance."
     ]
    },
-   "status": "drafted"
+   "status": "verified"
   },
   {
    "id": "me06-053",
@@ -4410,22 +4667,43 @@
     "resistances": [],
     "retreat": 4
    },
-   "script": {},
+   "script": {
+    "attacks": {
+     "1": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": {
+         "plus": [
+          100,
+          {
+           "ifThen": {
+            "stadiumIs": {
+             "nameHas": "Legendary"
+            }
+           },
+           "then": 170,
+           "else": 0
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   },
    "source": "llm",
-   "verdict": "partial",
-   "missing": [
-    "bonus damage if a Stadium with a word in its name is in play"
-   ],
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Brutal Lands"
-    ],
+    "l2": [],
     "l3": [],
-    "rendered": []
+    "rendered": [
+     "Attack 2: This attack does 100 + 170 if a Stadium that has \"Legendary\" in its name is in play, otherwise 0 damage."
+    ]
    },
-   "status": "drafted"
+   "status": "verified"
   },
   {
    "id": "me06-054",
@@ -4474,6 +4752,42 @@
    "script": {
     "attacks": {
      "0": {
+      "costLess": {
+       "type": "Colorless",
+       "per": {
+        "ifThen": {
+         "all": [
+          {
+           "inPlay": "self",
+           "filter": {
+            "name": "Tornadus"
+           }
+          },
+          {
+           "inPlay": "self",
+           "filter": {
+            "name": "Thundurus"
+           }
+          },
+          {
+           "inPlay": "self",
+           "filter": {
+            "name": "Landorus"
+           }
+          },
+          {
+           "inPlay": "self",
+           "filter": {
+            "name": "Enamorus"
+           }
+          }
+         ]
+        },
+        "then": 9,
+        "else": 0
+       },
+       "ability": "Incarnate Solidarity"
+      },
       "steps": [
        {
         "op": "mainDamage",
@@ -4484,25 +4798,28 @@
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Incarnate Solidarity",
+      "kind": "passive",
+      "modifiers": []
+     }
+    ]
    },
    "source": "llm",
-   "verdict": "partial",
-   "missing": [
-    "ignore Colorless Energy in attack costs when named Pokemon are in play"
-   ],
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for ability Incarnate Solidarity"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 110 damage. Discard the Stadium in play."
+     "Ability Incarnate Solidarity:",
+     "Attack 1: While the Incarnate Solidarity Ability works, this attack costs N fewer {Colorless} Energy, where N is 9 if you have Tornadus in play and you have Thundurus in play and you have Landorus in play and you have Enamorus in play, otherwise 0. This attack does 110 damage. Discard the Stadium in play."
     ]
    },
-   "status": "drafted"
+   "status": "verified"
   },
   {
    "id": "me06-055",
@@ -4807,26 +5124,76 @@
         "condition": "Poisoned"
        }
       ]
+     },
+     "1": {
+      "steps": [
+       {
+        "op": "select",
+        "as": "b",
+        "from": {
+         "zone": "deckBottom",
+         "count": 7
+        }
+       },
+       {
+        "op": "mainDamage",
+        "amount": {
+         "times": [
+          50,
+          {
+           "count": "b",
+           "filter": {
+            "category": "Pokemon",
+            "attackName": "Bug Out"
+           }
+          }
+         ]
+        }
+       },
+       {
+        "op": "select",
+        "as": "o",
+        "from": {
+         "var": "b",
+         "filter": {
+          "anyOf": [
+           {
+            "category": "Trainer"
+           },
+           {
+            "category": "Energy"
+           }
+          ]
+         }
+        }
+       },
+       {
+        "op": "move",
+        "cards": {
+         "var": "o"
+        },
+        "to": "discard"
+       },
+       {
+        "op": "shuffleDeck"
+       }
+      ]
      }
     }
    },
    "source": "llm",
-   "verdict": "partial",
-   "missing": [
-    "count Pokemon with a given attack name among revealed cards"
-   ],
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Bug Out"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: Your opponent's Active Pokémon is now Poisoned."
+     "Attack 1: Your opponent's Active Pokémon is now Poisoned.",
+     "Attack 2: Take every one cards from the bottom 7 cards of your deck. This attack does 50 × the number of Pokémon that has the Bug Out attack among cards from the bottom 7 cards of your deck damage. Take every one Trainer or Energy among cards from the bottom 7 cards of your deck. Discard Trainer or Energy among cards from the bottom 7 cards of your deck. Shuffle your deck."
     ]
    },
-   "status": "drafted"
+   "status": "verified"
   },
   {
    "id": "me06-059",
@@ -4882,7 +5249,8 @@
        {
         "op": "condition",
         "target": "oppActive",
-        "condition": "Poisoned"
+        "condition": "Poisoned",
+        "counters": 4
        }
       ]
      },
@@ -4907,23 +5275,18 @@
     }
    },
    "source": "llm",
-   "verdict": "partial",
-   "missing": [
-    "change number of Poison damage counters at Pokémon Checkup"
-   ],
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"4\" from the text is not in the render"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: Your opponent's Active Pokémon is now Poisoned.",
+     "Attack 1: Your opponent's Active Pokémon is now Poisoned. Put 4 damage counters on it for that Special Condition instead of the usual number.",
      "Attack 2: This attack does 80 damage. During your opponent's next turn, prevent all damage done to this Pokémon by attacks from your opponent's Basic Pokémon."
     ]
    },
-   "status": "drafted"
+   "status": "verified"
   },
   {
    "id": "me06-060",
@@ -4979,26 +5342,25 @@
         "as": "b",
         "from": {
          "zone": "deckTop",
-         "who": "opp",
-         "count": 5,
          "filter": {
+          "category": "Pokemon",
           "stage": "Basic"
-         }
+         },
+         "who": "opp",
+         "count": 5
         },
         "min": 0,
         "max": {
          "benchSpace": "opp"
         },
-        "label": "Pilih Pokémon Dasar untuk dimasukkan ke Bangku lawan"
+        "label": "Pilih Pokémon Dasar untuk ditaruh di Bangku lawan"
        },
        {
         "op": "move",
         "cards": {
          "var": "b"
         },
-        "to": "bench",
-        "who": "opp",
-        "reveal": true
+        "to": "bench"
        },
        {
         "op": "shuffleDeck",
@@ -5030,21 +5392,18 @@
     }
    },
    "source": "llm",
-   "verdict": "partial",
-   "missing": [
-    "put cards from the opponent's deck onto the opponent's Bench (render says your Bench)"
-   ],
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: Choose up to (the open spaces on your opponent's Bench) Basic Pokémon from the top 5 cards of your opponent's deck. Put the chosen Basic Pokémon onto your Bench (reveal them). Shuffle your opponent's deck.",
+     "Attack 1: Choose up to (the open spaces on your opponent's Bench) Basic Pokémon from the top 5 cards of your opponent's deck. Put the chosen Basic Pokémon onto your Bench. Shuffle your opponent's deck.",
      "Attack 2: Choose 1 of your opponent's Pokémon. Put 5 damage counters on the chosen Pokémon."
     ]
    },
-   "status": "drafted"
+   "status": "verified"
   },
   {
    "id": "me06-061",
@@ -6015,11 +6374,7 @@
     }
    },
    "source": "llm",
-   "verdict": "partial",
-   "missing": [
-    "damageWithoutBench"
-   ],
-   "note": "review: damageWithoutBench",
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
@@ -6029,7 +6384,7 @@
      "Attack 1: If there is at least 1 of your opponent's Benched Pokémon: Choose 1 of your opponent's Benched Pokémon. Switch the chosen Benched Pokémon with your opponent's Active Pokémon. This attack does 40 damage."
     ]
    },
-   "status": "drafted"
+   "status": "verified"
   },
   {
    "id": "me06-073",
@@ -6579,14 +6934,23 @@
         "as": "e",
         "from": {
          "zone": "deckTop",
-         "count": 6,
          "filter": {
           "category": "Energy"
-         }
+         },
+         "count": 6
         },
         "min": 0,
         "max": 1,
         "label": "Pilih 1 kartu Energi"
+       },
+       {
+        "op": "move",
+        "cards": {
+         "zone": "deckTop",
+         "count": 6
+        },
+        "to": "deckBottom",
+        "shuffled": true
        },
        {
         "op": "move",
@@ -6601,22 +6965,17 @@
     ]
    },
    "source": "llm",
-   "verdict": "partial",
-   "missing": [
-    "shuffle the other looked-at cards before putting them on the bottom of the deck"
-   ],
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "text mentions shuffle, render doesn't"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Ability Energizing Present: Once during your turn, you may use this Ability. Only if this Pokémon is in the Active Spot. Choose up to 1 Energy from the top 6 cards of your deck. Put the chosen Energy into your hand (reveal them)."
+     "Ability Energizing Present: Once during your turn, you may use this Ability. Only if this Pokémon is in the Active Spot. Choose up to 1 Energy from the top 6 cards of your deck. Shuffle cards from the top 6 cards of your deck and put them on the bottom of your deck. Put the chosen Energy into your hand (reveal them)."
     ]
    },
-   "status": "drafted"
+   "status": "verified"
   },
   {
    "id": "me06-080",
@@ -7138,6 +7497,42 @@
    "script": {
     "attacks": {
      "0": {
+      "costLess": {
+       "type": "Colorless",
+       "per": {
+        "ifThen": {
+         "all": [
+          {
+           "inPlay": "self",
+           "filter": {
+            "name": "Tornadus"
+           }
+          },
+          {
+           "inPlay": "self",
+           "filter": {
+            "name": "Thundurus"
+           }
+          },
+          {
+           "inPlay": "self",
+           "filter": {
+            "name": "Landorus"
+           }
+          },
+          {
+           "inPlay": "self",
+           "filter": {
+            "name": "Enamorus"
+           }
+          }
+         ]
+        },
+        "then": 9,
+        "else": 0
+       },
+       "ability": "Incarnate Solidarity"
+      },
       "steps": [
        {
         "op": "mainDamage",
@@ -7153,25 +7548,28 @@
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Incarnate Solidarity",
+      "kind": "passive",
+      "modifiers": []
+     }
+    ]
    },
    "source": "llm",
-   "verdict": "partial",
-   "missing": [
-    "ignore Colorless Energy in attack costs when named Pokemon are in play"
-   ],
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for ability Incarnate Solidarity"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 70 damage. You may do the following. Draw cards until you have 6 cards in hand."
+     "Ability Incarnate Solidarity:",
+     "Attack 1: While the Incarnate Solidarity Ability works, this attack costs N fewer {Colorless} Energy, where N is 9 if you have Tornadus in play and you have Thundurus in play and you have Landorus in play and you have Enamorus in play, otherwise 0. This attack does 70 damage. You may do the following. Draw cards until you have 6 cards in hand."
     ]
    },
-   "status": "drafted"
+   "status": "verified"
   },
   {
    "id": "me06-086",

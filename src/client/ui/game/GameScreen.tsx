@@ -1130,7 +1130,7 @@ function waitingText(pr: Prompt): string {
     case "chooseFirst": return "memilih urutan jalan…";
     case "effectNumber": return "memilih jumlah…";
     case "effectConfirm": return "sedang memutuskan…";
-    case "effectOption": return "memilih serangan…";
+    case "effectOption": return pr.attacks ? "memilih serangan…" : "sedang memilih…";
     case "effectDistribute": return "menaruh penanda kerusakan…";
     case "effectChoose":
       switch (pr.zone) {

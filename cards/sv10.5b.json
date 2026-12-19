@@ -171,7 +171,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -202,22 +202,30 @@
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Regal Cheer",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "damageDealt",
+        "amount": 20,
+        "aura": "own"
+       }
+      ]
+     }
+    ]
    },
-   "verdict": "partial",
-   "missing": [
-    "boost attack damage of all your Pokémon (not just this one)"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"20\" from the text is not in the render",
-     "no script for ability Regal Cheer"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Ability Regal Cheer: For each of your Pokémon in play: that Pokémon's attacks do 20 more damage to your opponent's Active Pokémon (before applying Weakness and Resistance).",
      "Attack 1: This attack does 150 damage. Choose up to 3 cards from your deck. Put the chosen cards into your hand. Shuffle your deck."
     ]
    }
@@ -535,34 +543,41 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
       "steps": [
        {
         "op": "mainDamage",
-        "amount": 20
+        "amount": {
+         "plus": [
+          20,
+          {
+           "ifThen": {
+            "thisMatches": {
+             "healedThisTurn": true
+            }
+           },
+           "then": 100,
+           "else": 0
+          }
+         ]
+        }
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "check whether this Pokémon was healed this turn"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"100\" from the text is not in the render",
-     "text mentions heal, render doesn't"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 20 damage."
+     "Attack 1: This attack does 20 + 100 if this Pokémon was healed during this turn, otherwise 0 damage."
     ]
    }
   },
@@ -602,20 +617,36 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "evolve during the first turn or the turn it was played"
-   ],
+   "status": "verified",
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for ability Stimulated Evolution"
-    ],
+    "l2": [],
     "l3": [],
-    "rendered": []
+    "rendered": [
+     "Ability Stimulated Evolution: This Pokémon can evolve during your first turn or the turn you play it as long as you have Shelmet in play."
+    ]
+   },
+   "script": {
+    "abilities": [
+     {
+      "name": "Stimulated Evolution",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "evolveEarly",
+        "if": {
+         "inPlay": "self",
+         "filter": {
+          "name": "Shelmet"
+         }
+        }
+       }
+      ]
+     }
+    ]
    }
   },
   {
@@ -1209,12 +1240,40 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "count own Pokémon in play that have a named attack"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": {
+         "times": [
+          20,
+          {
+           "countPokemon": "myAll",
+           "filter": {
+            "attackName": "Round"
+           }
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: This attack does 20 × the number of card that has the Round attack among your Pokémon damage."
+    ]
+   }
   },
   {
    "id": "sv10.5b-020",
@@ -1258,20 +1317,39 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "count own Pokémon in play that have a named attack"
-   ],
+   "status": "verified",
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Round"
-    ],
+    "l2": [],
     "l3": [],
-    "rendered": []
+    "rendered": [
+     "Attack 1: This attack does 40 × the number of card that has the Round attack among your Pokémon damage."
+    ]
+   },
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": {
+         "times": [
+          40,
+          {
+           "countPokemon": "myAll",
+           "filter": {
+            "attackName": "Round"
+           }
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
    }
   },
   {
@@ -1318,20 +1396,39 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "count own Pokémon in play that have a named attack"
-   ],
+   "status": "verified",
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Round"
-    ],
+    "l2": [],
     "l3": [],
-    "rendered": []
+    "rendered": [
+     "Attack 1: This attack does 70 × the number of card that has the Round attack among your Pokémon damage."
+    ]
+   },
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": {
+         "times": [
+          70,
+          {
+           "countPokemon": "myAll",
+           "filter": {
+            "attackName": "Round"
+           }
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
    }
   },
   {
@@ -1458,7 +1555,7 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "abilities": [
      {
@@ -1468,6 +1565,12 @@
        {
         "mod": "damageTaken",
         "amount": 999,
+        "from": {
+         "specialEnergy": true
+        }
+       },
+       {
+        "mod": "preventAttackEffects",
         "from": {
          "specialEnergy": true
         }
@@ -1494,10 +1597,7 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "prevent effects of attacks only from Pokémon that have Special Energy attached"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -1505,7 +1605,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Ability Mighty Shell: Prevent all damage done to this Pokémon by attacks from your opponent's Pokémon that has any Special Energy attached (after applying Weakness and Resistance).",
+     "Ability Mighty Shell: Prevent all damage done to this Pokémon by attacks from your opponent's Pokémon that has any Special Energy attached (after applying Weakness and Resistance). Prevent all effects of attacks used by your opponent's Pokémon that has any Special Energy attached done to this Pokémon (damage is not an effect).",
      "Attack 1: This attack does 150 damage. During your opponent's next turn, the Defending Pokémon can't retreat."
     ]
    }
@@ -3300,7 +3400,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -3308,27 +3408,42 @@
        {
         "op": "mainDamage",
         "amount": 30
+       },
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "damageBoost",
+         "amount": 80,
+         "duration": "myNextTurn",
+         "self": true,
+         "attack": "Echoed Voice"
+        }
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Debut Performance",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "firstTurnAttack"
+       }
+      ]
+     }
+    ]
    },
-   "verdict": "partial",
-   "missing": [
-    "this Pokémon can attack during first turn when going first",
-    "next-turn damage bonus for a specific attack"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"80\" from the text is not in the render",
-     "no script for ability Debut Performance"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 30 damage."
+     "Ability Debut Performance: If you go first, this Pokémon can use attacks during your first turn.",
+     "Attack 1: This attack does 30 damage. During your next turn, this Pokémon's Echoed Voice attack do 80 more damage to your opponent's Active Pokémon (before applying Weakness and Resistance)."
     ]
    }
   },
@@ -3628,7 +3743,7 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -3656,22 +3771,37 @@
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Craftsmanship",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "hp",
+        "amount": {
+         "times": [
+          40,
+          {
+           "countEnergy": "this",
+           "energy": "Fighting"
+          }
+         ]
+        }
+       }
+      ]
+     }
+    ]
    },
-   "verdict": "partial",
-   "missing": [
-    "HP bonus per Energy attached to this Pokémon"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"40\" from the text is not in the render",
-     "no script for ability Craftsmanship"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Ability Craftsmanship: This Pokémon gets +40 × the number of Fighting Energy attached to this Pokémon HP.",
      "Attack 1: Flip 2 coins. This attack does 100 + 50 × the number of heads damage."
     ]
    }
@@ -3708,12 +3838,42 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "subtract an amount from damage (damage reduced per Energy in opponent Retreat Cost)"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": {
+         "minus": [
+          120,
+          {
+           "times": [
+            30,
+            {
+             "retreatCost": "oppActive"
+            }
+           ]
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: This attack does 120 minus 30 × the number of Energy in your opponent's Active Pokémon's Retreat Cost damage."
+    ]
+   }
   },
   {
    "id": "sv10.5b-051",
@@ -4706,12 +4866,36 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "damage reduction for all own Pokémon with Metal Energy attached"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "abilities": [
+     {
+      "name": "Gear Coating",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "damageTaken",
+        "amount": 20,
+        "aura": "own",
+        "on": {
+         "hasEnergy": "Metal"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Ability Gear Coating: For each of your Pokémon with Metal Energy attached in play: that Pokémon takes 20 less damage from attacks (after applying Weakness and Resistance)."
+    ]
+   }
   },
   {
    "id": "sv10.5b-064",
@@ -6196,12 +6380,49 @@
     "energyType": "Special",
     "effect": "As long as this card is attached to a Pokémon, it provides {C} Energy. If this card is attached to a Basic Pokémon, this card provides every type of Energy but provides only 1 Energy at a time."
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "Special Energy providing every type of Energy, 1 at a time, when attached to a Basic Pokémon"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "energy": {
+     "provides": [
+      {
+       "if": {
+        "stage": "Basic"
+       },
+       "units": [
+        [
+         "Grass",
+         "Fire",
+         "Water",
+         "Lightning",
+         "Psychic",
+         "Fighting",
+         "Darkness",
+         "Metal",
+         "Dragon"
+        ]
+       ]
+      },
+      {
+       "units": [
+        [
+         "Colorless"
+        ]
+       ]
+      }
+     ]
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Energy: This card provides 1 Energy of every type while attached to a Basic Pokémon, otherwise Colorless Energy."
+    ]
+   }
   },
   {
    "id": "sv10.5b-087",
