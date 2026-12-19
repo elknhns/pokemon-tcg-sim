@@ -7,7 +7,7 @@
 
 import type { DeckId } from "@/data/card-data";
 import packJson from "@/data/generated/cardpack.json";
-import { applyAction, DECK_IDS, createGame, eventsFor, legalActions, viewFor, type Action, type GameEvent, type GameState, type PlayerId, type Viewer } from "@/engine";
+import { applyAction, boardsUp, DECK_IDS, createGame, eventsFor, legalActions, viewFor, type Action, type GameEvent, type GameState, type PlayerId, type Viewer } from "@/engine";
 import { cleanDeckList, coverOf, lookFor, type DeckList, type DeckSpec } from "@/engine/deck";
 import { checkDeck, mergeDefs, packIndex, pinDeck, registerPinned, type CardPack, type PinnedDefs } from "@/engine/platform/cardpack";
 import { CHAT_MAX, EMOTES, PROTOCOL, type ChatLine, type ClientMsg, type RoomPhase, type RoomView, type SeatView, type ServerMsg } from "./protocol";
@@ -63,6 +63,8 @@ export interface RoomState {
   chatAt?: [number, number];
   /** Card definitions the running game's custom decks use, copied from the pack at the start (pinned). */
   pinned?: PinnedDefs;
+  /** Pinned card keys each socket group has been sent this game: the opponent's only once they were shown to it. */
+  sent?: Partial<Record<Member, string[]>>;
   /** The running (or last) game's chess clock. */
   clock?: Clock;
   /** Spectator sockets open now; the transport keeps it in step with its connections (setWatchers). */
@@ -112,6 +114,8 @@ const cleanName = (n: unknown) => (typeof n === "string" ? n.trim().replace(/\s+
 
 export function roomView(r: RoomState, you: PlayerId | null): RoomView {
   const started = r.phase !== "lobby";
+  // The opponent's deck stays secret until both boards are set up.
+  const shown = started && !!r.game && boardsUp(r.game);
   return {
     code: r.code,
     phase: r.phase,
@@ -122,9 +126,9 @@ export function roomView(r: RoomState, you: PlayerId | null): RoomView {
         connected: s.disconnectedAt === null,
         hasDeck: s.deck !== null || !!s.random,
         ready: s.ready,
-        deck: started || i === you ? s.deck : null,
+        deck: shown || i === you ? s.deck : null,
         ...(i === you && !started && s.random ? { random: true } : {}),
-        ...((started || i === you) && s.custom ? { custom: customLook(s.custom) } : {}),
+        ...((shown || i === you) && s.custom ? { custom: customLook(s.custom) } : {}),
       }) as RoomView["seats"],
     rematch: r.rematch,
     forfeitAt: r.seats.map((s) =>
@@ -173,13 +177,49 @@ function broadcast(r: RoomState, events?: GameEvent[], actor?: { seat: PlayerId;
   const out: Outgoing[] = [];
   for (const p of [...SEATS.filter((p) => r.seats[p]), "watch" as const]) {
     out.push({ to: p, msg: { t: "room", room: roomView(r, p === "watch" ? null : p) } });
-    if (events && r.game) out.push({ to: p, msg: gameMsg(r.game, p, events, actor?.seat === p ? actor.seq : undefined) });
+    if (events && r.game) {
+      const msg = gameMsg(r.game, p, events, actor?.seat === p ? actor.seq : undefined);
+      out.push(...newCards(r, p, msg).map((m) => ({ to: p, msg: m })), { to: p, msg });
+    }
   }
   return out;
 }
 
-/** The pinned cards, for pages that need them to draw the game. */
-const cardsMsg = (d: PinnedDefs): ServerMsg => ({ t: "cards", cards: d.cards, art: d.art });
+/** Every pinned key a message mentions, wherever it sits (values and object keys alike). */
+function keysIn(x: unknown, pinned: ReadonlySet<string>, out = new Set<string>()): Set<string> {
+  if (typeof x === "string") {
+    if (pinned.has(x)) out.add(x);
+  } else if (Array.isArray(x)) {
+    for (const y of x) keysIn(y, pinned, out);
+  } else if (x && typeof x === "object") {
+    for (const [k, y] of Object.entries(x)) {
+      if (pinned.has(k)) out.add(k);
+      keysIn(y, pinned, out);
+    }
+  }
+  return out;
+}
+
+/**
+ * The pinned cards `seat` needs to draw `msg` (already redacted for it) and doesn't have yet, as a message
+ * to send first. Its own deck comes whole; an opponent's card only when a message first shows it, so the
+ * page never holds the opponent's list. `again`: a fresh page, which needs all it was sent before too.
+ */
+function newCards(r: RoomState, seat: Member, msg: ServerMsg, again = false): ServerMsg[] {
+  if (!r.pinned || !r.game) return [];
+  const pinned = new Set(r.pinned.cards.map((c) => c.key));
+  const had = new Set(r.sent?.[seat]);
+  const need = keysIn(msg, pinned);
+  if (seat !== "watch") for (const c of Object.values(r.game.cards)) if (c.owner === seat && pinned.has(c.key)) need.add(c.key);
+  const all = new Set([...had, ...need]);
+  if (all.size > had.size) (r.sent ??= {})[seat] = [...all];
+  const send = again ? all : new Set([...need].filter((k) => !had.has(k)));
+  if (!send.size) return [];
+  return [{
+    t: "cards", cards: r.pinned.cards.filter((c) => send.has(c.key)),
+    art: Object.fromEntries(Object.entries(r.pinned.art).filter(([k]) => send.has(k))),
+  }];
+}
 
 /** Make the room's pinned cards known to this isolate (after a wake-up or deploy). Idempotent. */
 function hydrate(r: RoomState): void {
@@ -190,8 +230,10 @@ function hydrate(r: RoomState): void {
 function snapshot(r: RoomState, seat: Member): Outgoing[] {
   const out: Outgoing[] = [{ to: "sender", msg: { t: "room", room: roomView(r, seat === "watch" ? null : seat) } }];
   out.push({ to: "sender", msg: { t: "chat", lines: r.chat ?? [], reset: true } });
-  if (r.game && r.pinned) out.push({ to: "sender", msg: cardsMsg(r.pinned) });
-  if (r.game) out.push({ to: "sender", msg: gameMsg(r.game, seat, [], undefined, r.history ?? []) });
+  if (r.game) {
+    const msg = gameMsg(r.game, seat, [], undefined, r.history ?? []);
+    out.push(...[...newCards(r, seat, msg, true), msg].map((m): Outgoing => ({ to: "sender", msg: m })));
+  }
   return out;
 }
 
@@ -362,6 +404,7 @@ function startGame(r: RoomState, env: RoomEnv): HandleResult {
   const decks = SEATS.map((p) => pins[p]?.spec ?? r.seats[p]!.deck!) as [DeckSpec, DeckSpec];
   const defs = pins.filter((x) => !!x).map((x) => x.defs);
   r.pinned = defs.length ? defs.reduce(mergeDefs) : undefined;
+  delete r.sent;
   hydrate(r);
   const { state, events } = createGame({ decks, seed: env.newSeed() });
   r.game = state;
@@ -371,8 +414,7 @@ function startGame(r: RoomState, env: RoomEnv): HandleResult {
   record(r, events);
   r.clock = { left: [CLOCK_MS, CLOCK_MS], who: null, since: env.now };
   tick(r, env.now);
-  const cards: Outgoing[] = r.pinned ? SEATS.filter((p) => r.seats[p]).map((p) => ({ to: p, msg: cardsMsg(r.pinned!) })) : [];
-  return { out: [...cards, ...broadcast(r, events)], dirty: true };
+  return { out: broadcast(r, events), dirty: true };
 }
 
 // --------------------------------------------------------- connections

@@ -11,7 +11,8 @@ import { attacksOf, maxHp } from "./effects/query";
 import { other, type ActiveEffect, type GameEvent, type GameState, type InPlay, type PlayerId, type Prompt, type TurnFlags } from "./types";
 
 export interface PublicPlayer {
-  deckId: DeckId;
+  /** Absent for the opponent until both boards are set up (like `deckName`). */
+  deckId?: DeckId;
   /** A custom deck's name (C4). */
   deckName?: string;
   deckCount: number;
@@ -67,6 +68,9 @@ export interface PlayerView {
 /** Who a view or event list is for: a seat, or someone watching (sees only what both players see). */
 export type Viewer = PlayerId | "spectator";
 
+/** Both boards are set up: until then neither player learns what the other is playing. */
+export const boardsUp = (s: GameState) => s.phase === "playing" || s.phase === "finished";
+
 export function viewFor(s: GameState, viewer: Viewer): PlayerView {
   const you: PlayerId = viewer === "spectator" ? 0 : viewer;
   const cards: Record<string, string> = {};
@@ -92,7 +96,7 @@ export function viewFor(s: GameState, viewer: Viewer): PlayerView {
       }
     }
     return {
-      deckId: pl.deckId, ...(pl.deckName ? { deckName: pl.deckName } : {}), deckCount: pl.deck.length,
+      ...(own || boardsUp(s) ? { deckId: pl.deckId, ...(pl.deckName ? { deckName: pl.deckName } : {}) } : {}), deckCount: pl.deck.length,
       hand: own ? [...pl.hand] : null, handCount: pl.hand.length,
       discard: [...pl.discard], prizeCount: pl.prizes.length, prizeSlots: prizeSlots(pl),
       active: showField ? pl.active : null,
@@ -107,7 +111,7 @@ export function viewFor(s: GameState, viewer: Viewer): PlayerView {
   const pending = s.pending.map((pr) => {
     if (pr.kind !== "effectChoose") return pr;
     if (pr.player === viewer) {
-      [...pr.options, ...(pr.shown ?? [])].forEach((u) => s.cards[u] && (cards[u] = s.cards[u].key));
+      [...pr.options, ...(pr.shown ?? []), ...(pr.about ? [pr.about] : [])].forEach((u) => s.cards[u] && (cards[u] = s.cards[u].key));
       return pr;
     }
     return { ...pr, options: [], ...(pr.shown ? { shown: [] } : {}) };
