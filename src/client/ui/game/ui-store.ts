@@ -18,8 +18,8 @@ interface UiState {
   dragging: string | null;
   /**
    * Retreat in progress: Energy chosen so far. Without `to` the next bench tap
-   * finishes it; with `to` (the Active was dragged onto that Bench slot) the
-   * panel's confirm button does, once the Energy is picked.
+   * finishes it; with `to` (the Active was dragged onto that Bench slot)
+   * paying the Energy does.
    */
   retreat: { energy: string[]; to?: number } | null;
   /** Your Active Pokémon being dragged onto the Bench to retreat. */

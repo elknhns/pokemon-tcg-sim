@@ -16,7 +16,8 @@ import { EnergyPick } from "./EnergyPick";
 import { NumberWheel } from "./NumberWheel";
 import { SlotPick } from "./SlotPick";
 
-export function PromptHost({ v, pr, act }: { v: PlayerView; pr: Prompt; act: (a: Action) => void }) {
+/** `onCancel`: for a choice the player opened themselves (paying a Retreat Cost), which can still be called off. */
+export function PromptHost({ v, pr, act, onCancel }: { v: PlayerView; pr: Prompt; act: (a: Action) => void; onCancel?: () => void }) {
   const [peek, setPeek] = useState(false);
   const resolve = (choice: Extract<Action, { type: "resolvePrompt" }>["choice"]) => act({ type: "resolvePrompt", promptId: pr.id, choice });
 
@@ -37,7 +38,10 @@ export function PromptHost({ v, pr, act }: { v: PlayerView; pr: Prompt; act: (a:
         className="flex max-h-[85dvh] w-full flex-col gap-4 overflow-y-auto rounded-t-3xl bg-[#151B2E] px-6 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-slate-100 shadow-2xl md:max-w-xl md:rounded-3xl md:p-7">
         <div className="flex shrink-0 items-start justify-between gap-3">
           <h2 className="text-base font-bold">{title(v, pr)}</h2>
-          <button type="button" className="shrink-0 text-xs text-slate-400 underline" onClick={() => setPeek(true)}>Lihat papan</button>
+          <span className="flex shrink-0 gap-4">
+            <button type="button" className="text-xs text-slate-400 underline" onClick={() => setPeek(true)}>Lihat papan</button>
+            {onCancel && <button type="button" className="text-xs text-slate-400 underline" onClick={onCancel}>Batal</button>}
+          </span>
         </div>
         <Body v={v} pr={pr} resolve={resolve} />
       </motion.div>

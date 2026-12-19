@@ -7,7 +7,6 @@
  */
 import { nameOf, RulesText, textOf } from "../card-text";
 import type { Action, InPlay, PlayerId, PlayerView } from "@/engine";
-import { card } from "@/engine/catalog";
 import { costPips, damagePreview, energyIcon, hpLeft, maxHpOf, monAttacks, monData, monProvides, retreatEnergy, TYPE_ID } from "./model";
 import { useUi } from "./ui-store";
 
@@ -107,7 +106,7 @@ export function DetailPanel({ v, m, legal, act }: { v: PlayerView; m: InPlay; le
         )}
       </div>
 
-      {retreat && isMyActive && <RetreatPicker v={v} m={m} cost={retreatCost} act={act} />}
+      {retreat && isMyActive && <p className="rounded-xl bg-sky-950/50 p-2.5 text-xs font-semibold text-sky-100">Ketuk Pokémon di Bangku untuk maju ke Arena.</p>}
     </div>
   );
 }
@@ -124,45 +123,5 @@ function Wr({ label, list }: { label: string; list: { type: Parameters<typeof en
         )) : "—"}
       </span>
     </span>
-  );
-}
-
-/**
- * Pick which Energy to discard (only when there's a choice). Then either tap a
- * Benched Pokémon, or, when the Active was already dragged onto one (`to`),
- * confirm here.
- */
-function RetreatPicker({ v, m, cost, act }: { v: PlayerView; m: InPlay; cost: number; act: (a: Action) => void }) {
-  const retreat = useUi((s) => s.retreat)!;
-  const set = useUi((s) => s.set);
-  const choose = retreatEnergy(v.cards, m.energy, cost) === null;
-  const to = retreat.to === undefined ? null : v.players[v.you].bench[retreat.to];
-  const done = retreat.energy.length === cost;
-  return (
-    <div className="flex flex-col gap-2 rounded-xl bg-sky-950/50 p-2.5 text-xs text-sky-100">
-      {choose && (
-        <>
-          <span>Pilih {cost} Energi untuk dibuang ({retreat.energy.length}/{cost}):</span>
-          <span className="flex flex-wrap gap-1.5">
-            {m.energy.map((u) => {
-              const on = retreat.energy.includes(u);
-              return (
-                <button key={u} type="button" aria-pressed={on}
-                  className={`rounded-lg border px-2 py-1 ${on ? "border-[#F5C443] bg-[#F5C443]/20" : "border-slate-600"}`}
-                  onClick={() => set({ retreat: { ...retreat, energy: on ? retreat.energy.filter((x) => x !== u) : retreat.energy.length < cost ? [...retreat.energy, u] : retreat.energy } })}>
-                  {card(v.cards[u]).nameId}
-                </button>
-              );
-            })}
-          </span>
-        </>
-      )}
-      {to ? (
-        <button type="button" disabled={!done} onClick={() => act({ type: "retreat", benchIndex: retreat.to!, energy: retreat.energy })}
-          className="h-10 rounded-xl bg-[#F5C443] px-3 text-sm font-bold text-slate-950 disabled:opacity-40">
-          Mundur, {monData(v, to).nameId} maju ke Arena
-        </button>
-      ) : done && <span className="font-semibold">Ketuk Pokémon di Bangku untuk maju ke Arena.</span>}
-    </div>
   );
 }
