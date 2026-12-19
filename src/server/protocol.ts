@@ -54,7 +54,7 @@ export interface SeatView {
   connected: boolean;
   hasDeck: boolean;
   ready: boolean;
-  /** Your own deck always; the opponent's only once the game has started. */
+  /** Your own deck always; the opponent's only once both boards are set up. */
   deck: DeckId | null;
   /** You picked a random deck (your own seat, in the lobby): `deck` is drawn at the start. */
   random?: boolean;
@@ -97,7 +97,8 @@ export type ServerMsg =
   | { t: "error"; reason: string; seq?: number }
   /**
    * Cards this game uses beyond the page's built-in ones (custom decks, C4),
-   * with their art. Sent before the first game message and on reconnect.
+   * with their art: your own deck's before the first game message, an opponent's card right before
+   * the first message that shows it, and all of those again on reconnect.
    */
   | { t: "cards"; cards: CardData[]; art: Record<string, { image: string; small: string }> }
   /** New chat lines; `reset` (on connect): these are the room's recent chat, replacing what the page had. */

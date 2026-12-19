@@ -10,6 +10,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 import type { Action, InPlay, PlayerView, Prompt } from "@/engine";
 import { card, energyProvides, isEnergy } from "@/engine/catalog";
+import { AboutBanner } from "./AboutBanner";
 import { CardFace } from "./CardFace";
 import { energyIcon, monData, topUid } from "./model";
 
@@ -23,10 +24,16 @@ export function EnergyPick({ v, pr, resolve }: { v: PlayerView; pr: Extract<Prom
   );
   const can = new Set(pr.options);
   const attached = (m: InPlay) => [...(m.tool ? [m.tool] : []), ...m.energy];
-  const mons = v.players.flatMap((pl, p) => [pl.active, ...pl.bench].filter((m): m is InPlay => !!m && attached(m).some((u) => can.has(u))).map((m) => ({ m, foe: p !== v.you })));
+  // Energy already on the Pokémon it would go to isn't offered, unless something must be picked.
+  const there = (m: InPlay) => m.id === pr.about && pr.min === 0;
+  const free = pr.options.length - v.players.flatMap((pl) => [pl.active, ...pl.bench]).reduce((n, m) => n + (m && there(m) ? attached(m).filter((u) => can.has(u)).length : 0), 0);
+  const max = Math.min(pr.max, free);
+  const mons = v.players.flatMap((pl, p) => [pl.active, ...pl.bench].filter((m): m is InPlay => !!m && !there(m) && attached(m).some((u) => can.has(u))).map((m) => ({ m, foe: p !== v.you })));
   const noun = pr.options.every((u) => isTool(v, u)) ? "Alat" : pr.options.some((u) => isTool(v, u)) ? "kartu" : "Energi";
-  const ok = picks.length >= pr.min && picks.length <= pr.max;
-  const take = (u: string) => setPicks((ps) => (ps.includes(u) ? ps : ps.length < pr.max ? [...ps, u] : pr.max === 1 ? [u] : ps));
+  // "Buang 2 Energi" discards them; other effects move them to another Pokémon or to the hand.
+  const verb = /buang/i.test(pr.label) ? "Buang" : "Pilih";
+  const ok = picks.length >= pr.min && picks.length <= max;
+  const take = (u: string) => setPicks((ps) => (ps.includes(u) ? ps : ps.length < max ? [...ps, u] : max === 1 ? [u] : ps));
   const putBack = (u: string) => setPicks((ps) => ps.filter((x) => x !== u));
   const onDragEnd = (e: DragEndEvent) => {
     const u = String(e.active.id);
@@ -36,8 +43,9 @@ export function EnergyPick({ v, pr, resolve }: { v: PlayerView; pr: Extract<Prom
 
   return (
     <DndContext sensors={sensors} onDragEnd={onDragEnd}>
+      {pr.about && <AboutBanner v={v} id={pr.about} />}
       <p className="text-xs text-slate-400">
-        Seret {noun} dari Pokémon ke kotak di bawah (atau ketuk). {pr.min === pr.max ? `Pilih ${pr.min}` : `Pilih ${pr.min}–${pr.max === 99 ? "berapa saja" : pr.max}`} · terpilih {picks.length}
+        {max === 0 ? `Tidak ada ${noun} lain yang bisa dipindahkan.` : <>Seret {noun} dari Pokémon ke kotak di bawah (atau ketuk). Pilih {pr.min === max ? max : `${pr.min}–${max}`} · terpilih {picks.length}</>}
       </p>
       <div className="flex flex-col gap-2">
         {mons.map(({ m, foe }) => (
@@ -53,10 +61,10 @@ export function EnergyPick({ v, pr, resolve }: { v: PlayerView; pr: Extract<Prom
           </div>
         ))}
       </div>
-      <Tray v={v} picks={picks} onTap={putBack} />
-      <button type="button" disabled={!ok} className="h-12 flex-1 rounded-2xl bg-[#F5C443] text-sm font-bold text-slate-950 disabled:opacity-40"
+      <Tray v={v} picks={picks} onTap={putBack} empty={verb === "Buang" ? "Kartu yang dibuang" : "Kartu yang dipilih"} />
+      <button type="button" disabled={!ok} className="h-12 shrink-0 rounded-2xl bg-[#F5C443] text-sm font-bold text-slate-950 disabled:opacity-40"
         onClick={() => resolve({ kind: "effectChoose", picks })}>
-        {picks.length === 0 && pr.min === 0 ? "Lewati" : `Buang ${picks.length} ${noun}`}
+        {picks.length === 0 && pr.min === 0 ? "Lewati" : `${verb} ${picks.length} ${noun}`}
       </button>
     </DndContext>
   );
@@ -85,12 +93,12 @@ function Pip({ v, uid, enabled, onTap }: { v: PlayerView; uid: string; enabled: 
   );
 }
 
-function Tray({ v, picks, onTap }: { v: PlayerView; picks: string[]; onTap: (u: string) => void }) {
+function Tray({ v, picks, onTap, empty }: { v: PlayerView; picks: string[]; onTap: (u: string) => void; empty: string }) {
   const { setNodeRef, isOver } = useDroppable({ id: "discard" });
   return (
     <div ref={setNodeRef}
       className={`flex min-h-16 flex-wrap items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed p-2 transition ${isOver ? "border-white bg-white/10" : "border-rose-400/60 bg-rose-950/30"}`}>
-      {picks.length === 0 && <span className="text-xs text-rose-200/80">Kartu yang dibuang</span>}
+      {picks.length === 0 && <span className="text-xs text-rose-200/80">{empty}</span>}
       <AnimatePresence>
         {picks.map((u) => (
           <motion.button key={u} type="button" onClick={() => onTap(u)} aria-label="Kembalikan Energi"

@@ -31,7 +31,7 @@ import { uncoveredUnits, type VerifyResult } from "./pool";
 /** Keys whose string value names a var (as opposed to binding one with `as`). */
 const VAR_KEYS = new Set(["var", "varNotEmpty", "rareCandyStage2For", "heads", "count", "num", "counters"]);
 /** Vars a trigger frame starts with (effects/triggers.ts). */
-const IMPLICIT_VARS = new Set(["attacker", "energy"]);
+const IMPLICIT_VARS = new Set(["attacker", "energy", "mon", "promoted", "attached", "stack", "damage", "defending"]);
 
 /** `{var}` references that nothing bound earlier (pre-order walk = execution order). */
 export function unboundVars(sc: CardScript): string[] {
@@ -78,6 +78,7 @@ export function confirmsEndingTooMuch(sc: CardScript): string[] {
       const after = outerAfter || i < steps.length - 1;
       if (st.op === "confirm" && outerAfter) out.push(label);
       for (const k of ["then", "else", "do"]) walk(st[k], label, after);
+      for (const o of Array.isArray(st.options) ? st.options : []) walk(o.steps, label, after);
     });
   };
   for (const [i, a] of Object.entries(sc.attacks ?? {})) walk(a.steps, `attack ${i}`, false);
@@ -322,7 +323,8 @@ function l3(u: Unit, r: Run): string[] {
   const num = (x: string) => (x === "a" || x === "an" ? 1 : Number(x));
 
   const draw = t.match(/\bdraw (\d+|a) cards?\b/i);
-  if (draw && sure && !/until/i.test(t)) {
+  // "Draw 3 cards from the bottom of your deck" is a move, not a draw from the top.
+  if (draw && sure && !/until|from the bottom/i.test(t)) {
     const n = num(draw[1]);
     const drawn = ev.filter((e) => e.t === "draw" && e.player === 0).reduce((k, e) => k + (e as { cards: string[] }).cards.length, 0);
     if (drawn < n) errs.push(`"draw ${draw[1]}": player drew ${drawn}`);

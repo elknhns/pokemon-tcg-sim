@@ -9,7 +9,7 @@
  * from state.rng, so server and tests replay identically.
  */
 
-import { askPromotions, attack, betweenTurns, promote, takePrize } from "./combat";
+import { askPromotions, attack, betweenTurns, continueAttacking, promote, takePrize } from "./combat";
 import { assert, createGame, endGame, RuleError, type Ctx } from "./core";
 import { chooseFirst, dealOpeningHands, mulliganDraw, placeSetup, startGame } from "./setup";
 import { enforceBenchLimit, resolveEffectPrompt, runFrames } from "./effects/interpreter";
@@ -19,7 +19,7 @@ import { other, type Action, type ApplyResult, type GameState, type PlayerId } f
 export { createGame };
 export { DECK_IDS } from "./catalog";
 export { legalActions } from "./legal";
-export { viewFor, eventsFor, type PlayerView, type Viewer } from "./view";
+export { viewFor, boardsUp, eventsFor, type PlayerView, type Viewer } from "./view";
 export * from "./types";
 
 export function applyAction(state: GameState, player: PlayerId, action: Action): ApplyResult {
@@ -73,6 +73,8 @@ function dispatch(ctx: Ctx, p: PlayerId, a: Action): void {
   }
   assert(s.phase === "playing", "Game belum bisa dimainkan sekarang");
   assert(s.current === p, "Bukan giliranmu");
+  const again = s.flags.attackAgain;
+  assert(again === undefined || a.type === "endTurn" || (a.type === "attack" && a.index === again), "Pakai serangan yang sama sekali lagi, atau akhiri giliranmu");
   switch (a.type) {
     case "playBasic": return playBasic(ctx, p, a.card);
     case "attachEnergy": return attachEnergy(ctx, p, a.card, a.target);
@@ -107,5 +109,6 @@ function drain(ctx: Ctx): void {
     else if (next === "checkup") betweenTurns(ctx);
     else if (next === "promote") askPromotions(ctx);
     else if (next === "nextTurn") nextTurn(ctx);
+    else if (next === "attackAgain") continueAttacking(ctx);
   }
 }

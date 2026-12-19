@@ -159,7 +159,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -184,28 +184,35 @@
       "steps": [
        {
         "op": "mainDamage",
-        "amount": 60
+        "amount": {
+         "plus": [
+          60,
+          {
+           "ifThen": {
+            "thisMatches": {
+             "healedThisTurn": true
+            }
+           },
+           "then": 120,
+           "else": 0
+          }
+         ]
+        }
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "bonus damage if this Pokemon was healed this turn"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"120\" from the text is not in the render",
-     "text mentions heal, render doesn't"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
      "Attack 1: This attack does 30 damage. Your opponent's Active Pokémon is now Asleep. Your opponent's Active Pokémon is now Poisoned.",
-     "Attack 2: This attack does 60 damage."
+     "Attack 2: This attack does 60 + 120 if this Pokémon was healed during this turn, otherwise 0 damage."
     ]
    }
   },
@@ -257,14 +264,21 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
       "steps": [
        {
         "op": "mainDamage",
-        "amount": 100
+        "amount": {
+         "plus": [
+          100,
+          {
+           "damagedLastTurn": true
+          }
+         ]
+        }
        }
       ]
      },
@@ -287,10 +301,7 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "bonus damage equal to damage this Pokemon took in opponent's last turn"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -298,7 +309,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 100 damage.",
+     "Attack 1: This attack does 100 + the damage done to this Pokémon by attacks during your opponent's last turn damage.",
      "Attack 2: This attack does 170 damage. Discard cards from the top 2 cards of your opponent's deck."
     ]
    }
@@ -1508,7 +1519,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -1531,26 +1542,42 @@
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Thick Fat",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "damageTaken",
+        "amount": 30,
+        "from": {
+         "anyOf": [
+          {
+           "type": "Fire"
+          },
+          {
+           "type": "Water"
+          }
+         ]
+        }
+       }
+      ]
+     }
+    ]
    },
-   "verdict": "partial",
-   "missing": [
-    "takes less damage only from attacks by Fire or Water Pokémon"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"30\" from the text is not in the render",
-     "no script for ability Thick Fat"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Ability Thick Fat: This Pokémon takes 30 less damage from attacks from your opponent's Fire Pokémon or Water Pokémon (after applying Weakness and Resistance).",
      "Attack 1: Flip 2 coins. This attack does 70 × the number of heads damage."
     ]
-   },
-   "note": "Thick Fat omitted"
+   }
   },
   {
    "id": "me02-023",
@@ -1845,21 +1872,47 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
-   "script": {},
-   "verdict": "partial",
-   "missing": [
-    "condition comparing total Water Energy count in play (at least 4)"
-   ],
+   "status": "verified",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": {
+         "plus": [
+          30,
+          {
+           "ifThen": {
+            "compare": [
+             {
+              "countEnergy": "myAll",
+              "energy": "Water"
+             },
+             4
+            ],
+            "is": "atLeast"
+           },
+           "then": 90,
+           "else": 0
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Crystal Fall"
-    ],
+    "l2": [],
     "l3": [],
-    "rendered": []
+    "rendered": [
+     "Attack 1: This attack does 30 + 90 if the number of Water Energy attached to your Pokémon is at least 4, otherwise 0 damage."
+    ]
    }
   },
   {
@@ -2314,21 +2367,33 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
-   "script": {},
-   "verdict": "partial",
-   "missing": [
-    "reduce damage of attacks by the Defending Pokemon next turn"
-   ],
+   "status": "verified",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "weaken",
+         "amount": 30,
+         "duration": "oppNextTurn"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Growl"
-    ],
+    "l2": [],
     "l3": [],
-    "rendered": []
+    "rendered": [
+     "Attack 1: During your opponent's next turn, attacks used by the Defending Pokémon do 30 less damage (before applying Weakness and Resistance)."
+    ]
    }
   },
   {
@@ -2539,7 +2604,7 @@
     ],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -2558,23 +2623,36 @@
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Swirling Prose",
+      "kind": "trigger",
+      "on": "oppMovedToBench",
+      "cond": {
+       "thisIs": "active"
+      },
+      "steps": [
+       {
+        "op": "condition",
+        "target": {
+         "var": "promoted"
+        },
+        "condition": "Confused"
+       }
+      ]
+     }
+    ]
    },
-   "verdict": "partial",
-   "missing": [
-    "trigger when opponent's Active Pokémon moves to the Bench: new Active becomes Confused"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "text mentions Bench, render doesn't",
-     "text mentions Confused, render doesn't",
-     "no script for ability Swirling Prose"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Ability Swirling Prose: Whenever your opponent's Active Pokémon moves to the Bench during their turn and this Pokémon is in the Active Spot. The new Active Pokémon is now Confused.",
      "Attack 1: This attack does 150 damage. You may do the following. Draw cards until you have 6 cards in hand."
     ]
    }
@@ -3788,7 +3866,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "abilities": [
      {
@@ -3807,13 +3885,30 @@
         "to": "discard"
        }
       ]
+     },
+     {
+      "name": "Sandy Flapping",
+      "kind": "trigger",
+      "on": "knockedOut",
+      "optional": true,
+      "cond": {
+       "thisIs": "active"
+      },
+      "steps": [
+       {
+        "op": "move",
+        "cards": {
+         "zone": "deckTop",
+         "who": "opp",
+         "count": 2
+        },
+        "to": "discard"
+       }
+      ]
      }
     ]
    },
-   "verdict": "partial",
-   "missing": [
-    "trigger when Knocked Out by damage from an attack while in the Active Spot"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -3821,7 +3916,8 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Ability Sandy Flapping: When you play this Pokémon from your hand to evolve 1 of your Pokémon during your turn, you may use this Ability. Discard cards from the top 2 cards of your opponent's deck."
+     "Ability Sandy Flapping: When you play this Pokémon from your hand to evolve 1 of your Pokémon during your turn, you may use this Ability. Discard cards from the top 2 cards of your opponent's deck.",
+     "Ability Sandy Flapping: If this Pokémon is Knocked Out by damage from an attack from your opponent's Pokémon and this Pokémon is in the Active Spot, you may use this Ability. Discard cards from the top 2 cards of your opponent's deck."
     ]
    }
   },
@@ -3945,7 +4041,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -3985,22 +4081,37 @@
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Shadowy Concealment",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "prizeDelta",
+        "amount": -1,
+        "from": {
+         "ex": true
+        },
+        "aura": "own",
+        "on": {
+         "type": "Darkness"
+        },
+        "noStack": true
+       }
+      ]
+     }
+    ]
    },
-   "verdict": "partial",
-   "missing": [
-    "reduce Prize cards taken when own Pokémon is Knocked Out"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "text mentions Prize, render doesn't",
-     "no script for ability Shadowy Concealment"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Ability Shadowy Concealment: For each of your Darkness Pokémon in play: if that Pokémon is Knocked Out by damage from an attack from your opponent's Pokémon ex, that player takes 1 fewer Prize card. The effect of this doesn't stack.",
      "Attack 1: This attack does 230 damage. Choose 1 Energy attached to this Pokémon. Choose 1 of your Benched Pokémon. Attach the chosen Energy to the chosen Benched Pokémon."
     ]
    }
@@ -4616,7 +4727,7 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -4640,10 +4751,7 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "Knocked Out specifically by damage from an attack (cond only checks Knocked Out during opponent's last turn)"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -4944,7 +5052,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Ability Emperor's Stance: Prevent all effects of attacks used by your opponent's Pokémon done to this Pokémon. (Damage is not an effect.)",
+     "Ability Emperor's Stance: Prevent all effects of attacks used by your opponent's Pokémon done to this Pokémon (damage is not an effect).",
      "Attack 1: This attack does 210 damage. During your opponent's next turn, this Pokémon takes 60 less damage from attacks (after applying Weakness and Resistance)."
     ]
    }
@@ -5523,21 +5631,39 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
-   "script": {},
-   "verdict": "partial",
-   "missing": [
-    "count own Pokémon in play that have a specific attack"
-   ],
+   "status": "verified",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": {
+         "times": [
+          40,
+          {
+           "countPokemon": "myAll",
+           "filter": {
+            "attackName": "Round"
+           }
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Round"
-    ],
+    "l2": [],
     "l3": [],
-    "rendered": []
+    "rendered": [
+     "Attack 1: This attack does 40 × the number of card that has the Round attack among your Pokémon damage."
+    ]
    }
   },
   {
@@ -6214,12 +6340,32 @@
     "aceSpec": false,
     "effect": "Prevent all damage counters from being placed on Benched Pokémon (both yours and your opponent's) by effects of attacks and Abilities from the opponent's Pokémon. (Damage from attacks is still taken.)"
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "prevent damage counters being placed on Benched Pokémon by opponent's attack effects and Abilities"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "stadium": {
+     "modifiers": [
+      {
+       "to": {
+        "active": false
+       },
+       "mod": {
+        "mod": "preventCounters"
+       }
+      }
+     ]
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Stadium: Each Pokémon on the Bench in play (both yours and your opponent's): prevent all damage counters from being placed on this Pokémon by effects of attacks and Abilities from the opponent's Pokémon."
+    ]
+   }
   },
   {
    "id": "me02-086",

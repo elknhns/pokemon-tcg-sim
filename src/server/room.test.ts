@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DECK_IDS, type Action, type PlayerId } from "@/engine";
+import { DECK_IDS, legalActions, type Action, type PlayerId } from "@/engine";
 import { randomDeck } from "@/engine/platform/cardpack";
 import { mulberry } from "@/engine/simulate";
 import { CHAT_MAX, type ServerMsg } from "./protocol";
@@ -98,7 +98,9 @@ describe("game", () => {
     expect(g0.view.you).toBe(0);
     expect(g1.view.you).toBe(1);
     expect(JSON.stringify(inbox)).not.toContain('"rng"'); // GameState never leaves the room
-    expect(last(inbox["1"], "room")!.room.seats[0]!.deck).toBe("charizard");
+    // Both boards must be set up before either player learns what the other is playing.
+    expect(last(inbox["1"], "room")!.room.seats[0]!.deck).toBeNull();
+    expect(last(inbox["0"], "room")!.room.seats[0]!.deck).toBe("charizard");
   });
 
   it("applies a legal action, echoes seq to the actor, and reports errors with seq", () => {
@@ -326,7 +328,8 @@ describe("random deck", () => {
     send(1, { t: "ready", ready: true });
     expect(r.phase).toBe("playing");
     expect(DECK_IDS).toContain(r.seats[0]!.deck);
-    expect(last(inbox["1"], "room")!.room.seats[0]!.deck).toBe(r.seats[0]!.deck);
+    expect(last(inbox["0"], "room")!.room.seats[0]!.deck).toBe(r.seats[0]!.deck);
+    expect(last(inbox["1"], "room")!.room.seats[0]!.deck).toBeNull(); // until both boards are set up
   });
 });
 
@@ -339,6 +342,14 @@ describe("custom deck (C4)", () => {
     return { ...g, send };
   };
 
+  /** One random legal action by whoever can act. */
+  const step = (r: RoomState, send: (seat: PlayerId, msg: unknown) => void) => {
+    for (const p of [0, 1] as const) {
+      const acts = legalActions(r.game!, p).filter((a) => a.type !== "concede");
+      if (acts.length) return send(p, { t: "action", seq: 1, action: acts[Math.floor(rnd() * acts.length)] });
+    }
+  };
+
   it("refuses a list the pack doesn't hold or that breaks the deck rules", () => {
     const { inbox, send } = setup();
     send(0, { t: "pickDeck", deck: "custom", list: { name: "x", cards: [{ key: "nope", qty: 60 }] } });
@@ -349,7 +360,7 @@ describe("custom deck (C4)", () => {
     expect(last(inbox["0"], "error")!.reason).toBe("Daftar deck tidak valid");
   });
 
-  it("keeps the deck's name secret until the start, then pins and sends the cards before the game", () => {
+  it("keeps the opponent's deck secret until both boards are set up, and pins and sends the cards before the game", () => {
     const { r, inbox, send } = setup();
     send(0, { t: "pickDeck", deck: "custom", list: legal });
     send(1, { t: "pickDeck", deck: "sharpedo" });
@@ -361,19 +372,57 @@ describe("custom deck (C4)", () => {
     send(1, { t: "ready", ready: true });
     expect(r.phase).toBe("playing");
     expect(r.pinned!.version).toBe(PACK.version);
-    const shown = last(inbox["1"], "room")!.room.seats[0]!.custom!;
-    expect(shown.name).toBe("Deck Ana");
-    expect(shown.cover?.image).toMatch(/^https?:|^\//); // its first Pokémon's art, for the result screen
-    for (const p of ["0", "1"]) {
-      const msgs = inbox[p].map((m) => m.t);
-      expect(msgs.indexOf("cards")).toBeGreaterThan(-1);
-      expect(msgs.indexOf("cards")).toBeLessThan(msgs.indexOf("game"));
-    }
+    expect(last(inbox["1"], "room")!.room.seats[0]).toMatchObject({ deck: null, hasDeck: true });
+    expect(last(inbox["1"], "room")!.room.seats[0]!.custom).toBeUndefined();
+    expect(last(inbox["1"], "game")!.view.players[0]).not.toHaveProperty("deckId");
+    expect(JSON.stringify(inbox["1"])).not.toContain("Deck Ana");
+    const mine = inbox["0"].map((m) => m.t);
+    expect(mine.indexOf("cards")).toBeGreaterThan(-1);
+    expect(mine.indexOf("cards")).toBeLessThan(mine.indexOf("game"));
     // Scripted pool cards play under their content-addressed key.
     const keys = new Set(Object.values(r.game!.cards).filter((c) => c.owner === 0).map((c) => c.key));
     expect([...keys].some((k) => k.includes("@"))).toBe(true);
     expect(r.game!.players[0].deckName).toBe("Deck Ana");
+    // Play on (random choices) until both boards are down: now the deck may show.
+    for (let i = 0; i < 200 && !["playing", "finished"].includes(r.game!.phase); i++) step(r, send);
+    expect(r.game!.phase).toBe("playing");
+    const shown = last(inbox["1"], "room")!.room.seats[0]!.custom!;
+    expect(shown.name).toBe("Deck Ana");
+    expect(shown.cover?.image).toMatch(/^https?:|^\//); // its first Pokémon's art, for the result screen
     expect(last(inbox["1"], "game")!.view.players[0].deckName).toBe("Deck Ana");
+  });
+
+  it("sends an opponent's card definition only when a message first shows that card", () => {
+    const { r, tokens, inbox, send } = setup();
+    send(0, { t: "pickDeck", deck: "custom", list: legal });
+    send(1, { t: "pickDeck", deck: "custom", list: { ...randomDeck(PACK, rnd), name: "Budi" } });
+    send(0, { t: "ready", ready: true });
+    send(1, { t: "ready", ready: true });
+    for (let i = 0; i < 60 && r.phase === "playing"; i++) step(r, send);
+    const pinned = new Set(r.pinned!.cards.map((c) => c.key));
+    const total = new Set(Object.values(r.game!.cards).map((c) => c.key).filter((k) => pinned.has(k))).size;
+    for (const p of [0, 1] as const) {
+      const own = new Set(Object.values(r.game!.cards).filter((c) => c.owner === p).map((c) => c.key));
+      const have = new Set<string>();
+      for (const [i, m] of inbox[p].entries()) {
+        if (m.t === "cards") {
+          const next = JSON.stringify(inbox[p].slice(i + 1).find((x) => x.t === "game"));
+          for (const c of m.cards) {
+            expect(own.has(c.key) || next.includes(`"${c.key}"`)).toBe(true); // never ahead of time
+            expect(have.has(c.key)).toBe(false); // never twice
+            have.add(c.key);
+          }
+        }
+        // Whatever a game message shows can be drawn.
+        if (m.t === "game") for (const k of Object.values(m.view.cards)) if (pinned.has(k)) expect(have).toContain(k);
+      }
+      expect(have.size).toBeLessThan(total);
+      // A refreshed page gets the same set back, no more.
+      const again = handleMessage(JSON.parse(JSON.stringify(r)) as RoomState, null, { t: "hello", name: "x", token: tokens[p] }, env());
+      const cards = again.out.find((o) => o.to === "sender" && o.msg.t === "cards")!.msg as Extract<ServerMsg, { t: "cards" }>;
+      for (const k of have) expect(cards.cards.map((c) => c.key)).toContain(k);
+      expect(cards.cards.length).toBeLessThan(total);
+    }
   });
 
   it("gives a reconnecting seat the pinned cards again, from stored state", () => {
@@ -388,6 +437,7 @@ describe("custom deck (C4)", () => {
     expect(sent.indexOf("cards")).toBeGreaterThan(-1);
     expect(sent.indexOf("cards")).toBeLessThan(sent.indexOf("game"));
     const cards = res.out.find((o) => o.msg.t === "cards")!.msg as Extract<ServerMsg, { t: "cards" }>;
-    expect(cards.cards.length).toBe(stored.pinned!.cards.length);
+    const own = new Set(Object.values(stored.game!.cards).filter((c) => c.owner === 1).map((c) => c.key));
+    expect(cards.cards.filter((c) => own.has(c.key)).length).toBe(stored.pinned!.cards.filter((c) => own.has(c.key)).length);
   });
 });

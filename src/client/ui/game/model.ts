@@ -141,7 +141,7 @@ export function damagePreview(
   if (suffix === "×") return printed;
   let dmg = n;
   for (const e of effects) {
-    if (e.kind === "damageBoost" && e.player === me && e.turn === turn && (!e.vsEx || defender?.suffix === "ex")) dmg += e.amount;
+    if (e.kind === "damageBoost" && e.player === me && e.turn === turn && !e.mon && !e.vs && (!e.vsEx || defender?.suffix === "ex")) dmg += e.amount;
   }
   if (defender) {
     if (defender.weaknesses.some((w) => attacker.types.includes(w.type))) dmg *= 2;

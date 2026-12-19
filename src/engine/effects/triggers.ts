@@ -10,8 +10,8 @@
  * the running one, so it starts once that effect is done.
  */
 
-import type { Ctx } from "../core";
-import type { InPlay, PlayerId } from "../types";
+import { inPlay, type Ctx } from "../core";
+import { other, type Frame, type InPlay, type PlayerId } from "../types";
 import { pushFrame } from "./interpreter";
 import { card } from "../catalog";
 import { abilityDefs, activeTool, evalCond, suppressedBy } from "./query";
@@ -27,7 +27,7 @@ function triggerKeys(mon: InPlay, def: AbilityDef): string[] {
  * (e.g. `attacker`). The Pokémon may just have left play (a Knock Out): its
  * Abilities still count, since they were in effect when it happened.
  */
-export function fireTriggers(ctx: Ctx, event: TriggerEvent, mon: InPlay, owner: PlayerId, vars: Record<string, string[]> = {}): void {
+export function fireTriggers(ctx: Ctx, event: TriggerEvent, mon: InPlay, owner: PlayerId, vars: Record<string, string[]> = {}, seen?: Set<string>): void {
   const s = ctx.s;
   if (s.phase !== "playing") return;
   // Frames go under the one resolving now (if any), each new one below the last, so they run in card order.
@@ -38,14 +38,49 @@ export function fireTriggers(ctx: Ctx, event: TriggerEvent, mon: InPlay, owner: 
   for (const def of defs) {
     const keys = triggerKeys(mon, def);
     if (keys.some((k) => s.flags.abilitiesUsed.includes(k))) continue;
-    if (def.cond && !evalCond({ s, self: owner, thisId: mon.id }, def.cond)) continue;
+    if (def.noStack && seen?.has(def.name)) continue;
+    if (def.cond && !evalCond({ s, self: owner, thisId: mon.id, frame: { vars } as Frame }, def.cond)) continue;
+    seen?.add(def.name);
     const steps: Step[] = [
       ...(def.optional ? [{ op: "confirm" as const, label: `Use ${def.name}?`, use: def.name }] : []),
-      ...(keys.length ? [{ op: "markUsed" as const, keys }] : []),
+      // An optional one is announced to both players once its owner says yes.
+      ...(keys.length || def.optional ? [{ op: "markUsed" as const, keys, ...(def.optional ? { announce: def.name } : {}) }] : []),
       ...def.steps!,
     ];
     if (!def.optional) ctx.ev.push({ t: "ability", player: owner, pokemon: mon.id, name: def.name });
     pushFrame(ctx, { player: owner, kind: "ability", source: mon.stack[mon.stack.length - 1], thisId: mon.id, steps, vars: { ...vars } });
+    s.frames.splice(at, 0, s.frames.pop()!);
+  }
+}
+
+/** Fire `event` on every Pokémon `owner` has in play ("doesn't stack": once per Ability). */
+export function fireAll(ctx: Ctx, event: TriggerEvent, owner: PlayerId, vars?: Record<string, string[]>, except?: InPlay): void {
+  const seen = new Set<string>();
+  for (const mon of inPlay(ctx.s.players[owner])) if (mon !== except) fireTriggers(ctx, event, mon, owner, vars, seen);
+}
+
+/**
+ * Player p's `incoming` moved from the Bench to the Active Spot, and `outgoing` (if any) to the Bench. Triggers
+ * only during p's own turn: that's what these Abilities say ("once during your turn, when this Pokémon moves …").
+ */
+export function movedIn(ctx: Ctx, p: PlayerId, incoming: InPlay, outgoing: InPlay | null): void {
+  const s = ctx.s;
+  if (s.phase !== "playing" || s.current !== p || s.continuation === "nextTurn") return;
+  fireTriggers(ctx, "movedToActive", incoming, p);
+  fireAll(ctx, "allyMovedToActive", p, { mon: [incoming.id] }, incoming);
+  if (!outgoing) return;
+  fireTriggers(ctx, "movedToBench", outgoing, p);
+  fireAll(ctx, "oppMovedToBench", other(p), { mon: [outgoing.id], promoted: [incoming.id] });
+}
+
+/** Delayed effects due now: at the end of this turn, or on an Energy attached to `mon`. */
+export function runLater(ctx: Ctx, on: "endOfTurn" | "energyAttached", mon?: InPlay): void {
+  const s = ctx.s;
+  const due = s.effects.flatMap((e) => (e.kind === "later" && e.on === on && e.turn === s.turn && (on === "endOfTurn" || e.mon === mon?.id) ? [e] : []));
+  if (on === "endOfTurn") s.effects = s.effects.filter((e) => !due.includes(e as (typeof due)[number]));
+  const at = Math.max(0, s.frames.length - 1);
+  for (const e of due) {
+    pushFrame(ctx, { player: e.player, kind: "later", source: e.source, thisId: e.from || null, steps: e.steps, vars: e.mon ? { defending: [e.mon] } : {} });
     s.frames.splice(at, 0, s.frames.pop()!);
   }
 }
@@ -60,7 +95,7 @@ function fireToolTriggers(ctx: Ctx, event: TriggerEvent, mon: InPlay, owner: Pla
   const t = activeTool(s, mon);
   for (const tr of t?.script.triggers ?? []) {
     if (tr.on !== event) continue;
-    if (tr.cond && !evalCond({ s, self: owner, thisId: mon.id }, tr.cond)) continue;
+    if (tr.cond && !evalCond({ s, self: owner, thisId: mon.id, frame: { vars } as Frame }, tr.cond)) continue;
     const name = card(t!.key).nameEn;
     const steps: Step[] = [
       ...(tr.optional ? [{ op: "confirm" as const, label: `Use ${name}?`, use: name }] : []),

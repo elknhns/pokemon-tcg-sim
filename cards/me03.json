@@ -913,6 +913,18 @@
    "script": {
     "attacks": {
      "0": {
+      "costLess": {
+       "type": "Colorless",
+       "per": {
+        "ifThen": {
+         "handCount": "opp",
+         "eq": 4
+        },
+        "then": 9,
+        "else": 0
+       },
+       "ability": "Sniper's Eye"
+      },
       "steps": [
        {
         "op": "mainDamage",
@@ -937,27 +949,28 @@
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Sniper's Eye",
+      "kind": "passive",
+      "modifiers": []
+     }
+    ]
    },
    "source": "llm",
-   "verdict": "partial",
-   "missing": [
-    "ignore Colorless Energy in attack costs conditionally"
-   ],
-   "note": "Sniper's Eye not expressible",
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"4\" from the text is not in the render",
-     "no script for ability Sniper's Eye"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 240 damage. Choose up to 1 Energy attached to your opponent's Active Pokémon. Discard the chosen Energy."
+     "Ability Sniper's Eye:",
+     "Attack 1: While the Sniper's Eye Ability works, this attack costs N fewer {Colorless} Energy, where N is 9 if your opponent has exactly 4 other cards in hand, otherwise 0. This attack does 240 damage. Choose up to 1 Energy attached to your opponent's Active Pokémon. Discard the chosen Energy."
     ]
    },
-   "status": "drafted"
+   "status": "verified"
   },
   {
    "id": "me03-013",
@@ -1927,27 +1940,38 @@
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Tundra Wall",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "damageTaken",
+        "amount": 50,
+        "aura": "own",
+        "on": {
+         "hasEnergy": "Water"
+        },
+        "noStack": true
+       }
+      ]
+     }
+    ]
    },
    "source": "llm",
-   "verdict": "partial",
-   "missing": [
-    "damage reduction for all own Pokémon with a given Energy attached (passive affecting other Pokémon)"
-   ],
-   "note": "Tundra Wall omitted",
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"50\" from the text is not in the render",
-     "no script for ability Tundra Wall"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Ability Tundra Wall: For each of your Pokémon with Water Energy attached in play: that Pokémon takes 50 less damage from attacks (after applying Weakness and Resistance). The effect of this doesn't stack.",
      "Attack 1: This attack does 150 damage. During your opponent's next turn, the Defending Pokémon can't attack."
     ]
    },
-   "status": "drafted"
+   "status": "verified"
   },
   {
    "id": "me03-025",
@@ -2152,19 +2176,37 @@
     "retreat": 1
    },
    "source": "llm",
-   "verdict": "unsupported",
-   "missing": [
-    "evolve during the first turn or the turn it was played"
-   ],
-   "status": "unsupported",
+   "verdict": "full",
+   "status": "verified",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for ability Fighting Roar"
-    ],
+    "l2": [],
     "l3": [],
-    "rendered": []
+    "rendered": [
+     "Ability Fighting Roar: This Pokémon can evolve during your first turn or the turn you play it as long as there is at least 1 Pokémon ex among your opponent's Active Pokémon."
+    ]
+   },
+   "script": {
+    "abilities": [
+     {
+      "name": "Fighting Roar",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "evolveEarly",
+        "if": {
+         "has": {
+          "pokemon": "oppActive",
+          "filter": {
+           "ex": true
+          }
+         }
+        }
+       }
+      ]
+     }
+    ]
    }
   },
   {
@@ -2580,26 +2622,32 @@
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Luminous Wing",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "preventAbilityEffects"
+       }
+      ]
+     }
+    ]
    },
    "source": "llm",
-   "verdict": "partial",
-   "missing": [
-    "prevent effects of opponent's Pokémon Abilities on this Pokémon"
-   ],
-   "note": "Luminous Wing not expressible",
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for ability Luminous Wing"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Ability Luminous Wing: Prevent all effects of your opponent's Pokémon's Abilities done to this Pokémon.",
      "Attack 1: Choose up to 4 Energy from your hand. Discard the chosen Energy. This attack does 120 + 40 × the number of the chosen Energy damage."
     ]
    },
-   "status": "drafted"
+   "status": "verified"
   },
   {
    "id": "me03-032",
@@ -3229,28 +3277,32 @@
        {
         "op": "mainDamage",
         "amount": 10
+       },
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "cantAttack",
+         "duration": "oppNextTurn",
+         "target": "oppActive",
+         "flip": true
+        }
        }
       ]
      }
     }
    },
    "source": "llm",
-   "verdict": "partial",
-   "missing": [
-    "opponent flips a coin when the Defending Pokémon tries to attack; tails stops the attack"
-   ],
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "text mentions coin flip, render doesn't"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 10 damage."
+     "Attack 1: This attack does 10 damage. During your opponent's next turn, if the Defending Pokémon tries to attack, your opponent flips a coin. If tails, that attack doesn't happen."
     ]
    },
-   "status": "drafted"
+   "status": "verified"
   },
   {
    "id": "me03-040",
@@ -3751,32 +3803,57 @@
        {
         "op": "mainDamage",
         "amount": 160
+       },
+       {
+        "op": "flip",
+        "as": "f",
+        "untilTails": true
+       },
+       {
+        "op": "move",
+        "cards": {
+         "zone": "deckTop",
+         "who": "opp",
+         "count": {
+          "heads": "f"
+         }
+        },
+        "to": "discard"
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Tyrannically Gutsy",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "hp",
+        "amount": 150,
+        "if": {
+         "thisMatches": {
+          "specialEnergy": true
+         }
+        }
+       }
+      ]
+     }
+    ]
    },
    "source": "llm",
-   "verdict": "partial",
-   "missing": [
-    "HP bonus only while this Pokémon has Special Energy attached",
-    "discard the top N cards of the opponent's deck with N variable"
-   ],
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"150\" from the text is not in the render",
-     "text mentions coin flip, render doesn't",
-     "text mentions discard, render doesn't",
-     "no script for ability Tyrannically Gutsy"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 160 damage."
+     "Ability Tyrannically Gutsy: This Pokémon gets +150 HP as long as this Pokémon has any Special Energy attached.",
+     "Attack 1: This attack does 160 damage. Flip a coin until you get tails. Discard cards from the top the number of heads cards of your opponent's deck."
     ]
    },
-   "status": "drafted"
+   "status": "verified"
   },
   {
    "id": "me03-046",
@@ -4196,26 +4273,39 @@
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Infinite Shadow",
+      "kind": "trigger",
+      "on": "knockedOut",
+      "steps": [
+       {
+        "op": "move",
+        "cards": {
+         "var": "stack"
+        },
+        "to": "hand"
+       }
+      ]
+     }
+    ]
    },
    "source": "llm",
-   "verdict": "partial",
-   "missing": [
-    "Knocked Out Pokémon goes to hand instead of discard pile"
-   ],
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
     "l2": [
-     "text mentions discard, render doesn't",
-     "no script for ability Infinite Shadow"
+     "text mentions discard, render doesn't"
     ],
     "l3": [],
     "rendered": [
+     "Ability Infinite Shadow: If this Pokémon is Knocked Out by damage from an attack from your opponent's Pokémon. Put this Pokémon's cards into your hand.",
      "Attack 1: This attack does 10 + 30 × the number of your opponent's Benched Pokémon damage."
     ]
    },
-   "status": "drafted"
+   "status": "verified"
   },
   {
    "id": "me03-051",
@@ -4982,26 +5072,26 @@
        {
         "op": "mainDamage",
         "amount": 30
+       },
+       {
+        "op": "lockAttack"
        }
       ]
      }
     }
    },
    "source": "llm",
-   "verdict": "partial",
-   "missing": [
-    "choose one of the opponent's Active Pokémon's attacks and block it next turn"
-   ],
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 30 damage."
+     "Attack 1: This attack does 30 damage. Choose 1 of your opponent's Active Pokémon's attacks. During your opponent's next turn, that Pokémon can't use that attack."
     ]
    },
-   "status": "drafted"
+   "status": "verified"
   },
   {
    "id": "me03-060",
@@ -5127,26 +5217,40 @@
         "amount": 20
        }
       ]
+     },
+     "1": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": {
+         "times": [
+          40,
+          {
+           "countCounters": "myBench",
+           "filter": {
+            "name": "Rattata"
+           }
+          }
+         ]
+        }
+       }
+      ]
      }
     }
    },
    "source": "llm",
-   "verdict": "partial",
-   "missing": [
-    "sum damage counters over several Pokémon (Benched Rattata)"
-   ],
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Retaliatory Incisors"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: Discard all Pokémon Tools attached to your opponent's Active Pokémon. This attack does 20 damage."
+     "Attack 1: Discard all Pokémon Tools attached to your opponent's Active Pokémon. This attack does 20 damage.",
+     "Attack 2: This attack does 40 × the number of damage counters on Rattata among your Benched Pokémon damage."
     ]
    },
-   "status": "drafted"
+   "status": "verified"
   },
   {
    "id": "me03-062",
@@ -5471,11 +5575,50 @@
     "retreat": 1
    },
    "source": "llm",
-   "verdict": "unsupported",
-   "missing": [
-    "filter Pokémon by Resistance type"
-   ],
-   "status": "unsupported"
+   "verdict": "full",
+   "status": "verified",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "choose",
+        "as": "f",
+        "from": {
+         "zone": "deck",
+         "filter": {
+          "category": "Pokemon",
+          "resistance": "Fighting"
+         }
+        },
+        "min": 0,
+        "max": 2,
+        "label": "Pilih hingga 2 Pokémon yang punya Resistansi Petarung"
+       },
+       {
+        "op": "move",
+        "cards": {
+         "var": "f"
+        },
+        "to": "hand",
+        "reveal": true
+       },
+       {
+        "op": "shuffleDeck"
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: Choose up to 2 Pokémon that has Fighting Resistance from your deck. Put the chosen Pokémon that has Fighting Resistance into your hand (reveal them). Shuffle your deck."
+    ]
+   }
   },
   {
    "id": "me03-067",
@@ -6126,25 +6269,29 @@
         "var": "a"
        },
        "amount": 20
+      },
+      {
+       "op": "cure",
+       "target": {
+        "var": "a"
+       },
+       "one": true
       }
      ]
     }
    },
    "source": "llm",
-   "verdict": "partial",
-   "missing": [
-    "remove a single chosen Special Condition"
-   ],
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
     "l2": [],
     "l3": [],
     "rendered": [
-     "Trainer: Take every one of your Active Pokémon. Heal 20 damage from your Active Pokémon."
+     "Trainer: Take every one of your Active Pokémon. Heal 20 damage from your Active Pokémon. Your Active Pokémon recovers from a Special Condition."
     ]
    },
-   "status": "drafted"
+   "status": "verified"
   },
   {
    "id": "me03-079",
@@ -6580,7 +6727,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Energy: The Fighting Pokémon this card is attached to: prevent all effects of attacks used by your opponent's Pokémon done to this Pokémon. (Damage is not an effect.)"
+     "Energy: The Fighting Pokémon this card is attached to: prevent all effects of attacks used by your opponent's Pokémon done to this Pokémon (damage is not an effect)."
     ]
    }
   },

@@ -409,5 +409,18 @@ Evolusi lewat efek dan Energi Spesial:
 
 Draft ulang 52 kartu (3 drafter Sonnet): 33 full → pack `4c39e2`: **1.584 kartu** (79% dari 2.004 cetakan Indonesia; sebelumnya 1.551 / 77%). Spot-review: Grand Tree (dikoreksi: tambah `enteredThisTurn: false`), Duosion, Archeops, Espeon ex, Stoutland, Team Rocket's Zapdos, Rocky Fighting / Magnetic Metal Energy cocok.
 
-Puncak backlog berikutnya: Energi Spesial yang menyediakan banyak tipe / 2 Energi (Prism, Legacy, Neo Upper, Team Rocket's), evolusi di giliran pertama lewat Kemampuan (Eevee, Karrablast, Shelmet, Luxio), Fosil Antik, Hadiah tambahan/berkurang saat KO, "Pendukung yang namanya mengandung X".
+Puncak backlog setelah gelombang 5: Energi Spesial yang menyediakan banyak tipe / 2 Energi (Prism, Legacy, Neo Upper, Team Rocket's), evolusi di giliran pertama lewat Kemampuan (Eevee, Karrablast, Shelmet, Luxio), Fosil Antik, Hadiah tambahan/berkurang saat KO, "Pendukung yang namanya mengandung X".
 
+### 13.16 Status C5 gelombang 6–7 (2026-12-19) ✅
+
+Gelombang 6 (commit `6601a4a`, `8e9c9b8`) menaikkan pack ke 1.627 kartu. Gelombang 7 menambah primitif umum, bukan satu per kartu:
+
+- **Semua modifier bisa bersyarat dan menjangkau Pokémon lain**: `if` (Cond), `aura: own | opp | all` + `on` (Filter), `noStack`. Yang dievaluasi hanya syarat jenis modifier yang sedang ditanya (`modsOf(s, mon, kind)`), supaya syarat tentang HP di samping modifier HP tidak berputar.
+- **Pilihan di tengah efek**: `may` (tidak menghentikan sisa efek, beda dari `confirm`), `oneOf`, `choose` dengan `ordered`.
+- **Efek tertunda** `later` (akhir giliran / saat Energi dipasang), shield untuk satu tim, `retaliate`, `costMore`, `energyLock`, `lockAttack`.
+- **Biaya** `costLess` / `altCost`, **Energi Spesial** `provides` / `attachTo` / `discardAtEndOfTurn`, **`attackTwice`** (Festival Lead), `previousAttacks`.
+- **Trigger atas Pokémon lain**: `oppEvolved`, `oppMovedToBench`, `allyEnergyAttached`, `movedToActive`, dll. Trigger opsional kini diumumkan ke kedua pemain saat dipakai.
+
+Draft 384 kartu ditulis sebagai data, teks setiap kartu dibandingkan dengan hasil render-nya. Pack: **1.967 kartu dari 2.014** cetakan Indonesia (98%; sebelumnya 1.627 / 81%). Uji: tes primitif `primitives-c5w7.test.ts` dan `primitives-c5w7b.test.ts`, dan ±9.600 permainan acak dengan deck dari kartu gelombang ini tanpa pelanggaran aturan.
+
+Sisa 47 kartu cetakan Indonesia butuh aturan khusus: Fosil Antik (Trainer yang jadi Pokémon), Ditto, Palafin, Hadiah terbuka (Cresselia), dan beberapa Trainer serta Pokémon lain (lihat `cards/REPORT.md`).

@@ -132,5 +132,5 @@ export function endGame(ctx: Ctx, winner: PlayerId | "draw", reason: WinReason):
  * can't retreat).
  */
 export function leaveActiveEffects(s: GameState, monId: string): void {
-  s.effects = s.effects.filter((e) => !("mon" in e && e.mon === monId));
+  s.effects = s.effects.filter((e) => !(("mon" in e && e.mon === monId) || ("by" in e && e.by === monId)));
 }

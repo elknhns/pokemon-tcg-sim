@@ -11,7 +11,7 @@
 import { card, isBasicPokemon, isEnergy } from "./catalog";
 import { canAttack, prizeSlots } from "./combat";
 import { cardOf, inPlay, topCard } from "./core";
-import { attachedProvides, attacksOf, benchLimit, cantRetreatReason, retreatCost } from "./effects/query";
+import { attachedProvides, attacksOf, benchLimit, cantRetreatReason, energyBlockedReason, playLockReason, retreatCost } from "./effects/query";
 import { canEvolve, handAbilityBlocked, toolBlocked, trainerBlocked, abilityUseBlocked, quickPicks, stadiumUseBlocked } from "./turn";
 import type { Action, GameState, PlayerId, Prompt, PromptChoice } from "./types";
 
@@ -113,12 +113,15 @@ export function legalActions(s: GameState, p: PlayerId): Action[] {
   }
   if (s.phase !== "playing" || s.current !== p) return [{ type: "concede" }];
 
+  // Between two attacks (Festival Lead): use it again, or end the turn.
+  if (s.flags.attackAgain !== undefined) return [{ type: "attack", index: s.flags.attackAgain }, { type: "endTurn" }, { type: "concede" }];
+
   const field = inPlay(pl);
   for (const uid of pl.hand) {
     const c = cardOf(s, uid);
-    if (isBasicPokemon(c) && pl.bench.length < benchLimit(s, p)) out.push({ type: "playBasic", card: uid });
+    if (isBasicPokemon(c) && pl.bench.length < benchLimit(s, p) && !playLockReason(s, p, uid)) out.push({ type: "playBasic", card: uid });
     if (isEnergy(c) && !s.flags.energyAttached) {
-      for (const m of field) out.push({ type: "attachEnergy", card: uid, target: m.id });
+      for (const m of field) if (!energyBlockedReason(s, uid, m)) out.push({ type: "attachEnergy", card: uid, target: m.id });
     }
     for (const m of field) if (canEvolve({ s }, p, uid, m)) out.push({ type: "evolve", card: uid, target: m.id });
     if (c.category === "Trainer") {

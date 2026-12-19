@@ -8,6 +8,7 @@
  */
 import { AnimatePresence, motion } from "motion/react";
 import type { Action, ActiveEffect, PlayerView } from "@/engine";
+import { UNTIL_LEAVES } from "@/engine/types";
 import { nameOf, textOf } from "../card-text";
 import { CardFace } from "./CardFace";
 import { findMon } from "./CardZoom";
@@ -56,6 +57,12 @@ export function Buffs({ v, legal }: { v: PlayerView; legal: Action[] }) {
 
 function effectChip(v: PlayerView, e: ActiveEffect): Omit<Chip, "key"> | null {
   if (e.turn < v.turn) return null;
+  // The Pokémon an effect is on, for its picture and name ("semua Pokémon" when it's on all of them).
+  const on = (id: string | undefined) => {
+    const m = id ? findMon(v, id) : null;
+    return { art: m ? v.cards[topUid(m)] ?? null : null, name: m ? monData(v, m).nameId : "Pokémon" };
+  };
+  const when = e.turn === v.turn ? "giliran ini" : e.turn === UNTIL_LEAVES ? "selama di Arena" : "giliran berikutnya";
   const mine = e.player === v.you;
   const whose = mine ? "" : "Lawan: ";
   switch (e.kind) {
@@ -64,21 +71,44 @@ function effectChip(v: PlayerView, e: ActiveEffect): Omit<Chip, "key"> | null {
     case "itemLock":
       return { mine: !mine, art: null, title: `${whose}Kartu Barang terkunci`, sub: e.turn === v.turn ? "giliran ini" : "giliran berikutnya" };
     case "cantAttack": {
-      const m = findMon(v, e.mon);
-      return { mine: !mine, art: m ? v.cards[topUid(m)] ?? null : null, title: `${whose}${m ? monData(v, m).nameId : "Pokémon"} tidak bisa menyerang`, sub: e.turn === v.turn ? "giliran ini" : "giliran berikutnya" };
+      const { art, name } = on(e.mon);
+      const m = e.mon ? findMon(v, e.mon) : null;
+      const atk = m && e.attack ? monData(v, m).attacks.find((a) => a.name === e.attack) : undefined;
+      return { mine: !mine, art, title: `${whose}${name} tidak bisa ${e.attack ? `memakai ${atk ? nameOf(atk) : e.attack}` : "menyerang"}`, sub: e.flip ? `${when}, kecuali koin kepala` : when };
     }
     case "cantRetreat": {
-      const m = findMon(v, e.mon);
-      return { mine: !mine, art: m ? v.cards[topUid(m)] ?? null : null, title: `${whose}${m ? monData(v, m).nameId : "Pokémon"} tidak bisa Mundur`, sub: e.turn === v.turn ? "giliran ini" : "giliran berikutnya" };
+      const { art, name } = on(e.mon);
+      return { mine: !mine, art, title: `${whose}${name} tidak bisa Mundur`, sub: when };
     }
     case "damageShield": {
-      const m = findMon(v, e.mon);
-      const name = m ? monData(v, m).nameId : "Pokémon";
+      const { art, name } = on(e.mon);
       return {
-        mine, art: m ? v.cards[topUid(m)] ?? null : null,
-        title: `${whose}${name} ${e.amount === undefined ? "kebal damage" : `−${e.amount} damage`}`,
-        sub: `${e.from ? "dari sebagian Pokémon, " : ""}${e.effects ? "dan efek serangan, " : ""}${e.turn === v.turn ? "giliran ini" : "giliran berikutnya"}`,
+        mine, art,
+        title: `${whose}${name} ${e.amount === undefined ? `kebal damage${e.upTo ? ` ${e.upTo} ke bawah` : ""}` : `−${e.amount} damage`}`,
+        sub: `${e.from ? "dari sebagian Pokémon, " : ""}${e.effects ? "dan efek serangan, " : ""}${when}`,
       };
+    }
+    case "weakness": {
+      const { art, name } = on(e.mon);
+      return { mine: mine === (e.to === "none"), art, title: `${whose}${name}: ${e.to === "none" ? "tanpa Kelemahan" : "Kelemahan berubah"}`, sub: when };
+    }
+    case "retaliate": {
+      const { art, name } = on(e.mon);
+      return { mine, art, title: `${whose}${name} membalas serangan`, sub: e.counters === "damage" ? `sebesar damage yang diterima, ${when}` : `${e.counters} penanda kerusakan, ${when}` };
+    }
+    case "later":
+      return { mine, art: v.cards[e.source] ?? null, title: `${whose}Efek tertunda`, sub: e.on === "endOfTurn" ? `di akhir ${when}` : `saat Energi dipasang, ${when}` };
+    case "extraPrize":
+      return { mine, art: on(e.mon).art, title: `${whose}+${e.amount} kartu Hadiah`, sub: `untuk KO, ${when}` };
+    case "playLock":
+      return { mine: !mine, art: null, title: `${whose}${e.cards.trainerType === "Stadium" ? "Kartu Stadion" : e.cards.trainerType === "Supporter" ? "Kartu Pendukung" : e.evolve ? "Evolusi" : "Sebagian kartu"} terkunci`, sub: when };
+    case "energyLock": {
+      const { art, name } = on(e.mon);
+      return { mine: !mine, art, title: `${whose}${name} tidak bisa dipasangi Energi`, sub: when };
+    }
+    case "costMore": {
+      const { art, name } = on(e.mon);
+      return { mine: !mine, art, title: `${whose}${name}: serangan dan Mundur lebih mahal`, sub: when };
     }
     case "weaken":
     case "vulnerable": {

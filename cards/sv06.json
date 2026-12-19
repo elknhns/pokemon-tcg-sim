@@ -198,7 +198,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -206,15 +206,28 @@
        {
         "op": "discardAllEnergy",
         "from": "this"
+       },
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "later",
+         "on": "endOfTurn",
+         "turn": "opp",
+         "steps": [
+          {
+           "op": "knockOut",
+           "target": {
+            "var": "defending"
+           }
+          }
+         ]
+        }
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "delayed Knock Out of the Defending Pokémon at end of opponent's next turn"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -222,7 +235,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: Discard all Energy from this Pokémon."
+     "Attack 1: Discard all Energy from this Pokémon. At the end of your opponent's next turn: Knock Out the Defending Pokémon."
     ]
    }
   },
@@ -306,11 +319,8 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
-   "verdict": "partial",
-   "missing": [
-    "raise opponent's Active Evolution Pokémon's Retreat Cost"
-   ],
+   "status": "verified",
+   "verdict": "full",
    "source": "llm",
    "script": {
     "attacks": {
@@ -334,16 +344,32 @@
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Big Net",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "retreatDelta",
+        "amount": 1,
+        "aura": "opp",
+        "on": {
+         "active": true,
+         "stage": "Evolution"
+        }
+       }
+      ]
+     }
+    ]
    },
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for ability Big Net"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Ability Big Net: For each of your opponent's Evolution Pokémon in the Active Spot in play: that Pokémon's Retreat Cost is 1 more.",
      "Attack 1: This attack does 10 + 30 × the number of Energy in your opponent's Active Pokémon's Retreat Cost damage."
     ]
    }
@@ -1059,7 +1085,7 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -1067,25 +1093,27 @@
        {
         "op": "mainDamage",
         "amount": 50
+       },
+       {
+        "op": "heal",
+        "target": "this",
+        "amount": {
+         "dealt": true
+        }
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "heal amount equal to damage dealt"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "text mentions heal, render doesn't"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 50 damage."
+     "Attack 1: This attack does 50 damage. Heal the amount of damage you did to your opponent's Active Pokémon damage from this Pokémon."
     ]
    }
   },
@@ -1225,7 +1253,7 @@
     "resistances": [],
     "retreat": 4
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -1233,6 +1261,14 @@
        {
         "op": "mainDamage",
         "amount": 60
+       },
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "costMore",
+         "attack": 1,
+         "retreat": 1
+        }
        }
       ]
      },
@@ -1251,11 +1287,7 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "increase attack cost of Defending Pokémon next turn",
-    "increase Retreat Cost of Defending Pokémon next turn"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -1263,7 +1295,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 60 damage.",
+     "Attack 1: This attack does 60 damage. During your opponent's next turn, attacks used by the Defending Pokémon cost 1 {C} more, and its Retreat Cost is 1 {C} more.",
      "Attack 2: This attack does 180 damage. This Pokémon also does 50 damage to itself."
     ]
    }
@@ -1389,7 +1421,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -1407,21 +1439,33 @@
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Festival Lead",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "attackTwice",
+        "if": {
+         "stadiumIs": {
+          "name": "Festival Grounds"
+         }
+        }
+       }
+      ]
+     }
+    ]
    },
-   "verdict": "partial",
-   "missing": [
-    "Ability: use an attack twice / attack again after a Knock Out when a named Stadium is in play"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for ability Festival Lead"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Ability Festival Lead: This Pokémon may use an attack it has twice. (If the first attack Knocks Out your opponent's Active Pokémon, you may attack again after your opponent chooses a new Active Pokémon.) as long as Festival Grounds is in play.",
      "Attack 1: This attack does 20 × the number of your Benched Pokémon damage."
     ]
    }
@@ -1475,7 +1519,7 @@
      "Future"
     ]
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -1523,11 +1567,7 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "condition: Knocked Out specifically by damage from an attack"
-   ],
-   "note": "koDuringOpponentsLastTurn also counts non-attack Knock Outs",
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -1581,21 +1621,47 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "Ability: prevent all damage and effects of attacks done to this Pokémon while on Bench"
-   ],
+   "status": "verified",
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
     "l2": [
-     "text mentions Bench, render doesn't",
-     "no script for ability Storehouse Hideaway"
+     "text mentions Bench, render doesn't"
     ],
     "l3": [],
-    "rendered": []
+    "rendered": [
+     "Ability Storehouse Hideaway: Prevent all damage done to this Pokémon by attacks (after applying Weakness and Resistance) as long as not (this Pokémon is in the Active Spot). Prevent all effects of attacks used by your opponent's Pokémon done to this Pokémon (damage is not an effect) as long as not (this Pokémon is in the Active Spot)."
+    ]
+   },
+   "script": {
+    "abilities": [
+     {
+      "name": "Storehouse Hideaway",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "damageTaken",
+        "amount": 999,
+        "oppOnly": true,
+        "if": {
+         "not": {
+          "thisIs": "active"
+         }
+        }
+       },
+       {
+        "mod": "preventAttackEffects",
+        "if": {
+         "not": {
+          "thisIs": "active"
+         }
+        }
+       }
+      ]
+     }
+    ]
    }
   },
   {
@@ -2387,7 +2453,7 @@
      "Tera"
     ]
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -2402,23 +2468,83 @@
         "condition": "Burned"
        }
       ]
+     },
+     "1": {
+      "steps": [
+       {
+        "op": "select",
+        "as": "a",
+        "from": {
+         "zone": "deckTop",
+         "count": 1
+        }
+       },
+       {
+        "op": "select",
+        "as": "b",
+        "from": {
+         "zone": "deckTop",
+         "who": "opp",
+         "count": 1
+        }
+       },
+       {
+        "op": "move",
+        "cards": {
+         "var": "a"
+        },
+        "to": "discard"
+       },
+       {
+        "op": "move",
+        "cards": {
+         "var": "b"
+        },
+        "to": "discard"
+       },
+       {
+        "op": "mainDamage",
+        "amount": {
+         "plus": [
+          140,
+          {
+           "times": [
+            140,
+            {
+             "plus": [
+              {
+               "count": "a",
+               "filter": {
+                "category": "Energy"
+               }
+              },
+              {
+               "count": "b",
+               "filter": {
+                "category": "Energy"
+               }
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       }
+      ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "discard top card of each player's deck and count Energy cards discarded"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Ground Burn"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 70 damage. Your opponent's Active Pokémon is now Burned."
+     "Attack 1: This attack does 70 damage. Your opponent's Active Pokémon is now Burned.",
+     "Attack 2: Take every one cards from the top 1 cards of your deck. Take every one cards from the top 1 cards of your opponent's deck. Discard cards from the top 1 cards of your deck. Discard cards from the top 1 cards of your opponent's deck. This attack does 140 + 140 × (the number of Energy among cards from the top 1 cards of your deck + the number of Energy among cards from the top 1 cards of your opponent's deck) damage."
     ]
    }
   },
@@ -3610,7 +3736,7 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -3625,28 +3751,52 @@
      "1": {
       "steps": [
        {
+        "op": "may",
+        "label": "Tambah 120 kerusakan, lalu kocok Pokémon ini ke deckmu?",
+        "as": "y"
+       },
+       {
         "op": "mainDamage",
-        "amount": 120
+        "amount": {
+         "plus": [
+          120,
+          {
+           "ifThen": {
+            "varNotEmpty": "y"
+           },
+           "then": 120,
+           "else": 0
+          }
+         ]
+        }
+       },
+       {
+        "op": "if",
+        "cond": {
+         "varNotEmpty": "y"
+        },
+        "then": [
+         {
+          "op": "returnPokemon",
+          "target": "this",
+          "to": "deck"
+         }
+        ]
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "optional extra damage paired with shuffling this Pokémon and attached cards into deck"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "text mentions shuffle, render doesn't"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
      "Attack 1: Your opponent's Active Pokémon is now Asleep.",
-     "Attack 2: This attack does 120 damage."
+     "Attack 2: You may do this (see below). This attack does 120 + 120 if there is at least 1 of what you chose to do, otherwise 0 damage. If there is at least 1 of what you chose to do: Shuffle this Pokémon and all attached cards into its owner's deck."
     ]
    }
   },
@@ -3693,7 +3843,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -3734,21 +3884,33 @@
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Festival Lead",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "attackTwice",
+        "if": {
+         "stadiumIs": {
+          "name": "Festival Grounds"
+         }
+        }
+       }
+      ]
+     }
+    ]
    },
-   "verdict": "partial",
-   "missing": [
-    "Ability: use an attack twice / attack again after a Knock Out when a named Stadium is in play"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for ability Festival Lead"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Ability Festival Lead: This Pokémon may use an attack it has twice. (If the first attack Knocks Out your opponent's Active Pokémon, you may attack again after your opponent chooses a new Active Pokémon.) as long as Festival Grounds is in play.",
      "Attack 1: This attack does 10 damage. Flip a coin. If heads: Choose 1 Energy attached to your opponent's Active Pokémon. Discard the chosen Energy."
     ]
    }
@@ -4293,7 +4455,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -4311,15 +4473,16 @@
         },
         "min": 1,
         "max": 1,
-        "random": true,
-        "label": "Kartu acak dari tangan lawan"
+        "label": "Kartu acak dari tangan lawan",
+        "random": true
        },
        {
         "op": "move",
         "cards": {
          "var": "c"
         },
-        "to": "deck"
+        "to": "deck",
+        "reveal": true
        },
        {
         "op": "shuffleDeck",
@@ -4329,10 +4492,7 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "reveal the randomly chosen card from opponent's hand before shuffling it into their deck"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -4340,7 +4500,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 20 damage. Choose 1 at random cards from your opponent's hand. Put the randomly chosen cards into your deck. Shuffle your opponent's deck."
+     "Attack 1: This attack does 20 damage. Choose 1 at random cards from your opponent's hand. Put the randomly chosen cards into your deck (reveal them). Shuffle your opponent's deck."
     ]
    }
   },
@@ -4546,7 +4706,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -4554,25 +4714,37 @@
        {
         "op": "mainDamage",
         "amount": 30
+       },
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "later",
+         "on": "endOfTurn",
+         "turn": "opp",
+         "steps": [
+          {
+           "op": "placeCounters",
+           "target": {
+            "var": "defending"
+           },
+           "n": 9
+          }
+         ]
+        }
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "put damage counters on the Defending Pokémon at end of opponent's next turn"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"9\" from the text is not in the render"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 30 damage."
+     "Attack 1: This attack does 30 damage. At the end of your opponent's next turn: Put 9 damage counters on the Defending Pokémon."
     ]
    }
   },
@@ -6468,7 +6640,7 @@
     ],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -6476,6 +6648,15 @@
        {
         "op": "mainDamage",
         "amount": 10
+       },
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "damageBoost",
+         "amount": 120,
+         "duration": "myNextTurn",
+         "self": true
+        }
        }
       ]
      },
@@ -6506,20 +6687,15 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "damage boost lasting through your next turn"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"120\" from the text is not in the render"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 10 damage.",
+     "Attack 1: This attack does 10 damage. During your next turn, attacks used by this Pokémon do 120 more damage to your opponent's Active Pokémon (before applying Weakness and Resistance).",
      "Attack 2: This attack does 100 damage. Choose 1 Energy attached to this Pokémon. Discard the chosen Energy."
     ]
    }
@@ -6729,21 +6905,38 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
-   "script": {},
-   "verdict": "partial",
-   "missing": [
-    "attack copies another attack"
-   ],
+   "status": "verified",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "select",
+        "as": "o",
+        "from": {
+         "pokemon": "oppActive"
+        }
+       },
+       {
+        "op": "useAttackOf",
+        "from": {
+         "var": "o"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Metronome"
-    ],
+    "l2": [],
     "l3": [],
-    "rendered": []
+    "rendered": [
+     "Attack 1: Take every one of your opponent's Active Pokémon. Choose 1 of your opponent's Active Pokémon's attacks and use it as this attack."
+    ]
    }
   },
   {
@@ -6952,7 +7145,7 @@
     ],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -6961,6 +7154,63 @@
         "op": "condition",
         "target": "oppActive",
         "condition": "Confused"
+       },
+       {
+        "op": "may",
+        "label": "Pindahkan penanda kerusakan di antara Pokémon lawan?",
+        "then": [
+         {
+          "op": "select",
+          "as": "hurt",
+          "from": {
+           "pokemon": "oppAll",
+           "filter": {
+            "damaged": true
+           }
+          }
+         },
+         {
+          "op": "forEach",
+          "in": {
+           "var": "hurt"
+          },
+          "as": "m",
+          "do": [
+           {
+            "op": "distribute",
+            "as": "t",
+            "from": {
+             "pokemon": "oppAll",
+             "exclude": "m"
+            },
+            "min": 0,
+            "max": {
+             "counters": "m"
+            },
+            "label": "Pindahkan penanda dari satu Pokémon ke Pokémon lawan lainnya"
+           },
+           {
+            "op": "forEach",
+            "in": {
+             "var": "t"
+            },
+            "as": "x",
+            "do": [
+             {
+              "op": "moveCounters",
+              "from": {
+               "var": "m"
+              },
+              "to": {
+               "var": "x"
+              },
+              "n": 1
+             }
+            ]
+           }
+          ]
+         }
+        ]
        }
       ]
      },
@@ -6986,10 +7236,7 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "move any number of damage counters among opponent's Pokémon in any distribution"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -6997,7 +7244,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: Your opponent's Active Pokémon is now Confused.",
+     "Attack 1: Your opponent's Active Pokémon is now Confused. You may do this: Take every one Pokémon that has damage counters on it among your opponent's Pokémon. For each of Pokémon that has damage counters on it among your opponent's Pokémon: Choose where up to the number of damage counters on that Pokémon damage counters go of your opponent's Pokémon other than that Pokémon (in any way you like). For each of the Pokémon the counters go on: Move 1 damage counters from that Pokémon to that Pokémon.",
      "Attack 2: This attack does 10 + 50 × the number of Energy attached to your opponent's Active Pokémon damage."
     ]
    }
@@ -7605,7 +7852,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -7629,21 +7876,33 @@
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Festival Lead",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "attackTwice",
+        "if": {
+         "stadiumIs": {
+          "name": "Festival Grounds"
+         }
+        }
+       }
+      ]
+     }
+    ]
    },
-   "verdict": "partial",
-   "missing": [
-    "Ability: use an attack twice / attack again after a Knock Out when a named Stadium is in play"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for ability Festival Lead"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Ability Festival Lead: This Pokémon may use an attack it has twice. (If the first attack Knocks Out your opponent's Active Pokémon, you may attack again after your opponent chooses a new Active Pokémon.) as long as Festival Grounds is in play.",
      "Attack 1: Choose 1 of your opponent's Pokémon. Put 2 damage counters on the chosen Pokémon."
     ]
    }
@@ -7787,7 +8046,7 @@
     ],
     "retreat": 3
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -7795,25 +8054,29 @@
        {
         "op": "mainDamage",
         "amount": 10
+       },
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "cantAttack",
+         "duration": "oppNextTurn",
+         "target": "oppActive",
+         "flip": true
+        }
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "Defending Pokémon's attack fails on tails during opponent's next turn"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "text mentions coin flip, render doesn't"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 10 damage."
+     "Attack 1: This attack does 10 damage. During your opponent's next turn, if the Defending Pokémon tries to attack, your opponent flips a coin. If tails, that attack doesn't happen."
     ]
    }
   },
@@ -7871,7 +8134,7 @@
     ],
     "retreat": 4
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -7879,25 +8142,29 @@
        {
         "op": "mainDamage",
         "amount": 60
+       },
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "cantAttack",
+         "duration": "oppNextTurn",
+         "target": "oppActive",
+         "flip": true
+        }
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "Defending Pokémon's attack fails on tails during opponent's next turn"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "text mentions coin flip, render doesn't"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 60 damage."
+     "Attack 1: This attack does 60 damage. During your opponent's next turn, if the Defending Pokémon tries to attack, your opponent flips a coin. If tails, that attack doesn't happen."
     ]
    }
   },
@@ -7946,33 +8213,262 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "1": {
       "steps": [
        {
         "op": "mainDamage",
-        "amount": 80
+        "amount": {
+         "plus": [
+          80,
+          {
+           "ifThen": {
+            "not": {
+             "all": [
+              {
+               "not": {
+                "all": [
+                 {
+                  "has": {
+                   "pokemon": "myAll",
+                   "filter": {
+                    "type": "Grass"
+                   }
+                  }
+                 },
+                 {
+                  "has": {
+                   "pokemon": "oppAll",
+                   "filter": {
+                    "type": "Grass"
+                   }
+                  }
+                 }
+                ]
+               }
+              },
+              {
+               "not": {
+                "all": [
+                 {
+                  "has": {
+                   "pokemon": "myAll",
+                   "filter": {
+                    "type": "Fire"
+                   }
+                  }
+                 },
+                 {
+                  "has": {
+                   "pokemon": "oppAll",
+                   "filter": {
+                    "type": "Fire"
+                   }
+                  }
+                 }
+                ]
+               }
+              },
+              {
+               "not": {
+                "all": [
+                 {
+                  "has": {
+                   "pokemon": "myAll",
+                   "filter": {
+                    "type": "Water"
+                   }
+                  }
+                 },
+                 {
+                  "has": {
+                   "pokemon": "oppAll",
+                   "filter": {
+                    "type": "Water"
+                   }
+                  }
+                 }
+                ]
+               }
+              },
+              {
+               "not": {
+                "all": [
+                 {
+                  "has": {
+                   "pokemon": "myAll",
+                   "filter": {
+                    "type": "Lightning"
+                   }
+                  }
+                 },
+                 {
+                  "has": {
+                   "pokemon": "oppAll",
+                   "filter": {
+                    "type": "Lightning"
+                   }
+                  }
+                 }
+                ]
+               }
+              },
+              {
+               "not": {
+                "all": [
+                 {
+                  "has": {
+                   "pokemon": "myAll",
+                   "filter": {
+                    "type": "Psychic"
+                   }
+                  }
+                 },
+                 {
+                  "has": {
+                   "pokemon": "oppAll",
+                   "filter": {
+                    "type": "Psychic"
+                   }
+                  }
+                 }
+                ]
+               }
+              },
+              {
+               "not": {
+                "all": [
+                 {
+                  "has": {
+                   "pokemon": "myAll",
+                   "filter": {
+                    "type": "Fighting"
+                   }
+                  }
+                 },
+                 {
+                  "has": {
+                   "pokemon": "oppAll",
+                   "filter": {
+                    "type": "Fighting"
+                   }
+                  }
+                 }
+                ]
+               }
+              },
+              {
+               "not": {
+                "all": [
+                 {
+                  "has": {
+                   "pokemon": "myAll",
+                   "filter": {
+                    "type": "Darkness"
+                   }
+                  }
+                 },
+                 {
+                  "has": {
+                   "pokemon": "oppAll",
+                   "filter": {
+                    "type": "Darkness"
+                   }
+                  }
+                 }
+                ]
+               }
+              },
+              {
+               "not": {
+                "all": [
+                 {
+                  "has": {
+                   "pokemon": "myAll",
+                   "filter": {
+                    "type": "Metal"
+                   }
+                  }
+                 },
+                 {
+                  "has": {
+                   "pokemon": "oppAll",
+                   "filter": {
+                    "type": "Metal"
+                   }
+                  }
+                 }
+                ]
+               }
+              },
+              {
+               "not": {
+                "all": [
+                 {
+                  "has": {
+                   "pokemon": "myAll",
+                   "filter": {
+                    "type": "Dragon"
+                   }
+                  }
+                 },
+                 {
+                  "has": {
+                   "pokemon": "oppAll",
+                   "filter": {
+                    "type": "Dragon"
+                   }
+                  }
+                 }
+                ]
+               }
+              },
+              {
+               "not": {
+                "all": [
+                 {
+                  "has": {
+                   "pokemon": "myAll",
+                   "filter": {
+                    "type": "Colorless"
+                   }
+                  }
+                 },
+                 {
+                  "has": {
+                   "pokemon": "oppAll",
+                   "filter": {
+                    "type": "Colorless"
+                   }
+                  }
+                 }
+                ]
+               }
+              }
+             ]
+            }
+           },
+           "then": 120,
+           "else": 0
+          }
+         ]
+        }
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "compare types of own Pokémon in play with opponent's Pokémon in play"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"120\" from the text is not in the render"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 2: This attack does 80 damage."
+     "Attack 2: This attack does 80 + 120 if not (not (there is at least 1 Grass Pokémon among your Pokémon and there is at least 1 Grass Pokémon among your opponent's Pokémon) and not (there is at least 1 Fire Pokémon among your Pokémon and there is at least 1 Fire Pokémon among your opponent's Pokémon) and not (there is at least 1 Water Pokémon among your Pokémon and there is at least 1 Water Pokémon among your opponent's Pokémon) and not (there is at least 1 Lightning Pokémon among your Pokémon and there is at least 1 Lightning Pokémon among your opponent's Pokémon) and not (there is at least 1 Psychic Pokémon among your Pokémon and there is at least 1 Psychic Pokémon among your opponent's Pokémon) and not (there is at least 1 Fighting Pokémon among your Pokémon and there is at least 1 Fighting Pokémon among your opponent's Pokémon) and not (there is at least 1 Darkness Pokémon among your Pokémon and there is at least 1 Darkness Pokémon among your opponent's Pokémon) and not (there is at least 1 Metal Pokémon among your Pokémon and there is at least 1 Metal Pokémon among your opponent's Pokémon) and not (there is at least 1 Dragon Pokémon among your Pokémon and there is at least 1 Dragon Pokémon among your opponent's Pokémon) and not (there is at least 1 Colorless Pokémon among your Pokémon and there is at least 1 Colorless Pokémon among your opponent's Pokémon)), otherwise 0 damage."
     ]
    }
   },
@@ -8031,7 +8527,7 @@
      "Ancient"
     ]
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -8045,7 +8541,17 @@
         }
        ]
       },
-      "steps": []
+      "steps": [
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "playLock",
+         "cards": {
+          "trainerType": "Supporter"
+         }
+        }
+       }
+      ]
      },
      "1": {
       "steps": [
@@ -8074,10 +8580,7 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "opponent can't play Supporter cards from hand next turn"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -8087,7 +8590,7 @@
     ],
     "l3": [],
     "rendered": [
-     "Attack 1: You can use this attack only if you went second and it is your first turn. ",
+     "Attack 1: You can use this attack only if you went second and it is your first turn. During your opponent's next turn, they can't play any Supporter from their hand.",
      "Attack 2: This attack does 120 damage. Choose 1 Energy attached to your opponent's Active Pokémon. Discard the chosen Energy."
     ]
    }
@@ -8185,7 +8688,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -8203,22 +8706,33 @@
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Adrena-Pheromone",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "flipPrevent",
+        "if": {
+         "thisMatches": {
+          "hasEnergy": "Darkness"
+         }
+        }
+       }
+      ]
+     }
+    ]
    },
-   "verdict": "partial",
-   "missing": [
-    "flip a coin to prevent damage when damaged by an attack (conditional on Energy type attached)"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "text mentions coin flip, render doesn't",
-     "no script for ability Adrena-Pheromone"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Ability Adrena-Pheromone: If any damage is done to this Pokémon by attacks, flip a coin. If heads, prevent that damage as long as this Pokémon has Darkness Energy attached.",
      "Attack 1: This attack does 30 × the number of Energy attached to this Pokémon damage."
     ]
    }
@@ -8963,7 +9477,7 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -8978,23 +9492,35 @@
         "condition": "Confused"
        }
       ]
+     },
+     "1": {
+      "altCost": {
+       "if": {
+        "thisMatches": {
+         "condition": true
+        }
+       },
+       "cost": []
+      },
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 250
+       }
+      ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "ignore Energy in attack cost while affected by a Special Condition"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Gutsy Swing"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 80 damage. This Pokémon is now Confused."
+     "Attack 1: This attack does 80 damage. This Pokémon is now Confused.",
+     "Attack 2: If this Pokémon is affected by a Special Condition, this attack costs nothing. This attack does 250 damage."
     ]
    }
   },
@@ -9570,13 +10096,22 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "abilities": [
      {
       "name": "Adrena-Power",
       "kind": "passive",
       "modifiers": [
+       {
+        "mod": "hp",
+        "amount": 100,
+        "if": {
+         "thisMatches": {
+          "hasEnergy": "Darkness"
+         }
+        }
+       },
        {
         "mod": "damageDealt",
         "amount": 100,
@@ -9590,10 +10125,7 @@
      }
     ]
    },
-   "verdict": "partial",
-   "missing": [
-    "conditional +HP bonus depending on attached Energy"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -9601,7 +10133,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Ability Adrena-Power: This Pokémon's attacks do 100 more damage to your opponent's Active Pokémon (before applying Weakness and Resistance) as long as this Pokémon has Darkness Energy attached."
+     "Ability Adrena-Power: This Pokémon gets +100 HP as long as this Pokémon has Darkness Energy attached. This Pokémon's attacks do 100 more damage to your opponent's Active Pokémon (before applying Weakness and Resistance) as long as this Pokémon has Darkness Energy attached."
     ]
    }
   },
@@ -11562,7 +12094,7 @@
     "resistances": [],
     "retreat": 4
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -11581,21 +12113,73 @@
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Happy Switch",
+      "kind": "activated",
+      "cond": {
+       "all": [
+        {
+         "has": {
+          "pokemon": "myAll",
+          "filter": {
+           "hasBasicEnergy": true
+          }
+         }
+        },
+        {
+         "has": {
+          "pokemon": "myBench"
+         }
+        }
+       ]
+      },
+      "steps": [
+       {
+        "op": "choose",
+        "as": "e",
+        "from": {
+         "attachedTo": "myAll",
+         "basic": true
+        },
+        "min": 1,
+        "max": 1,
+        "label": "Pilih 1 Energi Dasar untuk dipindahkan"
+       },
+       {
+        "op": "choose",
+        "as": "t",
+        "from": {
+         "pokemon": "myAll",
+         "exclude": "e"
+        },
+        "min": 1,
+        "max": 1,
+        "label": "Pindahkan ke Pokémon mana?"
+       },
+       {
+        "op": "attach",
+        "cards": {
+         "var": "e"
+        },
+        "to": {
+         "var": "t"
+        }
+       }
+      ]
+     }
+    ]
    },
-   "verdict": "partial",
-   "missing": [
-    "move only a Basic Energy between own Pokémon (no basic filter on attached Energy)"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for ability Happy Switch"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Ability Happy Switch: Once during your turn, you may use this Ability. Only if there is at least 1 Pokémon that has any Basic Energy attached among your Pokémon and there is at least 1 of your Benched Pokémon. Choose 1 Basic Energy attached to your Pokémon. Choose 1 of your Pokémon other than the chosen Basic Energy. Attach the chosen Basic Energy to the chosen Pokémon.",
      "Attack 1: This attack does 180 damage. You may do the following. Draw cards until you have 6 cards in hand."
     ]
    }
@@ -11904,7 +12488,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "abilities": [
      {
@@ -11938,15 +12522,16 @@
           "max": {
            "heads": "f"
           },
-          "random": true,
-          "label": "Kartu acak dari tangan lawan"
+          "label": "Kartu acak dari tangan lawan",
+          "random": true
          },
          {
           "op": "move",
           "cards": {
            "var": "c"
           },
-          "to": "deck"
+          "to": "deck",
+          "reveal": true
          },
          {
           "op": "shuffleDeck",
@@ -11958,10 +12543,7 @@
      }
     ]
    },
-   "verdict": "partial",
-   "missing": [
-    "reveal the randomly chosen cards from opponent's hand before shuffling them into their deck"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -11969,7 +12551,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Ability Wicked Tail: When you play this Pokémon from your hand to evolve 1 of your Pokémon during your turn, you may use this Ability. Flip 2 coins. If heads: Choose the number of heads at random cards from your opponent's hand. Put the randomly chosen cards into your deck. Shuffle your opponent's deck."
+     "Ability Wicked Tail: When you play this Pokémon from your hand to evolve 1 of your Pokémon during your turn, you may use this Ability. Flip 2 coins. If heads: Choose the number of heads at random cards from your opponent's hand. Put the randomly chosen cards into your deck (reveal them). Shuffle your opponent's deck."
     ]
    }
   },
@@ -12383,32 +12965,74 @@
     "aceSpec": false,
     "effect": "Draw 2 cards. If you drew any cards in this way and if Community Center is in play, shuffle this Caretaker into your deck instead of discarding it."
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "trainer": {
      "steps": [
       {
-       "op": "draw",
-       "n": 2
+       "op": "if",
+       "cond": {
+        "all": [
+         {
+          "stadiumIs": {
+           "name": "Community Center"
+          }
+         },
+         {
+          "deckCount": "self",
+          "gte": 1
+         }
+        ]
+       },
+       "then": [
+        {
+         "op": "draw",
+         "n": 2
+        },
+        {
+         "op": "choose",
+         "as": "me",
+         "from": {
+          "zone": "discard",
+          "filter": {
+           "name": "Caretaker"
+          }
+         },
+         "min": 1,
+         "max": 1,
+         "label": "Caretaker",
+         "random": true
+        },
+        {
+         "op": "move",
+         "cards": {
+          "var": "me"
+         },
+         "to": "deck"
+        },
+        {
+         "op": "shuffleDeck"
+        }
+       ],
+       "else": [
+        {
+         "op": "draw",
+         "n": 2
+        }
+       ]
       }
      ]
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "shuffle this Trainer into deck instead of discarding when Community Center is in play"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "text mentions discard, render doesn't",
-     "text mentions shuffle, render doesn't"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Trainer: Draw 2 cards."
+     "Trainer: If Community Center is in play and your deck has at least 1 card: Draw 2 cards. Choose 1 at random Caretaker from your discard pile. Put the randomly chosen Caretaker into your deck. Shuffle your deck. Otherwise: Draw 2 cards."
     ]
    }
   },
@@ -12478,12 +13102,54 @@
     "aceSpec": false,
     "effect": "Once during each player's turn, if they played a Supporter card from their hand this turn, they may heal 10 damage from each of their Pokémon."
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "condition: played any Supporter from hand this turn"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "stadium": {
+     "activated": {
+      "cond": {
+       "playedMatching": {
+        "trainerType": "Supporter"
+       }
+      },
+      "steps": [
+       {
+        "op": "select",
+        "as": "all",
+        "from": {
+         "pokemon": "myAll"
+        }
+       },
+       {
+        "op": "forEach",
+        "in": {
+         "var": "all"
+        },
+        "as": "x",
+        "do": [
+         {
+          "op": "heal",
+          "target": {
+           "var": "x"
+          },
+          "amount": 10
+         }
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Stadium: Once during each player's turn, that player may use this card if you played Supporter from your hand during this turn: Take every one of your Pokémon. For each of your Pokémon: Heal 10 damage from that Pokémon."
+    ]
+   }
   },
   {
    "id": "sv06-147",
@@ -12867,13 +13533,79 @@
     "aceSpec": false,
     "effect": "Choose 1: • Switch your Active Pokémon with 1 of your Benched Pokémon. • During this turn, attacks used by your Pokémon do 30 more damage to your opponent's Active Pokémon ex and Active Pokémon V (before applying Weakness and Resistance)."
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "choose 1 of 2 modes",
-    "damage boost against Pokémon V (only ex supported)"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "trainer": {
+     "steps": [
+      {
+       "op": "oneOf",
+       "label": "Pilih 1 efek",
+       "options": [
+        {
+         "label": "Tukar Pokémon Arena dengan Pokémon Bangku",
+         "if": {
+          "has": {
+           "pokemon": "myBench"
+          }
+         },
+         "steps": [
+          {
+           "op": "choose",
+           "as": "t",
+           "from": {
+            "pokemon": "myBench"
+           },
+           "min": 1,
+           "max": 1,
+           "label": "Tukar dengan Pokémon Bangku yang mana?"
+          },
+          {
+           "op": "switchActive",
+           "with": {
+            "var": "t"
+           }
+          }
+         ]
+        },
+        {
+         "label": "Seranganmu +30 ke Pokémon ex dan V lawan giliran ini",
+         "steps": [
+          {
+           "op": "addEffect",
+           "effect": {
+            "kind": "damageBoost",
+            "amount": 30,
+            "duration": "thisTurn",
+            "vs": {
+             "anyOf": [
+              {
+               "ex": true
+              },
+              {
+               "tag": "V"
+              }
+             ]
+            }
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Trainer: Choose 1: • (if there is at least 1 of your Benched Pokémon) Choose 1 of your Benched Pokémon. Switch your Active Pokémon with the chosen Benched Pokémon. • During this turn, your Pokémon's attacks do 30 more damage to your opponent's Active Pokémon ex or Pokémon V (before applying Weakness and Resistance)."
+    ]
+   }
   },
   {
    "id": "sv06-155",

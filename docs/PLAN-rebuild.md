@@ -1,6 +1,6 @@
 # Plan: Rebuild — Deck Taktik Evolusi Mega (online-first)
 
-Branch: `rebuild/mega-evolution` · Status: **M0 ✅ · M1 ✅ · M2 ✅ (efek 64 kartu, 0 custom) · M3 ✅ (room online, live di Cloudflare) · M4 ✅ (papan + lobby) · M5 ✅ (live, 4 deck dicek pemilik) · platform kartu H/I/J: C1–C4, C5b ✅, C5–C8 🚧 · A1 🚧 (lihat §9)**
+Branch: `rebuild/mega-evolution` · Status: **M0 ✅ · M1 ✅ · M2 ✅ (efek 64 kartu, 0 custom) · M3 ✅ (room online, live di Cloudflare) · M4 ✅ (papan + lobby) · M5 ✅ (live, 4 deck dicek pemilik) · platform kartu H/I/J: C1–C5, C5b ✅, C6–C8 🚧 · A1 🚧 (lihat §9)**
 
 ## 1. Scope
 
@@ -108,6 +108,7 @@ Escape hatch: `custom(fn)` untuk kartu yang belum bisa diekspresikan, dengan tes
 - C5 gelombang 3 (DESIGN-card-platform §13.13): Tool dengan `holder`, trigger Tool (rusak/Pingsan/akhir giliran) + buang diri, Berry/Bomb/Survival Brace, serangan dari Tool (TM, Core Memory), memilih Tool/Energi Spesial terpasang, filter `hasAbility`/`notName`; pack 1.505 kartu (75% cetakan Indonesia).
 - C5 gelombang 4 (DESIGN-card-platform §13.14): `returnPokemon` (ke tangan/deck), `knockOut`/`setRemainingHp` + filter `counters`/`remainingHpLte`, sumber `deckBottom` + `move.shuffled`, cond `myFirstTurn`/`goingSecond`/`playedThisTurn`, `trainer.firstTurnOk`, `attacks[i].cond`; pack 1.551 kartu (77% cetakan Indonesia).
 - C5 gelombang 5 (DESIGN-card-platform §13.15): sumber `evolutionOf` + langkah `evolve`/`devolve`, filter `specialEnergy`/`enteredThisTurn`, `energy.modifiers` (Energi Spesial pasif), cond `prizesCompare`; pack 1.584 kartu (79% cetakan Indonesia).
+- C5 gelombang 6–7 (DESIGN-card-platform §13.16): modifier bersyarat + `aura`, `may`/`oneOf`/`ordered`, efek tertunda, biaya serangan, Energi Spesial `provides`, Festival Lead, trigger atas Pokémon lain; pack 1.967 kartu (98% cetakan Indonesia).
 - C4 (DESIGN-card-platform §13.9): card pack `src/data/generated/cardpack.json` (`npm run pool -- pack`), deck custom di room (protokol 3, pinning `RoomState.pinned` dengan kunci berbasis isi), deck builder `/deck`, L4 fuzz.
 - C3 (DESIGN-card-platform §13.8): pool kartu H/I/J di `cards/<set>.json` (`npm run pool -- ingest|prompt|check|import|verify|review|report`), verifikasi L0–L3 di `src/engine/platform/verify.ts`, laporan cakupan + backlog di `cards/REPORT.md`; seluruh 20 set ter-draft LLM, 64% Standard playable.
 - C2 (DESIGN-card-platform §13.7): trigger Ability lewat event bus (`effects/triggers.ts`), suppression berlapis (Stadium/Tool lalu Ability), Stadium (`playTrainer`, aksi `useStadium`, `GameState.stadium`), `cantRetreat`; efek di Pokémon Aktif berakhir saat ia meninggalkan Arena.
@@ -312,9 +313,9 @@ Track kartu dan akun (detail C1–C5b di DESIGN-card-platform §13):
 |---|---|---|
 | C1–C4 ✅ | Registry primitif, event bus + Stadium, pipeline kartu, card pack + deck builder | §13.6–§13.9 |
 | C5b ✅ | Pack hanya kartu terbitan Indonesia | §13.11 |
-| C5 🚧 | Primitif untuk sisa kartu H/I/J (gelombang 1–3 ✅). Dari 2.004 kartu H/I/J cetakan Indonesia yang cocok ke pool, 1.505 bisa dimainkan (75%); 499 menunggu primitif atau draft ulang (Pokémon 390, Trainer 94, Energi 15). Berikutnya: kocok/buang Pokémon beserta kartunya, efek pasif Energi Spesial, Fosil Kuno, aturan giliran pertama lain | semua kartu H/I/J cetakan Indonesia bisa dimainkan |
+| C5 ✅ | Primitif untuk sisa kartu H/I/J (gelombang 1–7). Dari 2.014 kartu cetakan Indonesia yang cocok ke pool, 1.967 bisa dimainkan (98%). Sisa 47 butuh aturan khusus (Fosil Antik, Ditto, Hadiah terbuka, …), dikerjakan bila ada deck yang memakainya | kartu yang dipakai deck nyata bisa dimainkan |
 | C6 | Data H/I/J yang belum lengkap: 28 kartu tanpa teks efek di sumber, dan 115 cetakan (±95 kartu, 79 cetakan di antaranya dari MA7) yang belum cocok ke pool | 0 kartu `missing`, 0 cetakan H/I/J tak cocok |
-| C7 | Lepas Beta (L5): 1.093 kartu `verified` di pack dibaca manusia, lalu `npm run pool -- review <fid> approve` atau `reject <kebutuhan…>` dan `npm run pool -- pack` | 0 kartu `verified` di pack |
+| C7 | Lepas Beta (L5): 1.546 kartu `verified` di pack dibaca manusia, lalu `npm run pool -- review <fid> approve` atau `reject <kebutuhan…>` dan `npm run pool -- pack` | 0 kartu `verified` di pack |
 | C8 | Sisa teks Inggris di prompt kartu pool (mis. Meowth ex "Use Last-Ditch Catch?") | semua label prompt Bahasa Indonesia |
 | A1 🚧 | Akun + sinkron deck ✅; riwayat match dan replay belum (kalau dibutuhkan) | riwayat tersimpan di D1, replay bisa diputar |
 

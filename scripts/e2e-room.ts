@@ -80,6 +80,12 @@ async function main() {
     sync(c);
   }
 
+  // Before the boards are set up neither player is told what the other is playing.
+  for (const c of [a, b]) {
+    const v = latest.get(c)!.view;
+    assert(v.players[v.you].deckId && !v.players[1 - v.you].deckId, `${c.name}: the opponent's deck is secret during setup`);
+  }
+
   let seq = 0, rnd = 12345, reconnected = false, rtt = 0, n = 0;
   const random = () => ((rnd = (rnd * 16807) % 2147483647) / 2147483647);
   for (let i = 0; i < 4000; i++) {
@@ -127,10 +133,11 @@ async function main() {
   const fa = latest.get(a)!.view, fb = latest.get(b)!.view;
   assert(fa.phase === "finished" && fb.phase === "finished", "game finished for both");
   assert(reconnected, "reconnect exercised");
-  // A third player can't join a full room.
+  // A third person watches: no seat, no hands, and by now both decks are known.
   const c = new Client("C"); await c.open(); c.send({ t: "hello", name: "Cici" });
-  const full = await c.waitFor((m) => m.t === "error");
-  assert(full.t === "error" && full.reason === "Room penuh", "third player rejected");
+  await c.waitFor((m) => m.t === "spectate");
+  const seen = await c.waitFor((m) => m.t === "game");
+  assert(seen.t === "game" && seen.view.players.every((p) => p.hand === null && p.deckId), "spectator sees no hand, and both decks");
   console.log(`OK: ${n} actions, avg round trip ${(rtt / n).toFixed(1)} ms, winner seat ${fa.winner}, reason ${fa.winReason}`);
   for (const x of [a, b, c]) await x.close();
 }

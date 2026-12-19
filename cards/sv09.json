@@ -79,12 +79,34 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "prevent damage done by attacks only if it is a threshold or less"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "damageShield",
+         "duration": "oppNextTurn",
+         "upTo": 60
+        }
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: During your opponent's next turn, prevent all damage done to this Pokémon by attacks if that damage is 60 or less."
+    ]
+   }
   },
   {
    "id": "sv09-003",
@@ -210,7 +232,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -218,25 +240,27 @@
        {
         "op": "mainDamage",
         "amount": 10
+       },
+       {
+        "op": "heal",
+        "target": "this",
+        "amount": {
+         "dealt": true
+        }
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "heal damage equal to damage dealt to the Defending Pokémon"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "text mentions heal, render doesn't"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 10 damage."
+     "Attack 1: This attack does 10 damage. Heal the amount of damage you did to your opponent's Active Pokémon damage from this Pokémon."
     ]
    }
   },
@@ -420,12 +444,43 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "damage boost for all your Pokémon of given types (ability affecting other Pokémon)"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "abilities": [
+     {
+      "name": "Sunny Day",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "damageDealt",
+        "amount": 20,
+        "aura": "own",
+        "on": {
+         "anyOf": [
+          {
+           "type": "Grass"
+          },
+          {
+           "type": "Fire"
+          }
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Ability Sunny Day: For each of your Grass Pokémon or Fire Pokémon in play: that Pokémon's attacks do 20 more damage to your opponent's Active Pokémon (before applying Weakness and Resistance)."
+    ]
+   }
   },
   {
    "id": "sv09-008",
@@ -469,7 +524,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -488,22 +543,36 @@
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Exploding Needles",
+      "kind": "trigger",
+      "on": "knockedOut",
+      "cond": {
+       "thisIs": "active"
+      },
+      "steps": [
+       {
+        "op": "placeCounters",
+        "target": {
+         "var": "attacker"
+        },
+        "n": 6
+       }
+      ]
+     }
+    ]
    },
-   "verdict": "partial",
-   "missing": [
-    "when knocked out in Active Spot by attack damage, place damage counters on the attacking Pokémon"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"6\" from the text is not in the render",
-     "no script for ability Exploding Needles"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Ability Exploding Needles: If this Pokémon is Knocked Out by damage from an attack from your opponent's Pokémon and this Pokémon is in the Active Spot. Put 6 damage counters on the Attacking Pokémon.",
      "Attack 1: This attack does 20 damage. During your opponent's next turn, the Defending Pokémon can't retreat."
     ]
    }
@@ -2813,12 +2882,34 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "+HP aura for all your Pokémon in play (non-stacking)"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "abilities": [
+     {
+      "name": "Vibrant Dance",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "hp",
+        "amount": 40,
+        "aura": "own",
+        "noStack": true
+       }
+      ]
+     }
+    ]
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Ability Vibrant Dance: For each of your Pokémon in play: that Pokémon gets +40 HP. The effect of this doesn't stack."
+    ]
+   }
   },
   {
    "id": "sv09-038",
@@ -3152,7 +3243,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "1": {
@@ -3165,29 +3256,25 @@
         },
         "then": [
          {
-          "op": "confirm",
-          "label": "Buang tanganmu?"
-         },
-         {
-          "op": "select",
-          "as": "h",
-          "from": {
-           "zone": "hand"
-          }
-         },
-         {
-          "op": "move",
-          "cards": {
-           "var": "h"
-          },
-          "to": "discard"
-         },
-         {
-          "op": "select",
-          "as": "yes",
-          "from": {
-           "pokemon": "this"
-          }
+          "op": "may",
+          "label": "Buang semua kartu di tanganmu untuk +120 kerusakan?",
+          "as": "y",
+          "then": [
+           {
+            "op": "select",
+            "as": "h",
+            "from": {
+             "zone": "hand"
+            }
+           },
+           {
+            "op": "move",
+            "cards": {
+             "var": "h"
+            },
+            "to": "discard"
+           }
+          ]
          }
         ]
        },
@@ -3198,7 +3285,7 @@
           120,
           {
            "ifThen": {
-            "varNotEmpty": "yes"
+            "varNotEmpty": "y"
            },
            "then": 120,
            "else": 0
@@ -3216,11 +3303,9 @@
     "l0": [],
     "l1": [],
     "l2": [],
-    "l3": [
-     "attack 1: a nested confirm answered \"no\" ends the whole effect, skipping the steps after its block"
-    ],
+    "l3": [],
     "rendered": [
-     "Attack 2: If you have at least 1 other cards in hand: You may do the following. Take every one cards from your hand. Discard cards from your hand. Take every one this Pokémon. This attack does 120 + 120 if there is at least 1 of this Pokémon, otherwise 0 damage."
+     "Attack 2: If you have at least 1 other cards in hand: You may do this: Take every one cards from your hand. Discard cards from your hand. This attack does 120 + 120 if there is at least 1 of what you chose to do, otherwise 0 damage."
     ]
    }
   },
@@ -3449,11 +3534,8 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
-   "verdict": "partial",
-   "missing": [
-    "count Energy attached to all of your Pokémon with a given name (Iono's Pokémon)"
-   ],
+   "status": "verified",
+   "verdict": "full",
    "source": "llm",
    "script": {
     "attacks": {
@@ -3461,7 +3543,23 @@
       "steps": [
        {
         "op": "mainDamage",
-        "amount": 20
+        "amount": {
+         "plus": [
+          20,
+          {
+           "times": [
+            20,
+            {
+             "countEnergy": "myAll",
+             "energy": "Lightning",
+             "filter": {
+              "nameHas": "Iono's"
+             }
+            }
+           ]
+          }
+         ]
+        }
        }
       ]
      }
@@ -3473,7 +3571,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 20 damage."
+     "Attack 1: This attack does 20 + 20 × the number of Lightning Energy attached to Pokémon that has \"Iono's\" in its name among your Pokémon damage."
     ]
    }
   },
@@ -4126,7 +4224,7 @@
     ],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "abilities": [
      {
@@ -4134,7 +4232,8 @@
       "kind": "activated",
       "cond": {
        "thisMatches": {
-        "hasEnergy": "Lightning"
+        "hasEnergy": "Lightning",
+        "hasBasicEnergy": true
        }
       },
       "steps": [
@@ -4143,31 +4242,37 @@
         "as": "d",
         "from": {
          "attachedTo": "this",
-         "energy": "Lightning"
+         "energy": "Lightning",
+         "basic": true
         },
         "min": 1,
         "max": 1,
-        "label": "Buang 1 Energi Petir dari Pokémon ini"
+        "label": "Buang 1 Energi Petir Dasar"
        },
        {
-        "op": "move",
-        "cards": {
-         "var": "d"
+        "op": "if",
+        "cond": {
+         "varNotEmpty": "d"
         },
-        "to": "discard"
-       },
-       {
-        "op": "drawUntil",
-        "n": 6
+        "then": [
+         {
+          "op": "move",
+          "cards": {
+           "var": "d"
+          },
+          "to": "discard"
+         },
+         {
+          "op": "drawUntil",
+          "n": 6
+         }
+        ]
        }
       ]
      }
     ]
    },
-   "verdict": "partial",
-   "missing": [
-    "attached-energy filter restricted to Basic Energy"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -4175,7 +4280,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Ability Flashing Draw: Once during your turn, you may use this Ability. Only if this Pokémon has Lightning Energy attached. Choose 1 Lightning Energy attached to this Pokémon. Discard the chosen Lightning Energy. Draw cards until you have 6 cards in hand."
+     "Ability Flashing Draw: Once during your turn, you may use this Ability. Only if this Pokémon has Lightning Energy attached that has any Basic Energy attached. Choose 1 Basic Lightning Energy attached to this Pokémon. If there is at least 1 of the chosen Basic Lightning Energy: Discard the chosen Basic Lightning Energy. Draw cards until you have 6 cards in hand."
     ]
    }
   },
@@ -4820,12 +4925,40 @@
     ],
     "retreat": 1
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "win the game"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "1": {
+      "steps": [
+       {
+        "op": "if",
+        "cond": {
+         "prizesLeft": "self",
+         "eq": 1
+        },
+        "then": [
+         {
+          "op": "takePrize",
+          "n": 1
+         }
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "note": "Winning with 1 Prize card left is taking that last Prize card.",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 2: If you have exactly 1 Prize cards remaining: Take 1 Prize card."
+    ]
+   }
   },
   {
    "id": "sv09-065",
@@ -5518,12 +5651,37 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "count Energy in opponent's Active Pokémon's Retreat Cost"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": {
+         "times": [
+          50,
+          {
+           "retreatCost": "oppActive"
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: This attack does 50 × the number of Energy in your opponent's Active Pokémon's Retreat Cost damage."
+    ]
+   }
   },
   {
    "id": "sv09-074",
@@ -6165,7 +6323,7 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -6177,22 +6335,34 @@
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Rock Armor",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "damageTaken",
+        "amount": 30,
+        "if": {
+         "thisMatches": {
+          "hasEnergy": true
+         }
+        }
+       }
+      ]
+     }
+    ]
    },
-   "verdict": "partial",
-   "missing": [
-    "conditional damage reduction while this Pokémon has Energy attached"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"30\" from the text is not in the render",
-     "no script for ability Rock Armor"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Ability Rock Armor: This Pokémon takes 30 less damage from attacks (after applying Weakness and Resistance) as long as this Pokémon has Energy attached.",
      "Attack 1: This attack does 120 damage. This attack's damage isn't affected by Resistance."
     ]
    }
@@ -6527,12 +6697,50 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "search for a Stadium card (trainer type filter lacks Stadium)"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "choose",
+        "as": "f",
+        "from": {
+         "zone": "deck",
+         "filter": {
+          "trainerType": "Stadium"
+         }
+        },
+        "min": 0,
+        "max": 1,
+        "label": "Pilih 1 kartu Stadion"
+       },
+       {
+        "op": "move",
+        "cards": {
+         "var": "f"
+        },
+        "to": "hand",
+        "reveal": true
+       },
+       {
+        "op": "shuffleDeck"
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: Choose up to 1 Stadium from your deck. Put the chosen Stadium into your hand (reveal them). Shuffle your deck."
+    ]
+   }
   },
   {
    "id": "sv09-087",
@@ -6710,12 +6918,43 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "Bench Pokémon reduces Active Pokémon's Retreat Cost"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "abilities": [
+     {
+      "name": "Secret Forest Path",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "retreatDelta",
+        "amount": -2,
+        "aura": "own",
+        "on": {
+         "active": true
+        },
+        "if": {
+         "not": {
+          "thisIs": "active"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [
+     "text mentions Bench, render doesn't"
+    ],
+    "l3": [],
+    "rendered": [
+     "Ability Secret Forest Path: For each of your Pokémon in the Active Spot in play: that Pokémon's Retreat Cost is 2 less as long as not (this Pokémon is in the Active Spot)."
+    ]
+   }
   },
   {
    "id": "sv09-090",
@@ -6899,7 +7138,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -6919,27 +7158,34 @@
       "steps": [
        {
         "op": "mainDamage",
-        "amount": 50
+        "amount": {
+         "plus": [
+          50,
+          {
+           "ifThen": {
+            "usedLastTurn": "Pervasive Gas",
+            "by": "this"
+           },
+           "then": 120,
+           "else": 0
+          }
+         ]
+        }
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "bonus if this Pokémon used a specific attack last turn"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"120\" from the text is not in the render"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
      "Attack 1: This attack does 30 damage. Your opponent's Active Pokémon is now Confused.",
-     "Attack 2: This attack does 50 damage."
+     "Attack 2: This attack does 50 + 120 if this Pokémon used Pervasive Gas during your last turn, otherwise 0 damage."
     ]
    }
   },
@@ -7496,9 +7742,20 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 30
+       },
+       {
+        "op": "lockAttack"
+       }
+      ]
+     },
      "1": {
       "steps": [
        {
@@ -7516,19 +7773,15 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "prevent opponent's Pokémon from using a chosen attack next turn"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Torment"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Attack 1: This attack does 30 damage. Choose 1 of your opponent's Active Pokémon's attacks. During your opponent's next turn, that Pokémon can't use that attack.",
      "Attack 2: This attack does 160 damage. During your next turn, this Pokémon can't attack."
     ]
    }
@@ -8121,7 +8374,7 @@
     ],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -8136,23 +8389,36 @@
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Auto Heal",
+      "kind": "trigger",
+      "on": "allyEnergyAttached",
+      "cond": {
+       "thisIs": "active"
+      },
+      "steps": [
+       {
+        "op": "heal",
+        "target": {
+         "var": "mon"
+        },
+        "amount": 90
+       }
+      ]
+     }
+    ]
    },
-   "verdict": "partial",
-   "missing": [
-    "trigger when an Energy is attached to any of your Pokémon (heal that Pokémon)"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"90\" from the text is not in the render",
-     "text mentions heal, render doesn't",
-     "no script for ability Auto Heal"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Ability Auto Heal: Whenever you attach an Energy card from your hand to 1 of your Pokémon and this Pokémon is in the Active Spot. Heal 90 damage from that Pokémon.",
      "Attack 1: This attack does 20 damage. Draw 2 cards."
     ]
    }
@@ -8946,7 +9212,7 @@
     "resistances": [],
     "retreat": 4
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -8962,22 +9228,34 @@
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Extra Helpings",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "damageDealt",
+        "amount": 30,
+        "aura": "own",
+        "on": {
+         "nameHas": "Hop's"
+        },
+        "noStack": true
+       }
+      ]
+     }
+    ]
    },
-   "verdict": "partial",
-   "missing": [
-    "Ability boosting damage of all your Hop's Pokémon (non-stacking)"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"30\" from the text is not in the render",
-     "no script for ability Extra Helpings"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Ability Extra Helpings: For each of your Pokémon that has \"Hop's\" in its name in play: that Pokémon's attacks do 30 more damage to your opponent's Active Pokémon (before applying Weakness and Resistance). The effect of this doesn't stack.",
      "Attack 1: This attack does 140 damage. This Pokémon also does 80 damage to itself."
     ]
    }
@@ -9728,10 +10006,25 @@
     ],
     "retreat": 0
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
+      "altCost": {
+       "if": {
+        "compare": [
+         {
+          "handSize": "self"
+         },
+         {
+          "handSize": "opp"
+         }
+        ],
+        "is": "same"
+       },
+       "cost": [],
+       "ability": "Tuning Echo"
+      },
       "steps": [
        {
         "op": "mainDamage",
@@ -9744,22 +10037,25 @@
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Tuning Echo",
+      "kind": "passive",
+      "modifiers": []
+     }
+    ]
    },
-   "verdict": "partial",
-   "missing": [
-    "ignore attack's Energy cost when hand sizes are equal"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for ability Tuning Echo"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 110 damage. Your opponent's Active Pokémon is now Confused."
+     "Ability Tuning Echo:",
+     "Attack 1: If the number of cards in your hand is the same as the number of cards in your opponent's hand, this attack costs nothing. This attack does 110 damage. Your opponent's Active Pokémon is now Confused."
     ]
    }
   },
@@ -9799,7 +10095,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -9817,25 +10113,29 @@
         "op": "condition",
         "target": "this",
         "condition": "Asleep"
+       },
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "damageBoost",
+         "amount": 100,
+         "duration": "myNextTurn",
+         "self": true
+        }
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "damage boost for this Pokémon during my next turn"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"100\" from the text is not in the render"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 30 damage. Your opponent's Active Pokémon is now Asleep. This Pokémon is now Asleep."
+     "Attack 1: This attack does 30 damage. Your opponent's Active Pokémon is now Asleep. This Pokémon is now Asleep. During your next turn, attacks used by this Pokémon do 100 more damage to your opponent's Active Pokémon (before applying Weakness and Resistance)."
     ]
    }
   },
@@ -10069,12 +10369,34 @@
     ],
     "retreat": 1
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "reduce damage dealt by the Defending Pokémon's attacks next turn"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "weaken",
+         "amount": 20,
+         "duration": "oppNextTurn"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: During your opponent's next turn, attacks used by the Defending Pokémon do 20 less damage (before applying Weakness and Resistance)."
+    ]
+   }
   },
   {
    "id": "sv09-134",
@@ -10896,23 +11218,22 @@
     "aceSpec": false,
     "effect": "Attacks used by the Hop's Pokémon this card is attached to cost {C} less and do 30 more damage to your opponent's Active Pokémon (before applying Weakness and Resistance)."
    },
-   "status": "drafted",
-   "verdict": "partial",
-   "missing": [
-    "attack cost reduction"
-   ],
+   "status": "verified",
+   "verdict": "full",
    "source": "llm",
    "script": {
     "tool": {
+     "holder": {
+      "nameHas": "Hop's"
+     },
      "modifiers": [
       {
+       "mod": "attackCost",
+       "amount": -1
+      },
+      {
        "mod": "damageDealt",
-       "amount": 30,
-       "if": {
-        "thisMatches": {
-         "nameHas": "Hop's"
-        }
-       }
+       "amount": 30
       }
      ]
     }
@@ -10923,7 +11244,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Tool: The Pokémon this card is attached to: this Pokémon's attacks do 30 more damage to your opponent's Active Pokémon (before applying Weakness and Resistance) as long as this Pokémon has \"Hop's\" in its name."
+     "Tool: The Pokémon that has \"Hop's\" in its name this card is attached to: attacks used by this Pokémon cost 1 {C} less. this Pokémon's attacks do 30 more damage to your opponent's Active Pokémon (before applying Weakness and Resistance)."
     ]
    }
   },

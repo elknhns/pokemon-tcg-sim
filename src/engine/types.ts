@@ -35,6 +35,12 @@ export interface InPlay {
   noEvolveTurn?: number;
   /** Its HP ran out from an attack's damage (not from damage counters or an effect): "Knocked Out by damage from an attack". */
   koByDamage?: true;
+  /** Turn it was last healed. */
+  healedTurn?: number;
+  /** Damage attacks did to it during turn `turn` (the last one it was hit in). */
+  lastHit?: { turn: number; amount: number };
+  /** Damage counters a Special Condition on it puts, when not the usual number ("put 8 damage counters instead of 1"). */
+  conditionCounters?: Partial<Record<SpecialCondition, number>>;
   /** Turn it last moved from the Bench to the Active Spot (Keldeo ex's Gale Thrust). */
   movedToActiveTurn: number;
 }
@@ -69,6 +75,12 @@ export interface TurnFlags {
   stadiumUsed?: boolean;
   /** English names of the cards played from hand this turn (Trainers, Pokémon, Stadiums). */
   played?: string[];
+  /** Their card keys. */
+  playedKeys?: string[];
+  /** "May use an attack it has twice": the first one (this index) is done, and the player may use it again or end the turn. */
+  attackAgain?: number;
+  /** That second attack was used. */
+  attackedAgain?: true;
 }
 
 /**
@@ -85,18 +97,32 @@ export type DamagePart =
 
 /** A lasting effect created by a card, applying during turn `turn`. */
 export type ActiveEffect =
-  | { kind: "damageBoost"; player: PlayerId; turn: number; amount: number; vsEx?: boolean; from?: Filter; source?: string /* card key */ }
+  | { kind: "damageBoost"; player: PlayerId; turn: number; amount: number; vsEx?: boolean; from?: Filter; vs?: Filter; mon?: string; attack?: string; source?: string /* card key */ }
   | { kind: "itemLock"; player: PlayerId; turn: number }
-  /** Pokémon `mon` can't attack during turn `turn` (only `attack`, when given; with `flip`, it may try on heads). */
-  | { kind: "cantAttack"; player: PlayerId; turn: number; mon: string; attack?: string; flip?: true }
+  /** Pokémon `mon` (or all of `player`'s matching `team`) can't attack during turn `turn` (only `attack`, when given; with `flip`, it may try on heads). */
+  | { kind: "cantAttack"; player: PlayerId; turn: number; mon?: string; team?: Filter; attack?: string; flip?: number }
   /** Pokémon `mon` (owned by `player`) can't retreat during turn `turn`. */
-  | { kind: "cantRetreat"; player: PlayerId; turn: number; mon: string }
+  | { kind: "cantRetreat"; player: PlayerId; turn: number; mon?: string; team?: Filter }
   /** Damage from attacks to Pokémon `mon` (owned by `player`) is reduced by `amount`, or prevented (no amount); see TimedEffect. */
-  | { kind: "damageShield"; player: PlayerId; turn: number; mon: string; amount?: number; from?: Filter; effects?: true; source?: string /* card key */ }
+  | { kind: "damageShield"; player: PlayerId; turn: number; mon?: string; team?: Filter; /** Ends when this Pokémon leaves the Active Spot. */ by?: string; upTo?: number; amount?: number; from?: Filter; effects?: true; source?: string /* card key */ }
   /** Pokémon `mon`'s attacks do `amount` less damage during turn `turn`. */
   | { kind: "weaken"; player: PlayerId; turn: number; mon: string; amount: number; source?: string }
   /** Pokémon `mon` takes `amount` more damage from attacks during turn `turn`. */
-  | { kind: "vulnerable"; player: PlayerId; turn: number; mon: string; amount: number; source?: string };
+  | { kind: "vulnerable"; player: PlayerId; turn: number; mon: string; amount: number; source?: string }
+  /** Pokémon `mon`'s Weakness is `to` (or none) through turn `turn`. */
+  | { kind: "weakness"; player: PlayerId; turn: number; mon: string; to: EnergyType | "none" }
+  /** Pokémon `mon` puts damage counters on whoever damages it with an attack. */
+  | { kind: "retaliate"; player: PlayerId; turn: number; mon: string; counters: number | "damage"; source: string }
+  /** `steps` run for `player` at the end of turn `turn`, or when Energy is attached to `mon` from the hand during it. */
+  | { kind: "later"; player: PlayerId; turn: number; on: "endOfTurn" | "energyAttached"; mon?: string; steps: Step[]; from: string; source: string /* card uid */ }
+  /** `player` takes `amount` more Prize cards for a Knock Out during turn `turn`. */
+  | { kind: "extraPrize"; player: PlayerId; turn: number; amount: number; from?: Filter; mon?: string }
+  | { kind: "playLock"; player: PlayerId; turn: number; cards: Filter; evolve?: true }
+  | { kind: "energyLock"; player: PlayerId; turn: number; mon: string }
+  | { kind: "costMore"; player: PlayerId; turn: number; mon: string; attack: number; retreat: number };
+
+/** `turn` of an effect that lasts until its Pokémon leaves the Active Spot. */
+export const UNTIL_LEAVES = 9999;
 
 /** One nested list of steps being executed (if-branches and forEach bodies push blocks). */
 export interface Block {
@@ -109,7 +135,8 @@ export interface Block {
 export interface Frame {
   id: number;
   player: PlayerId;
-  kind: "attack" | "ability" | "trainer" | "energy" | "stadium";
+  /** "later": a delayed effect of an attack or Trainer. */
+  kind: "attack" | "ability" | "trainer" | "energy" | "stadium" | "later";
   /** Card uid whose text is resolving. */
   source: string;
   /** The Pokémon that "this Pokémon" refers to. */
@@ -143,6 +170,8 @@ export type Prompt =
       about?: string;
       /** No two picks may share a name. */
       distinct?: boolean;
+      /** Shown with numbers: the first pick goes on top ("put them back in any order"). */
+      ordered?: boolean;
     }
   /**
    * Hand out min..max damage counters among the options ("in any way you like"), one at a time:
@@ -179,7 +208,7 @@ export type PromptChoice =
 
 /** What happens once the pending stack is empty again. */
 /** "checkup": the between-turns step, put off until effects triggered by the attack (a Knock Out) have resolved. */
-export type Continuation = "dealAfterChoice" | "startGame" | "checkup" | "promote" | "nextTurn" | null;
+export type Continuation = "dealAfterChoice" | "startGame" | "checkup" | "promote" | "nextTurn" | /** The first of two attacks is done (Festival Lead). */ "attackAgain" | null;
 
 export interface GameState {
   version: number;
@@ -205,6 +234,10 @@ export interface GameState {
   koTurn: [number, number];
   /** The same, counting only Knock Outs by damage from an opponent's attack. Optional: older saved states. */
   koByAttackTurn?: [number, number];
+  /** Knock Outs of the last turns, for "any of your Hop's Pokémon were Knocked Out during your opponent's last turn". */
+  kos?: { turn: number; player: PlayerId; key: string; byAttack: boolean }[];
+  /** Attacks used in the last turns ("if this Pokémon used Rollout during your last turn"). */
+  attackLog?: { turn: number; player: PlayerId; mon: string; key: string; name: string }[];
   /** "Can't be applied more than once per game": `${player}:${card name}` of effects already used. */
   usedOnce?: string[];
   /** The Stadium card in play (uid; its owner is in `cards`). Optional: states saved before Stadiums existed. */

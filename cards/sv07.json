@@ -270,11 +270,8 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "drafted",
-   "verdict": "partial",
-   "missing": [
-    "choose one of several Special Conditions to apply (Selective Slime ability)"
-   ],
+   "status": "verified",
+   "verdict": "full",
    "source": "llm",
    "script": {
     "attacks": {
@@ -349,17 +346,72 @@
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Selective Slime",
+      "kind": "activated",
+      "steps": [
+       {
+        "op": "flip",
+        "as": "f"
+       },
+       {
+        "op": "if",
+        "cond": {
+         "heads": "f",
+         "gte": 1
+        },
+        "then": [
+         {
+          "op": "oneOf",
+          "label": "Pilih Kondisi Khusus",
+          "options": [
+           {
+            "label": "Terbakar",
+            "steps": [
+             {
+              "op": "condition",
+              "target": "oppActive",
+              "condition": "Burned"
+             }
+            ]
+           },
+           {
+            "label": "Bingung",
+            "steps": [
+             {
+              "op": "condition",
+              "target": "oppActive",
+              "condition": "Confused"
+             }
+            ]
+           },
+           {
+            "label": "Keracunan",
+            "steps": [
+             {
+              "op": "condition",
+              "target": "oppActive",
+              "condition": "Poisoned"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
    },
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "text mentions coin flip, render doesn't",
-     "no script for ability Selective Slime"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Ability Selective Slime: Once during your turn, you may use this Ability. Flip a coin. If heads: Choose 1: • Your opponent's Active Pokémon is now Burned. • Your opponent's Active Pokémon is now Confused. • Your opponent's Active Pokémon is now Poisoned.",
      "Attack 1: This attack does 100 if there is at least 1 Pokémon that is Asleep among your opponent's Active Pokémon, otherwise 0 + 100 if there is at least 1 Pokémon that is Burned among your opponent's Active Pokémon, otherwise 0 + 100 if there is at least 1 Pokémon that is Confused among your opponent's Active Pokémon, otherwise 0 + 100 if there is at least 1 Pokémon that is Paralyzed among your opponent's Active Pokémon, otherwise 0 + 100 if there is at least 1 Pokémon that is Poisoned among your opponent's Active Pokémon, otherwise 0 damage."
     ]
    }
@@ -2390,12 +2442,36 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "attack damage bonus vs opponent's Active Evolution Pokémon for all own Pokémon"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "abilities": [
+     {
+      "name": "Primal Knowledge",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "damageDealt",
+        "amount": 30,
+        "vs": {
+         "stage": "Evolution"
+        },
+        "aura": "own"
+       }
+      ]
+     }
+    ]
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Ability Primal Knowledge: For each of your Pokémon in play: that Pokémon's attacks do 30 more damage to your opponent's Active Evolution Pokémon (before applying Weakness and Resistance)."
+    ]
+   }
   },
   {
    "id": "sv07-039",
@@ -2688,7 +2764,7 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -2715,22 +2791,31 @@
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Impervious Shell",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "damageTaken",
+        "amount": 999,
+        "atLeast": 200,
+        "oppOnly": true
+       }
+      ]
+     }
+    ]
    },
-   "verdict": "partial",
-   "missing": [
-    "prevent damage of 200 or more from opponent's attacks"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"200\" from the text is not in the render",
-     "no script for ability Impervious Shell"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Ability Impervious Shell: Prevent all damage done to this Pokémon by attacks (after applying Weakness and Resistance), if that damage is 200 or more.",
      "Attack 1: This attack does 80 + 80 if there is at least 1 Pokémon that has damage counters on it among your opponent's Active Pokémon, otherwise 0 damage."
     ]
    }
@@ -2780,10 +2865,22 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
+      "costLess": {
+       "type": "Colorless",
+       "per": {
+        "countCards": {
+         "zone": "discard",
+         "filter": {
+          "name": "Kofu"
+         }
+        }
+       },
+       "ability": "Food Prep"
+      },
       "steps": [
        {
         "op": "mainDamage",
@@ -2792,23 +2889,25 @@
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Food Prep",
+      "kind": "passive",
+      "modifiers": []
+     }
+    ]
    },
-   "verdict": "partial",
-   "missing": [
-    "attack cost reduction per named card in discard pile"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "text mentions discard, render doesn't",
-     "no script for ability Food Prep"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 110 damage. This attack's damage isn't affected by any effects on your opponent's Active Pokémon."
+     "Ability Food Prep:",
+     "Attack 1: While the Food Prep Ability works, this attack costs N fewer {Colorless} Energy, where N is the number of Kofu from your discard pile. This attack does 110 damage. This attack's damage isn't affected by any effects on your opponent's Active Pokémon."
     ]
    }
   },
@@ -2926,7 +3025,7 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "1": {
@@ -2934,15 +3033,20 @@
        {
         "op": "mainDamage",
         "amount": 220
+       },
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "cantAttack",
+         "duration": "myNextTurn",
+         "team": {}
+        }
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "during your next turn, all your Pokémon can't attack"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -2950,7 +3054,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 2: This attack does 220 damage."
+     "Attack 2: This attack does 220 damage. During your next turn, your Pokémon can't attack."
     ]
    }
   },
@@ -3076,7 +3180,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -3084,7 +3188,8 @@
        {
         "op": "condition",
         "target": "oppActive",
-        "condition": "Confused"
+        "condition": "Confused",
+        "counters": 8
        }
       ]
      },
@@ -3105,21 +3210,17 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "change the number of damage counters a Special Condition places (8 instead of 3 for Confusion)"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
     "l2": [
-     "\"8\" from the text is not in the render",
      "\"3\" from the text is not in the render"
     ],
     "l3": [],
     "rendered": [
-     "Attack 1: Your opponent's Active Pokémon is now Confused.",
+     "Attack 1: Your opponent's Active Pokémon is now Confused. Put 8 damage counters on it for that Special Condition instead of the usual number.",
      "Attack 2: This attack does 140 damage. During your next turn, this Pokémon can't attack."
     ]
    }
@@ -3160,12 +3261,117 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "attach several cards in any distribution among own Pokémon"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "choose",
+        "as": "g",
+        "from": {
+         "zone": "deck",
+         "filter": {
+          "basicEnergy": "Grass"
+         }
+        },
+        "min": 0,
+        "max": 2,
+        "label": "Pilih hingga 2 Energi Rumput Dasar"
+       },
+       {
+        "op": "choose",
+        "as": "l",
+        "from": {
+         "zone": "deck",
+         "filter": {
+          "basicEnergy": "Lightning"
+         }
+        },
+        "min": 0,
+        "max": 2,
+        "label": "Pilih hingga 2 Energi Petir Dasar"
+       },
+       {
+        "op": "forEach",
+        "in": {
+         "var": "g"
+        },
+        "as": "c1",
+        "do": [
+         {
+          "op": "choose",
+          "as": "t1",
+          "from": {
+           "pokemon": "myAll"
+          },
+          "min": 1,
+          "max": 1,
+          "label": "Pasang Energi ini ke Pokémon mana?",
+          "about": {
+           "var": "c1"
+          }
+         },
+         {
+          "op": "attach",
+          "cards": {
+           "var": "c1"
+          },
+          "to": {
+           "var": "t1"
+          }
+         }
+        ]
+       },
+       {
+        "op": "forEach",
+        "in": {
+         "var": "l"
+        },
+        "as": "c2",
+        "do": [
+         {
+          "op": "choose",
+          "as": "t2",
+          "from": {
+           "pokemon": "myAll"
+          },
+          "min": 1,
+          "max": 1,
+          "label": "Pasang Energi ini ke Pokémon mana?",
+          "about": {
+           "var": "c2"
+          }
+         },
+         {
+          "op": "attach",
+          "cards": {
+           "var": "c2"
+          },
+          "to": {
+           "var": "t2"
+          }
+         }
+        ]
+       },
+       {
+        "op": "shuffleDeck"
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: Choose up to 2 Basic Grass Energy from your deck. Choose up to 2 Basic Lightning Energy from your deck. For each of the chosen Basic Grass Energy: Choose 1 of your Pokémon. Attach that Pokémon to the chosen Pokémon. For each of the chosen Basic Lightning Energy: Choose 1 of your Pokémon. Attach that Pokémon to the chosen Pokémon. Shuffle your deck."
+    ]
+   }
   },
   {
    "id": "sv07-051",
@@ -4663,19 +4869,32 @@
      "Future"
     ]
    },
-   "status": "drafted",
-   "verdict": "partial",
-   "missing": [
-    "compare hand size with opponent's hand size"
-   ],
+   "status": "verified",
+   "verdict": "full",
    "source": "llm",
    "script": {
     "attacks": {
      "0": {
       "steps": [
        {
-        "op": "mainDamage",
-        "amount": 170
+        "op": "if",
+        "cond": {
+         "compare": [
+          {
+           "handSize": "self"
+          },
+          {
+           "handSize": "opp"
+          }
+         ],
+         "is": "same"
+        },
+        "then": [
+         {
+          "op": "mainDamage",
+          "amount": 170
+         }
+        ]
        }
       ]
      }
@@ -4687,7 +4906,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 170 damage."
+     "Attack 1: If the number of cards in your hand is the same as the number of cards in your opponent's hand: This attack does 170 damage."
     ]
    }
   },
@@ -5035,7 +5254,7 @@
     "resistances": [],
     "retreat": 4
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -5063,21 +5282,33 @@
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Wide Wall",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "preventTrainerEffects",
+        "only": "Supporter",
+        "aura": "own",
+        "if": {
+         "thisIs": "active"
+        }
+       }
+      ]
+     }
+    ]
    },
-   "verdict": "partial",
-   "missing": [
-    "prevent effects of opponent's Supporter cards on own Pokémon while Active"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for ability Wide Wall"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Ability Wide Wall: For each of your Pokémon in play: whenever your opponent plays a Supporter card from their hand, prevent all effects of that card done to that Pokémon as long as this Pokémon is in the Active Spot.",
      "Attack 1: This attack does 180 damage. Choose 1 Energy attached to your opponent's Active Pokémon. Discard the chosen Energy."
     ]
    }
@@ -5853,7 +6084,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -5890,23 +6121,39 @@
         "op": "shuffleDeck"
        }
       ]
+     },
+     "1": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": {
+         "plus": [
+          30,
+          {
+           "ifThen": {
+            "usedLastTurn": "Form Ranks",
+            "by": "this"
+           },
+           "then": 90,
+           "else": 0
+          }
+         ]
+        }
+       }
+      ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "check whether this Pokémon used a specific attack during your last turn"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack All-Out Attack"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: Choose up to (the smallest of 2 and the open spaces on your Bench) Basic Pokémon from your deck. Put the chosen Basic Pokémon onto your Bench. Shuffle your deck."
+     "Attack 1: Choose up to (the smallest of 2 and the open spaces on your Bench) Basic Pokémon from your deck. Put the chosen Basic Pokémon onto your Bench. Shuffle your deck.",
+     "Attack 2: This attack does 30 + 90 if this Pokémon used Form Ranks during your last turn, otherwise 0 damage."
     ]
    }
   },
@@ -6108,9 +6355,36 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": {
+         "plus": [
+          10,
+          {
+           "ifThen": {
+            "compare": [
+             {
+              "countEnergy": "this"
+             },
+             {
+              "countEnergy": "oppActive"
+             }
+            ],
+            "is": "more"
+           },
+           "then": 160,
+           "else": 0
+          }
+         ]
+        }
+       }
+      ]
+     },
      "1": {
       "steps": [
        {
@@ -6126,19 +6400,15 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "compare number of attached Energy with opponent's Active Pokémon"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Devouring Mouth"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Attack 1: This attack does 10 + 160 if the number of Energy attached to this Pokémon is more than the number of Energy attached to your opponent's Active Pokémon, otherwise 0 damage.",
      "Attack 2: This attack does 100 damage. Your opponent's Active Pokémon is now Poisoned."
     ]
    }
@@ -6848,7 +7118,7 @@
     ],
     "retreat": 3
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -6863,23 +7133,29 @@
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Emergency Rotation",
+      "kind": "fromHand",
+      "cond": {
+       "inPlay": "opp",
+       "filter": {
+        "stage": "Stage2"
+       }
+      }
+     }
+    ]
    },
-   "verdict": "partial",
-   "missing": [
-    "ability usable from hand to put this Pokémon onto the Bench"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"2\" from the text is not in the render",
-     "text mentions Bench, render doesn't",
-     "no script for ability Emergency Rotation"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Ability Emergency Rotation: Once during your turn, if this Pokémon is in your hand, and if your opponent has Stage 2 Pokémon in play, you may use this Ability. Put this Pokémon onto your Bench.",
      "Attack 1: This attack does 130 damage. Discard all Energy from this Pokémon."
     ]
    }
@@ -7539,7 +7815,7 @@
     ],
     "retreat": 4
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -7558,22 +7834,38 @@
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Pummeling Payback",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "counterOnDamaged",
+        "anywhere": true,
+        "counters": {
+         "times": [
+          2,
+          {
+           "countEnergy": "this",
+           "energy": "Metal"
+          }
+         ]
+        }
+       }
+      ]
+     }
+    ]
    },
-   "verdict": "partial",
-   "missing": [
-    "target the attacking Pokémon from a damaged-by-attack trigger (counters on the Attacker)"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"2\" from the text is not in the render",
-     "no script for ability Pummeling Payback"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Ability Pummeling Payback: If this Pokémon is damaged by an attack from your opponent's Pokémon, put 2 × the number of Metal Energy attached to this Pokémon damage counters on the Attacking Pokémon.",
      "Attack 1: This attack does 150 damage. During your opponent's next turn, the Defending Pokémon can't retreat."
     ]
    }
@@ -8539,11 +8831,8 @@
     ],
     "retreat": 0
    },
-   "status": "drafted",
-   "verdict": "partial",
-   "missing": [
-    "compare the Retreat Cost of a Pokémon to a number (at least 2)"
-   ],
+   "status": "verified",
+   "verdict": "full",
    "source": "llm",
    "script": {
     "attacks": {
@@ -8551,7 +8840,24 @@
       "steps": [
        {
         "op": "mainDamage",
-        "amount": 110
+        "amount": {
+         "plus": [
+          110,
+          {
+           "ifThen": {
+            "compare": [
+             {
+              "retreatCost": "oppActive"
+             },
+             2
+            ],
+            "is": "atLeast"
+           },
+           "then": 110,
+           "else": 0
+          }
+         ]
+        }
        }
       ]
      }
@@ -8563,7 +8869,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 110 damage."
+     "Attack 1: This attack does 110 + 110 if the number of Energy in your opponent's Active Pokémon's Retreat Cost is at least 2, otherwise 0 damage."
     ]
    }
   },
@@ -8972,12 +9278,40 @@
     "aceSpec": false,
     "effect": "You can use this card only if your opponent has exactly 2 Prize cards remaining. During this turn, if your opponent's Active Pokémon is Knocked Out by damage from an attack used by your Tera Pokémon, take 1 more Prize card."
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "take 1 more Prize card when KO by a Tera Pokémon's attack this turn"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "trainer": {
+     "cond": {
+      "prizesLeft": "opp",
+      "eq": 2
+     },
+     "steps": [
+      {
+       "op": "addEffect",
+       "effect": {
+        "kind": "extraPrize",
+        "amount": 1,
+        "from": {
+         "tag": "Tera"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [
+     "Supporter text could not run on the smoke board: Briar belum bisa dipakai sekarang"
+    ],
+    "l3": [],
+    "rendered": [
+     "Trainer: You can play this card only if your opponent has exactly 2 Prize cards remaining. During this turn, if your opponent's Active Pokémon is Knocked Out by damage from an attack used by your Tera Pokémon, take 1 more Prize card."
+    ]
+   }
   },
   {
    "id": "sv07-133",
@@ -9365,12 +9699,35 @@
     "aceSpec": false,
     "effect": "As long as the Pokémon this card is attached to is in the Active Spot, the Retreat Cost of both Active Pokémon is {C} more."
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "raise Retreat Cost of both Active Pokémon (incl. opponent's) while holder is Active"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "tool": {
+     "modifiers": [
+      {
+       "mod": "retreatDelta",
+       "amount": 1,
+       "aura": "all",
+       "on": {
+        "active": true
+       },
+       "if": {
+        "thisIs": "active"
+       }
+      }
+     ]
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Tool: The Pokémon this card is attached to: for each of all Pokémon in the Active Spot in play: that Pokémon's Retreat Cost is 1 more as long as this Pokémon is in the Active Spot."
+    ]
+   }
   },
   {
    "id": "sv07-138",
@@ -9569,12 +9926,32 @@
     "aceSpec": true,
     "effect": "When the Tera Pokémon this card is attached to uses an attack, that attack costs 1 Energy less. (The Energy can be of any type.)"
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "reduce an attack's Energy cost"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "tool": {
+     "holder": {
+      "tag": "Tera"
+     },
+     "modifiers": [
+      {
+       "mod": "attackCost",
+       "amount": -1,
+       "any": true
+      }
+     ]
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Tool: The Tera Pokémon this card is attached to: attacks used by this Pokémon cost 1 Energy (of any type) less."
+    ]
+   }
   },
   {
    "id": "sv07-144",

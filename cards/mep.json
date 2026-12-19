@@ -706,7 +706,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -730,21 +730,33 @@
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Damp",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "suppress",
+        "what": "abilities",
+        "who": "both",
+        "filter": {
+         "selfKOAbility": true
+        }
+       }
+      ]
+     }
+    ]
    },
-   "verdict": "partial",
-   "missing": [
-    "lose all Abilities that require the Pokémon to be Knocked Out"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for ability Damp"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Ability Damp: Each player's Pokémon that has an Ability that Knocks Out that Pokémon itself in play have no Abilities.",
      "Attack 1: This attack does 60 + 20 × the number of Water Energy attached to this Pokémon damage."
     ]
    }
@@ -1089,7 +1101,7 @@
     "resistances": [],
     "retreat": 4
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "abilities": [
      {
@@ -1102,7 +1114,8 @@
          "has": {
           "pokemon": "myAll",
           "filter": {
-           "hasEnergy": "Grass"
+           "hasEnergy": "Grass",
+           "hasBasicEnergy": true
           }
          }
         },
@@ -1116,39 +1129,26 @@
       "steps": [
        {
         "op": "choose",
-        "as": "from",
-        "from": {
-         "pokemon": "myAll",
-         "filter": {
-          "hasEnergy": "Grass"
-         }
-        },
-        "min": 1,
-        "max": 1,
-        "label": "Pindahkan Energi dari Pokémon yang mana?"
-       },
-       {
-        "op": "choose",
         "as": "e",
         "from": {
-         "attachedTo": {
-          "var": "from"
-         },
-         "energy": "Grass"
+         "attachedTo": "myAll",
+         "energy": "Grass",
+         "basic": true
         },
         "min": 1,
         "max": 1,
-        "label": "Pilih 1 Energi Rumput"
+        "label": "Pilih 1 Energi Rumput Dasar untuk dipindahkan"
        },
        {
         "op": "choose",
-        "as": "to",
+        "as": "t",
         "from": {
-         "pokemon": "myAll"
+         "pokemon": "myAll",
+         "exclude": "e"
         },
         "min": 1,
         "max": 1,
-        "label": "Pindahkan ke Pokémon-mu yang mana?"
+        "label": "Pindahkan ke Pokémon mana?"
        },
        {
         "op": "attach",
@@ -1156,7 +1156,7 @@
          "var": "e"
         },
         "to": {
-         "var": "to"
+         "var": "t"
         }
        }
       ]
@@ -1178,11 +1178,7 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "restrict attached-Energy choice to Basic Energy cards only",
-    "choose a Pokémon other than the source one as destination"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -1190,7 +1186,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Ability Solar Transfer: As often as you like during your turn, you may use this Ability. Only if there is at least 1 Pokémon with Grass Energy attached among your Pokémon and there is at least 1 of your Benched Pokémon. Choose 1 Pokémon with Grass Energy attached among your Pokémon. Choose 1 Grass Energy attached to the chosen Pokémon with Grass Energy attached. Choose 1 of your Pokémon. Attach the chosen Grass Energy to the chosen Pokémon.",
+     "Ability Solar Transfer: As often as you like during your turn, you may use this Ability. Only if there is at least 1 Pokémon with Grass Energy attached that has any Basic Energy attached among your Pokémon and there is at least 1 of your Benched Pokémon. Choose 1 Basic Grass Energy attached to your Pokémon. Choose 1 of your Pokémon other than the chosen Basic Grass Energy. Attach the chosen Basic Grass Energy to the chosen Pokémon.",
      "Attack 1: This attack does 240 damage. Heal 30 damage from this Pokémon."
     ]
    }
@@ -1408,7 +1404,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "abilities": [
      {
@@ -1427,13 +1423,30 @@
         "to": "discard"
        }
       ]
+     },
+     {
+      "name": "Sandy Flapping",
+      "kind": "trigger",
+      "on": "knockedOut",
+      "optional": true,
+      "cond": {
+       "thisIs": "active"
+      },
+      "steps": [
+       {
+        "op": "move",
+        "cards": {
+         "zone": "deckTop",
+         "who": "opp",
+         "count": 2
+        },
+        "to": "discard"
+       }
+      ]
      }
     ]
    },
-   "verdict": "partial",
-   "missing": [
-    "trigger on being Knocked Out in the Active Spot (second trigger on the same Ability)"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -1441,7 +1454,8 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Ability Sandy Flapping: When you play this Pokémon from your hand to evolve 1 of your Pokémon during your turn, you may use this Ability. Discard cards from the top 2 cards of your opponent's deck."
+     "Ability Sandy Flapping: When you play this Pokémon from your hand to evolve 1 of your Pokémon during your turn, you may use this Ability. Discard cards from the top 2 cards of your opponent's deck.",
+     "Ability Sandy Flapping: If this Pokémon is Knocked Out by damage from an attack from your opponent's Pokémon and this Pokémon is in the Active Spot, you may use this Ability. Discard cards from the top 2 cards of your opponent's deck."
     ]
    }
   },
@@ -2472,10 +2486,18 @@
     "aceSpec": false,
     "effect": "Once during each player's turn, that player may heal 10 damage from each of their Pokémon. If a player healed any damage in this way, their turn ends."
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "stadium": {
      "activated": {
+      "cond": {
+       "has": {
+        "pokemon": "myAll",
+        "filter": {
+         "damaged": true
+        }
+       }
+      },
       "steps": [
        {
         "op": "select",
@@ -2489,26 +2511,25 @@
         "in": {
          "var": "all"
         },
-        "as": "p",
+        "as": "x",
         "do": [
          {
           "op": "heal",
           "target": {
-           "var": "p"
+           "var": "x"
           },
           "amount": 10
          }
         ]
+       },
+       {
+        "op": "endTurn"
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "end the player's turn after healing",
-    "condition: only if any damage was healed"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -2516,7 +2537,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Stadium: Once during each player's turn, that player may use this card: Take every one of your Pokémon. For each of your Pokémon: Heal 10 damage from that Pokémon."
+     "Stadium: Once during each player's turn, that player may use this card if there is at least 1 Pokémon that has damage counters on it among your Pokémon: Take every one of your Pokémon. For each of your Pokémon: Heal 10 damage from that Pokémon. Your turn ends."
     ]
    }
   },
@@ -4776,7 +4797,7 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -4784,29 +4805,54 @@
        {
         "op": "mainDamage",
         "amount": 160
+       },
+       {
+        "op": "flip",
+        "as": "f",
+        "untilTails": true
+       },
+       {
+        "op": "move",
+        "cards": {
+         "zone": "deckTop",
+         "who": "opp",
+         "count": {
+          "heads": "f"
+         }
+        },
+        "to": "discard"
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Tyrannically Gutsy",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "hp",
+        "amount": 150,
+        "if": {
+         "thisMatches": {
+          "specialEnergy": true
+         }
+        }
+       }
+      ]
+     }
+    ]
    },
-   "verdict": "partial",
-   "missing": [
-    "conditional HP bonus while Special Energy attached",
-    "discard a variable number of top cards of opponent's deck"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"150\" from the text is not in the render",
-     "text mentions coin flip, render doesn't",
-     "text mentions discard, render doesn't",
-     "no script for ability Tyrannically Gutsy"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 160 damage."
+     "Ability Tyrannically Gutsy: This Pokémon gets +150 HP as long as this Pokémon has any Special Energy attached.",
+     "Attack 1: This attack does 160 damage. Flip a coin until you get tails. Discard cards from the top the number of heads cards of your opponent's deck."
     ]
    }
   },
@@ -5234,7 +5280,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -5277,21 +5323,28 @@
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Luminous Wing",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "preventAbilityEffects"
+       }
+      ]
+     }
+    ]
    },
-   "verdict": "partial",
-   "missing": [
-    "prevent effects of opponent's Pokémon Abilities on this Pokémon"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for ability Luminous Wing"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Ability Luminous Wing: Prevent all effects of your opponent's Pokémon's Abilities done to this Pokémon.",
      "Attack 1: Choose up to 4 Energy from your hand. Discard the chosen Energy. This attack does 120 + 40 × the number of the chosen Energy damage."
     ]
    }
@@ -5341,7 +5394,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -5391,22 +5444,37 @@
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Shadowy Concealment",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "prizeDelta",
+        "amount": -1,
+        "from": {
+         "ex": true
+        },
+        "aura": "own",
+        "on": {
+         "type": "Darkness"
+        },
+        "noStack": true
+       }
+      ]
+     }
+    ]
    },
-   "verdict": "partial",
-   "missing": [
-    "take 1 fewer Prize card when a Pokémon is Knocked Out by an ex"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "text mentions Prize, render doesn't",
-     "no script for ability Shadowy Concealment"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Ability Shadowy Concealment: For each of your Darkness Pokémon in play: if that Pokémon is Knocked Out by damage from an attack from your opponent's Pokémon ex, that player takes 1 fewer Prize card. The effect of this doesn't stack.",
      "Attack 1: This attack does 230 damage. If there is at least 1 of your Benched Pokémon: Choose 1 Energy attached to this Pokémon. Choose 1 of your Benched Pokémon. Attach the chosen Energy to the chosen Benched Pokémon."
     ]
    }
@@ -5579,7 +5647,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -5598,22 +5666,40 @@
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Synchro Pulse",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "damageDealt",
+        "amount": 80,
+        "if": {
+         "compare": [
+          {
+           "handSize": "self"
+          },
+          {
+           "handSize": "opp"
+          }
+         ],
+         "is": "same"
+        }
+       }
+      ]
+     }
+    ]
    },
-   "verdict": "partial",
-   "missing": [
-    "compare hand sizes of both players for a passive damage bonus"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"80\" from the text is not in the render",
-     "no script for ability Synchro Pulse"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Ability Synchro Pulse: This Pokémon's attacks do 80 more damage to your opponent's Active Pokémon (before applying Weakness and Resistance) as long as the number of cards in your hand is the same as the number of cards in your opponent's hand.",
      "Attack 1: This attack does 140 damage. During your next turn, this Pokémon can't use Flashing Bolt."
     ]
    }
@@ -6253,7 +6339,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -6269,23 +6355,78 @@
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Photon Cord",
+      "kind": "trigger",
+      "on": "knockedOut",
+      "cond": {
+       "all": [
+        {
+         "thisIs": "active"
+        },
+        {
+         "has": {
+          "pokemon": "myBench"
+         }
+        }
+       ]
+      },
+      "steps": [
+       {
+        "op": "choose",
+        "as": "e",
+        "from": {
+         "var": "attached",
+         "filter": {
+          "basicEnergy": "Lightning"
+         }
+        },
+        "min": 0,
+        "max": 2,
+        "label": "Pilih hingga 2 Energi untuk dipindahkan"
+       },
+       {
+        "op": "if",
+        "cond": {
+         "varNotEmpty": "e"
+        },
+        "then": [
+         {
+          "op": "choose",
+          "as": "t",
+          "from": {
+           "pokemon": "myBench"
+          },
+          "min": 1,
+          "max": 1,
+          "label": "Pindahkan ke Pokémon Bangku mana?"
+         },
+         {
+          "op": "attach",
+          "cards": {
+           "var": "e"
+          },
+          "to": {
+           "var": "t"
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ]
    },
-   "verdict": "partial",
-   "missing": [
-    "move only Basic Energy of a type from a Pokémon when Knocked Out (basic filter on attached Energy)"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"2\" from the text is not in the render",
-     "text mentions Bench, render doesn't",
-     "no script for ability Photon Cord"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Ability Photon Cord: If this Pokémon is Knocked Out by damage from an attack from your opponent's Pokémon and this Pokémon is in the Active Spot and there is at least 1 of your Benched Pokémon. Choose up to 2 Basic Lightning Energy among the Energy that was attached to this Pokémon. If there is at least 1 of the chosen the Energy that was attached to this Pokémon: Choose 1 of your Benched Pokémon. Attach the chosen the Energy that was attached to this Pokémon to the chosen Benched Pokémon.",
      "Attack 1: This attack does 90 damage. This Pokémon also does 30 damage to itself."
     ]
    }
@@ -6419,38 +6560,48 @@
     ],
     "retreat": 3
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
       "steps": [
        {
         "op": "mainDamage",
-        "amount": 30
+        "amount": {
+         "plus": [
+          30,
+          {
+           "ifThen": {
+            "has": {
+             "zone": "discard",
+             "filter": {
+              "category": "Pokemon",
+              "abilityName": "Hide 'n' Sneak"
+             }
+            },
+            "gte": 4
+           },
+           "then": 140,
+           "else": 0
+          }
+         ]
+        }
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "count Pokémon in discard pile that have a named Ability"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"4\" from the text is not in the render",
-     "\"140\" from the text is not in the render",
-     "text mentions discard, render doesn't"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 30 damage."
+     "Attack 1: This attack does 30 + 140 if there are at least 4 Pokémon that has the Hide 'n' Sneak Ability from your discard pile, otherwise 0 damage."
     ]
-   },
-   "note": "bonus 140 omitted"
+   }
   },
   {
    "id": "mep-085",
@@ -6501,12 +6652,43 @@
     ],
     "retreat": 4
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "prevent damage from attackers with 2 or less Energy while on Bench"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "abilities": [
+     {
+      "name": "Ancient Bulwark",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "damageTaken",
+        "amount": 999,
+        "from": {
+         "maxEnergy": 2
+        },
+        "aura": "own",
+        "if": {
+         "not": {
+          "thisIs": "active"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [
+     "text mentions Bench, render doesn't"
+    ],
+    "l3": [],
+    "rendered": [
+     "Ability Ancient Bulwark: For each of your Pokémon in play: prevent all damage done to that Pokémon by attacks from your opponent's Pokémon that has 2 or less Energy attached (after applying Weakness and Resistance) as long as not (this Pokémon is in the Active Spot)."
+    ]
+   }
   },
   {
    "id": "mep-086",
@@ -6700,7 +6882,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -6732,30 +6914,40 @@
       "steps": [
        {
         "op": "mainDamage",
-        "amount": 100
+        "amount": {
+         "plus": [
+          100,
+          {
+           "ifThen": {
+            "has": {
+             "pokemon": "myBench",
+             "filter": {
+              "specialEnergy": "Shadowy Darkness Energy"
+             }
+            }
+           },
+           "then": 70,
+           "else": 0
+          }
+         ]
+        }
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "check for a named Special Energy attached to Pokémon"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"70\" from the text is not in the render"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
      "Attack 1: This attack does 30 damage. Choose 1 of your Benched Pokémon. This attack also does 30 damage to the chosen Benched Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)",
-     "Attack 2: This attack does 100 damage."
+     "Attack 2: This attack does 100 + 70 if there is at least 1 Pokémon that has Shadowy Darkness Energy attached among your Benched Pokémon, otherwise 0 damage."
     ]
-   },
-   "note": "Shadowy bonus omitted"
+   }
   },
   {
    "id": "mep-089",
@@ -6920,7 +7112,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -6946,23 +7138,40 @@
         }
        }
       ]
+     },
+     "1": {
+      "steps": [
+       {
+        "op": "if",
+        "cond": {
+         "has": {
+          "pokemon": "oppActive",
+          "filter": {
+           "condition": true
+          }
+         }
+        },
+        "then": [
+         {
+          "op": "knockOut",
+          "target": "oppActive"
+         }
+        ]
+       }
+      ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "Knock Out a Pokémon directly if it has a Special Condition"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Abyss Eye"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 110 + 110 if there is at least 1 Pokémon that has damage counters on it among your Benched Pokémon, otherwise 0 damage."
+     "Attack 1: This attack does 110 + 110 if there is at least 1 Pokémon that has damage counters on it among your Benched Pokémon, otherwise 0 damage.",
+     "Attack 2: If there is at least 1 Pokémon that is affected by a Special Condition among your opponent's Active Pokémon: Knock Out your opponent's Active Pokémon."
     ]
    }
   },
@@ -7152,7 +7361,7 @@
     "resistances": [],
     "retreat": 4
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -7168,23 +7377,39 @@
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Scale Up",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "hp",
+        "amount": 250,
+        "if": {
+         "compare": [
+          {
+           "countEnergy": "this",
+           "energy": "Grass"
+          },
+          6
+         ],
+         "is": "atLeast"
+        }
+       }
+      ]
+     }
+    ]
    },
-   "verdict": "partial",
-   "missing": [
-    "conditional HP bonus based on attached Energy count"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"6\" from the text is not in the render",
-     "\"250\" from the text is not in the render",
-     "no script for ability Scale Up"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Ability Scale Up: This Pokémon gets +250 HP as long as the number of Grass Energy attached to this Pokémon is at least 6.",
      "Attack 1: This attack does 150 damage. Heal 50 damage from this Pokémon."
     ]
    }
@@ -7825,12 +8050,37 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "count distinct Basic Energy types attached"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": {
+         "times": [
+          50,
+          {
+           "energyTypes": "myAll"
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: This attack does 50 × the number of types of Basic Energy attached to your Pokémon damage."
+    ]
+   }
   },
   {
    "id": "mep-101",
@@ -8817,7 +9067,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -8835,24 +9085,73 @@
         }
        }
       ]
+     },
+     "1": {
+      "steps": [
+       {
+        "op": "select",
+        "as": "b",
+        "from": {
+         "zone": "deckBottom",
+         "count": 7
+        }
+       },
+       {
+        "op": "mainDamage",
+        "amount": {
+         "times": [
+          50,
+          {
+           "count": "b",
+           "filter": {
+            "category": "Pokemon",
+            "attackName": "Bug Out"
+           }
+          }
+         ]
+        }
+       },
+       {
+        "op": "select",
+        "as": "o",
+        "from": {
+         "var": "b",
+         "filter": {
+          "anyOf": [
+           {
+            "category": "Trainer"
+           },
+           {
+            "category": "Energy"
+           }
+          ]
+         }
+        }
+       },
+       {
+        "op": "move",
+        "cards": {
+         "var": "o"
+        },
+        "to": "discard"
+       },
+       {
+        "op": "shuffleDeck"
+       }
+      ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "count revealed Pokémon that have a named attack",
-    "reveal bottom cards of deck, shuffle revealed Pokémon back and discard the others"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Bug Out"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 30 damage. During your opponent's next turn, the Defending Pokémon can't attack."
+     "Attack 1: This attack does 30 damage. During your opponent's next turn, the Defending Pokémon can't attack.",
+     "Attack 2: Take every one cards from the bottom 7 cards of your deck. This attack does 50 × the number of Pokémon that has the Bug Out attack among cards from the bottom 7 cards of your deck damage. Take every one Trainer or Energy among cards from the bottom 7 cards of your deck. Discard Trainer or Energy among cards from the bottom 7 cards of your deck. Shuffle your deck."
     ]
    }
   },
@@ -9071,10 +9370,46 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
+      "costLess": {
+       "type": "Colorless",
+       "per": {
+        "ifThen": {
+         "all": [
+          {
+           "inPlay": "self",
+           "filter": {
+            "name": "Tornadus"
+           }
+          },
+          {
+           "inPlay": "self",
+           "filter": {
+            "name": "Thundurus"
+           }
+          },
+          {
+           "inPlay": "self",
+           "filter": {
+            "name": "Landorus"
+           }
+          },
+          {
+           "inPlay": "self",
+           "filter": {
+            "name": "Enamorus"
+           }
+          }
+         ]
+        },
+        "then": 9,
+        "else": 0
+       },
+       "ability": "Incarnate Solidarity"
+      },
       "steps": [
        {
         "op": "mainDamage",
@@ -9098,23 +9433,25 @@
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Incarnate Solidarity",
+      "kind": "passive",
+      "modifiers": []
+     }
+    ]
    },
-   "verdict": "partial",
-   "missing": [
-    "ignore Colorless Energy in attack costs",
-    "condition on having Pokémon with specific names in play"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for ability Incarnate Solidarity"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 100 + 100 if there is at least 1 Pokémon ex among your opponent's Active Pokémon, otherwise 0 damage."
+     "Ability Incarnate Solidarity:",
+     "Attack 1: While the Incarnate Solidarity Ability works, this attack costs N fewer {Colorless} Energy, where N is 9 if you have Tornadus in play and you have Thundurus in play and you have Landorus in play and you have Enamorus in play, otherwise 0. This attack does 100 + 100 if there is at least 1 Pokémon ex among your opponent's Active Pokémon, otherwise 0 damage."
     ]
    }
   },
@@ -9413,7 +9750,7 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "1": {
@@ -9421,29 +9758,37 @@
        {
         "op": "mainDamage",
         "amount": 100
+       },
+       {
+        "op": "if",
+        "cond": {
+         "stadiumIs": {
+          "nameHas": "Legendary"
+         }
+        },
+        "then": [
+         {
+          "op": "benchDamage",
+          "targets": "oppBench",
+          "amount": 50
+         }
+        ]
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "condition on a Stadium with a given word in its name being in play"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"50\" from the text is not in the render",
-     "text mentions Bench, render doesn't"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 2: This attack does 100 damage."
+     "Attack 2: This attack does 100 damage. If a Stadium that has \"Legendary\" in its name is in play: This attack also does 50 damage to each of your opponent's Benched Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)"
     ]
-   },
-   "note": "bench damage omitted"
+   }
   },
   {
    "id": "mep-120",

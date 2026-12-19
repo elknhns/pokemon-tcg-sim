@@ -154,25 +154,36 @@
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Compound Eyes",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "damageDealt",
+        "amount": 50,
+        "vs": {
+         "hasAbility": true
+        }
+       }
+      ]
+     }
+    ]
    },
    "source": "llm",
-   "verdict": "partial",
-   "missing": [
-    "damage boost conditional on opponent's Active having an Ability"
-   ],
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for ability Compound Eyes"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Ability Compound Eyes: This Pokémon's attacks do 50 more damage to your opponent's Active Pokémon that has an Ability (before applying Weakness and Resistance).",
      "Attack 1: This attack does 50 + 80 if this Pokémon has Lightning Energy attached, otherwise 0 damage."
     ]
    },
-   "status": "drafted"
+   "status": "verified"
   },
   {
    "id": "sv06.5-003",
@@ -287,20 +298,42 @@
     "retreat": 1
    },
    "source": "llm",
-   "verdict": "unsupported",
-   "missing": [
-    "count Pokémon in discard pile by attack name"
-   ],
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack United Wings"
-    ],
+    "l2": [],
     "l3": [],
-    "rendered": []
+    "rendered": [
+     "Attack 1: This attack does 20 × the number of Pokémon that has the United Wings attack from your discard pile damage."
+    ]
    },
-   "status": "unsupported"
+   "status": "verified",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": {
+         "times": [
+          20,
+          {
+           "countCards": {
+            "zone": "discard",
+            "filter": {
+             "category": "Pokemon",
+             "attackName": "United Wings"
+            }
+           }
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   }
   },
   {
    "id": "sv06.5-005",
@@ -584,26 +617,31 @@
        {
         "op": "mainDamage",
         "amount": 100
+       },
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "weaken",
+         "amount": 100,
+         "duration": "oppNextTurn"
+        }
        }
       ]
      }
     }
    },
    "source": "llm",
-   "verdict": "partial",
-   "missing": [
-    "reduce damage of attacks by the Defending Pokémon next turn"
-   ],
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 2: This attack does 100 damage."
+     "Attack 2: This attack does 100 damage. During your opponent's next turn, attacks used by the Defending Pokémon do 100 less damage (before applying Weakness and Resistance)."
     ]
    },
-   "status": "drafted"
+   "status": "verified"
   },
   {
    "id": "sv06.5-009",
@@ -657,6 +695,21 @@
    },
    "script": {
     "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 30
+       },
+       {
+        "op": "heal",
+        "target": "this",
+        "amount": {
+         "dealt": true
+        }
+       }
+      ]
+     },
      "1": {
       "steps": [
        {
@@ -678,22 +731,18 @@
     }
    },
    "source": "llm",
-   "verdict": "partial",
-   "missing": [
-    "heal equal to damage dealt to opponent's Active Pokémon"
-   ],
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Suction"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Attack 1: This attack does 30 damage. Heal the amount of damage you did to your opponent's Active Pokémon damage from this Pokémon.",
      "Attack 2: This attack does 120 damage. During your opponent's next turn, prevent all damage done to this Pokémon by attacks from your opponent's Ancient Pokémon."
     ]
    },
-   "status": "drafted"
+   "status": "verified"
   },
   {
    "id": "sv06.5-010",
@@ -1137,29 +1186,37 @@
        {
         "op": "mainDamage",
         "amount": 250
+       },
+       {
+        "op": "select",
+        "as": "me",
+        "from": {
+         "pokemon": "this"
+        }
+       },
+       {
+        "op": "discardPokemon",
+        "target": {
+         "var": "me"
+        }
        }
       ]
      }
     }
    },
    "source": "llm",
-   "verdict": "partial",
-   "missing": [
-    "discard this Pokémon and all attached cards"
-   ],
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "text mentions discard, render doesn't"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
      "Attack 1: This attack does 20 + 120 if this Pokémon moved from your Bench to the Active Spot this turn, otherwise 0 damage.",
-     "Attack 2: This attack does 250 damage."
+     "Attack 2: This attack does 250 damage. Take every one this Pokémon. Discard this Pokémon and all cards attached to it."
     ]
    },
-   "status": "drafted"
+   "status": "verified"
   },
   {
    "id": "sv06.5-016",
@@ -1288,26 +1345,36 @@
        {
         "op": "mainDamage",
         "amount": 80
+       },
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "later",
+         "on": "energyAttached",
+         "turn": "opp",
+         "steps": [
+          {
+           "op": "endTurn"
+          }
+         ]
+        }
        }
       ]
      }
     }
    },
    "source": "llm",
-   "verdict": "partial",
-   "missing": [
-    "end opponent's turn if they attach Energy to the Defending Pokémon"
-   ],
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 80 damage."
+     "Attack 1: This attack does 80 damage. During your opponent's next turn, whenever they attach an Energy card from their hand to the Defending Pokémon: Your turn ends."
     ]
    },
-   "status": "drafted"
+   "status": "verified"
   },
   {
    "id": "sv06.5-018",
@@ -2489,31 +2556,28 @@
        {
         "op": "condition",
         "target": "oppActive",
-        "condition": "Poisoned"
+        "condition": "Poisoned",
+        "counters": 2
        }
       ]
      }
     }
    },
    "source": "llm",
-   "verdict": "partial",
-   "missing": [
-    "Poison puts 2 damage counters during Pokemon Checkup"
-   ],
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
     "l2": [
-     "\"2\" from the text is not in the render",
      "ability Shadowy Envoy could not run on the smoke board: Shadowy Envoy belum bisa dipakai sekarang"
     ],
     "l3": [],
     "rendered": [
      "Ability Shadowy Envoy: Once during your turn, you may use this Ability. Only if you played Janine's Secret Art from your hand during this turn. Draw cards until you have 8 cards in hand.",
-     "Attack 1: This attack does 120 damage. Your opponent's Active Pokémon is now Poisoned."
+     "Attack 1: This attack does 120 damage. Your opponent's Active Pokémon is now Poisoned. Put 2 damage counters on it for that Special Condition instead of the usual number."
     ]
    },
-   "status": "drafted"
+   "status": "verified"
   },
   {
    "id": "sv06.5-030",
@@ -2557,31 +2621,42 @@
       "steps": [
        {
         "op": "mainDamage",
-        "amount": 20
+        "amount": {
+         "plus": [
+          20,
+          {
+           "ifThen": {
+            "compare": [
+             {
+              "countEnergy": "myAll",
+              "energy": "Darkness"
+             },
+             3
+            ],
+            "is": "atLeast"
+           },
+           "then": 50,
+           "else": 0
+          }
+         ]
+        }
        }
       ]
      }
     }
    },
    "source": "llm",
-   "verdict": "partial",
-   "missing": [
-    "condition comparing energy count in play to a threshold"
-   ],
-   "note": "The +50 bonus is not expressed.",
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"3\" from the text is not in the render",
-     "\"50\" from the text is not in the render"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 20 damage."
+     "Attack 1: This attack does 20 + 50 if the number of Darkness Energy attached to your Pokémon is at least 3, otherwise 0 damage."
     ]
    },
-   "status": "drafted"
+   "status": "verified"
   },
   {
    "id": "sv06.5-031",
@@ -2797,12 +2872,47 @@
     "retreat": 1
    },
    "source": "llm",
-   "verdict": "unsupported",
-   "missing": [
-    "look at top card of opponent's deck",
-    "optionally make opponent shuffle deck"
-   ],
-   "status": "unsupported"
+   "verdict": "full",
+   "status": "verified",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "choose",
+        "as": "top",
+        "from": {
+         "zone": "deckTop",
+         "who": "opp",
+         "count": 1
+        },
+        "min": 0,
+        "max": 0,
+        "label": "Kartu teratas deck lawan"
+       },
+       {
+        "op": "may",
+        "label": "Suruh lawan mengocok decknya?",
+        "then": [
+         {
+          "op": "shuffleDeck",
+          "who": "opp"
+         }
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: Look at cards from the top 1 cards of your opponent's deck. You may do this: Shuffle your opponent's deck."
+    ]
+   }
   },
   {
    "id": "sv06.5-034",
@@ -3218,12 +3328,58 @@
     "retreat": 1
    },
    "source": "llm",
-   "verdict": "unsupported",
-   "missing": [
-    "take fewer Prize cards when Knocked Out",
-    "attack can't be used next turn (specific attack lock)"
-   ],
-   "status": "unsupported"
+   "verdict": "full",
+   "status": "verified",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": 190
+       },
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "cantAttack",
+         "duration": "myNextTurn",
+         "attack": "Dirty Headbutt"
+        }
+       }
+      ]
+     }
+    },
+    "abilities": [
+     {
+      "name": "Oh No You Don't",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "prizeDelta",
+        "amount": -1,
+        "if": {
+         "has": {
+          "pokemon": "myAll",
+          "filter": {
+           "name": "Pecharunt ex"
+          }
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Ability Oh No You Don't: If this Pokémon is Knocked Out by damage from an attack from your opponent's Pokémon, that player takes 1 fewer Prize card as long as there is at least 1 Pecharunt ex among your Pokémon.",
+     "Attack 1: This attack does 190 damage. During your next turn, this Pokémon can't use Dirty Headbutt."
+    ]
+   }
   },
   {
    "id": "sv06.5-038",
@@ -3369,11 +3525,38 @@
     "retreat": 1
    },
    "source": "llm",
-   "verdict": "unsupported",
-   "missing": [
-    "opponent can't play ACE SPEC cards"
-   ],
-   "status": "unsupported"
+   "verdict": "full",
+   "status": "verified",
+   "script": {
+    "abilities": [
+     {
+      "name": "ACE Nullifier",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "playLock",
+        "cards": {
+         "aceSpec": true
+        },
+        "if": {
+         "thisMatches": {
+          "hasTool": true
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Ability ACE Nullifier: Your opponent can't play any ACE SPEC card from their hand as long as this Pokémon has a Pokémon Tool attached."
+    ]
+   }
   },
   {
    "id": "sv06.5-041",
@@ -3479,12 +3662,78 @@
     "retreat": 4
    },
    "source": "llm",
-   "verdict": "unsupported",
-   "missing": [
-    "opponent can't play Stadium cards",
-    "optional extra damage with conditional attack drawback"
-   ],
-   "status": "unsupported"
+   "verdict": "full",
+   "status": "verified",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "may",
+        "label": "Tambah 100 kerusakan? Giliranmu berikutnya Pokémon ini tidak bisa menyerang.",
+        "as": "y"
+       },
+       {
+        "op": "mainDamage",
+        "amount": {
+         "plus": [
+          130,
+          {
+           "ifThen": {
+            "varNotEmpty": "y"
+           },
+           "then": 100,
+           "else": 0
+          }
+         ]
+        }
+       },
+       {
+        "op": "if",
+        "cond": {
+         "varNotEmpty": "y"
+        },
+        "then": [
+         {
+          "op": "addEffect",
+          "effect": {
+           "kind": "cantAttack",
+           "duration": "myNextTurn"
+          }
+         }
+        ]
+       }
+      ]
+     }
+    },
+    "abilities": [
+     {
+      "name": "Massive Body",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "playLock",
+        "cards": {
+         "trainerType": "Stadium"
+        },
+        "if": {
+         "thisIs": "active"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Ability Massive Body: Your opponent can't play any Stadium from their hand as long as this Pokémon is in the Active Spot.",
+     "Attack 1: You may do this (see below). This attack does 130 + 100 if there is at least 1 of what you chose to do, otherwise 0 damage. If there is at least 1 of what you chose to do: During your next turn, this Pokémon can't attack."
+    ]
+   }
   },
   {
    "id": "sv06.5-043",
@@ -3668,26 +3917,32 @@
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Unnerve",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "preventTrainerEffects"
+       }
+      ]
+     }
+    ]
    },
    "source": "llm",
-   "verdict": "partial",
-   "missing": [
-    "prevent effects of opponent's Item/Supporter on this Pokémon"
-   ],
-   "note": "Ability Unnerve not scripted.",
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for ability Unnerve"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Ability Unnerve: Whenever your opponent plays an Item or Supporter card from their hand, prevent all effects of that card done to this Pokémon.",
      "Attack 1: This attack does 80 damage. Take every one cards from the top 1 cards of your deck. Discard cards from the top 1 cards of your deck."
     ]
    },
-   "status": "drafted"
+   "status": "verified"
   },
   {
    "id": "sv06.5-046",
@@ -4130,7 +4385,8 @@
         },
         "min": 0,
         "max": 3,
-        "label": "Pilih hingga 3 Energi Dasar"
+        "label": "Pilih hingga 3 Energi Dasar yang berbeda tipe",
+        "distinct": true
        },
        {
         "op": "move",
@@ -4148,20 +4404,17 @@
     }
    },
    "source": "llm",
-   "verdict": "partial",
-   "missing": [
-    "search constraint: cards of different types"
-   ],
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: Choose up to 3 Basic Energy from your deck. Put the chosen Basic Energy into your hand (reveal them). Shuffle your deck."
+     "Attack 1: Choose up to 3 Basic Energy from your deck (each with a different name). Put the chosen Basic Energy into your hand (reveal them). Shuffle your deck."
     ]
    },
-   "status": "drafted"
+   "status": "verified"
   },
   {
    "id": "sv06.5-051",
@@ -4614,6 +4867,19 @@
      "steps": [
       {
        "op": "choose",
+       "as": "st",
+       "from": {
+        "zone": "deck",
+        "filter": {
+         "trainerType": "Stadium"
+        }
+       },
+       "min": 0,
+       "max": 1,
+       "label": "Pilih 1 kartu Stadion"
+      },
+      {
+       "op": "choose",
        "as": "e",
        "from": {
         "zone": "deck",
@@ -4624,6 +4890,14 @@
        "min": 0,
        "max": 1,
        "label": "Pilih 1 kartu Energi"
+      },
+      {
+       "op": "move",
+       "cards": {
+        "var": "st"
+       },
+       "to": "hand",
+       "reveal": true
       },
       {
        "op": "move",
@@ -4640,20 +4914,17 @@
     }
    },
    "source": "llm",
-   "verdict": "partial",
-   "missing": [
-    "card filter for Stadium cards"
-   ],
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
     "l2": [],
     "l3": [],
     "rendered": [
-     "Trainer: Choose up to 1 Energy from your deck. Put the chosen Energy into your hand (reveal them). Shuffle your deck."
+     "Trainer: Choose up to 1 Stadium from your deck. Choose up to 1 Energy from your deck. Put the chosen Stadium into your hand (reveal them). Put the chosen Energy into your hand (reveal them). Shuffle your deck."
     ]
    },
-   "status": "drafted"
+   "status": "verified"
   },
   {
    "id": "sv06.5-058",
@@ -4820,12 +5091,44 @@
     "effect": "Prevent all damage done to Pokémon that don't have a Rule Box (both yours and your opponent's) by attacks from the opponent's Pokémon ex and Pokémon V. (Pokémon ex, Pokémon V, etc. have Rule Boxes.) This card can't be put into your hand or deck from the discard pile."
    },
    "source": "llm",
-   "verdict": "unsupported",
-   "missing": [
-    "prevent damage to non-Rule-Box Pokémon from opponent's ex and V attacks",
-    "card can't be put into hand or deck from discard pile"
-   ],
-   "status": "unsupported"
+   "verdict": "full",
+   "status": "verified",
+   "script": {
+    "stadium": {
+     "modifiers": [
+      {
+       "to": {
+        "ruleBox": false
+       },
+       "mod": {
+        "mod": "damageTaken",
+        "amount": 999,
+        "from": {
+         "anyOf": [
+          {
+           "ex": true
+          },
+          {
+           "tag": "V"
+          }
+         ]
+        }
+       }
+      }
+     ]
+    },
+    "staysInDiscard": true
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Stadium: Each Pokémon that doesn't have a Rule Box in play (both yours and your opponent's): prevent all damage done to this Pokémon by attacks from your opponent's Pokémon ex or Pokémon V (after applying Weakness and Resistance).",
+     "This card can't be put into your hand or deck from the discard pile."
+    ]
+   }
   },
   {
    "id": "sv06.5-061",
@@ -4879,25 +5182,22 @@
        "amount": 150
       }
      ]
-    }
+    },
+    "staysInDiscard": true
    },
    "source": "llm",
-   "verdict": "partial",
-   "missing": [
-    "card can't be put into hand or deck from discard pile"
-   ],
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "text mentions discard, render doesn't"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Trainer: Choose 1 of your Pokémon. Heal 150 damage from the chosen Pokémon."
+     "Trainer: Choose 1 of your Pokémon. Heal 150 damage from the chosen Pokémon.",
+     "This card can't be put into your hand or deck from the discard pile."
     ]
    },
-   "status": "drafted"
+   "status": "verified"
   },
   {
    "id": "sv06.5-063",

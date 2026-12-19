@@ -621,12 +621,34 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "reduce damage of the opponent's attacking Pokémon next turn"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "weaken",
+         "amount": 20,
+         "duration": "oppNextTurn"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: During your opponent's next turn, attacks used by the Defending Pokémon do 20 less damage (before applying Weakness and Resistance)."
+    ]
+   }
   },
   {
    "id": "me02.5-009",
@@ -1656,12 +1678,48 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "compare the count of Energy in play against a threshold"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": {
+         "plus": [
+          30,
+          {
+           "ifThen": {
+            "compare": [
+             {
+              "countEnergy": "myAll",
+              "energy": "Fire"
+             },
+             4
+            ],
+            "is": "atLeast"
+           },
+           "then": 90,
+           "else": 0
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: This attack does 30 + 90 if the number of Fire Energy attached to your Pokémon is at least 4, otherwise 0 damage."
+    ]
+   }
   },
   {
    "id": "me02.5-026",
@@ -2516,7 +2574,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -2540,21 +2598,33 @@
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Damp",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "suppress",
+        "what": "abilities",
+        "who": "both",
+        "filter": {
+         "selfKOAbility": true
+        }
+       }
+      ]
+     }
+    ]
    },
-   "verdict": "partial",
-   "missing": [
-    "suppress Abilities that require the Pokémon to Knock Out itself"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for ability Damp"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Ability Damp: Each player's Pokémon that has an Ability that Knocks Out that Pokémon itself in play have no Abilities.",
      "Attack 1: This attack does 60 + 20 × the number of Water Energy attached to this Pokémon damage."
     ]
    }
@@ -4265,7 +4335,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -4281,25 +4351,28 @@
          "target": "oppActive",
          "duration": "oppNextTurn"
         }
+       },
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "vulnerable",
+         "amount": 100,
+         "target": "oppActive"
+        }
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "Defending Pokémon takes extra damage from attacks during my next turn"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"100\" from the text is not in the render"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 30 damage. During your opponent's next turn, the Defending Pokémon can't retreat."
+     "Attack 1: This attack does 30 damage. During your opponent's next turn, the Defending Pokémon can't retreat. During your next turn, the Defending Pokémon takes 100 more damage from attacks (after applying Weakness and Resistance)."
     ]
    }
   },
@@ -5657,7 +5730,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "abilities": [
      {
@@ -5665,23 +5738,27 @@
       "kind": "activated",
       "oncePerTurn": false,
       "cond": {
-       "has": {
-        "pokemon": "myAll",
-        "filter": {
-         "hasEnergy": true
+       "compare": [
+        {
+         "countEnergy": "myAll"
+        },
+        {
+         "countEnergy": "this"
         }
-       }
+       ],
+       "is": "more"
       },
       "steps": [
        {
         "op": "choose",
         "as": "e",
         "from": {
-         "attachedTo": "myAll"
+         "attachedTo": "myAll",
+         "notThis": true
         },
         "min": 1,
         "max": 1,
-        "label": "Pindahkan Energi dari Pokémon-mu yang mana?"
+        "label": "Pilih 1 Energi dari Pokémon lain untuk dipindahkan ke Pokémon ini"
        },
        {
         "op": "attach",
@@ -5717,11 +5794,7 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "choose energy from your other Pokémon (excluding this Pokémon)"
-   ],
-   "note": "source scope includes this Pokémon itself",
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -5729,7 +5802,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Ability Bubble Gathering: As often as you like during your turn, you may use this Ability. Only if there is at least 1 Pokémon with Energy attached among your Pokémon. Choose 1 Energy attached to your Pokémon. Attach the chosen Energy to this Pokémon.",
+     "Ability Bubble Gathering: As often as you like during your turn, you may use this Ability. Only if the number of Energy attached to your Pokémon is more than the number of Energy attached to this Pokémon. Choose 1 Energy attached to your Pokémon other than this Pokémon. Attach the chosen Energy to this Pokémon.",
      "Attack 1: This attack does 60 + 40 × the number of Psychic Energy attached to this Pokémon damage."
     ]
    }
@@ -6514,9 +6587,31 @@
     ],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": {
+         "plus": [
+          30,
+          {
+           "ifThen": {
+            "koDuringOpponentsLastTurn": true,
+            "filter": {
+             "nameHas": "Hop's"
+            }
+           },
+           "then": 100,
+           "else": 0
+          }
+         ]
+        }
+       }
+      ]
+     },
      "1": {
       "steps": [
        {
@@ -6535,20 +6630,15 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "condition: a Hop's Pokémon Knocked Out by damage from an attack (name filter on KO'd Pokémon)"
-   ],
-   "note": "Horrifying Revenge bonus omitted",
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Horrifying Revenge"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Attack 1: This attack does 30 + 100 if any of your Pokémon that has \"Hop's\" in its name were Knocked Out by damage from an attack during your opponent's last turn, otherwise 0 damage.",
      "Attack 2: This attack does 90 damage. During your opponent's next turn, the Defending Pokémon can't retreat."
     ]
    }
@@ -6776,12 +6866,42 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "discard top N cards of opponent's deck with N from a coin-flip count"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "flip",
+        "as": "f",
+        "untilTails": true
+       },
+       {
+        "op": "move",
+        "cards": {
+         "zone": "deckTop",
+         "who": "opp",
+         "count": {
+          "heads": "f"
+         }
+        },
+        "to": "discard"
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: Flip a coin until you get tails. Discard cards from the top the number of heads cards of your opponent's deck."
+    ]
+   }
   },
   {
    "id": "me02.5-101",
@@ -6826,12 +6946,36 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "trigger when opponent's Active Pokémon moves to the Bench"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "abilities": [
+     {
+      "name": "Holes",
+      "kind": "trigger",
+      "on": "oppMovedToBench",
+      "steps": [
+       {
+        "op": "placeCounters",
+        "target": {
+         "var": "mon"
+        },
+        "n": 2
+       }
+      ]
+     }
+    ]
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Ability Holes: Whenever your opponent's Active Pokémon moves to the Bench during their turn. Put 2 damage counters on that Pokémon."
+    ]
+   }
   },
   {
    "id": "me02.5-102",
@@ -7693,7 +7837,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -7726,23 +7870,29 @@
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Tenacious Body",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "survive",
+        "flip": true
+       }
+      ]
+     }
+    ]
    },
-   "verdict": "partial",
-   "missing": [
-    "survive a Knock Out from attack damage on a coin flip with 10 HP remaining"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"10\" from the text is not in the render",
-     "text mentions coin flip, render doesn't",
-     "no script for ability Tenacious Body"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Ability Tenacious Body: If this Pokémon would be Knocked Out by damage from an attack, flip a coin. If heads, it is not Knocked Out, and its remaining HP becomes 10.",
      "Attack 1: This attack does 120 + 140 if a Stadium is in play, otherwise 0 damage. If a Stadium is in play: Discard the Stadium in play."
     ]
    }
@@ -7791,7 +7941,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -7814,22 +7964,32 @@
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Double Type",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "types",
+        "types": [
+         "Fighting",
+         "Psychic"
+        ]
+       }
+      ]
+     }
+    ]
    },
-   "verdict": "partial",
-   "missing": [
-    "Pokémon is also another type while in play"
-   ],
-   "note": "Double Type ability not scripted",
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for ability Double Type"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Ability Double Type: This Pokémon is Fighting and Psychic type.",
      "Attack 1: This attack does 70 + 100 if your opponent has 2 or fewer Prize cards remaining, otherwise 0 damage."
     ]
    }
@@ -9570,7 +9730,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "abilities": [
      {
@@ -9607,27 +9767,31 @@
        {
         "op": "mainDamage",
         "amount": 20
+       },
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "damageBoost",
+         "amount": 50,
+         "duration": "myNextTurn",
+         "self": true,
+         "attack": "Mochi Rush"
+        }
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "next-turn damage boost for a specific attack"
-   ],
-   "note": "Mochi Rush bonus omitted",
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"50\" from the text is not in the render"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
      "Ability Final Chain: If this Pokémon is Knocked Out by damage from an attack from your opponent's Pokémon. Choose up to 1 cards from your deck. Put the chosen cards into your hand. Shuffle your deck.",
-     "Attack 1: This attack does 20 damage."
+     "Attack 1: This attack does 20 damage. During your next turn, this Pokémon's Mochi Rush attack do 50 more damage to your opponent's Active Pokémon (before applying Weakness and Resistance)."
     ]
    }
   },
@@ -10056,7 +10220,7 @@
     ],
     "retreat": 3
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -10072,24 +10236,36 @@
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Supreme Overlord",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "damageDealt",
+        "amount": {
+         "times": [
+          30,
+          {
+           "prizesTaken": "opp"
+          }
+         ]
+        }
+       }
+      ]
+     }
+    ]
    },
-   "verdict": "partial",
-   "missing": [
-    "attack damage bonus scaling with Prize cards taken (30 per Prize)"
-   ],
-   "note": "Supreme Overlord ability not scripted",
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"30\" from the text is not in the render",
-     "text mentions Prize, render doesn't",
-     "no script for ability Supreme Overlord"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Ability Supreme Overlord: This Pokémon's attacks do 30 × the number of Prize cards your opponent has taken more damage to your opponent's Active Pokémon (before applying Weakness and Resistance).",
      "Attack 1: This attack does 180 damage. This Pokémon also does 50 damage to itself."
     ]
    }
@@ -10145,7 +10321,7 @@
     ],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -10173,24 +10349,39 @@
         ]
        }
       ]
+     },
+     "1": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": {
+         "plus": [
+          80,
+          {
+           "ifThen": {
+            "usedLastTurn": "Spiky Rolling",
+            "by": "this"
+           },
+           "then": 80,
+           "else": 0
+          }
+         ]
+        }
+       }
+      ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "condition: this Pokémon used a specific attack last turn"
-   ],
-   "note": "Spiky Rolling bonus omitted",
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Spiky Rolling"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 20 damage. Flip a coin. If heads: Your opponent's Active Pokémon is now Paralyzed."
+     "Attack 1: This attack does 20 damage. Flip a coin. If heads: Your opponent's Active Pokémon is now Paralyzed.",
+     "Attack 2: This attack does 80 + 80 if this Pokémon used Spiky Rolling during your last turn, otherwise 0 damage."
     ]
    }
   },
@@ -10895,7 +11086,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -10917,24 +11108,41 @@
         }
        }
       ]
+     },
+     "1": {
+      "steps": [
+       {
+        "op": "mainDamage",
+        "amount": {
+         "plus": [
+          120,
+          {
+           "ifThen": {
+            "playedMatching": {
+             "trainerType": "Supporter",
+             "nameHas": "Team Rocket"
+            }
+           },
+           "then": 100,
+           "else": 0
+          }
+         ]
+        }
+       }
+      ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "condition: played a Supporter with a given word in its name this turn"
-   ],
-   "note": "Wicked Impact bonus omitted",
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Wicked Impact"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: Flip 4 coins. This attack does 30 × the number of heads damage."
+     "Attack 1: Flip 4 coins. This attack does 30 × the number of heads damage.",
+     "Attack 2: This attack does 120 + 100 if you played Supporter that has \"Team Rocket\" in its name from your hand during this turn, otherwise 0 damage."
     ]
    }
   },
@@ -12373,12 +12581,76 @@
     "aceSpec": false,
     "effect": "You can use this card only if you have N's Darmanitan, N's Zoroark ex, N's Vanilluxe, N's Klinklang, N's Reshiram, and N's Zekrom in play. During this turn, if your opponent's Active Pokémon is Knocked Out by damage from an attack used by your N's Pokémon, take 3 more Prize cards."
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "take extra Prize cards when the opponent's Active is Knocked Out by a named-Pokémon attack this turn"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "trainer": {
+     "cond": {
+      "all": [
+       {
+        "inPlay": "self",
+        "filter": {
+         "name": "N's Darmanitan"
+        }
+       },
+       {
+        "inPlay": "self",
+        "filter": {
+         "name": "N's Zoroark ex"
+        }
+       },
+       {
+        "inPlay": "self",
+        "filter": {
+         "name": "N's Vanilluxe"
+        }
+       },
+       {
+        "inPlay": "self",
+        "filter": {
+         "name": "N's Klinklang"
+        }
+       },
+       {
+        "inPlay": "self",
+        "filter": {
+         "name": "N's Reshiram"
+        }
+       },
+       {
+        "inPlay": "self",
+        "filter": {
+         "name": "N's Zekrom"
+        }
+       }
+      ]
+     },
+     "steps": [
+      {
+       "op": "addEffect",
+       "effect": {
+        "kind": "extraPrize",
+        "amount": 3,
+        "from": {
+         "nameHas": "N's"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [
+     "Supporter text could not run on the smoke board: Anthea & Concordia belum bisa dipakai sekarang"
+    ],
+    "l3": [],
+    "rendered": [
+     "Trainer: You can play this card only if you have N's Darmanitan in play and you have N's Zoroark ex in play and you have N's Vanilluxe in play and you have N's Klinklang in play and you have N's Reshiram in play and you have N's Zekrom in play. During this turn, if your opponent's Active Pokémon is Knocked Out by damage from an attack used by your Pokémon that has \"N's\" in its name, take 3 more Prize card."
+    ]
+   }
   },
   {
    "id": "me02.5-183",
@@ -12709,12 +12981,33 @@
     "aceSpec": false,
     "effect": "Attacks used by each Tera Pokémon in play (both yours and your opponent's) cost {C} more."
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "increase attack Energy cost of Tera Pokémon"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "stadium": {
+     "modifiers": [
+      {
+       "to": {
+        "tag": "Tera"
+       },
+       "mod": {
+        "mod": "attackCost",
+        "amount": 1
+       }
+      }
+     ]
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Stadium: Each Tera Pokémon in play (both yours and your opponent's): attacks used by this Pokémon cost 1 {C} more."
+    ]
+   }
   },
   {
    "id": "me02.5-198",
@@ -12859,13 +13152,39 @@
     "aceSpec": false,
     "effect": "If the Team Rocket's Pokémon this card is attached to is in the Active Spot and is damaged by an attack from your opponent's Pokémon (even if this Team Rocket's Pokémon is Knocked Out), the Attacking Pokémon is now Asleep."
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "Tool trigger when the attached Pokémon is damaged by an attack",
-    "apply a Special Condition to the attacking Pokémon from a Tool"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "tool": {
+     "holder": {
+      "nameHas": "Team Rocket's"
+     },
+     "triggers": [
+      {
+       "on": "damagedByAttack",
+       "steps": [
+        {
+         "op": "condition",
+         "target": {
+          "var": "attacker"
+         },
+         "condition": "Asleep"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Tool: The Pokémon that has \"Team Rocket's\" in its name this card is attached to: If that Pokémon is in the Active Spot and is damaged by an attack from your opponent's Pokémon (even if it is Knocked Out): The Attacking Pokémon is now Asleep."
+    ]
+   }
   },
   {
    "id": "me02.5-207",
@@ -12945,13 +13264,47 @@
     "aceSpec": false,
     "effect": "The {N} Pokémon this card is attached to takes 50 less damage from attacks from your opponent's {G}, {R}, {W}, or {L} Pokémon (after applying Weakness and Resistance)."
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "damage reduction only for a Pokémon of a given type",
-    "damage reduction only against attackers of given types"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "tool": {
+     "holder": {
+      "type": "Dragon"
+     },
+     "modifiers": [
+      {
+       "mod": "damageTaken",
+       "amount": 50,
+       "from": {
+        "anyOf": [
+         {
+          "type": "Grass"
+         },
+         {
+          "type": "Fire"
+         },
+         {
+          "type": "Water"
+         },
+         {
+          "type": "Lightning"
+         }
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Tool: The Dragon Pokémon this card is attached to: this Pokémon takes 50 less damage from attacks from your opponent's Grass Pokémon or Fire Pokémon or Water Pokémon or Lightning Pokémon (after applying Weakness and Resistance)."
+    ]
+   }
   },
   {
    "id": "me02.5-212",

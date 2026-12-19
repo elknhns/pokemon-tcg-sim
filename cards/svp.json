@@ -205,7 +205,7 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -218,30 +218,46 @@
         "op": "addEffect",
         "effect": {
          "kind": "cantAttack",
-         "duration": "myNextTurn"
+         "duration": "myNextTurn",
+         "attack": "Giant Wave"
         }
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Torrential Heart",
+      "kind": "activated",
+      "steps": [
+       {
+        "op": "placeCounters",
+        "target": "this",
+        "n": 5
+       },
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "damageBoost",
+         "amount": 120,
+         "duration": "thisTurn",
+         "self": true
+        }
+       }
+      ]
+     }
+    ]
    },
-   "verdict": "partial",
-   "missing": [
-    "damage boost limited to attacks of this Pokémon only (boost applies to all own Pokémon)"
-   ],
-   "note": "Giant Wave is its only attack so cantAttack is equivalent. Ability not scripted.",
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"5\" from the text is not in the render",
-     "\"120\" from the text is not in the render",
-     "no script for ability Torrential Heart"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 160 damage. During your next turn, this Pokémon can't attack."
+     "Ability Torrential Heart: Once during your turn, you may use this Ability. Put 5 damage counters on this Pokémon. During this turn, attacks used by this Pokémon do 120 more damage to your opponent's Active Pokémon (before applying Weakness and Resistance).",
+     "Attack 1: This attack does 160 damage. During your next turn, this Pokémon can't use Giant Wave."
     ]
    }
   },
@@ -294,23 +310,81 @@
     ],
     "retreat": 2
    },
-   "status": "drafted",
-   "script": {},
-   "verdict": "partial",
-   "missing": [
-    "attach energy found in looked-at deck cards to pokémon in any way you like (filtered), then the rest to the bottom"
-   ],
+   "status": "verified",
+   "script": {
+    "abilities": [
+     {
+      "name": "Metal Maker",
+      "kind": "activated",
+      "steps": [
+       {
+        "op": "choose",
+        "as": "e",
+        "from": {
+         "zone": "deckTop",
+         "filter": {
+          "basicEnergy": "Metal"
+         },
+         "count": 4
+        },
+        "min": 0,
+        "max": 4,
+        "label": "Pilih Energi Logam Dasar untuk dipasang"
+       },
+       {
+        "op": "move",
+        "cards": {
+         "zone": "deckTop",
+         "count": 4
+        },
+        "to": "deckBottom",
+        "shuffled": true
+       },
+       {
+        "op": "forEach",
+        "in": {
+         "var": "e"
+        },
+        "as": "c1",
+        "do": [
+         {
+          "op": "choose",
+          "as": "t1",
+          "from": {
+           "pokemon": "myAll"
+          },
+          "min": 1,
+          "max": 1,
+          "label": "Pasang Energi ini ke Pokémon mana?",
+          "about": {
+           "var": "c1"
+          }
+         },
+         {
+          "op": "attach",
+          "cards": {
+           "var": "c1"
+          },
+          "to": {
+           "var": "t1"
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"4\" from the text is not in the render",
-     "text mentions shuffle, render doesn't",
-     "no script for ability Metal Maker"
-    ],
+    "l2": [],
     "l3": [],
-    "rendered": []
+    "rendered": [
+     "Ability Metal Maker: Once during your turn, you may use this Ability. Choose up to 4 Basic Metal Energy from the top 4 cards of your deck. Shuffle cards from the top 4 cards of your deck and put them on the bottom of your deck. For each of the chosen Basic Metal Energy: Choose 1 of your Pokémon. Attach that Pokémon to the chosen Pokémon."
+    ]
    }
   },
   {
@@ -593,7 +667,7 @@
      "Ancient"
     ]
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -621,21 +695,35 @@
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Midnight Fluttering",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "suppress",
+        "what": "abilities",
+        "who": "opp",
+        "filter": {
+         "active": true,
+         "notAbilityName": "Midnight Fluttering"
+        },
+        "whileActive": true
+       }
+      ]
+     }
+    ]
    },
-   "verdict": "partial",
-   "missing": [
-    "suppress Abilities on only the opponent's Active Pokémon (scope to Active, with an exception by name)"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for ability Midnight Fluttering"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Ability Midnight Fluttering: As long as this Pokémon is in the Active Spot, your opponent's Pokémon that doesn't have the Midnight Fluttering Ability in the Active Spot in play have no Abilities.",
      "Attack 1: This attack does 90 damage. Choose where 2 damage counters go of your opponent's Benched Pokémon (in any way you like). Put 1 damage counters on the Pokémon the counters go on."
     ]
    }
@@ -1927,11 +2015,8 @@
      "Ancient"
     ]
    },
-   "status": "drafted",
-   "verdict": "partial",
-   "missing": [
-    "passive: damage of this Pokémon's attacks ignores effects on opponent's Active Pokémon"
-   ],
+   "status": "verified",
+   "verdict": "full",
    "source": "llm",
    "script": {
     "attacks": {
@@ -1959,16 +2044,26 @@
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Azure Seas",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "pierce"
+       }
+      ]
+     }
+    ]
    },
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for ability Azure Seas"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Ability Azure Seas: Damage from attacks used by this Pokémon isn't affected by any effects on your opponent's Active Pokémon.",
      "Attack 1: This attack does 120 + 120 if there is at least 1 Pokémon that is affected by a Special Condition among your opponent's Active Pokémon, otherwise 0 damage."
     ]
    }
@@ -2139,7 +2234,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -2163,22 +2258,36 @@
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Toxic Subjugation",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "poisonMore",
+        "counters": 5,
+        "aura": "opp",
+        "on": {
+         "condition": "Poisoned"
+        },
+        "if": {
+         "thisIs": "active"
+        }
+       }
+      ]
+     }
+    ]
    },
-   "verdict": "partial",
-   "missing": [
-    "change number of Poison damage counters during Pokémon Checkup"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"5\" from the text is not in the render",
-     "no script for ability Toxic Subjugation"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Ability Toxic Subjugation: For each of your opponent's Pokémon that is Poisoned in play: during Pokémon Checkup, put 5 more damage counters on that Pokémon for being Poisoned as long as this Pokémon is in the Active Spot.",
      "Attack 1: This attack does 10 damage. Your opponent's Active Pokémon is now Poisoned. During your opponent's next turn, the Defending Pokémon can't retreat."
     ]
    }
@@ -2458,10 +2567,22 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
+      "costLess": {
+       "type": "Colorless",
+       "per": {
+        "countCards": {
+         "zone": "discard",
+         "filter": {
+          "name": "Kofu"
+         }
+        }
+       },
+       "ability": "Food Prep"
+      },
       "steps": [
        {
         "op": "mainDamage",
@@ -2477,23 +2598,25 @@
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Food Prep",
+      "kind": "passive",
+      "modifiers": []
+     }
+    ]
    },
-   "verdict": "partial",
-   "missing": [
-    "attack cost reduction per named card in discard pile (Kofu)"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "text mentions discard, render doesn't",
-     "no script for ability Food Prep"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 250 damage. During your next turn, this Pokémon can't use Haymaker."
+     "Ability Food Prep:",
+     "Attack 1: While the Food Prep Ability works, this attack costs N fewer {Colorless} Energy, where N is the number of Kofu from your discard pile. This attack does 250 damage. During your next turn, this Pokémon can't use Haymaker."
     ]
    }
   },
@@ -2646,7 +2769,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -2664,22 +2787,44 @@
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Curly Wall",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "damageTaken",
+        "amount": 60,
+        "aura": "own",
+        "on": {
+         "stage": "Basic",
+         "type": "Colorless"
+        },
+        "if": {
+         "has": {
+          "pokemon": "myAll",
+          "filter": {
+           "name": "Bouffalant"
+          }
+         },
+         "gte": 2
+        },
+        "noStack": true
+       }
+      ]
+     }
+    ]
    },
-   "verdict": "partial",
-   "missing": [
-    "damage reduction on own Basic Colorless Pokémon conditional on another named Pokémon in play"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"60\" from the text is not in the render",
-     "no script for ability Curly Wall"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Ability Curly Wall: For each of your Basic Colorless Pokémon in play: that Pokémon takes 60 less damage from attacks (after applying Weakness and Resistance) as long as there are at least 2 Bouffalant among your Pokémon. The effect of this doesn't stack.",
      "Attack 1: This attack does 130 damage. During your next turn, this Pokémon can't attack."
     ]
    }
@@ -2840,7 +2985,7 @@
      "Ancient"
     ]
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "1": {
@@ -2848,15 +2993,20 @@
        {
         "op": "mainDamage",
         "amount": 260
+       },
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "cantAttack",
+         "duration": "untilLeaves",
+         "attack": "Blaze Blitz"
+        }
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "attack lockout until this Pokémon leaves the Active Spot"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -2864,7 +3014,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 2: This attack does 260 damage."
+     "Attack 2: This attack does 260 damage. Until this Pokémon leaves the Active Spot, it can't use Blaze Blitz."
     ]
    }
   },
@@ -3038,7 +3188,7 @@
      "Future"
     ]
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -3074,22 +3224,34 @@
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Cobalt Command",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "damageDealt",
+        "amount": 20,
+        "aura": "own",
+        "on": {
+         "tag": "Future",
+         "notName": "Iron Crown ex"
+        }
+       }
+      ]
+     }
+    ]
    },
-   "verdict": "partial",
-   "missing": [
-    "passive: boost damage of own Future Pokémon except a named Pokémon"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"20\" from the text is not in the render",
-     "no script for ability Cobalt Command"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Ability Cobalt Command: For each of your Future Pokémon except any Iron Crown ex in play: that Pokémon's attacks do 20 more damage to your opponent's Active Pokémon (before applying Weakness and Resistance).",
      "Attack 1: Choose 2 of your opponent's Pokémon. For each of the chosen Pokémon: This attack does 50 damage to that Pokémon. This attack's damage isn't affected by any effects on your opponent's Active Pokémon. This attack's damage isn't affected by Weakness or Resistance."
     ]
    }
@@ -3145,7 +3307,7 @@
      "Future"
     ]
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -3153,6 +3315,13 @@
        {
         "op": "mainDamage",
         "amount": 60
+       },
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "retaliate",
+         "counters": 8
+        }
        }
       ]
      },
@@ -3183,20 +3352,15 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "place counters on attacker when damaged during the opponent's next turn (even if Knocked Out)"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"8\" from the text is not in the render"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 60 damage.",
+     "Attack 1: This attack does 60 damage. During your opponent's next turn, if this Pokémon is damaged by an attack (even if it is Knocked Out), put 8 damage counters on the Attacking Pokémon.",
      "Attack 2: This attack does 200 damage. Choose 2 Energy attached to this Pokémon. Discard the chosen Energy."
     ]
    }
@@ -3719,7 +3883,7 @@
     ],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "abilities": [
      {
@@ -3740,15 +3904,19 @@
          "var": "a"
         },
         "amount": 30
+       },
+       {
+        "op": "cure",
+        "target": {
+         "var": "a"
+        },
+        "one": true
        }
       ]
      }
     ]
    },
-   "verdict": "partial",
-   "missing": [
-    "recover from one chosen Special Condition (cure only removes all)"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -3756,7 +3924,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Ability Obliging Heal: When you play this Pokémon from your hand onto your Bench during your turn, you may use this Ability. Take every one of your Active Pokémon. Heal 30 damage from your Active Pokémon."
+     "Ability Obliging Heal: When you play this Pokémon from your hand onto your Bench during your turn, you may use this Ability. Take every one of your Active Pokémon. Heal 30 damage from your Active Pokémon. Your Active Pokémon recovers from a Special Condition."
     ]
    }
   },
@@ -4344,7 +4512,7 @@
      "Tera"
     ]
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -4352,6 +4520,14 @@
        {
         "op": "mainDamage",
         "amount": 280
+       },
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "cantAttack",
+         "duration": "myNextTurn",
+         "attack": "Flare Strike"
+        }
        }
       ]
      },
@@ -4378,10 +4554,7 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "lock only one specific attack (not all attacks) during next turn"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -4391,7 +4564,7 @@
     ],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 280 damage.",
+     "Attack 1: This attack does 280 damage. During your next turn, this Pokémon can't use Flare Strike.",
      "Attack 2: Choose 1 of your opponent's Pokémon. This attack does 180 damage to the chosen Pokémon."
     ]
    }
@@ -4957,7 +5130,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -4965,25 +5138,37 @@
        {
         "op": "mainDamage",
         "amount": 30
+       },
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "later",
+         "on": "endOfTurn",
+         "turn": "opp",
+         "steps": [
+          {
+           "op": "placeCounters",
+           "target": {
+            "var": "defending"
+           },
+           "n": 9
+          }
+         ]
+        }
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "delayed damage counters at end of opponent's next turn"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"9\" from the text is not in the render"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 30 damage."
+     "Attack 1: This attack does 30 damage. At the end of your opponent's next turn: Put 9 damage counters on the Defending Pokémon."
     ]
    }
   },
@@ -5029,9 +5214,43 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "flip",
+        "as": "f"
+       },
+       {
+        "op": "if",
+        "cond": {
+         "heads": "f",
+         "gte": 1
+        },
+        "then": [
+         {
+          "op": "choose",
+          "as": "t",
+          "from": {
+           "pokemon": "oppBench"
+          },
+          "min": 1,
+          "max": 1,
+          "label": "Pilih Pokémon Bangku lawan untuk dikocok ke decknya"
+         },
+         {
+          "op": "returnPokemon",
+          "target": {
+           "var": "t"
+          },
+          "to": "deck"
+         }
+        ]
+       }
+      ]
+     },
      "1": {
       "steps": [
        {
@@ -5047,19 +5266,15 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "shuffle opponent's Pokémon and attached cards into deck"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Mystical Return"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Attack 1: Flip a coin. If heads: Choose 1 of your opponent's Benched Pokémon. Shuffle the chosen Benched Pokémon and all attached cards into its owner's deck.",
      "Attack 2: This attack does 90 damage. Your opponent's Active Pokémon is now Confused."
     ]
    }
@@ -5102,7 +5317,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -5118,21 +5333,31 @@
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Boosted Evolution",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "evolveEarly",
+        "if": {
+         "thisIs": "active"
+        }
+       }
+      ]
+     }
+    ]
    },
-   "verdict": "partial",
-   "missing": [
-    "Active Pokémon can evolve during first turn or the turn it was played"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for ability Boosted Evolution"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Ability Boosted Evolution: This Pokémon can evolve during your first turn or the turn you play it as long as this Pokémon is in the Active Spot.",
      "Attack 1: This attack does 30 damage. This Pokémon also does 10 damage to itself."
     ]
    }
@@ -5179,12 +5404,35 @@
      "Tera"
     ]
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "evolve into any Eevee-evolution ex"
-   ],
-   "source": "llm"
+   "status": "verified",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "abilities": [
+     {
+      "name": "Rainbow DNA",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "evolvesAs",
+        "name": "Eevee",
+        "into": {
+         "ex": true
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Ability Rainbow DNA: This Pokémon can evolve into any Pokémon ex that evolves from Eevee if you play it from your hand onto this Pokémon."
+    ]
+   }
   },
   {
    "id": "svp-175",
@@ -5373,7 +5621,7 @@
      "Tera"
     ]
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -5394,26 +5642,25 @@
        {
         "op": "discardAllEnergy",
         "from": "this"
+       },
+       {
+        "op": "takePrize",
+        "n": 1
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "take a Prize card"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "text mentions Prize, render doesn't"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
      "Attack 1: This attack does 160 damage. Your opponent's Active Pokémon is now Confused.",
-     "Attack 2: Discard all Energy from this Pokémon."
+     "Attack 2: Discard all Energy from this Pokémon. Take 1 Prize card."
     ]
    }
   },
@@ -5963,7 +6210,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "abilities": [
      {
@@ -5971,7 +6218,8 @@
       "kind": "activated",
       "cond": {
        "thisMatches": {
-        "hasEnergy": "Lightning"
+        "hasEnergy": "Lightning",
+        "hasBasicEnergy": true
        }
       },
       "steps": [
@@ -5980,31 +6228,37 @@
         "as": "d",
         "from": {
          "attachedTo": "this",
-         "energy": "Lightning"
+         "energy": "Lightning",
+         "basic": true
         },
         "min": 1,
         "max": 1,
-        "label": "Buang 1 Energi Petir dari Pokémon ini"
+        "label": "Buang 1 Energi Petir Dasar"
        },
        {
-        "op": "move",
-        "cards": {
-         "var": "d"
+        "op": "if",
+        "cond": {
+         "varNotEmpty": "d"
         },
-        "to": "discard"
-       },
-       {
-        "op": "drawUntil",
-        "n": 6
+        "then": [
+         {
+          "op": "move",
+          "cards": {
+           "var": "d"
+          },
+          "to": "discard"
+         },
+         {
+          "op": "drawUntil",
+          "n": 6
+         }
+        ]
        }
       ]
      }
     ]
    },
-   "verdict": "partial",
-   "missing": [
-    "restrict attached-energy cost to Basic Energy"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -6012,7 +6266,7 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Ability Flashing Draw: Once during your turn, you may use this Ability. Only if this Pokémon has Lightning Energy attached. Choose 1 Lightning Energy attached to this Pokémon. Discard the chosen Lightning Energy. Draw cards until you have 6 cards in hand."
+     "Ability Flashing Draw: Once during your turn, you may use this Ability. Only if this Pokémon has Lightning Energy attached that has any Basic Energy attached. Choose 1 Basic Lightning Energy attached to this Pokémon. If there is at least 1 of the chosen Basic Lightning Energy: Discard the chosen Basic Lightning Energy. Draw cards until you have 6 cards in hand."
     ]
    }
   },
@@ -6142,7 +6396,7 @@
     "resistances": [],
     "retreat": 4
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -6158,22 +6412,34 @@
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Extra Helpings",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "damageDealt",
+        "amount": 30,
+        "aura": "own",
+        "on": {
+         "nameHas": "Hop's"
+        },
+        "noStack": true
+       }
+      ]
+     }
+    ]
    },
-   "verdict": "partial",
-   "missing": [
-    "damage boost for all your Hop's Pokémon (name filter, non-stacking)"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"30\" from the text is not in the render",
-     "no script for ability Extra Helpings"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Ability Extra Helpings: For each of your Pokémon that has \"Hop's\" in its name in play: that Pokémon's attacks do 30 more damage to your opponent's Active Pokémon (before applying Weakness and Resistance). The effect of this doesn't stack.",
      "Attack 1: This attack does 140 damage. This Pokémon also does 80 damage to itself."
     ]
    }
@@ -7756,7 +8022,7 @@
     ],
     "retreat": 3
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -7796,22 +8062,41 @@
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Power Saver",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "cantAttack",
+        "if": {
+         "not": {
+          "has": {
+           "pokemon": "myAll",
+           "filter": {
+            "nameHas": "Team Rocket's"
+           }
+          },
+          "gte": 4
+         }
+        }
+       }
+      ]
+     }
+    ]
    },
-   "verdict": "partial",
-   "missing": [
-    "can't attack unless 4 or more named Pokémon in play"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
     "l2": [
-     "\"4\" from the text is not in the render",
-     "no script for ability Power Saver"
+     "attack Erasure Ball could not run on the smoke board: Pokémon ini belum memenuhi syarat untuk menyerang"
     ],
     "l3": [],
     "rendered": [
+     "Ability Power Saver: This Pokémon can't attack as long as not (there are at least 4 Pokémon that has \"Team Rocket's\" in its name among your Pokémon).",
      "Attack 1: Choose up to 2 Energy attached to your Benched Pokémon. Discard the chosen Energy. This attack does 160 + 60 × the number of the chosen Energy damage."
     ]
    }
@@ -8160,7 +8445,7 @@
     ],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -8192,27 +8477,51 @@
        {
         "op": "mainDamage",
         "amount": 100
+       },
+       {
+        "op": "choose",
+        "as": "e",
+        "from": {
+         "attachedTo": "this",
+         "basic": true
+        },
+        "min": 1,
+        "max": 1,
+        "label": "Pilih 1 Energi Dasar untuk dipindahkan"
+       },
+       {
+        "op": "choose",
+        "as": "b",
+        "from": {
+         "pokemon": "myBench"
+        },
+        "min": 1,
+        "max": 1,
+        "label": "Pindahkan ke Pokémon Bangku mana?"
+       },
+       {
+        "op": "attach",
+        "cards": {
+         "var": "e"
+        },
+        "to": {
+         "var": "b"
+        }
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "filter attached energy to Basic Energy",
-    "move attached Energy between Pokémon"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "text mentions Bench, render doesn't"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
      "Attack 1: Choose up to 1 Basic Energy from your hand. Attach the chosen Basic Energy to this Pokémon.",
-     "Attack 2: This attack does 100 damage."
+     "Attack 2: This attack does 100 damage. Choose 1 Basic Energy attached to this Pokémon. Choose 1 of your Benched Pokémon. Attach the chosen Basic Energy to the chosen Benched Pokémon."
     ]
    }
   },
@@ -8265,7 +8574,7 @@
     ],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "abilities": [
      {
@@ -8275,10 +8584,6 @@
        "thisIs": "active"
       },
       "steps": [
-       {
-        "op": "confirm",
-        "label": "Lawan mengocok tangan ke dek lalu menarik 3 kartu?"
-       },
        {
         "op": "shuffleHandIntoDeck",
         "who": "opp"
@@ -8296,16 +8601,32 @@
       "steps": [
        {
         "op": "mainDamage",
-        "amount": 90
+        "amount": {
+         "plus": [
+          90,
+          {
+           "ifThen": {
+            "compare": [
+             {
+              "handSize": "self"
+             },
+             {
+              "handSize": "opp"
+             }
+            ],
+            "is": "same"
+           },
+           "then": 90,
+           "else": 0
+          }
+         ]
+        }
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "compare hand size with opponent's"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
@@ -8313,8 +8634,8 @@
     "l2": [],
     "l3": [],
     "rendered": [
-     "Ability Distorted Future: Once during your turn, you may use this Ability. Only if this Pokémon is in the Active Spot. You may do the following. Your opponent shuffles their hand into their deck. Your opponent draws 3 cards.",
-     "Attack 1: This attack does 90 damage."
+     "Ability Distorted Future: Once during your turn, you may use this Ability. Only if this Pokémon is in the Active Spot. Your opponent shuffles their hand into their deck. Your opponent draws 3 cards.",
+     "Attack 1: This attack does 90 + 90 if the number of cards in your hand is the same as the number of cards in your opponent's hand, otherwise 0 damage."
     ]
    }
   },
@@ -8368,9 +8689,57 @@
     ],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "select",
+        "as": "bench",
+        "from": {
+         "pokemon": "myBench"
+        }
+       },
+       {
+        "op": "forEach",
+        "in": {
+         "var": "bench"
+        },
+        "as": "t",
+        "do": [
+         {
+          "op": "choose",
+          "as": "e",
+          "from": {
+           "evolutionOf": {
+            "var": "t"
+           },
+           "zone": "deck"
+          },
+          "min": 0,
+          "max": 1,
+          "label": "Pilih kartu Evolusi untuk Pokémon ini",
+          "about": {
+           "var": "t"
+          }
+         },
+         {
+          "op": "evolve",
+          "target": {
+           "var": "t"
+          },
+          "card": {
+           "var": "e"
+          }
+         }
+        ]
+       },
+       {
+        "op": "shuffleDeck"
+       }
+      ]
+     },
      "1": {
       "steps": [
        {
@@ -8396,19 +8765,15 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "evolve benched Pokémon from deck"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Cellular Ascension"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Attack 1: Take every one of your Benched Pokémon. For each of your Benched Pokémon: Choose up to 1 a card that evolves from that Pokémon from your deck. Put the chosen card that evolves from it onto that Pokémon to evolve it. Shuffle your deck.",
      "Attack 2: This attack does 40 + 40 × the number of Evolution Pokémon among your Pokémon damage."
     ]
    }
@@ -8745,7 +9110,7 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
      "0": {
@@ -8757,26 +9122,22 @@
        {
         "op": "condition",
         "target": "oppActive",
-        "condition": "Poisoned"
+        "condition": "Poisoned",
+        "counters": 8
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "change number of Poison damage counters during Pokémon Checkup"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"8\" from the text is not in the render"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 100 damage. Your opponent's Active Pokémon is now Poisoned."
+     "Attack 1: This attack does 100 damage. Your opponent's Active Pokémon is now Poisoned. Put 8 damage counters on it for that Special Condition instead of the usual number."
     ]
    }
   },
@@ -8829,9 +9190,38 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "verified",
    "script": {
     "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "choose",
+        "as": "p",
+        "from": {
+         "zone": "deckTop",
+         "filter": {
+          "category": "Pokemon"
+         },
+         "who": "opp",
+         "count": 10
+        },
+        "min": 0,
+        "max": 1,
+        "label": "Pilih Pokémon yang serangannya mau dipakai"
+       },
+       {
+        "op": "shuffleDeck",
+        "who": "opp"
+       },
+       {
+        "op": "useAttackOf",
+        "from": {
+         "var": "p"
+        }
+       }
+      ]
+     },
      "1": {
       "steps": [
        {
@@ -8847,20 +9237,15 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "reveal top cards of opponent's deck and use an attack found there as this attack"
-   ],
-   "note": "Attack 0 Haughty Order is not scripted.",
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Haughty Order"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Attack 1: Choose up to 1 Pokémon from the top 10 cards of your opponent's deck. Shuffle your opponent's deck. Choose 1 of the chosen Pokémon's attacks and use it as this attack.",
      "Attack 2: This attack does 140 damage. Your opponent's Active Pokémon is now Confused."
     ]
    }
