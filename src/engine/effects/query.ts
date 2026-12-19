@@ -33,17 +33,19 @@ export function matchData(c: CardData, f: Filter): boolean {
   if (f.attackName !== undefined && !(isPokemon(c) && c.attacks.some((a) => a.name === f.attackName))) return false;
   if (f.resistance && !(isPokemon(c) && c.resistances.some((r) => r.type === f.resistance))) return false;
   if (f.aceSpec !== undefined && (c.category === "Trainer" && c.aceSpec) !== f.aceSpec) return false;
-  if (f.stage || f.type || f.maxHp !== undefined || f.ruleBox !== undefined || f.ex !== undefined || f.mega !== undefined) {
+  if (f.stage || f.type || f.maxHp !== undefined || f.retreat !== undefined || f.ruleBox !== undefined || f.ex !== undefined || f.mega !== undefined) {
     if (!isPokemon(c)) return false;
     if (f.stage === "Evolution" ? c.stage === "Basic" : f.stage && c.stage !== f.stage) return false;
     if (f.type && !c.types.includes(f.type)) return false;
     if (f.maxHp !== undefined && c.hp > f.maxHp) return false;
+    if (f.retreat !== undefined && c.retreat !== f.retreat) return false;
     const ex = c.suffix === "ex";
     if (f.ruleBox !== undefined && (ex || c.mega) !== f.ruleBox) return false;
     if (f.ex !== undefined && ex !== f.ex) return false;
     if (f.mega !== undefined && c.mega !== f.mega) return false;
   }
   if (f.trainerType && (c.category !== "Trainer" || c.trainerType !== f.trainerType)) return false;
+  if (f.basicEnergy === false && isEnergy(c) && c.energyType === "Basic") return false;
   if (f.basicEnergy) {
     if (!isEnergy(c) || c.energyType !== "Basic") return false;
     if (typeof f.basicEnergy === "string" && !energyProvides(c).includes(f.basicEnergy)) return false;
@@ -67,17 +69,20 @@ export function unitsOf(s: GameState, mon: InPlay, uid: string): EnergyType[][] 
   return own ? own.units : [provides(s, uid)];
 }
 
-let readingTypes = false;
+/** Pokémon whose types are being worked out right now. */
+const readingTypes = new Set<string>();
 /** The Pokémon's types: printed, unless an Ability says otherwise ("it is {G} and {R} type"). */
 export function typesOf(s: GameState, mon: InPlay): EnergyType[] {
   const printed = topCard(s, mon).types;
-  // Working out whether that Ability is on can itself ask for types: those see the printed ones.
-  if (readingTypes || !rawAbilityMods(s, mon).some((x) => x.m.mod === "types")) return printed;
-  readingTypes = true;
+  // Working out whether that Ability is on can itself ask for this Pokémon's types: that sees the printed ones.
+  if (readingTypes.has(mon.id) || !rawAbilityMods(s, mon).some((x) => x.m.mod === "types")) return printed;
+  readingTypes.add(mon.id);
   try {
-    return modsOf(s, mon, "types")[0]?.types ?? printed;
+    const m = modsOf(s, mon, "types")[0];
+    if (!m?.plusBench) return m?.types ?? printed;
+    return [...new Set([...printed, ...m.types, ...s.players[ownerOfMon(s, mon)].bench.flatMap((b) => typesOf(s, b))])];
   } finally {
-    readingTypes = false;
+    readingTypes.delete(mon.id);
   }
 }
 
@@ -240,10 +245,11 @@ export function attachedProvides(s: GameState, mon: InPlay, uids: string[] = mon
 }
 
 /** An attack's cost after effects that change it ("cost {C} less", "cost {C} more", "1 Energy less of any type"). */
-function adjustCost(s: GameState, mon: InPlay, cost: EnergyType[]): EnergyType[] {
+function adjustCost(s: GameState, mon: InPlay, cost: EnergyType[], attack: string): EnergyType[] {
   let delta = 0;
   let free = 0;
   for (const m of modsOf(s, mon, "attackCost")) {
+    if (m.attack && m.attack !== attack) continue;
     if (m.any) free -= m.amount;
     else delta += m.amount;
   }
@@ -308,7 +314,7 @@ export function attacksOf(s: GameState, mon: InPlay): AttackOption[] {
       });
     }
   }
-  return [...own, ...granted, ...borrowed].map((a) => ({ ...a, data: { ...a.data, cost: adjustCost(s, mon, a.data.cost) } }));
+  return [...own, ...granted, ...borrowed].map((a) => ({ ...a, data: { ...a.data, cost: adjustCost(s, mon, a.data.cost, a.data.name) } }));
 }
 
 /** "Not Knocked Out, remaining HP becomes 10" (full HP only, or on a coin flip), and whether the Tool that did it is discarded. */
@@ -550,6 +556,8 @@ export function playLockReason(s: GameState, p: PlayerId, uid: string, evolving 
 export function energyBlockedReason(s: GameState, uid: string, mon: InPlay): string | null {
   const only = scriptOf(s.cards[uid].key)?.energy?.attachTo;
   if (only && !matchMon(s, mon, only)) return "Energi ini tidak bisa dipasang pada Pokémon itu";
+  const locked = playLockReason(s, s.cards[uid].owner, uid);
+  if (locked) return locked;
   if (s.effects.some((e) => e.kind === "energyLock" && e.mon === mon.id && e.turn === s.turn)) return "Energi tidak bisa dipasang dari tangan pada Pokémon ini giliran ini";
   return null;
 }
@@ -615,12 +623,25 @@ export function attackerBonus(s: GameState, p: PlayerId, attacker: InPlay, defen
   for (const e of s.effects) {
     if (e.kind === "damageBoost" && e.player === p && e.turn === s.turn && (!e.vsEx || isEx) && (!e.from || matchMon(s, attacker, e.from))
       && (!e.vs || matchMon(s, defender, e.vs)) && (!e.mon || e.mon === attacker.id) && (!e.attack || e.attack === attack)) {
-      out.push({ k: "plus", n: e.amount, card: e.source ?? "" });
+      out.push({ k: e.amount < 0 ? "minus" : "plus", n: Math.abs(e.amount), card: e.source ?? "" });
     }
     if (e.kind === "weaken" && e.mon === attacker.id && e.turn === s.turn) out.push({ k: "minus", n: e.amount, card: e.source ?? "" });
   }
   return out;
 }
+
+/** Extra damage this Pokémon's attacks do to the opponent's Benched Pokémon. */
+export const benchBonus = (s: GameState, attacker: InPlay): DamagePart[] => sourcedMods(s, attacker, "benchDamageDealt")
+  .map(({ m, card, ability }) => ({ k: "plus", n: m.amount, card, ...(ability ? { ability } : {}) }));
+
+/** Do this Pokémon's attacks ignore effects on the opponent's Active Pokémon, and its Resistance? */
+export const piercing = (s: GameState, attacker: InPlay) => {
+  const mods = modsOf(s, attacker, "pierce");
+  return { effects: mods.length > 0, resistance: mods.some((m) => m.resistance) };
+};
+
+/** How many times the damage an effect heals from this Pokémon (Legendary Trench: 2). */
+export const healTimes = (s: GameState, mon: InPlay) => modsOf(s, mon, "healMore").reduce((n, m) => n * m.times, 1);
 
 /** Damage reduction on the defending Pokémon (after W/R). */
 export function defenderReduction(s: GameState, defender: InPlay, attacker?: InPlay): { k: "minus"; n: number; card: string; ability?: string; discard?: boolean; atLeast?: number }[] {
@@ -677,6 +698,8 @@ export interface Env {
   frame?: Frame;
   /** Previewing an attack before it's used (no frame yet): which one. */
   attackIndex?: number;
+  /** Previewing: the Pokémon its `select` steps will name ("me", "the opponent's Active"), already known. */
+  known?: Record<string, InPlay>;
   /** The Trainer card being played (excluded from hand counts). */
   source?: string;
   ctx?: Ctx;
@@ -839,13 +862,20 @@ export const hangsOnChoice = (c: Cond) => /"(varNotEmpty|varMatches|isActive|hea
  */
 export function peekAmount(env: Env, a: Amount): { n: number; more: boolean } | null {
   if (typeof a === "number") return { n: a, more: false };
-  if ("count" in a || "num" in a || "counters" in a || "flipsUntilTails" in a || "heads" in a || "dealt" in a) return null;
+  if ("counters" in a) {
+    const m = env.known?.[a.counters];
+    return m ? { n: m.damage / 10, more: false } : null;
+  }
+  if ("count" in a || "num" in a || "flipsUntilTails" in a || "heads" in a || "dealt" in a) return null;
   if ("plus" in a) {
     const parts = a.plus.map((x) => peekAmount(env, x));
     if (parts.every((x) => !x)) return null;
     return { n: parts.reduce((t, x) => t + (x?.n ?? 0), 0), more: parts.some((x) => !x || x.more) };
   }
-  if ("minus" in a) return null;
+  if ("minus" in a) {
+    const [x, y] = a.minus.map((v) => peekAmount(env, v));
+    return x && y && !x.more && !y.more ? { n: Math.max(0, x.n - y.n), more: false } : null;
+  }
   if ("times" in a || "min" in a) {
     const parts = ("times" in a ? a.times : a.min).map((x) => peekAmount(env, x));
     if (parts.some((x) => !x || x.more)) return null;

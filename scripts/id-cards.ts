@@ -235,13 +235,25 @@ async function crawl(codes: string[]) {
 
 export const NAMES_FILE = path.join(ID_DIR, "names.json");
 
+/** Printings whose source has a mistake, by product and number: what to correct when they're read. */
+const ID_FIXES: Record<string, (c: IdCard) => Partial<IdCard>> = {
+  // TCGdex has these Psychic cards of SV8s with an older Water card's type, Weakness and HP, and Smoochum's attack as an Ability.
+  "SV8s 071/182": () => ({ hp: 60, types: ["Psychic"], weakness: [{ type: "Metal", value: "×2" }] }),
+  "SV8s 072/182": () => ({ types: ["Psychic"], weakness: [{ type: "Metal", value: "×2" }] }),
+  "SV8s 073/182": (c) => ({ skills: c.skills.map((s) => ({ ...s, ability: false })) }),
+  // The owner without its <brackets>.
+  "MA4 174/123": () => ({ name: "Clefairy <Lillie> ex" }),
+};
+
 export async function loadIdProducts(): Promise<IdProductFile[]> {
   const files = (await readdir(ID_DIR)).filter((f) => f.endsWith(".json") && f !== "names.json");
-  return Promise.all(files.map(async (f) => JSON.parse(await readFile(path.join(ID_DIR, f), "utf8")) as IdProductFile));
+  const products = await Promise.all(files.map(async (f) => JSON.parse(await readFile(path.join(ID_DIR, f), "utf8")) as IdProductFile));
+  for (const f of products) for (const c of f.cards) Object.assign(c, ID_FIXES[`${f.code} ${c.collector}`]?.(c));
+  return products;
 }
 export async function loadPool(): Promise<SetFile[]> {
   const dir = path.join(ROOT, "cards");
-  const files = (await readdir(dir)).filter((f) => f.endsWith(".json"));
+  const files = (await readdir(dir)).filter((f) => f.endsWith(".json") && !["tags.json", "text.json"].includes(f));
   return Promise.all(files.map(async (f) => JSON.parse(await readFile(path.join(dir, f), "utf8")) as SetFile));
 }
 export const loadNames = async (): Promise<Record<string, string>> =>

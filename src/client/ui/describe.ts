@@ -64,7 +64,7 @@ export function actionLabel(a: Action, v: PlayerView): string {
       const ab = m ? monData(v, m).abilities[a.ability] : undefined;
       return `Kemampuan ${ab ? nameOf(ab) : "?"} (${monName(v, a.pokemon)})`;
     }
-    case "useHandAbility": return `Kemampuan dari tangan: taruh ${cardName(v, a.card)} di Bench`;
+    case "useHandAbility": return a.discards ? `Kemampuan dari tangan: buang ${cardName(v, a.card)} ke Trash` : `Kemampuan dari tangan: taruh ${cardName(v, a.card)} di Bench`;
     case "retreat": return `Mundur, ganti dengan ${me.bench[a.benchIndex] ? monName(v, me.bench[a.benchIndex].id) : "?"}`;
     case "attack": {
       const atk = me.active ? monAttacks(v, me.active)[a.index] : null;
@@ -143,6 +143,7 @@ export function eventText(e: GameEvent, v: ViewCtx): string | null {
       if (e.reveal) return `${who(v, e.player)} menunjukkan ${e.cards.length} kartu dari Deck lalu mengambilnya ke tangan${shown}`;
       return `${who(v, e.player)}: ${e.cards.length} kartu ${ZONE[e.from] ?? e.from} → ${ZONE[e.to] ?? e.to}${shown}`;
     }
+    case "reveal": return `${who(v, e.player)} menunjukkan ${e.cards.length} kartu dari tangan (${e.keys.map((k) => card(k).nameId).join(", ")})`;
     case "switch": return `${who(v, e.player)} menukar ${monName(v, e.from)} ↔ ${monName(v, e.to)}`;
     case "nothingFound": return `${who(v, e.player)}: ${nothingText(v, e)}`;
     case "heal": return `${monName(v, e.target)} pulih ${e.amount} HP`;

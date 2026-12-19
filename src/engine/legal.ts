@@ -12,7 +12,7 @@ import { card, isBasicPokemon, isEnergy } from "./catalog";
 import { canAttack, prizeSlots } from "./combat";
 import { cardOf, inPlay, topCard } from "./core";
 import { attachedProvides, attacksOf, benchLimit, cantRetreatReason, energyBlockedReason, playLockReason, retreatCost } from "./effects/query";
-import { canEvolve, handAbilityBlocked, toolBlocked, trainerBlocked, abilityUseBlocked, quickPicks, stadiumUseBlocked } from "./turn";
+import { canEvolve, handAbilityBlocked, handAbilityDef, toolBlocked, trainerBlocked, abilityUseBlocked, quickPicks, stadiumUseBlocked } from "./turn";
 import type { Action, GameState, PlayerId, Prompt, PromptChoice } from "./types";
 
 /**
@@ -134,7 +134,7 @@ export function legalActions(s: GameState, p: PlayerId): Action[] {
   }
   for (const uid of pl.hand) {
     const c = cardOf(s, uid);
-    if (c.category === "Pokemon") c.abilities.forEach((_, i) => { if (!handAbilityBlocked(s, p, uid, i)) out.push({ type: "useHandAbility", card: uid, ability: i }); });
+    if (c.category === "Pokemon") c.abilities.forEach((_, i) => { if (!handAbilityBlocked(s, p, uid, i)) out.push({ type: "useHandAbility", card: uid, ability: i, ...(handAbilityDef(c, i)?.discard ? { discards: true as const } : {}) }); });
   }
   for (const m of field) {
     topCard(s, m).abilities.forEach((_, i) => {

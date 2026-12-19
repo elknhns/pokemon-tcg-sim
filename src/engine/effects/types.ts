@@ -18,11 +18,13 @@ export interface Filter {
   /** Pokémon type. */
   type?: EnergyType;
   maxHp?: number;
+  /** Printed Retreat Cost of exactly this much. */
+  retreat?: number;
   ruleBox?: boolean;
   ex?: boolean;
   mega?: boolean;
   trainerType?: "Item" | "Supporter" | "Tool" | "Stadium";
-  /** Basic Energy card, optionally of a type. */
+  /** Basic Energy card, optionally of a type. false: not a Basic Energy card (with category "Energy": a Special Energy card). */
   basicEnergy?: boolean | EnergyType;
   /** Any of these sub-filters matches. */
   anyOf?: Filter[];
@@ -262,6 +264,10 @@ export type Step =
    */
   /** `shuffled`: in random order (to deckBottom: "shuffle the other cards and put them on the bottom of your deck"). */
   | { op: "move"; cards: { var: string } | CardSource; to: Destination; who?: Who; reveal?: boolean; shuffled?: boolean }
+  /** Show these cards from the hand to both players; they stay there. */
+  | { op: "reveal"; cards: { var: string } }
+  /** "Put this [Trainer card] into your hand instead of the discard pile." */
+  | { op: "returnThis" }
   | { op: "draw"; n: Amount; who?: Who }
   | { op: "drawUntil"; n: Amount; who?: Who }
   | { op: "shuffleDeck"; who?: Who }
@@ -343,7 +349,8 @@ export type Step =
 /** Effects that last for a while, stored in GameState.effects. */
 export type TimedEffect =
   | {
-      kind: "damageBoost"; amount: number; vsEx?: boolean; duration: "thisTurn" | "myNextTurn"; /** Only attacks by your Pokémon matching this. */ from?: Filter;
+      /** Negative = less damage. An amount is worked out once, when the effect starts. */
+      kind: "damageBoost"; amount: Amount; vsEx?: boolean; duration: "thisTurn" | "myNextTurn"; /** Only attacks by your Pokémon matching this. */ from?: Filter;
       /** Only attacks used by this Pokémon (and only `attack`, by name). */
       self?: true; attack?: string; /** Only against an Active Pokémon matching this. */ vs?: Filter;
     }
@@ -461,17 +468,23 @@ export type ModifierKind =
   /** "If any damage is done to this Pokémon by attacks, flip a coin. If heads, prevent that damage." */
   | { mod: "flipPrevent" }
   /** Damage from this Pokémon's attacks isn't affected by any effects on the opponent's Active Pokémon. */
-  | { mod: "pierce" }
+  | { mod: "pierce"; /** Nor by Resistance. */ resistance?: true }
+  /** Its attacks do N more damage to the opponent's Benched Pokémon. */
+  | { mod: "benchDamageDealt"; amount: number }
+  /** Healing it heals `times` as much damage. */
+  | { mod: "healMore"; times: number }
+  /** When it's Knocked Out, however it happened, the opponent takes no Prize cards for it. */
+  | { mod: "noPrizes" }
   /** Attacks used by it cost N {C} more (or less, negative). `any`: 1 Energy less, of any type. */
-  | { mod: "attackCost"; amount: number; any?: true }
+  | { mod: "attackCost"; amount: number; any?: true; /** Only the attack with this English name. */ attack?: string }
   /** It can't attack (with `if`: "can't attack unless you have …" = if not …). */
   | { mod: "cantAttack" }
   /** "This Pokémon can evolve during your first turn or the turn you play it." */
   | { mod: "evolveEarly" }
   /** It can evolve into cards matching `into` that evolve from `name` ("any Pokémon ex that evolves from Eevee"). */
   | { mod: "evolvesAs"; name: string; into: Filter }
-  /** It is these types ("it is {G} and {R} type"). */
-  | { mod: "types"; types: EnergyType[] }
+  /** It is these types ("it is {G} and {R} type"). `plusBench`: its printed types, these, and those of its owner's Benched Pokémon. */
+  | { mod: "types"; types: EnergyType[]; plusBench?: true }
   /** "If you go first, this Pokémon can use attacks during your first turn." */
   | { mod: "firstTurnAttack" }
   /** "… may use an attack it has twice." */
@@ -543,9 +556,11 @@ export interface AbilityDef {
    * "activated": player uses it; "onBench": offered when played from hand to Bench; "passive": modifiers only;
    * "trigger": runs by itself when `on` happens (asks first when `optional`: "you may").
    * "fromHand": used while this card is in your hand ("if this Pokémon is in your hand, … put this Pokémon onto your Bench"):
-   * the card goes onto your Bench, then `steps` run for it. Once per turn per card; `cond` must hold.
+   * the card goes onto your Bench (with `discard`, to the discard pile), then `steps` run for it. Once per turn per card; `cond` must hold.
    */
   kind: "activated" | "onBench" | "passive" | "trigger" | "fromHand";
+  /** fromHand: "discard this card" instead of putting it onto the Bench. */
+  discard?: true;
   /** trigger: when it fires. */
   on?: TriggerEvent;
   /** trigger: "you may use this Ability" — the owner is asked first. */

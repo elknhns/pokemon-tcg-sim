@@ -113,3 +113,24 @@ describe("same name and numbers, different cards", () => {
     expect(idMatcher(pool, {}, [pika, wattrel])(pika)).toEqual({ fid: "pikachu-shock" });
   });
 });
+
+describe("cards not out in English yet", () => {
+  const stand = { ...mon("asia-card", "Single Strike Urshifu", 150, [[["Fighting"], "120+"]]), id: "asia-m7-044" } as PoolRecord;
+  const printed = idMon("Urshifu <Serangan Tunggal>", 150, [[["Fighting"], "120+"]]);
+
+  it("a form in <brackets> is not an owner", () => {
+    expect(enPokemonName("Urshifu <Serangan Tunggal>")).toBe("Single Strike Urshifu");
+    expect(enPokemonName("Urshifu <Serangan Beruntun>")).toBe("Rapid Strike Urshifu");
+  });
+
+  it("match the stand-in, until the official card is there", () => {
+    expect(idMatcher([stand], {})(printed).fid).toBe("asia-card");
+    const real = mon("real-card", "Single Strike Urshifu", 150, [[["Fighting"], "120+"]]);
+    expect(idMatcher([stand, real], {})(printed).fid).toBe("real-card");
+  });
+
+  it("an empty row among the attacks is ignored", () => {
+    const row = { name: "", ability: false, cost: [], damage: "", effect: " " };
+    expect(idMatcher([stand], {})({ ...printed, skills: [...printed.skills, row] }).fid).toBe("asia-card");
+  });
+});

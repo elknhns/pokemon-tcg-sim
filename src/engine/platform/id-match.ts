@@ -11,7 +11,7 @@
  */
 
 import type { CardData, EnergyType, PokemonData } from "@/data/card-data";
-import { statusOf, type PoolRecord } from "./pool";
+import { ASIA_ID, statusOf, type PoolRecord } from "./pool";
 
 export interface IdSkill { name: string; ability: boolean; cost: EnergyType[]; damage: string; effect: string }
 /** One Indonesian printing, as scripts/id-cards.ts stores it in cards/id/<product>.json. */
@@ -47,6 +47,7 @@ export function skillsOf(c: IdCard): IdSkill[] {
     const ability = s.ability || raw.startsWith("[Ability]");
     const name = raw.replace(/^\[Ability\]\s*/, "");
     if (!ability && !s.cost.length && !s.damage && RULE_BOXES.has(name)) return [];
+    if (!name && !s.cost.length && !s.damage && !s.effect.trim()) return []; // an empty row on the site
     return [{ ...s, name, ability }];
   });
 }
@@ -60,11 +61,14 @@ const costKey = (cost: EnergyType[]) => [...cost].sort().join(",");
 /** Trainer names that differ in Indonesian (the rest — N, Lillie, Steven, Hop, Marnie — don't). */
 const OWNER: Record<string, string> = { Mistika: "Iono", "Tim Roket": "Team Rocket", Dafin: "Larry", Arvin: "Arven" };
 
+/** Forms written the same way as an owner: "Urshifu <Serangan Tunggal>" is "Single Strike Urshifu". */
+const FORM: Record<string, string> = { "Serangan Tunggal": "Single Strike", "Serangan Beruntun": "Rapid Strike" };
+
 /** "Cramorant <Hop>" → "Hop's Cramorant"; "Bellibolt <Mistika> ex" → "Iono's Bellibolt ex". */
 export function enPokemonName(idName: string): string {
   const owner = idName.match(/^(.*?)\s*<([^>]+)>\s*(.*)$/);
-  const who = owner && (OWNER[owner[2]] ?? owner[2]);
-  const base = owner ? `${who}'s ${owner[1]}${owner[3] ? ` ${owner[3]}` : ""}` : idName;
+  const who = owner && (FORM[owner[2]] ?? `${OWNER[owner[2]] ?? owner[2]}'s`);
+  const base = owner ? `${who} ${owner[1]}${owner[3] ? ` ${owner[3]}` : ""}` : idName;
   return base.replace(/\s+/g, " ").trim();
 }
 const nameKey = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
@@ -86,6 +90,12 @@ export function sameCardKey(d: CardData): string {
 }
 
 const TRAINER_TYPE: Record<string, string> = { Item: "Item", Supporter: "Supporter", Stadium: "Stadium", "Pokémon Tool": "Tool" };
+
+/** The official English cards among these; a stand-in (scripts/asia.ts) only when there's none. */
+const official = (rs: PoolRecord[]) => {
+  const real = rs.filter((r) => !r.id.startsWith(ASIA_ID));
+  return real.length ? real : rs;
+};
 
 export interface IdMatch { fid?: string; why?: string }
 
@@ -140,8 +150,7 @@ export function idMatcher(records: Iterable<PoolRecord>, names: Record<string, s
     const attacks = skills.filter((s) => !s.ability);
     const cands = pokemon.get(pokemonMechanics(c.hp!, c.types, skills.length - attacks.length, attacks)) ?? [];
     const en = nameKey(enPokemonName(c.name));
-    const named = cands.filter((r) => nameKey(r.data.nameEn) === en);
-    return named;
+    return official(cands.filter((r) => nameKey(r.data.nameEn) === en));
   };
   for (const c of printings ?? []) {
     if (c.hp === undefined) continue;
@@ -172,7 +181,7 @@ export function idMatcher(records: Iterable<PoolRecord>, names: Record<string, s
       const attacks = skills.filter((s) => !s.ability);
       const cands = pokemon.get(pokemonMechanics(c.hp, c.types, skills.length - attacks.length, attacks)) ?? [];
       const en = nameKey(enPokemonName(c.name));
-      const named = cands.filter((r) => nameKey(r.data.nameEn) === en);
+      const named = official(cands.filter((r) => nameKey(r.data.nameEn) === en));
       // A translated form name ("Ogerpon Topeng Teal ex" = "Teal Mask Ogerpon ex") still names the species;
       // same mechanics under an unrelated name (Xatu vs Brambleghast) is a coincidence, not a match.
       const words = new Set(c.name.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length >= 4));
@@ -195,8 +204,8 @@ export function idMatcher(records: Iterable<PoolRecord>, names: Record<string, s
     if (!en) return { why: "no English name in cards/id/names.json" };
     const want = TRAINER_TYPE[c.kind];
     const energy = c.kind.startsWith("Energi") || (!c.kind && c.name.startsWith("Energi"));
-    const cands = (byName.get(nameKey(en)) ?? []).filter((r) =>
-      energy ? r.data.category === "Energy" : r.data.category === "Trainer" && (!want || r.data.trainerType === want));
+    const cands = official((byName.get(nameKey(en)) ?? []).filter((r) =>
+      energy ? r.data.category === "Energy" : r.data.category === "Trainer" && (!want || r.data.trainerType === want)));
     return cands.length ? { fid: best(cands) } : { why: `"${en}" (${c.kind}) not in the pool` };
   };
 }

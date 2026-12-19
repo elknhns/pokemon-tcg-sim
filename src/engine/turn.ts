@@ -3,6 +3,7 @@
  * RuleError (→ { ok:false }) before mutating anything.
  */
 
+import type { CardData } from "@/data/card-data";
 import { card, isBasicPokemon, isEnergy, isPokemon } from "./catalog";
 import { finishTurn } from "./combat";
 import {
@@ -294,16 +295,22 @@ function abilityBlocked(s: GameState, p: PlayerId, mon: InPlay, def: AbilityDef)
   return null;
 }
 
+/** The "from your hand" Ability at `index` of this card, if it is one. */
+export function handAbilityDef(c: CardData, index: number): AbilityDef | undefined {
+  const name = isPokemon(c) ? c.abilities[index]?.name : undefined;
+  return name === undefined ? undefined : scriptOf(c.key)?.abilities?.find((d) => d.name === name && d.kind === "fromHand");
+}
+
 /** Why the "from your hand" Ability at `index` of this hand card can't be used now, or null. */
 export function handAbilityBlocked(s: GameState, p: PlayerId, uid: string, index: number): string | null {
   const pl = s.players[p];
   if (!pl.hand.includes(uid)) return "Kartu itu tidak ada di tanganmu";
   const c = cardOf(s, uid);
   const data = isPokemon(c) ? c.abilities[index] : undefined;
-  const def = data && scriptOf(c.key)?.abilities?.find((d) => d.name === data.name);
-  if (!data || !def || def.kind !== "fromHand") return "Kemampuan itu tidak bisa dipakai dari tangan";
+  const def = handAbilityDef(c, index);
+  if (!data || !def) return "Kemampuan itu tidak bisa dipakai dari tangan";
   const name = data.nameId ?? data.name;
-  if (pl.bench.length >= benchLimit(s, p)) return "Bangku-mu sudah penuh";
+  if (!def.discard && pl.bench.length >= benchLimit(s, p)) return "Bangku-mu sudah penuh";
   if (s.flags.abilitiesUsed.includes(`${uid}:${def.name}`)) return `${name} sudah dipakai giliran ini`;
   if (def.cond && !evalCond({ s, self: p, thisId: null, source: uid }, def.cond)) return `${name} belum bisa dipakai sekarang`;
   return null;
@@ -314,10 +321,17 @@ export function playFromHandAbility(ctx: Ctx, p: PlayerId, uid: string, index: n
   const why = handAbilityBlocked(s, p, uid, index);
   assert(!why, why ?? "");
   const c = cardOf(s, uid);
-  const def = scriptOf(c.key)!.abilities!.find((d) => isPokemon(c) && d.name === c.abilities[index].name)!;
+  const def = handAbilityDef(c, index)!;
   const pl = s.players[p];
   s.flags.abilitiesUsed.push(`${uid}:${def.name}`);
   removeFromHand(pl, uid);
+  if (def.discard) {
+    pl.discard.push(uid);
+    ctx.ev.push({ t: "ability", player: p, pokemon: "", name: def.name, key: c.key });
+    ctx.ev.push({ t: "move", player: p, cards: [uid], keys: [c.key], from: "hand", to: "discard" });
+    if (def.steps?.length) pushFrame(ctx, { player: p, kind: "ability", source: uid, thisId: null, steps: def.steps });
+    return;
+  }
   const mon = newInPlay(s, uid);
   pl.bench.push(mon);
   ctx.ev.push({ t: "ability", player: p, pokemon: mon.id, name: def.name });

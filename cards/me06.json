@@ -137,9 +137,6 @@
     "resistances": [],
     "retreat": 1
    },
-   "source": "llm",
-   "verdict": "full",
-   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -178,6 +175,8 @@
      }
     }
    },
+   "source": "llm",
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
@@ -186,7 +185,8 @@
     "rendered": [
      "Attack 1: Choose up to (the smallest of 2 and the open spaces on your Bench) Surskit from your deck. Put the chosen Surskit onto your Bench. Shuffle your deck."
     ]
-   }
+   },
+   "status": "reviewed"
   },
   {
    "id": "me06-003",
@@ -1779,9 +1779,6 @@
     "retreat": 3,
     "evolveFrom": "Magmar"
    },
-   "source": "llm",
-   "verdict": "full",
-   "status": "verified",
    "script": {
     "abilities": [
      {
@@ -1920,6 +1917,8 @@
      }
     ]
    },
+   "source": "llm",
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
@@ -1928,7 +1927,8 @@
     "rendered": [
      "Ability Buddy Boost: Once during your turn, you may use this Ability. Only if there is at least 1 Electivire or Magmortar among your Pokémon and there is at least 1 Basic Fire Energy or Basic Lightning Energy from your hand. Choose up to 1 Basic Fire Energy from your hand. If there is at least 1 of the chosen Basic Fire Energy: Choose 1 Electivire or Magmortar among your Pokémon. Attach the chosen Basic Fire Energy to the chosen Electivire or Magmortar. Choose up to 1 Basic Lightning Energy from your hand. If there is at least 1 of the chosen Basic Lightning Energy: Choose 1 Electivire or Magmortar among your Pokémon. Attach the chosen Basic Lightning Energy to the chosen Electivire or Magmortar."
     ]
-   }
+   },
+   "status": "verified"
   },
   {
    "id": "me06-022",
@@ -4327,9 +4327,6 @@
     "resistances": [],
     "retreat": 1
    },
-   "source": "llm",
-   "verdict": "full",
-   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -4359,6 +4356,8 @@
      }
     }
    },
+   "source": "llm",
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
@@ -4367,7 +4366,8 @@
     "rendered": [
      "Attack 1: Choose up to 1 a card that evolves from this Pokémon from your deck. Put the chosen card that evolves from it onto this Pokémon to evolve it. Shuffle your deck."
     ]
-   }
+   },
+   "status": "reviewed"
   },
   {
    "id": "me06-050",
@@ -7077,7 +7077,6 @@
    },
    "source": "llm",
    "verdict": "full",
-   "status": "reviewed",
    "note": "TCGdex lists Bouncy-Bounce Charge as an Ability; Limitless and the Indonesian printing: a 0-cost attack.",
    "verify": {
     "l0": [],
@@ -7087,7 +7086,8 @@
     "rendered": [
      "Attack 1: If there is at least 1 of your Benched Pokémon: Choose up to 1 Energy from your deck. If there is at least 1 of the chosen Energy: Choose 1 of your Benched Pokémon. Attach the chosen Energy to the chosen Benched Pokémon. Shuffle your deck."
     ]
-   }
+   },
+   "status": "reviewed"
   },
   {
    "id": "me06-081",
@@ -7845,9 +7845,9 @@
   },
   {
    "id": "me06-089",
-   "fid": "aarune-f9de19",
+   "fid": "aarune-135f2e",
    "data": {
-    "key": "aarune-f9de19",
+    "key": "aarune-135f2e",
     "tcgdexId": "me06-089",
     "nameEn": "Aarune",
     "nameId": "Aarune",
@@ -7855,9 +7855,57 @@
     "category": "Trainer",
     "trainerType": "Supporter",
     "aceSpec": false,
-    "effect": ""
+    "effect": "Search your deck for up to 3 in any combination of Supporter and Stadium cards, reveal them, and put them into your hand. Then, shuffle your deck."
    },
-   "status": "missing"
+   "status": "reviewed",
+   "script": {
+    "trainer": {
+     "steps": [
+      {
+       "op": "choose",
+       "as": "f",
+       "from": {
+        "zone": "deck",
+        "filter": {
+         "anyOf": [
+          {
+           "trainerType": "Supporter"
+          },
+          {
+           "trainerType": "Stadium"
+          }
+         ]
+        }
+       },
+       "min": 0,
+       "max": 3,
+       "label": "Pilih hingga 3 kartu Supporter atau Stadion"
+      },
+      {
+       "op": "move",
+       "cards": {
+        "var": "f"
+       },
+       "to": "hand",
+       "reveal": true
+      },
+      {
+       "op": "shuffleDeck"
+      }
+     ]
+    }
+   },
+   "verdict": "full",
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Trainer: Choose up to 3 Supporter or Stadium from your deck. Put the chosen Supporter or Stadium into your hand (reveal them). Shuffle your deck."
+    ]
+   }
   },
   {
    "id": "me06-090",
@@ -7873,7 +7921,6 @@
     "aceSpec": false,
     "effect": "Search your deck for a Basic {R} Energy card and a Basic {L} Energy card, reveal them, and put them into your hand. Then, shuffle your deck."
    },
-   "status": "reviewed",
    "script": {
     "trainer": {
      "steps": [
@@ -7925,8 +7972,8 @@
      ]
     }
    },
-   "verdict": "full",
    "source": "llm",
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
@@ -7935,13 +7982,14 @@
     "rendered": [
      "Trainer: Choose up to 1 Basic Fire Energy from your deck. Choose up to 1 Basic Lightning Energy from your deck. Put the chosen Basic Fire Energy into your hand (reveal them). Put the chosen Basic Lightning Energy into your hand (reveal them). Shuffle your deck."
     ]
-   }
+   },
+   "status": "reviewed"
   },
   {
    "id": "me06-091",
-   "fid": "custom-vest-a035a2",
+   "fid": "custom-vest-223285",
    "data": {
-    "key": "custom-vest-a035a2",
+    "key": "custom-vest-223285",
     "tcgdexId": "me06-091",
     "nameEn": "Custom Vest",
     "nameId": "Custom Vest",
@@ -7949,15 +7997,42 @@
     "category": "Trainer",
     "trainerType": "Tool",
     "aceSpec": false,
-    "effect": ""
+    "effect": "If the Pokémon this card is attached to isn't a Mega Evolution Pokémon ex, it takes 60 less damage from attacks from your opponent's Mega Evolution Pokémon ex (after applying Weakness and Resistance)."
    },
-   "status": "missing"
+   "status": "reviewed",
+   "script": {
+    "tool": {
+     "holder": {
+      "mega": false
+     },
+     "modifiers": [
+      {
+       "mod": "damageTaken",
+       "amount": 60,
+       "from": {
+        "mega": true
+       }
+      }
+     ]
+    }
+   },
+   "verdict": "full",
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Tool: The Pokémon this card is attached to: this Pokémon takes 60 less damage from attacks from your opponent's Mega Evolution Pokémon (after applying Weakness and Resistance)."
+    ]
+   }
   },
   {
    "id": "me06-092",
-   "fid": "emcees-hype-f9de19",
+   "fid": "emcees-hype-244cee",
    "data": {
-    "key": "emcees-hype-f9de19",
+    "key": "emcees-hype-244cee",
     "tcgdexId": "me06-092",
     "nameEn": "Emcee's Hype",
     "nameId": "Emcee's Hype",
@@ -7965,15 +8040,15 @@
     "category": "Trainer",
     "trainerType": "Supporter",
     "aceSpec": false,
-    "effect": ""
+    "effect": "Draw 2 cards. If your opponent has 3 or fewer Prize cards remaining, draw 2 more cards."
    },
    "status": "missing"
   },
   {
    "id": "me06-093",
-   "fid": "grisham-f9de19",
+   "fid": "grisham-ba65ce",
    "data": {
-    "key": "grisham-f9de19",
+    "key": "grisham-ba65ce",
     "tcgdexId": "me06-093",
     "nameEn": "Grisham",
     "nameId": "Grisham",
@@ -7981,9 +8056,57 @@
     "category": "Trainer",
     "trainerType": "Supporter",
     "aceSpec": false,
-    "effect": ""
+    "effect": "Heal 50 damage from each Pokémon (both yours and your opponent's)."
    },
-   "status": "missing"
+   "status": "reviewed",
+   "script": {
+    "trainer": {
+     "cond": {
+      "has": {
+       "pokemon": "all",
+       "filter": {
+        "damaged": true
+       }
+      }
+     },
+     "steps": [
+      {
+       "op": "select",
+       "as": "all",
+       "from": {
+        "pokemon": "all"
+       }
+      },
+      {
+       "op": "forEach",
+       "in": {
+        "var": "all"
+       },
+       "as": "m",
+       "do": [
+        {
+         "op": "heal",
+         "target": {
+          "var": "m"
+         },
+         "amount": 50
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "verdict": "full",
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Trainer: You can play this card only if there is at least 1 Pokémon that has damage counters on it among Pokémon in play (yours or your opponent's). Take every one Pokémon in play (yours or your opponent's). For each of Pokémon in play (yours or your opponent's): Heal 50 damage from that Pokémon."
+    ]
+   }
   },
   {
    "id": "me06-094",
@@ -7999,7 +8122,6 @@
     "aceSpec": false,
     "effect": "Evolution Pokémon in play (both yours and your opponent's) have no Abilities."
    },
-   "status": "reviewed",
    "script": {
     "stadium": {
      "modifiers": [
@@ -8015,8 +8137,8 @@
      ]
     }
    },
-   "verdict": "full",
    "source": "llm",
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
@@ -8025,7 +8147,8 @@
     "rendered": [
      "Stadium: Each player's Evolution Pokémon in play have no Abilities."
     ]
-   }
+   },
+   "status": "reviewed"
   },
   {
    "id": "me06-095",
@@ -8045,9 +8168,9 @@
   },
   {
    "id": "me06-096",
-   "fid": "legendary-summit-c69ca2",
+   "fid": "legendary-summit-3bf301",
    "data": {
-    "key": "legendary-summit-c69ca2",
+    "key": "legendary-summit-3bf301",
     "tcgdexId": "me06-096",
     "nameEn": "Legendary Summit",
     "nameId": "Legendary Summit",
@@ -8055,15 +8178,41 @@
     "category": "Trainer",
     "trainerType": "Stadium",
     "aceSpec": false,
-    "effect": ""
+    "effect": "Whenever a {C} Pokémon (yours or your opponent's) is Knocked Out by damage from an attack from the opponent's Pokémon, that player takes 1 fewer Prize card."
    },
-   "status": "missing"
+   "status": "reviewed",
+   "script": {
+    "stadium": {
+     "modifiers": [
+      {
+       "to": {
+        "type": "Colorless"
+       },
+       "mod": {
+        "mod": "prizeDelta",
+        "amount": -1
+       }
+      }
+     ]
+    }
+   },
+   "verdict": "full",
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Stadium: Each Colorless Pokémon in play (both yours and your opponent's): if this Pokémon is Knocked Out by damage from an attack from your opponent's Pokémon, that player takes 1 fewer Prize card."
+    ]
+   }
   },
   {
    "id": "me06-097",
-   "fid": "legendary-summit-c69ca2",
+   "fid": "legendary-summit-3bf301",
    "data": {
-    "key": "legendary-summit-c69ca2",
+    "key": "legendary-summit-3bf301",
     "tcgdexId": "me06-097",
     "nameEn": "Legendary Summit",
     "nameId": "Legendary Summit",
@@ -8071,15 +8220,15 @@
     "category": "Trainer",
     "trainerType": "Stadium",
     "aceSpec": false,
-    "effect": ""
+    "effect": "Whenever a {C} Pokémon (yours or your opponent's) is Knocked Out by damage from an attack from the opponent's Pokémon, that player takes 1 fewer Prize card."
    },
    "status": "missing"
   },
   {
    "id": "me06-098",
-   "fid": "legendary-trench-c69ca2",
+   "fid": "legendary-trench-ef0ea8",
    "data": {
-    "key": "legendary-trench-c69ca2",
+    "key": "legendary-trench-ef0ea8",
     "tcgdexId": "me06-098",
     "nameEn": "Legendary Trench",
     "nameId": "Legendary Trench",
@@ -8087,15 +8236,38 @@
     "category": "Trainer",
     "trainerType": "Stadium",
     "aceSpec": false,
-    "effect": ""
+    "effect": "Whenever a Pokémon (yours or your opponent's) is healed, double the amount of damage healed."
    },
-   "status": "missing"
+   "status": "reviewed",
+   "script": {
+    "stadium": {
+     "modifiers": [
+      {
+       "mod": {
+        "mod": "healMore",
+        "times": 2
+       }
+      }
+     ]
+    }
+   },
+   "verdict": "full",
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Stadium: Whenever this Pokémon is healed, heal 2 times that amount of damage."
+    ]
+   }
   },
   {
    "id": "me06-099",
-   "fid": "legendary-trench-c69ca2",
+   "fid": "legendary-trench-ef0ea8",
    "data": {
-    "key": "legendary-trench-c69ca2",
+    "key": "legendary-trench-ef0ea8",
     "tcgdexId": "me06-099",
     "nameEn": "Legendary Trench",
     "nameId": "Legendary Trench",
@@ -8103,15 +8275,15 @@
     "category": "Trainer",
     "trainerType": "Stadium",
     "aceSpec": false,
-    "effect": ""
+    "effect": "Whenever a Pokémon (yours or your opponent's) is healed, double the amount of damage healed."
    },
    "status": "missing"
   },
   {
    "id": "me06-100",
-   "fid": "mega-rayquaza-cap-a035a2",
+   "fid": "mega-rayquaza-cap-7fa89f",
    "data": {
-    "key": "mega-rayquaza-cap-a035a2",
+    "key": "mega-rayquaza-cap-7fa89f",
     "tcgdexId": "me06-100",
     "nameEn": "Mega Rayquaza Cap",
     "nameId": "Mega Rayquaza Cap",
@@ -8119,9 +8291,88 @@
     "category": "Trainer",
     "trainerType": "Tool",
     "aceSpec": false,
-    "effect": ""
+    "effect": "The Pokémon this card is attached to can use the attack on this card. (You still need the necessary Energy to use this attack.)",
+    "attacks": [
+     {
+      "name": "Delta Gift",
+      "cost": [
+       "Colorless"
+      ],
+      "damage": "",
+      "effect": "For each of your Pokémon that has a Mega Rayquaza Cap attached, search your deck for a Basic Energy card and attach it to that Pokémon. Then, shuffle your deck."
+     }
+    ]
    },
-   "status": "missing"
+   "status": "reviewed",
+   "script": {
+    "tool": {
+     "attacks": {
+      "0": {
+       "steps": [
+        {
+         "op": "select",
+         "as": "ms",
+         "from": {
+          "pokemon": "myAll",
+          "filter": {
+           "hasTool": "Mega Rayquaza Cap"
+          }
+         }
+        },
+        {
+         "op": "forEach",
+         "in": {
+          "var": "ms"
+         },
+         "as": "m",
+         "do": [
+          {
+           "op": "choose",
+           "as": "e",
+           "from": {
+            "zone": "deck",
+            "filter": {
+             "basicEnergy": true
+            }
+           },
+           "min": 0,
+           "max": 1,
+           "label": "Pilih 1 Energi Dasar untuk Pokémon ini",
+           "about": {
+            "var": "m"
+           }
+          },
+          {
+           "op": "attach",
+           "cards": {
+            "var": "e"
+           },
+           "to": {
+            "var": "m"
+           }
+          }
+         ]
+        },
+        {
+         "op": "shuffleDeck"
+        }
+       ]
+      }
+     }
+    }
+   },
+   "verdict": "full",
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Tool: The Pokémon this card is attached to: can use the attack on this card. (You still need the necessary Energy to use this attack.)",
+     "Tool attack 1: Take every one Pokémon that has Mega Rayquaza Cap attached among your Pokémon. For each of Pokémon that has Mega Rayquaza Cap attached among your Pokémon: Choose up to 1 Basic Energy from your deck. Attach the chosen Basic Energy to that Pokémon. Shuffle your deck."
+    ]
+   }
   },
   {
    "id": "me06-101",
@@ -8137,7 +8388,6 @@
     "aceSpec": false,
     "effect": "Heal 30 damage from your Active Pokémon. For each Tasty Rice Ball card (not including this card) in your discard pile, heal 30 more damage."
    },
-   "status": "reviewed",
    "script": {
     "trainer": {
      "steps": [
@@ -8193,9 +8443,9 @@
      }
     }
    },
+   "source": "llm",
    "verdict": "full",
    "note": "The played card is already in the discard pile while it resolves, hence count − 1.",
-   "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
@@ -8204,13 +8454,14 @@
     "rendered": [
      "Trainer: You can play this card only if there is at least 1 Pokémon that has damage counters on it among your Active Pokémon. Take every one Tasty Rice Ball from your discard pile. Take every one of your Active Pokémon. Heal 30 + 30 × the number of Tasty Rice Ball from your discard pile minus 1 damage from your Active Pokémon."
     ]
-   }
+   },
+   "status": "reviewed"
   },
   {
    "id": "me06-102",
-   "fid": "tate-lizas-training-f9de19",
+   "fid": "tate-lizas-training-264bf5",
    "data": {
-    "key": "tate-lizas-training-f9de19",
+    "key": "tate-lizas-training-264bf5",
     "tcgdexId": "me06-102",
     "nameEn": "Tate & Liza's Training",
     "nameId": "Tate & Liza's Training",
@@ -8218,15 +8469,53 @@
     "category": "Trainer",
     "trainerType": "Supporter",
     "aceSpec": false,
-    "effect": ""
+    "effect": "Draw 2 cards. If you drew any cards in this way, and if a Stadium that has \"Legendary\" in its name is in play, put this Tate & Liza's Training into your hand instead of the discard pile."
    },
-   "status": "missing"
+   "status": "reviewed",
+   "script": {
+    "trainer": {
+     "cond": {
+      "deckCount": "self",
+      "gte": 1
+     },
+     "steps": [
+      {
+       "op": "draw",
+       "n": 2
+      },
+      {
+       "op": "if",
+       "cond": {
+        "stadiumIs": {
+         "nameHas": "Legendary"
+        }
+       },
+       "then": [
+        {
+         "op": "returnThis"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "verdict": "full",
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Trainer: You can play this card only if your deck has at least 1 card. Draw 2 cards. If a Stadium that has \"Legendary\" in its name is in play: Put this card into your hand instead of the discard pile."
+    ]
+   }
   },
   {
    "id": "me06-103",
-   "fid": "zinnias-trust-f9de19",
+   "fid": "zinnias-trust-c0416e",
    "data": {
-    "key": "zinnias-trust-f9de19",
+    "key": "zinnias-trust-c0416e",
     "tcgdexId": "me06-103",
     "nameEn": "Zinnia's Trust",
     "nameId": "Zinnia's Trust",
@@ -8234,9 +8523,70 @@
     "category": "Trainer",
     "trainerType": "Supporter",
     "aceSpec": false,
-    "effect": ""
+    "effect": "Switch your Active Pokémon with 1 of your Benched Pokémon. If you do, move an Energy from the Pokémon you moved to your Bench to the new Active Pokémon."
    },
-   "status": "missing"
+   "status": "reviewed",
+   "script": {
+    "trainer": {
+     "steps": [
+      {
+       "op": "select",
+       "as": "old",
+       "from": {
+        "pokemon": "myActive"
+       }
+      },
+      {
+       "op": "choose",
+       "as": "t",
+       "from": {
+        "pokemon": "myBench"
+       },
+       "min": 1,
+       "max": 1,
+       "label": "Tukar dengan Pokémon Bangku yang mana?"
+      },
+      {
+       "op": "switchActive",
+       "with": {
+        "var": "t"
+       }
+      },
+      {
+       "op": "choose",
+       "as": "e",
+       "from": {
+        "attachedTo": {
+         "var": "old"
+        }
+       },
+       "min": 1,
+       "max": 1,
+       "label": "Pilih 1 Energi untuk dipindahkan ke Pokémon Arena baru"
+      },
+      {
+       "op": "attach",
+       "cards": {
+        "var": "e"
+       },
+       "to": {
+        "var": "t"
+       }
+      }
+     ]
+    }
+   },
+   "verdict": "full",
+   "source": "llm",
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Trainer: Take every one of your Active Pokémon. Choose 1 of your Benched Pokémon. Switch your Active Pokémon with the chosen Benched Pokémon. Choose 1 Energy attached to your Active Pokémon. Attach the chosen Energy to the chosen Benched Pokémon."
+    ]
+   }
   },
   {
    "id": "me06-104",
@@ -9205,9 +9555,9 @@
   },
   {
    "id": "me06-125",
-   "fid": "aarune-f9de19",
+   "fid": "aarune-135f2e",
    "data": {
-    "key": "aarune-f9de19",
+    "key": "aarune-135f2e",
     "tcgdexId": "me06-125",
     "nameEn": "Aarune",
     "nameId": "Aarune",
@@ -9215,7 +9565,7 @@
     "category": "Trainer",
     "trainerType": "Supporter",
     "aceSpec": false,
-    "effect": ""
+    "effect": "Search your deck for up to 3 in any combination of Supporter and Stadium cards, reveal them, and put them into your hand. Then, shuffle your deck."
    },
    "status": "missing"
   },
@@ -9237,9 +9587,9 @@
   },
   {
    "id": "me06-127",
-   "fid": "custom-vest-a035a2",
+   "fid": "custom-vest-223285",
    "data": {
-    "key": "custom-vest-a035a2",
+    "key": "custom-vest-223285",
     "tcgdexId": "me06-127",
     "nameEn": "Custom Vest",
     "nameId": "Custom Vest",
@@ -9247,15 +9597,15 @@
     "category": "Trainer",
     "trainerType": "Tool",
     "aceSpec": false,
-    "effect": ""
+    "effect": "If the Pokémon this card is attached to isn't a Mega Evolution Pokémon ex, it takes 60 less damage from attacks from your opponent's Mega Evolution Pokémon ex (after applying Weakness and Resistance)."
    },
    "status": "missing"
   },
   {
    "id": "me06-128",
-   "fid": "emcees-hype-f9de19",
+   "fid": "emcees-hype-244cee",
    "data": {
-    "key": "emcees-hype-f9de19",
+    "key": "emcees-hype-244cee",
     "tcgdexId": "me06-128",
     "nameEn": "Emcee's Hype",
     "nameId": "Emcee's Hype",
@@ -9263,15 +9613,15 @@
     "category": "Trainer",
     "trainerType": "Supporter",
     "aceSpec": false,
-    "effect": ""
+    "effect": "Draw 2 cards. If your opponent has 3 or fewer Prize cards remaining, draw 2 more cards."
    },
    "status": "missing"
   },
   {
    "id": "me06-129",
-   "fid": "pokemon-catcher-5eb2fe",
+   "fid": "pokemon-catcher-21d30f",
    "data": {
-    "key": "pokemon-catcher-5eb2fe",
+    "key": "pokemon-catcher-21d30f",
     "tcgdexId": "me06-129",
     "nameEn": "Pokémon Catcher",
     "nameId": "Pokémon Catcher",
@@ -9279,15 +9629,15 @@
     "category": "Trainer",
     "trainerType": "Item",
     "aceSpec": false,
-    "effect": ""
+    "effect": "Flip a coin. If heads, switch in 1 of your opponent's Benched Pokémon to the Active Spot."
    },
    "status": "missing"
   },
   {
    "id": "me06-130",
-   "fid": "tate-lizas-training-f9de19",
+   "fid": "tate-lizas-training-264bf5",
    "data": {
-    "key": "tate-lizas-training-f9de19",
+    "key": "tate-lizas-training-264bf5",
     "tcgdexId": "me06-130",
     "nameEn": "Tate & Liza's Training",
     "nameId": "Tate & Liza's Training",
@@ -9295,15 +9645,15 @@
     "category": "Trainer",
     "trainerType": "Supporter",
     "aceSpec": false,
-    "effect": ""
+    "effect": "Draw 2 cards. If you drew any cards in this way, and if a Stadium that has \"Legendary\" in its name is in play, put this Tate & Liza's Training into your hand instead of the discard pile."
    },
    "status": "missing"
   },
   {
    "id": "me06-131",
-   "fid": "zinnias-trust-f9de19",
+   "fid": "zinnias-trust-c0416e",
    "data": {
-    "key": "zinnias-trust-f9de19",
+    "key": "zinnias-trust-c0416e",
     "tcgdexId": "me06-131",
     "nameEn": "Zinnia's Trust",
     "nameId": "Zinnia's Trust",
@@ -9311,37 +9661,37 @@
     "category": "Trainer",
     "trainerType": "Supporter",
     "aceSpec": false,
-    "effect": ""
+    "effect": "Switch your Active Pokémon with 1 of your Benched Pokémon. If you do, move an Energy from the Pokémon you moved to your Bench to the new Active Pokémon."
    },
    "status": "missing"
   },
   {
    "id": "me06-132",
-   "fid": "bubbly-water-energy-3a6e8a",
+   "fid": "bubbly-water-energy-064478",
    "data": {
-    "key": "bubbly-water-energy-3a6e8a",
+    "key": "bubbly-water-energy-064478",
     "tcgdexId": "me06-132",
     "nameEn": "Bubbly Water Energy",
     "nameId": "Bubbly Water Energy",
     "regulationMark": "J",
     "category": "Energy",
     "energyType": "Special",
-    "effect": ""
+    "effect": "As long as this card is attached to a Pokémon, it provides {W} Energy. The {W} Pokémon this card is attached to recovers from all Special Conditions and can't be affected by any Special Conditions."
    },
    "status": "missing"
   },
   {
    "id": "me06-134",
-   "fid": "nitro-fire-energy-3a6e8a",
+   "fid": "nitro-fire-energy-344b47",
    "data": {
-    "key": "nitro-fire-energy-3a6e8a",
+    "key": "nitro-fire-energy-344b47",
     "tcgdexId": "me06-134",
     "nameEn": "Nitro Fire Energy",
     "nameId": "Nitro Fire Energy",
     "regulationMark": "J",
     "category": "Energy",
     "energyType": "Special",
-    "effect": ""
+    "effect": "As long as this card is attached to a Pokémon, it provides {R} Energy. If this card is discarded by an effect of an attack used by the {R} Pokémon this card is attached to, put this card into your hand after attack damage and effects."
    },
    "status": "missing"
   },
@@ -9548,9 +9898,9 @@
   },
   {
    "id": "me06-139",
-   "fid": "aarune-f9de19",
+   "fid": "aarune-135f2e",
    "data": {
-    "key": "aarune-f9de19",
+    "key": "aarune-135f2e",
     "tcgdexId": "me06-139",
     "nameEn": "Aarune",
     "nameId": "Aarune",
@@ -9558,15 +9908,15 @@
     "category": "Trainer",
     "trainerType": "Supporter",
     "aceSpec": false,
-    "effect": ""
+    "effect": "Search your deck for up to 3 in any combination of Supporter and Stadium cards, reveal them, and put them into your hand. Then, shuffle your deck."
    },
    "status": "missing"
   },
   {
    "id": "me06-140",
-   "fid": "zinnias-trust-f9de19",
+   "fid": "zinnias-trust-c0416e",
    "data": {
-    "key": "zinnias-trust-f9de19",
+    "key": "zinnias-trust-c0416e",
     "tcgdexId": "me06-140",
     "nameEn": "Zinnia's Trust",
     "nameId": "Zinnia's Trust",
@@ -9574,7 +9924,7 @@
     "category": "Trainer",
     "trainerType": "Supporter",
     "aceSpec": false,
-    "effect": ""
+    "effect": "Switch your Active Pokémon with 1 of your Benched Pokémon. If you do, move an Energy from the Pokémon you moved to your Bench to the new Active Pokémon."
    },
    "status": "missing"
   },

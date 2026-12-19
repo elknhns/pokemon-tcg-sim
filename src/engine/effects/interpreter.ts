@@ -15,6 +15,7 @@ import {
   other, UNTIL_LEAVES, type ActiveEffect, type Frame, type GameState, type InPlay, type PlayerId, type Prompt, type PromptChoice, type SpecialCondition,
 } from "../types";
 import {
+  healTimes,
   attackIndexOf, attachedProvides, attackEffectsBlocked, benchLimit, evalAmount, evalCond, evolvesOnto, excludes, findAnywhere, hasMod, immuneTo, matchCard, matchData, matchMon, maxHp, monsIn, ownerOfMon, provides, rareCandyBasics, scriptOf, skipsFrom, stadiumOf, trainerProof, whoIs, zoneCards, type Env,
 } from "./query";
 import type { Destination, Source, Step } from "./types";
@@ -360,7 +361,8 @@ function shuffleDeck(ctx: Ctx, p: PlayerId): void {
   ctx.ev.push({ t: "shuffle", player: p });
 }
 
-function attachCards(ctx: Ctx, uids: string[], target: InPlay): void {
+/** `by`: the player attaching; only their own cards count as "attached from your hand" (Xatu attaches the opponent's). */
+function attachCards(ctx: Ctx, uids: string[], target: InPlay, by?: PlayerId): void {
   const s = ctx.s;
   for (const uid of uids) {
     const owner = s.cards[uid].owner;
@@ -375,7 +377,7 @@ function attachCards(ctx: Ctx, uids: string[], target: InPlay): void {
     const from = detach(s, uid);
     target.energy.push(uid);
     ctx.ev.push({ t: "attach", player: owner, card: uid, target: target.id });
-    if (from === "hand") energyFromHand(ctx, owner, uid, target);
+    if (from === "hand" && (by ?? owner) === owner) energyFromHand(ctx, owner, uid, target);
   }
 }
 
@@ -547,6 +549,14 @@ function run(ctx: Ctx, f: Frame, step: Step): void {
       moveCards(ctx, moving, step.to, step.reveal);
       return;
     }
+    case "reveal": {
+      const uids = f.vars[step.cards.var] ?? [];
+      if (uids.length) ctx.ev.push({ t: "reveal", player: s.cards[uids[0]].owner, cards: [...uids], keys: uids.map((u) => s.cards[u].key) });
+      return;
+    }
+    case "returnThis":
+      if (s.players[p].discard.includes(f.source)) moveCards(ctx, [f.source], "hand");
+      return;
     case "draw":
       draw(ctx, whoIs(p, step.who), evalAmount(env, step.n));
       return;
@@ -598,7 +608,7 @@ function run(ctx: Ctx, f: Frame, step: Step): void {
     case "attach": {
       const target = monVar(f, s, step.to);
       // Moving Energy to or from a Pokémon that prevents effects does nothing.
-      if (target && !shielded(s, f, target)) attachCards(ctx, (f.vars[step.cards.var] ?? []).filter((u) => !shielded(s, f, holderOf(s, u))), target);
+      if (target && !shielded(s, f, target)) attachCards(ctx, (f.vars[step.cards.var] ?? []).filter((u) => !shielded(s, f, holderOf(s, u))), target, p);
       return;
     }
     case "discardAllEnergy": {
@@ -672,7 +682,7 @@ function run(ctx: Ctx, f: Frame, step: Step): void {
     case "heal": {
       const mon = monVar(f, s, step.target);
       if (!mon || hasMod(s, mon, "noHeal")) return;
-      const n = Math.min(evalAmount(env, step.amount), mon.damage);
+      const n = Math.min(evalAmount(env, step.amount) * healTimes(s, mon), mon.damage);
       if (n > 0) {
         mon.healedTurn = s.turn;
         mon.damage -= n;
@@ -804,7 +814,7 @@ function run(ctx: Ctx, f: Frame, step: Step): void {
         case "damageBoost":
           if (e.self && !me) return;
           return add({
-            kind: "damageBoost", player: p, turn: e.duration === "myNextTurn" ? s.turn + 2 : s.turn, amount: e.amount, vsEx: e.vsEx,
+            kind: "damageBoost", player: p, turn: e.duration === "myNextTurn" ? s.turn + 2 : s.turn, amount: evalAmount(env, e.amount), vsEx: e.vsEx,
             ...(e.from ? { from: e.from } : {}), ...(e.vs ? { vs: e.vs } : {}), ...(e.self ? { mon: me! } : {}), ...(e.attack ? { attack: e.attack } : {}), source,
           });
         case "itemLock": return add({ kind: "itemLock", player: foe, turn: s.turn + 1 });

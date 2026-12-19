@@ -194,7 +194,7 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
     for (let i = fresh.length - 1; i >= 0; i--) {
       const { e, v: after, prev } = fresh[i];
       // `before`: the board as the Ability was used (Dudunsparce's Run Away Draw shuffles itself away in the same update).
-      if (e.t === "ability") return { at: after.version, player: e.player, pokemon: e.pokemon, name: e.name, tool: e.tool, before: prev };
+      if (e.t === "ability") return { at: after.version, player: e.player, pokemon: e.pokemon, name: e.name, tool: e.tool, handKey: e.key, before: prev };
     }
     return null;
   }, [fresh]);
@@ -619,7 +619,7 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
                 {pickedZone && (
                   <button type="button" onClick={() => act(pickedZone.action)}
                     className="h-11 rounded-2xl bg-white/90 px-4 text-sm font-bold text-slate-950 shadow-lg">
-                    {pickedZone.target.kind === "bench" ? "Taruh di Bangku" : "Mainkan"}
+                    {pickedZone.target.kind === "bench" ? "Taruh di Bangku" : pickedZone.action.type === "useHandAbility" ? "Pakai Kemampuan" : "Mainkan"}
                   </button>
                 )}
                 {settingUp && (
@@ -752,7 +752,7 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
       )}
       <AnimatePresence>
         {spotLive && spotNow && (
-          <AbilitySpot key={`spot-${spotNow.at}`} v={v} before={spotNow.before ?? undefined} pokemon={spotNow.pokemon} name={spotNow.name} tool={spotNow.tool} mine={spotNow.player === v.you}
+          <AbilitySpot key={`spot-${spotNow.at}`} v={v} before={spotNow.before ?? undefined} pokemon={spotNow.pokemon} name={spotNow.name} tool={spotNow.tool} handKey={spotNow.handKey} mine={spotNow.player === v.you}
             who={oppSeat?.name || "Lawan"} ms={spotFor} note={spotNote} onSkip={() => setSpotDone(spotNow.at)} onEnd={() => setSpotDone(spotNow.at)} />
         )}
       </AnimatePresence>

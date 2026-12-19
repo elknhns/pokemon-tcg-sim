@@ -10,7 +10,7 @@ import { moveCards, pushFrame } from "./effects/interpreter";
 import type { Step } from "./effects/types";
 import { fireAll, fireTriggers, movedIn, runLater } from "./effects/triggers";
 import {
-  attachedProvides, attackerBonus, ownerOfMon, attacksOf, bonusPrizes, cantAttackReason, damageShields, defenderReduction, evalCond, flipsToAttack, hangsOnChoice, hasMod, immuneTo, maxHp, peekAmount, poisonCounters, prizesFor, retaliation, scriptOf, survivor, typesOf, vulnerability, weaknessesOf, type Env,
+  attachedProvides, attackerBonus, benchBonus, piercing, ownerOfMon, attacksOf, bonusPrizes, cantAttackReason, damageShields, defenderReduction, evalCond, flipsToAttack, hangsOnChoice, hasMod, immuneTo, maxHp, peekAmount, poisonCounters, prizesFor, retaliation, scriptOf, survivor, typesOf, vulnerability, weaknessesOf, type Env,
 } from "./effects/query";
 import { assert, endGame, inPlay, pushPrompt, topCard, type Ctx } from "./core";
 import { flipCoin } from "./rng";
@@ -133,7 +133,8 @@ export function attackAmount(
   let weak = false;
   let resisted = false;
   let spentTool = false;
-  const ignore = ignoreDefenderEffects || (isActive && hasMod(s, attacker, "pierce"));
+  const pierce = isActive ? piercing(s, attacker) : null;
+  const ignore = ignoreDefenderEffects || !!pierce?.effects;
   const parts: DamagePart[] = [{ k: "base", n: base }];
   if (isActive) {
     for (const b of attackerBonus(s, p, attacker, target, wr.attack)) {
@@ -148,12 +149,17 @@ export function attackAmount(
       weak = true;
       parts.push({ k: "weak" });
     }
-    const r = wr.ignoreResistance ? undefined : topCard(s, target).resistances.find((x) => types.includes(x.type));
+    const r = wr.ignoreResistance || pierce?.resistance ? undefined : topCard(s, target).resistances.find((x) => types.includes(x.type));
     if (r) {
       const n = Math.abs(parseInt(r.value, 10) || 30);
       amount -= n;
       resisted = true;
       parts.push({ k: "resist", n });
+    }
+  } else if (ownerOfMon(s, target) !== p) {
+    for (const b of benchBonus(s, attacker)) {
+      if (b.k === "plus") amount += b.n;
+      parts.push(b);
     }
   }
   for (const v of vulnerability(s, target)) {
@@ -210,10 +216,16 @@ export function previewSteps(s: GameState, p: PlayerId, mon: InPlay, steps: Step
   const at = steps.findIndex((x) => x.op === "mainDamage");
   const step = steps[at];
   if (!step || step.op !== "mainDamage" || step.target) return null;
-  const env = { s, self: p, thisId: mon.id, attackIndex: index };
+  const before = steps.slice(0, at);
+  const known: Record<string, InPlay> = {};
+  for (const x of before) {
+    if (x.op !== "select" || !("pokemon" in x.from) || x.from.filter) continue;
+    if (x.from.pokemon === "this") known[x.as] = mon;
+    else if (x.from.pokemon === "oppActive") known[x.as] = target;
+  }
+  const env = { s, self: p, thisId: mon.id, attackIndex: index, known };
   const base = peekAmount(env, step.amount);
   if (!base) return null;
-  const before = steps.slice(0, at);
   if (before.some((x) => doesNothing(env, mon, x, before))) return { damage: 0, base: base.n, more: false };
   // Energy attached to this Pokémon first (Gorebyss) can only add to it.
   const more = base.more || before.some((x) => x.op === "attach" && x.to === "this");
@@ -323,7 +335,8 @@ export function resolveKnockOuts(ctx: Ctx, attackBy?: PlayerId, checkup = false)
       }
       const by = s.players[other(p)].active;
       // Read while it's still in play: its Tool and Energy can change how many Prize cards it's worth.
-      const prizes = (byDamage ? prizesFor(s, mon, prizeValue(top), true, by) : prizeValue(top)) + bonusPrizes(s, other(p), mon, byDamage, by);
+      const prizes = hasMod(s, mon, "noPrizes") ? 0
+        : (byDamage ? prizesFor(s, mon, prizeValue(top), true, by) : prizeValue(top)) + bonusPrizes(s, other(p), mon, byDamage, by);
       if (!checkup) {
         s.koTurn[p] = s.turn;
         s.kos = [...(s.kos ?? []).filter((k) => k.turn >= s.turn - 1), { turn: s.turn, player: p, key: top.key, byAttack: byDamage }];
