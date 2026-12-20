@@ -5754,15 +5754,53 @@
     "category": "Trainer",
     "trainerType": "Item",
     "aceSpec": false,
-    "effect": "Play this card as if it were a 60-HP Basic {C} Pokémon. This card can't be affected by any Special Conditions and can't retreat. At any time during your turn, you may discard this card from play."
+    "effect": "Play this card as if it were a 60-HP Basic {C} Pokémon. This card can't be affected by any Special Conditions and can't retreat. At any time during your turn, you may discard this card from play.",
+    "fossil": {
+     "hp": 60,
+     "abilities": [
+      {
+       "name": "Intimidating Jaw",
+       "type": "Ability",
+       "effect": "As long as this Pokémon is in the Active Spot, attacks used by your opponent's Active Pokémon do 30 less damage (before applying Weakness and Resistance).",
+       "nameId": "Rahang Intimidasi",
+       "effectId": "Selama Pokémon ini ada di Arena Bertarung, kerusakan akibat serangan yang digunakan oleh Pokémon Bertarung lawan berkurang sejumlah 30."
+      }
+     ]
+    }
    },
    "source": "llm",
-   "verdict": "unsupported",
-   "missing": [
-    "Item played as a Basic Pokémon",
-    "discard from play at any time"
-   ],
-   "status": "unsupported"
+   "verdict": "full",
+   "status": "reviewed",
+   "script": {
+    "abilities": [
+     {
+      "name": "Intimidating Jaw",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "damageDealt",
+        "amount": -30,
+        "aura": "opp",
+        "on": {
+         "active": true
+        },
+        "if": {
+         "thisIs": "active"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Ability Intimidating Jaw: For each of your opponent's Pokémon in the Active Spot in play: that Pokémon's attacks do 30 less damage to your opponent's Active Pokémon (before applying Weakness and Resistance) as long as this Pokémon is in the Active Spot."
+    ]
+   }
   },
   {
    "id": "me03-069",
@@ -5776,15 +5814,46 @@
     "category": "Trainer",
     "trainerType": "Item",
     "aceSpec": false,
-    "effect": "Play this card as if it were a 60-HP Basic {C} Pokémon. This card can't be affected by any Special Conditions and can't retreat. At any time during your turn, you may discard this card from play."
+    "effect": "Play this card as if it were a 60-HP Basic {C} Pokémon. This card can't be affected by any Special Conditions and can't retreat. At any time during your turn, you may discard this card from play.",
+    "fossil": {
+     "hp": 60,
+     "abilities": [
+      {
+       "name": "Protective Sail",
+       "type": "Ability",
+       "effect": "Whenever your opponent plays a Supporter card from their hand, prevent all effects of that card done to this Pokémon.",
+       "nameId": "Perlindungan Sirip",
+       "effectId": "Saat lawan memainkan Supporter dari Kartu Pegangan, Pokémon ini tidak menerima efek dari Supporter tersebut."
+      }
+     ]
+    }
    },
    "source": "llm",
-   "verdict": "unsupported",
-   "missing": [
-    "Item played as a Basic Pokémon",
-    "discard from play at any time"
-   ],
-   "status": "unsupported"
+   "verdict": "full",
+   "status": "reviewed",
+   "script": {
+    "abilities": [
+     {
+      "name": "Protective Sail",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "preventTrainerEffects",
+        "only": "Supporter"
+       }
+      ]
+     }
+    ]
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Ability Protective Sail: Whenever your opponent plays a Supporter card from their hand, prevent all effects of that card done to this Pokémon."
+    ]
+   }
   },
   {
    "id": "me03-070",

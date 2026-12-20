@@ -4,16 +4,17 @@
  */
 
 import type { CardData } from "@/data/card-data";
-import { card, isBasicPokemon, isEnergy, isPokemon } from "./catalog";
+import { card, isBasicPokemon, isEnergy, isFossil, isPokemon } from "./catalog";
 import { finishTurn } from "./combat";
 import {
-  assert, cardOf, draw, endGame, findInPlay, inPlay, leaveActiveEffects, newFlags, newInPlay, removeFromHand, topCard, type Ctx,
+  assert, cardOf, cardsOf, draw, endGame, findInPlay, inPlay, leaveActiveEffects, newFlags, newInPlay, pushPrompt, removeFromHand, toolsOf, topCard, type Ctx,
 } from "./core";
-import { optionsFor, pushFrame, stadiumOnBench } from "./effects/interpreter";
+import { optionsFor, pushFrame, putTool, stadiumOnBench } from "./effects/interpreter";
 import { missingRequiredChoice } from "./effects/playability";
-import { abilityDefs, attachedProvides, benchLimit, cantRetreatReason, energyBlockedReason, evalCond, evolvesOnto, hasMod, immuneTo, itemLockReason, matchCard, matchMon, playLockReason, retreatCost, scriptOf, stadiumOf, suppressedBy } from "./effects/query";
+import { abilityDefs, anyHasMod, attachedProvides, benchLimit, cantRetreatReason, energyBlockedReason, evalCond, evolvesOnto, hasMod, immuneTo, isFossilMon, itemLockReason, keptConditions, matchCard, matchMon, playLockReason, retreatCost, scriptOf, stadiumOf, suppressedBy, toolLimit } from "./effects/query";
 import { energyFromHand, fireAll, fireTriggers, movedIn } from "./effects/triggers";
 import type { AbilityDef, Step } from "./effects/types";
+import { flipCoin } from "./rng";
 import { other, type GameState, type InPlay, type PlayerId } from "./types";
 
 /** Turn index of the player whose turn it is: 1 on their first turn. */
@@ -43,14 +44,35 @@ export function nextTurn(ctx: Ctx): void {
   startTurn(ctx);
 }
 
+/**
+ * Quaking Fist: "whenever they try to use a Trainer card from their hand, they flip a coin. If tails, they discard
+ * that Trainer card instead of using it." True when it was discarded. It doesn't count as played.
+ */
+function trainerFailed(ctx: Ctx, p: PlayerId, uid: string): boolean {
+  const s = ctx.s;
+  if (!s.effects.some((e) => e.kind === "trainerFlip" && e.player === p && e.turn === s.turn)) return false;
+  const heads = flipCoin(s);
+  ctx.ev.push({ t: "coin", player: p, heads, reason: "effect" });
+  if (heads) return false;
+  removeFromHand(s.players[p], uid);
+  s.players[p].discard.push(uid);
+  ctx.ev.push({ t: "trainerFailed", player: p, card: uid, key: s.cards[uid].key });
+  return true;
+}
+
+/** Put a Basic Pokémon from the hand onto the Bench, or an Antique Fossil: an Item played as one. */
 export function playBasic(ctx: Ctx, p: PlayerId, uid: string): void {
   const s = ctx.s;
   const pl = s.players[p];
   assert(pl.hand.includes(uid), "Kartu itu tidak ada di tanganmu");
-  assert(isBasicPokemon(cardOf(s, uid)), "Hanya Pokémon Dasar yang bisa ditaruh di Bangku");
+  const fossil = isFossil(cardOf(s, uid));
+  assert(fossil || isBasicPokemon(cardOf(s, uid)), "Hanya Pokémon Dasar yang bisa ditaruh di Bangku");
   assert(pl.bench.length < benchLimit(s, p), "Bangku-mu sudah penuh");
   const lock = playLockReason(s, p, uid);
   assert(!lock, lock ?? "");
+  const items = fossil ? itemLockReason(s, p, false) : null;
+  assert(!items, items ?? "");
+  if (fossil && trainerFailed(ctx, p, uid)) return;
   removeFromHand(pl, uid);
   const mon = newInPlay(s, uid);
   pl.bench.push(mon);
@@ -65,6 +87,31 @@ export function playBasic(ctx: Ctx, p: PlayerId, uid: string): void {
       steps: [{ op: "confirm", label: `Use ${def.name}?`, use: def.name }, { op: "markUsed", keys: usageKeys(mon, def), announce: def.name }, ...(def.steps ?? [])],
     });
   }
+}
+
+/** Why this Antique Fossil can't be discarded from play, or null ("at any time during your turn, you may discard this card"). */
+export function fossilDiscardBlocked(s: GameState, p: PlayerId, mon: InPlay | undefined): string | null {
+  if (!mon || !isFossilMon(s, mon)) return "Pilih Fosil di arena-mu";
+  // It would lose the game on the spot; nobody means to (and conceding is there for that).
+  if (inPlay(s.players[p]).length < 2) return "Fosil ini satu-satunya Pokémon-mu di arena";
+  return null;
+}
+
+/** The fossil and everything attached to it go to the discard pile: not a Knock Out, so no Prize cards. */
+export function discardFossil(ctx: Ctx, p: PlayerId, monId: string): void {
+  const s = ctx.s;
+  const pl = s.players[p];
+  const mon = findInPlay(s, p, monId);
+  const why = fossilDiscardBlocked(s, p, mon);
+  assert(!why, why ?? "");
+  const cards = cardsOf(mon!);
+  const active = pl.active === mon;
+  if (active) pl.active = null;
+  else pl.bench = pl.bench.filter((b) => b !== mon);
+  leaveActiveEffects(s, monId);
+  pl.discard.push(...cards);
+  ctx.ev.push({ t: "move", player: p, cards, keys: cards.map((u) => s.cards[u].key), from: "inPlay", to: "discard" });
+  if (active) pushPrompt(ctx, { kind: "promote", player: p });
 }
 
 export function attachEnergy(ctx: Ctx, p: PlayerId, uid: string, targetId: string): void {
@@ -110,7 +157,7 @@ export function evolve(ctx: Ctx, p: PlayerId, uid: string, targetId: string): vo
   removeFromHand(pl, uid);
   target.stack.push(uid);
   target.evolvedTurn = s.turn;
-  target.conditions = []; // evolving removes Special Conditions
+  target.conditions = keptConditions(s, target); // evolving removes Special Conditions
   leaveActiveEffects(s, target.id);
   played(s, uid);
   ctx.ev.push({ t: "evolve", player: p, card: uid, target: targetId });
@@ -136,6 +183,16 @@ export function retreat(ctx: Ctx, p: PlayerId, benchIndex: number, energy: strin
   const paid = (uids: string[]) => attachedProvides(s, active, uids).length;
   assert(paid(energy) >= cost && energy.every((e) => paid(energy.filter((x) => x !== e)) < cost), `Biaya Mundur ${cost} Energi`);
 
+  // Goodra's Slimy Sliding: tails, and nothing happens, but the turn's retreat is used.
+  if (anyHasMod(s, "retreatFlip", other(p))) {
+    const heads = flipCoin(s);
+    ctx.ev.push({ t: "coin", player: p, heads, reason: "effect" });
+    if (!heads) {
+      s.flags.retreated = true;
+      ctx.ev.push({ t: "retreatFailed", player: p, pokemon: active.id });
+      return;
+    }
+  }
   active.energy = active.energy.filter((e) => !energy.includes(e));
   pl.discard.push(...energy);
   active.conditions = []; // moving to the Bench removes Special Conditions
@@ -183,6 +240,7 @@ export function playTrainer(ctx: Ctx, p: PlayerId, uid: string): void {
   assert(!why, why ?? "");
   const c = cardOf(s, uid);
   const pl = s.players[p];
+  if (trainerFailed(ctx, p, uid)) return;
   if (c.category === "Trainer" && c.trainerType === "Stadium") {
     playStadium(ctx, p, uid);
     return;
@@ -200,8 +258,10 @@ export function playTrainer(ctx: Ctx, p: PlayerId, uid: string): void {
 /** One Stadium per turn, not one with the same name as the Stadium in play. Item lock doesn't stop it. */
 function stadiumBlocked(s: GameState, uid: string): string | null {
   const c = cardOf(s, uid);
-  if (s.flags.stadiumPlayed) return "Kamu sudah memainkan Stadion giliran ini";
   const st = stadiumOf(s);
+  const over = scriptOf(c.key)?.stadium?.over;
+  if (over && (!st || card(st.key).nameEn !== over)) return `${c.nameId} hanya bisa menggantikan Stadion tertentu di arena (baca teks kartunya)`;
+  if (s.flags.stadiumPlayed && !over) return "Kamu sudah memainkan Stadion giliran ini";
   if (st && card(st.key).nameEn === c.nameEn) return "Stadion dengan nama yang sama sudah ada di arena";
   if (!scriptOf(c.key)?.stadium) return `${c.nameId} belum didukung`;
   return null;
@@ -259,7 +319,7 @@ export function toolBlocked(s: GameState, p: PlayerId, uid: string, target: InPl
   const lock = itemLockReason(s, p, true) ?? playLockReason(s, p, uid);
   if (lock) return lock;
   if (!target) return "Pilih salah satu Pokémon-mu";
-  if (target.tool) return "Pokémon itu sudah memasang Alat Pokémon";
+  if (toolsOf(target).length >= toolLimit(s, target)) return "Pokémon itu sudah memasang Alat Pokémon";
   return null;
 }
 
@@ -268,8 +328,9 @@ export function attachTool(ctx: Ctx, p: PlayerId, uid: string, targetId: string)
   const target = findInPlay(s, p, targetId);
   const why = toolBlocked(s, p, uid, target);
   assert(!why, why ?? "");
+  if (trainerFailed(ctx, p, uid)) return;
   removeFromHand(s.players[p], uid);
-  target!.tool = uid;
+  putTool(target!, uid);
   ctx.ev.push({ t: "attachTool", player: p, card: uid, target: targetId });
 }
 
@@ -350,6 +411,7 @@ export function abilityUseBlocked(s: GameState, p: PlayerId, mon: InPlay | undef
   if (def.kind !== "activated") return `${data.nameId ?? data.name} tidak bisa dipakai dengan cara ini`;
   const off = abilityBlocked(s, p, mon, def);
   if (off) return off;
+  if (anyHasMod(s, "countersStay") && JSON.stringify(def.steps ?? []).includes('"op":"moveCounters"')) return "Penanda kerusakan tidak bisa dipindahkan sekarang";
   // Same rule as for Trainers: a cost or a target it needs, and there is none.
   return missingRequiredChoice(s, p, def.steps ?? [], "", mon.id) ? `${data.nameId ?? data.name} belum bisa dipakai sekarang` : null;
 }

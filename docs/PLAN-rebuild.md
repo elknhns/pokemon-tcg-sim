@@ -317,6 +317,7 @@ Track kartu dan akun (detail C1–C5b di DESIGN-card-platform §13):
 | C6 ✅ | Data H/I/J dilengkapi (§13.17): teks resmi untuk kartu yang kosong di sumber (`cards/text.json`), 85 kartu yang belum terbit dalam bahasa Inggris (`cards/asia.json`), dan pencocokan cetakan. 81 naskah baru, dibandingkan dengan teks kartunya. 2.061 dari 2.101 kartu cetakan Indonesia bisa dimainkan (98%); sisanya butuh aturan khusus | 0 kartu `missing`, 0 cetakan H/I/J tak cocok |
 | C7 ✅ | Lepas Beta (L5): 1.546 kartu `verified` di pack dibandingkan dengan teksnya (serangan yang sama persis dibaca sekali), kartu yang salah diperbaiki, 1 ditolak (Fossil Quarry, butuh aturan Fosil Antik). Batch: `npm run pool -- review @<file fid> approve`. Tes: `audit-pool.test.ts` | 0 kartu `verified` di pack |
 | C8 ✅ | Semua label prompt Bahasa Indonesia dengan istilah yang sama (glosarium di instruksi drafter `scripts/pool.ts`, dijaga tes) | semua label prompt Bahasa Indonesia |
+| C9 ✅ | 40 kartu sisa (§13.18): Fosil Antik, menukar Pokémon di arena, efek kartu Hadiah, dua Alat, dan aturan satuan lain. Semua 2.101 kartu cetakan Indonesia H/I/J kini bisa dimainkan | 0 kartu tanpa naskah, tes per kartu, partai acak tanpa pelanggaran |
 | A1 🚧 | Akun + sinkron deck ✅; riwayat match dan replay belum (kalau dibutuhkan) | riwayat tersimpan di D1, replay bisa diputar |
 
 M5 selesai 2026-12-19: pemilik sudah mencoba keempat deck awal dan hasilnya oke.

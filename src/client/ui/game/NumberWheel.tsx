@@ -10,16 +10,18 @@ import { useState } from "react";
 const ITEM = 52; // px per row
 const ROWS = 5; // visible rows (odd: one sits in the centre)
 
-export function NumberWheel({ min, max, initial, unit, onPick }: {
+export function NumberWheel({ min, max, initial, unit, step = 1, onPick }: {
   min: number;
   max: number;
   initial: number;
   /** Fixed label at the right of the centre band, e.g. "kartu". */
   unit?: string;
+  /** Only every `step`-th number from `min` (HP: 10). */
+  step?: number;
   onPick: (n: number) => void;
 }) {
-  const values = Array.from({ length: max - min + 1 }, (_, i) => min + i);
-  const [top, setTop] = useState((initial - min) * ITEM);
+  const values = Array.from({ length: Math.floor((max - min) / step) + 1 }, (_, i) => min + i * step);
+  const [top, setTop] = useState(((initial - min) / step) * ITEM);
   const [el, setEl] = useState<HTMLDivElement | null>(null);
   const index = Math.max(0, Math.min(values.length - 1, Math.round(top / ITEM)));
   const value = values[index];
@@ -35,7 +37,7 @@ export function NumberWheel({ min, max, initial, unit, onPick }: {
         </div>
         <div
           ref={(node) => {
-            if (node && node !== el) { node.scrollTop = (initial - min) * ITEM; setEl(node); }
+            if (node && node !== el) { node.scrollTop = ((initial - min) / step) * ITEM; setEl(node); }
           }}
           role="spinbutton" tabIndex={0} aria-valuemin={min} aria-valuemax={max} aria-valuenow={value} aria-label="Pilih jumlah"
           onScroll={(e) => setTop(e.currentTarget.scrollTop)}

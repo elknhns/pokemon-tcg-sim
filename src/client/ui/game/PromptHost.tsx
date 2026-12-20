@@ -53,10 +53,11 @@ function title(v: PlayerView, pr: Prompt) {
   switch (pr.kind) {
     case "chooseFirst": return "Kamu menang lempar koin! Mau jalan duluan atau kedua?";
     case "mulliganDraw": return "Lawan melakukan mulligan. Ambil kartu tambahan?";
+    case "keepHand": return "Tidak ada Pokémon Dasar di tanganmu";
     case "promote": return "Pilih Pokémon dari Bangku untuk maju ke Arena";
     case "takePrize": return pr.count > 1 ? `Knock Out! Ambil ${pr.count} kartu Hadiah` : "Knock Out! Ambil 1 kartu Hadiah";
     case "effectConfirm": return pr.use ? `Gunakan ${idName(pr.use, pr.source ? v.cards[pr.source] : undefined)}?` : pr.label;
-    case "effectChoose": case "effectNumber": case "effectOption": return pr.kind === "effectChoose" && pr.about ? pr.label.replace(/ untuk Pokémon ini$/, "") : pr.label;
+    case "effectChoose": case "effectNumber": case "effectOption": case "effectPrize": return pr.kind === "effectChoose" && pr.about ? pr.label.replace(/ untuk Pokémon ini$/, "") : pr.label;
     default: return "Versi baru tersedia";
   }
 }
@@ -72,10 +73,24 @@ function Body({ v, pr, resolve }: { v: PlayerView; pr: Prompt; resolve: (c: Extr
           <button type="button" className={`${big} border border-[#2A3350]`} onClick={() => resolve({ kind: "chooseFirst", goFirst: false })}>Jalan kedua</button>
         </div>
       );
+    case "keepHand":
+      // No Basic, but a Pokémon that may start in the Active Spot (Cinderace's Explosiveness).
+      return (
+        <div className="flex flex-col gap-4">
+          <p className="text-sm text-slate-300">Tapi ada Pokémon yang boleh langsung ditaruh di Arena. Pakai tangan ini, atau mulligan?</p>
+          <div className="flex flex-wrap justify-center gap-2">
+            {(v.players[v.you].hand ?? []).map((u) => <CardFace key={u} cardKey={v.cards[u]} width={72} />)}
+          </div>
+          <div className="flex gap-3">
+            <button type="button" className={`${big} bg-[#F5C443] text-slate-950`} onClick={() => resolve({ kind: "keepHand", keep: true })}>Pakai tangan ini</button>
+            <button type="button" className={`${big} border border-[#2A3350]`} onClick={() => resolve({ kind: "keepHand", keep: false })}>Mulligan</button>
+          </div>
+        </div>
+      );
     case "mulliganDraw":
       return <NumberWheel min={0} max={pr.max} initial={pr.max} unit="kartu" onPick={(n) => resolve({ kind: "mulliganDraw", count: n })} />;
     case "effectNumber":
-      return <NumberWheel min={pr.min} max={pr.max} initial={pr.max} onPick={(n) => resolve({ kind: "effectNumber", value: n })} />;
+      return <NumberWheel min={pr.min} max={pr.max} step={pr.step} unit={pr.step ? "HP" : undefined} initial={pr.step ? Math.min(pr.max, pr.min + 9 * pr.step) : pr.max} onPick={(n) => resolve({ kind: "effectNumber", value: n })} />;
     case "effectOption":
       if (pr.attacks?.length === pr.options.length) return <AttackOptions pr={pr} resolve={resolve} />;
       return (
@@ -91,6 +106,13 @@ function Body({ v, pr, resolve }: { v: PlayerView; pr: Prompt; resolve: (c: Extr
       return (
         <div className="flex flex-col items-center gap-4">
           {face && <CardFace cardKey={face} width={180} big sizes="360px" />}
+          {!!pr.show?.length && (
+            <div className="flex justify-center gap-3">
+              {pr.show.map((u) => v.cards[u] && (
+                <span key={u} className="flex w-32 flex-col items-center gap-1 text-center text-xs"><CardFace cardKey={v.cards[u]} width="100%" big sizes="256px" />{card(v.cards[u]).nameId}</span>
+              ))}
+            </div>
+          )}
           <div className="flex w-full gap-3">
           <button type="button" className={`${big} bg-[#F5C443] text-slate-950`} onClick={() => resolve({ kind: "effectConfirm", yes: true })}>Ya</button>
           <button type="button" className={`${big} border border-[#2A3350]`} onClick={() => resolve({ kind: "effectConfirm", yes: false })}>Tidak</button>
@@ -119,7 +141,9 @@ function Body({ v, pr, resolve }: { v: PlayerView; pr: Prompt; resolve: (c: Extr
       if (pr.zone !== "pokemon" && pr.max > 1 && pr.min < pr.max && pr.options.length > 1 && !pr.about) return <SlotPick v={v} pr={pr} resolve={resolve} />;
       return <Choose v={v} pr={pr} resolve={resolve} />;
     case "takePrize":
-      return <TakePrize slots={v.players[v.you].prizeSlots} count={pr.count} resolve={resolve} />;
+      return <PrizePick pl={v.players[v.you]} v={v} slots={v.players[v.you].prizeSlots} count={pr.count} verb="Ambil" onPick={(slots) => resolve({ kind: "takePrize", slots })} />;
+    case "effectPrize":
+      return <PrizePick pl={v.players[pr.owner]} v={v} slots={pr.slots} count={1} verb="Pilih" onPick={([slot]) => resolve({ kind: "effectPrize", slot })} />;
     default:
       // A decision this page doesn't know (the server is newer): never leave an empty dialog.
       return (
@@ -176,33 +200,38 @@ function AttackOptions({ pr, resolve }: {
   );
 }
 
-/** Six face-down Prize slots: tap `count` of them, then "Ambil". */
-function TakePrize({ slots, count, resolve }: {
-  slots: number[]; count: number;
-  resolve: (c: Extract<Action, { type: "resolvePrompt" }>["choice"]) => void;
+/** The six Prize slots (a card turned up by an effect shows its face): tap `count` of those in `slots`, then the button. */
+function PrizePick({ pl, v, slots, count, verb, onPick }: {
+  pl: PlayerView["players"][number]; v: PlayerView; slots: number[]; count: number; verb: string; onPick: (slots: number[]) => void;
 }) {
+  const face = (i: number) => { const u = pl.prizesUp?.find((x) => x.slot === i)?.card; return u ? v.cards[u] : undefined; };
   const need = Math.min(count, slots.length);
   const [picks, setPicks] = useState<number[]>([]);
   const toggle = (i: number) => setPicks((ps) => ps.includes(i) ? ps.filter((x) => x !== i) : need === 1 ? [i] : ps.length < need ? [...ps, i] : ps);
   return (
     <>
-      <p className="text-xs text-slate-400">Pilih {need} kartu tertutup · terpilih {picks.length}</p>
+      <p className="text-xs text-slate-400">Pilih {need} kartu Hadiah · terpilih {picks.length}</p>
       <div className="mx-auto grid grid-cols-3 gap-3">
         {Array.from({ length: 6 }, (_, i) => {
           const there = slots.includes(i);
           const on = picks.includes(i);
+          const up = face(i);
+          // Still a Prize card, but not one this can pick (already face up).
+          if (!there && up) return <div key={i} className="w-20 opacity-50"><CardFace cardKey={up} width="100%" /></div>;
           if (!there) return <div key={i} className="aspect-[24/34] w-20 rounded-lg border border-dashed border-emerald-600/50" />;
           return (
             <motion.button key={i} type="button" aria-pressed={on} aria-label={`Hadiah ${i + 1}`} data-prize-pick={i}
               animate={{ y: on ? -8 : 0, scale: on ? 1.06 : 1 }} whileHover={{ y: on ? -8 : -3 }}
               onClick={() => toggle(i)}
-              className={`card-back aspect-[24/34] w-20 rounded-lg shadow-lg ${on ? "ring-3 ring-[#F5C443]" : ""}`} />
+              className={`aspect-[24/34] w-20 overflow-hidden rounded-lg shadow-lg ${up ? "" : "card-back"} ${on ? "ring-3 ring-[#F5C443]" : ""}`}>
+              {up && <CardFace cardKey={up} width="100%" />}
+            </motion.button>
           );
         })}
       </div>
-      <button type="button" disabled={picks.length !== need} className={`${big} bg-[#F5C443] text-slate-950 disabled:opacity-40`}
-        onClick={() => resolve({ kind: "takePrize", slots: picks })}>
-        Ambil
+      <button type="button" disabled={picks.length !== need} className="h-12 shrink-0 rounded-2xl bg-[#F5C443] text-sm font-bold text-slate-950 disabled:opacity-40"
+        onClick={() => onPick(picks)}>
+        {verb}
       </button>
     </>
   );

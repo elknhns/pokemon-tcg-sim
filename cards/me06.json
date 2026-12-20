@@ -7292,11 +7292,55 @@
     "retreat": 2
    },
    "source": "llm",
-   "verdict": "unsupported",
-   "missing": [
-    "count different Pokémon types among revealed cards"
-   ],
-   "status": "unsupported"
+   "verdict": "full",
+   "status": "reviewed",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "choose",
+        "as": "cs",
+        "from": {
+         "zone": "hand",
+         "filter": {
+          "category": "Pokemon"
+         }
+        },
+        "min": 0,
+        "max": 60,
+        "label": "Perlihatkan Pokémon dari tanganmu (30 kerusakan per tipe)"
+       },
+       {
+        "op": "reveal",
+        "cards": {
+         "var": "cs"
+        }
+       },
+       {
+        "op": "mainDamage",
+        "amount": {
+         "times": [
+          30,
+          {
+           "pokemonTypes": "cs"
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: Choose any number of Pokémon from your hand. Reveal the chosen Pokémon. This attack does 30 × the number of different types of Pokémon among the chosen Pokémon damage."
+    ]
+   }
   },
   {
    "id": "me06-084",

@@ -4,7 +4,7 @@
  */
 
 import type { PokemonData } from "@/data/card-data";
-import { card, deck, isPokemon } from "./catalog";
+import { card, deck, pokemonForm } from "./catalog";
 import type { DeckSpec } from "./deck";
 import { flipCoin, shuffle } from "./rng";
 import type {
@@ -88,11 +88,16 @@ export function draw(ctx: Ctx, p: PlayerId, n: number): string[] {
 export const cardOf = (s: GameState, uid: string) => card(s.cards[uid].key);
 
 export function topCard(s: GameState, mon: InPlay): PokemonData {
-  const c = cardOf(s, mon.stack[mon.stack.length - 1]);
-  if (!isPokemon(c)) throw new Error(`Top of ${mon.id} is not a Pokémon`);
+  const c = pokemonForm(cardOf(s, mon.stack[mon.stack.length - 1]));
+  if (!c) throw new Error(`Top of ${mon.id} is not a Pokémon`);
   return c;
 }
 
+/** The Pokémon Tools attached to it (2 at most, with Rotom ex's Multi Adapter). */
+export const toolsOf = (mon: Pick<InPlay, "tool" | "tool2">): string[] => [mon.tool, mon.tool2].filter((t): t is string => !!t);
+
+/** Every card of a Pokémon in play: its own, the Energy and the Tools. */
+export const cardsOf = (mon: InPlay): string[] => [...mon.stack, ...mon.energy, ...toolsOf(mon)];
 
 export function inPlay(pl: PlayerState): InPlay[] {
   return pl.active ? [pl.active, ...pl.bench] : [...pl.bench];

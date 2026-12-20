@@ -8398,35 +8398,40 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "drafted",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "1": {
       "steps": [
        {
         "op": "mainDamage",
-        "amount": 80
+        "amount": {
+         "plus": [
+          80,
+          {
+           "times": [
+            60,
+            {
+             "prizesTakenLastTurn": "opp"
+            }
+           ]
+          }
+         ]
+        }
        }
       ]
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "count Prize cards taken during opponent's last turn"
-   ],
-   "note": "bonus damage omitted",
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"60\" from the text is not in the render",
-     "text mentions Prize, render doesn't"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 2: This attack does 80 damage."
+     "Attack 2: This attack does 80 + 60 × the number of Prize cards your opponent took during their last turn damage."
     ]
    }
   },

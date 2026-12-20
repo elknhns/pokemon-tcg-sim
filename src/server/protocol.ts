@@ -13,7 +13,7 @@ import type { Action, GameEvent, PlayerId, PlayerView } from "@/engine";
  * (a new prompt kind, a new view field it relies on). A page that sees a
  * newer number asks to be reloaded instead of rendering a broken board.
  */
-export const PROTOCOL = 4;
+export const PROTOCOL = 5;
 
 /** Quick reactions, by id (the page picks how each looks). */
 export const EMOTES = ["hi", "nice", "wow", "lol", "think", "sad", "angry", "gg"] as const;

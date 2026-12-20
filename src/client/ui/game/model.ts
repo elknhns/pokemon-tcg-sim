@@ -4,7 +4,8 @@
  * No React here, so it's unit-tested directly.
  */
 import type { AttackData, CardData, EnergyType, PokemonData } from "@/data/card-data";
-import { card, deck, DECK_IDS, energyProvides, isEnergy, isPokemon } from "@/engine/catalog";
+import { card, deck, DECK_IDS, energyProvides, isEnergy, isPokemon, pokemonForm } from "@/engine/catalog";
+import { toolsOf } from "@/engine/core";
 import type { Action, ActiveEffect, InPlay, PlayerId, PlayerView } from "@/engine";
 
 // ── Art ────────────────────────────────────────────────────────────────────
@@ -44,7 +45,7 @@ export const dataOf = (v: PlayerView, uid: string): CardData | null => {
   return k ? card(k) : null;
 };
 export const topUid = (m: InPlay) => m.stack[m.stack.length - 1];
-export const monData = (v: PlayerView, m: InPlay) => card(v.cards[topUid(m)]) as PokemonData;
+export const monData = (v: PlayerView, m: InPlay) => pokemonForm(card(v.cards[topUid(m)])) as PokemonData;
 
 /**
  * The attacks shown for a Pokémon: its own, then those printed on its Tool (a
@@ -52,8 +53,10 @@ export const monData = (v: PlayerView, m: InPlay) => card(v.cards[topUid(m)]) as
  * Whether the Tool's attack can be used (holder, suppression) is the engine's call.
  */
 export function monAttacks(v: PlayerView, m: InPlay): (AttackData & { tool?: string })[] {
-  const tool = m.tool && v.cards[m.tool] ? card(v.cards[m.tool]) : null;
-  const granted = tool?.category === "Trainer" ? (tool.attacks ?? []).map((a) => ({ ...a, tool: tool.nameId })) : [];
+  const granted = toolsOf(m).flatMap((u) => {
+    const tool = v.cards[u] ? card(v.cards[u]) : null;
+    return tool?.category === "Trainer" ? (tool.attacks ?? []).map((a) => ({ ...a, tool: tool.nameId })) : [];
+  });
   // Attacks it uses from other Pokémon (Memory Helix), labelled with where they come from like a Tool's.
   const borrowed = (v.borrowed?.[m.id] ?? []).flatMap(([key, i]) => {
     const c = card(key);

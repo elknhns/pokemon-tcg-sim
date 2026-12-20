@@ -14,7 +14,7 @@ import { inPlay, type Ctx } from "../core";
 import { other, type Frame, type InPlay, type PlayerId } from "../types";
 import { pushFrame } from "./interpreter";
 import { card } from "../catalog";
-import { abilityDefs, activeTool, evalCond, matchMon, scriptOf, suppressedBy } from "./query";
+import { abilityDefs, activeTools, evalCond, matchMon, scriptOf, suppressedBy } from "./query";
 import type { AbilityDef, Step, TriggerEvent } from "./types";
 
 /** Usage keys for a trigger: only limited when the card says so ("once per turn", a shared name). */
@@ -110,18 +110,17 @@ export function energyFromHand(ctx: Ctx, p: PlayerId, uid: string, target: InPla
  */
 function fireToolTriggers(ctx: Ctx, event: TriggerEvent, mon: InPlay, owner: PlayerId, vars: Record<string, string[]>, at: number): void {
   const s = ctx.s;
-  const t = activeTool(s, mon);
-  for (const tr of t?.script.triggers ?? []) {
+  for (const t of activeTools(s, mon)) for (const tr of t.script.triggers ?? []) {
     if (tr.on !== event) continue;
     if (tr.cond && !evalCond({ s, self: owner, thisId: mon.id, frame: { vars } as Frame }, tr.cond)) continue;
-    const name = card(t!.key).nameEn;
+    const name = card(t.key).nameEn;
     const steps: Step[] = [
       ...(tr.optional ? [{ op: "confirm" as const, label: `Use ${name}?`, use: name }] : []),
       ...tr.steps,
-      ...(tr.discard ? [{ op: "discardTools" as const, from: "this" as const }] : []),
+      ...(tr.discard ? [{ op: "move" as const, cards: { var: "__tool" }, to: "discard" as const }] : []),
     ];
-    if (!tr.optional) ctx.ev.push({ t: "ability", player: owner, pokemon: mon.id, name, tool: t!.key });
-    pushFrame(ctx, { player: owner, kind: "ability", source: t!.uid, thisId: mon.id, steps, vars: { ...vars } });
+    if (!tr.optional) ctx.ev.push({ t: "ability", player: owner, pokemon: mon.id, name, tool: t.key });
+    pushFrame(ctx, { player: owner, kind: "ability", source: t.uid, thisId: mon.id, steps, vars: { ...vars, __tool: [t.uid] } });
     s.frames.splice(at, 0, s.frames.pop()!);
   }
 }

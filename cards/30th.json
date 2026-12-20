@@ -291,11 +291,37 @@
     "retreat": 1
    },
    "source": "llm",
-   "verdict": "unsupported",
-   "missing": [
-    "apply Weakness as x3 for both Active Pokemon when a named Pokemon is in play"
-   ],
-   "status": "unsupported"
+   "verdict": "full",
+   "status": "reviewed",
+   "script": {
+    "abilities": [
+     {
+      "name": "Supereffective Pheromones",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "weaknessTimes",
+        "times": 3,
+        "if": {
+         "inPlay": "self",
+         "filter": {
+          "name": "Volbeat"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Ability Supereffective Pheromones: Apply Weakness for both Active Pokémon as ×3 as long as you have Volbeat in play."
+    ]
+   }
   },
   {
    "id": "30th-005",
@@ -6827,29 +6853,29 @@
        {
         "op": "mainDamage",
         "amount": 60
+       },
+       {
+        "op": "addEffect",
+        "effect": {
+         "kind": "trainerFlip"
+        }
        }
       ]
      }
     }
    },
    "source": "llm",
-   "verdict": "partial",
-   "missing": [
-    "opponent flips coin when playing Trainer; tails discards it"
-   ],
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "text mentions coin flip, render doesn't",
-     "text mentions discard, render doesn't"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 60 damage."
+     "Attack 1: This attack does 60 damage. During your opponent's next turn, whenever they try to use a Trainer card from their hand, they flip a coin. If tails, your opponent discards that Trainer card instead of using it."
     ]
    },
-   "status": "drafted"
+   "status": "reviewed"
   },
   {
    "id": "30th-085",
@@ -9315,12 +9341,63 @@
     "retreat": 1
    },
    "source": "llm",
-   "verdict": "unsupported",
-   "missing": [
-    "switch a Pokémon from deck with this Pokémon keeping attached cards and state",
-    "put this card into deck"
-   ],
-   "status": "unsupported"
+   "verdict": "full",
+   "status": "reviewed",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "flip",
+        "as": "h"
+       },
+       {
+        "op": "if",
+        "cond": {
+         "heads": "h",
+         "gte": 1
+        },
+        "then": [
+         {
+          "op": "choose",
+          "as": "c",
+          "from": {
+           "zone": "deck",
+           "filter": {
+            "category": "Pokemon",
+            "freeToPlay": true
+           }
+          },
+          "min": 0,
+          "max": 1,
+          "label": "Pilih 1 Pokémon untuk menggantikan Pokémon ini"
+         },
+         {
+          "op": "swapCard",
+          "target": "this",
+          "card": {
+           "var": "c"
+          },
+          "to": "deck"
+         },
+         {
+          "op": "shuffleDeck"
+         }
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: Flip a coin. If heads: Choose up to 1 Pokémon from your deck. Switch the chosen Pokémon with this Pokémon. Any attached cards, damage counters, Special Conditions, turns in play, and any other effects remain on the new Pokémon. If you switched, put the old card into your deck. Shuffle your deck."
+    ]
+   }
   },
   {
    "id": "30th-116",

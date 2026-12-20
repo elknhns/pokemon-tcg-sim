@@ -135,6 +135,25 @@ const EVOLVES_FROM: Record<string, string> = {
   Steelix: "Onix", Ariados: "Spinarak", Sharpedo: "Carvanha", Liepard: "Purrloin", Altaria: "Swablu", Fletchinder: "Fletchling",
 };
 
+/** The Abilities printed on the Antique Fossils, which TCGdex leaves out: name, effect, then both in Indonesian. */
+const FOSSILS: Record<string, [string, string, string, string]> = {
+  "Antique Jaw Fossil": ["Intimidating Jaw", "As long as this Pokémon is in the Active Spot, attacks used by your opponent's Active Pokémon do 30 less damage (before applying Weakness and Resistance).",
+    "Rahang Intimidasi", "Selama Pokémon ini ada di Arena Bertarung, kerusakan akibat serangan yang digunakan oleh Pokémon Bertarung lawan berkurang sejumlah 30."],
+  "Antique Sail Fossil": ["Protective Sail", "Whenever your opponent plays a Supporter card from their hand, prevent all effects of that card done to this Pokémon.",
+    "Perlindungan Sirip", "Saat lawan memainkan Supporter dari Kartu Pegangan, Pokémon ini tidak menerima efek dari Supporter tersebut."],
+  "Antique Skull Fossil": ["Spiny Skull", "If this Pokémon is in the Active Spot and is damaged by an attack from your opponent's Pokémon (even if this Pokémon is Knocked Out), put 3 damage counters on the Attacking Pokémon.",
+    "Duri Tengkorak", "Saat Pokémon ini ada di Arena Bertarung dan menerima kerusakan akibat serangan dari Pokémon lawan, letakkan 3 Token Kerusakan pada Pokémon yang telah menggunakan serangan."],
+  "Antique Armor Fossil": ["Protective Armor", "As long as this Pokémon is in the Active Spot, all of your Pokémon take 10 less damage from attacks from your opponent's Pokémon (after applying Weakness and Resistance).",
+    "Perlindungan Perisai", "Selama Pokémon ini ada di Arena Bertarung, kerusakan akibat serangan dari Pokémon lawan yang diterima semua Pokémon sendiri berkurang sejumlah 10."],
+  "Antique Plume Fossil": ["Plume Protection", "As long as this Pokémon is on your Bench, prevent all damage done to this Pokémon by attacks from your opponent's Pokémon.",
+    "Perlindungan Bulu", "Selama Pokémon ini ada di Cadangan, Pokémon ini tidak menerima kerusakan akibat serangan dari Pokémon lawan."],
+  "Antique Cover Fossil": ["Protective Cover", "Prevent all effects of attacks used by your opponent's Pokémon done to this Pokémon. (Damage is not an effect.)",
+    "Perlindungan Penutup", "Pokémon ini tidak menerima efek akibat serangan yang digunakan oleh Pokémon lawan."],
+  "Antique Root Fossil": ["Primal Root", "As long as this Pokémon is in the Active Spot, attacks used by your opponent's Basic Pokémon cost {C} more.",
+    // The Indonesian record has only the card text, so this Ability's name and text are ours.
+    "Akar Purba", "Selama Pokémon ini ada di Arena Bertarung, Energi yang dibutuhkan untuk menggunakan serangan Pokémon Basic lawan bertambah 1 {Bening}."],
+};
+
 const SYMBOL_OF: Record<string, string> = {
   Grass: "G", Fire: "R", Water: "W", Lightning: "L", Psychic: "P", Fighting: "F", Darkness: "D", Metal: "M", Dragon: "N", Colorless: "C",
 };
@@ -153,6 +172,10 @@ export function repairData<T extends CardData>(d: T): T {
     if (d.nameEn === "Talonflame ex") d.evolveFrom = "Fletchinder"; // TCGdex says Fletchling, its Basic
     for (const x of [...d.attacks, ...d.abilities]) if (x.effect) x.effect = plainSymbols(x.effect);
   } else if (d.effect) d.effect = plainSymbols(d.effect);
+  if (d.category === "Trainer" && FOSSILS[d.nameEn]) {
+    const [name, effect, nameId, effectId] = FOSSILS[d.nameEn];
+    d.fossil = { hp: 60, abilities: [{ name, type: "Ability", effect, nameId, effectId }] };
+  }
   return d;
 }
 
@@ -191,6 +214,8 @@ export function textUnits(c: CardData): { label: string; covered: (sc: CardScrip
     });
   } else if (c.category === "Trainer") {
     const t = c.trainerType;
+    // Playing a fossil is the rules' business; its Ability is the card's.
+    if (c.fossil) return c.fossil.abilities.map((a) => ({ label: `ability ${a.name}`, covered: (sc) => !!sc?.abilities?.some((d) => d.name === a.name) }));
     out.push({
       label: `${t} text`,
       covered: (sc) => (t === "Tool" ? !!sc?.tool : t === "Stadium" ? !!sc?.stadium : !!sc?.trainer),

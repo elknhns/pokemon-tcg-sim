@@ -134,14 +134,17 @@ const SHARED_DEFS: Record<string, JsonSchema> = {
     "active?": bool,
     "maxEnergy?": int,
     "healedThisTurn?": lit(true),
+    "freeToPlay?": lit(true),
+    "namedLikeOpp?": lit(true),
   }, "Predicate over a card, or over a Pokémon in play (its top card). All given fields must match."),
   CardSource: obj({
     zone: oneOfValues(["hand", "deck", "discard", "deckTop", "deckBottom"]),
     "who?": ref("Who"),
     "filter?": ref("Filter"),
     "count?": ref("Amount"),
+    "typeOfThisEnergy?": lit(true),
   }, "Cards in a zone. deckTop / deckBottom = the top / bottom `count` cards of the deck."),
-  PokemonSource: obj({ pokemon: ref("PokemonScope"), "filter?": ref("Filter"), "exclude?": str }, "Pokémon in play. exclude = not the Pokémon in that variable (\"another of your Pokémon\")."),
+  PokemonSource: obj({ pokemon: ref("PokemonScope"), "filter?": ref("Filter"), "exclude?": str, "notThis?": lit(true), "leastHp?": lit(true) }, "Pokémon in play. exclude = not the Pokémon in that variable (\"another of your Pokémon\")."),
   Source: anyOf(
     ref("CardSource"),
     ref("PokemonSource"),
@@ -160,12 +163,14 @@ type Tagged<U, K extends PropertyKey> = Extract<U, Record<K, unknown>>;
 type AmountTag =
   | "count" | "min" | "benchSpace" | "num" | "counters" | "times" | "plus" | "countPokemon" | "countEnergy"
   | "prizesTaken" | "flipsUntilTails" | "heads" | "ifThen" | "retreatCost" | "minus"
-  | "handSize" | "countCards" | "countCounters" | "energyTypes" | "dealt" | "damagedLastTurn";
+  | "handSize" | "countCards" | "countCounters" | "energyTypes" | "dealt" | "damagedLastTurn"
+  | "prizesTakenLastTurn" | "pokemonTypes" | "hpOf";
 type CondTag =
   | "all" | "not" | "prizesLeft" | "benchCount" | "handCount" | "has" | "deckCount" | "inPlay" | "thisIs"
   | "thisMatches" | "thisMovedToActiveTurn" | "thisExtraEnergy" | "koDuringOpponentsLastTurn" | "varNotEmpty"
   | "heads" | "canRareCandy" | "stadiumInPlay" | "myFirstTurn" | "goingSecond" | "playedThisTurn" | "prizesCompare" | "isActive" | "varMatches"
-  | "compare" | "usedLastTurn" | "playedMatching" | "stadiumIs" | "attackKO";
+  | "compare" | "usedLastTurn" | "playedMatching" | "stadiumIs" | "attackKO"
+  | "weakToOppActive" | "faceDownPrizes";
 
 // Compile-time completeness: every object Amount/Cond must carry one of the tags above.
 type Uncovered<U, T extends PropertyKey> = Exclude<U, { [K in T]: Record<K, unknown> }[T]>;
@@ -242,6 +247,11 @@ export const AMOUNTS: { [K in AmountTag]: Primitive<Tagged<Amount, K>> } = {
   damagedLastTurn: {
     schema: obj({ damagedLastTurn: lit(true) }), describe: () => "the damage done to this Pokémon by attacks during your opponent's last turn", example: { damagedLastTurn: true },
   },
+  prizesTakenLastTurn: {
+    schema: obj({ prizesTakenLastTurn: ref("Who") }), describe: (a) => `the number of Prize cards ${a.prizesTakenLastTurn === "opp" ? "your opponent" : "you"} took during ${a.prizesTakenLastTurn === "opp" ? "their" : "your"} last turn`, example: { prizesTakenLastTurn: "opp" },
+  },
+  pokemonTypes: { schema: obj({ pokemonTypes: str }, "Of the cards in that variable."), describe: (a, d) => `the number of different types of Pokémon among ${d.ref({ var: a.pokemonTypes })}`, example: { pokemonTypes: "cs" } },
+  hpOf: { schema: obj({ hpOf: str }, "Printed HP of the Pokémon card in that variable."), describe: (a, d) => `the HP of ${d.ref({ var: a.hpOf })}`, example: { hpOf: "c" } },
 };
 
 // --------------------------------------------------------------- conditions
@@ -353,6 +363,8 @@ export const CONDS: { [K in CondTag]: Primitive<Tagged<Cond, K>> } = {
     example: { playedMatching: { trainerType: "Supporter", tag: "Ancient" } },
   },
   stadiumIs: { schema: obj({ stadiumIs: ref("Filter") }), describe: (c, d) => `${d.filter(c.stadiumIs, "a Stadium")} is in play`, example: { stadiumIs: { name: "Festival Grounds" } } },
+  weakToOppActive: { schema: obj({ weakToOppActive: lit(true) }), describe: () => "this Pokémon has Weakness to your opponent's Active Pokémon's type", example: { weakToOppActive: true } },
+  faceDownPrizes: { schema: obj({ faceDownPrizes: ref("Who") }), describe: (c) => `${c.faceDownPrizes === "opp" ? "your opponent has" : "you have"} any face-down Prize cards`, example: { faceDownPrizes: "self" } },
   attackKO: { schema: obj({ attackKO: lit(true) }, "After mainDamage."), describe: () => "your opponent's Active Pokémon is Knocked Out by damage from this attack", example: { attackKO: true } },
 };
 
@@ -460,6 +472,11 @@ export const TIMED: { [K in TimedEffect["kind"]]: Primitive<Extract<TimedEffect,
     schema: obj({ kind: lit("costMore"), attack: int, retreat: int }),
     describe: (e) => `during your opponent's next turn, attacks used by the Defending Pokémon cost ${e.attack} {C} more, and its Retreat Cost is ${e.retreat} {C} more`,
     example: { kind: "costMore", attack: 1, retreat: 1 },
+  },
+  trainerFlip: {
+    schema: obj({ kind: lit("trainerFlip") }),
+    describe: () => "during your opponent's next turn, whenever they try to use a Trainer card from their hand, they flip a coin. If tails, your opponent discards that Trainer card instead of using it",
+    example: { kind: "trainerFlip" },
   },
 };
 
@@ -644,6 +661,13 @@ export const MODIFIERS: { [K in Modifier["mod"]]: Primitive<Extract<Modifier, { 
     describe: (m, d) => `if this Pokémon${m.filter ? ` (${d.filter(m.filter, "Pokémon")})` : ""} ${m.anywhere ? "" : "is in the Active Spot and "}is damaged by an attack from your opponent's Pokémon, put ${d.amount(m.counters)} damage counters on the Attacking Pokémon${m.discard ? ". Then, discard this card" : ""}`,
     example: { mod: "counterOnDamaged", counters: 4, filter: { type: "Darkness" } },
   },
+  weaknessTimes: { schema: obj({ mod: lit("weaknessTimes"), times: int }), describe: (m) => `apply Weakness for both Active Pokémon as ×${m.times}`, example: { mod: "weaknessTimes", times: 3 } },
+  twoTools: { schema: obj({ mod: lit("twoTools") }), describe: () => "this Pokémon may have up to 2 Pokémon Tool cards attached. If this goes away, discard Pokémon Tools from it until only 1 remains", example: { mod: "twoTools" } },
+  koCoinPrize: { schema: obj({ mod: lit("koCoinPrize") }), describe: () => "when your opponent's Active Pokémon is Knocked Out, flip a coin. If heads, take 1 more Prize card. The effect of this doesn't stack", example: { mod: "koCoinPrize" } },
+  retreatFlip: { schema: obj({ mod: lit("retreatFlip") }), describe: () => "when your opponent's Active Pokémon retreats, your opponent flips a coin. If tails, Energy for its Retreat Cost is not discarded, and they don't switch Pokémon. The effect of this doesn't stack", example: { mod: "retreatFlip" } },
+  countersStay: { schema: obj({ mod: lit("countersStay") }), describe: () => "damage counters on each Pokémon (both yours and your opponent's) can't be moved to other Pokémon", example: { mod: "countersStay" } },
+  noReturn: { schema: obj({ mod: lit("noReturn") }), describe: () => "this Pokémon and all cards attached to it can't be put into its owner's hand", example: { mod: "noReturn" } },
+  reflip: { schema: obj({ mod: lit("reflip") }), describe: () => "once during your turn, after you flip any coins for an attack of this Pokémon, you may ignore all results of those coin flips and begin flipping those coins again", example: { mod: "reflip" } },
 };
 
 // -------------------------------------------------------------------- steps
@@ -679,10 +703,10 @@ export const STEPS: { [K in Step["op"]]: Primitive<Extract<Step, { op: K }>> } =
     example: { op: "distribute", as: "t", from: { pokemon: "oppBench" }, min: 6, max: 6, label: "Put 6 damage counters on your opponent's Benched Pokémon" },
   },
   chooseNumber: {
-    schema: obj({ op: lit("chooseNumber"), as: str, min: int, max: ref("Amount"), label: str }),
+    schema: obj({ op: lit("chooseNumber"), as: str, min: int, max: ref("Amount"), label: str, "chooser?": ref("Who"), "step?": int, "about?": VAR }, "step = only multiples (HP: 10). about: {name} in the label becomes the name of that card."),
     describe: (x, d) => {
       d.bind(x.as, "the chosen number");
-      return `Choose a number from ${x.min} to ${d.amount(x.max)}`;
+      return `${x.chooser === "opp" ? "Your opponent guesses" : "Choose"} a number from ${x.min} to ${d.amount(x.max)}`;
     },
     example: { op: "chooseNumber", as: "n", min: 1, max: 3, label: "How many?" },
   },
@@ -701,7 +725,7 @@ export const STEPS: { [K in Step["op"]]: Primitive<Extract<Step, { op: K }>> } =
     example: { op: "confirm", label: "Use it?" },
   },
   may: {
-    schema: obj({ op: lit("may"), label: str, "as?": str, "chooser?": ref("Who"), "then?": arr(ref("Step")), "else?": arr(ref("Step")) },
+    schema: obj({ op: lit("may"), label: str, "as?": str, "chooser?": ref("Who"), "then?": arr(ref("Step")), "else?": arr(ref("Step")), "show?": arr(VAR) },
       "\"You may …\" in the middle of an effect: yes → then, no → else, and the effect goes on either way (unlike confirm). vars[as] has one entry after a yes: read it with varNotEmpty."),
     describe: (x, d) => {
       if (x.as) d.bind(x.as, "what you chose to do");
@@ -719,8 +743,8 @@ export const STEPS: { [K in Step["op"]]: Primitive<Extract<Step, { op: K }>> } =
     describe: () => "Choose 1 of your opponent's Active Pokémon's attacks. During your opponent's next turn, that Pokémon can't use that attack", example: { op: "lockAttack" },
   },
   takePrize: {
-    schema: obj({ op: lit("takePrize"), n: int, "who?": ref("Who") }, "Not for a Knock Out."),
-    describe: (x) => `${x.who === "opp" ? "Your opponent takes" : "Take"} ${x.n} Prize card${x.n === 1 ? "" : "s"}`, example: { op: "takePrize", n: 1 },
+    schema: obj({ op: lit("takePrize"), n: int, "who?": ref("Who"), "both?": lit(true) }, "Not for a Knock Out. both = each player, at the same time."),
+    describe: (x) => `${x.both ? "Each player takes" : x.who === "opp" ? "Your opponent takes" : "Take"} ${x.n} Prize card${x.n === 1 ? "" : "s"}`, example: { op: "takePrize", n: 1 },
   },
   move: {
     schema: obj({ op: lit("move"), cards: anyOf(VAR, ref("CardSource")), to: oneOfValues(Object.keys(DEST_TEXT)), "who?": ref("Who"), "reveal?": bool, "shuffled?": bool }),
@@ -930,6 +954,34 @@ export const STEPS: { [K in Step["op"]]: Primitive<Extract<Step, { op: K }>> } =
     describe: (x, d) => `Reveal ${d.ref(x.cards)}`,
     example: { op: "reveal", cards: { var: "c" } },
   },
+  choosePrize: {
+    schema: obj({ op: lit("choosePrize"), as: str, "who?": ref("Who"), label: str }, "1 Prize card that's still face down; vars[as] stays empty when there is none."),
+    describe: (x, d) => { d.bind(x.as, "that Prize card"); return `Choose 1 of ${whose(x.who)} face-down Prize cards`; },
+    example: { op: "choosePrize", as: "pz", who: "opp", label: "Pilih 1 kartu Hadiah lawan" },
+  },
+  turnPrizeUp: { schema: obj({ op: lit("turnPrizeUp"), card: VAR }), describe: (x, d) => `Turn ${d.ref(x.card)} face up (it remains face up for the rest of the game)`, example: { op: "turnPrizeUp", card: { var: "pz" } } },
+  lookPrize: { schema: obj({ op: lit("lookPrize"), card: VAR }), describe: (x, d) => `Look at ${d.ref(x.card)}`, example: { op: "lookPrize", card: { var: "pz" } } },
+  swapPrize: {
+    schema: obj({ op: lit("swapPrize"), prize: VAR, hand: VAR }),
+    describe: (x, d) => `Switch ${d.ref(x.prize)} with ${d.ref(x.hand)} (that Prize card remains face up)`,
+    example: { op: "swapPrize", prize: { var: "pz" }, hand: { var: "h" } },
+  },
+  renewPrizes: {
+    schema: obj({ op: lit("renewPrizes") }),
+    describe: () => "Count your Prize cards, shuffle them, and put them on the bottom of your deck. Then, take that many cards from the top of your deck and put them face down as your Prize cards",
+    example: { op: "renewPrizes" },
+  },
+  swapCard: {
+    schema: obj({ op: lit("swapCard"), target: MON_REF, card: VAR, to: oneOfValues(["deck", "discard"]) }, "Everything on the Pokémon stays (attached cards, damage counters, Special Conditions, turns in play, effects). No card chosen = nothing happens."),
+    describe: (x, d) => `Switch ${d.ref(x.card)} with ${d.ref(x.target)}. Any attached cards, damage counters, Special Conditions, turns in play, and any other effects remain on the new Pokémon. If you switched, put the old card into your ${x.to === "deck" ? "deck" : "discard pile"}`,
+    example: { op: "swapCard", target: "this", card: { var: "c" }, to: "deck" },
+  },
+  useSupporter: {
+    schema: obj({ op: lit("useSupporter"), from: VAR }),
+    describe: (x, d) => `If ${d.ref(x.from)} is a Supporter card, use the effect of that card as the effect of this attack`,
+    example: { op: "useSupporter", from: { var: "c" } },
+  },
+  sayName: { schema: obj({ op: lit("sayName"), card: VAR }), describe: (x, d) => `Tell your opponent the name of ${d.ref(x.card)} and put it face down in front of you`, example: { op: "sayName", card: { var: "c" } } },
   returnThis: {
     schema: obj({ op: lit("returnThis") }, "Item / Supporter: this card goes to the hand instead of the discard pile."),
     describe: () => "Put this card into your hand instead of the discard pile",
@@ -1015,6 +1067,7 @@ function describeFilter(f: Filter | undefined, noun = "card"): string {
   if (f.active === true) post.push("in the Active Spot");
   if (f.active === false) post.push("on the Bench");
   if (f.maxEnergy !== undefined) post.push(`that has ${f.maxEnergy} or less Energy attached`);
+  if (f.namedLikeOpp) post.push("with the same name as 1 of your opponent's Pokémon in play");
   if (f.healedThisTurn) post.push("that was healed during this turn");
   if (f.selfKOAbility) post.push("that has an Ability that Knocks Out that Pokémon itself");
   if (f.evolvedThisTurn === true) post.push("that evolved during this turn");
@@ -1041,7 +1094,7 @@ function describeSource(src: Source, d: Describer): string {
   if ("var" in src) return src.filter ? `${describeFilter(src.filter)} among ${d.ref(src)}` : d.ref(src);
   if ("evolutionOf" in src) return `a card that evolves from ${d.ref(src.evolutionOf)}${src.filter ? ` (${describeFilter(src.filter)})` : ""} from your ${src.zone}`;
   if ("zone" in src) {
-    const what = describeFilter(src.filter);
+    const what = describeFilter(src.filter) + (src.typeOfThisEnergy ? " that are the same type as any Basic Energy attached to this Pokémon" : "");
     const w = whose(src.who);
     switch (src.zone) {
       case "hand": return `${what} from ${w} hand`;
@@ -1052,7 +1105,7 @@ function describeSource(src: Source, d: Describer): string {
     }
   }
   if ("pokemon" in src) {
-    const other = src.exclude ? ` other than ${d.ref({ var: src.exclude })}` : "";
+    const other = `${src.leastHp ? " that has the least HP remaining" : ""}${src.exclude ? ` other than ${d.ref({ var: src.exclude })}` : ""}${src.notThis ? ", except for this Pokémon" : ""}`;
     if (!src.filter) return SCOPE_TEXT[src.pokemon] + other;
     return `${describeFilter(src.filter, "Pokémon")} among ${SCOPE_TEXT[src.pokemon]}${other}`;
   }
@@ -1097,12 +1150,15 @@ const TRIGGER_TEXT: Record<TriggerEvent, string> = {
   oppMovedToBench: "Whenever your opponent's Active Pokémon moves to the Bench during their turn",
   oppEnergyAttached: "Whenever your opponent attaches an Energy card from their hand to 1 of their Pokémon",
   oppEvolved: "Whenever your opponent plays a Pokémon from their hand to evolve 1 of their Pokémon during their turn",
+  allyKnockedOut: "When 1 of your Pokémon is Knocked Out by damage from an attack from your opponent's Pokémon",
+  milled: "During your opponent's turn, if this Pokémon is discarded from your deck by an effect of an attack or Ability from your opponent's Pokémon, or by an effect of your opponent's Item or Supporter cards",
 };
 
 /** What the variables a trigger starts with hold (effects/triggers.ts). */
 function bindTrigger(on: TriggerEvent | undefined, d: Describer): void {
   if (on === "damagedByAttack" || on === "knockedOut") d.bind("attacker", "the Attacking Pokémon");
   if (on === "damagedByAttack") d.bind("damage", "the damage done");
+  if (on === "allyKnockedOut") d.bind("attached", "the Energy attached to that Pokémon");
   if (on === "knockedOut") {
     d.bind("attached", "the Energy that was attached to this Pokémon");
     d.bind("stack", "this Pokémon's cards");
@@ -1124,6 +1180,7 @@ function describeAbility(a: AbilityDef, d: Describer): string {
     const cond = a.cond ? `, and if ${d.cond(a.cond)}` : "";
     return `Ability ${a.name}: Once during your turn, if this Pokémon is in your hand${cond}, you may use this Ability. ${a.discard ? "Discard this card" : "Put this Pokémon onto your Bench"}. ${d.steps(a.steps ?? [])}`.trim();
   }
+  if (a.kind === "setup") return `Ability ${a.name}: If this Pokémon is in your hand when you are setting up to play, you may put it face down in the Active Spot.`;
   const kind = a.kind === "passive" ? "" : a.kind === "onBench"
     ? "When you play this Pokémon from your hand onto your Bench during your turn, you may use this Ability. "
     : a.oncePerTurn === false ? "As often as you like during your turn, you may use this Ability. " : "Once during your turn, you may use this Ability. ";
@@ -1181,6 +1238,8 @@ export function describeScript(sc: CardScript): string[] {
       const f = describeFilter(sc.stadium.evolveSameTurn, "Pokémon");
       mods.push(`Each player's ${f} can evolve into ${f} during the turn they play those Pokémon, except during their first turn.`);
     }
+    if (sc.stadium.over) mods.unshift(`You can put this card into play only if you discard a ${sc.stadium.over} in play, and you can put this card into play during the same turn you play ${sc.stadium.over}.`);
+    if (sc.stadium.staysConfused) mods.push("Confused Pokémon (both yours and your opponent's) don't recover from that Special Condition when they evolve or devolve.");
     out.push(`Stadium: ${mods.join(" ")}`);
   }
   if (sc.energy?.modifiers) {
@@ -1198,6 +1257,7 @@ export function describeScript(sc: CardScript): string[] {
   }
   if (sc.energy?.attachTo) out.push(`Energy: This card can only be attached to a ${describeFilter(sc.energy.attachTo, "Pokémon")}. If it is attached to anything else, discard this card.`);
   if (sc.energy?.discardAtEndOfTurn) out.push("Energy: Discard this card at the end of your turn.");
+  if (sc.onlyBy) out.push(`Put this Pokémon into play only with the effect of the ${sc.onlyBy} Ability.`);
   if (sc.staysInDiscard) out.push("This card can't be put into your hand or deck from the discard pile.");
   if (sc.energy?.onAttachFromHand) {
     const d = newDescriber();
@@ -1231,7 +1291,7 @@ export function cardScriptSchema(): JsonSchema {
       Modifier: { oneOf: Object.values(MODIFIERS).map((p) => ({ ...p.schema, properties: { ...p.schema.properties, ...optional(REACH) } })) },
       AbilityDef: obj({
         name: str,
-        kind: oneOfValues(["activated", "onBench", "passive", "trigger", "fromHand"]),
+        kind: oneOfValues(["activated", "onBench", "passive", "trigger", "fromHand", "setup"]),
         "discard?": lit(true),
         "on?": oneOfValues(Object.keys(TRIGGER_TEXT)),
         "optional?": bool,
@@ -1245,6 +1305,7 @@ export function cardScriptSchema(): JsonSchema {
       }),
       CardScript: obj({
         "staysInDiscard?": lit(true),
+        "onlyBy?": str,
         "attacks?": { type: "object", description: "Attack index (\"0\", \"1\") → { steps, firstTurn?, cond?, altCost? }. firstTurn: true = \"You can use this attack during your first turn even if you go first\". cond = the attack can only be used when it holds. altCost { if, cost } = while `if` holds the attack costs `cost` instead. costLess { type, per, ability? } = `per` fewer `type` symbols (only while that Ability works)." },
         "abilities?": arr(ref("AbilityDef")),
         "trainer?": obj({ "cond?": ref("Cond"), steps: arr(ref("Step")), "firstTurnOk?": bool }, "Item / Supporter. firstTurnOk = a Supporter that can be played during the first turn of the player going first."),
@@ -1270,6 +1331,8 @@ export function cardScriptSchema(): JsonSchema {
           "activated?": obj({ "cond?": ref("Cond"), steps: arr(ref("Step")) }),
           "onBench?": obj({ "to?": ref("Filter"), steps: arr(ref("Step")) }, "Whenever any player puts a matching Pokémon onto their Bench during their turn: steps run for that player, `this` = that Pokémon."),
           "evolveSameTurn?": ref("Filter"),
+          "over?": str,
+          "staysConfused?": lit(true),
           "benchSize?": obj({ n: int, while: ref("Filter") }, "Each player with a Pokémon matching `while` in play can have up to n Benched Pokémon; when that stops they discard down to 5."),
         }, "Stadium: modifiers apply to each matching Pokémon in play (both players'); activated = once during each player's turn. evolveSameTurn = each player's Pokémon matching it can evolve into Pokémon matching it during the turn they play them (not on a first turn)."),
       }),

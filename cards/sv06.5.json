@@ -1761,31 +1761,63 @@
      "1": {
       "steps": [
        {
+        "op": "if",
+        "cond": {
+         "faceDownPrizes": "self"
+        },
+        "then": [
+         {
+          "op": "may",
+          "label": "Buka 1 kartu Hadiah-mu untuk menambah 80 kerusakan?",
+          "then": [
+           {
+            "op": "choosePrize",
+            "as": "pz",
+            "who": "self",
+            "label": "Pilih 1 kartu Hadiah untuk dibuka"
+           },
+           {
+            "op": "turnPrizeUp",
+            "card": {
+             "var": "pz"
+            }
+           }
+          ]
+         }
+        ]
+       },
+       {
         "op": "mainDamage",
-        "amount": 80
+        "amount": {
+         "plus": [
+          80,
+          {
+           "ifThen": {
+            "varNotEmpty": "pz"
+           },
+           "then": 80,
+           "else": 0
+          }
+         ]
+        }
        }
       ]
      }
     }
    },
    "source": "llm",
-   "verdict": "partial",
-   "missing": [
-    "turn a Prize card face up"
-   ],
+   "verdict": "full",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "text mentions Prize, render doesn't"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
      "Attack 1: Take every one of your Pokémon. For each of your Pokémon: Heal 20 damage from that Pokémon.",
-     "Attack 2: This attack does 80 damage."
+     "Attack 2: If you have any face-down Prize cards: You may do this: Choose 1 of your face-down Prize cards. Turn that Prize card face up (it remains face up for the rest of the game). This attack does 80 + 80 if there is at least 1 of that Prize card, otherwise 0 damage."
     ]
    },
-   "status": "drafted"
+   "status": "reviewed"
   },
   {
    "id": "sv06.5-022",

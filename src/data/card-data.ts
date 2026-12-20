@@ -68,6 +68,8 @@ export interface TrainerData extends CardBase {
   effect: string;
   /** Official Indonesian rules text. */
   effectId?: string;
+  /** An Item played as a Basic {C} Pokémon (the Antique Fossils): its HP and Abilities while it's in play. */
+  fossil?: { hp: number; abilities: AbilityData[] };
   /** Attacks printed on a Pokémon Tool (Technical Machines): the Pokémon it's attached to can use them. */
   attacks?: AttackData[];
 }

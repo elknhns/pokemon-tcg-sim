@@ -12,7 +12,7 @@
 import { motion } from "motion/react";
 import { useEffect, useState } from "react";
 import type { PlayerView } from "@/engine";
-import { card } from "@/engine/catalog";
+import { card, pokemonForm } from "@/engine/catalog";
 import { idName, nameOf, RulesText, textOf } from "../card-text";
 import { CardFace } from "./CardFace";
 import { findMon } from "./CardZoom";
@@ -74,8 +74,8 @@ export function AbilitySpot({ v, before, pokemon, name, tool, handKey, mine, who
   if (!mon && !tool && !handKey) return null;
   const top = mon?.stack.at(-1);
   const key = top && at ? at.cards[top] ?? null : handKey ?? null;
-  const data = mon && at ? monData(at, mon) : handKey ? card(handKey) : null;
-  const ab = data?.category === "Pokemon" ? data.abilities.find((a) => a.name === name) : undefined;
+  const data = mon && at ? monData(at, mon) : handKey ? pokemonForm(card(handKey)) : null;
+  const ab = data ? data.abilities.find((a) => a.name === name) : undefined;
   return (
     <div role="status" aria-live="polite" onClick={onSkip} className={SHADE} style={{ animation: `spot-life ${ms}ms both` }}
       onAnimationEnd={(e) => { if (e.target === e.currentTarget && e.animationName === "spot-life") onEnd(); }}>
@@ -109,7 +109,7 @@ export function StrikeSpot({ cardKey, ability, delay }: { cardKey: string; abili
   }, [delay]);
   if (!on) return null;
   const c = card(cardKey);
-  const ab = ability && c.category === "Pokemon" ? c.abilities.find((a) => a.name === ability) : undefined;
+  const ab = ability ? pokemonForm(c)?.abilities.find((a) => a.name === ability) : undefined;
   const show = TOOL_SPOT_MS / 1000;
   return (
     <motion.div role="status" aria-live="polite" className={`${SHADE} pointer-events-none`} style={{ opacity: 0 }}

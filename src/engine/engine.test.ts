@@ -269,7 +269,7 @@ describe("combat", () => {
     if (!r.ok) throw new Error(r.error);
     expect(r.state.pending).toEqual([expect.objectContaining({ kind: "takePrize", player: p, count: 1 })]);
     const pr = r.state.pending[0];
-    expect(reject(r.state, p, { type: "resolvePrompt", promptId: pr.id, choice: { kind: "takePrize", slots: [3] } })).toMatch(/tertutup/);
+    expect(reject(r.state, p, { type: "resolvePrompt", promptId: pr.id, choice: { kind: "takePrize", slots: [3] } })).toMatch(/masih ada/);
   });
 
   it("refuses an attack without enough Energy", () => {

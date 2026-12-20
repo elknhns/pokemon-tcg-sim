@@ -12,7 +12,8 @@ import { motion, useAnimate, useReducedMotion } from "motion/react";
 import { useEffect, useLayoutEffect, useState, type ReactNode } from "react";
 import type { CardData } from "@/data/card-data";
 import type { Action, InPlay, PlayerView } from "@/engine";
-import { card, isPokemon } from "@/engine/catalog";
+import { card, isFossil, isPokemon } from "@/engine/catalog";
+import { toolsOf } from "@/engine/core";
 import { CardFace } from "./CardFace";
 import { DetailPanel } from "./DetailPanel";
 import { monData, playsFor } from "./model";
@@ -23,6 +24,7 @@ const TRAINER: Record<string, string> = { Item: "Barang", Supporter: "Supporter"
 
 export function kindLabel(d: CardData): string {
   if (isPokemon(d)) return `${STAGE[d.stage]}${d.mega ? " · Mega ex" : d.suffix === "ex" ? " · ex" : ""}`;
+  if (isFossil(d)) return "Trainer · Barang, dimainkan sebagai Pokémon Dasar";
   if (d.category === "Trainer") return `Trainer · ${TRAINER[d.trainerType]}${d.aceSpec ? " · ACE SPEC" : ""}`;
   return d.energyType === "Basic" ? "Energi Dasar" : "Energi Spesial";
 }
@@ -150,7 +152,7 @@ function HandPlays({ v, uid, legal, act, setupPlays, pickOnBoard }: {
 
 /** Evolution stack, Energy and Tool under a Pokémon; tap one to see it big. */
 function Attached({ v, m, shown, onShow }: { v: PlayerView; m: InPlay; shown: string | null; onShow: (uid: string) => void }) {
-  const list = [...m.stack].reverse().concat(m.tool ? [m.tool] : [], m.energy).filter((u) => v.cards[u]);
+  const list = [...m.stack].reverse().concat(toolsOf(m), m.energy).filter((u) => v.cards[u]);
   if (list.length < 2) return null;
   return (
     <div className="flex flex-col gap-1.5 border-t border-[#2A3350] pt-2.5">

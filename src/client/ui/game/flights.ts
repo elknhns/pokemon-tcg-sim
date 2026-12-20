@@ -50,7 +50,7 @@ function locate(v: PlayerView, played: string | null): Map<string, Loc> {
       if (!m) continue;
       for (const u of m.stack) out.set(u, { z: "mon", id: m.id, part: "stack" });
       for (const u of m.energy) out.set(u, { z: "mon", id: m.id, part: "energy" });
-      if (m.tool) out.set(m.tool, { z: "mon", id: m.id, part: "tool" });
+      for (const u of [m.tool, m.tool2]) if (u) out.set(u, { z: "mon", id: m.id, part: "tool" });
     }
   });
   if (played && out.has(played)) out.set(played, { z: "played" });
@@ -390,6 +390,21 @@ function plan(
           if (from && to) plans.push({ from, to, key: null, at, sfx: "draw" });
         }
       });
+    }
+    // A Pokémon in play switched for a card from the deck (or the Trash, which is in sight).
+    if (e.t === "swap") {
+      deckMoves[e.player]++;
+      if (!before.locs.has(e.card)) fromHint.set(e.card, deck(e.player) ?? undefined);
+      if (!locs.has(e.old)) toHint.set(e.old, deck(e.player) ?? undefined);
+    }
+    // A Prize card taken from its slot by a swap (the hand card goes to that slot).
+    if (e.t === "prizeSwap") {
+      const slot = old.get(`prize:${e.player}:${e.slot}`);
+      if (e.player === me) { fromHint.set(e.taken, slot); toHint.set(e.card, slot); }
+      else if (slot) {
+        const at = hand(e.player);
+        if (at) plans.push({ from: slot, to: at, key: e.takenKey, at: 0, wait: true, sfx: "prize" }, { from: at, to: slot, key: e.key, at: STAGGER, wait: true });
+      }
     }
     if (e.t === "attach") deckMoves[e.player]++;
     if (e.t === "shuffle" && deckMoves[e.player]) {

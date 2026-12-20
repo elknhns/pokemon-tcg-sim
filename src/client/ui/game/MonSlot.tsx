@@ -12,6 +12,7 @@ import { useEffect } from "react";
 import type { InPlay, PlayerView, SpecialCondition } from "@/engine";
 import type { EnergyType } from "@/data/card-data";
 import { card } from "@/engine/catalog";
+import { toolsOf } from "@/engine/core";
 import { CardFace } from "./CardFace";
 import { rectOf, type Rect } from "./ui-store";
 import { cardArt, energyIcon, energyPips, gaugeColor, hpLeft, maxHpOf, monData, topUid } from "./model";
@@ -147,7 +148,7 @@ export function MonSlot({ v, m, size, lit, picked, chosen, tally = 0, dim, abili
               <CondGlyph c={c} ink={COND[c].ink} />
             </span>
           ))}
-          {m.tool && <ToolThumb uid={m.tool} cardKey={v.cards[m.tool]} big={big} w={w} />}
+          {toolsOf(m).map((u) => <ToolThumb key={u} uid={u} cardKey={v.cards[u]} big={big} w={w} />)}
         </span>
       )}
       {m.conditions.length > 0 && !ko && (

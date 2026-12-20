@@ -11,6 +11,7 @@ export function eventSfx(e: GameEvent): SfxName | null {
   switch (e.t) {
     case "retreat":
     case "switch":
+    case "swap":
       return "swap";
     case "heal":
       return e.amount > 0 ? "heal" : null;
@@ -21,6 +22,8 @@ export function eventSfx(e: GameEvent): SfxName | null {
     case "useStadium":
       return "play";
     case "nothingFound":
+    case "trainerFailed":
+    case "retreatFailed":
       return "nothing";
     default:
       return null;

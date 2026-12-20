@@ -4,7 +4,8 @@
  * The policy RNG is separate from the game RNG so games stay reproducible.
  */
 
-import { inPlay } from "./core";
+import { isBasicPokemon } from "./catalog";
+import { cardOf, cardsOf, inPlay } from "./core";
 import { benchLimit } from "./effects/query";
 import type { DeckSpec } from "./deck";
 import { applyAction, createGame, legalActions } from "./index";
@@ -34,7 +35,7 @@ export function invariants(s: GameState): string[] {
   const v: string[] = [];
   for (const p of [0, 1] as PlayerId[]) {
     const pl = s.players[p];
-    const field = inPlay(pl).flatMap((m) => [...m.stack, ...m.energy, ...(m.tool ? [m.tool] : [])]);
+    const field = inPlay(pl).flatMap(cardsOf);
     const stadium = s.stadium && s.cards[s.stadium].owner === p ? [s.stadium] : [];
     const all = [...pl.deck, ...pl.hand, ...pl.discard, ...pl.prizes, ...field, ...stadium];
     if (all.length !== 60) v.push(`p${p} owns ${all.length} cards (want 60)`);
@@ -87,7 +88,7 @@ export function playRandomGame(opts: { decks: [DeckSpec, DeckSpec]; seed: number
 function pick(options: Action[], rnd: () => number, s: GameState, p: PlayerId): Action {
   if (s.phase === "setup") {
     const a = options[Math.floor(rnd() * options.length)] as Extract<Action, { type: "setup" }>;
-    const others = s.players[p].hand.filter((u) => u !== a.active && options.some((o) => o.type === "setup" && o.active === u));
+    const others = s.players[p].hand.filter((u) => u !== a.active && isBasicPokemon(cardOf(s, u)));
     return { ...a, bench: others.slice(0, Math.floor(rnd() * Math.min(5, others.length + 1))) };
   }
   const by = (t: Action["type"]) => options.filter((a) => a.type === t);

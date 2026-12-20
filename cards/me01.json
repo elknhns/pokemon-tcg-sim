@@ -1553,12 +1553,47 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "use the effect of a discarded Supporter as this attack's effect"
-   ],
-   "source": "llm"
+   "status": "reviewed",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "select",
+        "as": "c",
+        "from": {
+         "zone": "deckTop",
+         "count": 1
+        }
+       },
+       {
+        "op": "move",
+        "cards": {
+         "var": "c"
+        },
+        "to": "discard"
+       },
+       {
+        "op": "useSupporter",
+        "from": {
+         "var": "c"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: Take every one cards from the top 1 cards of your deck. Discard cards from the top 1 cards of your deck. If cards from the top 1 cards of your deck is a Supporter card, use the effect of that card as the effect of this attack."
+    ]
+   }
   },
   {
    "id": "me01-021",
@@ -2200,7 +2235,7 @@
     "resistances": [],
     "retreat": 0
    },
-   "status": "drafted",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -2268,21 +2303,23 @@
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Explosiveness",
+      "kind": "setup"
+     }
+    ]
    },
-   "verdict": "partial",
-   "missing": [
-    "put this card face down in the Active Spot during setup"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for ability Explosiveness"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Ability Explosiveness: If this Pokémon is in your hand when you are setting up to play, you may put it face down in the Active Spot.",
      "Attack 1: This attack does 50 damage. If there is at least 1 of your Benched Pokémon: Choose up to 3 Basic Energy from your deck. For each of the chosen Basic Energy: Choose 1 of your Benched Pokémon. Attach that Pokémon to the chosen Benched Pokémon. Shuffle your deck."
     ]
    }
@@ -3377,9 +3414,31 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "reviewed",
    "script": {
     "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "choose",
+        "as": "t",
+        "from": {
+         "pokemon": "all",
+         "notThis": true,
+         "leastHp": true
+        },
+        "min": 1,
+        "max": 1,
+        "label": "Pilih Pokémon dengan sisa HP paling sedikit: langsung KO"
+       },
+       {
+        "op": "knockOut",
+        "target": {
+         "var": "t"
+        }
+       }
+      ]
+     },
      "1": {
       "steps": [
        {
@@ -3407,19 +3466,15 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "Knock Out the Pokémon with the least HP remaining among all Pokémon in play except this one"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Bring Down"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Attack 1: Choose 1 Pokémon in play (yours or your opponent's) that has the least HP remaining, except for this Pokémon. Knock Out the chosen Pokémon in play (yours or your opponent's).",
      "Attack 2: This attack does 110 damage. Choose 1 Energy attached to this Pokémon. Discard the chosen Energy."
     ]
    }
@@ -9549,13 +9604,42 @@
     "aceSpec": false,
     "effect": "Ask your opponent if each player may take a Prize card. If yes, each player takes a Prize card. If no, you draw 4 cards."
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "ask opponent a yes/no choice",
-    "take a Prize card"
-   ],
-   "source": "llm"
+   "status": "reviewed",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "trainer": {
+     "steps": [
+      {
+       "op": "may",
+       "chooser": "opp",
+       "label": "Kedua pemain masing-masing mengambil 1 kartu Hadiah?",
+       "then": [
+        {
+         "op": "takePrize",
+         "n": 1,
+         "both": true
+        }
+       ],
+       "else": [
+        {
+         "op": "draw",
+         "n": 4
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Trainer: Your opponent may do this: Each player takes 1 Prize card. If not: Draw 4 cards."
+    ]
+   }
   },
   {
    "id": "me01-121",

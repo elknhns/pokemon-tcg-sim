@@ -6,18 +6,19 @@
  * an effect can pause across requests (or a server restart) mid-resolution.
  */
 
-import { card, isEnergy, isPokemon, printedDamage } from "../catalog";
-import { attackAgain, canPayCost, dealAttackDamage, finishTurn, previewSteps, resolveKnockOuts, takeMorePrizes } from "../combat";
+import { card, isEnergy, isPokemon, pokemonForm, printedDamage } from "../catalog";
+import { attackAgain, canPayCost, dealAttackDamage, finishTurn, previewSteps, prizeSlots, resolveKnockOuts, takeMorePrizes } from "../combat";
 import { energyFromHand, fireTriggers, movedIn } from "./triggers";
-import { assert, draw, findInPlay, inPlay, leaveActiveEffects, newInPlay, pushPrompt, removeFromHand, topCard, type Ctx } from "../core";
+import { assert, cardsOf, draw, findInPlay, inPlay, leaveActiveEffects, newInPlay, pushPrompt, removeFromHand, toolsOf, topCard, type Ctx } from "../core";
 import { flipCoin, shuffle } from "../rng";
 import {
   other, UNTIL_LEAVES, type ActiveEffect, type Frame, type GameState, type InPlay, type PlayerId, type Prompt, type PromptChoice, type SpecialCondition,
 } from "../types";
 import {
-  healTimes,
-  attackIndexOf, attachedProvides, attackEffectsBlocked, benchLimit, evalAmount, evalCond, evolvesOnto, excludes, findAnywhere, hasMod, immuneTo, matchCard, matchData, matchMon, maxHp, monsIn, ownerOfMon, provides, rareCandyBasics, scriptOf, skipsFrom, stadiumOf, trainerProof, whoIs, zoneCards, type Env,
+  anyHasMod, healTimes, keptConditions, sourceCards, sourceMons, toolLimit,
+  attackIndexOf, attachedProvides, attackEffectsBlocked, benchLimit, evalAmount, evalCond, evolvesOnto, findAnywhere, hasMod, immuneTo, matchCard, matchData, matchMon, maxHp, monsIn, ownerOfMon, provides, rareCandyBasics, scriptOf, skipsFrom, stadiumOf, trainerProof, whoIs, zoneCards, type Env,
 } from "./query";
+import { missingRequiredChoice } from "./playability";
 import type { Destination, Source, Step } from "./types";
 
 // ------------------------------------------------------------------ frames
@@ -127,8 +128,20 @@ export function resolveEffectPrompt(ctx: Ctx, prompt: Prompt, choice: PromptChoi
   } else if (prompt.kind === "effectNumber" && choice.kind === "effectNumber") {
     const v = choice.value;
     assert(Number.isInteger(v) && v >= prompt.min && v <= prompt.max, `Pilih angka dari ${prompt.min} sampai ${prompt.max}`);
+    assert((v - prompt.min) % (prompt.step ?? 1) === 0, `Pilih kelipatan ${prompt.step}`);
     f.vars[(step as Extract<Step, { op: "chooseNumber" }>).as] = [String(v)];
+  } else if (prompt.kind === "effectPrize" && choice.kind === "effectPrize") {
+    assert(prompt.slots.includes(choice.slot), "Pilih kartu Hadiah yang masih tertutup");
+    const pl = ctx.s.players[prompt.owner];
+    f.vars[(step as Extract<Step, { op: "choosePrize" }>).as] = [pl.prizes[prizeSlots(pl).indexOf(choice.slot)]];
   } else if (prompt.kind === "effectConfirm" && choice.kind === "effectConfirm") {
+    if (step.op === "flip") { // Backtrack Badge: ignore those coins and flip them all again
+      if (!choice.yes) return;
+      const badge = reflipKey(ctx.s, f);
+      if (badge) ctx.s.flags.abilitiesUsed.push(badge);
+      f.blocks[f.blocks.length - 1].pc--;
+      return;
+    }
     if (step.op === "may") {
       if (step.as) f.vars[step.as] = choice.yes ? ["1"] : [];
       const branch = choice.yes ? step.then : step.else;
@@ -170,6 +183,13 @@ function lockAttack(ctx: Ctx, f: Frame, attack: string): void {
 
 const CONDITION_ID: Record<SpecialCondition, string> = { Asleep: "Tertidur", Burned: "Terbakar", Confused: "Bingung", Paralyzed: "Lumpuh", Poisoned: "Keracunan" };
 
+/** The unused Backtrack Badge that lets this attack's coins be flipped again: its usage key for this turn. */
+function reflipKey(s: GameState, f: Frame): string | null {
+  const me = f.kind === "attack" && f.thisId ? findAnywhere(s, f.thisId) : undefined;
+  if (!me || !hasMod(s, me, "reflip")) return null;
+  return toolsOf(me).map((t) => `${t}:reflip`).find((k) => !s.flags.abilitiesUsed.includes(k)) ?? null;
+}
+
 function removeCondition(ctx: Ctx, mon: InPlay, c: SpecialCondition): void {
   mon.conditions = mon.conditions.filter((x) => x !== c);
   ctx.ev.push({ t: "condition", target: mon.id, condition: c, removed: true });
@@ -192,6 +212,18 @@ export function stadiumOnBench(ctx: Ctx, p: PlayerId, mon: InPlay): void {
 export function enforceBenchLimit(ctx: Ctx): boolean {
   const s = ctx.s;
   if (s.phase !== "playing") return false;
+  // "If this Ability goes away, discard Pokémon Tools from those Pokémon until only 1 remains on each."
+  for (const p of [s.current, other(s.current)]) {
+    const over = inPlay(s.players[p]).find((m) => toolsOf(m).length > toolLimit(s, m));
+    if (!over) continue;
+    pushFrame(ctx, {
+      player: p, kind: "stadium", source: over.tool!, thisId: over.id, steps: [
+        { op: "choose", as: "x", from: { attachedTo: "this", tools: true }, min: 1, max: 1, label: "Buang 1 Alat Pokémon (maksimal 1)" },
+        { op: "move", cards: { var: "x" }, to: "discard" },
+      ],
+    });
+    return true;
+  }
   for (const p of [s.current, other(s.current)]) {
     const excess = s.players[p].bench.length - benchLimit(s, p);
     if (excess <= 0) continue;
@@ -245,7 +277,7 @@ export function optionsFor(env: Env, src: Source): { options: string[]; zone: Zo
   if ("zone" in src) {
     const pl = s.players[whoIs(self, src.who)];
     const zone = zoneCards(env, pl, src);
-    const options = zone.filter((u) => matchCard(s, u, src.filter));
+    const options = sourceCards(env, src, zone);
     const looked = src.zone === "deckTop" || src.zone === "deckBottom";
     return {
       options,
@@ -260,7 +292,7 @@ export function optionsFor(env: Env, src: Source): { options: string[]; zone: Zo
     };
   }
   if ("pokemon" in src) {
-    return { options: monsIn(s, self, src.pokemon, env.thisId).filter((m) => !excludes(env, src.exclude, m) && matchMon(s, m, src.filter)).map((m) => m.id), zone: "pokemon" };
+    return { options: sourceMons(env, src).map((m) => m.id), zone: "pokemon" };
   }
   if ("attachedTo" in src) {
     const mons = (typeof src.attachedTo === "string"
@@ -270,7 +302,7 @@ export function optionsFor(env: Env, src: Source): { options: string[]; zone: Zo
     const kind = (e: string) => { const c = card(s.cards[e].key); return c.category === "Energy" ? c.energyType : null; };
     const energy = src.tools === true ? [] : mons.flatMap((m) => m.energy)
       .filter((e) => (!src.energy || provides(s, e).includes(src.energy)) && (!src.special || kind(e) === "Special") && (!src.basic || kind(e) === "Basic"));
-    const tools = src.tools ? mons.flatMap((m) => (m.tool ? [m.tool] : [])) : [];
+    const tools = src.tools ? mons.flatMap(toolsOf) : [];
     return { options: [...tools, ...energy], zone: "energy" };
   }
 
@@ -306,8 +338,8 @@ function detach(s: GameState, uid: string): Place {
       m.energy.splice(i, 1);
       return "energy";
     }
-    if (m.tool === uid) {
-      m.tool = null;
+    if (toolsOf(m).includes(uid)) {
+      [m.tool, m.tool2] = [...toolsOf(m).filter((t) => t !== uid), null, null];
       return "tool";
     }
   }
@@ -330,8 +362,8 @@ export function moveCards(ctx: Ctx, uids: string[], to: Destination, reveal = fa
   const moved: string[] = [];
   for (const uid of uids) {
     if (to === "bench") {
-      // Only Basic Pokémon, and only while there is room.
-      if (pl.bench.length >= benchLimit(s, owner) || !isPokemon(card(s.cards[uid].key))) continue;
+      // Only Pokémon (a fossil is one in play), and only while there is room.
+      if (pl.bench.length >= benchLimit(s, owner) || !pokemonForm(card(s.cards[uid].key)) || scriptOf(s.cards[uid].key)?.onlyBy) continue;
       from = detach(s, uid);
       const mon = newInPlay(s, uid);
       pl.bench.push(mon);
@@ -368,9 +400,9 @@ function attachCards(ctx: Ctx, uids: string[], target: InPlay, by?: PlayerId): v
     const owner = s.cards[uid].owner;
     if (!isEnergy(card(s.cards[uid].key))) {
       // A Pokémon Tool found by an effect (Farfetch'd): one per Pokémon.
-      if (target.tool) continue;
+      if (toolsOf(target).length >= toolLimit(s, target)) continue;
       detach(s, uid);
-      target.tool = uid;
+      putTool(target, uid);
       ctx.ev.push({ t: "attachTool", player: owner, card: uid, target: target.id });
       continue;
     }
@@ -378,6 +410,68 @@ function attachCards(ctx: Ctx, uids: string[], target: InPlay, by?: PlayerId): v
     target.energy.push(uid);
     ctx.ev.push({ t: "attach", player: owner, card: uid, target: target.id });
     if (from === "hand" && (by ?? owner) === owner) energyFromHand(ctx, owner, uid, target);
+  }
+}
+
+/** Attach a Tool in the first free place. */
+export function putTool(mon: InPlay, uid: string): void {
+  if (mon.tool) mon.tool2 = uid;
+  else mon.tool = uid;
+}
+
+/**
+ * Switch the top card of `mon` for `uid`. Nothing on the Pokémon changes; when it was its only card, the
+ * Pokémon's id (its first card's uid) does, and everything that refers to it follows.
+ */
+function swapCard(ctx: Ctx, mon: InPlay, uid: string, to: "deck" | "discard"): void {
+  const s = ctx.s;
+  const p = ownerOfMon(s, mon);
+  if (s.cards[uid].owner !== p) return;
+  detach(s, uid);
+  const old = mon.stack.pop()!;
+  mon.stack.push(uid);
+  s.players[p][to].push(old);
+  const from = mon.id;
+  if (mon.stack.length === 1) renameMon(s, mon, uid);
+  ctx.ev.push({ t: "swap", player: p, from, to: mon.id, card: uid, key: s.cards[uid].key, old, oldKey: s.cards[old].key });
+  for (const c of mon.conditions.filter((x) => immuneTo(s, mon, x))) removeCondition(ctx, mon, c);
+}
+
+function renameMon(s: GameState, mon: InPlay, to: string): void {
+  const from = mon.id;
+  mon.id = to;
+  const is = (x: string) => (x === from ? to : x);
+  s.effects = s.effects.map((e) => ({
+    ...e, ...("mon" in e && e.mon ? { mon: is(e.mon) } : {}), ...("by" in e && e.by ? { by: is(e.by) } : {}), ...("from" in e && typeof e.from === "string" ? { from: is(e.from) } : {}),
+  }) as ActiveEffect);
+  s.flags.abilitiesUsed = s.flags.abilitiesUsed.map((k) => (k.startsWith(`${from}:`) ? to + k.slice(from.length) : k));
+  s.attackLog = s.attackLog?.map((x) => ({ ...x, mon: is(x.mon) }));
+  for (const f of s.frames) {
+    if (f.thisId) f.thisId = is(f.thisId);
+    for (const k of Object.keys(f.vars)) f.vars[k] = f.vars[k].map(is);
+    for (const b of f.blocks) if (b.loop) b.loop.items = b.loop.items.map(is);
+  }
+}
+
+/**
+ * "If this Pokémon is discarded from your deck by an effect of an attack or Ability from your opponent's Pokémon, or
+ * by an effect of your opponent's Item or Supporter cards", during their turn (Ferrothorn's Startling Drop).
+ */
+function fireMilled(ctx: Ctx, f: Frame, uids: string[]): void {
+  const s = ctx.s;
+  const source = card(s.cards[f.source].key);
+  const counts = isPokemon(source) || (source.category === "Trainer" && (source.trainerType === "Item" || source.trainerType === "Supporter"));
+  if (s.current !== f.player || !counts || s.phase !== "playing") return;
+  const at = Math.max(0, s.frames.length - 1);
+  for (const uid of uids) {
+    const { key, owner } = s.cards[uid];
+    if (owner === f.player || !s.players[owner].discard.includes(uid)) continue;
+    for (const def of scriptOf(key)?.abilities ?? []) {
+      if (def.kind !== "trigger" || def.on !== "milled" || !def.steps) continue;
+      ctx.ev.push({ t: "ability", player: owner, pokemon: "", name: def.name, key });
+      pushFrame(ctx, { player: owner, kind: "ability", source: uid, thisId: null, steps: def.steps });
+      s.frames.splice(at, 0, s.frames.pop()!);
+    }
   }
 }
 
@@ -445,7 +539,7 @@ const counterProof = (s: GameState, f: Frame, mon: InPlay) => ownerOfMon(s, mon)
 /** The Pokémon a card is attached to, if any. */
 function holderOf(s: GameState, uid: string): InPlay | undefined {
   for (const p of [0, 1] as PlayerId[]) {
-    for (const m of inPlay(s.players[p])) if (m.energy.includes(uid) || m.tool === uid) return m;
+    for (const m of inPlay(s.players[p])) if (m.energy.includes(uid) || toolsOf(m).includes(uid)) return m;
   }
   return undefined;
 }
@@ -531,11 +625,15 @@ function run(ctx: Ctx, f: Frame, step: Step): void {
     case "chooseNumber": {
       const max = evalAmount(env, step.max);
       const min = Math.min(step.min, max);
+      const about = step.about && f.vars[step.about.var]?.[0];
       if (min === max) {
         f.vars[step.as] = [String(max)];
         return;
       }
-      pushPrompt(ctx, { kind: "effectNumber", player: p, frame: f.id, label: step.label, min, max });
+      pushPrompt(ctx, {
+        kind: "effectNumber", player: whoIs(p, step.chooser), frame: f.id, min, max, ...(step.step ? { step: step.step } : {}),
+        label: about ? step.label.replace("{name}", card(s.cards[about].key).nameId) : step.label,
+      });
       return;
     }
     case "confirm":
@@ -544,9 +642,15 @@ function run(ctx: Ctx, f: Frame, step: Step): void {
     case "move": {
       const uids = "var" in step.cards ? (f.vars[step.cards.var] ?? []) : optionsFor(env, step.cards).options;
       // Energy or a Tool on a Pokémon that prevents effects of attacks stays where it is.
-      const moving = uids.filter((u) => !shielded(s, f, holderOf(s, u)));
+      const moving = uids.filter((u) => {
+        const on = holderOf(s, u);
+        if (step.to === "hand" && on && hasMod(s, on, "noReturn")) return false;
+        return !shielded(s, f, on) && !(step.to === "discard" && s.players[s.cards[u].owner].discard.includes(u));
+      });
       if (step.shuffled) shuffle(s, moving);
+      const milled = step.to === "discard" ? moving.filter((u) => s.players[s.cards[u].owner].deck.includes(u)) : [];
       moveCards(ctx, moving, step.to, step.reveal);
+      fireMilled(ctx, f, milled);
       return;
     }
     case "reveal": {
@@ -561,7 +665,10 @@ function run(ctx: Ctx, f: Frame, step: Step): void {
       draw(ctx, whoIs(p, step.who), evalAmount(env, step.n));
       return;
     case "may":
-      pushPrompt(ctx, { kind: "effectConfirm", player: whoIs(p, step.chooser), frame: f.id, label: step.label });
+      pushPrompt(ctx, {
+        kind: "effectConfirm", player: whoIs(p, step.chooser), frame: f.id, label: step.label,
+        ...(step.show ? { show: step.show.flatMap((v) => f.vars[v.var] ?? []) } : {}),
+      });
       return;
     case "oneOf": {
       const open = openOptions(env, step);
@@ -586,8 +693,77 @@ function run(ctx: Ctx, f: Frame, step: Step): void {
       return;
     }
     case "takePrize":
-      takeMorePrizes(ctx, whoIs(p, step.who), step.n);
+      takeMorePrizes(ctx, step.both ? [p, other(p)] : [whoIs(p, step.who)], step.n);
       return;
+    case "choosePrize": {
+      const q = whoIs(p, step.who);
+      const pl = s.players[q];
+      const slots = prizeSlots(pl).filter((_, i) => !pl.prizesUp?.includes(pl.prizes[i]));
+      f.vars[step.as] = [];
+      if (slots.length) pushPrompt(ctx, { kind: "effectPrize", player: p, frame: f.id, label: step.label, owner: q, slots });
+      return;
+    }
+    case "turnPrizeUp":
+    case "lookPrize": {
+      const uid = f.vars[step.card.var]?.[0];
+      if (!uid) return;
+      const { owner, key } = s.cards[uid];
+      const pl = s.players[owner];
+      const slot = prizeSlots(pl)[pl.prizes.indexOf(uid)];
+      if (slot === undefined) return;
+      if (step.op === "lookPrize") ctx.ev.push({ t: "prizeLook", player: p, owner, slot, card: uid, key });
+      else {
+        pl.prizesUp = [...(pl.prizesUp ?? []), uid];
+        ctx.ev.push({ t: "prizeUp", player: owner, slot, card: uid, key });
+      }
+      return;
+    }
+    case "swapPrize": {
+      const taken = f.vars[step.prize.var]?.[0], uid = f.vars[step.hand.var]?.[0];
+      if (!taken || !uid) return;
+      const pl = s.players[s.cards[taken].owner];
+      const i = pl.prizes.indexOf(taken), h = pl.hand.indexOf(uid);
+      if (i < 0 || h < 0) return;
+      const slot = prizeSlots(pl)[i];
+      pl.prizes[i] = uid;
+      pl.hand[h] = taken;
+      pl.prizesUp = [...(pl.prizesUp ?? []).filter((u) => u !== taken), uid];
+      ctx.ev.push({ t: "prizeSwap", player: s.cards[taken].owner, slot, taken, takenKey: s.cards[taken].key, card: uid, key: s.cards[uid].key });
+      return;
+    }
+    case "renewPrizes": {
+      const pl = s.players[p];
+      const n = pl.prizes.length;
+      shuffle(s, pl.prizes);
+      pl.deck.push(...pl.prizes);
+      pl.prizes = pl.deck.splice(0, n);
+      pl.prizesUp = [];
+      ctx.ev.push({ t: "prizesRenewed", player: p, count: n });
+      return;
+    }
+    case "swapCard": {
+      const mon = monVar(f, s, step.target);
+      const uid = f.vars[step.card.var]?.[0];
+      if (mon && uid) swapCard(ctx, mon, uid, step.to);
+      return;
+    }
+    case "useSupporter": {
+      const uid = f.vars[step.from.var]?.[0];
+      const c = uid ? card(s.cards[uid].key) : null;
+      const sc = c?.category === "Trainer" && c.trainerType === "Supporter" ? scriptOf(c.key)?.trainer : undefined;
+      if (!uid || !c || !sc) return;
+      // "Play this card only if …" and a choice it needs hold for its effect too: else nothing happens.
+      if (sc.cond && !evalCond({ s, self: p, thisId: null, source: uid }, sc.cond)) return;
+      if (missingRequiredChoice(s, p, sc.steps, uid)) return;
+      ctx.ev.push({ t: "copySupporter", player: p, key: c.key });
+      f.blocks.push({ steps: sc.steps, pc: 0 });
+      return;
+    }
+    case "sayName": {
+      const uid = f.vars[step.card.var]?.[0];
+      if (uid) ctx.ev.push({ t: "named", player: p, name: card(s.cards[uid].key).nameId });
+      return;
+    }
     case "drawUntil": {
       const q = whoIs(p, step.who);
       draw(ctx, q, Math.max(0, evalAmount(env, step.n) - s.players[q].hand.length));
@@ -647,6 +823,7 @@ function run(ctx: Ctx, f: Frame, step: Step): void {
         else if (step.untilTails) break;
       }
       f.vars[step.as] = [String(heads)];
+      if (reflipKey(s, f)) pushPrompt(ctx, { kind: "effectConfirm", player: p, frame: f.id, label: `Hasilnya ${heads} sisi depan. Abaikan dan lempar ulang semua koin?` });
       return;
     }
     case "rawDamage": {
@@ -671,7 +848,7 @@ function run(ctx: Ctx, f: Frame, step: Step): void {
     case "moveCounters": {
       const from = monVar(f, s, step.from);
       const to = monVar(f, s, step.to);
-      if (!from || !to || shielded(s, f, to) || counterProof(s, f, to)) return;
+      if (!from || !to || shielded(s, f, to) || counterProof(s, f, to) || anyHasMod(s, "countersStay")) return;
       const n = Math.min(evalAmount(env, step.n), from.damage / 10);
       if (n <= 0) return;
       from.damage -= n * 10;
@@ -706,7 +883,7 @@ function run(ctx: Ctx, f: Frame, step: Step): void {
       const mons = typeof step.from === "string"
         ? monsIn(s, p, step.from, f.thisId)
         : (f.vars[step.from.var] ?? []).map((id) => findAnywhere(s, id)).filter((m): m is InPlay => !!m);
-      const tools = mons.filter((m) => !shielded(s, f, m)).map((m) => m.tool).filter((t): t is string => !!t);
+      const tools = mons.filter((m) => !shielded(s, f, m)).flatMap(toolsOf);
       for (const owner of [0, 1] as PlayerId[]) moveCards(ctx, tools.filter((t) => s.cards[t].owner === owner), "discard");
       if (step.as) f.vars[step.as] = tools;
       return;
@@ -735,12 +912,12 @@ function run(ctx: Ctx, f: Frame, step: Step): void {
       const me = monVar(f, s, step.target);
       if (!me) return;
       const q = ownerOfMon(s, me);
-      if (shielded(s, f, me)) return;
+      if (shielded(s, f, me) || (step.to === "hand" && hasMod(s, me, "noReturn"))) return;
       const pl = s.players[q];
       if (pl.active === me) pl.active = null;
       else pl.bench = pl.bench.filter((m) => m !== me);
       leaveActiveEffects(s, me.id);
-      const attached = [...me.energy, ...(me.tool ? [me.tool] : [])];
+      const attached = [...me.energy, ...toolsOf(me)];
       const cards = step.discardAttached ? me.stack : [...me.stack, ...attached];
       if (step.discardAttached && attached.length) {
         pl.discard.push(...attached);
@@ -761,18 +938,18 @@ function run(ctx: Ctx, f: Frame, step: Step): void {
       detach(s, uid);
       mon.stack.push(uid);
       mon.evolvedTurn = s.turn;
-      mon.conditions = [];
+      mon.conditions = keptConditions(s, mon);
       leaveActiveEffects(s, mon.id);
       ctx.ev.push({ t: "evolve", player: ownerOfMon(s, mon), card: uid, target: mon.id });
       return;
     }
     case "devolve": {
       const mon = step.target === "oppActive" ? s.players[other(p)].active ?? undefined : monVar(f, s, step.target);
-      if (!mon || mon.stack.length < 2 || shielded(s, f, mon)) return;
+      if (!mon || mon.stack.length < 2 || shielded(s, f, mon) || (step.to === "hand" && hasMod(s, mon, "noReturn"))) return;
       const q = ownerOfMon(s, mon);
       const uid = mon.stack.pop()!;
       mon.noEvolveTurn = s.turn; // "That Pokémon can't evolve this turn."
-      mon.conditions = [];
+      mon.conditions = keptConditions(s, mon);
       leaveActiveEffects(s, mon.id);
       s.players[q][step.to === "hand" ? "hand" : "deck"].push(uid);
       ctx.ev.push({ t: "move", player: q, cards: [uid], keys: [s.cards[uid].key], from: "inPlay", to: step.to });
@@ -795,7 +972,7 @@ function run(ctx: Ctx, f: Frame, step: Step): void {
       removeFromHand(s.players[p], st2);
       basic.stack.push(st2);
       basic.evolvedTurn = s.turn;
-      basic.conditions = [];
+      basic.conditions = keptConditions(s, basic);
       leaveActiveEffects(s, basic.id);
       ctx.ev.push({ t: "evolve", player: p, card: st2, target: basic.id });
       fireTriggers(ctx, "evolvedInto", basic, p);
@@ -855,6 +1032,7 @@ function run(ctx: Ctx, f: Frame, step: Step): void {
           return add({ kind: "extraPrize", player: p, turn: s.turn, amount: e.amount, ...(e.from ? { from: e.from } : {}) });
         case "playLock": return add({ kind: "playLock", player: foe, turn: s.turn + 1, cards: e.cards, ...(e.evolve ? { evolve: true as const } : {}) });
         case "energyLock": return onDef ? add({ kind: "energyLock", player: foe, turn: s.turn + 1, mon: onDef.id }) : undefined;
+        case "trainerFlip": return add({ kind: "trainerFlip", player: foe, turn: s.turn + 1, source });
         case "costMore": return onDef ? add({ kind: "costMore", player: foe, turn: s.turn + 1, mon: onDef.id, attack: e.attack, retreat: e.retreat }) : undefined;
       }
     }
@@ -888,7 +1066,7 @@ function run(ctx: Ctx, f: Frame, step: Step): void {
         if (!mon || shielded(s, f, mon)) continue;
         const q = ownerOfMon(s, mon);
         const pl = s.players[q];
-        const cards = [...mon.stack, ...mon.energy, ...(mon.tool ? [mon.tool] : [])];
+        const cards = cardsOf(mon);
         if (pl.active === mon) pl.active = null;
         else pl.bench = pl.bench.filter((b) => b !== mon);
         leaveActiveEffects(s, mon.id);

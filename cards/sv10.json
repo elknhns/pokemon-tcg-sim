@@ -1130,12 +1130,38 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "look at a face-down Prize card"
-   ],
-   "source": "llm"
+   "status": "reviewed",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "choosePrize",
+        "as": "pz",
+        "who": "opp",
+        "label": "Pilih 1 kartu Hadiah lawan untuk dilihat"
+       },
+       {
+        "op": "lookPrize",
+        "card": {
+         "var": "pz"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: Choose 1 of your opponent's face-down Prize cards. Look at that Prize card."
+    ]
+   }
   },
   {
    "id": "sv10-016",
@@ -4689,13 +4715,72 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "trigger when another of your Pokémon is Knocked Out",
-    "put attached Energy into hand instead of discard on Knock Out"
-   ],
-   "source": "llm"
+   "status": "reviewed",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "abilities": [
+     {
+      "name": "Diver's Catch",
+      "kind": "trigger",
+      "on": "allyKnockedOut",
+      "optional": true,
+      "noStack": true,
+      "cond": {
+       "all": [
+        {
+         "varMatches": "mon",
+         "filter": {
+          "type": "Water"
+         }
+        },
+        {
+         "compare": [
+          {
+           "count": "attached",
+           "filter": {
+            "basicEnergy": "Water"
+           }
+          },
+          1
+         ],
+         "is": "atLeast"
+        }
+       ]
+      },
+      "steps": [
+       {
+        "op": "select",
+        "as": "es",
+        "from": {
+         "var": "attached",
+         "filter": {
+          "basicEnergy": "Water"
+         }
+        }
+       },
+       {
+        "op": "move",
+        "cards": {
+         "var": "es"
+        },
+        "to": "hand"
+       }
+      ]
+     }
+    ]
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [
+     "text mentions discard, render doesn't"
+    ],
+    "l3": [],
+    "rendered": [
+     "Ability Diver's Catch: When 1 of your Pokémon is Knocked Out by damage from an attack from your opponent's Pokémon and that Pokémon is Water Pokémon and the number of Basic Water Energy among the Energy attached to that Pokémon is at least 1, you may use this Ability. Take every one Basic Water Energy among the Energy attached to that Pokémon. Put Basic Water Energy among the Energy attached to that Pokémon into your hand. The effect of this Ability doesn't stack."
+    ]
+   }
   },
   {
    "id": "sv10-056",
@@ -14563,13 +14648,88 @@
     "aceSpec": false,
     "effect": "Turn 1 of your opponent's face-down Prize cards face up and choose a random card from your opponent's hand. Your opponent reveals that card. You may have your opponent switch those cards. (That Prize card remains face up for the rest of the game.)"
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "turn Prize card face up",
-    "random card from opponent's hand swapped with a Prize card"
-   ],
-   "source": "llm"
+   "status": "reviewed",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "trainer": {
+     "cond": {
+      "faceDownPrizes": "opp"
+     },
+     "steps": [
+      {
+       "op": "choosePrize",
+       "as": "pz",
+       "who": "opp",
+       "label": "Pilih 1 kartu Hadiah lawan untuk dibuka"
+      },
+      {
+       "op": "turnPrizeUp",
+       "card": {
+        "var": "pz"
+       }
+      },
+      {
+       "op": "choose",
+       "as": "h",
+       "from": {
+        "zone": "hand",
+        "who": "opp"
+       },
+       "min": 1,
+       "max": 1,
+       "label": "Kartu acak dari tangan lawan",
+       "random": true
+      },
+      {
+       "op": "reveal",
+       "cards": {
+        "var": "h"
+       }
+      },
+      {
+       "op": "if",
+       "cond": {
+        "varNotEmpty": "h"
+       },
+       "then": [
+        {
+         "op": "may",
+         "label": "Tukar kartu Hadiah itu dengan kartu dari tangan lawan?",
+         "show": [
+          {
+           "var": "pz"
+          },
+          {
+           "var": "h"
+          }
+         ],
+         "then": [
+          {
+           "op": "swapPrize",
+           "prize": {
+            "var": "pz"
+           },
+           "hand": {
+            "var": "h"
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Trainer: You can play this card only if your opponent has any face-down Prize cards. Choose 1 of your opponent's face-down Prize cards. Turn that Prize card face up (it remains face up for the rest of the game). Choose 1 at random cards from your opponent's hand. Reveal the randomly chosen cards. If there is at least 1 of the randomly chosen cards: You may do this: Switch that Prize card with the randomly chosen cards (that Prize card remains face up)."
+    ]
+   }
   },
   {
    "id": "sv10-173",
