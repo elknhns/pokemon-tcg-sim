@@ -37,7 +37,7 @@ export interface EvoBatch {
 export function evoBatch(log: LogEntry[]): EvoBatch | null {
   for (let i = log.length - 1; i >= 0; i--) {
     const { e, v, prev } = log[i];
-    if (e.t !== "evolve" && e.t !== "playBasic") continue;
+    if (e.t !== "evolve" && e.t !== "playBasic" && e.t !== "swap") continue;
     const key = v.cards[e.card] ?? prev?.cards[e.card];
     if (!key) return null;
     const c = card(key);

@@ -5,6 +5,7 @@
  * each pip is dragged off its Pokémon into the slot below (or tapped). The
  * slot shows what will go; tapping a pip in it puts it back.
  */
+import { toolsOf } from "@/engine/core";
 import { DndContext, PointerSensor, TouchSensor, useDraggable, useDroppable, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
@@ -23,7 +24,7 @@ export function EnergyPick({ v, pr, resolve }: { v: PlayerView; pr: Extract<Prom
     useSensor(TouchSensor, { activationConstraint: { delay: 100, tolerance: 6 } }),
   );
   const can = new Set(pr.options);
-  const attached = (m: InPlay) => [...(m.tool ? [m.tool] : []), ...m.energy];
+  const attached = (m: InPlay) => [...toolsOf(m), ...m.energy];
   // Energy already on the Pokémon it would go to isn't offered, unless something must be picked.
   const there = (m: InPlay) => m.id === pr.about && pr.min === 0;
   const free = pr.options.length - v.players.flatMap((pl) => [pl.active, ...pl.bench]).reduce((n, m) => n + (m && there(m) ? attached(m).filter((u) => can.has(u)).length : 0), 0);

@@ -5814,11 +5814,30 @@
     "retreat": 1
    },
    "source": "llm",
-   "verdict": "unsupported",
-   "missing": [
-    "take 1 more Prize card on Knocking Out opponent's Active on a coin flip"
-   ],
-   "status": "unsupported"
+   "verdict": "full",
+   "status": "reviewed",
+   "script": {
+    "abilities": [
+     {
+      "name": "Wonder Kiss",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "koCoinPrize"
+       }
+      ]
+     }
+    ]
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Ability Wonder Kiss: When your opponent's Active Pokémon is Knocked Out, flip a coin. If heads, take 1 more Prize card. The effect of this doesn't stack."
+    ]
+   }
   },
   {
    "id": "sv08-073",
@@ -15697,13 +15716,87 @@
     "effect": "Tell your opponent the name of a Pokémon in your hand and put that Pokémon face down in front of you. Your opponent guesses that Pokémon's HP, and then you reveal it. If your opponent guessed right, they draw 4 cards. If they guessed wrong, you draw 4 cards. Then, return the Pokémon to your hand."
    },
    "source": "llm",
-   "verdict": "unsupported",
-   "missing": [
-    "opponent guesses a hidden card's HP",
-    "put a card face down and reveal it later",
-    "compare a guess to a card's HP"
-   ],
-   "status": "unsupported"
+   "verdict": "full",
+   "status": "reviewed",
+   "script": {
+    "trainer": {
+     "steps": [
+      {
+       "op": "choose",
+       "as": "c",
+       "from": {
+        "zone": "hand",
+        "filter": {
+         "category": "Pokemon"
+        }
+       },
+       "min": 1,
+       "max": 1,
+       "label": "Pilih 1 Pokémon untuk ditebak HP-nya"
+      },
+      {
+       "op": "sayName",
+       "card": {
+        "var": "c"
+       }
+      },
+      {
+       "op": "chooseNumber",
+       "as": "g",
+       "min": 10,
+       "max": 400,
+       "step": 10,
+       "chooser": "opp",
+       "about": {
+        "var": "c"
+       },
+       "label": "Tebak HP {name}"
+      },
+      {
+       "op": "reveal",
+       "cards": {
+        "var": "c"
+       }
+      },
+      {
+       "op": "if",
+       "cond": {
+        "compare": [
+         {
+          "num": "g"
+         },
+         {
+          "hpOf": "c"
+         }
+        ],
+        "is": "same"
+       },
+       "then": [
+        {
+         "op": "draw",
+         "n": 4,
+         "who": "opp"
+        }
+       ],
+       "else": [
+        {
+         "op": "draw",
+         "n": 4
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Trainer: Choose 1 Pokémon from your hand. Tell your opponent the name of the chosen Pokémon and put it face down in front of you. Your opponent guesses a number from 10 to 400. Reveal the chosen Pokémon. If the chosen number is the same as the HP of the chosen Pokémon: Your opponent draws 4 cards. Otherwise: Draw 4 cards."
+    ]
+   }
   },
   {
    "id": "sv08-191",

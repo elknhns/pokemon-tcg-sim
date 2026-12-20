@@ -5500,7 +5500,7 @@
     ],
     "retreat": 3
    },
-   "status": "drafted",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -5524,23 +5524,35 @@
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Startling Drop",
+      "kind": "trigger",
+      "on": "milled",
+      "steps": [
+       {
+        "op": "move",
+        "cards": {
+         "zone": "deckTop",
+         "who": "opp",
+         "count": 8
+        },
+        "to": "discard"
+       }
+      ]
+     }
+    ]
    },
-   "verdict": "partial",
-   "missing": [
-    "trigger when this Pokémon is discarded from the deck by an opponent's effect, discarding top cards of the opponent's deck"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"8\" from the text is not in the render",
-     "text mentions discard, render doesn't",
-     "no script for ability Startling Drop"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Ability Startling Drop: During your opponent's turn, if this Pokémon is discarded from your deck by an effect of an attack or Ability from your opponent's Pokémon, or by an effect of your opponent's Item or Supporter cards. Discard cards from the top 8 cards of your opponent's deck.",
      "Attack 1: This attack does 70 + 70 if this Pokémon has any Special Energy attached, otherwise 0 damage."
     ]
    }
@@ -6035,12 +6047,31 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "prevent damage counters from being moved"
-   ],
-   "source": "llm"
+   "status": "reviewed",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "abilities": [
+     {
+      "name": "Watchful Eye",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "countersStay"
+       }
+      ]
+     }
+    ]
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Ability Watchful Eye: Damage counters on each Pokémon (both yours and your opponent's) can't be moved to other Pokémon."
+    ]
+   }
   },
   {
    "id": "me04-071",
@@ -6316,12 +6347,36 @@
     "aceSpec": false,
     "effect": "If the Pokémon this card is attached to has Weakness to your opponent's Active Pokémon's type, is in the Active Spot, and is damaged by an attack from your opponent's Pokémon (even if this Pokémon is Knocked Out), draw 3 cards."
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "condition: attached Pokémon has Weakness to opponent's Active Pokémon's type"
-   ],
-   "source": "llm"
+   "status": "reviewed",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "tool": {
+     "triggers": [
+      {
+       "on": "damagedByAttack",
+       "cond": {
+        "weakToOppActive": true
+       },
+       "steps": [
+        {
+         "op": "draw",
+         "n": 3
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Tool: The Pokémon this card is attached to: If that Pokémon is in the Active Spot and is damaged by an attack from your opponent's Pokémon (even if it is Knocked Out) and this Pokémon has Weakness to your opponent's Active Pokémon's type: Draw 3 cards."
+    ]
+   }
   },
   {
    "id": "me04-075",
@@ -6337,11 +6392,8 @@
     "aceSpec": false,
     "effect": "You can put this card into play only if you discard a Prism Tower in play, and you can put this card into play during the same turn you play Prism Tower. Each Mega Floette ex in play (both yours and your opponent's) gets +150 HP."
    },
-   "status": "drafted",
-   "verdict": "partial",
-   "missing": [
-    "can only be played by discarding a Prism Tower in play (and same-turn exception)"
-   ],
+   "status": "reviewed",
+   "verdict": "full",
    "source": "llm",
    "script": {
     "stadium": {
@@ -6355,18 +6407,19 @@
         "amount": 150
        }
       }
-     ]
+     ],
+     "over": "Prism Tower"
     }
    },
    "verify": {
     "l0": [],
     "l1": [],
     "l2": [
-     "text mentions discard, render doesn't"
+     "Stadium text could not run on the smoke board: Ange Floette hanya bisa menggantikan Stadion tertentu di arena (baca teks kartunya)"
     ],
     "l3": [],
     "rendered": [
-     "Stadium: Each Mega Floette ex in play (both yours and your opponent's): this Pokémon gets +150 HP."
+     "Stadium: You can put this card into play only if you discard a Prism Tower in play, and you can put this card into play during the same turn you play Prism Tower. Each Mega Floette ex in play (both yours and your opponent's): this Pokémon gets +150 HP."
     ]
    }
   },
@@ -6816,13 +6869,97 @@
     "aceSpec": false,
     "effect": "You must play 2 Transformation Tome cards at once. (This effect works one time for 2 cards.) Choose a Basic Pokémon in your discard pile and switch it with 1 of your Basic Pokémon in play. Any attached cards, damage counters, Special Conditions, turns in play, and any other effects remain on the new Pokémon."
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "play 2 copies of a card at once",
-    "swap a Pokémon in play with one from discard pile keeping attached cards and effects"
-   ],
-   "source": "llm"
+   "status": "reviewed",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "trainer": {
+     "cond": {
+      "has": {
+       "zone": "hand",
+       "filter": {
+        "name": "Transformation Tome"
+       }
+      }
+     },
+     "steps": [
+      {
+       "op": "choose",
+       "as": "c",
+       "from": {
+        "zone": "discard",
+        "filter": {
+         "category": "Pokemon",
+         "stage": "Basic",
+         "freeToPlay": true
+        }
+       },
+       "min": 1,
+       "max": 1,
+       "label": "Pilih 1 Pokémon Dasar dari Trash"
+      },
+      {
+       "op": "choose",
+       "as": "t",
+       "from": {
+        "pokemon": "myAll",
+        "filter": {
+         "stage": "Basic"
+        }
+       },
+       "min": 1,
+       "max": 1,
+       "label": "Tukar dengan Pokémon Dasar yang mana?",
+       "about": {
+        "var": "c"
+       }
+      },
+      {
+       "op": "choose",
+       "as": "b",
+       "from": {
+        "zone": "hand",
+        "filter": {
+         "name": "Transformation Tome"
+        }
+       },
+       "min": 1,
+       "max": 1,
+       "label": "Kartu kedua",
+       "random": true
+      },
+      {
+       "op": "move",
+       "cards": {
+        "var": "b"
+       },
+       "to": "discard"
+      },
+      {
+       "op": "swapCard",
+       "target": {
+        "var": "t"
+       },
+       "card": {
+        "var": "c"
+       },
+       "to": "discard"
+      }
+     ]
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [
+     "\"2\" from the text is not in the render",
+     "Item text could not run on the smoke board: Transformation Tome belum bisa dipakai sekarang"
+    ],
+    "l3": [],
+    "rendered": [
+     "Trainer: You can play this card only if there is at least 1 Transformation Tome from your hand. Choose 1 Basic Pokémon from your discard pile. Choose 1 Basic Pokémon among your Pokémon. Choose 1 at random Transformation Tome from your hand. Discard the randomly chosen Transformation Tome. Switch the chosen Basic Pokémon with the chosen Basic Pokémon. Any attached cards, damage counters, Special Conditions, turns in play, and any other effects remain on the new Pokémon. If you switched, put the old card into your discard pile."
+    ]
+   }
   },
   {
    "id": "me04-084",

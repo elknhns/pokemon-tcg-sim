@@ -1,7 +1,8 @@
 /** Indonesian text for cards, actions and events in a PlayerView (M3 debug board; M4 replaces most of it with visuals). */
 import { idName, nameOf } from "./card-text";
 import type { PokemonData } from "@/data/card-data";
-import { card } from "@/engine/catalog";
+import { card, pokemonForm } from "@/engine/catalog";
+import { toolsOf } from "@/engine/core";
 import type { Action, DamagePart, GameEvent, InPlay, PlayerId, PlayerView } from "@/engine";
 
 /**
@@ -22,12 +23,11 @@ export function findMon(v: ViewCtx, id: string): InPlay | null {
   return null;
 }
 export const topKey = (v: ViewCtx, m: InPlay) => keyOf(v, m.stack[m.stack.length - 1])!;
-export const monData = (v: ViewCtx, m: InPlay) => card(topKey(v, m)) as PokemonData;
+export const monData = (v: ViewCtx, m: InPlay) => pokemonForm(card(topKey(v, m))) as PokemonData;
 /** Its own attacks, then those printed on its Tool (Technical Machines), as the engine numbers them. */
 const monAttacks = (v: ViewCtx, m: InPlay) => {
-  const k = m.tool ? keyOf(v, m.tool) : undefined;
-  const t = k ? card(k) : null;
-  return [...monData(v, m).attacks, ...(t?.category === "Trainer" ? t.attacks ?? [] : [])];
+  const tools = toolsOf(m).flatMap((u) => { const k = keyOf(v, u); return k ? [card(k)] : []; });
+  return [...monData(v, m).attacks, ...tools.flatMap((t) => (t.category === "Trainer" ? t.attacks ?? [] : []))];
 };
 /** "200 + 50 Sabuk Maksimum ×2 Kelemahan": how an attack's damage was reached, in order. */
 export function damageParts(parts: DamagePart[]): string {
@@ -36,7 +36,7 @@ export function damageParts(parts: DamagePart[]): string {
     switch (x.k) {
       case "base": return `${x.n}`;
       case "plus": return `+ ${x.n} ${src(x)}`;
-      case "weak": return "×2 Kelemahan";
+      case "weak": return `×${x.times ?? 2} Kelemahan`;
       case "resist": return `− ${x.n} Resistansi`;
       case "minus": return `− ${x.n} ${src(x)}`;
     }
@@ -70,6 +70,7 @@ export function actionLabel(a: Action, v: PlayerView): string {
       const atk = me.active ? monAttacks(v, me.active)[a.index] : null;
       return `Serang: ${atk ? nameOf(atk) : "?"}${atk?.damage ? ` (${atk.damage})` : ""}`;
     }
+    case "discardFossil": return `Buang ${monName(v, a.pokemon)} dari arena`;
     case "useStadium": return `Pakai Stadion ${v.stadium ? cardName(v, v.stadium) : ""}`.trim();
     case "endTurn": return "Akhiri giliran";
     case "concede": return "Menyerah";
@@ -80,6 +81,8 @@ export function actionLabel(a: Action, v: PlayerView): string {
         case "mulliganDraw": return `Ambil ${c.count} kartu`;
         case "promote": return `Majukan ${me.bench[c.benchIndex] ? monName(v, me.bench[c.benchIndex].id) : "?"}`;
         case "takePrize": return `Ambil Hadiah ${c.slots.map((x) => x + 1).join(", ")}`;
+        case "keepHand": return c.keep ? "Pakai tangan ini" : "Mulligan";
+        case "effectPrize": return `Kartu Hadiah ${c.slot + 1}`;
         case "effectNumber": return String(c.value);
         case "effectConfirm": return c.yes ? "Ya" : "Tidak";
         case "effectOption": return `Pilihan ${c.index + 1}`;
@@ -130,6 +133,15 @@ export function eventText(e: GameEvent, v: ViewCtx): string | null {
     case "condition": return `${monName(v, e.target)} ${e.removed ? "pulih dari" : "jadi"} ${e.condition}`;
     case "ko": return `${monName(v, e.pokemon)} milik ${who(v, e.player).toLowerCase()} Knock Out!`;
     case "prizeTaken": return `${who(v, e.player)} ambil ${e.count} kartu Hadiah`;
+    case "prizeUp": return `Kartu Hadiah ${who(v, e.player).toLowerCase()} dibuka: ${card(e.key).nameId}`;
+    case "prizeLook": return `${who(v, e.player)} melihat 1 kartu Hadiah${e.key === "?" ? "" : `: ${card(e.key).nameId}`}`;
+    case "prizeSwap": return `Kartu Hadiah ${who(v, e.player).toLowerCase()} ditukar: ${card(e.takenKey).nameId} ↔ ${card(e.key).nameId}`;
+    case "prizesRenewed": return `${who(v, e.player)} mengganti ${e.count} kartu Hadiah dari deck`;
+    case "swap": return `${who(v, e.player)} menukar ${card(e.oldKey).nameId} dengan ${card(e.key).nameId}`;
+    case "trainerFailed": return `${who(v, e.player)} gagal memakai ${card(e.key).nameId}: dibuang ke Trash`;
+    case "retreatFailed": return `${who(v, e.player)} gagal Mundur: ${monName(v, e.pokemon)} tetap di Arena`;
+    case "copySupporter": return `${who(v, e.player)} memakai efek ${card(e.key).nameId}`;
+    case "named": return `${who(v, e.player)} memilih ${e.name}`;
     case "promote": return `${who(v, e.player)} memajukan ${monName(v, e.pokemon)}`;
     case "playTrainer": return `${who(v, e.player)} memainkan ${card(e.key).nameId}`;
     case "attachTool": return `${who(v, e.player)} memasang ${cardName(v, e.card)}`;

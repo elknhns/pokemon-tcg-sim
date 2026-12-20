@@ -204,6 +204,9 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
   const nothing = useMemo(() => {
     for (let i = fresh.length - 1; i >= 0; i--) {
       const { e, v: after } = fresh[i];
+      if (e.t === "trainerFailed") return { at: after.version, text: `${card(e.key).nameId} gagal dipakai (sisi belakang) dan dibuang`, player: e.player };
+      if (e.t === "retreatFailed") return { at: after.version, text: "gagal Mundur (sisi belakang)", player: e.player };
+      if (e.t === "copySupporter") return { at: after.version, text: `memakai efek ${card(e.key).nameId}`, player: e.player };
       if (e.t === "nothingFound") return { at: after.version, text: nothingText(live, e), player: e.player };
       // Your Pokémon came into play with its Abilities turned off: say why nothing is offered.
       if ((e.t === "playBasic" || e.t === "evolve") && e.player === after.you && !after.spectator) {
@@ -334,10 +337,12 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
     () => new Set((me.hand ?? []).filter((u) => v.cards[u] && isBasicPokemon(card(v.cards[u])))),
     [me.hand, v.cards],
   );
+  // The server's word on who may start in the Active Spot: every Basic, and Cinderace.
+  const starters = useMemo(() => new Set([...basicsInHand, ...liveLegal.flatMap((a) => (a.type === "setup" ? [a.active] : []))]), [basicsInHand, liveLegal]);
   const playable = useMemo(() => {
-    if (settingUp) return new Set([...basicsInHand].filter((u) => u !== setup.active && !setup.bench.includes(u)));
+    if (settingUp) return new Set([...(setup.active ? basicsInHand : starters)].filter((u) => u !== setup.active && !setup.bench.includes(u)));
     return new Set((me.hand ?? []).filter((u) => playsFor(legal, u).length));
-  }, [settingUp, basicsInHand, setup, me.hand, legal]);
+  }, [settingUp, basicsInHand, starters, setup, me.hand, legal]);
 
   const moving = ui.dragging ?? ui.handPick;
   const lit = useMemo(() => {
@@ -365,7 +370,7 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
   const drop = (uid: string, t: DropTarget | "active") => {
     if (settingUp) {
       if (t === "active" && !setup.active) setSetup({ ...setup, active: uid });
-      else if (t !== "active" && t.kind === "bench" && setup.active && setup.bench.length < 5) setSetup({ ...setup, bench: [...setup.bench, uid] });
+      else if (t !== "active" && t.kind === "bench" && setup.active && setup.bench.length < 5 && basicsInHand.has(uid)) setSetup({ ...setup, bench: [...setup.bench, uid] });
       ui.set({ handPick: null });
       return;
     }
@@ -575,7 +580,7 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
 
             <Mat>
               {/* Opponent */}
-              <Prizes slots={v.players[opp].prizeSlots} who={opp} />
+              <Prizes v={v} who={opp} onOpen={(uid, from) => ui.set({ zoom: { kind: "card", uid, from } })} />
               <BenchRow>
                 {v.players[opp].bench.map((m) => slot(m, false, "bench"))}
                 {!v.players[opp].setupDone && v.players[opp].benchCount === 0 && <span className="self-center text-xs text-emerald-200/70">{snap.spectator ? oppSeat?.name ?? "Pemain 2" : "Lawan"} sedang menyiapkan…</span>}
@@ -653,7 +658,7 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
               </div>
               <Piles p={me} who={v.you} v={v} shuffle={shuffles[v.you]} onTrash={() => setPile(v.you)} hide={played} />
 
-              <Prizes slots={me.prizeSlots} who={v.you} />
+              <Prizes v={v} who={v.you} onOpen={(uid, from) => ui.set({ zoom: { kind: "card", uid, from } })} />
               <BenchZone lit={lit.has("bench")} onTap={() => ui.handPick && lit.has("bench") && drop(ui.handPick, { kind: "bench" })}>
                 {settingUp
                   ? setup.bench.map((u) => (
@@ -921,10 +926,18 @@ function SetupActive({ uid, v, lit, onTap }: { uid: string | null; v: PlayerView
 }
 
 /** Prize cards: 2×3 on phones, one row on desktop; taken ones are dashed slots (where they were picked). */
-function Prizes({ slots, who }: { slots: number[]; who: PlayerId }) {
+function Prizes({ v, who, onOpen }: { v: PlayerView; who: PlayerId; onOpen: (uid: string, from: Rect) => void }) {
+  const { prizeSlots: slots, prizesUp } = v.players[who];
+  const up = (i: number) => prizesUp?.find((x) => x.slot === i)?.card;
   return (
     <div className="grid grid-cols-2 justify-center gap-[3px] justify-self-center lg:@min-[800px]:flex lg:@min-[800px]:gap-1" aria-label={`${slots.length} kartu Hadiah tersisa`}>
-      {Array.from({ length: 6 }, (_, i) => (
+      {Array.from({ length: 6 }, (_, i) => up(i) ? (
+        // Turned face up by an effect: it stays so, and both players can read it.
+        <button key={i} type="button" data-prize={`${who}:${i}`} onClick={(e) => onOpen(up(i)!, rectOf(e.currentTarget))}
+          aria-label={`Kartu Hadiah terbuka: ${card(v.cards[up(i)!]).nameId}`} className="rounded-[3px] ring-1 ring-[#F5C443]" style={{ width: "var(--prize-w)" }}>
+          <CardFace cardKey={v.cards[up(i)!]} width="100%" />
+        </button>
+      ) : (
         <div key={i} data-prize={`${who}:${i}`} className={`aspect-[24/34] rounded-[3px] ${slots.includes(i) ? "card-back" : "border border-dashed border-emerald-600/70"}`} style={{ width: "var(--prize-w)" }} />
       ))}
     </div>
@@ -1148,6 +1161,8 @@ function waitingText(pr: Prompt): string {
     case "promote": return "memilih Pokémon Arena baru…";
     case "mulliganDraw": return "memilih kartu tambahan…";
     case "chooseFirst": return "memilih urutan jalan…";
+    case "keepHand": return "memutuskan mulligan…";
+    case "effectPrize": return "memilih kartu Hadiah…";
     case "effectNumber": return "memilih jumlah…";
     case "effectConfirm": return "sedang memutuskan…";
     case "effectOption": return pr.attacks ? "memilih serangan…" : "sedang memilih…";

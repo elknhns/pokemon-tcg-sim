@@ -6089,15 +6089,50 @@
     "category": "Trainer",
     "trainerType": "Item",
     "aceSpec": false,
-    "effect": "Play this card as if it were a 60-HP Basic {C} Pokémon. This card can't be affected by any Special Conditions and can't retreat. At any time during your turn, you may discard this card from play."
+    "effect": "Play this card as if it were a 60-HP Basic {C} Pokémon. This card can't be affected by any Special Conditions and can't retreat. At any time during your turn, you may discard this card from play.",
+    "fossil": {
+     "hp": 60,
+     "abilities": [
+      {
+       "name": "Protective Armor",
+       "type": "Ability",
+       "effect": "As long as this Pokémon is in the Active Spot, all of your Pokémon take 10 less damage from attacks from your opponent's Pokémon (after applying Weakness and Resistance).",
+       "nameId": "Perlindungan Perisai",
+       "effectId": "Selama Pokémon ini ada di Arena Bertarung, kerusakan akibat serangan dari Pokémon lawan yang diterima semua Pokémon sendiri berkurang sejumlah 10."
+      }
+     ]
+    }
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "play Item card as a Pokémon",
-    "discard from play at any time"
-   ],
-   "source": "llm"
+   "status": "reviewed",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "abilities": [
+     {
+      "name": "Protective Armor",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "damageTaken",
+        "amount": 10,
+        "aura": "own",
+        "if": {
+         "thisIs": "active"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Ability Protective Armor: For each of your Pokémon in play: that Pokémon takes 10 less damage from attacks (after applying Weakness and Resistance) as long as this Pokémon is in the Active Spot."
+    ]
+   }
   },
   {
    "id": "me05-073",
@@ -6111,15 +6146,46 @@
     "category": "Trainer",
     "trainerType": "Item",
     "aceSpec": false,
-    "effect": "Play this card as if it were a 60-HP Basic {C} Pokémon. This card can't be affected by any Special Conditions and can't retreat. At any time during your turn, you may discard this card from play."
+    "effect": "Play this card as if it were a 60-HP Basic {C} Pokémon. This card can't be affected by any Special Conditions and can't retreat. At any time during your turn, you may discard this card from play.",
+    "fossil": {
+     "hp": 60,
+     "abilities": [
+      {
+       "name": "Spiny Skull",
+       "type": "Ability",
+       "effect": "If this Pokémon is in the Active Spot and is damaged by an attack from your opponent's Pokémon (even if this Pokémon is Knocked Out), put 3 damage counters on the Attacking Pokémon.",
+       "nameId": "Duri Tengkorak",
+       "effectId": "Saat Pokémon ini ada di Arena Bertarung dan menerima kerusakan akibat serangan dari Pokémon lawan, letakkan 3 Token Kerusakan pada Pokémon yang telah menggunakan serangan."
+      }
+     ]
+    }
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "play Item card as a Pokémon",
-    "discard from play at any time"
-   ],
-   "source": "llm"
+   "status": "reviewed",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "abilities": [
+     {
+      "name": "Spiny Skull",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "counterOnDamaged",
+        "counters": 3
+       }
+      ]
+     }
+    ]
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Ability Spiny Skull: If this Pokémon is in the Active Spot and is damaged by an attack from your opponent's Pokémon, put 3 damage counters on the Attacking Pokémon."
+    ]
+   }
   },
   {
    "id": "me05-074",
@@ -6135,12 +6201,30 @@
     "aceSpec": false,
     "effect": "Once during your turn, after you flip any coins for an attack of the {C} Pokémon this card is attached to, you may ignore all results of those coin flips and begin flipping those coins again."
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "re-flip coins for an attack"
-   ],
-   "source": "llm"
+   "status": "reviewed",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "tool": {
+     "holder": {
+      "type": "Colorless"
+     },
+     "modifiers": [
+      {
+       "mod": "reflip"
+      }
+     ]
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Tool: The Colorless Pokémon this card is attached to: once during your turn, after you flip any coins for an attack of this Pokémon, you may ignore all results of those coin flips and begin flipping those coins again."
+    ]
+   }
   },
   {
    "id": "me05-075",
@@ -6297,8 +6381,8 @@
     "aceSpec": false,
     "effect": "Once during each player's turn, that player may search their deck for up to 2 Item cards that have \"Antique\" in their name and put them onto their Bench. Then, that player shuffles their deck."
    },
-   "status": "drafted",
-   "verdict": "partial",
+   "status": "reviewed",
+   "verdict": "full",
    "source": "llm",
    "script": {
     "stadium": {
@@ -6347,11 +6431,7 @@
     "rendered": [
      "Stadium: Once during each player's turn, that player may use this card: Choose up to (the smallest of 2 and the open spaces on your Bench) Item that has \"Antique\" in its name from your deck. Put the chosen Item that has \"Antique\" in its name onto your Bench. Shuffle your deck."
     ]
-   },
-   "missing": [
-    "play Antique fossil Items as Pokémon"
-   ],
-   "note": "review: play Antique fossil Items as Pokémon"
+   }
   },
   {
    "id": "me05-077",

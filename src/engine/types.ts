@@ -26,6 +26,8 @@ export interface InPlay {
   stack: string[];
   energy: string[];
   tool: string | null;
+  /** A second Pokémon Tool (Rotom ex's Multi Adapter). */
+  tool2?: string | null;
   damage: number;
   conditions: SpecialCondition[];
   /** Turn number it was put into play / last evolved; gates evolution. */
@@ -56,6 +58,10 @@ export interface PlayerState {
   prizes: string[];
   /** Prize slots (0-5) already taken; the remaining prizes fill the other slots in order. */
   prizeHoles?: number[];
+  /** Prize cards turned face up (uids still in `prizes`): they stay that way for the rest of the game. */
+  prizesUp?: string[];
+  /** Opening hand without a Basic Pokémon that this player chose to keep, or a hand that's fine (Cinderace's Explosiveness). */
+  handKept?: true;
   active: InPlay | null;
   bench: InPlay[];
   mulligans: number;
@@ -91,7 +97,8 @@ export interface TurnFlags {
 export type DamagePart =
   | { k: "base"; n: number }
   | { k: "plus"; n: number; card: string; ability?: string }
-  | { k: "weak" }
+  /** `times`: not the usual ×2 (Illumise: ×3). */
+  | { k: "weak"; times?: number }
   | { k: "resist"; n: number }
   | { k: "minus"; n: number; card: string; ability?: string };
 
@@ -119,7 +126,9 @@ export type ActiveEffect =
   | { kind: "extraPrize"; player: PlayerId; turn: number; amount: number; from?: Filter; mon?: string }
   | { kind: "playLock"; player: PlayerId; turn: number; cards: Filter; evolve?: true }
   | { kind: "energyLock"; player: PlayerId; turn: number; mon: string }
-  | { kind: "costMore"; player: PlayerId; turn: number; mon: string; attack: number; retreat: number };
+  | { kind: "costMore"; player: PlayerId; turn: number; mon: string; attack: number; retreat: number }
+  /** During turn `turn`, `player` flips a coin for each Trainer card they play from their hand: tails, it's discarded unused. */
+  | { kind: "trainerFlip"; player: PlayerId; turn: number; source?: string };
 
 /** `turn` of an effect that lasts until its Pokémon leaves the Active Spot. */
 export const UNTIL_LEAVES = 9999;
@@ -156,6 +165,8 @@ export type WinReason = "prizes" | "noPokemon" | "deckOut" | "concede" | "timeou
 export type Prompt =
   | { id: number; kind: "chooseFirst"; player: PlayerId }
   | { id: number; kind: "mulliganDraw"; player: PlayerId; max: number }
+  /** No Basic Pokémon in the opening hand, but a Pokémon that may start in the Active Spot: keep this hand, or mulligan? */
+  | { id: number; kind: "keepHand"; player: PlayerId }
   | { id: number; kind: "promote"; player: PlayerId }
   /** Pick `count` face-down Prize cards (by slot) after a Knock Out. */
   | { id: number; kind: "takePrize"; player: PlayerId; count: number }
@@ -187,9 +198,13 @@ export type Prompt =
        */
       attacks?: { key: string; index: number; damage?: number; base?: number; more?: boolean }[];
     }
-  | { id: number; kind: "effectNumber"; player: PlayerId; frame: number; label: string; min: number; max: number }
+  | { id: number; kind: "effectNumber"; player: PlayerId; frame: number; label: string; min: number; max: number; /** Only multiples of this from `min` (HP: 10). */ step?: number }
+  /** Pick 1 of `owner`'s Prize cards that are still face down, by slot. */
+  | { id: number; kind: "effectPrize"; player: PlayerId; frame: number; label: string; owner: PlayerId; slots: number[] }
   | {
       id: number; kind: "effectConfirm"; player: PlayerId; frame: number; label: string;
+      /** Cards the question is about, already shown to both players. */
+      show?: string[];
       /** An offer to use an Ability (or a Tool's effect): its name, and the card it's printed on. */
       use?: string; source?: string;
     };
@@ -197,12 +212,14 @@ export type Prompt =
 export type PromptChoice =
   | { kind: "chooseFirst"; goFirst: boolean }
   | { kind: "mulliganDraw"; count: number }
+  | { kind: "keepHand"; keep: boolean }
   | { kind: "promote"; benchIndex: number }
   | { kind: "takePrize"; slots: number[] }
   | { kind: "effectChoose"; picks: string[] }
   /** One entry per damage counter: a Pokémon listed twice gets 2. */
   | { kind: "effectDistribute"; picks: string[] }
   | { kind: "effectNumber"; value: number }
+  | { kind: "effectPrize"; slot: number }
   | { kind: "effectConfirm"; yes: boolean }
   | { kind: "effectOption"; index: number };
 
@@ -236,6 +253,8 @@ export interface GameState {
   koByAttackTurn?: [number, number];
   /** Knock Outs of the last turns, for "any of your Hop's Pokémon were Knocked Out during your opponent's last turn". */
   kos?: { turn: number; player: PlayerId; key: string; byAttack: boolean }[];
+  /** Prize cards each player took during the last turns, by the turn it was. */
+  prizeLog?: { turn: number; player: PlayerId; count: number }[];
   /** Attacks used in the last turns ("if this Pokémon used Rollout during your last turn"). */
   attackLog?: { turn: number; player: PlayerId; mon: string; key: string; name: string }[];
   /** "Can't be applied more than once per game": `${player}:${card name}` of effects already used. */
@@ -262,6 +281,8 @@ export type Action =
   | { type: "useHandAbility"; card: string; ability: number; discards?: true }
   /** The Stadium in play's "once during each player's turn, that player may …" effect. */
   | { type: "useStadium" }
+  /** "At any time during your turn, you may discard this card from play" (an Antique Fossil). */
+  | { type: "discardFossil"; pokemon: string }
   | { type: "attack"; index: number }
   | { type: "endTurn" }
   | { type: "resolvePrompt"; promptId: number; choice: PromptChoice }
@@ -290,7 +311,28 @@ export type GameEvent =
     }
   | { t: "condition"; target: string; condition: SpecialCondition; removed: boolean }
   | { t: "ko"; player: PlayerId; pokemon: string }
-  | { t: "prizeTaken"; player: PlayerId; count: number; slots?: number[]; cards?: string[]; keys?: string[] }
+  | { t: "prizeTaken"; player: PlayerId; count: number; slots?: number[]; cards?: string[]; keys?: string[]; /** Those that were face up: no secret. */ faceUp?: string[] }
+  /** A Prize card of `player`'s was turned face up. */
+  | { t: "prizeUp"; player: PlayerId; slot: number; card: string; key: string }
+  /** `player` looked at a face-down Prize card of `owner`'s; only they see which. */
+  | { t: "prizeLook"; player: PlayerId; owner: PlayerId; slot: number; card: string; key: string }
+  /** The face-up Prize card in `slot` and a card from that player's hand were switched; the new one is face up too. */
+  | { t: "prizeSwap"; player: PlayerId; slot: number; taken: string; takenKey: string; card: string; key: string }
+  /** All their Prize cards went under the deck and as many new ones were put face down. */
+  | { t: "prizesRenewed"; player: PlayerId; count: number }
+  /**
+   * The top card of a Pokémon in play was switched for `card`; everything on it stays. `from` / `to`: the
+   * Pokémon's id before and after (it changes when that was its only card).
+   */
+  | { t: "swap"; player: PlayerId; from: string; to: string; card: string; key: string; old: string; oldKey: string }
+  /** Tails: the Trainer card was discarded instead of being used. */
+  | { t: "trainerFailed"; player: PlayerId; card: string; key: string }
+  /** Tails: the Active Pokémon didn't retreat. */
+  | { t: "retreatFailed"; player: PlayerId; pokemon: string }
+  /** A Supporter card's effect is used as an attack's effect. */
+  | { t: "copySupporter"; player: PlayerId; key: string }
+  /** A player named a Pokémon they hold, without showing it. */
+  | { t: "named"; player: PlayerId; name: string }
   | { t: "promote"; player: PlayerId; pokemon: string }
   | { t: "turnEnd"; player: PlayerId }
   | { t: "playTrainer"; player: PlayerId; card: string; key: string }

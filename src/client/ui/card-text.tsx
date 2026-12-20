@@ -32,7 +32,7 @@ export function idName(en: string, from?: string): string {
   return ID_NAME.get(en) ?? en;
 }
 const namesOn = (c: CardData): Named[] =>
-  c.category === "Pokemon" ? [...c.attacks, ...c.abilities] : c.category === "Trainer" ? [{ name: c.nameEn, nameId: c.nameId }, ...(c.attacks ?? [])] : [];
+  c.category === "Pokemon" ? [...c.attacks, ...c.abilities] : c.category === "Trainer" ? [{ name: c.nameEn, nameId: c.nameId }, ...(c.attacks ?? []), ...(c.fossil?.abilities ?? [])] : [];
 
 const SYMBOL: Record<string, EnergyType> = {
   G: "Grass", R: "Fire", W: "Water", L: "Lightning", P: "Psychic", F: "Fighting", D: "Darkness", M: "Metal", N: "Dragon", C: "Colorless",

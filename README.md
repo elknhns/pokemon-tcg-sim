@@ -297,7 +297,7 @@ npm run party:deploy
 
 ## Status
 
-Milestones M0–M4 are done: data pipeline, engine, effect DSL, online rooms, and the responsive board. M5 (polish) is done too, and so is the card platform (C1–C8): 2,061 Standard (H/I/J) cards printed in Indonesia are playable in the deck builder. See [`docs/PLAN-rebuild.md`](docs/PLAN-rebuild.md) for the full log.
+Milestones M0–M4 are done: data pipeline, engine, effect DSL, online rooms, and the responsive board. M5 (polish) is done too, and so is the card platform (C1–C9): all 2,101 Standard (H/I/J) cards printed in Indonesia are playable in the deck builder. See [`docs/PLAN-rebuild.md`](docs/PLAN-rebuild.md) for the full log.
 
 ## Disclaimer
 

@@ -7,101 +7,54 @@ Playable = reviewed + verified (L0–L3 clean, verdict full) + vanilla.
 
 | | cards | reviewed | verified | drafted | vanilla | unsupported | missing | playable |
 |---|---|---|---|---|---|---|---|---|
-| all | 2376 | 1799 | 200 | 13 | 335 | 29 | 0 | **2334** (98%) |
-| Pokemon | 2102 | 1561 | 191 | 11 | 327 | 12 | 0 | **2079** (99%) |
-| Trainer | 249 | 221 | 9 | 2 | 0 | 17 | 0 | **230** (92%) |
+| all | 2376 | 1841 | 200 | 0 | 335 | 0 | 0 | **2376** (100%) |
+| Pokemon | 2102 | 1584 | 191 | 0 | 327 | 0 | 0 | **2102** (100%) |
+| Trainer | 249 | 240 | 9 | 0 | 0 | 0 | 0 | **249** (100%) |
 | Energy | 25 | 17 | 0 | 0 | 8 | 0 | 0 | **25** (100%) |
-| mark H | 873 | 636 | 99 | 3 | 126 | 9 | 0 | **861** (99%) |
-| mark I | 803 | 638 | 50 | 5 | 101 | 9 | 0 | **789** (98%) |
-| mark J | 692 | 525 | 51 | 5 | 100 | 11 | 0 | **676** (98%) |
+| mark H | 873 | 648 | 99 | 0 | 126 | 0 | 0 | **873** (100%) |
+| mark I | 803 | 652 | 50 | 0 | 101 | 0 | 0 | **803** (100%) |
+| mark J | 692 | 541 | 51 | 0 | 100 | 0 | 0 | **692** (100%) |
 
 ## Per set (first printing of each card)
 
 | | cards | reviewed | verified | drafted | vanilla | unsupported | missing | playable |
 |---|---|---|---|---|---|---|---|---|
-| svp SVP Black Star Promos | 100 | 49 | 38 | 1 | 12 | 0 | 0 | **99** (99%) |
-| sv05 Temporal Forces | 147 | 133 | 0 | 1 | 13 | 0 | 0 | **146** (99%) |
-| sv06 Twilight Masquerade | 160 | 143 | 4 | 0 | 9 | 4 | 0 | **156** (98%) |
-| sv06.5 Shrouded Fable | 65 | 59 | 0 | 1 | 5 | 0 | 0 | **64** (98%) |
-| sv07 Stellar Crown | 129 | 81 | 11 | 0 | 34 | 3 | 0 | **126** (98%) |
-| sv08 Surging Sparks | 187 | 161 | 5 | 0 | 19 | 2 | 0 | **185** (99%) |
+| svp SVP Black Star Promos | 100 | 50 | 38 | 0 | 12 | 0 | 0 | **100** (100%) |
+| sv05 Temporal Forces | 147 | 134 | 0 | 0 | 13 | 0 | 0 | **147** (100%) |
+| sv06 Twilight Masquerade | 160 | 147 | 4 | 0 | 9 | 0 | 0 | **160** (100%) |
+| sv06.5 Shrouded Fable | 65 | 60 | 0 | 0 | 5 | 0 | 0 | **65** (100%) |
+| sv07 Stellar Crown | 129 | 84 | 11 | 0 | 34 | 0 | 0 | **129** (100%) |
+| sv08 Surging Sparks | 187 | 163 | 5 | 0 | 19 | 0 | 0 | **187** (100%) |
 | sv08.5 Prismatic Evolutions | 52 | 15 | 22 | 0 | 15 | 0 | 0 | **52** (100%) |
-| sv09 Journey Together | 155 | 85 | 31 | 0 | 38 | 1 | 0 | **154** (99%) |
-| sv10 Destined Rivals | 180 | 150 | 8 | 0 | 19 | 3 | 0 | **177** (98%) |
+| sv09 Journey Together | 155 | 86 | 31 | 0 | 38 | 0 | 0 | **155** (100%) |
+| sv10 Destined Rivals | 180 | 153 | 8 | 0 | 19 | 0 | 0 | **180** (100%) |
 | sv10.5b Black Bolt | 84 | 74 | 2 | 0 | 8 | 0 | 0 | **84** (100%) |
-| sv10.5w White Flare | 86 | 70 | 1 | 0 | 14 | 1 | 0 | **85** (99%) |
+| sv10.5w White Flare | 86 | 71 | 1 | 0 | 14 | 0 | 0 | **86** (100%) |
 | mee Mega Evolution Energy | 6 | 0 | 0 | 0 | 6 | 0 | 0 | **6** (100%) |
-| me01 Mega Evolution | 132 | 107 | 3 | 2 | 18 | 2 | 0 | **128** (97%) |
-| mep MEP Black Star Promos | 111 | 38 | 48 | 2 | 22 | 1 | 0 | **108** (97%) |
-| me02 Phantasmal Flames | 95 | 76 | 5 | 1 | 12 | 1 | 0 | **93** (98%) |
-| me02.5 Ascended Heroes | 122 | 96 | 6 | 1 | 19 | 0 | 0 | **121** (99%) |
-| me03 Perfect Order | 87 | 74 | 2 | 0 | 9 | 2 | 0 | **85** (98%) |
-| me04 Chaos Rising | 85 | 65 | 3 | 2 | 12 | 3 | 0 | **80** (94%) |
-| me05 Pitch Black | 84 | 68 | 0 | 1 | 12 | 3 | 0 | **80** (95%) |
-| 30th 30th Celebration | 125 | 99 | 7 | 1 | 16 | 2 | 0 | **122** (98%) |
-| me06 Delta Reign | 99 | 84 | 4 | 0 | 10 | 1 | 0 | **98** (99%) |
+| me01 Mega Evolution | 132 | 111 | 3 | 0 | 18 | 0 | 0 | **132** (100%) |
+| mep MEP Black Star Promos | 111 | 41 | 48 | 0 | 22 | 0 | 0 | **111** (100%) |
+| me02 Phantasmal Flames | 95 | 78 | 5 | 0 | 12 | 0 | 0 | **95** (100%) |
+| me02.5 Ascended Heroes | 122 | 97 | 6 | 0 | 19 | 0 | 0 | **122** (100%) |
+| me03 Perfect Order | 87 | 76 | 2 | 0 | 9 | 0 | 0 | **87** (100%) |
+| me04 Chaos Rising | 85 | 70 | 3 | 0 | 12 | 0 | 0 | **85** (100%) |
+| me05 Pitch Black | 84 | 72 | 0 | 0 | 12 | 0 | 0 | **84** (100%) |
+| 30th 30th Celebration | 125 | 102 | 7 | 0 | 16 | 0 | 0 | **125** (100%) |
+| me06 Delta Reign | 99 | 85 | 4 | 0 | 10 | 0 | 0 | **99** (100%) |
 | asia Asia, not in English yet | 85 | 72 | 0 | 0 | 13 | 0 | 0 | **85** (100%) |
 
 ## Printed in Indonesia (the pack)
 
 | | cards | reviewed | verified | drafted | vanilla | unsupported | missing | playable |
 |---|---|---|---|---|---|---|---|---|
-| all | 2101 | 1799 | 0 | 12 | 262 | 28 | 0 | **2061** (98%) |
-| Pokemon | 1836 | 1561 | 0 | 10 | 254 | 11 | 0 | **1815** (99%) |
-| Trainer | 240 | 221 | 0 | 2 | 0 | 17 | 0 | **221** (92%) |
+| all | 2101 | 1839 | 0 | 0 | 262 | 0 | 0 | **2101** (100%) |
+| Pokemon | 1836 | 1582 | 0 | 0 | 254 | 0 | 0 | **1836** (100%) |
+| Trainer | 240 | 240 | 0 | 0 | 0 | 0 | 0 | **240** (100%) |
 | Energy | 25 | 17 | 0 | 0 | 8 | 0 | 0 | **25** (100%) |
 
-### Primitive backlog, Indonesian printings (40 cards not playable)
+### Primitive backlog, Indonesian printings (0 cards not playable)
 
 | # | needs | cards | examples |
 |---|---|---|---|
-| 1 | discard from play at any time | 4 | Antique Jaw Fossil, Antique Sail Fossil, Antique Armor Fossil, Antique Skull Fossil |
-| 2 | discard this card from play at any time | 3 | Antique Cover Fossil, Antique Root Fossil, Antique Plume Fossil |
-| 3 | play an item card as a basic pokémon | 3 | Antique Cover Fossil, Antique Root Fossil, Antique Plume Fossil |
-| 4 | item played as a basic pokémon | 2 | Antique Jaw Fossil, Antique Sail Fossil |
-| 5 | play item card as a pokémon | 2 | Antique Armor Fossil, Antique Skull Fossil |
-| 6 | allow pokémon with a name word to have 2 pokémon tools attached, discarding down to 1 if the ability goes away | 1 | Rotom ex |
-| 7 | apply weakness as x3 for both active pokemon when a named pokemon is in play | 1 | Illumise |
-| 8 | ask opponent a yes/no choice | 1 | Lt. Surge's Bargain |
-| 9 | can be put into play only via another card's ability | 1 | Palafin ex |
-| 10 | can only be played by discarding a prism tower in play (and same-turn exception) | 1 | Ange Floette |
-| 11 | compare a guess to a card's hp | 1 | Tyme |
-| 12 | condition: attached pokémon has weakness to opponent's active pokémon's type | 1 | Adversity Policy |
-| 13 | confused pokémon keep confusion when evolving or devolving | 1 | Dizzying Valley |
-| 14 | count different pokémon types among revealed cards | 1 | Kecleon |
-| 15 | count prize cards taken during opponent's last turn | 1 | Okidogi |
-| 16 | filter by pokémon name matching opponent's pokémon in play | 1 | Love Ball |
-| 17 | knock out the pokémon with the least hp remaining among all pokémon in play except this one | 1 | Inteleon |
-| 18 | look at a face-down prize card | 1 | Team Rocket's Blipbug |
-| 19 | opponent coin flip when retreating to prevent retreat | 1 | Goodra |
-| 20 | opponent flips coin when playing trainer; tails discards it | 1 | Seismitoad |
-| 21 | opponent guesses a hidden card's hp | 1 | Tyme |
-| 22 | play 2 copies of a card at once | 1 | Transformation Tome |
-| 23 | play antique fossil items as pokémon | 1 | Fossil Quarry |
-| 24 | prevent damage counters from being moved | 1 | Patrat |
-| 25 | prevent opponent's pokémon and attached cards from being put into their hand | 1 | Milotic |
-| 26 | put a card face down and reveal it later | 1 | Tyme |
-| 27 | put attached energy into hand instead of discard on knock out | 1 | Huntail |
-| 28 | put this card face down in the active spot during setup | 1 | Cinderace |
-| 29 | put this card into deck | 1 | Ditto |
-| 30 | random card from opponent's hand swapped with a prize card | 1 | Team Rocket's Bother-Bot |
-| 31 | re-flip coins for an attack | 1 | Backtrack Badge |
-| 32 | search for pokémon matching the type of attached basic energy | 1 | Alcremie |
-| 33 | shuffle prize cards into the bottom of the deck | 1 | Redeemable Ticket |
-| 34 | swap a pokémon in play with one from discard pile keeping attached cards and effects | 1 | Transformation Tome |
-| 35 | swap pokémon in play with one from discard pile keeping attached cards, counters and conditions | 1 | Ogre's Mask |
-| 36 | swap this pokémon for one from deck keeping attached cards, counters and conditions | 1 | Palafin |
-| 37 | swap this pokémon with a pokémon from deck keeping attached cards, damage, conditions and effects | 1 | Ditto |
-| 38 | take 1 more prize card on knocking out opponent's active on a coin flip | 1 | Togekiss |
-| 39 | take a prize card | 1 | Lt. Surge's Bargain |
-| 40 | take new prize cards from the top of the deck | 1 | Redeemable Ticket |
-| 41 | trigger when another of your pokémon is knocked out | 1 | Huntail |
-| 42 | trigger when this pokémon is discarded from the deck by an opponent's effect, discarding top cards of the opponent's deck | 1 | Ferrothorn |
-| 43 | trigger when this pokémon moves from active spot to bench | 1 | Palafin |
-| 44 | turn a prize card face up | 1 | Cresselia |
-| 45 | turn prize card face up | 1 | Team Rocket's Bother-Bot |
-| 46 | use the effect of a discarded supporter as this attack's effect | 1 | Ninetales |
-| 47 | use the effect of a supporter card found in opponent's hand as this attack's effect | 1 | Mr. Mime |
 
 ## Primitive backlog
 
@@ -109,55 +62,6 @@ From the `missing` lists of 1984 drafted cards; ranked by cards waiting (meta we
 
 | # | needs | cards | examples |
 |---|---|---|---|
-| 1 | discard from play at any time | 4 | Antique Jaw Fossil, Antique Sail Fossil, Antique Armor Fossil, Antique Skull Fossil |
-| 2 | discard this card from play at any time | 3 | Antique Cover Fossil, Antique Root Fossil, Antique Plume Fossil |
-| 3 | play an item card as a basic pokémon | 3 | Antique Cover Fossil, Antique Root Fossil, Antique Plume Fossil |
-| 4 | item played as a basic pokémon | 2 | Antique Jaw Fossil, Antique Sail Fossil |
-| 5 | play item card as a pokémon | 2 | Antique Armor Fossil, Antique Skull Fossil |
-| 6 | allow pokémon with a name word to have 2 pokémon tools attached, discarding down to 1 if the ability goes away | 1 | Rotom ex |
-| 7 | apply weakness as x3 for both active pokemon when a named pokemon is in play | 1 | Illumise |
-| 8 | ask opponent a yes/no choice | 1 | Lt. Surge's Bargain |
-| 9 | can be put into play only via another card's ability | 1 | Palafin ex |
-| 10 | can only be played by discarding a prism tower in play (and same-turn exception) | 1 | Ange Floette |
-| 11 | compare a guess to a card's hp | 1 | Tyme |
-| 12 | condition: attached pokémon has weakness to opponent's active pokémon's type | 1 | Adversity Policy |
-| 13 | confused pokémon keep confusion when evolving or devolving | 1 | Dizzying Valley |
-| 14 | count different pokémon types among revealed cards | 1 | Kecleon |
-| 15 | count prize cards taken during opponent's last turn | 1 | Okidogi |
-| 16 | filter by pokémon name matching opponent's pokémon in play | 1 | Love Ball |
-| 17 | knock out the pokémon in play with the least hp remaining | 1 | Inteleon |
-| 18 | knock out the pokémon with the least hp remaining among all pokémon in play except this one | 1 | Inteleon |
-| 19 | look at a face-down prize card | 1 | Team Rocket's Blipbug |
-| 20 | opponent coin flip when retreating to prevent retreat | 1 | Goodra |
-| 21 | opponent flips coin when playing trainer; tails discards it | 1 | Seismitoad |
-| 22 | opponent guesses a hidden card's hp | 1 | Tyme |
-| 23 | play 2 copies of a card at once | 1 | Transformation Tome |
-| 24 | play antique fossil items as pokémon | 1 | Fossil Quarry |
-| 25 | prevent damage counters from being moved | 1 | Patrat |
-| 26 | prevent opponent's pokémon and attached cards from being put into their hand | 1 | Milotic |
-| 27 | put a card face down and reveal it later | 1 | Tyme |
-| 28 | put attached energy into hand instead of discard on knock out | 1 | Huntail |
-| 29 | put this card face down in the active spot during setup | 1 | Cinderace |
-| 30 | put this card into deck | 1 | Ditto |
-| 31 | random card from opponent's hand swapped with a prize card | 1 | Team Rocket's Bother-Bot |
-| 32 | re-flip coins for an attack | 1 | Backtrack Badge |
-| 33 | search for pokémon matching the type of attached basic energy | 1 | Alcremie |
-| 34 | shuffle prize cards into the bottom of the deck | 1 | Redeemable Ticket |
-| 35 | swap a pokémon in play with one from discard pile keeping attached cards and effects | 1 | Transformation Tome |
-| 36 | swap pokémon in play with one from discard pile keeping attached cards, counters and conditions | 1 | Ogre's Mask |
-| 37 | swap this pokémon for one from deck keeping attached cards, counters and conditions | 1 | Palafin |
-| 38 | swap this pokémon with a pokémon from deck keeping attached cards, damage, conditions and effects | 1 | Ditto |
-| 39 | switch a pokémon from deck with this pokémon keeping attached cards and state | 1 | Ditto |
-| 40 | take 1 more prize card on knocking out opponent's active on a coin flip | 1 | Togekiss |
-| 41 | take a prize card | 1 | Lt. Surge's Bargain |
-| 42 | take new prize cards from the top of the deck | 1 | Redeemable Ticket |
-| 43 | trigger when another of your pokémon is knocked out | 1 | Huntail |
-| 44 | trigger when this pokémon is discarded from the deck by an opponent's effect, discarding top cards of the opponent's deck | 1 | Ferrothorn |
-| 45 | trigger when this pokémon moves from active spot to bench | 1 | Palafin |
-| 46 | turn a prize card face up | 1 | Cresselia |
-| 47 | turn prize card face up | 1 | Team Rocket's Bother-Bot |
-| 48 | use the effect of a discarded supporter as this attack's effect | 1 | Ninetales |
-| 49 | use the effect of a supporter card found in opponent's hand as this attack's effect | 1 | Mr. Mime |
 
 ## No text in the source
 

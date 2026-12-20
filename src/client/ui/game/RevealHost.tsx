@@ -14,7 +14,9 @@ import { card } from "@/engine/catalog";
 import { CardFace } from "./CardFace";
 
 /** Cards shown to both players: taken from the deck, or from a hand. */
-const shown = (e: LogEntry["e"], you: PlayerId): string[] => ((e.t === "reveal" || (e.t === "move" && e.reveal)) && e.player !== you ? e.keys : []);
+const shown = (e: LogEntry["e"], you: PlayerId): string[] => (
+  e.t === "prizeUp" || (e.t === "prizeLook" && e.key !== "?") ? [e.key] : (e.t === "reveal" || (e.t === "move" && e.reveal)) && e.player !== you ? e.keys : []);
+const isPrize = (e: LogEntry["e"]) => e.t === "prizeUp" || e.t === "prizeLook";
 
 export function RevealHost({ v, log, name }: { v: PlayerView; log: LogEntry[]; name: string }) {
   const latest = useMemo(() => {
@@ -22,7 +24,10 @@ export function RevealHost({ v, log, name }: { v: PlayerView; log: LogEntry[]; n
     log.forEach(({ e }, i) => { if (shown(e, v.you).length) last = i; });
     if (last < 0) return null;
     const at = log[last].v.version;
-    const keys = log.flatMap(({ e, v: after }) => (after.version === at ? shown(e, v.you) : []));
+    const prize = log[last].e;
+    // A Prize card turned face up (for both), or one only you may look at.
+    if (isPrize(prize)) return { at, keys: shown(prize, v.you), via: null, fromHand: false, prize: prize.t === "prizeLook" ? "Kartu Hadiah ini hanya kamu yang lihat" : "Kartu Hadiah ini sekarang terbuka" };
+    const keys = log.flatMap(({ e, v: after }) => (after.version === at && !isPrize(e) ? shown(e, v.you) : []));
     const fromHand = log[last].e.t === "reveal";
     // What caused it: often played an update earlier, before the "choose cards" prompt was answered.
     let src = null;
@@ -32,7 +37,7 @@ export function RevealHost({ v, log, name }: { v: PlayerView; log: LogEntry[]; n
       if (e.t === "turnStart") break;
     }
     const via = !src ? null : src.t === "playTrainer" ? card(src.key).nameId : src.t === "ability" || src.t === "attack" ? idName(src.name) : null;
-    return { at, keys, via, fromHand };
+    return { at, keys, via, fromHand, prize: null };
   }, [log, v.you]);
   const [seen, setSeen] = useState(-1);
   const showing = !!latest && latest.at > seen;
@@ -50,9 +55,9 @@ export function RevealHost({ v, log, name }: { v: PlayerView; log: LogEntry[]; n
           className="pointer-events-none fixed inset-0 z-[65] flex bg-[#060914]/55 p-4" role="status" aria-live="polite" aria-label="Kartu yang ditunjukkan lawan">
           <motion.div initial={{ scale: 0.94 }} animate={{ scale: 1 }} exit={{ scale: 0.97 }}
             className="m-auto flex w-full max-w-xl flex-col items-center gap-3 rounded-3xl bg-[#151B2E]/95 p-5 text-center text-[#EEF1F8] shadow-2xl">
-            <span className="text-xs font-semibold tracking-[.08em] text-[#A7B0C6] uppercase">Ditunjukkan lawan</span>
+            <span className="text-xs font-semibold tracking-[.08em] text-[#A7B0C6] uppercase">{latest.prize ? "Kartu Hadiah" : "Ditunjukkan lawan"}</span>
             <p className="m-0 text-base font-bold">
-              {name}{latest.via ? <> memakai <span className="text-[#F5C443]">{latest.via}</span> dan</> : ""} {latest.fromHand ? "menunjukkan" : "mengambil"} {latest.keys.length} kartu dari {latest.fromHand ? "tangan" : "deck"}
+              {latest.prize ?? <>{name}{latest.via ? <> memakai <span className="text-[#F5C443]">{latest.via}</span> dan</> : ""} {latest.fromHand ? "menunjukkan" : "mengambil"} {latest.keys.length} kartu dari {latest.fromHand ? "tangan" : "deck"}</>}
             </p>
             <div className="flex flex-wrap justify-center gap-2.5">
               {latest.keys.map((k, i) => (

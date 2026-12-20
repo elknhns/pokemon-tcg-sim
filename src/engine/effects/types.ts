@@ -84,6 +84,10 @@ export interface Filter {
   maxEnergy?: number;
   /** In-play only: it was healed during this turn. */
   healedThisTurn?: true;
+  /** Not a card that "can only be put into play with the effect of …" another Ability (Palafin ex). */
+  freeToPlay?: true;
+  /** A card (not in play) with the same name as one of its owner's opponent's Pokémon in play. */
+  namedLikeOpp?: true;
 }
 
 // -------------------------------------------------------------- selectors
@@ -97,6 +101,8 @@ export interface CardSource {
   filter?: Filter;
   /** For deckTop / deckBottom: how many cards from the top (bottom). */
   count?: Amount;
+  /** Only Pokémon "that are the same type as any Basic Energy attached to this Pokémon". */
+  typeOfThisEnergy?: true;
 }
 
 /** Pokémon in play (InPlay ids). "this" = the Pokémon whose attack/ability is resolving. */
@@ -107,6 +113,10 @@ export interface PokemonSource {
   filter?: Filter;
   /** Not the Pokémon in this variable, or the one the card in it is attached to ("to another of your Pokémon"). */
   exclude?: string;
+  /** Not the Pokémon whose effect this is ("except for this Pokémon"). */
+  notThis?: true;
+  /** Only those with the least HP remaining among them. */
+  leastHp?: true;
 }
 
 /**
@@ -173,7 +183,13 @@ export type Amount =
   /** The damage this attack's mainDamage just did ("heal the same amount of damage you did"). */
   | { dealt: true }
   /** The damage attacks did to this Pokémon during your opponent's last turn. */
-  | { damagedLastTurn: true };
+  | { damagedLastTurn: true }
+  /** Prize cards that player took during their last turn. */
+  | { prizesTakenLastTurn: Who }
+  /** How many different Pokémon types the cards in this variable have. */
+  | { pokemonTypes: string }
+  /** The printed HP of the Pokémon card in this variable. */
+  | { hpOf: string };
 
 // ------------------------------------------------------------- conditions
 
@@ -221,7 +237,11 @@ export type Cond =
   /** The Pokémon in this variable is in the Active Spot. */
   | { isActive: string }
   /** The (first) Pokémon or card in this variable matches the filter. */
-  | { varMatches: string; filter: Filter };
+  | { varMatches: string; filter: Filter }
+  /** This Pokémon has Weakness to (one of) the type(s) of the opponent's Active Pokémon. */
+  | { weakToOppActive: true }
+  /** That player has a Prize card that's still face down. */
+  | { faceDownPrizes: Who };
 
 // ------------------------------------------------------------------ steps
 
@@ -241,7 +261,7 @@ export type Step =
    */
   | { op: "distribute"; as: string; from: Source; min: Amount; max: Amount; maxTargets?: number; label: string }
   /** Pick a number in [min, max]; stored as vars[as] (single-element array of the number as string). */
-  | { op: "chooseNumber"; as: string; min: number; max: Amount; label: string }
+  | { op: "chooseNumber"; as: string; min: number; max: Amount; label: string; chooser?: Who; /** Only multiples of this. */ step?: number; /** Adds the name of the card in this variable to the question. */ about?: { var: string } }
   /** Every option of a source, no decision (e.g. "for each of your Benched Pokémon"). */
   | { op: "select"; as: string; from: Source }
   /** "You may …": yes/no; when no, the rest of this block is skipped. */
@@ -251,13 +271,32 @@ export type Step =
    * An optional part in the middle of an effect ("You may discard your hand. If you do, …"): yes runs `then`,
    * no runs `else`, and the effect goes on either way. vars[as] holds one entry after a yes (read with varNotEmpty).
    */
-  | { op: "may"; label: string; as?: string; chooser?: Who; then?: Step[]; else?: Step[] }
+  | { op: "may"; label: string; as?: string; chooser?: Who; then?: Step[]; else?: Step[]; /** Cards the question is about, already shown to both players. */ show?: { var: string }[] }
   /** "Choose 1:" — one of several effects. Options whose `if` doesn't hold aren't offered. */
   | { op: "oneOf"; label: string; options: { label: string; if?: Cond; steps: Step[] }[] }
   /** "Choose 1 of your opponent's Active Pokémon's attacks. During your opponent's next turn, that Pokémon can't use that attack." */
   | { op: "lockAttack" }
   /** Take Prize cards (not for a Knock Out). */
-  | { op: "takePrize"; n: number; who?: Who }
+  | { op: "takePrize"; n: number; who?: Who; /** Both players, at the same time. */ both?: true }
+  /** Pick 1 of `who`'s face-down Prize cards (nothing when none is). */
+  | { op: "choosePrize"; as: string; who?: Who; label: string }
+  /** Turn that Prize card face up; it stays that way. */
+  | { op: "turnPrizeUp"; card: { var: string } }
+  /** Look at that face-down Prize card: only you see it. */
+  | { op: "lookPrize"; card: { var: string } }
+  /** Switch that face-up Prize card with that card from its owner's hand, which becomes the (face-up) Prize card. */
+  | { op: "swapPrize"; prize: { var: string }; hand: { var: string } }
+  /** "Count your Prize cards, shuffle them, and put them on the bottom of your deck. Then, put that many from the top face down as your Prize cards." */
+  | { op: "renewPrizes" }
+  /**
+   * Switch the top card of a Pokémon in play with `card` (from the deck or discard pile): attached cards, damage
+   * counters, Special Conditions, turns in play and other effects remain. The old card goes to `to` (shuffle after).
+   */
+  | { op: "swapCard"; target: "this" | { var: string }; card: { var: string }; to: "deck" | "discard" }
+  /** "Use the effect of that [Supporter] card as the effect of this attack" (nothing if it isn't one, or can't be used). */
+  | { op: "useSupporter"; from: { var: string } }
+  /** Tell both players the name (only the name) of this card. */
+  | { op: "sayName"; card: { var: string } }
   /**
    * `reveal`: the card text says "reveal them" — deck → hand moves are shown
    * to the opponent. Without it they stay secret (only the count is public).
@@ -419,7 +458,9 @@ export type TimedEffect =
   /** "During your opponent's next turn, Energy can't be attached from their hand to the Defending Pokémon." */
   | { kind: "energyLock" }
   /** "During your opponent's next turn, attacks used by the Defending Pokémon cost {C} more, and its Retreat Cost is {C} more." */
-  | { kind: "costMore"; attack: number; retreat: number };
+  | { kind: "costMore"; attack: number; retreat: number }
+  /** "During your opponent's next turn, whenever they try to use a Trainer card from their hand, they flip a coin. If tails, they discard it instead." */
+  | { kind: "trainerFlip" };
 
 // -------------------------------------------------------------- modifiers
 
@@ -524,6 +565,20 @@ export type ModifierKind =
    * units of its type ("each Basic {G} Energy attached to all of your Pokémon provides {G}{G}"). Doesn't stack.
    */
   | { mod: "energyMultiply"; energy: Filter; times: number }
+  /** Weakness is ×N for both Active Pokémon, instead of ×2. */
+  | { mod: "weaknessTimes"; times: number }
+  /** It may have up to 2 Pokémon Tools attached. */
+  | { mod: "twoTools" }
+  /** When the opponent's Active Pokémon is Knocked Out, flip a coin: heads, take 1 more Prize card. Doesn't stack. */
+  | { mod: "koCoinPrize" }
+  /** When the opponent's Active Pokémon retreats, they flip a coin: tails, nothing is discarded and it stays. Doesn't stack. */
+  | { mod: "retreatFlip" }
+  /** Damage counters on Pokémon in play (both players') can't be moved. */
+  | { mod: "countersStay" }
+  /** It and the cards attached to it can't be put into its owner's hand. */
+  | { mod: "noReturn" }
+  /** On a Tool: once during your turn, after flipping coins for its attack, you may ignore them and flip again. */
+  | { mod: "reflip" }
   | { mod: "suppress"; what: "abilities" | "tools"; who?: "both" | Who; filter?: Filter; whileActive?: boolean };
 
 /**
@@ -541,12 +596,15 @@ export type ModifierKind =
  * - allyEnergyAttached: you attached an Energy card from your hand to 1 of your Pokémon (this one too).
  * - oppMovedToBench: during their turn, your opponent's Active Pokémon moved to the Bench (`promoted` = their new Active).
  * - oppEnergyAttached / oppEvolved: your opponent attached an Energy card, or played a Pokémon to evolve, from their hand.
+ * - allyKnockedOut: 1 of your Pokémon (this one too) was Knocked Out by damage from an attack from the opponent (`mon`, `attached`).
+ * - milled: this card was discarded from your deck during your opponent's turn by an effect of their attack, Ability, Item or Supporter card.
  * More variables: `damage` (damagedByAttack, a number), `attached` (knockedOut: the Energy that was on it, now in
  * the discard pile) and `stack` (knockedOut: its own cards).
  */
 export type TriggerEvent =
   | "evolvedInto" | "energyAttached" | "damagedByAttack" | "knockedOut" | "checkup" | "endOfTurn"
-  | "movedToActive" | "movedToBench" | "allyMovedToActive" | "allyEnergyAttached" | "oppMovedToBench" | "oppEnergyAttached" | "oppEvolved";
+  | "movedToActive" | "movedToBench" | "allyMovedToActive" | "allyEnergyAttached" | "oppMovedToBench" | "oppEnergyAttached" | "oppEvolved"
+  | "allyKnockedOut" | "milled";
 
 // -------------------------------------------------------------- card defs
 
@@ -557,8 +615,9 @@ export interface AbilityDef {
    * "trigger": runs by itself when `on` happens (asks first when `optional`: "you may").
    * "fromHand": used while this card is in your hand ("if this Pokémon is in your hand, … put this Pokémon onto your Bench"):
    * the card goes onto your Bench (with `discard`, to the discard pile), then `steps` run for it. Once per turn per card; `cond` must hold.
+   * "setup": "if this Pokémon is in your hand when you are setting up to play, you may put it face down in the Active Spot".
    */
-  kind: "activated" | "onBench" | "passive" | "trigger" | "fromHand";
+  kind: "activated" | "onBench" | "passive" | "trigger" | "fromHand" | "setup";
   /** fromHand: "discard this card" instead of putting it onto the Bench. */
   discard?: true;
   /** trigger: when it fires. */
@@ -637,6 +696,8 @@ export interface CardScript {
   };
   /** "This card can't be put into your hand or deck from the discard pile." */
   staysInDiscard?: true;
+  /** "Put this Pokémon into play only with the effect of …" that Ability (its English name). */
+  onlyBy?: string;
   /** Stadium: continuous effects while in play, and an optional "once during each player's turn" effect. */
   stadium?: StadiumScript;
 }
@@ -658,4 +719,8 @@ export interface StadiumScript {
   benchSize?: { n: number; while: Filter };
   /** "Each player's [filter] Pokémon can evolve into [filter] Pokémon during the turn they play those Pokémon" (not on a first turn). */
   evolveSameTurn?: Filter;
+  /** "You can put this card into play only if you discard a [name] in play", also during the turn that one was played. */
+  over?: string;
+  /** "Confused Pokémon don't recover from that Special Condition when they evolve or devolve." */
+  staysConfused?: true;
 }

@@ -5891,15 +5891,54 @@
     "category": "Trainer",
     "trainerType": "Item",
     "aceSpec": false,
-    "effect": "Play this card as if it were a 60-HP Basic {C} Pokémon. This card can't be affected by any Special Conditions and can't retreat. At any time during your turn, you may discard this card from play."
+    "effect": "Play this card as if it were a 60-HP Basic {C} Pokémon. This card can't be affected by any Special Conditions and can't retreat. At any time during your turn, you may discard this card from play.",
+    "fossil": {
+     "hp": 60,
+     "abilities": [
+      {
+       "name": "Plume Protection",
+       "type": "Ability",
+       "effect": "As long as this Pokémon is on your Bench, prevent all damage done to this Pokémon by attacks from your opponent's Pokémon.",
+       "nameId": "Perlindungan Bulu",
+       "effectId": "Selama Pokémon ini ada di Cadangan, Pokémon ini tidak menerima kerusakan akibat serangan dari Pokémon lawan."
+      }
+     ]
+    }
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "play an Item card as a Basic Pokémon",
-    "discard this card from play at any time"
-   ],
-   "source": "llm"
+   "status": "reviewed",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "abilities": [
+     {
+      "name": "Plume Protection",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "damageTaken",
+        "amount": 999,
+        "oppOnly": true,
+        "if": {
+         "not": {
+          "thisIs": "active"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [
+     "text mentions Bench, render doesn't"
+    ],
+    "l3": [],
+    "rendered": [
+     "Ability Plume Protection: Prevent all damage done to this Pokémon by attacks (after applying Weakness and Resistance) as long as not (this Pokémon is in the Active Spot)."
+    ]
+   }
   },
   {
    "id": "sv10.5w-080",

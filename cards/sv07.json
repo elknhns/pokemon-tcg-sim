@@ -4456,12 +4456,51 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "search for Pokémon matching the type of attached Basic Energy"
-   ],
-   "source": "llm"
+   "status": "reviewed",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "choose",
+        "as": "c",
+        "from": {
+         "zone": "deck",
+         "filter": {
+          "category": "Pokemon"
+         },
+         "typeOfThisEnergy": true
+        },
+        "min": 0,
+        "max": 5,
+        "label": "Pilih hingga 5 Pokémon setipe dengan Energi Dasar di Pokémon ini"
+       },
+       {
+        "op": "move",
+        "cards": {
+         "var": "c"
+        },
+        "to": "hand",
+        "reveal": true
+       },
+       {
+        "op": "shuffleDeck"
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: Choose up to 5 Pokémon that are the same type as any Basic Energy attached to this Pokémon from your deck. Put the chosen Pokémon into your hand (reveal them). Shuffle your deck."
+    ]
+   }
   },
   {
    "id": "sv07-066",
@@ -9195,15 +9234,45 @@
     "category": "Trainer",
     "trainerType": "Item",
     "aceSpec": false,
-    "effect": "Play this card as if it were a 60-HP Basic {C} Pokémon. This card can't be affected by any Special Conditions and can't retreat. At any time during your turn, you may discard this card from play."
+    "effect": "Play this card as if it were a 60-HP Basic {C} Pokémon. This card can't be affected by any Special Conditions and can't retreat. At any time during your turn, you may discard this card from play.",
+    "fossil": {
+     "hp": 60,
+     "abilities": [
+      {
+       "name": "Protective Cover",
+       "type": "Ability",
+       "effect": "Prevent all effects of attacks used by your opponent's Pokémon done to this Pokémon. (Damage is not an effect.)",
+       "nameId": "Perlindungan Penutup",
+       "effectId": "Pokémon ini tidak menerima efek akibat serangan yang digunakan oleh Pokémon lawan."
+      }
+     ]
+    }
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "play an Item card as a Basic Pokémon",
-    "discard this card from play at any time"
-   ],
-   "source": "llm"
+   "status": "reviewed",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "abilities": [
+     {
+      "name": "Protective Cover",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "preventAttackEffects"
+       }
+      ]
+     }
+    ]
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Ability Protective Cover: Prevent all effects of attacks used by your opponent's Pokémon done to this Pokémon (damage is not an effect)."
+    ]
+   }
   },
   {
    "id": "sv07-130",
@@ -9217,15 +9286,53 @@
     "category": "Trainer",
     "trainerType": "Item",
     "aceSpec": false,
-    "effect": "Play this card as if it were a 60-HP Basic {C} Pokémon. This card can't be affected by any Special Conditions and can't retreat. At any time during your turn, you may discard this card from play."
+    "effect": "Play this card as if it were a 60-HP Basic {C} Pokémon. This card can't be affected by any Special Conditions and can't retreat. At any time during your turn, you may discard this card from play.",
+    "fossil": {
+     "hp": 60,
+     "abilities": [
+      {
+       "name": "Primal Root",
+       "type": "Ability",
+       "effect": "As long as this Pokémon is in the Active Spot, attacks used by your opponent's Basic Pokémon cost {C} more.",
+       "nameId": "Akar Purba",
+       "effectId": "Selama Pokémon ini ada di Arena Bertarung, Energi yang dibutuhkan untuk menggunakan serangan Pokémon Basic lawan bertambah 1 {Bening}."
+      }
+     ]
+    }
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "play an Item card as a Basic Pokémon",
-    "discard this card from play at any time"
-   ],
-   "source": "llm"
+   "status": "reviewed",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "abilities": [
+     {
+      "name": "Primal Root",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "attackCost",
+        "amount": 1,
+        "aura": "opp",
+        "on": {
+         "stage": "Basic"
+        },
+        "if": {
+         "thisIs": "active"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Ability Primal Root: For each of your opponent's Basic Pokémon in play: attacks used by that Pokémon cost 1 {C} more as long as this Pokémon is in the Active Spot."
+    ]
+   }
   },
   {
    "id": "sv07-131",

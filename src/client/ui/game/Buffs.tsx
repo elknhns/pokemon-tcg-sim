@@ -68,6 +68,8 @@ function effectChip(v: PlayerView, e: ActiveEffect): Omit<Chip, "key"> | null {
   switch (e.kind) {
     case "damageBoost":
       return { mine, art: null, title: `${whose}+${e.amount} damage`, sub: e.vsEx ? "ke Pokémon ex giliran ini" : "serangan giliran ini" };
+    case "trainerFlip":
+      return { mine: !mine, art: null, title: `${whose}Kartu Trainer: lempar koin dulu`, sub: `sisi belakang: kartunya dibuang, ${when}` };
     case "itemLock":
       return { mine: !mine, art: null, title: `${whose}Kartu Barang terkunci`, sub: e.turn === v.turn ? "giliran ini" : "giliran berikutnya" };
     case "cantAttack": {

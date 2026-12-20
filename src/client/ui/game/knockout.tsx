@@ -6,6 +6,7 @@
  * update. The ghost's HP drains to 0, it gets a KO stamp, then every card it
  * had (stack, Energy, Tool) flies to its owner's Trash. Prompts wait for it.
  */
+import { toolsOf } from "@/engine/core";
 import { motion } from "motion/react";
 import { useEffect } from "react";
 import { sfxLater } from "@/client/audio/sfx";
@@ -47,7 +48,7 @@ export function koBatch(log: LogEntry[], version: number): KoBatch | null {
   return { at: version, prev, mons, delay: flips ? tossMs(flips) : 0 };
 }
 
-export const cardsOf = (m: InPlay) => [...[...m.stack].reverse(), ...m.energy, ...(m.tool ? [m.tool] : [])];
+export const cardsOf = (m: InPlay) => [...[...m.stack].reverse(), ...m.energy, ...toolsOf(m)];
 
 /** `v` with the knocked-out Pokémon put back where they were (HP drained from step 1), and their cards not yet in the Trash. */
 export function ghostView(v: PlayerView, kb: KoBatch, step: number): PlayerView {

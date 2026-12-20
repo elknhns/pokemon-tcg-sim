@@ -26,6 +26,7 @@ export function DetailPanel({ v, m, legal, act }: { v: PlayerView; m: InPlay; le
   const provides = monProvides(v, m);
   const off = v.abilitiesOff?.[m.id];
   const retreats = isMyActive ? legal.filter((a): a is Extract<Action, { type: "retreat" }> => a.type === "retreat") : [];
+  const discard = mine ? legal.find((a) => a.type === "discardFossil" && a.pokemon === m.id) : undefined;
   const retreatCost = retreats[0]?.energy.length ?? d.retreat;
 
   return (
@@ -109,6 +110,11 @@ export function DetailPanel({ v, m, legal, act }: { v: PlayerView; m: InPlay; le
         )}
       </div>
 
+      {discard && (
+        <button type="button" onClick={() => act(discard)} className="min-h-11 rounded-xl border-[1.5px] border-rose-400/60 px-3 text-sm font-bold text-rose-200 hover:bg-rose-950/40">
+          Buang dari arena
+        </button>
+      )}
       {retreat && isMyActive && <p className="rounded-xl bg-sky-950/50 p-2.5 text-xs font-semibold text-sky-100">Ketuk Pokémon di Bangku untuk maju ke Arena.</p>}
     </div>
   );

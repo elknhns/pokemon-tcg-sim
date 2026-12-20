@@ -441,3 +441,23 @@ Semua cetakan Indonesia H/I/J kini cocok ke pool, dan tidak ada lagi kartu `miss
 **Pratinjau kerusakan**: jumlah penanda kerusakan di Pokémon ini atau Pokémon Arena lawan, dan pengurangan (`minus`), kini dihitung tepat.
 
 Pack: **2.061 kartu dari 2.101** cetakan Indonesia (98%). Tes: `primitives-c6.test.ts`, `asia.test.ts`, `id-match.test.ts`, dan ±6.000 permainan acak tanpa pelanggaran aturan.
+
+### 13.18 Status C9 (2026-12-20) ✅
+
+40 kartu yang tersisa setelah C6, dan data Fosil Antik yang diperbaiki. Pack: **2.101 dari 2.101** cetakan Indonesia H/I/J (1.839 bernaskah, 262 tanpa efek).
+
+**Aturan mesin**
+
+- **Fosil Antik** (`fossil` di data kartu): Item yang bisa ditaruh sebagai Pokémon Dasar, termasuk saat persiapan. Tidak terkena Kondisi Khusus, tidak bisa mundur, dan bisa dibuang pada giliran sendiri (aksi `discardFossil`), kecuali kalau itu satu-satunya Pokémon pemain.
+- **Tukar Pokémon di arena** (`swapCard`): kartunya berganti, sedangkan kerusakan, kondisi, Energi, dan Alat tetap (Palafin, Ditto).
+- **Kartu Hadiah**: dibuka, ditukar, atau dilihat. Kartu yang tertutup tidak pernah dikirim ke klien: prompt hanya membawa nomor posisinya, dan `view.ts` hanya mengirim kartu yang sudah dibuka.
+- **Dua Alat** untuk Rotom, Kelemahan ×3, lempar koin saat lawan memakai Supporter atau mundur, dan tebak HP (Tyme).
+
+**Keputusan yang perlu diingat**
+
+- Supporter yang gagal karena koin Seismitoad tidak dihitung sebagai Supporter giliran itu.
+- Kartu yang masuk ke Hadiah lewat Bother-Bot tetap terbuka.
+- Nama dan teks Ability Fosil Akar adalah terjemahan sendiri; sumber Indonesianya tidak ada.
+
+`PROTOCOL` naik ke 5, jadi halaman lama meminta muat ulang. Sandbox: `fossils`, `prizes`, `twotools`. Tes: `primitives-c9.test.ts` dan ±4.000 partai acak tanpa pelanggaran.
+

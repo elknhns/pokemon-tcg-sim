@@ -2132,7 +2132,7 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -2147,22 +2147,32 @@
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Multi Adapter",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "twoTools",
+        "aura": "own",
+        "on": {
+         "nameHas": "Rotom"
+        }
+       }
+      ]
+     }
+    ]
    },
-   "verdict": "partial",
-   "missing": [
-    "allow Pokémon with a name word to have 2 Pokémon Tools attached, discarding down to 1 if the Ability goes away"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "\"2\" from the text is not in the render",
-     "no script for ability Multi Adapter"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Ability Multi Adapter: For each of your Pokémon that has \"Rotom\" in its name in play: that Pokémon may have up to 2 Pokémon Tool cards attached. If this goes away, discard Pokémon Tools from it until only 1 remains.",
      "Attack 1: This attack does 130 damage. Discard all Energy from this Pokémon."
     ]
    }
@@ -6535,12 +6545,23 @@
     "aceSpec": false,
     "effect": "Confused Pokémon (both yours and your opponent's) don't recover from that Special Condition when they evolve or devolve."
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "Confused Pokémon keep Confusion when evolving or devolving"
-   ],
-   "source": "llm"
+   "status": "reviewed",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "stadium": {
+     "staysConfused": true
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Stadium: Confused Pokémon (both yours and your opponent's) don't recover from that Special Condition when they evolve or devolve."
+    ]
+   }
   },
   {
    "id": "me02-089",

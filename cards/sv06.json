@@ -4402,20 +4402,31 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "prevent opponent's Pokémon and attached cards from being put into their hand"
-   ],
+   "status": "reviewed",
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for ability Mentally Calm"
-    ],
+    "l2": [],
     "l3": [],
-    "rendered": []
+    "rendered": [
+     "Ability Mentally Calm: For each of your opponent's Pokémon in play: that Pokémon and all cards attached to it can't be put into its owner's hand."
+    ]
+   },
+   "script": {
+    "abilities": [
+     {
+      "name": "Mentally Calm",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "noReturn",
+        "aura": "opp"
+       }
+      ]
+     }
+    ]
    }
   },
   {
@@ -5224,24 +5235,54 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "swap this Pokémon for one from deck keeping attached cards, counters and conditions",
-    "trigger when this Pokémon moves from Active Spot to Bench"
-   ],
+   "status": "reviewed",
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "text mentions Bench, render doesn't",
-     "text mentions shuffle, render doesn't",
-     "text mentions switch, render doesn't",
-     "no script for ability Zero to Hero"
-    ],
+    "l2": [],
     "l3": [],
-    "rendered": []
+    "rendered": [
+     "Ability Zero to Hero: When this Pokémon moves from the Active Spot to your Bench during your turn, you may use this Ability (once per turn). Choose up to 1 Palafin ex from your deck. Switch the chosen Palafin ex with this Pokémon. Any attached cards, damage counters, Special Conditions, turns in play, and any other effects remain on the new Pokémon. If you switched, put the old card into your deck. Shuffle your deck."
+    ]
+   },
+   "script": {
+    "abilities": [
+     {
+      "name": "Zero to Hero",
+      "kind": "trigger",
+      "on": "movedToBench",
+      "optional": true,
+      "oncePerTurn": true,
+      "steps": [
+       {
+        "op": "choose",
+        "as": "c",
+        "from": {
+         "zone": "deck",
+         "filter": {
+          "name": "Palafin ex"
+         }
+        },
+        "min": 0,
+        "max": 1,
+        "label": "Pilih 1 Palafin ex dari deck"
+       },
+       {
+        "op": "swapCard",
+        "target": "this",
+        "card": {
+         "var": "c"
+        },
+        "to": "deck"
+       },
+       {
+        "op": "shuffleDeck"
+       }
+      ]
+     }
+    ]
    }
   },
   {
@@ -13700,12 +13741,49 @@
     "aceSpec": false,
     "effect": "Search your deck for a Pokémon with the same name as 1 of your opponent's Pokémon in play, reveal it, and put it into your hand. Then, shuffle your deck."
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "filter by Pokémon name matching opponent's Pokémon in play"
-   ],
-   "source": "llm"
+   "status": "reviewed",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "trainer": {
+     "steps": [
+      {
+       "op": "choose",
+       "as": "c",
+       "from": {
+        "zone": "deck",
+        "filter": {
+         "category": "Pokemon",
+         "namedLikeOpp": true
+        }
+       },
+       "min": 0,
+       "max": 1,
+       "label": "Pilih 1 Pokémon yang namanya sama dengan Pokémon lawan di arena"
+      },
+      {
+       "op": "move",
+       "cards": {
+        "var": "c"
+       },
+       "to": "hand",
+       "reveal": true
+      },
+      {
+       "op": "shuffleDeck"
+      }
+     ]
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Trainer: Choose up to 1 Pokémon with the same name as 1 of your opponent's Pokémon in play from your deck. Put the chosen Pokémon with the same name as 1 of your opponent's Pokémon in play into your hand (reveal them). Shuffle your deck."
+    ]
+   }
   },
   {
    "id": "sv06-157",
@@ -13879,12 +13957,67 @@
     "aceSpec": false,
     "effect": "Choose a Pokémon ex in your discard pile that has \"Ogerpon\" in its name, and switch it with 1 of your Pokémon ex in play that has \"Ogerpon\" in its name. Any attached cards, damage counters, Special Conditions, turns in play, and any other effects remain on the new Pokémon."
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "swap Pokémon in play with one from discard pile keeping attached cards, counters and conditions"
-   ],
-   "source": "llm"
+   "status": "reviewed",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "trainer": {
+     "steps": [
+      {
+       "op": "choose",
+       "as": "c",
+       "from": {
+        "zone": "discard",
+        "filter": {
+         "nameHas": "Ogerpon",
+         "ex": true
+        }
+       },
+       "min": 1,
+       "max": 1,
+       "label": "Pilih 1 Ogerpon ex dari Trash"
+      },
+      {
+       "op": "choose",
+       "as": "t",
+       "from": {
+        "pokemon": "myAll",
+        "filter": {
+         "nameHas": "Ogerpon",
+         "ex": true
+        }
+       },
+       "min": 1,
+       "max": 1,
+       "label": "Tukar dengan Ogerpon ex yang mana?",
+       "about": {
+        "var": "c"
+       }
+      },
+      {
+       "op": "swapCard",
+       "target": {
+        "var": "t"
+       },
+       "card": {
+        "var": "c"
+       },
+       "to": "discard"
+      }
+     ]
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [
+     "Item text could not run on the smoke board: Ogre's Mask belum bisa dipakai sekarang"
+    ],
+    "l3": [],
+    "rendered": [
+     "Trainer: Choose 1 Pokémon ex that has \"Ogerpon\" in its name from your discard pile. Choose 1 Pokémon ex that has \"Ogerpon\" in its name among your Pokémon. Switch the chosen Pokémon ex that has \"Ogerpon\" in its name with the chosen Pokémon ex that has \"Ogerpon\" in its name. Any attached cards, damage counters, Special Conditions, turns in play, and any other effects remain on the new Pokémon. If you switched, put the old card into your discard pile."
+    ]
+   }
   },
   {
    "id": "sv06-160",

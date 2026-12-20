@@ -125,9 +125,31 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "drafted",
+   "status": "reviewed",
    "script": {
     "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "choose",
+        "as": "t",
+        "from": {
+         "pokemon": "all",
+         "notThis": true,
+         "leastHp": true
+        },
+        "min": 1,
+        "max": 1,
+        "label": "Pilih Pokémon dengan sisa HP paling sedikit: langsung KO"
+       },
+       {
+        "op": "knockOut",
+        "target": {
+         "var": "t"
+        }
+       }
+      ]
+     },
      "1": {
       "steps": [
        {
@@ -155,19 +177,15 @@
      }
     }
    },
-   "verdict": "partial",
-   "missing": [
-    "Knock Out the Pokémon in play with the least HP remaining"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for attack Bring Down"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Attack 1: Choose 1 Pokémon in play (yours or your opponent's) that has the least HP remaining, except for this Pokémon. Knock Out the chosen Pokémon in play (yours or your opponent's).",
      "Attack 2: This attack does 110 damage. Choose 1 Energy attached to this Pokémon. Discard the chosen Energy."
     ]
    }
@@ -5869,7 +5887,7 @@
     "resistances": [],
     "retreat": 3
    },
-   "status": "drafted",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -5888,23 +5906,28 @@
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Slimy Sliding",
+      "kind": "passive",
+      "modifiers": [
+       {
+        "mod": "retreatFlip"
+       }
+      ]
+     }
+    ]
    },
-   "verdict": "partial",
-   "missing": [
-    "opponent coin flip when retreating to prevent retreat"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "text mentions coin flip, render doesn't",
-     "text mentions switch, render doesn't",
-     "no script for ability Slimy Sliding"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
+     "Ability Slimy Sliding: When your opponent's Active Pokémon retreats, your opponent flips a coin. If tails, Energy for its Retreat Cost is not discarded, and they don't switch Pokémon. The effect of this doesn't stack.",
      "Attack 1: This attack does 160 damage. Discard cards from the top 1 cards of your deck."
     ]
    }
@@ -8631,13 +8654,64 @@
     "resistances": [],
     "retreat": 1
    },
-   "status": "unsupported",
-   "verdict": "unsupported",
-   "missing": [
-    "swap this Pokémon with a Pokémon from deck keeping attached cards, damage, conditions and effects",
-    "put this card into deck"
-   ],
-   "source": "llm"
+   "status": "reviewed",
+   "verdict": "full",
+   "source": "llm",
+   "script": {
+    "attacks": {
+     "0": {
+      "steps": [
+       {
+        "op": "flip",
+        "as": "h"
+       },
+       {
+        "op": "if",
+        "cond": {
+         "heads": "h",
+         "gte": 1
+        },
+        "then": [
+         {
+          "op": "choose",
+          "as": "c",
+          "from": {
+           "zone": "deck",
+           "filter": {
+            "category": "Pokemon",
+            "freeToPlay": true
+           }
+          },
+          "min": 0,
+          "max": 1,
+          "label": "Pilih 1 Pokémon untuk menggantikan Pokémon ini"
+         },
+         {
+          "op": "swapCard",
+          "target": "this",
+          "card": {
+           "var": "c"
+          },
+          "to": "deck"
+         },
+         {
+          "op": "shuffleDeck"
+         }
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "verify": {
+    "l0": [],
+    "l1": [],
+    "l2": [],
+    "l3": [],
+    "rendered": [
+     "Attack 1: Flip a coin. If heads: Choose up to 1 Pokémon from your deck. Switch the chosen Pokémon with this Pokémon. Any attached cards, damage counters, Special Conditions, turns in play, and any other effects remain on the new Pokémon. If you switched, put the old card into your deck. Shuffle your deck."
+    ]
+   }
   },
   {
    "id": "mep-107",

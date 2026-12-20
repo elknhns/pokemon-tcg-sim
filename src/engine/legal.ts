@@ -8,11 +8,12 @@
  * applyAction accepts any valid variant.
  */
 
-import { card, isBasicPokemon, isEnergy } from "./catalog";
+import { card, isBasicPokemon, isEnergy, isFossil } from "./catalog";
 import { canAttack, prizeSlots } from "./combat";
 import { cardOf, inPlay, topCard } from "./core";
-import { attachedProvides, attacksOf, benchLimit, cantRetreatReason, energyBlockedReason, playLockReason, retreatCost } from "./effects/query";
-import { canEvolve, handAbilityBlocked, handAbilityDef, toolBlocked, trainerBlocked, abilityUseBlocked, quickPicks, stadiumUseBlocked } from "./turn";
+import { attachedProvides, attacksOf, benchLimit, cantRetreatReason, energyBlockedReason, itemLockReason, playLockReason, retreatCost } from "./effects/query";
+import { canStartActive } from "./setup";
+import { canEvolve, fossilDiscardBlocked, handAbilityBlocked, handAbilityDef, toolBlocked, trainerBlocked, abilityUseBlocked, quickPicks, stadiumUseBlocked } from "./turn";
 import type { Action, GameState, PlayerId, Prompt, PromptChoice } from "./types";
 
 /**
@@ -72,6 +73,8 @@ function promptAnswers(s: GameState, p: PlayerId, pr: Prompt): PromptChoice[] {
   switch (pr.kind) {
     case "chooseFirst": return [true, false].map((goFirst) => ({ kind: "chooseFirst", goFirst }));
     case "mulliganDraw": return Array.from({ length: pr.max + 1 }, (_, count) => ({ kind: "mulliganDraw", count }));
+    case "keepHand": return [true, false].map((keep) => ({ kind: "keepHand", keep }));
+    case "effectPrize": return pr.slots.map((slot) => ({ kind: "effectPrize", slot }));
     case "promote": return s.players[p].bench.map((_, benchIndex) => ({ kind: "promote", benchIndex }));
     case "takePrize": {
       const open = prizeSlots(s.players[p]);
@@ -86,7 +89,7 @@ function promptAnswers(s: GameState, p: PlayerId, pr: Prompt): PromptChoice[] {
     }
     case "effectChoose": return chooseAnswers(s, pr).map((picks) => ({ kind: "effectChoose", picks }));
     case "effectDistribute": return distributeAnswers(pr).map((picks) => ({ kind: "effectDistribute", picks }));
-    case "effectNumber": return Array.from({ length: pr.max - pr.min + 1 }, (_, i) => ({ kind: "effectNumber", value: pr.min + i }));
+    case "effectNumber": return Array.from({ length: Math.floor((pr.max - pr.min) / (pr.step ?? 1)) + 1 }, (_, i) => ({ kind: "effectNumber", value: pr.min + i * (pr.step ?? 1) }));
     case "effectConfirm": return [true, false].map((yes) => ({ kind: "effectConfirm", yes }));
     case "effectOption": return pr.options.map((_, index) => ({ kind: "effectOption", index }));
   }
@@ -107,7 +110,7 @@ export function legalActions(s: GameState, p: PlayerId): Action[] {
 
   if (s.phase === "setup") {
     if (!pl.setupDone) {
-      for (const uid of pl.hand) if (isBasicPokemon(cardOf(s, uid))) out.push({ type: "setup", active: uid, bench: [] });
+      for (const uid of pl.hand) if (canStartActive(s, uid)) out.push({ type: "setup", active: uid, bench: [] });
     }
     return [...out, { type: "concede" }];
   }
@@ -119,7 +122,7 @@ export function legalActions(s: GameState, p: PlayerId): Action[] {
   const field = inPlay(pl);
   for (const uid of pl.hand) {
     const c = cardOf(s, uid);
-    if (isBasicPokemon(c) && pl.bench.length < benchLimit(s, p) && !playLockReason(s, p, uid)) out.push({ type: "playBasic", card: uid });
+    if ((isBasicPokemon(c) || (isFossil(c) && !itemLockReason(s, p, false))) && pl.bench.length < benchLimit(s, p) && !playLockReason(s, p, uid)) out.push({ type: "playBasic", card: uid });
     if (isEnergy(c) && !s.flags.energyAttached) {
       for (const m of field) if (!energyBlockedReason(s, uid, m)) out.push({ type: "attachEnergy", card: uid, target: m.id });
     }
@@ -144,6 +147,7 @@ export function legalActions(s: GameState, p: PlayerId): Action[] {
     });
   }
 
+  for (const m of field) if (!fossilDiscardBlocked(s, p, m)) out.push({ type: "discardFossil", pokemon: m.id });
   if (!stadiumUseBlocked(s, p)) out.push({ type: "useStadium" });
 
   const active = pl.active;

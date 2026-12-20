@@ -11,9 +11,9 @@
 
 import { askPromotions, attack, betweenTurns, continueAttacking, promote, takePrize } from "./combat";
 import { assert, createGame, endGame, RuleError, type Ctx } from "./core";
-import { chooseFirst, dealOpeningHands, mulliganDraw, placeSetup, startGame } from "./setup";
+import { chooseFirst, dealOpeningHands, keepHand, mulliganDraw, placeSetup, startGame } from "./setup";
 import { enforceBenchLimit, resolveEffectPrompt, runFrames } from "./effects/interpreter";
-import { attachEnergy, attachTool, endTurn, evolve, nextTurn, playBasic, playTrainer, retreat, activateAbility, activateStadium, playFromHandAbility } from "./turn";
+import { attachEnergy, attachTool, discardFossil, endTurn, evolve, nextTurn, playBasic, playTrainer, retreat, activateAbility, activateStadium, playFromHandAbility } from "./turn";
 import { other, type Action, type ApplyResult, type GameState, type PlayerId } from "./types";
 
 export { createGame };
@@ -58,6 +58,8 @@ function dispatch(ctx: Ctx, p: PlayerId, a: Action): void {
         return chooseFirst(ctx, p, (a.choice as { goFirst: boolean }).goFirst);
       case "mulliganDraw":
         return mulliganDraw(ctx, p, (a.choice as { count: number }).count, prompt.max);
+      case "keepHand":
+        return keepHand(ctx, p, (a.choice as { keep: boolean }).keep);
       case "promote":
         return promote(ctx, p, (a.choice as { benchIndex: number }).benchIndex);
       case "takePrize":
@@ -83,6 +85,7 @@ function dispatch(ctx: Ctx, p: PlayerId, a: Action): void {
     case "useAbility": return activateAbility(ctx, p, a.pokemon, a.ability, a.picks);
     case "useHandAbility": return playFromHandAbility(ctx, p, a.card, a.ability);
     case "useStadium": return activateStadium(ctx, p);
+    case "discardFossil": return discardFossil(ctx, p, a.pokemon);
     case "evolve": return evolve(ctx, p, a.card, a.target);
     case "retreat": return retreat(ctx, p, a.benchIndex, a.energy);
     case "attack": return attack(ctx, p, a.index);

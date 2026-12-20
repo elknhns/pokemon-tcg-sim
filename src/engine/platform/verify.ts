@@ -17,7 +17,7 @@
 
 import type { CardData, EnergyType } from "@/data/card-data";
 import { allCards, registerCards } from "../catalog";
-import { inPlay } from "../core";
+import { cardsOf, inPlay } from "../core";
 import { SCRIPTS } from "../effects/cards";
 import { describeScript, validateScript } from "../effects/registry";
 import type { CardScript } from "../effects/types";
@@ -131,7 +131,7 @@ function smokeBoard(c: CardData): GameState {
   hand.unshift(c.key);
   const s = board(
     {
-      active: c.category === "Pokemon" ? { key: c.key, damage: 30 } : { key: "mega-gardevoir-ex", damage: 30 },
+      active: c.category === "Pokemon" || c.category === "Trainer" && c.fossil ? { key: c.key, damage: 30 } : { key: "mega-gardevoir-ex", damage: 30 },
       bench: [{ key: "charmander", energy: "R", damage: 20 }, { key: "ralts", energy: "P" }, { key: "dragonair", under: ["dratini"], energy: "RW", damage: 40 }],
       hand,
       discard: ["fire-energy", "psychic-energy", "water-energy", "charmander", "ultra-ball", "dawn"],
@@ -139,7 +139,7 @@ function smokeBoard(c: CardData): GameState {
     },
     {
       active: { key: "mega-charizard-x-ex", energy: "RR", damage: 20 },
-      bench: [{ key: "ralts", damage: 10 }, { key: "carvanha", energy: "D" }, ...(c.category === "Pokemon" ? [c.key] : [])],
+      bench: [{ key: "ralts", damage: 10 }, { key: "carvanha", energy: "D" }, ...(c.category === "Pokemon" || (c.category === "Trainer" && c.fossil) ? [c.key] : [])],
       hand: ["fire-energy", "switch", "dratini"],
       discard: ["fire-energy", "ralts"],
       deck: DECK,
@@ -153,7 +153,7 @@ function smokeBoard(c: CardData): GameState {
 /** Every card each player holds anywhere, to catch cards appearing or vanishing. */
 function holdings(s: GameState, p: PlayerId): number {
   const pl = s.players[p];
-  const field = inPlay(pl).flatMap((m) => [...m.stack, ...m.energy, ...(m.tool ? [m.tool] : [])]);
+  const field = inPlay(pl).flatMap(cardsOf);
   const stadium = s.stadium && s.cards[s.stadium].owner === p ? 1 : 0;
   return pl.deck.length + pl.hand.length + pl.discard.length + pl.prizes.length + field.length + stadium;
 }
@@ -263,6 +263,7 @@ function unitsOf(c: CardData, sc: CardScript): Unit[] {
       action: (s) => {
         const u = handCard(s);
         if (!u) return null;
+        if (c.fossil) return { type: "playBasic", card: u };
         return c.trainerType === "Tool" ? { type: "attachTool", card: u, target: s.players[0].active!.id } : { type: "playTrainer", card: u };
       },
     });
@@ -298,7 +299,7 @@ export function l2(c: CardData, sc: CardScript, rendered: string[]): string[] {
   const said = rendered.join(" ");
   const texts: string[] = c.category === "Pokemon"
     ? [...c.abilities.map((a) => a.effect), ...c.attacks.map((a, i) => (sc.attacks?.[i] ? `${a.effect ?? ""} ${/[+×]$/.test(a.damage) ? a.damage.slice(0, -1) : ""}` : ""))]
-    : [c.effect ?? ""];
+    : c.category === "Trainer" && c.fossil ? c.fossil.abilities.map((a) => a.effect) : [c.effect ?? ""];
   const all = texts.join(" ");
   // Each number in the text should come back; damage counters "10 damage" ×n are rendered as-is.
   for (const n of new Set(numbersIn(all))) if (!new RegExp(`\\b${n}\\b`).test(said)) warn.push(`"${n}" from the text is not in the render`);

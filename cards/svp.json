@@ -1927,7 +1927,7 @@
     "resistances": [],
     "retreat": 2
    },
-   "status": "drafted",
+   "status": "reviewed",
    "script": {
     "attacks": {
      "0": {
@@ -1945,22 +1945,26 @@
        }
       ]
      }
-    }
+    },
+    "abilities": [
+     {
+      "name": "Hero's Spirit",
+      "kind": "passive"
+     }
+    ],
+    "onlyBy": "Zero to Hero"
    },
-   "verdict": "partial",
-   "missing": [
-    "can be put into play only via another card's Ability"
-   ],
+   "verdict": "full",
    "source": "llm",
    "verify": {
     "l0": [],
     "l1": [],
-    "l2": [
-     "no script for ability Hero's Spirit"
-    ],
+    "l2": [],
     "l3": [],
     "rendered": [
-     "Attack 1: This attack does 250 damage. During your next turn, this Pokémon can't attack."
+     "Ability Hero's Spirit:",
+     "Attack 1: This attack does 250 damage. During your next turn, this Pokémon can't attack.",
+     "Put this Pokémon into play only with the effect of the Zero to Hero Ability."
     ]
    }
   },

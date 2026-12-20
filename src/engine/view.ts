@@ -6,7 +6,7 @@
 
 import type { DeckId } from "@/data/card-data";
 import { previewAttacks, prizeSlots, type AttackPreview } from "./combat";
-import { inPlay, topCard } from "./core";
+import { cardsOf, inPlay, topCard } from "./core";
 import { attacksOf, maxHp, suppressedBy } from "./effects/query";
 import { other, type ActiveEffect, type GameEvent, type GameState, type InPlay, type PlayerId, type Prompt, type TurnFlags } from "./types";
 
@@ -23,6 +23,8 @@ export interface PublicPlayer {
   prizeCount: number;
   /** Slots (0-5) still holding a face-down Prize card. */
   prizeSlots: number[];
+  /** Prize cards lying face up, by slot (uid; its key is in `cards`). */
+  prizesUp?: { slot: number; card: string }[];
   /** Null while the opponent's setup is still face-down. */
   active: InPlay | null;
   bench: InPlay[];
@@ -90,7 +92,7 @@ export function viewFor(s: GameState, viewer: Viewer): PlayerView {
     if (own) reveal(pl.hand);
     reveal(pl.discard);
     if (showField) for (const m of inPlay(pl)) {
-      reveal([...m.stack, ...m.energy, ...(m.tool ? [m.tool] : [])]);
+      reveal(cardsOf(m));
       hp[m.id] = maxHp(s, m);
       if (s.phase === "playing") preview[m.id] = previewAttacks(s, p, m);
       if (s.phase === "playing") {
@@ -100,10 +102,12 @@ export function viewFor(s: GameState, viewer: Viewer): PlayerView {
         if (by) off[m.id] = by;
       }
     }
+    const up = prizeSlots(pl).flatMap((slot, i) => (pl.prizesUp?.includes(pl.prizes[i]) ? [{ slot, card: pl.prizes[i] }] : []));
+    reveal(up.map((x) => x.card));
     return {
       ...(own || boardsUp(s) ? { deckId: pl.deckId, ...(pl.deckName ? { deckName: pl.deckName } : {}) } : {}), deckCount: pl.deck.length,
       hand: own ? [...pl.hand] : null, handCount: pl.hand.length,
-      discard: [...pl.discard], prizeCount: pl.prizes.length, prizeSlots: prizeSlots(pl),
+      discard: [...pl.discard], prizeCount: pl.prizes.length, prizeSlots: prizeSlots(pl), ...(up.length ? { prizesUp: up } : {}),
       active: showField ? pl.active : null,
       bench: showField ? pl.bench : [],
       benchCount: pl.bench.length,
@@ -114,6 +118,7 @@ export function viewFor(s: GameState, viewer: Viewer): PlayerView {
   if (s.stadium) reveal([s.stadium]);
   // Your own effect options may be cards from your deck: reveal them to you only.
   const pending = s.pending.map((pr) => {
+    if (pr.kind === "effectConfirm" && pr.show) reveal(pr.show); // already shown to both
     if (pr.kind !== "effectChoose") return pr;
     if (pr.player === viewer) {
       [...pr.options, ...(pr.shown ?? []), ...(pr.about ? [pr.about] : [])].forEach((u) => s.cards[u] && (cards[u] = s.cards[u].key));
@@ -139,7 +144,11 @@ export function eventsFor(events: GameEvent[], viewer: Viewer): GameEvent[] {
   const hidden = (p: PlayerId) => viewer === "spectator" || p === other(viewer);
   return events.map((e) => {
     if (e.t === "draw" && hidden(e.player)) return { ...e, cards: e.cards.map(() => "?") };
-    if (e.t === "prizeTaken" && hidden(e.player) && !over) return { ...e, cards: e.cards?.map(() => "?"), keys: e.keys?.map(() => "?") };
+    if (e.t === "prizeTaken" && hidden(e.player) && !over) {
+      const open = e.cards?.map((u) => !!e.faceUp?.includes(u));
+      return { ...e, cards: e.cards?.map((u, i) => (open![i] ? u : "?")), keys: e.keys?.map((k, i) => (open![i] ? k : "?")) };
+    }
+    if (e.t === "prizeLook" && hidden(e.player)) return { ...e, card: "?", key: "?" };
     if (e.t === "move" && e.hidden && hidden(e.player)) return { ...e, keys: e.keys.map(() => "?") };
     return e;
   });
