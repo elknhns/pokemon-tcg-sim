@@ -322,6 +322,7 @@ Track kartu dan akun (detail C1–C5b di DESIGN-card-platform §13):
 | B1 ✅ | Lawan komputer (`/latihan`), berjalan penuh di browser, §13.19 | hanya langkah legal, partai selesai, menang jelas atas pemain acak |
 | E1 ✅ | Laporan error otomatis dan `npm run reports`, §13.20 | laporan bisa diputar ulang, tanpa data pemain |
 | B2 ✅ | Komputer lebih pintar, tiga tingkat kesulitan, §13.20 | menang atas versi sebelumnya di `scripts/arena.ts` |
+| D1 ✅ | 12 deck turnamen siap pakai (room, latihan, pembuat deck), §13.21 | legal di pack, dimainkan bot dan di room lokal |
 
 M5 selesai 2026-12-19: pemilik sudah mencoba keempat deck awal dan hasilnya oke.
 

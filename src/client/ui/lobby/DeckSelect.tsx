@@ -9,13 +9,14 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import type { DeckId, EnergyType } from "@/data/card-data";
+import { META_DECKS, metaList, type MetaDeck } from "@/data/meta-decks";
 import { DECK_IDS } from "@/engine";
 import type { PackCard } from "@/engine/platform/cardpack";
 import { TYPE_COLOR, TYPE_ID } from "../game/model";
 import type { RoomClient, RoomSnapshot } from "@/client/net/room-client";
 import { deckCount, savedDecks, type SavedDeck } from "../builder/saved-decks";
 import { DECK_META, type DeckMeta } from "./deck-meta";
-import { coverArt, loadDeckCards, THUMB_SIZES, usePackIndex } from "./lobby-art";
+import { coverArt, loadDeckCards, metaCover, THUMB_SIZES, usePackIndex } from "./lobby-art";
 import { BackBar, Shell } from "./parts";
 import { SoftImage } from "./SoftImage";
 
@@ -28,30 +29,46 @@ export function DeckSelect({ snap, client, code }: { snap: RoomSnapshot; client:
   // the server's value wins as soon as it catches up or moves on.
   const [wantDeck, setWantDeck] = useState<Choice | null>(null);
   const [wantReady, setWantReady] = useState<boolean | null>(null);
+  // Kept after the server confirms: an own deck and a tournament deck can share a name, and the name is all it sends back.
+  const [lastPick, setLastPick] = useState<Choice | null>(null);
   const [pickedAt, setPickedAt] = useState(0);
   const mine = useSyncExternalStore(savedDecks.subscribe, savedDecks.get, savedDecks.getServer);
   const index = usePackIndex(mine.length > 0);
   // A custom pick comes back from the server by name only (and `deck` is the art it borrows).
-  const customPick = me.custom ? mine.find((d) => d.name === me.custom!.name) : undefined;
-  const picked: Choice | null = me.random ? "random" : me.custom ? `custom:${customPick?.id ?? "?"}` : me.deck;
+  const customPick = (name: string): Choice => {
+    const own = mine.filter((d) => d.name === name).map((d): Choice => `custom:${d.id}`);
+    const same = [...own, ...META_DECKS.filter((d) => d.name === name).map((d): Choice => `meta:${d.id}`)];
+    return same.find((c) => c === lastPick) ?? same[0] ?? "custom:?";
+  };
+  const picked: Choice | null = me.random ? "random" : me.custom ? customPick(me.custom.name) : me.deck;
   if (wantDeck !== null && wantDeck === picked) setWantDeck(null);
   if (wantReady !== null && wantReady === me.ready) setWantReady(null);
   const deck = wantDeck ?? picked;
   const ready = wantReady ?? me.ready;
   const locking = wantReady !== null && wantReady !== me.ready;
   const isCustom = (c: Choice | null): c is `custom:${string}` => !!c?.startsWith("custom:");
-  const sel = deck && deck !== "random" && !isCustom(deck) ? DECK_META[deck] : null;
+  const metaOf = (c: Choice | null) => (c?.startsWith("meta:") ? META_DECKS.find((d) => `meta:${d.id}` === c) : undefined);
+  const meta = metaOf(deck);
+  const ownDeck = mine.find((d) => `custom:${d.id}` === deck);
+  // What the picked deck is about, kept in view above the button.
+  const info: { name?: string; text: string; view?: Viewing } = meta ? { name: meta.name, text: meta.blurb, view: metaView(meta) }
+    : deck && deck in DECK_META ? { ...DECK_META[deck as DeckId], text: DECK_META[deck as DeckId].blurb, view: DECK_META[deck as DeckId] }
+    : deck === "random" ? { name: "Deck acak", text: `Salah satu dari ${DECK_IDS.length} deck resmi diundi saat game dimulai. Main lagi? Diundi ulang.` }
+    : { name: ownDeck?.name ?? me.custom?.name, text: "Deck buatanmu. Lawan baru tahu namanya setelah game selesai.", view: ownDeck && index ? customView(ownDeck, index) : undefined };
   const pick = (id: Choice) => {
     if (ready || id === deck) return;
     setWantDeck(id);
+    setLastPick(id);
     setPickedAt(snap.error?.at ?? 0); // a refusal is an error newer than this one
-    if (isCustom(id)) {
+    const m = metaOf(id);
+    if (m) client.send({ t: "pickDeck", deck: "custom", list: metaList(m) });
+    else if (isCustom(id)) {
       const d = mine.find((x) => `custom:${x.id}` === id)!;
       client.send({ t: "pickDeck", deck: "custom", list: { name: d.name, cards: d.cards, cover: d.cover, coin: d.coin } });
-    } else client.send({ t: "pickDeck", deck: id });
+    } else client.send({ t: "pickDeck", deck: id as DeckId | "random" });
   };
   // The server refused the list (not legal with its cards): show the server's pick again.
-  if (wantDeck !== null && isCustom(wantDeck) && snap.error && snap.error.reason.startsWith("Deck belum legal") && snap.error.at > pickedAt) setWantDeck(null);
+  if (wantDeck !== null && (isCustom(wantDeck) || metaOf(wantDeck)) && snap.error && snap.error.reason.startsWith("Deck belum legal") && snap.error.at > pickedAt) setWantDeck(null);
   const lock = (on: boolean) => {
     setWantReady(on);
     client.send({ t: "ready", ready: on });
@@ -62,8 +79,8 @@ export function DeckSelect({ snap, client, code }: { snap: RoomSnapshot; client:
     if (!ready || !deck || deck === "random") return;
     const own = deck.startsWith("custom:") ? mine.find((d) => `custom:${d.id}` === deck) : undefined;
     if (own && index) void loadDeckCards(customView(own, index).cards);
-    else if (!deck.startsWith("custom:")) void loadDeckCards(DECK_META[deck as DeckId].cards);
-  }, [ready, deck, mine, index]);
+    else if (!deck.startsWith("custom:")) void loadDeckCards((meta ?? DECK_META[deck as DeckId]).cards);
+  }, [ready, deck, mine, index, meta]);
 
   return (
     <Shell wide>
@@ -108,37 +125,20 @@ export function DeckSelect({ snap, client, code }: { snap: RoomSnapshot; client:
       </button>
 
       <MyDecks decks={mine} index={index} deck={deck} ready={ready} pick={pick} />
-
-      {isCustom(deck) ? (
-        <section className="flex flex-col gap-2 rounded-[14px] bg-[#151B2E] p-3.5">
-          <div className="flex items-baseline justify-between gap-2">
-            <span className="text-[15px] font-bold">{me.custom?.name ?? mine.find((d) => `custom:${d.id}` === deck)?.name}</span>
-            {(() => {
-              const d = mine.find((x) => `custom:${x.id}` === deck);
-              return d && index ? <button type="button" onClick={() => setViewing(customView(d, index))} className="py-1.5 text-[13px] font-semibold text-[#F5C443] hover:text-[#FFD86E]">Lihat 60 kartu</button> : null;
-            })()}
-          </div>
-          <p className="m-0 text-[13px] leading-normal text-[#A7B0C6]">Deck buatanmu. Room memeriksanya dengan kartu terbaru; lawan baru tahu namanya setelah game selesai.</p>
-        </section>
-      ) : deck === "random" ? (
-        <section className="flex flex-col gap-2 rounded-[14px] bg-[#151B2E] p-3.5">
-          <span className="text-[15px] font-bold">Deck acak</span>
-          <p className="m-0 text-[13px] leading-normal text-[#A7B0C6]">Salah satu dari {DECK_IDS.length} deck di atas diundi saat game dimulai. Main lagi? Diundi ulang.</p>
-        </section>
-      ) : sel ? (
-        <section className="flex flex-col gap-2 rounded-[14px] bg-[#151B2E] p-3.5">
-          <div className="flex items-baseline justify-between gap-2">
-            <span className="text-[15px] font-bold">{sel.name}</span>
-            <button type="button" onClick={() => setViewing(sel)} className="py-1.5 text-[13px] font-semibold text-[#F5C443] hover:text-[#FFD86E]">Lihat 60 kartu</button>
-          </div>
-          <p className="m-0 text-[13px] leading-normal text-[#A7B0C6]">{sel.blurb}</p>
-        </section>
-      ) : (
-        <p className="m-0 rounded-[14px] border border-dashed border-[#2A3350] p-3.5 text-[13px] text-[#7E88A3]">Ketuk salah satu deck untuk melihat gaya mainnya.</p>
-      )}
+      <MetaDecks deck={deck} ready={ready} pick={pick} />
 
       <div className="flex-1" />
       <div className="sticky bottom-4 flex flex-col gap-2 md:mx-auto md:w-full md:max-w-sm">
+        {deck && !ready && (
+          <section className="flex flex-col gap-0.5 rounded-[14px] bg-[#1B2440] px-3.5 pt-2 pb-3 shadow-[0_0_0_1px_#2A3350,0_8px_24px_#0B1020]" aria-live="polite">
+            <div className="flex min-h-9 items-center justify-between gap-2">
+              <span className="truncate text-[15px] font-bold">{info.name}</span>
+              {info.view && <button type="button" onClick={() => setViewing(info.view!)} className="shrink-0 py-1.5 text-[13px] font-semibold text-[#F5C443] hover:text-[#FFD86E]">Lihat 60 kartu</button>}
+            </div>
+            <p className="m-0 text-[13px] leading-normal text-[#A7B0C6]">{info.text}</p>
+            {meta && <p className="m-0 text-xs text-[#A7B0C6]">Tingkat kesulitan: {meta.level}</p>}
+          </section>
+        )}
         {ready && !locking && (
           <p className="m-0 text-center text-[13px] text-[#A7B0C6]" aria-live="polite">
             {opp?.ready ? "Memulai…" : `Menunggu ${opp?.name || "lawan"} mengunci deck…`}
@@ -160,7 +160,44 @@ export function DeckSelect({ snap, client, code }: { snap: RoomSnapshot; client:
   );
 }
 
-type Choice = DeckId | "random" | `custom:${string}`;
+type Choice = DeckId | "random" | `custom:${string}` | `meta:${string}`;
+
+/** The ready-made tournament decks: small tiles, so all twelve fit without much scrolling. */
+function MetaDecks({ deck, ready, pick }: { deck: Choice | null; ready: boolean; pick: (c: Choice) => void }) {
+  return (
+    <section className="flex flex-col gap-2" aria-labelledby="meta-decks">
+      <div className="flex flex-col gap-0.5">
+        <h2 id="meta-decks" className="m-0 text-xs font-semibold tracking-[.08em] text-[#A7B0C6] uppercase">Deck turnamen</h2>
+        <p className="m-0 text-xs text-[#7E88A3]">Dua belas deck terpopuler di turnamen, siap pakai.</p>
+      </div>
+      <div className="grid grid-cols-3 gap-2 md:grid-cols-6" role="radiogroup" aria-labelledby="meta-decks">
+        {META_DECKS.map((d) => {
+          const id: Choice = `meta:${d.id}`;
+          const on = deck === id;
+          return (
+            <button key={id} type="button" role="radio" aria-checked={on} disabled={ready && !on} onClick={() => pick(id)}
+              className={`flex flex-col overflow-hidden rounded-xl bg-[#151B2E] text-left transition-[box-shadow,opacity,transform] active:scale-[.98] disabled:opacity-40 ${on ? "shadow-[0_0_0_2.5px_#F5C443]" : "shadow-[0_0_0_1px_#2A3350] hover:shadow-[0_0_0_1px_#4A5577]"}`}>
+              <div className="relative h-[74px] w-full bg-[#0B1020] md:h-[72px]">
+                <SoftImage src={metaCover(d)} alt="" sizes={THUMB_SIZES} className="object-cover object-[center_13%]" />
+                {on && ready && <span className="absolute top-1.5 right-1.5 rounded-full bg-[#F5C443] px-2 py-0.5 text-[11px] font-bold text-[#1A1404]">Terkunci</span>}
+              </div>
+              <div className="flex flex-col gap-1 px-2 pt-2 pb-2.5">
+                <span className="line-clamp-2 font-[family-name:var(--font-dmg)] text-[13px] leading-tight font-bold">{d.name}</span>
+                <span className="flex items-start gap-1 text-[11px] leading-tight text-[#A7B0C6]">
+                  <span className="mt-[3px] flex shrink-0 gap-0.5">{d.types.map((t) => <span key={t} className="size-1.5 rounded-full" style={{ background: TYPE_COLOR[t] }} role="img" aria-label={TYPE_ID[t]} />)}</span>
+                  {d.style}
+                </span>
+              </div>
+            </button>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+/** A tournament deck as the "Lihat 60 kartu" sheet shows it. */
+const metaView = (d: MetaDeck): Viewing => ({ name: d.name, cards: d.cards.map(({ key, ...c }) => ({ no: key, ...c })) });
 
 /** The player's own decks from the deck builder, shown like the starter decks (only full 60-card ones can be picked). */
 function MyDecks({ decks, index, deck, ready, pick }: {

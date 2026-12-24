@@ -10,6 +10,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import type { CardData, DeckData, EnergyType } from "@/data/card-data";
 import decksJson from "@/data/generated/decks.json";
+import { META_DECKS, metaList, type MetaDeck } from "@/data/meta-decks";
 import { COPY_LIMIT, DECK_SIZE, DECK_NAME_MAX, copiesLeft, coverOf, lookFor, type CoinId } from "@/engine/deck";
 import { checkDeck, evenHalves, packIndex, type CardPack, type PackCard } from "@/engine/platform/cardpack";
 import { nameOf, RulesText, textOf } from "../card-text";
@@ -105,6 +106,11 @@ function Builder({ pack, back }: { pack: CardPack; back: string }) {
     for (const e of d.entries) qty.set(e.cardKey, (qty.get(e.cardKey) ?? 0) + e.qty);
     start(d.nameId, [...qty].map(([key, n]) => ({ key, qty: n })));
   };
+  const fromMeta = (d: MetaDeck) => {
+    const { name, cards, cover, coin } = metaList(d);
+    start(name, cards);
+    setEditing((e) => ({ ...e, cover, coin }));
+  };
   const duplicate = () => { start(`${editing.name} (salinan)`, list.cards); setEditing((e) => ({ ...e, cover: list.cover, coin: list.coin })); };
   const save = () => {
     const d = saveDeck({ ...list, id: editing.id, name: editing.name.trim() || "Deck saya" });
@@ -168,6 +174,13 @@ function Builder({ pack, back }: { pack: CardPack; back: string }) {
               {OFFICIAL.map((d) => (
                 <button key={d.id} type="button" onClick={() => fromOfficial(d)}
                   className="min-h-11 rounded-lg bg-[#0F1526] px-2 py-1.5 text-left text-[12px] font-semibold text-[#EEF1F8] shadow-[0_0_0_1px_#2A3350] hover:shadow-[0_0_0_1px_#F5C443]">{d.nameId}</button>
+              ))}
+            </div>
+            <p className="m-0 mt-1">Atau salin deck turnamen, lalu ubah sesukamu:</p>
+            <div className="grid grid-cols-2 gap-2">
+              {META_DECKS.map((d) => (
+                <button key={d.id} type="button" onClick={() => fromMeta(d)}
+                  className="min-h-11 rounded-lg bg-[#0F1526] px-2 py-1.5 text-left text-[12px] font-semibold text-[#EEF1F8] shadow-[0_0_0_1px_#2A3350] hover:shadow-[0_0_0_1px_#F5C443]">{d.name}</button>
               ))}
             </div>
           </div>

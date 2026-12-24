@@ -1,5 +1,6 @@
 /**
- * Meta decks against the card pack: `npm run meta [file]`.
+ * Meta decks against the card pack: `npm run meta [file]`. With `--write` they become the ready-made decks
+ * players can pick (src/data/generated/meta-decks.json; names and descriptions: src/data/meta-decks.ts).
  *
  * Reads decklists ("## Name" then PTCGL lines, default cards/meta/limitless-2026-12.txt),
  * imports each the way the deck builder does (textToDeck) and reports, per deck, whether it
@@ -9,14 +10,14 @@
 import fs from "node:fs";
 import path from "node:path";
 import packJson from "../src/data/generated/cardpack.json";
-import { textToDeck, PTCGL_SETS } from "../src/client/ui/builder/deck-text";
-import { checkDeck, type CardPack } from "../src/engine/platform/cardpack";
+import { sortedEntries, textToDeck, PTCGL_SETS } from "../src/client/ui/builder/deck-text";
+import { checkDeck, packIndex, type CardPack } from "../src/engine/platform/cardpack";
 import { canonical, statusOf, type SetFile } from "../src/engine/platform/pool";
 import { idMatcher, sameCardKey, type IdCard } from "../src/engine/platform/id-match";
 import { loadIdProducts, loadNames } from "./id-cards";
 
 const ROOT = path.resolve(__dirname, "..");
-const file = process.argv[2] ?? path.join(ROOT, "cards/meta/limitless-2026-12.txt");
+const file = process.argv.slice(2).find((a) => !a.startsWith("--")) ?? path.join(ROOT, "cards/meta/limitless-2026-12.txt");
 const pack = packJson as unknown as CardPack;
 const sets: SetFile[] = fs.readdirSync(path.join(ROOT, "cards")).filter((f) => /^[\w.]+\.json$/.test(f) && !["tags.json", "text.json"].includes(f))
   .map((f) => JSON.parse(fs.readFileSync(path.join(ROOT, "cards", f), "utf8")) as SetFile);
@@ -63,11 +64,25 @@ async function printedCards(): Promise<Map<string, string>> {
   return out;
 }
 
+/** Every list with its cards' names and art, so the deck pick can show them without loading the card pack. */
+function write(decks: MetaDeck[]) {
+  const index = packIndex(pack);
+  const out = Object.fromEntries(decks.map((d) => {
+    const { cards, unknown } = textToDeck(d.text, pack.cards);
+    const problems = [...unknown, ...checkDeck(pack, { name: d.name, cards }, index)];
+    if (problems.length) throw new Error(`${d.name}: ${problems.join("; ")}`);
+    return [d.name, sortedEntries({ name: d.name, cards }, index).map(({ key, qty, c }) => ({ key, qty, name: c.data.nameId, small: c.art?.small ?? c.art?.image ?? "" }))];
+  }));
+  fs.writeFileSync(path.join(ROOT, "src/data/generated/meta-decks.json"), `{\n${Object.entries(out).map(([k, v]) => `${JSON.stringify(k)}: [\n${v.map((c) => JSON.stringify(c)).join(",\n")}\n]`).join(",\n")}\n}\n`);
+  console.log(`Wrote ${decks.length} decks.`);
+}
+
 if (require.main === module) void main();
 
 async function main() {
-  const printed = await printedCards();
   const decks = readMeta(fs.readFileSync(file, "utf8"));
+  if (process.argv.includes("--write")) return write(decks);
+  const printed = await printedCards();
   const need = new Map<string, { name: string; what: string; id: boolean; decks: Set<string>; copies: number }>();
   for (const d of decks) {
     const r = textToDeck(d.text, pack.cards);
