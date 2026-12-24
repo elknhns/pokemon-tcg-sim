@@ -11,6 +11,8 @@
  */
 
 import { cleanDeckList, type DeckList } from "@/engine/deck";
+import type { PlayerId } from "@/engine";
+import { unpackReplay, type MatchEntry, type MatchSummary } from "./replay";
 
 export interface User {
   id: string;
@@ -44,6 +46,15 @@ export interface AccountStore {
   /** Record a failed login (and drop this key's records older than `keepSince`). */
   addLoginFailure(key: string, at: number, keepSince: number): Promise<void>;
   clearLoginFailures(key: string): Promise<void>;
+  createTicket(tokenHash: string, userId: string, expiresAt: number): Promise<void>;
+  /** The ticket's user id, once: a ticket is gone after this. Null when unknown or expired. */
+  takeTicket(tokenHash: string, now: number): Promise<string | null>;
+  /** Keep a finished game (gzipped replay, or null). Saving the same one twice changes nothing. */
+  saveMatch(summary: MatchSummary, users: { seat: PlayerId; userId: string }[], replay: ArrayBuffer | null): Promise<void>;
+  /** This user's latest games, newest first. */
+  matches(userId: string, limit: number): Promise<MatchEntry[]>;
+  /** A game's gzipped replay, only for someone who played in it. */
+  replay(matchId: string, userId: string): Promise<ArrayBuffer | null>;
 }
 
 export const SESSION_COOKIE = "tcg_session";
@@ -51,6 +62,10 @@ export const SESSION_MS = 30 * 24 * 60 * 60_000;
 /** Workers cap PBKDF2 at 100k iterations. */
 export const PBKDF2_ITERATIONS = 100_000;
 export const MAX_DECKS = 100;
+/** A room ticket is used right after it's made. */
+export const TICKET_MS = 60_000;
+/** Games listed in the history. */
+export const HISTORY_LIMIT = 50;
 /** This many wrong passwords for one username within LOGIN_WINDOW_MS locks that username's logins until the window passes. */
 export const LOGIN_MAX_FAILURES = 5;
 export const LOGIN_WINDOW_MS = 15 * 60_000;
@@ -150,8 +165,14 @@ async function body(req: Request): Promise<Record<string, unknown> | null> {
 
 const publicUser = (u: User) => ({ username: u.username });
 
+const newToken = () => b64(randomBytes(32)).replace(/[+/=]/g, (c) => ({ "+": "-", "/": "_", "=": "" })[c]!);
+
+/** The user a room ticket stands for (the room's side of POST /api/ticket). */
+export const redeemTicket = async (store: AccountStore, ticket: unknown, now: number): Promise<string | null> =>
+  typeof ticket === "string" && ticket.length <= 100 ? store.takeTicket(await tokenHash(ticket), now) : null;
+
 async function startSession(req: Request, env: AccountEnv, u: User): Promise<Response> {
-  const token = b64(randomBytes(32)).replace(/[+/=]/g, (c) => ({ "+": "-", "/": "_", "=": "" })[c]!);
+  const token = newToken();
   await env.store.createSession(await tokenHash(token), u.id, env.now + SESSION_MS);
   return json({ user: publicUser(u) }, 200, { "Set-Cookie": sessionCookie(req, token, SESSION_MS / 1000) });
 }
@@ -162,13 +183,16 @@ async function currentUser(req: Request, env: AccountEnv): Promise<User | null> 
 }
 
 /**
- * Handle /api/auth/* and /api/decks. Returns null for any other path.
+ * Handle /api/auth/*, /api/decks and the match history. Returns null for any other path.
  *   POST /api/auth/register {username, password}  → {user} + cookie
  *   POST /api/auth/login    {username, password}  → {user} + cookie
  *   POST /api/auth/logout                          → {} and the cookie cleared
  *   GET  /api/auth/me                              → {user | null}
  *   GET  /api/decks                                → {decks}  (tombstones included)
  *   POST /api/decks         {decks}                → {decks}  merged, newest per id wins
+ *   POST /api/ticket                               → {ticket}  for a room's "account" message
+ *   GET  /api/matches                              → {matches}  your latest games
+ *   GET  /api/matches/<id>                         → ReplayData, when you played in it
  */
 export async function handleAccount(req: Request, env: AccountEnv): Promise<Response | null> {
   const path = new URL(req.url).pathname;
@@ -232,6 +256,20 @@ export async function handleAccount(req: Request, env: AccountEnv): Promise<Resp
       return json({ decks: await env.store.decks(user.id) });
     }
   }
+  const match = req.method === "GET" ? /^\/api\/matches(?:\/([0-9a-z]{1,64}))?$/.exec(path) : null;
+  if (match || route === "POST /api/ticket") {
+    const user = await currentUser(req, env);
+    if (!user) return fail(401, "Masuk dulu.");
+    if (!match) {
+      const ticket = newToken();
+      await env.store.createTicket(await tokenHash(ticket), user.id, env.now + TICKET_MS);
+      return json({ ticket });
+    }
+    if (!match[1]) return json({ matches: await env.store.matches(user.id, HISTORY_LIMIT) });
+    const replay = await env.store.replay(match[1], user.id);
+    if (!replay) return fail(404, "Replay tidak ditemukan.");
+    return new Response(unpackReplay(replay), { headers: { "Content-Type": "application/json", "Cache-Control": "private, max-age=3600" } });
+  }
   return path.startsWith("/api/") ? fail(404, "Tidak ditemukan") : null;
 }
 
@@ -246,6 +284,30 @@ export class MemoryAccountStore implements AccountStore {
   sessions = new Map<string, { userId: string; expiresAt: number }>();
   deckRows = new Map<string, Map<string, DeckRecord>>();
   failures = new Map<string, number[]>();
+  tickets = new Map<string, { userId: string; expiresAt: number }>();
+  games = new Map<string, { summary: MatchSummary; users: { seat: PlayerId; userId: string }[]; replay: ArrayBuffer | null }>();
+
+  async createTicket(hash: string, userId: string, expiresAt: number) {
+    this.tickets.set(hash, { userId, expiresAt });
+  }
+  async takeTicket(hash: string, now: number) {
+    const t = this.tickets.get(hash);
+    this.tickets.delete(hash);
+    return t && t.expiresAt > now ? t.userId : null;
+  }
+  async saveMatch(summary: MatchSummary, users: { seat: PlayerId; userId: string }[], replay: ArrayBuffer | null) {
+    if (!this.games.has(summary.id)) this.games.set(summary.id, { summary, users, replay });
+  }
+  async matches(userId: string, limit: number) {
+    return [...this.games.values()].flatMap((g) => {
+      const me = g.users.find((u) => u.userId === userId);
+      return me ? [{ ...g.summary, seat: me.seat, replay: !!g.replay }] : [];
+    }).sort((a, b) => b.finishedAt - a.finishedAt).slice(0, limit);
+  }
+  async replay(matchId: string, userId: string) {
+    const g = this.games.get(matchId);
+    return g?.users.some((u) => u.userId === userId) ? g.replay : null;
+  }
 
   async loginFailures(key: string, since: number) {
     return (this.failures.get(key) ?? []).filter((t) => t > since).length;

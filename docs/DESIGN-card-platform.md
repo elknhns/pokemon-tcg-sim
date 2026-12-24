@@ -461,3 +461,24 @@ Pack: **2.061 kartu dari 2.101** cetakan Indonesia (98%). Tes: `primitives-c6.te
 
 `PROTOCOL` naik ke 5, jadi halaman lama meminta muat ulang. Sandbox: `fossils`, `prizes`, `twotools`. Tes: `primitives-c9.test.ts` dan ±4.000 partai acak tanpa pelanggaran.
 
+### 13.19 Stadium sepasang, riwayat, replay, lawan komputer (2026-12-24) ✅
+
+**Stadium dua kartu** (Gua Lava, Puncak Gunung, dan Palung Legendaris): tiap belahan adalah kartu sendiri di pack (`half`, nomor dan gambar cetakannya sendiri). Keduanya dimainkan dari tangan sekaligus dan dihitung sebagai satu Stadium (`stadium` + `stadiumHalf`); satu belahan saja tidak bisa dimainkan. Deck memuat jumlah belahan yang sama (`checkDeck`, `evenHalves`). Tes: `pair-stadium.test.ts`.
+
+**Serangan tanpa kerusakan** tetap dianimasikan dan menampilkan 0 (`attackBatch().blocked`).
+
+**Pratinjau dengan koin lawan**: `flip` = sisa kerusakan atau HP kalau koin lawan sisi depan (Kecleon, Cinccino ex, Mega Hawlucha ex).
+
+**Riwayat dan replay**
+
+- Worker menyimpan partai yang selesai kalau minimal satu pemainnya masuk akun (D1 `party/migrations/0004_matches.sql`). Browser membuktikan akunnya ke room dengan tiket sekali pakai (`POST /api/ticket`), karena cookie akun tidak ikut ke WebSocket room.
+- Replay = keadaan awal + selisih per aksi (`src/server/replay.ts`), dikompres. Karena yang disimpan keadaan dan bukan aksi, replay lama tetap benar walaupun aturan mesin berubah.
+- Hanya pemain partai itu yang bisa membuka replay-nya. Replay memperlihatkan kedua tangan.
+
+**Lawan komputer**
+
+- `PracticeRoom` (`src/client/net/practice-room.ts`) adalah `RoomClient` yang menjalankan `src/server/room.ts` di browser. Layarnya sama dengan room online. Tanpa jam catur dan chat, tidak masuk riwayat, dan partai yang belum selesai disimpan di `sessionStorage`.
+- `Bot` (`src/bot/bot.ts`) mencoba tiap aksi, memainkan sisa gilirannya berulang kali, lalu menilai papannya. Kartu tersembunyi dibagikan ulang dulu (`imagine`), jadi ia tidak bisa mengintip. Berpikir di Web Worker, 450 ms per keputusan.
+- Komputer menunggu `onSettled` dari `GameScreen` sebelum melangkah.
+- Batasan: penilaiannya hanya sampai akhir gilirannya sendiri. Memberi waktu berpikir 4× lebih banyak tidak membuatnya lebih kuat (21 dari 40), jadi peningkatan berikutnya ada di `evaluate`, bukan di waktu.
+

@@ -10,6 +10,7 @@ import packJson from "@/data/generated/cardpack.json";
 import { applyAction, boardsUp, DECK_IDS, createGame, eventsFor, legalActions, viewFor, type Action, type GameEvent, type GameState, type PlayerId, type Viewer } from "@/engine";
 import { cleanDeckList, coverOf, lookFor, type DeckList, type DeckSpec } from "@/engine/deck";
 import { checkDeck, mergeDefs, packIndex, pinDeck, registerPinned, type CardPack, type PinnedDefs } from "@/engine/platform/cardpack";
+import { diff, type MatchSummary, type ReplayStep } from "./replay";
 import { CHAT_MAX, EMOTES, PROTOCOL, type ChatLine, type ClientMsg, type RoomPhase, type RoomView, type SeatView, type ServerMsg } from "./protocol";
 
 /** The card pack custom decks are checked against and pinned from (C4). */
@@ -46,6 +47,8 @@ export interface Seat {
   ready: boolean;
   /** When the last socket of this seat closed; null while connected. */
   disconnectedAt: number | null;
+  /** The signed-in account playing this seat: finished games go into its history. */
+  userId?: string;
 }
 
 export interface RoomState {
@@ -67,6 +70,8 @@ export interface RoomState {
   sent?: Partial<Record<Member, string[]>>;
   /** The running (or last) game's chess clock. */
   clock?: Clock;
+  /** The running (or last) game, for the match history. */
+  match?: { id: string; startedAt: number };
   /** Spectator sockets open now; the transport keeps it in step with its connections (setWatchers). */
   watchers?: number;
 }
@@ -101,6 +106,8 @@ export interface HandleResult {
   seat?: Member;
   /** State changed: persist it. */
   dirty: boolean;
+  /** The game moved on: add this to its replay (the first step of a game starts a new one). */
+  step?: ReplayStep;
 }
 
 export function newRoom(code: string, now: number): RoomState {
@@ -108,6 +115,28 @@ export function newRoom(code: string, now: number): RoomState {
 }
 
 const SEATS: PlayerId[] = [0, 1];
+
+// ------------------------------------------------------------- history
+
+/** The replay step that took the game from `before` to where it is now. */
+const replayStep = (r: RoomState, before: GameState | null, player: PlayerId | null, action: Action | null, events: GameEvent[], now: number): ReplayStep =>
+  ({ player, action, at: now - (r.match?.startedAt ?? now), events, change: diff(before, r.game) });
+
+/** Which account sits in a seat (from a ticket the transport checked). */
+export function linkAccount(r: RoomState, seat: PlayerId, userId: string): void {
+  const s = r.seats[seat];
+  if (s) s.userId = userId;
+}
+
+/** The finished game for the players' histories, or null when there's none to keep (nobody is signed in). */
+export function finishedMatch(r: RoomState, now: number): { summary: MatchSummary; users: { seat: PlayerId; userId: string }[] } | null {
+  const g = r.game;
+  if (!g || g.phase !== "finished" || !r.match || g.winner === null || !g.winReason) return null;
+  const users = SEATS.flatMap((seat) => (r.seats[seat]?.userId ? [{ seat, userId: r.seats[seat]!.userId! }] : []));
+  if (!users.length) return null;
+  const seats = r.seats.map((s) => ({ name: s!.name, deck: s!.deck!, ...(s!.custom ? { custom: customLook(s!.custom) } : {}) })) as MatchSummary["seats"];
+  return { users, summary: { ...r.match, finishedAt: now, turns: g.turn, winner: g.winner, reason: g.winReason, seats } };
+}
 const cleanName = (n: unknown) => (typeof n === "string" ? n.trim().replace(/\s+/g, " ").slice(0, 20) : "") || "Pemain";
 
 // ------------------------------------------------------------------ views
@@ -300,11 +329,12 @@ export function handleMessage(r: RoomState, seat: Member | null, raw: unknown, e
         return error("Aksi tidak valid", msg.seq);
       }
       if (!res.ok) return error(res.error, msg.seq);
+      const before = r.game;
       r.game = res.state;
       if (r.game.phase === "finished") r.phase = "finished";
       record(r, res.events);
       tick(r, env.now);
-      return { out: broadcast(r, res.events, { seat, seq: msg.seq }), dirty: true };
+      return { out: broadcast(r, res.events, { seat, seq: msg.seq }), dirty: true, step: replayStep(r, before, seat, action, res.events, env.now) };
     }
     case "rematch": {
       if (r.phase !== "finished") return error("Game belum selesai");
@@ -411,10 +441,11 @@ function startGame(r: RoomState, env: RoomEnv): HandleResult {
   r.phase = "playing";
   r.rematch = [false, false];
   r.history = [];
+  r.match = { id: env.newToken(), startedAt: env.now };
   record(r, events);
   r.clock = { left: [CLOCK_MS, CLOCK_MS], who: null, since: env.now };
   tick(r, env.now);
-  return { out: broadcast(r, events), dirty: true };
+  return { out: broadcast(r, events), dirty: true, step: replayStep(r, null, null, null, events, env.now) };
 }
 
 // --------------------------------------------------------- connections
@@ -453,6 +484,8 @@ export interface AlarmResult {
   dirty: boolean;
   /** Nobody has touched the room for ROOM_TTL_MS: delete its storage. */
   expired: boolean;
+  /** As in HandleResult. */
+  step?: ReplayStep;
 }
 
 /** Flag a player whose clock ran out, forfeit players who stayed away too long; expire idle rooms. */
@@ -461,15 +494,18 @@ export function onAlarm(r: RoomState, now: number, anyoneConnected: boolean): Al
   if (!anyoneConnected && now - r.lastActivity >= ROOM_TTL_MS) return { out: [], dirty: false, expired: true };
   if (r.phase !== "playing" || !r.game) return { out: [], dirty: false, expired: false };
   tick(r, now);
+  const before = r.game;
   const c = r.clock;
   if (c?.who != null && c.left[c.who] <= 0) {
-    const res = applyAction(r.game, c.who, { type: "concede", timeout: true });
+    const who = c.who;
+    const action: Action = { type: "concede", timeout: true };
+    const res = applyAction(r.game, who, action);
     if (res.ok) {
       r.game = res.state;
       r.phase = "finished";
       record(r, res.events);
       tick(r, now);
-      return { out: broadcast(r, res.events), dirty: true, expired: false };
+      return { out: broadcast(r, res.events), dirty: true, expired: false, step: replayStep(r, before, who, action, res.events, now) };
     }
   }
   for (const p of SEATS) {
@@ -480,7 +516,7 @@ export function onAlarm(r: RoomState, now: number, anyoneConnected: boolean): Al
     r.game = res.state;
     r.phase = "finished";
     record(r, res.events);
-    return { out: broadcast(r, res.events), dirty: true, expired: false };
+    return { out: broadcast(r, res.events), dirty: true, expired: false, step: replayStep(r, before, p, { type: "concede" }, res.events, now) };
   }
   return { out: [], dirty: false, expired: false };
 }

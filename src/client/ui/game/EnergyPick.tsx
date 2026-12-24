@@ -13,6 +13,7 @@ import type { Action, InPlay, PlayerView, Prompt } from "@/engine";
 import { card, energyProvides, isEnergy } from "@/engine/catalog";
 import { AboutBanner } from "./AboutBanner";
 import { CardFace } from "./CardFace";
+import { EnergyPlus } from "./MonSlot";
 import { energyIcon, monData, topUid } from "./model";
 
 type Resolve = (c: Extract<Action, { type: "resolvePrompt" }>["choice"]) => void;
@@ -90,6 +91,7 @@ function Pip({ v, uid, enabled, onTap }: { v: PlayerView; uid: string; enabled: 
         ? <span className="pointer-events-none flex size-full items-center justify-center overflow-hidden rounded-full"><CardFace cardKey={v.cards[uid] ?? null} width={32} /></span>
         // eslint-disable-next-line @next/next/no-img-element -- tiny static icon
         : <img src={energyIcon(t)} alt="" className="size-full rounded-full" draggable={false} />}
+      {v.energyUnits?.[uid] && <EnergyPlus big />}
     </button>
   );
 }

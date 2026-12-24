@@ -67,7 +67,11 @@ const collide: CollisionDetection = (args) => {
 const parseTarget = (id: string): DropTarget | "active" | null =>
   id.startsWith("mon:") ? { kind: "mon", id: id.slice(4) } : id === "bench" ? { kind: "bench" } : id === "play" ? { kind: "play" } : id === "active" ? "active" : null;
 
-export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client: RoomClient; code: string }) {
+export function GameScreen({ snap, client, code, onSettled }: {
+  snap: RoomSnapshot; client: RoomClient; code: string;
+  /** This version's cinematics (attack, Knock Out, banner…) have played out: a replay goes on from here. */
+  onSettled?: (version: number) => void;
+}) {
   const { view: live, legal: liveLegal, version } = snap.game!;
   const ui = useUi();
   const chat = useChat(snap.chat, live.you);
@@ -244,6 +248,7 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
 
   const busy = koLive || openLive || revealLive || turnGate || fxLive || lpLive || spotLive || evoLive || callLive;
   const legal = useMemo(() => (busy ? [] : liveLegal), [busy, liveLegal]);
+  useEffect(() => { if (!busy) onSettled?.(version); }, [busy, version, onSettled]);
 
   // Every other card that changes zone flies there (Knock Outs have their own flights; the opening deal has its own overlay).
   const koCards = useMemo(() => new Set(kb ? kb.mons.flatMap((x) => cardsOf(x.m)) : []), [kb]);
@@ -492,7 +497,7 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
   const hits = useMemo(() => {
     const out = new Map<string, { id: string; amount: number; delay?: number }[]>();
     fresh.forEach(({ e, v: at }, i) => {
-      if (e.t === "damage" && at.version === version && e.amount > 0) {
+      if (e.t === "damage" && at.version === version) {
         // Damage striking back (Punk Helmet) lands with its own, later hit.
         const delay = !ab ? 0 : e.source && ab.counters.length ? counterHitMs(ab) / 1000 : ab.targets.includes(e.target) ? hitDelay / 1000 : 0;
         out.set(e.target, [...(out.get(e.target) ?? []), { id: `${version}-${i}`, amount: e.amount, delay }]);
@@ -549,8 +554,8 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
 
   return (
     <DndContext sensors={sensors} collisionDetection={collide} onDragStart={onDragStart} onDragEnd={onDragEnd} onDragCancel={onDragCancel}>
-      <div data-shake className="flex h-dvh w-full gap-4 overflow-clip bg-[#0B1020] text-[#EEF1F8] [--active-w:clamp(72px,calc((100dvh_-_443px)*0.357),132px)] [--bench-w:52px] [--hand-w:74px] [--pile-w:40px] [--prize-w:22px]
-        md:[--active-w:clamp(84px,calc((100dvh_-_482px)*0.357),150px)] md:[--bench-w:66px] md:[--hand-w:90px] md:[--pile-w:50px] md:[--prize-w:24px]
+      <div data-shake className="flex h-[calc(100dvh-var(--bar,0px))] w-full gap-4 overflow-clip bg-[#0B1020] text-[#EEF1F8] [--active-w:clamp(72px,calc((100dvh_-_var(--bar,0px)_-_443px)*0.357),132px)] [--bench-w:52px] [--hand-w:74px] [--pile-w:40px] [--prize-w:22px]
+        md:[--active-w:clamp(84px,calc((100dvh_-_var(--bar,0px)_-_482px)*0.357),150px)] md:[--bench-w:66px] md:[--hand-w:90px] md:[--pile-w:50px] md:[--prize-w:24px]
         board-size [--bench-cap:var(--bench-w)] lg:px-4 lg:pt-3">
 
         <div className="relative flex min-w-0 flex-[999_1_0] flex-col">
@@ -607,14 +612,14 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
               {/* Middle line: actions, and the Stadium in play left of the Active Pokémon */}
               <div className="relative col-span-3 flex min-h-12 items-center justify-end gap-2 px-1">
                 {v.stadium && v.cards[v.stadium] && (
-                  <StadiumCard uid={v.stadium} v={v} usable={legal.some((a) => a.type === "useStadium")}
+                  <StadiumCard uid={v.stadium} half={v.stadiumHalf} v={v} usable={legal.some((a) => a.type === "useStadium")}
                     onUse={() => act({ type: "useStadium" })} onOpen={(uid, from) => ui.set({ zoom: { kind: "card", uid, from } })} />
                 )}
                 {boardPick ? (
                   <PickBar label={boardPick.kind === "promote" ? "Seret Pokémon dari Bangku ke Arena (atau ketuk lalu Pilih)" : boardPick.label}
                     count={picks.length} min={pickMin} max={pickMax} onDone={confirmPick}
                     {...(spreading ? { counters: true, onReset: resetPick } : {})} />
-                ) : <div className="mr-auto" style={v.stadium ? { marginLeft: STADIUM_CLEAR } : undefined}><Buffs v={v} legal={legal} /></div>}
+                ) : <div className="mr-auto" style={v.stadium ? { marginLeft: v.stadiumHalf ? PAIR_CLEAR : STADIUM_CLEAR } : undefined}><Buffs v={v} legal={legal} /></div>}
                 {retreatReady && (
                   <span className="flex items-center gap-2 rounded-2xl bg-sky-950/90 py-1.5 pr-1.5 pl-3 text-xs font-semibold text-sky-100 shadow-lg">
                     Ketuk Pokémon di Bangku untuk maju
@@ -648,7 +653,7 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
                   onOpen={(uid, from) => ui.set({ zoom: { kind: "card", uid, from } })} />
                   : ability?.player === v.you ? <AbilityNote key={ability.at} id={ability.pokemon} name={ability.name} v={v} waiting={abilityWaiting} onOpen={openMon} />
                   : <span />}
-                <ChatButton chat={chat} names={chatNames} say={snap.spectator ? undefined : (m) => client.say(m)} />
+                {!snap.replay && !client.solo && <ChatButton chat={chat} names={chatNames} say={snap.spectator ? undefined : (m) => client.say(m)} />}
               </div>
               <div className="flex justify-center pt-1 pb-2">
                 {settingUp ? <SetupActive uid={setup.active} v={v} lit={lit.has("active")} onTap={() => ui.handPick && !setup.active ? drop(ui.handPick, "active") : setSetup({ active: null, bench: [] })} />
@@ -678,7 +683,7 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
             )}
 
             <div className="relative z-20 mt-auto">
-              {snap.spectator ? (
+              {snap.spectator && !snap.replay ? (
                 // Watching: player 1's hand as card backs, like the opponent strip. No Hand (no data-card): its cards fly
                 // face down to and from this strip, like the opponent's.
                 <div className="relative flex h-[calc(var(--hand-w)*0.6)] justify-center overflow-hidden" data-hand-anchor={v.you}>
@@ -689,7 +694,7 @@ export function GameScreen({ snap, client, code }: { snap: RoomSnapshot; client:
                   </div>
                   <span className="num-outline absolute top-0.5 left-1/2 -translate-x-1/2 text-lg font-medium">{me.handCount}</span>
                 </div>
-              ) : <Hand v={v} playable={playable} picked={ui.handPick} hidden={handHeld ? new Set(me.hand ?? []) : settingUp ? new Set([setup.active, ...setup.bench].filter((x): x is string => !!x)) : undefined}
+              ) : <Hand v={v} playable={playable} plain={snap.replay} picked={ui.handPick} hidden={handHeld ? new Set(me.hand ?? []) : settingUp ? new Set([setup.active, ...setup.bench].filter((x): x is string => !!x)) : undefined}
                 onOpen={(uid, from) => ui.set({ zoom: { kind: "hand", uid, from }, handPick: null, retreat: null })} />}
             </div>
           </div>
@@ -954,25 +959,33 @@ const STADIUM_W = `min(var(--active-w), calc(${STADIUM_FREE} - 4px))`;
 const STADIUM_LEFT = `max(4px, calc((${STADIUM_FREE} - ${STADIUM_W}) / 2))`;
 /** How far the line's badges (Buffs) move right so the Stadium doesn't cover them. */
 const STADIUM_CLEAR = `calc(${STADIUM_LEFT} + ${STADIUM_W} + 8px)`;
+/** A two-card Stadium: both halves side by side, as wide as the space allows. */
+const PAIR_W = `min(calc(var(--active-w) * 1.5), calc(${STADIUM_FREE} - 4px))`;
+const PAIR_LEFT = `max(4px, calc((${STADIUM_FREE} - ${PAIR_W}) / 2))`;
+const PAIR_CLEAR = `calc(${PAIR_LEFT} + ${PAIR_W} + 8px)`;
 
 /**
  * The Stadium in play: a card as big as an Active Pokémon, lying across the middle line (it belongs
  * to both sides), left of the Active. A soft pulse says it's in effect. Tap it for its text; "Pakai"
  * when its once-a-turn effect can be used now.
  */
-function StadiumCard({ uid, v, usable, onUse, onOpen }: { uid: string; v: PlayerView; usable: boolean; onUse: () => void; onOpen: (uid: string, from: Rect) => void }) {
+function StadiumCard({ uid, half, v, usable, onUse, onOpen }: { uid: string; /** Its right half, for a two-card Stadium: the two make one picture. */ half?: string; v: PlayerView; usable: boolean; onUse: () => void; onOpen: (uid: string, from: Rect) => void }) {
   const key = v.cards[uid] ?? null;
   const reduce = useReducedMotion();
   const rest = "0 0 0 2px rgba(110,231,183,.75), 0 0 8px 2px rgba(110,231,183,.3), 0 6px 14px rgba(0,0,0,.45)";
   const glow = "0 0 0 2px rgba(110,231,183,.95), 0 0 22px 7px rgba(110,231,183,.55), 0 6px 14px rgba(0,0,0,.45)";
   return (
-    <div className="absolute top-1/2 z-10 -translate-y-1/2" style={{ left: STADIUM_LEFT, width: STADIUM_W }}>
-      <button type="button" data-stadium={uid} onClick={(e) => onOpen(uid, rectOf(e.currentTarget))}
+    <div className="absolute top-1/2 z-10 -translate-y-1/2" style={half ? { left: PAIR_LEFT, width: PAIR_W } : { left: STADIUM_LEFT, width: STADIUM_W }}>
+      <button type="button" {...(half ? {} : { "data-stadium": uid })} onClick={(e) => onOpen(uid, rectOf(e.currentTarget))}
         aria-label={`Stadion ${key ? card(key).nameId : ""} aktif, lihat detail`} className="relative block w-full rounded-[6%]">
         <motion.span className="block rounded-[6%]"
           animate={reduce ? { boxShadow: rest } : { boxShadow: [rest, glow], scale: [1, 1.025] }}
           transition={reduce ? { duration: 0 } : { duration: 1.4, repeat: Infinity, repeatType: "reverse", ease: "easeInOut" }}>
-          <CardFace cardKey={key} width="100%" />
+          {half ? (
+            <span className="flex">
+              {[uid, half].map((u) => <span key={u} data-stadium={u} className="block w-1/2"><CardFace cardKey={v.cards[u] ?? null} width="100%" /></span>)}
+            </span>
+          ) : <CardFace cardKey={key} width="100%" />}
         </motion.span>
         <span className="absolute -top-2 left-1/2 -translate-x-1/2 rounded-full bg-emerald-300 px-1.5 py-px text-[9px] font-extrabold whitespace-nowrap text-emerald-950 shadow md:text-[10px]">
           Stadion
@@ -1081,7 +1094,7 @@ function TopBar({ code, snap, v, opp, name, myTurn }: { code: string; snap: Room
   const now = useNow();
   const forfeit = snap.room?.forfeitAt[opp];
   const oppDeciding = v.pending.some((p) => p.player !== v.you);
-  const status = v.phase === "finished" ? "Selesai" : snap.spectator ? (v.phase === "setup" ? "Persiapan" : v.pending.length ? "Menunggu pilihan…" : `Giliran ${snap.room?.seats[v.current]?.name ?? "pemain"}`) : oppDeciding ? "Menunggu lawan…" : v.pending.length ? "Pilihanmu"
+  const status = v.phase === "finished" ? "Selesai" : snap.spectator ? (v.phase === "setup" ? "Persiapan" : v.pending.length && !snap.replay ? "Menunggu pilihan…" : `Giliran ${snap.room?.seats[v.current]?.name ?? "pemain"}`) : oppDeciding ? "Menunggu lawan…" : v.pending.length ? "Pilihanmu"
     : v.phase === "setup" ? (v.players[v.you].setupDone ? "Menunggu lawan siap…" : "Persiapan") : myTurn ? "Giliranmu" : "Giliran lawan";
   return (
     <div className="relative z-[48] flex h-9 shrink-0 items-center gap-2.5 bg-[#0B1020] px-2.5 lg:h-8 lg:px-0 lg:pb-1.5">
@@ -1089,13 +1102,13 @@ function TopBar({ code, snap, v, opp, name, myTurn }: { code: string; snap: Room
       <span className="truncate text-[13px] font-semibold lg:text-sm">{name}{snap.room?.seats[opp]?.connected === false && <span className="ml-1 text-amber-400">(terputus)</span>}</span>
       <Clock clock={snap.room?.clock} at={snap.roomAt ?? 0} player={opp} />
       <span className="flex-1" />
-      {snap.spectator && <span className="rounded-md bg-sky-500/20 px-1.5 py-0.5 text-[11px] font-semibold text-sky-300">Menonton</span>}
+      {snap.spectator && <span className="rounded-md bg-sky-500/20 px-1.5 py-0.5 text-[11px] font-semibold text-sky-300">{snap.replay ? "Replay" : "Menonton"}</span>}
       {!!snap.room?.watchers && <span className="text-[11px] text-slate-400" title={`${snap.room.watchers} orang menonton`} aria-label={`${snap.room.watchers} penonton`}>👁 {snap.room.watchers}</span>}
       {/* Fades in only after 300 ms: on a normal link the answer beats it and nothing flashes. */}
       {snap.sending && <span className="animate-[appear_150ms_300ms_both] text-xs text-sky-300">Mengirim…</span>}
       {forfeit != null && <span className="text-xs text-amber-400">menang otomatis {fmt(Math.max(0, forfeit - now))}</span>}
       <span className={`text-xs ${myTurn ? "font-semibold text-[#F5C443]" : "text-slate-400"}`}>
-        <span className="hidden sm:inline">Room {code} · </span>{v.phase === "playing" ? `Giliran ${v.turn} · ` : ""}{status}
+        {!snap.replay && <span className="hidden sm:inline">Room {code} · </span>}{v.phase === "playing" ? `Giliran ${v.turn} · ` : ""}{status}
       </span>
       <span className="flex items-center gap-1 text-[11px] text-slate-400">{snap.spectator ? snap.room?.seats[v.you]?.name : "Kamu"}<Clock clock={snap.room?.clock} at={snap.roomAt ?? 0} player={v.you} /></span>
       {/* Phones: in the log drawer instead (the bar has no room left there). */}

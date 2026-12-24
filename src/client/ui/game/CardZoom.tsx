@@ -58,6 +58,8 @@ export function CardZoom({ z, v, legal, act, setupPlays, pickOnBoard, onClose }:
 
   if (!key) return null;
   const d = card(key);
+  // A two-card Stadium in play is read as one picture: both halves side by side.
+  const pair = uid && v.stadiumHalf && (uid === v.stadium || uid === v.stadiumHalf) ? [v.stadium!, v.stadiumHalf] : null;
 
   let side: ReactNode;
   if (mon) {
@@ -77,8 +79,12 @@ export function CardZoom({ z, v, legal, act, setupPlays, pickOnBoard, onClose }:
       <div className="m-auto flex w-full max-w-4xl flex-col items-center gap-4 lg:flex-row lg:items-start lg:justify-center lg:gap-6"
         onClick={(e) => e.stopPropagation()}>
         <Grow from={z.from}>
-          <CardFace key={key} cardKey={key} big sizes="(min-width: 1024px) 440px, 80vw"
-            width="min(440px, 82vw, calc((100dvh - 14rem) * 63 / 88))" className="shadow-[0_24px_60px_rgba(0,0,0,.7)]" />
+          {pair ? (
+            <span className="flex shadow-[0_24px_60px_rgba(0,0,0,.7)]">
+              {pair.map((u) => <CardFace key={u} cardKey={v.cards[u] ?? null} big sizes="(min-width: 1024px) 320px, 46vw" width="min(320px, 46vw, calc((100dvh - 14rem) * 63 / 88))" />)}
+            </span>
+          ) : <CardFace key={key} cardKey={key} big sizes="(min-width: 1024px) 440px, 80vw"
+            width="min(440px, 82vw, calc((100dvh - 14rem) * 63 / 88))" className="shadow-[0_24px_60px_rgba(0,0,0,.7)]" />}
         </Grow>
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.08, duration: 0.2 }}
           className="flex w-full max-w-sm shrink-0 flex-col gap-3 rounded-2xl bg-[#151B2E] p-4 text-[#EEF1F8] lg:max-h-[calc(100dvh-2rem)] lg:overflow-y-auto">
@@ -132,7 +138,15 @@ function HandPlays({ v, uid, legal, act, setupPlays, pickOnBoard }: {
     return { label: `${verb} ${monData(v, m).nameId} (${where})${via}`, run: () => act(a) };
   });
   const toMon = !setupPlays && playsFor(legal, uid).some((p) => p.target.kind === "mon");
-  if (!plays.length) return <p className="m-0 text-sm text-slate-400">Belum bisa dimainkan sekarang.</p>;
+  const d = card(v.cards[uid]);
+  const half = d.category === "Trainer" && d.half;
+  if (!plays.length) {
+    return (
+      <p className="m-0 text-sm text-slate-400">
+        Belum bisa dimainkan sekarang.{half && ` Ini belahan ${half === "left" ? "kiri" : "kanan"}: harus dimainkan bersama belahan ${half === "left" ? "kanan" : "kiri"}nya dari tangan.`}
+      </p>
+    );
+  }
   return (
     <div className="flex flex-col gap-2">
       {plays.map((p) => (

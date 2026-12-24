@@ -73,6 +73,10 @@ export function monProvides(v: PlayerView, m: InPlay): EnergyType[][] {
   });
 }
 
+/** The same, one entry per Energy it counts as: an Energy that counts as 2 (Wild Growth) pays 2 symbols. */
+export const monUnits = (v: PlayerView, m: InPlay): EnergyType[][] =>
+  monProvides(v, m).flatMap((types, i) => Array.from({ length: v.energyUnits?.[m.energy[i]] ?? 1 }, () => types));
+
 /** One icon type per attached Energy card (special Energy shows what it provides). */
 export const energyPips = (v: PlayerView, m: InPlay): EnergyType[] => monProvides(v, m).map((p) => p[0]);
 
@@ -107,6 +111,9 @@ export function actionForDrop(legal: Action[], uid: string, target: DropTarget):
   const t = targetId(target);
   return playsFor(legal, uid).find((p) => targetId(p.target) === t)?.action ?? null;
 }
+
+/** What an attack's preview can't settle: the defender flips a coin against the damage. */
+export const flipNote = (left: number) => `Lawan melempar koin: kalau sisi depan, jadi ${left}.`;
 
 // ── Attacks ────────────────────────────────────────────────────────────────
 

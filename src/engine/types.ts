@@ -196,7 +196,7 @@ export type Prompt =
        * When the options are other Pokémon's attacks (N's Zoroark ex's Night Joker): which card and attack each one
        * is, and what it would do to the opponent's Active if this Pokémon used it, so it can be shown like an attack.
        */
-      attacks?: { key: string; index: number; damage?: number; base?: number; more?: boolean }[];
+      attacks?: { key: string; index: number; damage?: number; base?: number; more?: boolean; flip?: number }[];
     }
   | { id: number; kind: "effectNumber"; player: PlayerId; frame: number; label: string; min: number; max: number; /** Only multiples of this from `min` (HP: 10). */ step?: number }
   /** Pick 1 of `owner`'s Prize cards that are still face down, by slot. */
@@ -261,6 +261,8 @@ export interface GameState {
   usedOnce?: string[];
   /** The Stadium card in play (uid; its owner is in `cards`). Optional: states saved before Stadiums existed. */
   stadium?: string | null;
+  /** The right half of a two-card Stadium in play (`stadium` is the left one). */
+  stadiumHalf?: string | null;
 }
 
 export type Action =

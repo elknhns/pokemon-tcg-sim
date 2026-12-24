@@ -7,7 +7,7 @@
 import type { DeckId } from "@/data/card-data";
 import { previewAttacks, prizeSlots, type AttackPreview } from "./combat";
 import { cardsOf, inPlay, topCard } from "./core";
-import { attacksOf, maxHp, suppressedBy } from "./effects/query";
+import { attachedProvides, attacksOf, maxHp, stadiumCards, suppressedBy } from "./effects/query";
 import { other, type ActiveEffect, type GameEvent, type GameState, type InPlay, type PlayerId, type Prompt, type TurnFlags } from "./types";
 
 export interface PublicPlayer {
@@ -58,6 +58,8 @@ export interface PlayerView {
   borrowed?: Record<string, [string, number][]>;
   /** In-play Pokémon id → the card (key) turning its Abilities off (Team Rocket's Watchtower). */
   abilitiesOff?: Record<string, string>;
+  /** Attached Energy uid → how many Energy it counts as, when that's more than one (Meganium's Wild Growth). */
+  energyUnits?: Record<string, number>;
   /** uid → card key, only for cards this player may see. */
   cards: Record<string, string>;
   /**
@@ -67,6 +69,8 @@ export interface PlayerView {
   resolving: string[];
   /** The Stadium in play (uid; its key is in `cards`), or null. Optional for views from before Stadiums. */
   stadium?: string | null;
+  /** The right half of a two-card Stadium in play. */
+  stadiumHalf?: string;
 }
 
 /** Who a view or event list is for: a seat, or someone watching (sees only what both players see). */
@@ -82,6 +86,7 @@ export function viewFor(s: GameState, viewer: Viewer): PlayerView {
   const preview: Record<string, (AttackPreview | null)[]> = {};
   const borrowed: Record<string, [string, number][]> = {};
   const off: Record<string, string> = {};
+  const units: Record<string, number> = {};
   const reveal = (uids: string[]) => uids.forEach((u) => (cards[u] = s.cards[u].key));
   const faceDown = s.phase === "setup" && !s.players.every((x) => x.setupDone);
 
@@ -94,6 +99,10 @@ export function viewFor(s: GameState, viewer: Viewer): PlayerView {
     if (showField) for (const m of inPlay(pl)) {
       reveal(cardsOf(m));
       hp[m.id] = maxHp(s, m);
+      for (const u of m.energy) {
+        const n = attachedProvides(s, m, [u]).length;
+        if (n > 1) units[u] = n;
+      }
       if (s.phase === "playing") preview[m.id] = previewAttacks(s, p, m);
       if (s.phase === "playing") {
         const extra = attacksOf(s, m).filter((a) => a.from).map((a): [string, number] => [a.from!, a.fromIndex!]);
@@ -115,7 +124,7 @@ export function viewFor(s: GameState, viewer: Viewer): PlayerView {
     };
   };
 
-  if (s.stadium) reveal([s.stadium]);
+  reveal(stadiumCards(s));
   // Your own effect options may be cards from your deck: reveal them to you only.
   const pending = s.pending.map((pr) => {
     if (pr.kind === "effectConfirm" && pr.show) reveal(pr.show); // already shown to both
@@ -132,8 +141,9 @@ export function viewFor(s: GameState, viewer: Viewer): PlayerView {
     flags: s.flags, pending, effects: s.effects, winner: s.winner, winReason: s.winReason,
     players: [pub(0), pub(1)], maxHp: hp, attackPreview: preview, cards, ...(Object.keys(borrowed).length ? { borrowed } : {}),
     ...(Object.keys(off).length ? { abilitiesOff: off } : {}),
+    ...(Object.keys(units).length ? { energyUnits: units } : {}),
     resolving: s.frames.filter((f) => f.kind === "trainer").map((f) => f.source),
-    stadium: s.stadium ?? null,
+    stadium: s.stadium ?? null, ...(s.stadiumHalf ? { stadiumHalf: s.stadiumHalf } : {}),
   };
 }
 

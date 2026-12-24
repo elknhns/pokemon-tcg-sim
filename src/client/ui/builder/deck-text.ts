@@ -18,7 +18,7 @@
  */
 import type { CardData, EnergyType } from "@/data/card-data";
 import type { DeckList } from "@/engine/deck";
-import type { PackCard } from "@/engine/platform/cardpack";
+import { evenHalves, type PackCard } from "@/engine/platform/cardpack";
 
 export const CATEGORY_ORDER: Record<CardData["category"], number> = { Pokemon: 0, Trainer: 1, Energy: 2 };
 export const CATEGORY_LABEL: Record<CardData["category"], string> = { Pokemon: "Pokémon", Trainer: "Trainer", Energy: "Energi" };
@@ -99,7 +99,7 @@ export function textToDeck(text: string, pack: PackCard[]): ParsedDeck {
     }
     qty.set(card.data.key, (qty.get(card.data.key) ?? 0) + n);
   }
-  return { cards: [...qty].map(([key, q]) => ({ key, qty: q })), unknown };
+  return { cards: evenHalves([...qty].map(([key, q]) => ({ key, qty: q })), new Map(pack.map((c) => [c.data.key, c]))), unknown };
 }
 
 export interface DeckStats {

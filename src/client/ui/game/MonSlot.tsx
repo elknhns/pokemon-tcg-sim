@@ -130,7 +130,7 @@ export function MonSlot({ v, m, size, lit, picked, chosen, tally = 0, dim, abili
         </span>
       </span>
 
-      <EnergyRow types={energyPips(v, m)} uids={m.energy} big={big} />
+      <EnergyRow types={energyPips(v, m)} uids={m.energy} units={v.energyUnits} big={big} />
       {ability && (
         <span title={ability === "ready" ? "Kemampuan bisa dipakai" : "Kemampuan sudah dipakai giliran ini"}
           className={`absolute z-20 flex items-center justify-center rounded-full font-bold shadow-[0_2px_6px_rgba(0,0,0,.6)] ${big ? "-top-2.5 -left-2.5 size-6 text-[13px]" : "-top-2 -left-2 size-[18px] text-[10px]"} ${ability === "ready" ? "bg-[#E11D48] text-white" : "bg-[#334155] text-slate-300"}`}>
@@ -175,10 +175,10 @@ export function MonSlot({ v, m, size, lit, picked, chosen, tally = 0, dim, abili
 
       <AnimatePresence>
         {hits.map((h) => (
-          <motion.span key={h.id} className="num-outline pointer-events-none absolute inset-x-0 top-1/3 z-20 text-center text-3xl font-medium text-red-400"
+          <motion.span key={h.id} className={`num-outline pointer-events-none absolute inset-x-0 top-1/3 z-20 text-center text-3xl font-medium ${h.amount ? "text-red-400" : "text-slate-200"}`}
             initial={{ opacity: 0, y: 8, scale: 0.6 }} animate={{ opacity: 1, y: -18, scale: [0.6, 1.25, 1] }} exit={{ opacity: 0, y: -40 }}
             transition={{ duration: 0.5, delay: h.delay ?? 0 }}>
-            -{h.amount}
+            {h.amount ? `-${h.amount}` : "0"}
           </motion.span>
         ))}
       </AnimatePresence>
@@ -194,7 +194,7 @@ const GROUP_OVER = 5;
  * Every Energy card keeps an element with its uid (`data-energy`) for a flight to land on:
  * grouped, that's a see-through layer over its type's chip.
  */
-function EnergyRow({ types, uids, big }: { types: EnergyType[]; uids: string[]; big: boolean }) {
+function EnergyRow({ types, uids, units, big }: { types: EnergyType[]; uids: string[]; units?: Record<string, number>; big: boolean }) {
   const pip = `rounded-full shadow-[0_1px_3px_rgba(0,0,0,.6)] ${big ? "size-5 md:size-[22px]" : "size-3.5 md:size-4"}`;
   const groups: { t: EnergyType; uids: string[] }[] = [];
   if (types.length > GROUP_OVER) {
@@ -210,13 +210,26 @@ function EnergyRow({ types, uids, big }: { types: EnergyType[]; uids: string[]; 
         <span key={g.t} className={`relative ${big ? "mr-2.5" : "mr-2"}`} aria-label={`${g.uids.length} Energi ${g.t}`}>
           {/* eslint-disable-next-line @next/next/no-img-element -- tiny static icons, no optimisation needed */}
           <img src={energyIcon(g.t)} alt="" className={`block ${pip}`} />
+          {g.uids.some((u) => units?.[u]) && <EnergyPlus big={big} />}
           <span className={`num-outline absolute leading-none font-medium tabular-nums ${big ? "-right-2.5 -bottom-1 text-[15px] md:text-base" : "-right-2 -bottom-0.5 text-[11px] md:text-xs"}`}>{g.uids.length}</span>
           {g.uids.map((u) => <span key={u} data-energy={u} aria-hidden className="pointer-events-none absolute inset-0" />)}
         </span>
       )) : types.map((t, i) => (
-        // eslint-disable-next-line @next/next/no-img-element -- tiny static icons, no optimisation needed
-        <img key={i} src={energyIcon(t)} alt={t} data-energy={uids[i]} className={pip} />
+        <span key={i} className="relative" {...(units?.[uids[i]] ? { title: `Dihitung ${units[uids[i]]} Energi` } : {})}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- tiny static icons, no optimisation needed */}
+          <img src={energyIcon(t)} alt={t} data-energy={uids[i]} className={`block ${pip}`} />
+          {units?.[uids[i]] && <EnergyPlus big={big} />}
+        </span>
       ))}
+    </span>
+  );
+}
+
+/** On an Energy that counts as more than one (Meganium's Wild Growth): a "+" on its top right corner. */
+export function EnergyPlus({ big }: { big: boolean }) {
+  return (
+    <span role="img" aria-label="dihitung lebih dari 1 Energi" className={`absolute z-10 flex items-center justify-center rounded-full bg-white shadow-[0_0_0_1px_#0b1020] ${big ? "-top-1 -right-1 size-3 md:size-[13px]" : "-top-[3px] -right-[3px] size-[9px] md:size-2.5"}`}>
+      <svg viewBox="0 0 10 10" className="size-full" aria-hidden><path d="M5 2v6M2 5h6" stroke="#15803D" strokeWidth="2.2" strokeLinecap="round" /></svg>
     </span>
   );
 }

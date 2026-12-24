@@ -170,7 +170,9 @@ export function abilityDefs(s: GameState, mon: InPlay): AbilityDef[] {
 /** A modifier, the card (and Ability) it comes from, and the Pokémon that has it. */
 type Sourced = { m: Modifier; card: string; ability?: string; holder?: InPlay };
 
-/** The Stadium in play, if any. */
+/** Every card of the Stadium in play: one, or both halves. */
+export const stadiumCards = (s: GameState): string[] => [s.stadium, s.stadiumHalf].filter((u): u is string => !!u);
+
 /** How many Pokémon this player may have on their Bench now (Area Zero Underdepths: 8 with a Tera Pokémon in play). */
 export function benchLimit(s: GameState, p: PlayerId): number {
   const st = stadiumOf(s);
@@ -178,6 +180,7 @@ export function benchLimit(s: GameState, p: PlayerId): number {
   return b && inPlay(s.players[p]).some((m) => matchMon(s, m, b.while)) ? b.n : BENCH_SIZE;
 }
 
+/** The Stadium in play, if any. (A two-card one: its left half; both cards are `stadiumCards`.) */
 export function stadiumOf(s: GameState): { uid: string; key: string; owner: PlayerId } | null {
   const uid = s.stadium;
   if (!uid) return null;

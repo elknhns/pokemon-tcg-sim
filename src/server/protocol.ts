@@ -46,6 +46,8 @@ export type ClientMsg =
   | { t: "action"; seq: number; action: Action }
   /** After a finished game: both votes → back to the lobby with the same decks. */
   | { t: "rematch" }
+  /** Signed in: a one-time ticket (POST /api/ticket) that tells the room whose history this seat's games go into. */
+  | { t: "account"; ticket: string }
   /** A chat message: `text`, or one of the EMOTES. */
   | { t: "chat"; text?: string; emote?: EmoteId };
 

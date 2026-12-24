@@ -170,7 +170,9 @@ function RoomForm() {
           Gabung
         </button>
       </form>
+      <Link href="/latihan" className="flex h-[46px] items-center justify-center gap-2 rounded-[14px] bg-[#1B2440] text-[15px] font-bold text-[#EEF1F8] hover:bg-[#232E50]">Lawan komputer</Link>
       <Link href="/deck" className="text-center text-sm font-semibold text-[#A7B0C6] hover:text-[#F5C443]">Buat deck sendiri dari 1.900+ kartu →</Link>
+      <Link href="/riwayat" className="-mt-2 text-center text-sm font-semibold text-[#A7B0C6] hover:text-[#F5C443]">Riwayat dan replay →</Link>
     </>
   );
 }

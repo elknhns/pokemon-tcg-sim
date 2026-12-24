@@ -10,7 +10,7 @@ import type { Action, PlayerView, Prompt } from "@/engine";
 import { card } from "@/engine/catalog";
 import { idName, nameOf, RulesText, textOf } from "../card-text";
 import { CardFace } from "./CardFace";
-import { monData, topUid } from "./model";
+import { flipNote, monData, topUid } from "./model";
 import { AboutBanner } from "./AboutBanner";
 import { EnergyPick } from "./EnergyPick";
 import { NumberWheel } from "./NumberWheel";
@@ -188,6 +188,7 @@ function AttackOptions({ pr, resolve }: {
                       <span title={known && r.damage !== r.base ? `Normal ${r.base}` : undefined}
                         className={`font-[family-name:var(--font-dmg)] text-lg font-bold ${tone}`}>{dmg}</span>
                     </span>
+                    {r.flip !== undefined && <span className="text-xs font-semibold text-amber-200">{flipNote(r.flip)}</span>}
                     {textOf(atk) && <RulesText text={textOf(atk)} className="text-xs leading-snug text-slate-300" />}
                   </button>
                 );

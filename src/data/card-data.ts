@@ -70,6 +70,8 @@ export interface TrainerData extends CardBase {
   effectId?: string;
   /** An Item played as a Basic {C} Pokémon (the Antique Fossils): its HP and Abilities while it's in play. */
   fossil?: { hp: number; abilities: AbilityData[] };
+  /** Half of a two-card Stadium (the Legendary ones): it's only played together with the other half, as 1 Stadium. */
+  half?: "left" | "right";
   /** Attacks printed on a Pokémon Tool (Technical Machines): the Pokémon it's attached to can use them. */
   attacks?: AttackData[];
 }

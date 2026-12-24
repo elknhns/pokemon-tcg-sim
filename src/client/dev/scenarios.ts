@@ -11,6 +11,8 @@ import { registerScripts } from "@/engine/effects/query";
 import type { CardData } from "@/data/card-data";
 import type { CardScript } from "@/engine/effects/types";
 import { registerArt } from "@/client/ui/game/model";
+import packJson from "@/data/generated/cardpack.json";
+import type { CardPack } from "@/engine/platform/cardpack";
 
 // Two Stadiums from the card pack (a game gets them from the server; the sandbox has no server).
 registerCards([
@@ -80,7 +82,15 @@ registerCards([
 registerScripts({"antique-jaw-fossil-8dfa2a":{"abilities":[{"name":"Intimidating Jaw","kind":"passive","modifiers":[{"mod":"damageDealt","amount":-30,"aura":"opp","on":{"active":true},"if":{"thisIs":"active"}}]}]},"antique-skull-fossil-8dfa2a":{"abilities":[{"name":"Spiny Skull","kind":"passive","modifiers":[{"mod":"counterOnDamaged","counters":3}]}]},"antique-cover-fossil-8dfa2a":{"abilities":[{"name":"Protective Cover","kind":"passive","modifiers":[{"mod":"preventAttackEffects"}]}]},"fossil-quarry-a9c0de":{"stadium":{"activated":{"steps":[{"op":"choose","as":"found","from":{"zone":"deck","filter":{"trainerType":"Item","nameHas":"Antique"}},"min":0,"max":{"min":[2,{"benchSpace":"self"}]},"label":"Pilih hingga 2 kartu Barang Usang"},{"op":"move","cards":{"var":"found"},"to":"bench"},{"op":"shuffleDeck"}]}}},"cresselia-e95126":{"attacks":{"0":{"steps":[{"op":"select","as":"all","from":{"pokemon":"myAll"}},{"op":"forEach","in":{"var":"all"},"as":"t","do":[{"op":"heal","target":{"var":"t"},"amount":20}]}]},"1":{"steps":[{"op":"if","cond":{"faceDownPrizes":"self"},"then":[{"op":"may","label":"Buka 1 kartu Hadiah-mu untuk menambah 80 kerusakan?","then":[{"op":"choosePrize","as":"pz","who":"self","label":"Pilih 1 kartu Hadiah untuk dibuka"},{"op":"turnPrizeUp","card":{"var":"pz"}}]}]},{"op":"mainDamage","amount":{"plus":[80,{"ifThen":{"varNotEmpty":"pz"},"then":80,"else":0}]}}]}}},"team-rockets-blipbug-95c601":{"attacks":{"0":{"steps":[{"op":"choosePrize","as":"pz","who":"opp","label":"Pilih 1 kartu Hadiah lawan untuk dilihat"},{"op":"lookPrize","card":{"var":"pz"}}]}}},"team-rockets-bother-bot-23df13":{"trainer":{"cond":{"faceDownPrizes":"opp"},"steps":[{"op":"choosePrize","as":"pz","who":"opp","label":"Pilih 1 kartu Hadiah lawan untuk dibuka"},{"op":"turnPrizeUp","card":{"var":"pz"}},{"op":"choose","as":"h","from":{"zone":"hand","who":"opp"},"min":1,"max":1,"label":"Kartu acak dari tangan lawan","random":true},{"op":"reveal","cards":{"var":"h"}},{"op":"if","cond":{"varNotEmpty":"h"},"then":[{"op":"may","label":"Tukar kartu Hadiah itu dengan kartu dari tangan lawan?","show":[{"var":"pz"},{"var":"h"}],"then":[{"op":"swapPrize","prize":{"var":"pz"},"hand":{"var":"h"}}]}]}]}},"palafin-d69261":{"abilities":[{"name":"Zero to Hero","kind":"trigger","on":"movedToBench","optional":true,"oncePerTurn":true,"steps":[{"op":"choose","as":"c","from":{"zone":"deck","filter":{"name":"Palafin ex"}},"min":0,"max":1,"label":"Pilih 1 Palafin ex dari deck"},{"op":"swapCard","target":"this","card":{"var":"c"},"to":"deck"},{"op":"shuffleDeck"}]}]},"palafin-ex-935c1a":{"attacks":{"0":{"steps":[{"op":"mainDamage","amount":250},{"op":"addEffect","effect":{"kind":"cantAttack","duration":"myNextTurn"}}]}},"abilities":[{"name":"Hero's Spirit","kind":"passive"}],"onlyBy":"Zero to Hero"},"rotom-ex-fe9e61":{"attacks":{"0":{"steps":[{"op":"mainDamage","amount":130},{"op":"discardAllEnergy","from":"this"}]}},"abilities":[{"name":"Multi Adapter","kind":"passive","modifiers":[{"mod":"twoTools","aura":"own","on":{"nameHas":"Rotom"}}]}]},"heat-rotom-f3a7e1":{"attacks":{"0":{"steps":[{"op":"condition","target":"oppActive","condition":"Burned"}]},"1":{"steps":[{"op":"mainDamage","amount":{"times":[30,{"countPokemon":"myAll","filter":{"hasTool":true}}]}}]}}},"adversity-policy-3b4247":{"tool":{"triggers":[{"on":"damagedByAttack","cond":{"weakToOppActive":true},"steps":[{"op":"draw","n":3}]}]}},"backtrack-badge-14f20a":{"tool":{"holder":{"type":"Colorless"},"modifiers":[{"mod":"reflip"}]}},"tyme-7cff0e":{"trainer":{"steps":[{"op":"choose","as":"c","from":{"zone":"hand","filter":{"category":"Pokemon"}},"min":1,"max":1,"label":"Pilih 1 Pokémon untuk ditebak HP-nya"},{"op":"sayName","card":{"var":"c"}},{"op":"chooseNumber","as":"g","min":10,"max":400,"step":10,"chooser":"opp","about":{"var":"c"},"label":"Tebak HP {name}"},{"op":"reveal","cards":{"var":"c"}},{"op":"if","cond":{"compare":[{"num":"g"},{"hpOf":"c"}],"is":"same"},"then":[{"op":"draw","n":4,"who":"opp"}],"else":[{"op":"draw","n":4}]}]}},"tirtouga-a96b4c":{"attacks":{"0":{"steps":[{"op":"mainDamage","amount":70},{"op":"if","cond":{"has":{"pokemon":"myBench"}},"then":[{"op":"choose","as":"t","from":{"pokemon":"myBench"},"min":1,"max":1,"label":"Tukar dengan Pokémon di Bangku yang mana?"},{"op":"switchActive","with":{"var":"t"}}]}]}}}} as Record<string, CardScript>);
 registerArt({"antique-jaw-fossil-8dfa2a":{"image":"https://asia.pokemon-card.com/id/card-img/id00018380.png","small":"https://asia.pokemon-card.com/id/card-img/id00018380.png"},"antique-skull-fossil-8dfa2a":{"image":"https://asia.pokemon-card.com/id/card-img/id00018808.png","small":"https://asia.pokemon-card.com/id/card-img/id00018808.png"},"antique-cover-fossil-8dfa2a":{"image":"https://asia.pokemon-card.com/id/card-img/id00016300.png","small":"https://asia.pokemon-card.com/id/card-img/id00016300.png"},"fossil-quarry-a9c0de":{"image":"https://asia.pokemon-card.com/id/card-img/id00018822.png","small":"https://asia.pokemon-card.com/id/card-img/id00018822.png"},"cresselia-e95126":{"image":"https://assets.tcgdex.net/id/SV/SV7s/062/high.webp","small":"https://assets.tcgdex.net/id/SV/SV7s/062/low.webp"},"team-rockets-blipbug-95c601":{"image":"https://asia.pokemon-card.com/id/card-img/id00015870.png","small":"https://asia.pokemon-card.com/id/card-img/id00015870.png"},"team-rockets-bother-bot-23df13":{"image":"https://asia.pokemon-card.com/id/card-img/id00015985.png","small":"https://asia.pokemon-card.com/id/card-img/id00015985.png"},"palafin-d69261":{"image":"https://assets.tcgdex.net/id/SV/SV8a/045/high.webp","small":"https://assets.tcgdex.net/id/SV/SV8a/045/low.webp"},"palafin-ex-935c1a":{"image":"https://assets.tcgdex.net/id/SV/SV8a/046/high.webp","small":"https://assets.tcgdex.net/id/SV/SV8a/046/low.webp"},"finizen-e959d5":{"image":"https://asia.pokemon-card.com/id/card-img/id00010327.png","small":"https://asia.pokemon-card.com/id/card-img/id00010327.png"},"rotom-ex-fe9e61":{"image":"https://asia.pokemon-card.com/id/card-img/id00016843.png","small":"https://asia.pokemon-card.com/id/card-img/id00016843.png"},"heat-rotom-f3a7e1":{"image":"https://asia.pokemon-card.com/id/card-img/id00015890.png","small":"https://asia.pokemon-card.com/id/card-img/id00015890.png"},"adversity-policy-3b4247":{"image":"https://asia.pokemon-card.com/id/card-img/id00016809.png","small":"https://asia.pokemon-card.com/id/card-img/id00016809.png"},"backtrack-badge-14f20a":{"image":"https://asia.pokemon-card.com/id/card-img/id00018812.png","small":"https://asia.pokemon-card.com/id/card-img/id00018812.png"},"tyme-7cff0e":{"image":"https://assets.tcgdex.net/id/SV/SV8a/193/high.webp","small":"https://assets.tcgdex.net/id/SV/SV8a/193/low.webp"},"tirtouga-a96b4c":{"image":"https://assets.tcgdex.net/id/SV/SV7s/036/high.webp","small":"https://assets.tcgdex.net/id/SV/SV7s/036/low.webp"}});
 
-const E: Record<string, string> = { R: "fire-energy", W: "water-energy", L: "lightning-energy", P: "psychic-energy", D: "darkness-energy" };
+// Straight from the card pack, for the scenarios after these.
+const POOL = ["meganium-403be4", "chikorita-2f102a", "crustle-b4678b", "archaludon-ex-af9b82", "metang-b00d47", "grass-energy", "metal-energy",
+  "legendary-pyroduct-c69ca2", "legendary-pyroduct-c69ca2-r", "legendary-summit-3bf301", "legendary-summit-3bf301-r"];
+const pool = (packJson as unknown as CardPack).cards.filter((c) => !c.builtin && POOL.includes(c.data.key));
+registerCards(pool.map((c) => c.data));
+registerScripts(Object.fromEntries(pool.flatMap((c) => (c.script ? [[c.data.key, c.script]] : []))));
+registerArt(Object.fromEntries(pool.flatMap((c) => (c.art ? [[c.data.key, c.art]] : []))));
+
+const E: Record<string, string> = { G: "grass-energy", M: "metal-energy", R: "fire-energy", W: "water-energy", L: "lightning-energy", P: "psychic-energy", D: "darkness-energy" };
 type MonSpec = string | { key: string; energy?: string; under?: string[]; damage?: number; tool?: string; conditions?: SpecialCondition[] };
 interface Side { active: MonSpec; bench?: MonSpec[]; hand?: string[]; deck?: string[]; discard?: string[]; /** Prize cards left (in the first slots); default 6 Energy. */ prizes?: string[] }
 
@@ -405,6 +415,35 @@ export const SCENARIOS: Record<string, { label: string; decks: [DeckId, DeckId];
       { active: { key: "palafin-d69261", under: ["finizen-e959d5"], energy: "WW", damage: 40 }, bench: [{ key: "heat-rotom-f3a7e1", tool: "adversity-policy-3b4247" }, "rotom-ex-fe9e61"],
         hand: ["backtrack-badge-14f20a"], deck: ["palafin-ex-935c1a", "water-energy", "water-energy"] },
       { active: "mega-dragonite-ex" },
+    ],
+  },
+  meganium: {
+    label: "Meganium — Wild Growth: each Grass Energy counts as 2 (a + on it), also grouped; its attack scatters leaves and flowers",
+    decks: ["charizard", "gardevoir"],
+    sides: [
+      { active: { key: "meganium-403be4", under: ["chikorita-2f102a"], energy: "GGW" }, bench: [{ key: "chikorita-2f102a", energy: "GGGGWW" }, { key: "charmander", energy: "R" }], hand: ["grass-energy"] },
+      { active: "mega-dragonite-ex" },
+    ],
+  },
+  noeffect: {
+    label: "Crustle — takes no damage from Pokémon ex: the attack still plays, with a 0",
+    decks: ["charizard", "gardevoir"],
+    sides: [
+      { active: { key: "archaludon-ex-af9b82", energy: "MMM" }, bench: ["charmander"] },
+      { active: "crustle-b4678b", bench: ["ralts"] },
+    ],
+  },
+  metal: {
+    label: "Archaludon ex — a Metal attack: two sword strokes and the ring of steel",
+    decks: ["charizard", "gardevoir"],
+    sides: [{ active: { key: "archaludon-ex-af9b82", energy: "MMM" } }, { active: "mega-dragonite-ex" }],
+  },
+  pair: {
+    label: "Legendary Pyroduct — a Stadium of two cards: both halves from the hand at once; half a Summit alone can't be played",
+    decks: ["charizard", "gardevoir"],
+    sides: [
+      { active: "charmander", hand: ["legendary-pyroduct-c69ca2", "legendary-pyroduct-c69ca2-r", "legendary-summit-3bf301"] },
+      { active: "ralts", hand: ["legendary-summit-3bf301", "legendary-summit-3bf301-r"] },
     ],
   },
   mulligan: {
