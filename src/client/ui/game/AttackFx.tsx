@@ -3,9 +3,12 @@
  * An attack, seen on the board: something flies (or lunges) from the
  * attacker to each Pokémon it damages and hits it there, in the attacker's
  * type: a fireball and embers for Fire, a splash for Water, leaves and
- * flowers for Grass, a sword's slash for Metal, a pink aura ball for
- * Psychic, golden claws for Dragon, a dark aura blast for Darkness, and so on. The damage numbers land
- * with the hit (`IMPACT_MS`). Never blocks the board.
+ * flowers for Grass, a sword's slash for Metal, a fist and shattering rock
+ * for Fighting, a burst of plasma for Lightning, a pink aura ball for
+ * Psychic, golden claws for Dragon, a dark aura blast for Darkness, and so on.
+ * The board is seen from above: what flies off a hit spreads evenly and
+ * shrinks away, it never falls. The damage numbers land with the hit
+ * (`IMPACT_MS`). Never blocks the board.
  */
 import { motion, useReducedMotion } from "motion/react";
 import { useEffect, useState } from "react";
@@ -98,7 +101,7 @@ export function attackBatch(log: LogEntry[], version: number): AttackBatch | nul
   return { at: version, from: a.pokemon, type: monData(view, mon).types[0] ?? "Colorless", targets, blocked: targets.filter((t) => !hurt.has(t)), delay: flips ? tossMs(flips) : 0, counters, amount, weak };
 }
 
-type Impact = "flame" | "bloom" | "slash" | "splash" | "rings" | "claw" | "void" | "bolt" | "star";
+type Impact = "flame" | "bloom" | "slash" | "splash" | "rings" | "claw" | "void" | "plasma" | "rock" | "star";
 interface Style { orb: boolean; core: string; glow: string; impact: Impact }
 
 const STYLE: Record<EnergyType, Style> = {
@@ -106,12 +109,12 @@ const STYLE: Record<EnergyType, Style> = {
   Water: { orb: true, core: "#E0F4FF", glow: "#2E8BFF", impact: "splash" },
   Psychic: { orb: true, core: "#FFE1F4", glow: "#EC4899", impact: "rings" },
   Grass: { orb: false, core: "#ECFCCB", glow: "#22C55E", impact: "bloom" },
-  Lightning: { orb: false, core: "#FFFBEB", glow: "#FACC15", impact: "bolt" },
+  Lightning: { orb: true, core: "#FEF9C3", glow: "#FACC15", impact: "plasma" },
   Dragon: { orb: false, core: "#FFF7D6", glow: "#F5B400", impact: "claw" },
   Darkness: { orb: false, core: "#C4B5FD", glow: "#4C1D95", impact: "void" },
-  Fighting: { orb: false, core: "#FFEDD5", glow: "#EA580C", impact: "star" },
+  Fighting: { orb: false, core: "#FFEDD5", glow: "#EA580C", impact: "rock" },
   Metal: { orb: false, core: "#F8FAFC", glow: "#94A3B8", impact: "slash" },
-  Colorless: { orb: false, core: "#FFFFFF", glow: "#E2E8F0", impact: "star" },
+  Colorless: { orb: false, core: "#FDE047", glow: "#F97316", impact: "star" },
 };
 
 type Pt = { x: number; y: number; w: number };
@@ -159,8 +162,10 @@ export function AttackFx({ b }: { b: AttackBatch }) {
         <div key={k}>
           {geo.from && st.impact === "bloom" && <Leaves from={geo.from} to={t} delay={d + k * 0.08} />}
           {geo.from && st.orb && <Orb from={geo.from} to={t} st={st} delay={d + k * 0.08} />}
-          {geo.from && !st.orb && st.impact !== "bloom" && st.impact !== "void" && st.impact !== "slash" && <Streak from={geo.from} to={t} st={st} delay={d + k * 0.08} />}
+          {geo.from && !st.orb && st.impact !== "rock" && st.impact !== "bloom" && st.impact !== "void" && <Streak from={geo.from} to={t} st={st} delay={d + k * 0.08} />}
           <Hit at={t.blocked ? { ...t, w: t.w * 0.55 } : t} st={st} delay={d + k * 0.08 + IMPACT_MS / 1000} />
+          {/* Over the hit: the rock bursts out from behind it. */}
+          {geo.from && st.impact === "rock" && <Fist from={geo.from} to={t} delay={d + k * 0.08} />}
           {t.blocked && <Guard at={t} delay={d + k * 0.08 + IMPACT_MS / 1000} />}
         </div>
       ))}
@@ -223,7 +228,14 @@ function Orb({ from, to, st, delay }: { from: Pt; to: Pt; st: Style; delay: numb
       transition={{
         duration: travel, delay: delay + k * 0.04, ease: "easeIn", times: [0, 0.5, 1],
         opacity: { duration: travel + 0.08, delay: delay + k * 0.04, times: [0, 0.15, 0.85, 1] },
-      }} />
+      }}>
+      {/* Electricity crackles around the ball itself. */}
+      {st.impact === "plasma" && !k && [4, 5].map((seed, i) => (
+        <motion.div key={seed} className="absolute -inset-[55%]" animate={{ opacity: [i, i, 1 - i, 1 - i, i], rotate: [0, 40] }} transition={{ duration: 0.14, repeat: 4, ease: "linear", opacity: { duration: 0.14, repeat: 4, ease: "linear", times: [0, 0.48, 0.5, 0.98, 1] } }}>
+          <Arcs seed={seed} n={5} />
+        </motion.div>
+      ))}
+    </motion.div>
   );
   return <>{[2, 1, 0].map(ball)}</>;
 }
@@ -239,6 +251,81 @@ function Streak({ from, to, st, delay }: { from: Pt; to: Pt; st: Style; delay: n
       transition={{ duration: IMPACT_MS / 1000, delay, times: [0, 0.7, 1], ease: "easeOut" }} />
   );
 }
+
+/** The same "random" numbers on every render: 0…1 for each pair. */
+const noise = (a: number, b: number) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
+
+/** `n` jagged arcs of electricity from the middle outwards (another `seed`, another shape). */
+function Arcs({ seed, n }: { seed: number; n: number }) {
+  const paths = Array.from({ length: n }, (_, k) => {
+    const a = ((k + noise(seed, k) * 0.7) / n) * Math.PI * 2;
+    const reach = 62 + noise(seed + 9, k) * 34;
+    return Array.from({ length: 7 }, (_, i) => {
+      const r = 10 + ((reach - 10) * i) / 6;
+      const side = i && i < 6 ? (noise(seed * 7 + i, k) - 0.5) * 26 : 0;
+      return `${i ? "L" : "M"}${(Math.cos(a) * r - Math.sin(a) * side).toFixed(1)} ${(Math.sin(a) * r + Math.cos(a) * side).toFixed(1)}`;
+    }).join(" ");
+  });
+  return (
+    <svg viewBox="-100 -100 200 200" className="block size-full overflow-visible" fill="none" strokeLinejoin="miter" strokeLinecap="round">
+      {paths.map((d) => <path key={d} d={d} stroke="#38BDF8" strokeOpacity=".55" strokeWidth="9" />)}
+      {paths.map((d) => <path key={d} d={d} stroke="#FDE047" strokeWidth="4.5" />)}
+      {paths.map((d) => <path key={d} d={d} stroke="#FFFFFF" strokeWidth="1.8" />)}
+    </svg>
+  );
+}
+
+/** A clenched fist, knuckles up (viewBox 100×112). */
+function FistShape() {
+  return (
+    <svg viewBox="0 0 100 112" className="block size-full overflow-visible" stroke="#4A1D08" strokeWidth="4" strokeLinejoin="round">
+      <path d="M29 80h42l3 30H26z" fill="#B4531F" />
+      <path d="M12 44c0-8 6-12 14-12h48c8 0 14 4 14 12v24c0 13-9 20-22 20H34c-13 0-22-7-22-20z" fill="#E07B39" />
+      {[[11, 16], [30.5, 9], [50, 9], [69.5, 15]].map(([x, y]) => (
+        <g key={x}>
+          <rect x={x} y={y} width="19.5" height={56 - y} rx="8.5" fill="#F29A57" />
+          <path d={`M${x + 5.5} ${y + 8}q4-4 8.5 0`} fill="none" stroke="#FFD9B0" strokeWidth="3" strokeLinecap="round" />
+        </g>
+      ))}
+      <path d="M12 58c0-7 5-10 12-9l33 5c7 1 11 5 10 11s-6 9-13 8l-30-3c-8-1-12-5-12-12z" fill="#F7AC6E" />
+    </svg>
+  );
+}
+
+/** Fighting: a fist drawn back a little, then thrown at the target; it stays in for a beat after it lands. */
+function Fist({ from, to, delay }: { from: Pt; to: Pt; delay: number }) {
+  const dx = to.x - from.x, dy = to.y - from.y;
+  const s = from.w * 0.62, after = 0.3, total = IMPACT_MS / 1000 + after;
+  const hit = IMPACT_MS / 1000 / total;
+  const times = [0, hit * 0.35, hit, 1];
+  return (
+    <motion.div className="absolute" style={{ ...abs(from.x, from.y, s), rotate: (Math.atan2(dy, dx) * 180) / Math.PI + 90, opacity: 0, filter: "drop-shadow(0 4px 6px rgba(0,0,0,.5))" }}
+      animate={{ x: [0, -dx * 0.09, dx, dx], y: [0, -dy * 0.09, dy, dy], scale: [0.6, 0.85, 1.3, 1.15], opacity: [0, 1, 1, 0] }}
+      transition={{ duration: total, delay, times, ease: ["easeOut", "easeIn", "easeOut"], opacity: { duration: total, delay, times: [0, 0.12, hit + (1 - hit) * 0.45, 1] } }}>
+      <FistShape />
+    </motion.div>
+  );
+}
+
+/** Chunks of rock (24×24): the outline, then the side the light falls on. */
+const ROCKS = [
+  ["M4 9 10 2 19 4 22 13 16 22 6 20 2 14Z", "M4 9 10 2 19 4 13 10Z"],
+  ["M3 12 8 4 17 3 21 10 18 19 9 21Z", "M3 12 8 4 17 3 11 11Z"],
+  ["M2 15 7 6 15 5 22 12 17 18 8 19Z", "M2 15 7 6 15 5 12 13Z"],
+];
+const ROCK_COLORS = [["#8A5A34", "#C99565"], ["#6E4A30", "#A97B54"], ["#7C7169", "#B8ACA1"]];
+function Rock({ k }: { k: number }) {
+  const [side, lit] = ROCKS[k % 3], [dark, light] = ROCK_COLORS[(k * 2 + (k >> 2)) % 3];
+  return <><path d={side} fill={dark} stroke="#2F1A0D" strokeWidth="1.4" strokeLinejoin="round" /><path d={lit} fill={light} /></>;
+}
+/** Cracks spreading from where the fist lands (viewBox −50…50). */
+const CRACKS = ["M0 0 9 -14 6 -24 15 -44", "M0 0 16 -3 26 5 45 2", "M0 0 10 13 7 25 17 43", "M0 0 -9 14 -7 23 -20 41", "M0 0 -17 4 -26 -3 -46 1", "M0 0 -8 -13 -17 -19 -20 -42"];
+
+/** A comic-book impact star with uneven points (viewBox −50…50). */
+const BURST = Array.from({ length: 20 }, (_, i) => {
+  const a = (i / 20) * Math.PI * 2 - Math.PI / 2, r = i % 2 ? 21 : [48, 35, 42, 33, 45][(i / 2) % 5];
+  return `${i ? "L" : "M"}${(Math.cos(a) * r).toFixed(1)} ${(Math.sin(a) * r).toFixed(1)}`;
+}).join(" ") + "Z";
 
 /** 24×24 shapes that fly off a hit. */
 const FLAME = "M12 1.5c1.1 4 6.2 6.2 6.2 12.7a6.2 6.2 0 0 1-12.4 0c0-3.1 1.6-5 3-6.4.2 1.9 1.2 3.1 2.4 3.6C10.4 8.4 10.6 4.7 12 1.5z";
@@ -293,6 +380,12 @@ function Guard({ at, delay }: { at: Pt; delay: number }) {
 const BLADE = "M0 11 Q48 -5 100 6 Q50 4 0 11 Z";
 const BLADE_EDGE = "M4 10.4 Q48 -1.5 97 5.9 Q50 3 4 10.4 Z";
 
+/**
+ * Opacity times for something there at once when the hit lands. Its first keyframe has to be 0: a delayed
+ * animation shows that one while it waits, so starting at 1 puts it on the target before the attack arrives.
+ */
+const POP = [0, 0.03, 1], SHOW = [0, 0.03, 0.55, 1];
+
 function Hit({ at, st, delay }: { at: Pt; st: Style; delay: number }) {
   const s = at.w;
   const t = { duration: HIT_S, delay, ease: "easeOut" as const };
@@ -304,8 +397,8 @@ function Hit({ at, st, delay }: { at: Pt; st: Style; delay: number }) {
     const a = (k / n) * Math.PI * 2 + 0.3;
     return (
       <motion.div key={k} className="absolute rounded-full" style={{ ...abs(at.x, at.y, w), background: color, boxShadow: `0 0 8px ${st.glow}`, opacity: 0 }}
-        animate={{ x: [0, Math.cos(a) * len], y: [0, Math.sin(a) * len], opacity: [1, 1, 0], scale: [1, 1, 0.4] }}
-        transition={{ ...t, times: [0, 0.6, 1] }} />
+        animate={{ x: [0, Math.cos(a) * len], y: [0, Math.sin(a) * len], opacity: [0, 1, 1, 0], scale: [1, 1, 0.4] }}
+        transition={{ ...t, times: [0, 0.6, 1], opacity: { ...t, times: SHOW } }} />
     );
   });
 
@@ -342,7 +435,7 @@ function Hit({ at, st, delay }: { at: Pt; st: Style; delay: number }) {
       );
     }
     case "bloom": {
-      // Leaves and flowers burst out of it, spinning, then flutter down.
+      // Leaves and flowers burst out of it, spinning, and shrink away.
       const COLORS = ["#F9A8D4", "#FFFFFF", "#FDE68A", "#F472B6", "#DDD6FE"];
       return (
         <>
@@ -355,7 +448,7 @@ function Hit({ at, st, delay }: { at: Pt; st: Style; delay: number }) {
             const x = Math.cos(a) * r, y = Math.sin(a) * r;
             return (
               <motion.div key={k} className="absolute" style={{ ...abs(at.x, at.y, s * (flower ? 0.33 : 0.26)), opacity: 0, filter: "drop-shadow(0 1px 2px rgba(0,0,0,.4))" }}
-                animate={{ x: [0, x, x * 1.12 + (k % 4 < 2 ? 8 : -8)], y: [0, y, y + s * 0.3], rotate: [k * 40, k * 40 + (k % 3 ? 220 : -220)], scale: [0.2, 1, 0.85], opacity: [0, 1, 0] }}
+                animate={{ x: [0, x, x * 1.15], y: [0, y, y * 1.15], rotate: [k * 40, k * 40 + (k % 3 ? 220 : -220)], scale: [0.2, 1, 0.1], opacity: [0, 1, 0] }}
                 transition={{ ...t, duration: HIT_S * 1.35, times: [0, 0.45, 1], rotate: { ...t, duration: HIT_S * 1.35 }, opacity: { ...t, duration: HIT_S * 1.35, times: [0, 0.08, 1], ease: "easeIn" } }}>
                 {flower ? <Flower color={COLORS[(k / 2) % COLORS.length]} /> : <Leaf color={k % 4 === 1 ? "#22C55E" : "#65A30D"} />}
               </motion.div>
@@ -367,15 +460,9 @@ function Hit({ at, st, delay }: { at: Pt; st: Style; delay: number }) {
     case "slash": {
       // Two sword strokes, one across the other, sparks flying off along the blade.
       const W = s * 2, H = W * 0.16;
-      const glint = s * 0.5;
       const strokes = [{ rot: -38, at: 0, flip: 1 }, { rot: -34, at: 0.13, flip: -1 }];
       return (
         <>
-          {/* The blade catches the light just before it falls. */}
-          <motion.svg viewBox="0 0 24 24" className="absolute" style={{ ...abs(at.x + s * 0.42, at.y - s * 0.5, glint), opacity: 0 }}
-            animate={{ scale: [0.1, 1.2, 0], rotate: [0, 50, 90], opacity: [0, 1, 0] }} transition={{ duration: IMPACT_MS / 1000, delay: delay - IMPACT_MS / 1000, ease: "easeInOut" }}>
-            <path d="M12 0 L13.4 10.6 L24 12 L13.4 13.4 L12 24 L10.6 13.4 L0 12 L10.6 10.6 Z" fill="#fff" />
-          </motion.svg>
           {strokes.map((c) => (
             <motion.div key={c.rot} className="absolute"
               style={{ left: at.x - W / 2, top: at.y - H / 2, width: W, height: H, rotate: c.rot, scaleX: c.flip, opacity: 0, filter: "drop-shadow(0 0 7px #CBD5E1)" }}
@@ -394,7 +481,7 @@ function Hit({ at, st, delay }: { at: Pt; st: Style; delay: number }) {
             const r = s * (0.55 + ((k * 5) % 7) * 0.09);
             return (
               <motion.div key={k} className="absolute rounded-full" style={{ left: at.x - 6, top: at.y - 1, width: 12, height: 2, rotate: (a * 180) / Math.PI, background: k % 3 ? "#F8FAFC" : "#FDE68A", boxShadow: "0 0 6px #FDE68A", opacity: 0 }}
-                animate={{ x: [0, Math.cos(a) * r * 0.2, Math.cos(a) * r], y: [0, Math.sin(a) * r * 0.2, Math.sin(a) * r + s * 0.12], opacity: [0, 1, 0], scaleX: [1.4, 0.8, 0.3] }}
+                animate={{ x: [0, Math.cos(a) * r * 0.2, Math.cos(a) * r], y: [0, Math.sin(a) * r * 0.2, Math.sin(a) * r], opacity: [0, 1, 0], scaleX: [1.4, 0.8, 0.3] }}
                 transition={{ duration: 0.4 + (k % 3) * 0.08, delay: delay + 0.05 + (k % 2) * 0.13, times: [0, 0.12, 1], ease: "easeOut" }} />
             );
           })}
@@ -402,18 +489,21 @@ function Hit({ at, st, delay }: { at: Pt; st: Style; delay: number }) {
       );
     }
     case "splash":
+      // Ripples spread from where it lands, drops thrown out all around.
       return (
         <>
-          <motion.div className="absolute rounded-[50%] border-[3px]" style={{ ...abs(at.x, at.y + s * 0.3, s), height: s * 0.35, borderColor: st.glow, opacity: 0 }}
-            animate={{ scale: [0.3, 1.6], opacity: [0.9, 0] }} transition={t} />
-          {Array.from({ length: 12 }, (_, k) => {
-            const a = -Math.PI * (0.08 + (0.84 * k) / 11); // fan upward
-            const r = s * (0.55 + (k % 3) * 0.18);
+          {[0, 1, 2].map((k) => (
+            <motion.div key={`r${k}`} className="absolute rounded-full" style={{ ...abs(at.x, at.y, s * 0.8), border: `${5 - k}px solid ${k === 1 ? st.core : "#7CC4FF"}`, boxShadow: `0 0 14px 2px ${st.glow}, inset 0 0 14px 2px ${st.glow}`, opacity: 0 }}
+              animate={{ scale: [0.2, 1.75 - k * 0.3], opacity: [0, 1, 0.85, 0] }} transition={{ ...t, delay: delay + k * 0.11, opacity: { duration: HIT_S, delay: delay + k * 0.11, times: SHOW } }} />
+          ))}
+          {Array.from({ length: 16 }, (_, k) => {
+            const a = ((k + noise(3, k) * 0.7) / 16) * Math.PI * 2;
+            const r = s * (0.6 + noise(5, k) * 0.45);
             return (
-              <motion.div key={k} className="absolute rounded-[50%_50%_50%_50%/60%_60%_40%_40%]"
-                style={{ ...abs(at.x, at.y, 9), height: 12, background: `radial-gradient(circle at 35% 30%, ${st.core}, ${st.glow})`, opacity: 0 }}
-                animate={{ x: [0, Math.cos(a) * r, Math.cos(a) * r * 1.2], y: [0, Math.sin(a) * r, Math.sin(a) * r + s * 0.5], opacity: [1, 1, 0] }}
-                transition={{ ...t, duration: HIT_S * 1.1, ease: "easeOut" }} />
+              <motion.div key={k} className="absolute rounded-full"
+                style={{ ...abs(at.x, at.y, 8 + ((k * 3) % 4) * 2), background: `radial-gradient(circle at 35% 30%, #fff, ${st.core} 25%, ${st.glow} 75%)`, opacity: 0 }}
+                animate={{ x: [0, Math.cos(a) * r], y: [0, Math.sin(a) * r], scale: [0.6, 1.15, 0], opacity: [0, 1, 1, 0] }}
+                transition={{ ...t, duration: HIT_S * 0.95, scale: { ...t, duration: HIT_S * 0.95, times: [0, 0.35, 1] }, opacity: { ...t, duration: HIT_S * 0.95, times: SHOW } }} />
             );
           })}
         </>
@@ -424,7 +514,7 @@ function Hit({ at, st, delay }: { at: Pt; st: Style; delay: number }) {
           {flash}
           {[0, 1, 2].map((k) => (
             <motion.div key={k} className="absolute rounded-full border-[3px]" style={{ ...abs(at.x, at.y, s * 0.7), borderColor: st.glow, boxShadow: `0 0 16px ${st.glow}, inset 0 0 12px ${st.glow}`, opacity: 0 }}
-              animate={{ scale: [0.3, 1.8], opacity: [1, 0] }} transition={{ ...t, delay: delay + k * 0.12 }} />
+              animate={{ scale: [0.3, 1.8], opacity: [0, 1, 0] }} transition={{ ...t, delay: delay + k * 0.12, opacity: { ...t, delay: delay + k * 0.12, times: POP } }} />
           ))}
         </>
       );
@@ -455,30 +545,89 @@ function Hit({ at, st, delay }: { at: Pt; st: Style; delay: number }) {
           <motion.div className="absolute rounded-full" style={{ ...abs(at.x, at.y, s * 1.1), background: "radial-gradient(circle, #05010C 0%, #1A0533 38%, #4C1D95cc 58%, #7C3AED55 68%, #7C3AED00 74%)", opacity: 0 }}
             animate={{ scale: [0.15, 1.25, 1.45], opacity: [0, 0.95, 0] }} transition={{ ...t, duration: HIT_S * 1.1, times: [0, 0.45, 1] }} />
           <motion.div className="absolute rounded-full border-2" style={{ ...abs(at.x, at.y, s * 0.9), borderColor: "#A78BFA", boxShadow: "0 0 18px #7C3AED, inset 0 0 14px #7C3AED", opacity: 0 }}
-            animate={{ scale: [0.3, 1.7], opacity: [0.9, 0] }} transition={{ ...t, delay: delay + 0.1 }} />
+            animate={{ scale: [0.3, 1.7], opacity: [0, 0.9, 0] }} transition={{ ...t, delay: delay + 0.1, opacity: { ...t, delay: delay + 0.1, times: POP } }} />
           {Array.from({ length: 10 }, (_, k) => {
             const a = (k / 10) * Math.PI * 2 + 0.2;
             const r = s * (0.6 + (k % 3) * 0.12);
             return (
               <motion.div key={k} className="absolute rounded-full blur-[2px]"
                 style={{ ...abs(at.x, at.y, s * 0.18), background: "radial-gradient(circle, #2E1065, #4C1D9500 70%)", opacity: 0 }}
-                animate={{ x: [0, Math.cos(a) * r, Math.cos(a + 0.5) * r * 1.15], y: [0, Math.sin(a) * r, Math.sin(a + 0.5) * r * 1.15 - s * 0.15], scale: [0.6, 1.4, 1.8], opacity: [0, 0.9, 0] }}
+                animate={{ x: [0, Math.cos(a) * r, Math.cos(a + 0.5) * r * 1.15], y: [0, Math.sin(a) * r, Math.sin(a + 0.5) * r * 1.15], scale: [0.6, 1.4, 1.8], opacity: [0, 0.9, 0] }}
                 transition={{ ...t, duration: HIT_S * 1.2, delay: delay + 0.05 }} />
             );
           })}
         </>
       );
-    case "bolt":
+    case "plasma":
+      // The ball bursts: a hot core swells while arcs of electricity crackle out of it in every direction.
       return (
         <>
-          {flash}
-          <motion.svg className="absolute" viewBox="0 0 40 100" style={{ left: at.x - s * 0.3, top: at.y - s * 1.1, width: s * 0.6, height: s * 1.4, opacity: 0, filter: `drop-shadow(0 0 8px ${st.glow})` }}
-            animate={{ opacity: [0, 1, 0.3, 1, 0] }} transition={{ ...t, times: [0, 0.15, 0.3, 0.45, 1] }}>
-            <path d="M24 0 L8 52 H20 L12 100 L34 40 H22 Z" fill={st.core} stroke={st.glow} strokeWidth="3" strokeLinejoin="round" />
-          </motion.svg>
+          <motion.div className="absolute rounded-full" style={{ ...abs(at.x, at.y, s * 1.15), background: `radial-gradient(circle, #FFFFFF 0%, ${st.core} 22%, ${st.glow} 42%, #38BDF899 60%, #38BDF800 72%)`, opacity: 0 }}
+            animate={{ scale: [0.2, 1.15, 0.95, 1.3], opacity: [0, 0.95, 0.8, 0] }} transition={{ ...t, times: [0, 0.22, 0.55, 1] }} />
+          {[0, 1, 2].map((k) => (
+            <motion.div key={k} className="absolute" style={{ ...abs(at.x, at.y, s * 2), opacity: 0 }}
+              // Each set of arcs shows for a moment and gives way to the next, so they jump about instead of growing.
+              animate={{ opacity: [0, 1, 1, 0, 0, 0.9, 0], scale: [0.55, 0.8, 0.9, 0.95, 1, 1.08, 1.12] }}
+              transition={{ duration: 0.42, delay: delay + k * 0.075, ease: "linear", times: [0, 0.04, 0.22, 0.26, 0.6, 0.64, 1] }}>
+              <Arcs seed={k + 1} n={7} />
+            </motion.div>
+          ))}
+          <motion.div className="absolute rounded-full border-2" style={{ ...abs(at.x, at.y, s * 0.9), borderColor: "#7DD3FC", boxShadow: `0 0 14px ${st.glow}, inset 0 0 12px #38BDF8`, opacity: 0 }}
+            animate={{ scale: [0.3, 0.4, 1.9], opacity: [0, 0.9, 0] }} transition={{ ...t, duration: HIT_S * 0.75, times: [0, 0.05, 1] }} />
+          {rays(10, st.core, s * 0.95, 4)}
         </>
       );
+    case "rock": {
+      // The fist lands and rock shatters: chunks thrown out, tumbling and shrinking away, in a puff of dust.
+      const c = s * 0.27;
+      return (
+        <>
+          {Array.from({ length: 7 }, (_, k) => {
+            const a = (k / 7) * Math.PI * 2 + 0.4;
+            return (
+              <motion.div key={`d${k}`} className="absolute rounded-full blur-[3px]" style={{ ...abs(at.x, at.y, s * 0.5), background: "radial-gradient(circle, #D6B48Acc, #A9825A66 50%, #A9825A00 72%)", opacity: 0 }}
+                animate={{ x: [0, Math.cos(a) * s * 0.5], y: [0, Math.sin(a) * s * 0.45], scale: [0.4, 1.5], opacity: [0, 0.8, 0] }}
+                transition={{ ...t, duration: HIT_S * 1.1, opacity: { ...t, duration: HIT_S * 1.1, times: [0, 0.15, 1] } }} />
+            );
+          })}
+          <motion.svg viewBox="-50 -50 100 100" className="absolute" style={{ ...abs(at.x, at.y, s * 1.25), opacity: 0 }}
+            animate={{ scale: [0.5, 1, 1], opacity: [0, 1, 0] }} transition={{ ...t, times: [0, 0.1, 1] }}>
+            {CRACKS.map((d) => <path key={d} d={d} fill="none" stroke="#2A1206" strokeWidth="2.6" strokeLinejoin="miter" />)}
+          </motion.svg>
+          {Array.from({ length: 13 }, (_, k) => {
+            const a = (k / 13) * Math.PI * 2 + (k % 3) * 0.14;
+            const out = s * (0.62 + ((k * 5) % 7) * 0.07);
+            const x = Math.cos(a) * out, y = Math.sin(a) * out;
+            return (
+              <motion.svg key={k} viewBox="0 0 24 24" className="absolute" style={{ ...abs(at.x, at.y, c * (1.15 - ((k * 3) % 5) * 0.15)), opacity: 0, filter: "drop-shadow(0 2px 2px rgba(0,0,0,.45))" }}
+                animate={{ x: [x * 0.4, x, x * 1.15], y: [y * 0.4, y, y * 1.15], rotate: [k * 47, k * 47 + (k % 2 ? 260 : -260)], scale: [0.7, 1.05, 0], opacity: [0, 1, 1, 0] }}
+                transition={{ duration: HIT_S * 1.1, delay, times: [0, 0.5, 1], ease: ["easeOut", "easeIn"], rotate: { duration: HIT_S * 1.1, delay, ease: "linear" }, opacity: { duration: HIT_S * 1.1, delay, times: [0, 0.03, 0.7, 1] } }}>
+                <Rock k={k} />
+              </motion.svg>
+            );
+          })}
+        </>
+      );
+    }
     case "star":
-      return <>{flash}{rays(8, st.core, s * 0.6, 5)}</>;
+      // A plain hit: an impact star pops up and is gone, with short dashes flying off it.
+      return (
+        <>
+          <motion.svg viewBox="-50 -50 100 100" className="absolute" style={{ ...abs(at.x, at.y, s * 1.2), opacity: 0, filter: "drop-shadow(0 2px 4px rgba(0,0,0,.4))" }}
+            animate={{ scale: [0.25, 1.1, 1, 1.15], rotate: [-14, 4, 0, 0], opacity: [0, 1, 1, 0] }} transition={{ duration: 0.42, delay, times: [0, 0.25, 0.6, 1], ease: "easeOut", opacity: { duration: 0.42, delay, times: [0, 0.05, 0.6, 1] } }}>
+            <path d={BURST} fill={st.glow} strokeLinejoin="round" />
+            <path d={BURST} fill={st.core} transform="rotate(9) scale(.68)" />
+            <path d={BURST} fill="#FFFBEB" transform="rotate(-6) scale(.36)" />
+          </motion.svg>
+          {Array.from({ length: 9 }, (_, k) => {
+            const a = (k / 9) * Math.PI * 2 + 0.25, near = s * 0.45, far = s * (0.8 + (k % 3) * 0.1);
+            return (
+              <motion.div key={k} className="absolute rounded-full" style={{ left: at.x - 7, top: at.y - 2, width: 14, height: 4, rotate: (a * 180) / Math.PI, background: k % 2 ? st.core : st.glow, opacity: 0 }}
+                animate={{ x: [Math.cos(a) * near, Math.cos(a) * far], y: [Math.sin(a) * near, Math.sin(a) * far], scaleX: [1.3, 0.3], opacity: [0, 1, 1, 0] }}
+                transition={{ duration: 0.45, delay: delay + 0.03, ease: "easeOut", opacity: { duration: 0.45, delay: delay + 0.03, times: SHOW } }} />
+            );
+          })}
+        </>
+      );
   }
 }
