@@ -5,7 +5,9 @@
  *
  *   cd party && npx wrangler dev --port 8799     # in one terminal
  *   npm run e2e:room -- http://localhost:8799    # in another
+ *   npm run e2e:room -- http://localhost:8799 dragapult lucario    # with two tournament decks (ids in src/data/meta-decks.ts)
  */
+import { META_DECKS, metaList } from "@/data/meta-decks";
 import type { Action, PlayerId } from "@/engine";
 import type { ServerMsg } from "@/server/protocol";
 
@@ -55,6 +57,10 @@ function assert(c: unknown, msg: string): asserts c {
   if (!c) throw new Error("FAIL: " + msg);
 }
 
+function assertDeck(id: string): never {
+  throw new Error(`no tournament deck "${id}"`);
+}
+
 async function main() {
   console.log("room", url);
   const a = new Client("A"), b = new Client("B");
@@ -63,8 +69,9 @@ async function main() {
   b.send({ t: "hello", name: "Budi" }); await b.waitFor((m) => m.t === "welcome");
   a.send("ping"); await a.waitFor((m) => m.t === "error" && m.reason === "pong");
 
-  a.send({ t: "pickDeck", deck: "gardevoir" });
-  b.send({ t: "pickDeck", deck: "dragonite" });
+  const metas = process.argv.slice(3).map((id) => META_DECKS.find((d) => d.id === id) ?? assertDeck(id));
+  a.send(metas[0] ? { t: "pickDeck", deck: "custom", list: metaList(metas[0]) } : { t: "pickDeck", deck: "gardevoir" });
+  b.send(metas[1] ? { t: "pickDeck", deck: "custom", list: metaList(metas[1]) } : { t: "pickDeck", deck: "dragonite" });
   a.send({ t: "ready", ready: true });
   b.send({ t: "ready", ready: true });
   await a.waitFor((m) => m.t === "game");

@@ -507,3 +507,14 @@ Pack: **2.061 kartu dari 2.101** cetakan Indonesia (98%). Tes: `primitives-c6.te
 | Sulit (400 simulasi) lawan Sedang (62 partai) | 60% ± 11 |
 
 Dua baris terakhir diukur sebelum nilai Energi terpasang ditambahkan. Dicoba dan dibuang: mensimulasikan giliran balasan lawan (37–50%), dan babak final di dunia tebakan yang sama (36% ± 7).
+
+### 13.21 Deck turnamen siap pakai (2026-12-25) ✅
+
+12 daftar dari `cards/meta/limitless-2026-12.txt` bisa dipilih langsung di room dan latihan (juga untuk komputer), atau disalin di pembuat deck.
+
+- `npm run meta -- --write` membuat `src/data/generated/meta-decks.json` (kunci, jumlah, nama, gambar), jadi pilihan deck tampil tanpa memuat pack. Nama, gaya, dan penjelasannya di `src/data/meta-decks.ts`. Tes gagal kalau ada deck yang tidak legal lagi atau datanya ketinggalan dari pack.
+- Room menerimanya sebagai deck `custom`: protokol dan server tidak berubah.
+- Room hanya mengirim balik nama deck, jadi `DeckSelect` mengingat ketukan terakhir untuk membedakan deck turnamen dari salinan bernama sama.
+- Penjelasan deck yang dipilih kini menempel di atas tombol "Kunci deck".
+
+**Komputer dengan deck ini** (`scripts/bot-decks.ts`, Sedang, 273 partai): tidak ada yang macet, error, atau langkah yang ditolak. Menang terbanyak: Hydrapple 27/37, Crustle 24/35, Kotak Dasar 26/38. Paling lemah: Festival Seaking 4/37, Zoroark N 7/37, Alakazam 10/35. Aturannya benar (serangan ganda Festival jalan); bot menyerang di ±1/3 gilirannya karena salah menaruh Energi dan jarang mencarinya. Dengan 250 simulasi per langkah, Festival dan Zoroark menang 10/20 (lawan tetap Sedang; sampel kecil).

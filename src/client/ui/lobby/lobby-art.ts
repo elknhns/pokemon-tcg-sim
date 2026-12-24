@@ -1,6 +1,7 @@
 "use client";
 /** What the deck pick shows and needs loaded early: deck thumbnails, coins, the card pack's index. */
 import { useEffect, useState } from "react";
+import type { MetaDeck } from "@/data/meta-decks";
 import { DECK_IDS } from "@/engine";
 import { coverOf } from "@/engine/deck";
 import { packIndex, type CardPack, type PackCard } from "@/engine/platform/cardpack";
@@ -28,6 +29,9 @@ export function coverArt(d: SavedDeck, index: Map<string, PackCard>): string | u
   const art = key ? index.get(key)?.art : undefined;
   return art && (art.small || art.image);
 }
+
+/** A tournament deck's cover art (its list carries every card's, so no card pack is needed). */
+export const metaCover = (d: MetaDeck) => d.cards.find((c) => c.key === d.cover)!.small;
 
 /** The pack index, once loaded; only fetched while `want`. */
 export function usePackIndex(want: boolean): Map<string, PackCard> | null {

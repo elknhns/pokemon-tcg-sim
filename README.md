@@ -279,7 +279,9 @@ npm run sim -- 200          # 200 random games per matchup, invariant checks
 npm run coverage:cards      # every card has an effect script (or is vanilla)
 npm run reports             # problems players ran into; "-- show <n>", "-- replay <n>"
 npx tsx scripts/arena.ts '{"tries":300}' '{"tries":30}'   # two bot settings against each other
-npm run e2e:room            # two simulated clients play a room (needs party:dev)
+npm run e2e:room            # two simulated clients play a room (needs party:dev); add two tournament deck ids to play those
+npx tsx scripts/bot-decks.ts 55 medium   # the computer plays every tournament deck: wins, attacks, stuck games
+npm run meta -- --write     # rebuild the ready-made tournament decks from cards/meta (after a card pack change)
 ```
 
 To try a slow network, put `scripts/slow-proxy.ts` between a tab and the room server. In dev builds `?party=` points one tab at it, so the other tab stays fast:
