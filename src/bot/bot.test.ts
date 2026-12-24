@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { applyAction, createGame, DECK_IDS, legalActions, viewFor, type GameState, type PlayerId } from "@/engine";
 import { attack, board } from "@/engine/effects/testkit";
 import { invariants, mulberry, playRandomGame } from "@/engine/simulate";
-import { actorOf, Bot, imagine } from "./bot";
+import { actorOf, Bot, imagine, LEVELS } from "./bot";
 
 /** One game against a player who develops and attacks at random; returns whether the bot won. */
 function play(seed: number, me: PlayerId, tries: number): boolean {
@@ -37,6 +37,11 @@ describe("the computer opponent", () => {
     const a = new Bot(s.current, 1, { tries: 60 }).choose(s);
     expect(a.type).toBe("attack");
     expect(attack(s, 0).phase === "finished" || attack(s, 0).pending[0].kind === "takePrize").toBe(true);
+  });
+
+  it("attaches an Energy it has in hand before it attacks", () => {
+    const s = board({ active: { key: "charmander", energy: "R" }, bench: ["mega-charizard-x-ex"], hand: ["fire-energy"] }, { active: { key: "ralts" }, bench: ["ralts"] });
+    for (const seed of [1, 2, 3]) expect(new Bot(s.current, seed, LEVELS.medium).choose(s).type).toBe("attachEnergy");
   });
 
   it("thinks with cards it can't see dealt again, and nothing it can see changed", () => {

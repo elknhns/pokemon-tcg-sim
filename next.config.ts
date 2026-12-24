@@ -5,6 +5,8 @@ const partyHost = process.env.NEXT_PUBLIC_PARTY_HOST ?? "localhost:8799";
 const partyOrigin = `${/^(localhost|127\.0\.0\.1)(:|$)/.test(partyHost) ? "http" : "https"}://${partyHost}`;
 
 const nextConfig: NextConfig = {
+  // Problem reports say which build they came from.
+  env: { NEXT_PUBLIC_BUILD: (process.env.VERCEL_GIT_COMMIT_SHA ?? "dev").slice(0, 8) },
   // Crossfades between routes (PageFade, Loading).
   experimental: { viewTransition: true },
   // Card and coin art rarely changes: keep it a day instead of asking again on every use.

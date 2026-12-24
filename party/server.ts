@@ -8,8 +8,10 @@
 import { routePartykitRequest, Server, type Connection, type WSMessage } from "partyserver";
 import { handleAccount, redeemTicket } from "@/server/accounts";
 import { packReplay, type ReplayStep } from "@/server/replay";
+import { describeError, fileReport, handleReport, withoutNames, type Fault } from "@/server/reports";
 import { D1AccountStore } from "./accounts-d1";
-import { finishedMatch, handleMessage, linkAccount, newRoom, nextAlarm, onAlarm, seatDisconnected, setWatchers, type Member, type Outgoing, type RoomState } from "@/server/room";
+import { D1ReportStore } from "./reports-d1";
+import { finishedMatch, handleMessage, type HandleResult, linkAccount, newRoom, nextAlarm, onAlarm, seatDisconnected, setWatchers, type Member, type Outgoing, type RoomState } from "@/server/room";
 
 interface Env {
   // Binding name decides the URL: "Room" → /parties/room/<code>.
@@ -18,6 +20,8 @@ interface Env {
   ALLOWED_ORIGINS?: string;
   /** Accounts and saved decks (A1). */
   DB: D1Database;
+  /** Which deploy this is, for problem reports. */
+  VERSION?: WorkerVersionMetadata;
 }
 /** The seat this socket holds, "watch" for a spectator, null before hello. */
 type ConnState = { seat: Member | null };
@@ -52,17 +56,39 @@ export class GameRoom extends Server<Env> {
     this.room ??= newRoom(this.name, Date.now());
     const msg = raw as { t?: unknown; ticket?: unknown } | null;
     if (msg?.t === "account") return this.onAccount(conn, msg.ticket);
-    const res = handleMessage(this.room, conn.state?.seat ?? null, raw, {
-      now: Date.now(),
-      newToken: () => [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join(""),
-      newSeed: () => crypto.getRandomValues(new Uint32Array(1))[0],
-    });
+    const before = this.room.game;
+    let res: HandleResult;
+    try {
+      res = handleMessage(this.room, conn.state?.seat ?? null, raw, {
+        now: Date.now(),
+        newToken: () => [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join(""),
+        newSeed: () => crypto.getRandomValues(new Uint32Array(1))[0],
+      });
+    } catch (e) {
+      // It may have stopped halfway: go back to the room as last saved.
+      const { action, seq } = (raw ?? {}) as { action?: Fault["action"]; seq?: number };
+      const seat = conn.state?.seat;
+      this.report({ kind: "crash", ...describeError(e), ...(before ? { state: before } : {}), ...(seat === 0 || seat === 1 ? { player: seat } : {}), ...(action ? { action } : {}) });
+      this.room = (await this.ctx.storage.get<RoomState>(KEY)) ?? null;
+      return conn.send(JSON.stringify({ t: "error", reason: "Langkah ini gagal diproses. Coba langkah lain.", ...(typeof seq === "number" ? { seq } : {}) }));
+    }
+    if (res.fault) this.report(res.fault);
     if (res.seat !== undefined) conn.setState({ seat: res.seat });
     if (res.step) await this.addStep(res.step);
     if (res.dirty) await this.save();
     this.deliver(res.out, conn);
     if (res.seat === "watch") this.countWatchers();
     if (res.step) await this.keepMatch();
+  }
+
+  /** File a problem without keeping the room waiting for it. */
+  private report(f: Fault) {
+    console.error("fault", f.kind, f.message);
+    const pinned = this.room?.pinned;
+    this.ctx.waitUntil(fileReport(
+      new D1ReportStore(this.env.DB), { ...f, ...(f.state ? { state: withoutNames(f.state) } : {}), ...(pinned ? { pinned } : {}) },
+      `room ${this.env.VERSION?.id.slice(0, 8) || "dev"}`, Date.now(),
+    ).catch((e) => console.error("report not kept", e)));
   }
 
   /** "account": the ticket says whose history this seat's games go into. A bad one changes nothing. */
@@ -161,7 +187,11 @@ export default {
     const origin = req.headers.get("Origin");
     if (allowed.length && origin && !allowed.includes(origin)) return new Response("Forbidden", { status: 403 });
     // Accounts: the page reaches these through its own origin (a Next.js rewrite), so the session cookie is first-party.
-    if (new URL(req.url).pathname.startsWith("/api/")) {
+    const { pathname } = new URL(req.url);
+    if (pathname === "/api/report") {
+      return handleReport(req, new D1ReportStore(env.DB), Date.now()).catch(() => new Response(null, { status: 204 }));
+    }
+    if (pathname.startsWith("/api/")) {
       return (await handleAccount(req, { store: new D1AccountStore(env.DB), now: Date.now() }))!;
     }
     return (await routePartykitRequest(req, env as unknown as Record<string, unknown>)) ?? new Response("Not found", { status: 404 });

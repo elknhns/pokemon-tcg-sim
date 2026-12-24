@@ -9,6 +9,7 @@
  * from state.rng, so server and tests replay identically.
  */
 
+import { cloneState } from "./clone";
 import { askPromotions, attack, betweenTurns, continueAttacking, promote, takePrize } from "./combat";
 import { assert, createGame, endGame, RuleError, type Ctx } from "./core";
 import { chooseFirst, dealOpeningHands, keepHand, mulliganDraw, placeSetup, startGame } from "./setup";
@@ -23,7 +24,7 @@ export { viewFor, boardsUp, eventsFor, type PlayerView, type Viewer } from "./vi
 export * from "./types";
 
 export function applyAction(state: GameState, player: PlayerId, action: Action): ApplyResult {
-  const s = structuredClone(state);
+  const s = cloneState(state);
   const ctx: Ctx = { s, ev: [] };
   try {
     dispatch(ctx, player, action);
