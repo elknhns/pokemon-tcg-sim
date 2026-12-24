@@ -70,13 +70,15 @@ export function dealAttackDamage(
   ctx: Ctx, p: PlayerId, attacker: InPlay, target: InPlay, base: number, ignoreDefenderEffects: boolean, wr: WrOptions = {},
 ): void {
   const s = ctx.s;
-  if (base <= 0) return;
+  // Nothing got through: said out loud, so the attack still plays and shows its 0.
+  const nothing = (parts?: DamagePart[]) => { ctx.ev.push({ t: "damage", target: target.id, amount: 0, weak: false, resisted: false, ...(parts && parts.length > 1 ? { parts } : {}) }); };
+  if (base <= 0) return nothing();
   const { amount: dealt, weak, resisted, parts, spentTool } = attackAmount(s, p, attacker, target, base, ignoreDefenderEffects, wr);
   // A Tool that reduced the damage and says "discard this card" goes once it did (Berries).
   if (spentTool) discardTool(ctx, target, spentTool);
-  if (dealt <= 0) return;
+  if (dealt <= 0) return nothing(parts);
   // "If any damage is done to this Pokémon by attacks, flip a coin. If heads, prevent that damage."
-  if (!ignoreDefenderEffects && hasMod(s, target, "flipPrevent") && coin(ctx, other(p))) return;
+  if (!ignoreDefenderEffects && hasMod(s, target, "flipPrevent") && coin(ctx, other(p))) return nothing();
   let amount = dealt;
   // "Has full HP and would be Knocked Out … it is not Knocked Out, and its remaining HP becomes 10."
   const hp = maxHp(s, target);
@@ -197,6 +199,8 @@ export interface AttackPreview {
   base: number;
   /** Part of it depends on a choice or coin flips: at least this much. */
   more: boolean;
+  /** The defender flips a coin against it ("if heads, prevent that damage"): what's left of the damage on heads. */
+  flip?: number;
 }
 
 /**
@@ -232,7 +236,14 @@ export function previewSteps(s: GameState, p: PlayerId, mon: InPlay, steps: Step
   // Energy attached to this Pokémon first (Gorebyss) can only add to it.
   const more = base.more || before.some((x) => x.op === "attach" && x.to === "this");
   const { amount } = attackAmount(s, p, mon, target, base.n, !!step.ignoreDefenderEffects, { ...step, attack });
-  return { damage: base.n > 0 ? amount : 0, base: base.n, more };
+  if (base.n <= 0 || amount <= 0) return { damage: 0, base: base.n, more };
+  // What the defender does once the damage is known, as in dealAttackDamage.
+  const hp = maxHp(s, target);
+  const keep = target.damage < hp && target.damage + amount >= hp ? survivor(s, target) : null;
+  const kept = hp - 10 - target.damage;
+  const damage = keep && !keep.flip ? kept : amount;
+  const flip = !step.ignoreDefenderEffects && hasMod(s, target, "flipPrevent") ? 0 : keep?.flip ? kept : undefined;
+  return { damage, base: base.n, more, ...(flip !== undefined ? { flip } : {}) };
 }
 
 /** Is `step` an "If …, this attack does nothing" that already holds? One that hangs on a choice still to come doesn't count. */

@@ -8,7 +8,7 @@
  * A spectator (both seats taken) waits through the lobby and coin flip, then watches the board.
  */
 import { useEffect, useState, type ReactNode } from "react";
-import type { RoomSnapshot } from "@/client/net/room-client";
+import type { RoomClient, RoomSnapshot } from "@/client/net/room-client";
 import { useGameRoom } from "@/client/net/use-game-room";
 import { GameScreen } from "./game/GameScreen";
 import { CoinFlip } from "./lobby/CoinFlip";
@@ -24,7 +24,11 @@ import { sfxLater } from "@/client/audio/sfx";
 const THUMBS_WAIT_MS = 1500;
 
 export function RoomScreen({ code }: { code: string }) {
-  const { snap, client } = useGameRoom(code);
+  return <RoomScreens code={code} {...useGameRoom(code)} />;
+}
+
+/** A room's screens, wherever it runs: on the server, or in this browser against the computer. */
+export function RoomScreens({ code, snap, client, onSettled }: { code: string; snap: RoomSnapshot; client: RoomClient; onSettled?: (version: number) => void }) {
   const r = snap.room;
   useEffect(() => warmLobby(), []);
   const thumbs = useReady(loadDeckThumbs, THUMBS_WAIT_MS);
@@ -33,7 +37,7 @@ export function RoomScreen({ code }: { code: string }) {
     const game = r && r.phase !== "lobby" ? snap.game : null;
     const tossed = game && game.view.phase !== "chooseFirst";
     if (!r) return ["loading", <RoomLoading key="l" code={code} text={snap.status === "closed" ? "Koneksi terputus, menyambung ulang…" : "Menghubungkan ke room…"} />];
-    if (tossed) return ["game", <GameScreen key="g" snap={snap} client={client} code={code} />];
+    if (tossed) return ["game", <GameScreen key="g" snap={snap} client={client} code={code} onSettled={onSettled} />];
     if (snap.spectator) {
       const names = r.seats.map((s, i) => s?.name ?? `Pemain ${i + 1}`).join(" vs ");
       return ["notice", <Notice key="n" code={code} text={`Room ini sudah penuh, kamu menonton ${names}. Papan muncul begitu game dimulai.`} />];

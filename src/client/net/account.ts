@@ -4,6 +4,7 @@
  * never sees the token: it only asks /api/auth/me who it is.
  */
 import { setDeckSync } from "@/client/ui/builder/saved-decks";
+import type { MatchEntry, ReplayData } from "@/server/replay";
 import { savedName, saveName } from "./room-client";
 
 export interface AccountState {
@@ -63,6 +64,24 @@ export async function signIn(mode: "login" | "register", username: string, passw
     return "Tidak bisa terhubung ke server.";
   }
 }
+
+/** A one-time ticket that tells a room who is playing (match history); null when nobody is signed in. */
+export async function roomTicket(): Promise<string | null> {
+  if (state.status === "unknown") await refreshAccount();
+  if (state.status !== "user") return null;
+  const res = await fetch("/api/ticket", { method: "POST" });
+  return res.ok ? ((await res.json()) as { ticket: string }).ticket : null;
+}
+
+async function load<T>(path: string): Promise<T> {
+  const res = await fetch(path);
+  const data = await res.json().catch(() => null);
+  if (!res.ok || !data) throw new Error(data?.error ?? "Server tidak menjawab.");
+  return data as T;
+}
+/** Your latest games, newest first. */
+export const loadMatches = async () => (await load<{ matches: MatchEntry[] }>("/api/matches")).matches;
+export const loadReplay = (id: string) => load<ReplayData>(`/api/matches/${id}`);
 
 export async function signOut() {
   try {

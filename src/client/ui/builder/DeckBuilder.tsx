@@ -11,7 +11,7 @@ import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import type { CardData, DeckData, EnergyType } from "@/data/card-data";
 import decksJson from "@/data/generated/decks.json";
 import { COPY_LIMIT, DECK_SIZE, DECK_NAME_MAX, copiesLeft, coverOf, lookFor, type CoinId } from "@/engine/deck";
-import { checkDeck, packIndex, type CardPack, type PackCard } from "@/engine/platform/cardpack";
+import { checkDeck, evenHalves, packIndex, type CardPack, type PackCard } from "@/engine/platform/cardpack";
 import { nameOf, RulesText, textOf } from "../card-text";
 import { energyIcon, TYPE_COLOR, TYPE_ID } from "../game/model";
 import { CATEGORY_LABEL, deckStats, deckToText, sortedEntries, textToDeck } from "./deck-text";
@@ -92,7 +92,7 @@ function Builder({ pack, back }: { pack: CardPack; back: string }) {
   const leave = () => !dirty || confirm("Perubahan deck ini belum disimpan. Buang?");
   const open = (d: SavedDeck | null) => {
     if (!leave()) return;
-    setEditing(d ? { id: d.id, name: d.name, qty: Object.fromEntries(d.cards.map((c) => [c.key, c.qty])), cover: d.cover, coin: d.coin } : { name: "Deck baru", qty: {} });
+    setEditing(d ? { id: d.id, name: d.name, qty: Object.fromEntries(evenHalves(d.cards, index).map((c) => [c.key, c.qty])), cover: d.cover, coin: d.coin } : { name: "Deck baru", qty: {} });
     setDirty(false);
   };
   /** A new, unsaved deck with these cards (official start, duplicate, import). */

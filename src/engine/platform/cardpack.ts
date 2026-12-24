@@ -73,6 +73,8 @@ export function buildPack(
     printingArt: (id: string) => PackCard["art"];
     printed?: Map<string, IdCard>;
     printedArt?: (c: IdCard) => PackCard["art"];
+    /** One half of a two-card Stadium's picture. */
+    halfArt?: (c: IdCard, half: "left" | "right") => PackCard["art"];
   },
 ): CardPack {
   const cards: PackCard[] = [];
@@ -92,6 +94,20 @@ export function buildPack(
     const data = JSON.parse(JSON.stringify(raw).replace(/<\/?em>/g, "")) as CardData; // the source's markup for italics
     if (seen.has(data.key)) continue;
     seen.add(data.key);
+    const halves = id && halvesOf(id);
+    if (halves && data.category === "Trainer") {
+      // One entry on the official site, two different cards: each half with its own number and picture.
+      const ids = [...(printings.get(sameCardKey(r.data)) ?? [r.id])].sort();
+      halves.forEach((printing, i) => {
+        const half = i ? "right" : "left";
+        const art = opts.halfArt?.(id!, half);
+        cards.push({
+          data: { ...data, key: i ? `${data.key}-r` : data.key, half, effectId: `${pairRule(data.nameId)}\n${data.effectId ?? ""}`.trim() },
+          status: status as PackStatus, printing, ...(r.script ? { script: r.script } : {}), ids: [ids[i] ?? ids[0]], ...(art ? { art } : {}),
+        });
+      });
+      continue;
+    }
     const art = (r.builtin && opts.builtinArt(r.builtin)) || (id && opts.printedArt?.(id)) || (!opts.printed ? opts.printingArt(r.id) : undefined);
     cards.push({
       data, status: status as PackStatus, printing: id ? printingOf(id) : r.id,
@@ -102,6 +118,28 @@ export function buildPack(
     });
   }
   return { version: hash6(JSON.stringify(cards)), marks: opts.marks, cards };
+}
+
+/** A two-card Stadium's printings, left half first ("MA7 172/174,173/174" → 172 and 173); null for any other card. */
+export function halvesOf(c: IdCard): [string, string] | null {
+  const nos = c.collector.split(",").map((x) => x.trim()).filter(Boolean);
+  return c.kind === "Stadium" && nos.length === 2 ? [`${c.product} ${nos[0]}`, `${c.product} ${nos[1]}`] : null;
+}
+/** Printed in small type on both halves (the site's text leaves it out). */
+const pairRule = (name: string) => `Kartu ini tidak dapat dimasukkan sendiri, pemain memasukkan kombinasi dari 2 jenis ${name} dari Kartu Pegangan sendiri sebagai 1 lembar Stadium ke Arena.`;
+
+/**
+ * Lists with only one half of a two-card Stadium (saved before the halves were separate cards, or imported
+ * by name) get half their copies as the other one: a half alone can never be played.
+ */
+export function evenHalves(list: { key: string; qty: number }[], index: Map<string, PackCard>): { key: string; qty: number }[] {
+  const half = (key: string) => { const d = index.get(key)?.data; return d?.category === "Trainer" && d.half ? d : null; };
+  return list.flatMap((e) => {
+    const d = half(e.key);
+    if (!d || e.qty < 2 || list.some((x) => x.key !== e.key && x.qty > 0 && half(x.key)?.nameEn === d.nameEn)) return [e];
+    const twin = d.half === "left" ? `${d.key}-r` : d.key.replace(/-r$/, "");
+    return index.has(twin) ? [{ ...e, qty: Math.ceil(e.qty / 2) }, { key: twin, qty: Math.floor(e.qty / 2) }] : [e];
+  });
 }
 
 export const packIndex = (pack: CardPack) => {
@@ -147,7 +185,7 @@ const pinnedKey = (c: PackCard) => (c.script ? `${c.data.key}@${hash6(JSON.strin
 /** A legal list (checkDeck first) → the game's deck spec and the definitions to pin. */
 export function pinDeck(pack: CardPack, list: DeckList, index = packIndex(pack)): { spec: DeckSpec; defs: PinnedDefs } {
   const defs: PinnedDefs = { version: pack.version, cards: [], scripts: {}, art: {} };
-  const cards = list.cards.map((e) => {
+  const cards = evenHalves(list.cards, index).map((e) => {
     const c = index.get(e.key)!;
     const key = pinnedKey(c);
     if (!c.builtin && !defs.cards.some((x) => x.key === key)) {
@@ -221,5 +259,5 @@ export function randomDeck(pack: CardPack, rnd: () => number): DeckList {
   const fill = energy.filter((c) => c.data.category === "Energy" && c.data.provides && types.has(c.data.provides));
   const pool = fill.length ? fill : energy;
   while (total < 60) add(pick(pool), 60 - total);
-  return { name: "Acak", cards: [...qty].map(([key, n]) => ({ key, qty: n })) };
+  return { name: "Acak", cards: evenHalves([...qty].map(([key, n]) => ({ key, qty: n })), packIndex(pack)) };
 }

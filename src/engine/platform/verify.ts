@@ -19,6 +19,7 @@ import type { CardData, EnergyType } from "@/data/card-data";
 import { allCards, registerCards } from "../catalog";
 import { cardsOf, inPlay } from "../core";
 import { SCRIPTS } from "../effects/cards";
+import { stadiumCards } from "../effects/query";
 import { describeScript, validateScript } from "../effects/registry";
 import type { CardScript } from "../effects/types";
 import { applyAction, legalActions, type Action, type GameEvent, type GameState, type PlayerId } from "../index";
@@ -154,7 +155,7 @@ function smokeBoard(c: CardData): GameState {
 function holdings(s: GameState, p: PlayerId): number {
   const pl = s.players[p];
   const field = inPlay(pl).flatMap(cardsOf);
-  const stadium = s.stadium && s.cards[s.stadium].owner === p ? 1 : 0;
+  const stadium = stadiumCards(s).filter((u) => s.cards[u].owner === p).length;
   return pl.deck.length + pl.hand.length + pl.discard.length + pl.prizes.length + field.length + stadium;
 }
 

@@ -1,6 +1,8 @@
 /** The account store on Cloudflare D1 (schema: party/migrations). */
 import { cleanDeckList } from "@/engine/deck";
+import type { PlayerId } from "@/engine";
 import type { AccountStore, DeckRecord, User } from "@/server/accounts";
+import type { MatchEntry, MatchSummary } from "@/server/replay";
 
 type UserRow = { id: string; username: string; username_key: string; password_hash: string; created_at: number };
 type DeckRow = { id: string; name: string; cards: string; cover: string | null; coin: string | null; updated_at: number; deleted: number };
@@ -64,6 +66,46 @@ export class D1AccountStore implements AccountStore {
 
   async clearLoginFailures(key: string) {
     await this.db.prepare("DELETE FROM login_failures WHERE key = ?").bind(key).run();
+  }
+
+  async createTicket(tokenHash: string, userId: string, expiresAt: number) {
+    await this.db.batch([
+      this.db.prepare("DELETE FROM play_tickets WHERE expires_at <= ?").bind(Date.now()),
+      this.db.prepare("INSERT INTO play_tickets (token_hash, user_id, expires_at) VALUES (?, ?, ?)").bind(tokenHash, userId, expiresAt),
+    ]);
+  }
+
+  async takeTicket(tokenHash: string, now: number) {
+    const r = await this.db.prepare("DELETE FROM play_tickets WHERE token_hash = ? RETURNING user_id, expires_at")
+      .bind(tokenHash).first<{ user_id: string; expires_at: number }>();
+    return r && r.expires_at > now ? r.user_id : null;
+  }
+
+  async saveMatch(summary: MatchSummary, users: { seat: PlayerId; userId: string }[], replay: ArrayBuffer | null) {
+    const { id, finishedAt } = summary;
+    await this.db.batch([
+      this.db.prepare("INSERT INTO matches (id, finished_at, summary, replay) VALUES (?, ?, ?, ?) ON CONFLICT (id) DO NOTHING")
+        .bind(id, finishedAt, JSON.stringify(summary), replay),
+      ...users.map((u) => this.db.prepare("INSERT INTO match_players (match_id, seat, user_id, finished_at) VALUES (?, ?, ?, ?) ON CONFLICT (match_id, seat) DO NOTHING")
+        .bind(id, u.seat, u.userId, finishedAt)),
+    ]);
+  }
+
+  async matches(userId: string, limit: number): Promise<MatchEntry[]> {
+    // Both seats yours (two tabs): one entry, as the first seat.
+    const { results } = await this.db.prepare(
+      `SELECT m.summary, MIN(p.seat) AS seat, m.replay IS NOT NULL AS has_replay FROM match_players p JOIN matches m ON m.id = p.match_id
+       WHERE p.user_id = ? GROUP BY m.id ORDER BY m.finished_at DESC LIMIT ?`,
+    ).bind(userId, limit).all<{ summary: string; seat: PlayerId; has_replay: number }>();
+    return results.map((r) => ({ ...(JSON.parse(r.summary) as MatchSummary), seat: r.seat, replay: !!r.has_replay }));
+  }
+
+  async replay(matchId: string, userId: string): Promise<ArrayBuffer | null> {
+    const r = await this.db.prepare(
+      "SELECT replay FROM matches WHERE id = ? AND EXISTS (SELECT 1 FROM match_players WHERE match_id = matches.id AND user_id = ?)",
+    ).bind(matchId, userId).first<{ replay: number[] | ArrayBuffer | null }>();
+    // D1 hands a BLOB back as an array of bytes.
+    return r?.replay ? new Uint8Array(r.replay).buffer : null;
   }
 
   async mergeDecks(userId: string, decks: DeckRecord[]) {

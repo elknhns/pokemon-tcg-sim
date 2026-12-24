@@ -54,7 +54,7 @@ function locate(v: PlayerView, played: string | null): Map<string, Loc> {
     }
   });
   if (played && out.has(played)) out.set(played, { z: "played" });
-  if (v.stadium) out.set(v.stadium, { z: "stadium" });
+  for (const u of [v.stadium, v.stadiumHalf]) if (u) out.set(u, { z: "stadium" });
   return out;
 }
 

@@ -3,6 +3,7 @@
  * Sign in / sign up (A1): a button in the header that opens a small dialog.
  * Signed in, your decks sync with the account on every device.
  */
+import Link from "next/link";
 import { useState, useSyncExternalStore, type FormEvent } from "react";
 import { account, signIn, signOut } from "@/client/net/account";
 
@@ -48,6 +49,7 @@ function AccountDialog({ username, onClose }: { username: string | null; onClose
           <>
             <p className="text-lg font-bold">Halo, {username}</p>
             <p className="text-sm text-[#A7B0C6]">Deck-mu tersimpan di akun ini dan ikut ke perangkat lain saat kamu masuk.</p>
+            <Link href="/riwayat" className="flex h-11 items-center justify-center rounded-2xl bg-[#F5C443] font-bold text-slate-950">Riwayat pertandingan</Link>
             <button type="button" onClick={async () => { await signOut(); onClose(); }}
               className="h-11 rounded-2xl border border-[#2A3350] font-semibold text-[#A7B0C6]">Keluar</button>
           </>

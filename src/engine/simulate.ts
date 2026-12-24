@@ -6,7 +6,7 @@
 
 import { isBasicPokemon } from "./catalog";
 import { cardOf, cardsOf, inPlay } from "./core";
-import { benchLimit } from "./effects/query";
+import { benchLimit, stadiumCards } from "./effects/query";
 import type { DeckSpec } from "./deck";
 import { applyAction, createGame, legalActions } from "./index";
 import type { Action, GameState, PlayerId } from "./types";
@@ -36,7 +36,7 @@ export function invariants(s: GameState): string[] {
   for (const p of [0, 1] as PlayerId[]) {
     const pl = s.players[p];
     const field = inPlay(pl).flatMap(cardsOf);
-    const stadium = s.stadium && s.cards[s.stadium].owner === p ? [s.stadium] : [];
+    const stadium = stadiumCards(s).filter((u) => s.cards[u].owner === p);
     const all = [...pl.deck, ...pl.hand, ...pl.discard, ...pl.prizes, ...field, ...stadium];
     if (all.length !== 60) v.push(`p${p} owns ${all.length} cards (want 60)`);
     if (new Set(all).size !== all.length) v.push(`p${p} has a duplicated card`);

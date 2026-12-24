@@ -6,9 +6,10 @@
  * that isn't reloaded in onStart, ping/pong answered without waking the DO.
  */
 import { routePartykitRequest, Server, type Connection, type WSMessage } from "partyserver";
-import { handleAccount } from "@/server/accounts";
+import { handleAccount, redeemTicket } from "@/server/accounts";
+import { packReplay, type ReplayStep } from "@/server/replay";
 import { D1AccountStore } from "./accounts-d1";
-import { handleMessage, newRoom, nextAlarm, onAlarm, seatDisconnected, setWatchers, type Member, type Outgoing, type RoomState } from "@/server/room";
+import { finishedMatch, handleMessage, linkAccount, newRoom, nextAlarm, onAlarm, seatDisconnected, setWatchers, type Member, type Outgoing, type RoomState } from "@/server/room";
 
 interface Env {
   // Binding name decides the URL: "Room" → /parties/room/<code>.
@@ -21,6 +22,10 @@ interface Env {
 /** The seat this socket holds, "watch" for a spectator, null before hello. */
 type ConnState = { seat: Member | null };
 const KEY = "room";
+/** The running game's replay, one key per step: the room itself is stored whole after every action, so it stays small. */
+const STEP = "step:";
+/** D1 holds at most 2 MB per row; a game's replay is usually under 100 KB. */
+const REPLAY_MAX = 1_800_000;
 
 export class GameRoom extends Server<Env> {
   static options = { hibernate: true };
@@ -45,15 +50,55 @@ export class GameRoom extends Server<Env> {
       return conn.send(JSON.stringify({ t: "error", reason: "Pesan tidak valid" }));
     }
     this.room ??= newRoom(this.name, Date.now());
+    const msg = raw as { t?: unknown; ticket?: unknown } | null;
+    if (msg?.t === "account") return this.onAccount(conn, msg.ticket);
     const res = handleMessage(this.room, conn.state?.seat ?? null, raw, {
       now: Date.now(),
       newToken: () => [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join(""),
       newSeed: () => crypto.getRandomValues(new Uint32Array(1))[0],
     });
     if (res.seat !== undefined) conn.setState({ seat: res.seat });
+    if (res.step) await this.addStep(res.step);
     if (res.dirty) await this.save();
     this.deliver(res.out, conn);
     if (res.seat === "watch") this.countWatchers();
+    if (res.step) await this.keepMatch();
+  }
+
+  /** "account": the ticket says whose history this seat's games go into. A bad one changes nothing. */
+  private async onAccount(conn: Connection<ConnState>, ticket: unknown) {
+    const seat = conn.state?.seat;
+    if (seat !== 0 && seat !== 1) return;
+    const user = await redeemTicket(new D1AccountStore(this.env.DB), ticket, Date.now()).catch(() => null);
+    if (!user || !this.room) return;
+    linkAccount(this.room, seat, user);
+    await this.save();
+  }
+
+  private async addStep(step: ReplayStep) {
+    if (!step.action) await this.dropSteps();
+    await this.ctx.storage.put(`${STEP}${String(this.room!.game!.version).padStart(6, "0")}`, step);
+  }
+
+  private async dropSteps() {
+    const keys = [...(await this.ctx.storage.list({ prefix: STEP })).keys()];
+    for (let i = 0; i < keys.length; i += 128) await this.ctx.storage.delete(keys.slice(i, i + 128));
+  }
+
+  /** The game just ended: put it in its players' histories. Nothing here may keep the room from going on. */
+  private async keepMatch() {
+    const done = this.room && finishedMatch(this.room, Date.now());
+    if (!done) return;
+    const pinned = this.room!.pinned;
+    try {
+      const steps = [...(await this.ctx.storage.list<ReplayStep>({ prefix: STEP })).values()];
+      // Without its first step (a game that began before replays existed) there's nothing to build on.
+      const whole = steps.length > 0 && steps[0].action === null;
+      const replay = whole ? await packReplay({ v: 1, ...(pinned ? { pinned } : {}), steps }) : null;
+      await new D1AccountStore(this.env.DB).saveMatch(done.summary, done.users, replay && replay.byteLength <= REPLAY_MAX ? replay : null);
+    } catch (e) {
+      console.error("match not saved", done.summary.id, e);
+    }
   }
 
   /** Spectators are counted from the open sockets, so the number can't drift (a restart drops them all). */
@@ -82,9 +127,11 @@ export class GameRoom extends Server<Env> {
       await this.ctx.storage.deleteAll();
       return;
     }
+    if (res.step) await this.addStep(res.step);
     if (res.dirty) await this.save();
     else await this.scheduleAlarm();
     this.deliver(res.out);
+    if (res.step) await this.keepMatch();
   }
 
   private async save() {

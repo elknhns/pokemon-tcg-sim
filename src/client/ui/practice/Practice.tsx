@@ -1,0 +1,70 @@
+"use client";
+/** Playing the computer: pick its deck, then the usual room screens with a room that runs in this browser. */
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { PRACTICE, PracticeRoom, savedPractice, type BotDeck } from "@/client/net/practice-room";
+import type { RoomState } from "@/server/room";
+import { DECK_IDS } from "@/engine";
+import { deckCount, savedDecks } from "../builder/saved-decks";
+import { CoinFace } from "../lobby/CoinFace";
+import { DECK_META } from "../lobby/deck-meta";
+import { BackBar, Shell } from "../lobby/parts";
+import { RoomScreens } from "../RoomScreen";
+
+const noop = () => () => {};
+type Game = { deck: BotDeck; resume: RoomState | null };
+
+export function Practice() {
+  // The unfinished game is in this tab's storage, which the server render can't see.
+  const inBrowser = useSyncExternalStore(noop, () => true, () => false);
+  const [game, setGame] = useState<Game | null>(null);
+  if (!inBrowser) return null;
+  return game ? <Play {...game} /> : <Setup start={setGame} />;
+}
+
+function Play({ deck, resume }: Game) {
+  const [client] = useState(() => new PracticeRoom(deck, resume));
+  useEffect(() => {
+    client.connect();
+    return () => client.disconnect();
+  }, [client]);
+  const snap = useSyncExternalStore(client.subscribe, client.getSnapshot);
+  return <RoomScreens code={PRACTICE} snap={snap} client={client} onSettled={client.settled} />;
+}
+
+function Setup({ start }: { start: (g: Game) => void }) {
+  const [unfinished] = useState(savedPractice);
+  const [pick, setPick] = useState<string>("random");
+  const mine = useSyncExternalStore(savedDecks.subscribe, savedDecks.get, savedDecks.getServer).filter((d) => deckCount(d) === 60);
+  const choices: { id: string; name: string; note: string; deck: BotDeck; official?: (typeof DECK_IDS)[number] }[] = [
+    { id: "random", name: "Acak", note: "Salah satu deck resmi", deck: "random" },
+    ...DECK_IDS.map((id) => ({ id: id as string, name: DECK_META[id].name, note: `${DECK_META[id].typeName} · ${DECK_META[id].style}`, deck: id as BotDeck, official: id })),
+    ...mine.map((d) => ({ id: `own:${d.id}`, name: d.name, note: "Deck buatanmu", deck: { name: d.name, cards: d.cards, cover: d.cover, coin: d.coin } as BotDeck })),
+  ];
+  return (
+    <Shell>
+      <BackBar title="Lawan komputer" />
+      {unfinished && (
+        <section className="flex items-center gap-3 rounded-2xl bg-[#151B2E] p-4 shadow-[0_0_0_1px_#F5C443]">
+          <p className="flex-1 text-sm"><b className="block text-[15px]">Pertandingan belum selesai</b><span className="text-[#A7B0C6]">Giliran {unfinished.game!.turn}</span></p>
+          <button type="button" onClick={() => start({ deck: "random", resume: unfinished })} className="h-11 rounded-xl bg-[#F5C443] px-4 font-bold text-[#1A1404]">Lanjutkan</button>
+        </section>
+      )}
+      <div className="flex flex-col gap-1">
+        <h1 className="font-[family-name:var(--font-dmg)] text-[22px] font-bold">Deck komputer</h1>
+        <p className="text-[13px] text-[#A7B0C6]">Kamu memilih deckmu setelah ini. Komputer tidak bisa melihat kartu di tanganmu.</p>
+      </div>
+      <div role="radiogroup" aria-label="Deck komputer" className="flex flex-col gap-2">
+        {choices.map((c) => (
+          <button key={c.id} type="button" role="radio" aria-checked={pick === c.id} onClick={() => setPick(c.id)}
+            className={`flex min-h-16 items-center gap-3 rounded-xl bg-[#151B2E] px-3.5 py-2.5 text-left ${pick === c.id ? "shadow-[0_0_0_2.5px_#F5C443]" : "shadow-[0_0_0_1px_#232C47]"}`}>
+            {c.official ? <CoinFace coin={DECK_META[c.official].coin} size={40} label="" />
+              : <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#2A3350] text-lg font-bold" aria-hidden>{c.id === "random" ? "?" : c.name.slice(0, 1).toUpperCase()}</span>}
+            <span className="flex min-w-0 flex-col"><span className="truncate font-semibold">{c.name}</span><span className="text-xs text-[#A7B0C6]">{c.note}</span></span>
+          </button>
+        ))}
+      </div>
+      <button type="button" onClick={() => start({ deck: choices.find((c) => c.id === pick)?.deck ?? "random", resume: null })}
+        className="sticky bottom-4 h-[52px] shrink-0 rounded-[14px] bg-[#F5C443] text-base font-bold text-[#1A1404] shadow-[0_8px_24px_#0B1020]">Lanjut pilih deckmu</button>
+    </Shell>
+  );
+}

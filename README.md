@@ -46,6 +46,8 @@ Each deck is the official 60-card list, unmodified.
 - **Prompts for every decision:** search the deck, choose targets, Energy per Pokémon (Mega Gardevoir's *Overflowing Wishes* shows which Pokémon each Energy goes to), Energy to discard (Mega Charizard X's *Inferno X* lets you drag Energy pips off each Pokémon), number pickers.
 - **Animation instead of blinking:** cards fly between hand, deck, Bench, Prizes and Trash; Knock Outs, coin flips, the setup reveal (face-down cards flip together once both players are ready), and a glow on the active player's half of the mat.
 - **Board details:** max HP including Tools (Hero's Cape), Tool thumbnails, buff chips for effects that last the turn, and a full card zoom with ability buttons.
+- **Play the computer** at `/latihan`: the whole room runs in your browser, and the bot never sees your hand or either deck's order.
+- **Match history and replays** at `/riwayat` for signed-in players: play, pause, jump by turn, or watch from the other seat.
 - **Rematch, forfeit, a 5-minute reconnect grace period,** and a "new version available" screen when a deploy makes an open tab out of date.
 
 ## System design
@@ -81,7 +83,7 @@ There are three layers, each testable without the one above it:
 | **Room** (`src/server/room.ts`) | Plain functions over `RoomState` | Seats, tokens, lobby, timers, which message goes to whom. Time and randomness are passed in (`RoomEnv`), so Vitest runs it without Cloudflare. |
 | **Transport** (`party/server.ts`) | Durable Object | Storing `RoomState`, mapping sockets to seats, alarms. About 100 lines. |
 
-The engine runs only on the server. The browser imports its types and small pure helpers; only the dev sandbox runs the full engine locally.
+Online, the engine runs only on the server, and the browser imports its types and small pure helpers. Games against the computer and the dev sandbox run the full engine locally.
 
 ### The life of one action
 

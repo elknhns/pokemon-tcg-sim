@@ -18,13 +18,14 @@
 
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
+import sharp from "sharp";
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { CardData, CardTag } from "@/data/card-data";
 import cardsJson from "@/data/generated/cards.json";
 import decksJson from "@/data/generated/decks.json";
 import type { DeckData } from "@/data/card-data";
-import { buildPack, packAliases, type CardPack } from "../src/engine/platform/cardpack";
+import { buildPack, halvesOf, packAliases, type CardPack } from "../src/engine/platform/cardpack";
 import { idMatcher, type IdCard } from "../src/engine/platform/id-match";
 import { SCRIPTS } from "../src/engine/effects/cards";
 import { cardScriptSchema } from "../src/engine/effects/registry";
@@ -579,6 +580,26 @@ async function indonesianPrintings(sets: SetFile[]): Promise<Map<string, IdCard>
   return out;
 }
 
+/** The site shows a two-card Stadium as one wide picture: cut it down the middle, once, into public/cards/pair. */
+async function cutHalves(cards: IdCard[]) {
+  const dir = path.join(ROOT, "public/cards/pair");
+  await mkdir(dir, { recursive: true });
+  for (const c of cards) {
+    if (existsSync(path.join(dir, `${c.id}-right-sm.webp`))) continue;
+    const res = await fetch(c.image, { headers: { "User-Agent": "Mozilla/5.0" } });
+    if (!res.ok) throw new Error(`${c.image}: ${res.status}`);
+    const buf = Buffer.from(await res.arrayBuffer());
+    const { width = 0, height = 0 } = await sharp(buf).metadata();
+    const w = Math.floor(width / 2);
+    for (const half of ["left", "right"] as const) {
+      const cut = () => sharp(buf).extract({ left: half === "left" ? 0 : width - w, top: 0, width: w, height });
+      await cut().webp({ quality: 85 }).toFile(path.join(dir, `${c.id}-${half}.webp`));
+      await cut().resize({ width: 240 }).webp({ quality: 80 }).toFile(path.join(dir, `${c.id}-${half}-sm.webp`));
+    }
+    await new Promise((ok) => setTimeout(ok, 1500)); // the site blocks bursts
+  }
+}
+
 async function pack() {
   const sets = await loadAll();
   const printed = existsSync(path.join(ROOT, "cards/id")) ? await indonesianPrintings(sets) : undefined;
@@ -599,7 +620,9 @@ async function pack() {
     printedArt: (c) => !c.image ? undefined
       : c.image.endsWith("/high.webp") ? { image: c.image, small: c.image.replace(/\/high\.webp$/, "/low.webp") }
       : { image: c.image, small: c.image },
+    halfArt: (c, half) => ({ image: `/cards/pair/${c.id}-${half}.webp`, small: `/cards/pair/${c.id}-${half}-sm.webp` }),
   });
+  if (printed) await cutHalves([...printed.values()].filter((c) => halvesOf(c)));
   const prev = existsSync(PACK) ? (JSON.parse(await readFile(PACK, "utf8")) as CardPack) : undefined;
   const aliases = packAliases(prev, p);
   if (Object.keys(aliases).length) p.aliases = aliases;

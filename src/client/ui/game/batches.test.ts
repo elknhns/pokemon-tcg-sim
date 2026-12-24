@@ -55,6 +55,15 @@ describe("attackBatch", () => {
     expect(b.delay).toBe(0); // counted from the end of its call (no coin flips)
   });
 
+  it("still has a hit to show when the Pokémon takes no damage (Crustle)", () => {
+    const s = buildScenario("noeffect", 4);
+    const { log, s: after } = play(s, 0, [[0, { type: "attack", index: 0 }]]);
+    const b = attackBatch(log, after.version)!;
+    expect(b.targets).toEqual([s.players[1].active!.id]);
+    expect(b.blocked).toBeTruthy();
+    expect(after.players[1].active!.damage).toBe(0);
+  });
+
   it("finds the attack in an earlier update when its damage waits for a choice (Inferno X)", () => {
     const s0 = buildScenario("charizard", 2);
     const asked = play(s0, 0, [[0, { type: "attack", index: 0 }]]);

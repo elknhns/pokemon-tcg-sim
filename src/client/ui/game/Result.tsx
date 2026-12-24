@@ -66,7 +66,7 @@ export function Result({ v, snap, client }: { v: PlayerView; snap: RoomSnapshot;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden p-4" role="dialog" aria-modal="true"
-      aria-label={draw ? "Seri" : won ? "Kamu menang" : "Kamu kalah"}>
+      aria-label={draw ? "Seri" : snap.spectator ? "Pertandingan selesai" : won ? "Kamu menang" : "Kamu kalah"}>
       <motion.div className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4 }}
         style={{ background: celebrate ? "rgba(4,6,14,.78)" : "radial-gradient(circle at 50% 45%, rgba(10,14,28,.7), rgba(2,3,8,.94) 70%)" }} />
 
@@ -127,7 +127,7 @@ export function Result({ v, snap, client }: { v: PlayerView; snap: RoomSnapshot;
           className="flex w-full flex-col items-center gap-2 rounded-3xl bg-[#151B2E]/90 p-5 text-center text-[#EEF1F8] shadow-2xl backdrop-blur">
           <p className={`m-0 font-[family-name:var(--font-display)] text-3xl font-bold ${draw ? "" : celebrate ? "text-[#F5C443]" : "text-slate-300"}`}
             style={celebrate ? { textShadow: `0 0 20px ${color}` } : undefined}>
-            {draw ? "Seri" : won ? "Kamu menang!" : snap.spectator ? `${seats?.[v.winner as PlayerId]?.name ?? "Pemain"} menang!` : "Kamu kalah"}
+            {draw ? "Seri" : won && !snap.spectator ? "Kamu menang!" : snap.spectator ? `${seats?.[v.winner as PlayerId]?.name ?? "Pemain"} menang!` : "Kamu kalah"}
           </p>
           {deck && !draw && <p className="m-0 text-xs font-semibold tracking-[.12em] uppercase" style={{ color }}>{deck.name}</p>}
           <p className="m-0 text-sm text-slate-400">{v.winReason && WIN_REASON[v.winReason]}</p>

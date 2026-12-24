@@ -11,7 +11,7 @@ import {
 } from "./core";
 import { optionsFor, pushFrame, putTool, stadiumOnBench } from "./effects/interpreter";
 import { missingRequiredChoice } from "./effects/playability";
-import { abilityDefs, anyHasMod, attachedProvides, benchLimit, cantRetreatReason, energyBlockedReason, evalCond, evolvesOnto, hasMod, immuneTo, isFossilMon, itemLockReason, keptConditions, matchCard, matchMon, playLockReason, retreatCost, scriptOf, stadiumOf, suppressedBy, toolLimit } from "./effects/query";
+import { abilityDefs, anyHasMod, attachedProvides, benchLimit, cantRetreatReason, energyBlockedReason, evalCond, evolvesOnto, hasMod, immuneTo, isFossilMon, itemLockReason, keptConditions, matchCard, matchMon, playLockReason, retreatCost, scriptOf, stadiumCards, stadiumOf, suppressedBy, toolLimit } from "./effects/query";
 import { energyFromHand, fireAll, fireTriggers, movedIn } from "./effects/triggers";
 import type { AbilityDef, Step } from "./effects/types";
 import { flipCoin } from "./rng";
@@ -54,8 +54,11 @@ function trainerFailed(ctx: Ctx, p: PlayerId, uid: string): boolean {
   const heads = flipCoin(s);
   ctx.ev.push({ t: "coin", player: p, heads, reason: "effect" });
   if (heads) return false;
-  removeFromHand(s.players[p], uid);
-  s.players[p].discard.push(uid);
+  for (const u of [uid, otherHalf(s, p, uid)]) {
+    if (!u) continue;
+    removeFromHand(s.players[p], u);
+    s.players[p].discard.push(u);
+  }
   ctx.ev.push({ t: "trainerFailed", player: p, card: uid, key: s.cards[uid].key });
   return true;
 }
@@ -217,7 +220,7 @@ export function trainerBlocked(s: GameState, p: PlayerId, uid: string): string |
   const c = cardOf(s, uid);
   const no = playLockReason(s, p, uid);
   if (no) return no;
-  if (c.category === "Trainer" && c.trainerType === "Stadium") return stadiumBlocked(s, uid);
+  if (c.category === "Trainer" && c.trainerType === "Stadium") return stadiumBlocked(s, p, uid);
   if (c.category !== "Trainer" || (c.trainerType !== "Item" && c.trainerType !== "Supporter")) return "Kartu itu bukan Barang, Supporter, atau Stadion";
   if (c.trainerType === "Item") {
     const lock = itemLockReason(s, p, false);
@@ -255,8 +258,19 @@ export function playTrainer(ctx: Ctx, p: PlayerId, uid: string): void {
 
 // -------------------------------------------------------------- Stadiums
 
+const halfOf = (s: GameState, uid: string) => {
+  const c = cardOf(s, uid);
+  return c.category === "Trainer" ? c.half : undefined;
+};
+
+/** For half of a two-card Stadium in the hand: a card there that's its other half. */
+function otherHalf(s: GameState, p: PlayerId, uid: string): string | undefined {
+  const half = halfOf(s, uid);
+  return half && s.players[p].hand.find((u) => cardOf(s, u).nameEn === cardOf(s, uid).nameEn && halfOf(s, u) && halfOf(s, u) !== half);
+}
+
 /** One Stadium per turn, not one with the same name as the Stadium in play. Item lock doesn't stop it. */
-function stadiumBlocked(s: GameState, uid: string): string | null {
+function stadiumBlocked(s: GameState, p: PlayerId, uid: string): string | null {
   const c = cardOf(s, uid);
   const st = stadiumOf(s);
   const over = scriptOf(c.key)?.stadium?.over;
@@ -264,17 +278,22 @@ function stadiumBlocked(s: GameState, uid: string): string | null {
   if (s.flags.stadiumPlayed && !over) return "Kamu sudah memainkan Stadion giliran ini";
   if (st && card(st.key).nameEn === c.nameEn) return "Stadion dengan nama yang sama sudah ada di arena";
   if (!scriptOf(c.key)?.stadium) return `${c.nameId} belum didukung`;
+  if (halfOf(s, uid) && !otherHalf(s, p, uid)) return `${c.nameId} harus dimainkan sepasang: belahan satunya belum ada di tanganmu`;
   return null;
 }
 
 /** The new Stadium goes into play; the one it replaces goes to its owner's discard pile. */
 function playStadium(ctx: Ctx, p: PlayerId, uid: string): void {
   const s = ctx.s;
+  const pair = otherHalf(s, p, uid);
+  if (pair && halfOf(s, uid) === "right") return playStadium(ctx, p, pair); // from the left half, whichever was picked
   played(s, uid);
   removeFromHand(s.players[p], uid);
+  if (pair) removeFromHand(s.players[p], pair);
   const old = s.stadium ?? null;
-  if (old) s.players[s.cards[old].owner].discard.push(old);
+  if (old) s.players[s.cards[old].owner].discard.push(...stadiumCards(s));
   s.stadium = uid;
+  s.stadiumHalf = pair ?? null;
   s.flags.stadiumPlayed = true;
   ctx.ev.push({ t: "stadium", player: p, card: uid, key: s.cards[uid].key, ...(old ? { replaced: old } : {}) });
   // A Stadium that makes Pokémon immune (Festival Grounds): they recover at once.

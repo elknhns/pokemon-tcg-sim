@@ -1,6 +1,6 @@
 # Plan: Rebuild — Deck Taktik Evolusi Mega (online-first)
 
-Branch: `rebuild/mega-evolution` · Status: **M0 ✅ · M1 ✅ · M2 ✅ (efek 64 kartu, 0 custom) · M3 ✅ (room online, live di Cloudflare) · M4 ✅ (papan + lobby) · M5 ✅ (live, 4 deck dicek pemilik) · platform kartu H/I/J: C1–C8 ✅ · A1 🚧 (lihat §9)**
+Branch: `rebuild/mega-evolution` · Status: **M0 ✅ · M1 ✅ · M2 ✅ (efek 64 kartu, 0 custom) · M3 ✅ (room online, live di Cloudflare) · M4 ✅ (papan + lobby) · M5 ✅ (live, 4 deck dicek pemilik) · platform kartu H/I/J: C1–C9 ✅ · A1 ✅ · B1 ✅ (lihat §9)**
 
 ## 1. Scope
 
@@ -318,7 +318,8 @@ Track kartu dan akun (detail C1–C5b di DESIGN-card-platform §13):
 | C7 ✅ | Lepas Beta (L5): 1.546 kartu `verified` di pack dibandingkan dengan teksnya (serangan yang sama persis dibaca sekali), kartu yang salah diperbaiki, 1 ditolak (Fossil Quarry, butuh aturan Fosil Antik). Batch: `npm run pool -- review @<file fid> approve`. Tes: `audit-pool.test.ts` | 0 kartu `verified` di pack |
 | C8 ✅ | Semua label prompt Bahasa Indonesia dengan istilah yang sama (glosarium di instruksi drafter `scripts/pool.ts`, dijaga tes) | semua label prompt Bahasa Indonesia |
 | C9 ✅ | 40 kartu sisa (§13.18): Fosil Antik, menukar Pokémon di arena, efek kartu Hadiah, dua Alat, dan aturan satuan lain. Semua 2.101 kartu cetakan Indonesia H/I/J kini bisa dimainkan | 0 kartu tanpa naskah, tes per kartu, partai acak tanpa pelanggaran |
-| A1 🚧 | Akun + sinkron deck ✅; riwayat match dan replay belum (kalau dibutuhkan) | riwayat tersimpan di D1, replay bisa diputar |
+| A1 ✅ | Akun + sinkron deck, riwayat pertandingan (`/riwayat`) dan replay (`/riwayat/[id]`), §13.19 | riwayat tersimpan di D1, replay bisa diputar |
+| B1 ✅ | Lawan komputer (`/latihan`), berjalan penuh di browser, §13.19 | hanya langkah legal, partai selesai, menang jelas atas pemain acak |
 
 M5 selesai 2026-12-19: pemilik sudah mencoba keempat deck awal dan hasilnya oke.
 

@@ -51,6 +51,8 @@ export interface RoomSnapshot {
   sending?: boolean;
   /** Both seats were taken: this tab watches (no hand, can't act or chat). */
   spectator?: boolean;
+  /** A finished game being watched again (Replay): both hands may be shown, and nothing is live. */
+  replay?: boolean;
   /** When the latest room message (and its `clock`) arrived, by this page's clock. */
   roomAt?: number;
 }
@@ -67,8 +69,10 @@ export class RoomClient {
   private listeners = new Set<() => void>();
   private seq = 0;
   /** Seat confirmed (welcome) on the current socket; until then messages wait in `held`. */
-  private welcomed = false;
-  private held: ClientMsg[] = [];
+  /** Against the computer: nobody to chat with. */
+  readonly solo: boolean = false;
+  protected welcomed = false;
+  protected held: ClientMsg[] = [];
   /** Seq of the action waiting for its answer, if any. */
   private awaiting: number | null = null;
   /** Last time anything (a message or a pong) arrived on the current socket. */
@@ -76,7 +80,8 @@ export class RoomClient {
   private pingedAt = 0;
   snapshot: RoomSnapshot = { status: "connecting", seat: null, room: null, game: null, log: [], chat: [], error: null };
 
-  constructor(readonly code: string, private host = roomHost()) {}
+  /** `ticket` proves who is signed in, so the game goes into their history (null for a guest). */
+  constructor(readonly code: string, private ticket?: () => Promise<string | null>, private host = roomHost()) {}
 
   connect() {
     if (this.socket) return;
@@ -126,7 +131,7 @@ export class RoomClient {
    * its own queue *before* our open handler sends hello, so a click made while
    * reconnecting would reach the server seatless and be dropped.
    */
-  send(msg: ClientMsg) {
+  send(msg: ClientMsg): void {
     if (msg.t !== "hello" && !this.welcomed) return void this.held.push(msg);
     this.socket?.send(JSON.stringify(msg));
   }
@@ -150,6 +155,13 @@ export class RoomClient {
     this.send({ t: "chat", ...msg });
   }
 
+  /** Tell the room whose seat this is. Without it (a guest, no network) the game just isn't kept. */
+  private async link() {
+    const socket = this.socket;
+    const ticket = await this.ticket?.().catch(() => null);
+    if (ticket && socket && socket === this.socket && this.welcomed) this.send({ t: "account", ticket });
+  }
+
   private settle(seq: number | undefined) {
     if (seq !== undefined && seq === this.awaiting) {
       this.awaiting = null;
@@ -157,7 +169,7 @@ export class RoomClient {
     }
   }
 
-  private receive(m: ServerMsg) {
+  protected receive(m: ServerMsg) {
     switch (m.t) {
       case "welcome":
         sessionStorage.setItem(tokenKey(this.code), m.token);
@@ -169,6 +181,7 @@ export class RoomClient {
         }
         this.set({ seat: m.seat, stale: (m.protocol ?? 0) > PROTOCOL, sending: this.awaiting !== null });
         for (const h of this.held.splice(0)) this.send(h);
+        void this.link();
         return;
       case "spectate":
         // Watching: no seat, no token to keep, nothing of ours to send.
@@ -203,7 +216,7 @@ export class RoomClient {
     }
   }
 
-  private set(patch: Partial<RoomSnapshot>) {
+  protected set(patch: Partial<RoomSnapshot>) {
     this.snapshot = { ...this.snapshot, ...patch };
     this.listeners.forEach((l) => l());
   }

@@ -10,7 +10,7 @@ export type SfxName =
   | "tap" | "confirm" | "error"
   | "draw" | "deal" | "place" | "discard" | "play" | "attach" | "tool" | "prize" | "swap" | "shuffle" | "shuffleSquare"
   | "evolve" | "slam" | "evoRise" | "exShine" | "ability"
-  | "call" | "launch" | "hit" | "ko"
+  | "call" | "launch" | "hit" | "slash" | "block" | "ko"
   | "coinFlip" | "coinHeads" | "coinTails"
   | "turnMine" | "turnOpp" | "win" | "lose" | "lastPrize"
   | "heal" | "status" | "nothing";
@@ -197,6 +197,23 @@ const RECIPES: Record<SfxName, (v: Voice, o: SfxOpts) => void> = {
       v.tone({ f: 120, f2: 38, at: 0.07, dur: 0.3, gain: 0.3 });
     }
   },
+  slash: (v, o) => {
+    // A sword: the blade's rising hiss, steel scraping on steel, then the ring of the metal over a short thud.
+    const k = o.k ?? 1;
+    v.noise({ f: 2600, f2: 8200, q: 1.6, dur: 0.13, gain: 0.26 * k, attack: 0.02 });
+    v.noise({ f: 5200, f2: 3100, q: 7, at: 0.05, dur: 0.26, gain: 0.34 * k, attack: 0.01 });
+    v.noise({ f: 7400, f2: 4600, q: 9, at: 0.07, dur: 0.2, gain: 0.22 * k, attack: 0.01 });
+    // Bars of metal ring at inharmonic partials; the detuned pair beats like a real blade.
+    for (const [f, dur, g] of [[2140, 0.6, 0.05], [2163, 0.55, 0.04], [3870, 0.4, 0.035], [5930, 0.28, 0.022], [8120, 0.18, 0.012]] as const) v.tone({ f, at: 0.06, dur, gain: g * k, attack: 0.003 });
+    v.tone({ f: 170, f2: 55, at: 0.04, dur: 0.16 + 0.1 * k, gain: 0.24 * k });
+    if (o.weak) v.noise({ filter: "highpass", f: 2600, at: 0.14, dur: 0.12, gain: 0.2 });
+  },
+  // An attack that does no damage: a dull knock on something solid.
+  block: (v) => {
+    v.tone({ type: "triangle", f: 420, f2: 250, dur: 0.12, gain: 0.16, lp: 1500 });
+    v.tone({ f: 130, f2: 80, dur: 0.14, gain: 0.2 });
+    v.noise({ filter: "lowpass", f: 1400, f2: 500, dur: 0.07, gain: 0.16 });
+  },
   ko: (v) => {
     v.tone({ type: "triangle", f: 660, f2: 110, dur: 0.7, gain: 0.14, lp: 2000 });
     v.tone({ f: 92, f2: 40, at: 0.05, dur: 0.5, gain: 0.32 });
@@ -261,7 +278,7 @@ const RECIPES: Record<SfxName, (v: Voice, o: SfxOpts) => void> = {
 const LONG = new Set<SfxName>(["win", "lose"]);
 
 /** Sounds that vary their pitch a little each time, so a run of them doesn't sound mechanical. */
-const WOBBLE = new Set<SfxName>(["draw", "deal", "place", "discard", "attach", "tool", "slam", "hit", "tap"]);
+const WOBBLE = new Set<SfxName>(["draw", "deal", "place", "discard", "attach", "tool", "slam", "hit", "slash", "block", "tap"]);
 
 /** Plays a sound now (or `delay` ms from now). Skipped quietly before audio is unlocked or while the tab is hidden. */
 export function sfx(name: SfxName, opts: SfxOpts = {}) {
@@ -272,7 +289,7 @@ export function sfx(name: SfxName, opts: SfxOpts = {}) {
   if (last !== undefined && Math.abs(t - last) < MIN_GAP) return;
   lastAt.set(name, t);
   const out = m.ctx.createGain();
-  out.gain.value = Math.min(1.6, Math.max(0.2, opts.k ?? 1)) ** (name === "hit" || name === "slam" ? 0 : 0.5);
+  out.gain.value = Math.min(1.6, Math.max(0.2, opts.k ?? 1)) ** (name === "hit" || name === "slash" || name === "slam" ? 0 : 0.5);
   out.connect(m.sfx);
   const pitch = WOBBLE.has(name) ? 1 + (Math.random() - 0.5) * 0.06 : 1;
   try { RECIPES[name](new Voice(m, t, out, pitch), opts); } catch { /* an odd browser lacking a node type: no sound */ }

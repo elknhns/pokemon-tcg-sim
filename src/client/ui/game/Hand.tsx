@@ -12,11 +12,13 @@ import type { PlayerView } from "@/engine";
 import { CardFace } from "./CardFace";
 import { rectOf, type Rect } from "./ui-store";
 
-export function Hand({ v, playable, picked, onOpen, hidden }: {
+export function Hand({ v, playable, picked, onOpen, hidden, plain }: {
   v: PlayerView;
   /** Cards shown elsewhere for now (placed during setup). */
   hidden?: Set<string>;
   playable: Set<string>;
+  /** Only to be looked at (a replay): nothing is dimmed for not being playable. */
+  plain?: boolean;
   picked: string | null;
   onOpen: (uid: string, from: Rect) => void;
 }) {
@@ -53,7 +55,7 @@ export function Hand({ v, playable, picked, onOpen, hidden }: {
           const shift = lifted < 0 ? 0 : i < lifted ? 0 : i === lifted ? spread : 2 * spread;
           return (
             <HandCard key={uid} uid={uid} cardKey={v.cards[uid] ?? null} left={i * step + shift} z={i === lifted ? 40 : i + 1}
-              up={i === lifted} playable={playable.has(uid)} picked={picked === uid}
+              up={i === lifted} plain={plain} playable={playable.has(uid)} picked={picked === uid}
               onHover={() => setHover(i)} onOpen={(from) => onOpen(uid, from)} />
           );
         })}
@@ -62,8 +64,8 @@ export function Hand({ v, playable, picked, onOpen, hidden }: {
   );
 }
 
-function HandCard({ uid, cardKey, left, z, up, playable, picked, onHover, onOpen }: {
-  uid: string; cardKey: string | null; left: number; z: number; up: boolean;
+function HandCard({ uid, cardKey, left, z, up, plain, playable, picked, onHover, onOpen }: {
+  uid: string; cardKey: string | null; left: number; z: number; up: boolean; plain?: boolean;
   playable: boolean; picked: boolean; onHover: () => void; onOpen: (from: Rect) => void;
 }) {
   const { setNodeRef, attributes, listeners, isDragging } = useDraggable({ id: `hand:${uid}`, data: { uid }, disabled: !playable });
@@ -84,7 +86,7 @@ function HandCard({ uid, cardKey, left, z, up, playable, picked, onHover, onOpen
         left, zIndex: z, width: "var(--hand-w)",
         opacity: isDragging ? 0.3 : 1,
         // Explicit "none" (not undefined): motion keeps the last value of a style that disappears.
-        filter: playable ? "none" : "brightness(.5)",
+        filter: playable || plain ? "none" : "brightness(.5)",
         boxShadow: picked || up ? "0 0 0 3px #F5C443, 0 16px 32px rgba(0,0,0,.6)" : playable ? "0 0 0 2px #F5C443, 0 0 14px rgba(245,196,67,.45)" : "none",
       }}
       initial={false}

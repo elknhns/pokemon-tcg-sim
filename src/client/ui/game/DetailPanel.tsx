@@ -8,7 +8,7 @@
 import { nameOf, RulesText, textOf } from "../card-text";
 import type { Action, InPlay, PlayerId, PlayerView } from "@/engine";
 import { card } from "@/engine/catalog";
-import { costPips, damagePreview, energyIcon, hpLeft, maxHpOf, monAttacks, monData, monProvides, retreatEnergy, TYPE_ID } from "./model";
+import { costPips, flipNote, damagePreview, energyIcon, hpLeft, maxHpOf, monAttacks, monData, monUnits, retreatEnergy, TYPE_ID } from "./model";
 import { useUi } from "./ui-store";
 
 const STAGE: Record<string, string> = { Basic: "Dasar", Stage1: "Tahap 1", Stage2: "Tahap 2" };
@@ -23,7 +23,7 @@ export function DetailPanel({ v, m, legal, act }: { v: PlayerView; m: InPlay; le
   const owner: PlayerId = mine ? v.you : ((1 - v.you) as PlayerId);
   const foe = v.players[1 - owner].active;
   const defender = foe ? monData(v, foe) : null;
-  const provides = monProvides(v, m);
+  const provides = monUnits(v, m);
   const off = v.abilitiesOff?.[m.id];
   const retreats = isMyActive ? legal.filter((a): a is Extract<Action, { type: "retreat" }> => a.type === "retreat") : [];
   const discard = mine ? legal.find((a) => a.type === "discardFossil" && a.pokemon === m.id) : undefined;
@@ -72,6 +72,7 @@ export function DetailPanel({ v, m, legal, act }: { v: PlayerView; m: InPlay; le
               <span title={pv && pv.damage !== pv.base ? `Normal ${pv.base}` : undefined}
                 className={`font-[family-name:var(--font-dmg)] text-lg font-bold ${tone || (a ? "text-[#F5C443]" : "text-slate-400")}`}>{dmg}</span>
             </span>
+            {pv?.flip !== undefined && <span className="text-left text-xs font-semibold text-amber-200">{flipNote(pv.flip)}</span>}
             {textOf(atk) && <RulesText text={textOf(atk)} className={`text-left text-xs leading-snug ${a ? "text-slate-300" : "text-slate-400"}`} />}
           </>
         );

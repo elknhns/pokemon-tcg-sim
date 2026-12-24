@@ -16,7 +16,7 @@ import {
 } from "../types";
 import {
   anyHasMod, healTimes, keptConditions, sourceCards, sourceMons, toolLimit,
-  attackIndexOf, attachedProvides, attackEffectsBlocked, benchLimit, evalAmount, evalCond, evolvesOnto, findAnywhere, hasMod, immuneTo, matchCard, matchData, matchMon, maxHp, monsIn, ownerOfMon, provides, rareCandyBasics, scriptOf, skipsFrom, stadiumOf, trainerProof, whoIs, zoneCards, type Env,
+  attackIndexOf, attachedProvides, attackEffectsBlocked, benchLimit, evalAmount, evalCond, evolvesOnto, findAnywhere, hasMod, immuneTo, matchCard, matchData, matchMon, maxHp, monsIn, ownerOfMon, provides, rareCandyBasics, scriptOf, skipsFrom, stadiumCards, stadiumOf, trainerProof, whoIs, zoneCards, type Env,
 } from "./query";
 import { missingRequiredChoice } from "./playability";
 import type { Destination, Source, Step } from "./types";
@@ -795,7 +795,7 @@ function run(ctx: Ctx, f: Frame, step: Step): void {
     case "mainDamage": {
       const attacker = monVar(f, s, "this");
       const target = step.target ? monVar(f, s, step.target) : s.players[other(p)].active ?? undefined;
-      if (attacker && target) {
+      if (attacker && target && step.amount !== 0) { // 0 printed: an attack without damage
         const before = target.damage;
         dealAttackDamage(ctx, p, attacker, target, evalAmount(env, step.amount), !!step.ignoreDefenderEffects, { ...step, attack: f.vars.__attackName?.[0] });
         f.vars.__dealt = [String(target.damage - before)];
@@ -1052,8 +1052,9 @@ function run(ctx: Ctx, f: Frame, step: Step): void {
       const uid = s.stadium;
       if (!uid) return;
       const owner = s.cards[uid].owner;
+      s.players[owner].discard.push(...stadiumCards(s));
       s.stadium = null;
-      s.players[owner].discard.push(uid);
+      s.stadiumHalf = null;
       ctx.ev.push({ t: "stadiumDiscarded", player: owner, card: uid, key: s.cards[uid].key });
       return;
     }
@@ -1099,7 +1100,7 @@ function run(ctx: Ctx, f: Frame, step: Step): void {
         const c = card(o.key);
         const steps = scriptOf(o.key)?.attacks?.[o.i]?.steps ?? (isPokemon(c) ? [{ op: "mainDamage" as const, amount: printedDamage(c.attacks[o.i].damage) }] : []);
         const pv = me ? previewSteps(s, p, me, steps, attackIndexOf(f), isPokemon(c) ? c.attacks[o.i].name : undefined) : null;
-        return { key: o.key, index: o.i, ...(pv ? { damage: pv.damage, base: pv.base, more: pv.more } : {}) };
+        return { key: o.key, index: o.i, ...(pv ? { damage: pv.damage, base: pv.base, more: pv.more, ...(pv.flip !== undefined ? { flip: pv.flip } : {}) } : {}) };
       });
       pushPrompt(ctx, { kind: "effectOption", player: p, frame: f.id, label: "Pilih serangan yang dipakai", options: opts.map((o) => o.label), attacks });
       return;
