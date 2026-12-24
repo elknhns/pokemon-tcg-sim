@@ -7,6 +7,7 @@
 import PartySocket from "partysocket";
 import type { Action, GameEvent, PlayerId, PlayerView } from "@/engine";
 import { registerCards } from "@/engine/catalog";
+import { closeContext, openContext } from "@/client/report";
 import { registerArt } from "@/client/ui/game/model";
 import { PROTOCOL, type ChatLine, type ClientMsg, type EmoteId, type RoomView, type ServerMsg } from "@/server/protocol";
 
@@ -78,6 +79,9 @@ export class RoomClient {
   /** Last time anything (a message or a pong) arrived on the current socket. */
   private heardAt = 0;
   private pingedAt = 0;
+  /** For a problem report: the last action sent. */
+  private lastAction: Action | null = null;
+  private about = () => ({ shown: this.snapshot.game?.view, ...(this.lastAction ? { action: this.lastAction } : {}) });
   snapshot: RoomSnapshot = { status: "connecting", seat: null, room: null, game: null, log: [], chat: [], error: null };
 
   /** `ticket` proves who is signed in, so the game goes into their history (null for a guest). */
@@ -85,6 +89,7 @@ export class RoomClient {
 
   connect() {
     if (this.socket) return;
+    openContext(this.about);
     const socket = new PartySocket({ host: this.host, party: "room", room: this.code });
     socket.addEventListener("open", () => {
       this.heardAt = this.pingedAt = Date.now();
@@ -122,6 +127,7 @@ export class RoomClient {
     if (this.ping) clearInterval(this.ping);
     const s = this.socket;
     this.socket = null;
+    closeContext(this.about);
     s?.close();
     this.set({ status: "closed" });
   }
@@ -143,6 +149,7 @@ export class RoomClient {
    */
   act(action: Action): boolean {
     if (this.awaiting !== null || this.snapshot.spectator) return false;
+    this.lastAction = action;
     this.awaiting = ++this.seq;
     this.set({ sending: true });
     this.send({ t: "action", seq: this.seq, action });

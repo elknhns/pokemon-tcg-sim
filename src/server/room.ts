@@ -10,6 +10,7 @@ import packJson from "@/data/generated/cardpack.json";
 import { applyAction, boardsUp, DECK_IDS, createGame, eventsFor, legalActions, viewFor, type Action, type GameEvent, type GameState, type PlayerId, type Viewer } from "@/engine";
 import { cleanDeckList, coverOf, lookFor, type DeckList, type DeckSpec } from "@/engine/deck";
 import { checkDeck, mergeDefs, packIndex, pinDeck, registerPinned, type CardPack, type PinnedDefs } from "@/engine/platform/cardpack";
+import { describeError, type Fault } from "./reports";
 import { diff, type MatchSummary, type ReplayStep } from "./replay";
 import { CHAT_MAX, EMOTES, PROTOCOL, type ChatLine, type ClientMsg, type RoomPhase, type RoomView, type SeatView, type ServerMsg } from "./protocol";
 
@@ -108,6 +109,8 @@ export interface HandleResult {
   dirty: boolean;
   /** The game moved on: add this to its replay (the first step of a game starts a new one). */
   step?: ReplayStep;
+  /** The engine went wrong: report it. */
+  fault?: Fault;
 }
 
 export function newRoom(code: string, now: number): RoomState {
@@ -213,6 +216,17 @@ function broadcast(r: RoomState, events?: GameEvent[], actor?: { seat: PlayerId;
   }
   return out;
 }
+
+/** The same action, whatever order its fields came in. */
+function sameAction(a: Action, b: Action): boolean {
+  const flat = (x: unknown): string => (Array.isArray(x) ? `[${x.map(flat).join()}]`
+    : x && typeof x === "object" ? `{${Object.entries(x).filter(([, v]) => v !== undefined).sort(([p], [q]) => (p < q ? -1 : 1)).map(([k, v]) => `${k}:${flat(v)}`).join()}}`
+    : JSON.stringify(x));
+  return flat(a) === flat(b);
+}
+
+/** A game that isn't over but offers neither player anything except giving up. */
+const isStuck = (g: GameState) => g.phase !== "finished" && SEATS.every((p) => legalActions(g, p).every((a) => a.type === "concede"));
 
 /** Every pinned key a message mentions, wherever it sits (values and object keys alike). */
 function keysIn(x: unknown, pinned: ReadonlySet<string>, out = new Set<string>()): Set<string> {
@@ -324,17 +338,22 @@ export function handleMessage(r: RoomState, seat: Member | null, raw: unknown, e
       let res;
       try {
         res = applyAction(r.game, seat, action);
-      } catch {
-        // Malformed input reached the engine; the input state is untouched (applyAction is pure).
-        return error("Aksi tidak valid", msg.seq);
+      } catch (e) {
+        // A card's script broke, or malformed input reached the engine; the input state is untouched (applyAction is pure).
+        return { ...error("Langkah ini gagal diproses. Coba langkah lain.", msg.seq), fault: { kind: "crash", ...describeError(e), state: r.game, player: seat, action } };
       }
-      if (!res.ok) return error(res.error, msg.seq);
+      if (!res.ok) {
+        // Turned down although it was on offer: the engine disagrees with itself. (Otherwise the page was just late.)
+        const offered = action.type !== "concede" && legalActions(r.game, seat).some((a) => sameAction(a, action));
+        return { ...error(res.error, msg.seq), ...(offered ? { fault: { kind: "refused", message: res.error, state: r.game, player: seat, action } } : {}) };
+      }
       const before = r.game;
       r.game = res.state;
       if (r.game.phase === "finished") r.phase = "finished";
       record(r, res.events);
       tick(r, env.now);
-      return { out: broadcast(r, res.events, { seat, seq: msg.seq }), dirty: true, step: replayStep(r, before, seat, action, res.events, env.now) };
+      return { out: broadcast(r, res.events, { seat, seq: msg.seq }), dirty: true, step: replayStep(r, before, seat, action, res.events, env.now),
+        ...(isStuck(r.game) ? { fault: { kind: "stuck", message: `Nobody can act: ${r.game.pending[0]?.kind ?? r.game.phase}`, state: before, player: seat, action } } : {}) };
     }
     case "rematch": {
       if (r.phase !== "finished") return error("Game belum selesai");

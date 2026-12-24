@@ -2,13 +2,15 @@
  * A room against the computer, entirely in this browser: the server's own room code (src/server/room.ts)
  * with you in seat 0 and the bot in seat 1. Every screen sees the same messages as in an online room.
  */
-import { Bot, actorOf } from "@/bot/bot";
+import { Bot, LEVELS, actorOf, type BotLevel, type BotLimits } from "@/bot/bot";
 import type { BotAnswer, BotRequest } from "@/bot/bot.worker";
+import { closeContext, openContext, sendReport } from "@/client/report";
 import type { DeckId } from "@/data/card-data";
-import type { Action, GameState, PlayerId } from "@/engine";
+import { legalActions, type Action, type GameState, type PlayerId } from "@/engine";
 import type { DeckList } from "@/engine/deck";
 import type { ClientMsg } from "@/server/protocol";
-import { handleMessage, newRoom, type Outgoing, type RoomState } from "@/server/room";
+import { describeError, type Fault } from "@/server/reports";
+import { handleMessage, newRoom, type HandleResult, type Outgoing, type RoomState } from "@/server/room";
 import { RoomClient, savedName } from "./room-client";
 
 export const PRACTICE = "LATIHAN";
@@ -16,8 +18,7 @@ export const PRACTICE = "LATIHAN";
 export type BotDeck = DeckId | "random" | DeckList;
 const YOU: PlayerId = 0, BOT: PlayerId = 1;
 const KEY = "tcg.practice";
-/** How long the bot thinks, and the least time between two of its moves, so each can be followed. */
-const THINK = { ms: 450, tries: 300 };
+/** The least time between two of its moves, so each can be followed. */
 const GAP_MS = 650;
 /** Moves wait for the board to finish showing the last one, but never longer than this (a hidden tab shows nothing). */
 const SETTLE_MAX_MS = 15_000;
@@ -39,6 +40,7 @@ export const forgetPractice = () => sessionStorage.removeItem(KEY);
 export class PracticeRoom extends RoomClient {
   override readonly solo = true;
   private room: RoomState;
+  private limits: BotLimits;
   private worker: Worker | null = null;
   private local: Bot | null = null;
   /** The game the bot is set up for. */
@@ -52,14 +54,16 @@ export class PracticeRoom extends RoomClient {
   private shown = -1;
   private movedAt = 0;
 
-  constructor(private botDeck: BotDeck, resume: RoomState | null = null) {
+  constructor(private botDeck: BotDeck, level: BotLevel, resume: RoomState | null = null) {
     super(PRACTICE);
+    this.limits = LEVELS[level];
     this.room = resume ?? newRoom(PRACTICE, Date.now());
   }
 
   override connect() {
     if (this.open) return;
     this.open = true;
+    openContext(this.board);
     // Dev-only handle for driving a practice game from the console.
     if (process.env.NODE_ENV === "development") (window as unknown as { __tcgPractice: PracticeRoom }).__tcgPractice = this;
     const seated = this.room.seats[YOU];
@@ -71,6 +75,7 @@ export class PracticeRoom extends RoomClient {
 
   override disconnect() {
     this.open = false;
+    closeContext(this.board);
     if (this.timer) clearTimeout(this.timer);
     this.timer = null;
     this.worker?.terminate();
@@ -94,9 +99,24 @@ export class PracticeRoom extends RoomClient {
     this.next();
   };
 
+  /** For a problem report. The whole game is on this device anyway, so it can be sent as it is. */
+  private board = () => ({ ...(this.room.game ? { state: this.room.game } : {}), ...(this.room.pinned ? { pinned: this.room.pinned } : {}) });
+  private fault = (f: Fault) => sendReport({ ...(this.room.pinned ? { pinned: this.room.pinned } : {}), ...f });
+
   /** One message into the room, and what comes out of it for you to the page. */
   private handle(seat: PlayerId | null, msg: ClientMsg, from: PlayerId = seat ?? YOU) {
-    const res = handleMessage(this.room, seat, msg, env());
+    const { game, phase } = this.room;
+    let res: HandleResult;
+    try {
+      res = handleMessage(this.room, seat, msg, env());
+    } catch (e) {
+      const action = msg.t === "action" ? msg.action : undefined;
+      this.fault({ kind: "crash", ...describeError(e), ...(game ? { state: game } : {}), ...(seat !== null ? { player: seat } : {}), ...(action ? { action } : {}) });
+      Object.assign(this.room, { game, phase });
+      if (from === YOU) this.receive({ t: "error", reason: "Langkah ini gagal diproses. Coba langkah lain.", ...(msg.t === "action" ? { seq: msg.seq } : {}) });
+      return;
+    }
+    if (res.fault) this.fault(res.fault);
     // Nobody is hurried against the computer.
     delete this.room.clock;
     if (res.seat === YOU || res.seat === BOT) this.room.seats[res.seat]!.disconnectedAt = null;
@@ -145,6 +165,12 @@ export class PracticeRoom extends RoomClient {
         if (!this.open || id !== this.asked || this.room.game !== g) return;
         this.movedAt = Date.now();
         this.handle(BOT, { t: "action", seq: 0, action });
+        // Turned down (already reported): anything else that works, so the game goes on.
+        for (const a of this.room.game === g ? legalActions(g, BOT) : []) {
+          if (this.room.game !== g) break;
+          if (a.type !== "concede") this.handle(BOT, { t: "action", seq: 0, action: a });
+        }
+        if (this.room.game === g) return;
         this.next();
       });
     }, seen);
@@ -154,8 +180,8 @@ export class PracticeRoom extends RoomClient {
     const game = this.room.match?.id ?? "?";
     if (this.started !== game) {
       this.started = game;
-      const start: BotRequest = { t: "start", me: BOT, seed: random32(), limits: THINK, pinned: this.room.pinned };
-      this.local = new Bot(BOT, start.seed, { ...THINK, ms: 120 });
+      const start: BotRequest = { t: "start", me: BOT, seed: random32(), limits: this.limits, pinned: this.room.pinned };
+      this.local = new Bot(BOT, start.seed, { ...this.limits, ms: 120 });
       try {
         this.worker ??= new Worker(new URL("../../bot/bot.worker.ts", import.meta.url), { type: "module" });
         this.worker.postMessage(start);
@@ -165,7 +191,14 @@ export class PracticeRoom extends RoomClient {
     }
     const { worker, local } = this;
     // Without a worker it thinks here, and shorter.
-    const here = () => local!.choose(g);
+    const here = (): Action => {
+      try {
+        return local!.choose(g);
+      } catch (e) {
+        this.fault({ kind: "bot", ...describeError(e), state: g, player: BOT });
+        return legalActions(g, BOT).find((a) => a.type !== "concede") ?? { type: "concede" };
+      }
+    };
     if (!worker) return Promise.resolve(here());
     return new Promise((done) => {
       const finish = (a: Action) => {
@@ -174,7 +207,9 @@ export class PracticeRoom extends RoomClient {
         done(a);
       };
       const onMessage = (e: MessageEvent<BotAnswer>) => { if (e.data.id === id) finish(e.data.action); };
-      const onError = () => {
+      const onError = (e: ErrorEvent) => {
+        e.preventDefault();
+        if (e.message) this.fault({ kind: "bot", message: e.message, state: g, player: BOT });
         if (this.worker === worker) this.worker = null;
         finish(here());
       };

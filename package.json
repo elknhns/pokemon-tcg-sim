@@ -17,6 +17,7 @@
     "coverage:cards": "tsx scripts/coverage.ts",
     "meta": "tsx scripts/meta.ts",
     "pool": "tsx scripts/pool.ts",
+    "reports": "tsx scripts/reports.ts",
     "e2e:room": "tsx scripts/e2e-room.ts",
     "party:dev": "wrangler dev --config party/wrangler.jsonc --port 8799",
     "party:deploy": "wrangler deploy --config party/wrangler.jsonc",

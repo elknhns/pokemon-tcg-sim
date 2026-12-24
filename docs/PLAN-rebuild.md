@@ -320,6 +320,8 @@ Track kartu dan akun (detail C1–C5b di DESIGN-card-platform §13):
 | C9 ✅ | 40 kartu sisa (§13.18): Fosil Antik, menukar Pokémon di arena, efek kartu Hadiah, dua Alat, dan aturan satuan lain. Semua 2.101 kartu cetakan Indonesia H/I/J kini bisa dimainkan | 0 kartu tanpa naskah, tes per kartu, partai acak tanpa pelanggaran |
 | A1 ✅ | Akun + sinkron deck, riwayat pertandingan (`/riwayat`) dan replay (`/riwayat/[id]`), §13.19 | riwayat tersimpan di D1, replay bisa diputar |
 | B1 ✅ | Lawan komputer (`/latihan`), berjalan penuh di browser, §13.19 | hanya langkah legal, partai selesai, menang jelas atas pemain acak |
+| E1 ✅ | Laporan error otomatis dan `npm run reports`, §13.20 | laporan bisa diputar ulang, tanpa data pemain |
+| B2 ✅ | Komputer lebih pintar, tiga tingkat kesulitan, §13.20 | menang atas versi sebelumnya di `scripts/arena.ts` |
 
 M5 selesai 2026-12-19: pemilik sudah mencoba keempat deck awal dan hasilnya oke.
 

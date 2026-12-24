@@ -23,11 +23,11 @@ Each deck is the official 60-card list, unmodified.
 ## Highlights
 
 - **Server-authoritative online play.** The rules engine runs inside a Cloudflare Durable Object per room. Clients only send intents; each player receives a view with hidden information removed (the opponent's hand, the deck order, face-down Prize cards). Refreshing or reconnecting puts you back into the same game, log included.
-- **Card effects as data, not code.** All 64 distinct cards are described in a small effect DSL (`choose`, `move`, `mainDamage`, `draw`, `gust`, …) run by one interpreter. There are **0 card-specific functions**.
+- **Card effects as data, not code.** All of the roughly 2,100 cards are described in a small effect DSL (`choose`, `move`, `mainDamage`, `draw`, `gust`, …) run by one interpreter. There are **0 card-specific functions**.
 - **Every legal move comes from the engine.** The UI never decides what's allowed: cards light up, drop targets glow and attacks enable from `legalActions()`, so the client can't offer an illegal move.
 - **Damage preview after Weakness, Resistance and effects.** The engine computes each attack's damage against the current defender before you commit: green if it beats the printed number, red if it falls short, `200+` when coin flips can add more.
 - **Chat and emotes.** Eight quick emotes and short text messages pop up as bubbles on the sender's side of the board; the room keeps the last 50 lines for reconnects, and the opponent can be muted.
-- **Tested hard.** 174 unit tests, plus a simulator that plays thousands of random games (`npm run sim -- 200` = 3,200 games across all 4×4 matchups) and checks invariants after every action: no card lost or duplicated, 60 cards per player, no hidden info leaking into views.
+- **Tested hard.** More than 580 unit tests, plus a simulator that plays thousands of random games (`npm run sim -- 200` = 3,200 games across all 4×4 matchups) and checks invariants after every action: no card lost or duplicated, 60 cards per player, no hidden info leaking into views.
 
 <p>
   <img src="docs/screenshots/energy-pick-desktop.jpg" alt="Inferno X prompt: every Pokémon with its Fire Energy, drag Energy into the discard tray" width="49%">
@@ -46,7 +46,8 @@ Each deck is the official 60-card list, unmodified.
 - **Prompts for every decision:** search the deck, choose targets, Energy per Pokémon (Mega Gardevoir's *Overflowing Wishes* shows which Pokémon each Energy goes to), Energy to discard (Mega Charizard X's *Inferno X* lets you drag Energy pips off each Pokémon), number pickers.
 - **Animation instead of blinking:** cards fly between hand, deck, Bench, Prizes and Trash; Knock Outs, coin flips, the setup reveal (face-down cards flip together once both players are ready), and a glow on the active player's half of the mat.
 - **Board details:** max HP including Tools (Hero's Cape), Tool thumbnails, buff chips for effects that last the turn, and a full card zoom with ability buttons.
-- **Play the computer** at `/latihan`: the whole room runs in your browser, and the bot never sees your hand or either deck's order.
+- **Play the computer** at `/latihan`, on one of three levels: the whole room runs in your browser, and the bot never sees your hand or either deck's order.
+- **Problems report themselves:** when a card's script, the bot or a page fails, the game goes on where it can, and the board and the action land in the database (never a name, account or room code). `npm run reports -- replay <n>` plays that exact move again on the current code.
 - **Match history and replays** at `/riwayat` for signed-in players: play, pause, jump by turn, or watch from the other seat.
 - **Rematch, forfeit, a 5-minute reconnect grace period,** and a "new version available" screen when a deploy makes an open tab out of date.
 
@@ -273,9 +274,11 @@ To look at a board state without playing up to it, open `/dev/sandbox?s=<scenari
 ## Testing
 
 ```bash
-npm test                    # 174 unit tests
+npm test                    # unit tests
 npm run sim -- 200          # 200 random games per matchup, invariant checks
 npm run coverage:cards      # every card has an effect script (or is vanilla)
+npm run reports             # problems players ran into; "-- show <n>", "-- replay <n>"
+npx tsx scripts/arena.ts '{"tries":300}' '{"tries":30}'   # two bot settings against each other
 npm run e2e:room            # two simulated clients play a room (needs party:dev)
 ```
 

@@ -12,5 +12,7 @@
   // Accounts (A1). Pinned to the database the first deploy created, so a later deploy can't provision another.
   // New migrations: npx wrangler d1 migrations apply DB --remote --config party/wrangler.jsonc
   "d1_databases": [{ "binding": "DB", "database_name": "pokemon-tcg-accounts", "database_id": "22996610-2740-42ec-9f38-ec3655b37737", "migrations_dir": "migrations" }],
+  // Problem reports say which deploy they came from.
+  "version_metadata": { "binding": "VERSION" },
   "observability": { "enabled": true }
 }

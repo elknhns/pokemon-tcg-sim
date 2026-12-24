@@ -480,7 +480,30 @@ Pack: **2.061 kartu dari 2.101** cetakan Indonesia (98%). Tes: `primitives-c6.te
 **Lawan komputer**
 
 - `PracticeRoom` (`src/client/net/practice-room.ts`) adalah `RoomClient` yang menjalankan `src/server/room.ts` di browser. Layarnya sama dengan room online. Tanpa jam catur dan chat, tidak masuk riwayat, dan partai yang belum selesai disimpan di `sessionStorage`.
-- `Bot` (`src/bot/bot.ts`) mencoba tiap aksi, memainkan sisa gilirannya berulang kali, lalu menilai papannya. Kartu tersembunyi dibagikan ulang dulu (`imagine`), jadi ia tidak bisa mengintip. Berpikir di Web Worker, 450 ms per keputusan.
+- `Bot` (`src/bot/bot.ts`) mencoba tiap aksi, memainkan sisa gilirannya berulang kali, lalu menilai papannya. Kartu tersembunyi dibagikan ulang dulu (`imagine`), jadi ia tidak bisa mengintip. Berpikir di Web Worker. Tingkat kesulitan = jumlah simulasi per keputusan (`LEVELS`): Mudah 5, Sedang 30, Sulit sampai 900 atau 900 ms.
 - Komputer menunggu `onSettled` dari `GameScreen` sebelum melangkah.
-- Batasan: penilaiannya hanya sampai akhir gilirannya sendiri. Memberi waktu berpikir 4× lebih banyak tidak membuatnya lebih kuat (21 dari 40), jadi peningkatan berikutnya ada di `evaluate`, bukan di waktu.
+- Kekuatannya diukur di §13.20.
 
+
+### 13.20 Laporan error otomatis, komputer lebih pintar (2026-12-24) ✅
+
+**Laporan error**
+
+- Sumber: halaman rusak (`page`, `src/client/report.ts` + `src/instrumentation-client.ts` + `ErrorScreen`), mesin melempar error (`crash`), aksi yang ditawarkan mesin malah ditolak (`refused`), tidak ada yang bisa melangkah (`stuck`), dan komputer gagal berpikir (`bot`). Room online melapor dari Worker (`HandleResult.fault`), latihan dari browser.
+- Disimpan di D1 `error_reports` (`party/migrations/0005_error_reports.sql`), satu baris per masalah per build dengan hitungannya. Masalah yang sama dikenali dari jenis, kartu, dan pesannya tanpa angka/id. Maksimal 40 masalah baru per jam, disimpan 60 hari, 5 laporan per kunjungan halaman.
+- Isinya papan, kartu, aksi, dan jenis browser. Tidak ada akun, nama pemain, nama deck, chat, atau kode room.
+- `npm run reports`, lalu `-- show <n>` atau `-- replay <n>` (memutar aksi terakhir di kode sekarang). Laporan dari halaman room online hanya punya tampilan pemainnya, jadi tidak bisa diputar ulang.
+- Partai tetap jalan: aksi yang membuat mesin error dibatalkan dan pemain bisa memilih yang lain; komputer yang gagal berpikir memainkan langkah legal apa pun.
+
+**Mesin lebih cepat**: `cloneState` menggantikan `structuredClone`, dan `query.ts` melewati kartu yang tidak punya modifier jenis yang ditanya. Bot ±5× lebih cepat; keadaan, event, dan aksi legal di 200 partai acak dari seluruh pack identik dengan sebelumnya.
+
+**Komputer**: tiap langkah juga dicoba di depan rencana terbaik sejauh ini, rencana tidak dibuang karena satu langkahnya gagal, Energi dihitung menurut jenisnya, dan Energi terpasang yang berguna bernilai lebih dari kartu di tangan (dulu ia menimbun Energi). Diukur dengan `scripts/arena.ts` (deck sama, kursi ditukar), menang:
+
+| Lawan | Hasil |
+|---|---|
+| versi sebelumnya, jumlah simulasi sama (234 partai) | 57% ± 6 |
+| versi sebelumnya dengan jatah aslinya, lawan ±Sulit (44 partai) | 64% ± 13 |
+| Sedang lawan Mudah (130 partai) | 76% ± 7 |
+| Sulit (400 simulasi) lawan Sedang (62 partai) | 60% ± 11 |
+
+Dua baris terakhir diukur sebelum nilai Energi terpasang ditambahkan. Dicoba dan dibuang: mensimulasikan giliran balasan lawan (37–50%), dan babak final di dunia tebakan yang sama (36% ± 7).

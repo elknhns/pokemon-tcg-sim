@@ -4,8 +4,10 @@
  * first move of the lines that did best. It knows no card by name, so it can play any deck in the pool.
  */
 import { applyAction, legalActions, other, type Action, type GameState, type InPlay, type PlayerId, type Prompt } from "@/engine";
+import type { EnergyType } from "@/data/card-data";
 import { isBasicPokemon, isPokemon, prizeValue, printedDamage } from "@/engine/catalog";
 import { previewAttacks } from "@/engine/combat";
+import { cloneState } from "@/engine/clone";
 import { cardOf, inPlay, topCard } from "@/engine/core";
 import { attachedProvides, attacksOf, maxHp } from "@/engine/effects/query";
 import { mulberry } from "@/engine/simulate";
@@ -16,6 +18,14 @@ export interface BotLimits {
   /** …or this many played-out turns, whichever comes first. */
   tries?: number;
 }
+
+/** How well the computer plays: how many turns it tries out before a move (scripts/arena.ts measures what that's worth). */
+export const LEVELS = {
+  easy: { tries: 5 },
+  medium: { tries: 30 },
+  hard: { ms: 900, tries: 900 },
+} satisfies Record<string, BotLimits>;
+export type BotLevel = keyof typeof LEVELS;
 
 /** Who has to act now: a prompt's player, whoever hasn't set up, else the turn player. */
 export function actorOf(s: GameState): PlayerId {
@@ -39,7 +49,7 @@ function shuffle<T>(xs: T[], rnd: () => number): T[] {
  * resolving, cards it already looked at must stay where they are, so only the order of the decks changes.
  */
 export function imagine(s: GameState, me: PlayerId, rnd: () => number): GameState {
-  const out = structuredClone(s);
+  const out = cloneState(s);
   out.rng = Math.floor(rnd() * 4294967296);
   const resolving = out.pending.length > 0 || out.frames.length > 0;
   for (const p of [0, 1] as PlayerId[]) {
@@ -60,8 +70,19 @@ export function imagine(s: GameState, me: PlayerId, rnd: () => number): GameStat
 
 // ------------------------------------------------------ judging a board
 
-/** Energy units still missing for the cheapest way to pay a cost (types aside). */
-const missing = (s: GameState, m: InPlay, cost: number) => Math.max(0, cost - attachedProvides(s, m).length);
+/** Energy units still missing to pay a cost: symbols no attached unit covers. */
+function missing(s: GameState, m: InPlay, cost: readonly EnergyType[]): number {
+  const units = attachedProvides(s, m);
+  // The pickiest units first, each to a symbol of its own type; what's left over pays for {C}.
+  const typed = cost.filter((c) => c !== "Colorless"), plain = cost.length - typed.length;
+  let spare = 0;
+  for (const u of [...units].sort((a, b) => a.length - b.length)) {
+    const i = typed.findIndex((c) => u.includes(c));
+    if (i >= 0) typed.splice(i, 1);
+    else spare++;
+  }
+  return typed.length + Math.max(0, plain - spare);
+}
 const READY = [1, 0.55, 0.25, 0.1];
 
 /** The most damage an attack of this Pokémon may do once it's paid for, less the further away that is. */
@@ -70,9 +91,16 @@ function strength(s: GameState, m: InPlay): number {
   for (const { data } of attacksOf(s, m)) {
     // An attack with only an effect is still worth something.
     const power = Math.max(20, printedDamage(data.damage));
-    best = Math.max(best, power * (READY[missing(s, m, data.cost.length)] ?? 0.03));
+    best = Math.max(best, power * (READY[missing(s, m, data.cost)] ?? 0.03));
   }
   return best;
+}
+
+/** Attached Energy units that its most expensive attack has a use for. */
+function charged(s: GameState, m: InPlay): number {
+  let n = 0;
+  for (const { data } of attacksOf(s, m)) n = Math.max(n, data.cost.length - missing(s, m, data.cost));
+  return n;
 }
 
 /** The damage `m` could do to the other Active within `extra` more Energy. */
@@ -81,10 +109,13 @@ function reach(s: GameState, p: PlayerId, m: InPlay, extra: number): number {
   const previews = previewAttacks(s, p, m);
   let best = 0;
   attacksOf(s, m).forEach(({ data }, i) => {
-    if (missing(s, m, data.cost.length) <= extra) best = Math.max(best, previews[i]?.damage ?? 0);
+    if (missing(s, m, data.cost) <= extra) best = Math.max(best, previews[i]?.damage ?? 0);
   });
   return best;
 }
+
+/** More than a card in hand is worth, or the bot would rather keep its Energy than attach it. */
+const CHARGED = 8;
 
 function side(s: GameState, p: PlayerId): number {
   const pl = s.players[p];
@@ -93,7 +124,7 @@ function side(s: GameState, p: PlayerId): number {
     const c = topCard(s, m);
     const hp = maxHp(s, m);
     v += 14 + (m.stack.length - 1) * 12 + c.abilities.length * 8 + (m.tool ? 5 : 0);
-    v += (hp - m.damage) * 0.06 + strength(s, m) * 0.28;
+    v += (hp - m.damage) * 0.06 + strength(s, m) * 0.28 + charged(s, m) * CHARGED;
     v -= (m.damage / hp) ** 1.4 * prizeValue(c) * 38;
   }
   v -= (pl.active?.conditions.length ?? 0) * 12;
@@ -141,8 +172,8 @@ function weight(s: GameState, p: PlayerId, a: Action): number {
     case "attachTool": return 5;
     case "attachEnergy": {
       const m = inPlay(pl).find((x) => x.id === a.target)!;
-      const costs = attacksOf(s, m).map((x) => x.data.cost.length);
-      const lacks = missing(s, m, Math.max(0, ...costs));
+      const costs = attacksOf(s, m).map((x) => x.data.cost);
+      const lacks = Math.max(0, ...costs.map((c) => missing(s, m, c)));
       return !lacks ? 0.7 : m === pl.active ? 14 : 7;
     }
     case "playTrainer": return 7;
@@ -177,10 +208,30 @@ function policy(s: GameState, p: PlayerId, rnd: () => number): Action | undefine
 }
 
 const MAX_STEPS = 70;
+const ENDS = new Set<Action["type"]>(["attack", "endTurn", "setup"]);
 /** After this many decisions in one turn the bot only attacks or ends it. */
 const TURN_DECISIONS = 80;
 
-/** Plays on until the other player's own turn (or the end); `line` is tried first, as far as it's still legal. */
+/** The next step of a plan that can be taken now; steps that can't are passed over. A question the plan didn't foresee leaves it be. */
+function planned(s: GameState, me: PlayerId, line: Action[], at: number): { s: GameState; action: Action; next: number } | null {
+  const pr = s.pending[0];
+  if (pr) {
+    const a = line[at];
+    if (a?.type !== "resolvePrompt" || a.choice.kind !== pr.kind) return null;
+    const action = { ...a, promptId: pr.id };
+    const r = applyAction(s, me, action);
+    return r.ok ? { s: r.state, action, next: at + 1 } : null;
+  }
+  for (let i = at; i < line.length; i++) {
+    const action = line[i];
+    if (action.type === "resolvePrompt") continue;
+    const r = applyAction(s, me, action);
+    if (r.ok) return { s: r.state, action, next: i + 1 };
+  }
+  return null;
+}
+
+/** Plays on until the other player's own turn (or the end), by `line` as far as it goes, then by the policy. */
 function playOut(from: GameState, me: PlayerId, line: Action[], rnd: () => number): { value: number; line: Action[] } {
   let s = from;
   const done: Action[] = [];
@@ -188,19 +239,21 @@ function playOut(from: GameState, me: PlayerId, line: Action[], rnd: () => numbe
   for (let i = 0; i < MAX_STEPS && s.phase !== "finished"; i++) {
     const who = actorOf(s);
     if (who !== me && !s.pending.length && s.phase === "playing") break;
-    let r = null;
     if (who === me && follow < line.length) {
-      r = applyAction(s, who, line[follow]);
-      if (r.ok) done.push(line[follow++]);
-      else follow = line.length;
+      const step = planned(s, me, line, follow);
+      if (step) {
+        done.push(step.action);
+        follow = step.next;
+        s = step.s;
+        continue;
+      }
+      if (!s.pending.length) follow = line.length;
     }
-    if (!r?.ok) {
-      const a = policy(s, who, rnd);
-      if (!a) break; // an imagined opening hand without a Basic Pokémon
-      r = applyAction(s, who, a);
-      if (!r.ok) break; // the policy only takes legal actions; judge the board as it is
-      if (who === me) done.push(a);
-    }
+    const a = policy(s, who, rnd);
+    if (!a) break; // an imagined opening hand without a Basic Pokémon
+    const r = applyAction(s, who, a);
+    if (!r.ok) break; // the policy only takes legal actions; judge the board as it is
+    if (who === me) done.push(a);
     s = r.state;
   }
   return { value: evaluate(s, me), line: done };
@@ -224,12 +277,16 @@ function setups(s: GameState, me: PlayerId, options: Action[]): Action[] {
   });
 }
 
+const TOP = 0.15;
+/** How often a search step puts the move in front of the best plan so far, or varies the move's own best line; else it plays the turn anew. */
+const PLAN_FIRST = 0.6, VARY = 0.24;
+
 interface Arm { action: Action; values: number[]; best: { value: number; line: Action[] } | null }
 
-/** The better half of a line's results: later moves are ours to choose too, but one lucky draw shouldn't decide. */
+/** A move is worth what its best lines come to: the later moves are ours to choose too, but one lucky draw shouldn't decide. */
 function score(a: Arm): number {
   if (!a.values.length) return -Infinity;
-  const top = [...a.values].sort((x, y) => y - x).slice(0, Math.ceil(a.values.length / 2));
+  const top = [...a.values].sort((x, y) => y - x).slice(0, Math.ceil(a.values.length * TOP));
   return top.reduce((n, x) => n + x, 0) / top.length;
 }
 
@@ -269,14 +326,16 @@ export class Bot {
       if (!arm.best || r.value > arm.best.value) arm.best = r;
       if (!best || r.value > best.value) best = r;
     };
-    const planned = this.plan.length ? arms.find((a) => sameAs(s, a.action) === sameAs(s, this.plan[0])) : undefined;
+    // "This first, then the best plan so far": a small gain (attaching an Energy) isn't lost in a random rest of the turn.
+    const before = (arm: Arm): Action[] => [arm.action, ...(best && !ENDS.has(arm.action.type) ? best.line.filter((a) => sameAs(s, a) !== sameAs(s, arm.action)) : [])];
+    const kept = this.plan.length ? arms.find((a) => sameAs(s, a.action) === sameAs(s, this.plan[0])) : undefined;
     let n = 0;
-    if (planned) { run(planned, this.plan); n++; }
+    if (kept) { run(kept, this.plan); n++; }
     for (; n < tries && (performance.now() < end || n < 1); n++) {
       const fresh = arms.filter((a) => !a.values.length);
       if (fresh.length) {
         const arm = fresh[Math.floor(rnd() * fresh.length)];
-        run(arm, [arm.action]);
+        run(arm, before(arm));
         continue;
       }
       // Mostly the most promising ones, now and then another.
@@ -288,7 +347,8 @@ export class Bot {
       }
       // Vary its best line from some point on, or play it out anew.
       const known = arm.best!.line;
-      run(arm, rnd() < 0.6 ? known.slice(0, 1 + Math.floor(rnd() * known.length)) : [arm.action]);
+      const dice = rnd();
+      run(arm, dice < PLAN_FIRST ? before(arm) : dice < PLAN_FIRST + VARY ? known.slice(0, 1 + Math.floor(rnd() * known.length)) : [arm.action]);
     }
     const pick = arms.reduce((a, b) => (score(b) > score(a) ? b : a));
     return this.take(pick.action, pick.best?.line.slice(1) ?? []);

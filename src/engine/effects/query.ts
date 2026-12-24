@@ -80,7 +80,7 @@ const readingTypes = new Set<string>();
 export function typesOf(s: GameState, mon: InPlay): EnergyType[] {
   const printed = topCard(s, mon).types;
   // Working out whether that Ability is on can itself ask for this Pokémon's types: that sees the printed ones.
-  if (readingTypes.has(mon.id) || !rawAbilityMods(s, mon).some((x) => x.m.mod === "types")) return printed;
+  if (readingTypes.has(mon.id) || !rawAbilityMods(s, mon, "types").some((x) => x.m.mod === "types")) return printed;
   readingTypes.add(mon.id);
   try {
     const m = modsOf(s, mon, "types")[0];
@@ -187,13 +187,33 @@ export function stadiumOf(s: GameState): { uid: string; key: string; owner: Play
   return { uid, key: s.cards[uid].key, owner: s.cards[uid].owner };
 }
 
-/** Modifiers printed on this Pokémon's Abilities, whether or not they're turned off. */
-function rawAbilityMods(s: GameState, mon: InPlay): Sourced[] {
-  const key = topCard(s, mon).key;
+/** The kinds of modifier a script has on its Abilities and as a Tool: most have none, and they're asked for all the time. */
+const kindsIn = new WeakMap<CardScript, { abilities: ReadonlySet<Kind>; tools: ReadonlySet<Kind> }>();
+function hasKind(key: string, what: "abilities" | "tools", kind?: Kind): boolean {
+  const script = scriptOf(key);
+  if (!script) return false;
+  let k = kindsIn.get(script);
+  if (!k) {
+    k = {
+      abilities: new Set((script.abilities ?? []).flatMap((a) => (a.modifiers ?? []).map((m) => m.mod))),
+      tools: new Set((script.tool?.modifiers ?? []).map((m) => m.mod)),
+    };
+    kindsIn.set(script, k);
+  }
+  return kind ? k[what].has(kind) : k[what].size > 0;
+}
+const NONE: Sourced[] = [];
+
+/** Modifiers printed on this Pokémon's Abilities, whether or not they're turned off. With `kind`: none when it has none of that kind. */
+function rawAbilityMods(s: GameState, mon: InPlay, kind?: Kind): Sourced[] {
+  const { key } = s.cards[mon.stack[mon.stack.length - 1]];
+  if (!hasKind(key, "abilities", kind)) return NONE;
   return abilityDefs(s, mon).flatMap((a) => (a.modifiers ?? []).map((m) => ({ m, card: key, ability: a.name, holder: mon })));
 }
 
-function rawToolMods(s: GameState, mon: InPlay): Sourced[] {
+function rawToolMods(s: GameState, mon: InPlay, kind?: Kind): Sourced[] {
+  if (!mon.tool && !mon.tool2) return NONE;
+  if (!toolsOf(mon).some((uid) => hasKind(s.cards[uid].key, "tools", kind))) return NONE;
   return toolScripts(s, mon).flatMap((t) => (t.script.modifiers ?? []).map((m) => ({ m, card: t.key, holder: mon })));
 }
 
@@ -237,7 +257,7 @@ function lessCost(cost: EnergyType[], type: EnergyType, n: number): EnergyType[]
 export function energyMultipliers(s: GameState, owner: PlayerId): { energy: Filter; times: number }[] {
   const out: { energy: Filter; times: number }[] = [];
   for (const holder of inPlay(s.players[owner])) {
-    if (!rawAbilityMods(s, holder).some(({ m }) => m.mod === "energyMultiply") || suppressedBy(s, holder, "abilities")) continue;
+    if (!rawAbilityMods(s, holder, "energyMultiply").some(({ m }) => m.mod === "energyMultiply") || suppressedBy(s, holder, "abilities")) continue;
     for (const { m } of rawAbilityMods(s, holder)) if (m.mod === "energyMultiply") out.push({ energy: m.energy, times: m.times });
   }
   return out;
@@ -349,7 +369,7 @@ export const evolvesOnto = (s: GameState, evo: CardData, mon: InPlay) => isPokem
 /** The Stadium's modifiers that apply to this Pokémon. */
 function stadiumMods(s: GameState, mon: InPlay, kind: Kind): Sourced[] {
   const st = stadiumOf(s);
-  if (!st) return [];
+  if (!st) return NONE;
   return (scriptOf(st.key)?.stadium?.modifiers ?? []).filter((x) => x.mod.mod === kind && matchMon(s, mon, x.to)).map((x) => ({ m: x.mod, card: st.key, holder: mon }));
 }
 
@@ -371,7 +391,7 @@ function layer1Suppressor(s: GameState, mon: InPlay, what: "abilities" | "tools"
   }
   for (const holder of [...inPlay(s.players[0]), ...inPlay(s.players[1])]) {
     if (holder === mon && what === "tools") continue; // a Tool never turns off Tools on its own Pokémon
-    for (const { m, card: key } of rawToolMods(s, holder)) {
+    for (const { m, card: key } of rawToolMods(s, holder, "suppress")) {
       if (m.mod === "suppress" && reaches(s, m, ownerOfMon(s, holder), mon, what)) return key;
     }
   }
@@ -390,7 +410,7 @@ export function suppressedBy(s: GameState, mon: InPlay, what: "abilities" | "too
   for (const p of [0, 1] as PlayerId[]) {
     for (const holder of inPlay(s.players[p])) {
       if (holder === mon && what === "abilities") continue; // an Ability never turns off its own Pokémon's Abilities
-      for (const { m, card: key } of rawAbilityMods(s, holder)) {
+      for (const { m, card: key } of rawAbilityMods(s, holder, "suppress")) {
         if (m.mod !== "suppress" || (m.whileActive && s.players[p].active !== holder)) continue;
         if (m.if && !evalCond({ s, self: p, thisId: holder.id }, m.if)) continue;
         if (what === "abilities" && p !== ownerOfMon(s, mon) && abilityProof(s, mon)) continue;
@@ -424,16 +444,25 @@ export function wouldSuppress(s: GameState, uid: string): string | null {
 
 /** "Prevent all effects of your opponent's Pokémon's Abilities done to this Pokémon" (read raw: it decides what suppresses what). */
 const abilityProof = (s: GameState, mon: InPlay) =>
-  rawAbilityMods(s, mon).some(({ m }) => m.mod === "preventAbilityEffects") && !layer1Suppressor(s, mon, "abilities");
+  rawAbilityMods(s, mon, "preventAbilityEffects").some(({ m }) => m.mod === "preventAbilityEffects") && !layer1Suppressor(s, mon, "abilities");
+
+const SOURCES = ["abilities", "tools"] as const;
+/** Is a modifier of this kind printed on this Pokémon's Abilities or Tools? */
+const mayHave = (s: GameState, m: InPlay, kind: Kind): boolean => hasKind(s.cards[m.stack[m.stack.length - 1]].key, "abilities", kind)
+  || (!!m.tool && hasKind(s.cards[m.tool].key, "tools", kind)) || (!!m.tool2 && hasKind(s.cards[m.tool2].key, "tools", kind));
 
 /** Auras of the Pokémon in play (both sides) that reach `mon`. */
 function auraMods(s: GameState, mon: InPlay, kind: Kind): Sourced[] {
+  // Asked for constantly and nearly always about nothing: look before building anything.
+  if (!s.players.some((pl) => (pl.active && mayHave(s, pl.active, kind)) || pl.bench.some((m) => mayHave(s, m, kind)))) return NONE;
   const owner = ownerOfMon(s, mon);
   const out: Sourced[] = [];
   const seen = new Set<string>(); // "doesn't stack": once per side, Ability and kind
   for (const p of [0, 1] as PlayerId[]) {
     for (const holder of inPlay(s.players[p])) {
-      for (const [raw, what] of [[rawAbilityMods(s, holder), "abilities"], [rawToolMods(s, holder), "tools"]] as const) {
+      for (const what of SOURCES) {
+        const raw = what === "abilities" ? rawAbilityMods(s, holder, kind) : rawToolMods(s, holder, kind);
+        if (!raw.length) continue;
         const auras = raw.filter(({ m }) => m.mod === kind && m.aura && (m.aura === "all" || (m.aura === "own") === (p === owner)));
         if (!auras.length || suppressedBy(s, holder, what)) continue;
         for (const x of auras) {
@@ -472,22 +501,23 @@ function modsOf<K extends Kind>(s: GameState, mon: InPlay, kind: K): Mod<K>[] {
 
 /** The same, with the card (and Ability) each one comes from. */
 function sourcedMods<K extends Kind>(s: GameState, mon: InPlay, kind: K): (Sourced & { m: Mod<K> })[] {
-  const is = (x: Sourced) => x.m.mod === kind;
-  const own = (raw: Sourced[], what: "abilities" | "tools") => {
-    const mine = raw.filter((x) => is(x) && !x.m.aura);
-    return !mine.length || suppressedBy(s, mon, what) ? [] : mine.filter((x) => holds(s, x));
-  };
-  return [
-    ...own(rawAbilityMods(s, mon), "abilities"),
-    ...(mon.tool ? own(rawToolMods(s, mon), "tools") : []),
-    ...stadiumMods(s, mon, kind).filter((x) => holds(s, x)),
-    ...energyMods(s, mon).filter((x) => is(x) && holds(s, x)),
-    ...auraMods(s, mon, kind),
-  ] as (Sourced & { m: Mod<K> })[];
+  const out: Sourced[] = [];
+  for (const what of SOURCES) {
+    const raw = what === "abilities" ? rawAbilityMods(s, mon, kind) : mon.tool ? rawToolMods(s, mon, kind) : NONE;
+    if (!raw.length) continue;
+    const mine = raw.filter((x) => x.m.mod === kind && !x.m.aura);
+    if (mine.length && !suppressedBy(s, mon, what)) for (const x of mine) if (holds(s, x)) out.push(x);
+  }
+  for (const x of stadiumMods(s, mon, kind)) if (holds(s, x)) out.push(x);
+  for (const x of energyMods(s, mon)) if (x.m.mod === kind && holds(s, x)) out.push(x);
+  const auras = auraMods(s, mon, kind);
+  if (auras.length) out.push(...auras);
+  return out as (Sourced & { m: Mod<K> })[];
 }
 
 /** Modifiers of the Special Energy attached to this Pokémon (Rocky Fighting Energy, Magnetic Metal Energy…). */
 function energyMods(s: GameState, mon: InPlay): Sourced[] {
+  if (!mon.energy.some((e) => scriptOf(s.cards[e].key)?.energy?.modifiers)) return NONE;
   return mon.energy.flatMap((e) => {
     const key = s.cards[e].key;
     const sc = scriptOf(key)?.energy;
