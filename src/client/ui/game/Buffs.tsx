@@ -4,17 +4,19 @@
  * on the middle line. Your Abilities that let you drag cards from your hand as
  * often as you like (Oricorio ex's Excited Turbo and any other "quick"
  * Ability) and lasting card effects for either side (damage boosts, Item lock,
- * a Pokémon that can't attack). The Stadium in play is a card on the middle line (StadiumCard).
+ * a Pokémon that can't attack), and cards turning Abilities off (Team Rocket's Watchtower). The Stadium in play is a card on the middle line (StadiumCard).
  */
 import { AnimatePresence, motion } from "motion/react";
 import type { Action, ActiveEffect, PlayerView } from "@/engine";
+import { card } from "@/engine/catalog";
 import { UNTIL_LEAVES } from "@/engine/types";
 import { nameOf, textOf } from "../card-text";
 import { CardFace } from "./CardFace";
 import { findMon } from "./CardZoom";
-import { monData, topUid } from "./model";
+import { monData, TYPE_ID, topUid } from "./model";
+import { OffSign } from "./OffBadge";
 
-interface Chip { key: string; mine: boolean; title: string; sub: string; art: string | null; help?: string }
+interface Chip { key: string; mine: boolean; /** For both players alike: Abilities turned off. */ off?: true; title: string; sub: string; art: string | null; help?: string }
 
 export function Buffs({ v, legal }: { v: PlayerView; legal: Action[] }) {
   const chips: Chip[] = [];
@@ -36,16 +38,18 @@ export function Buffs({ v, legal }: { v: PlayerView; legal: Action[] }) {
     if (c) chips.push({ key: `e${i}`, ...c });
   });
 
+  chips.push(...offChips(v));
+
   return (
     <div className="flex flex-wrap items-center gap-1.5">
       <AnimatePresence>
         {chips.map((c) => (
           <motion.span key={c.key} title={c.help} layout
             initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.8 }}
-            className={`flex items-center gap-1.5 rounded-xl py-1 pr-2.5 pl-1 text-left shadow-lg ring-1 ${c.mine ? "bg-[#3B2A05]/90 ring-[#F5C443]/70" : "bg-[#3A0F17]/90 ring-rose-400/60"}`}>
-            {c.art ? <CardFace cardKey={c.art} width={22} /> : <span className="w-1" />}
+            className={`flex items-center gap-1.5 rounded-xl py-1 pr-2.5 pl-1 text-left shadow-lg ring-1 ${c.off ? "bg-[#1B2136]/95 ring-[#DC2626]/80" : c.mine ? "bg-[#3B2A05]/90 ring-[#F5C443]/70" : "bg-[#3A0F17]/90 ring-rose-400/60"}`}>
+            {c.off ? <span className="ml-0.5 block size-6 shrink-0 rounded-full bg-white"><OffSign /></span> : c.art ? <CardFace cardKey={c.art} width={22} /> : <span className="w-1" />}
             <span className="flex flex-col leading-tight">
-              <span className={`text-[11px] font-bold ${c.mine ? "text-[#F5C443]" : "text-rose-200"}`}>{c.title}</span>
+              <span className={`text-[11px] font-bold ${c.off ? "text-white" : c.mine ? "text-[#F5C443]" : "text-rose-200"}`}>{c.title}</span>
               <span className="text-[10px] text-slate-200/85">{c.sub}</span>
             </span>
           </motion.span>
@@ -53,6 +57,22 @@ export function Buffs({ v, legal }: { v: PlayerView; legal: Action[] }) {
       </AnimatePresence>
     </div>
   );
+}
+
+/** One chip per card that turns Abilities off: the Stadium by its rule (there even when it reaches nobody yet; its card, right beside, has the name), a Pokémon by whom it reaches. */
+export function offChips(v: PlayerView): Chip[] {
+  const by = new Map<string, string[]>();
+  if (v.abilityLock) by.set(v.abilityLock.card, []);
+  for (const p of v.players) for (const m of [p.active, ...p.bench]) {
+    const key = m && v.abilitiesOff?.[m.id];
+    if (key) by.set(key, [...(by.get(key) ?? []), monData(v, m).nameId]);
+  }
+  return [...by].map(([key, names]) => {
+    const d = card(key);
+    const { type, stage } = (key === v.abilityLock?.card && v.abilityLock.on) || {};
+    const rule = type ? `Pokémon ${type === "Colorless" ? "Bening" : TYPE_ID[type]}` : stage === "Evolution" ? "Pokémon Evolusi" : null;
+    return { key: `off:${key}`, mine: false, off: true, title: "Ability mati", sub: rule ? `semua ${rule}` : `${[...new Set(names)].join(", ") || "sebagian Pokémon"} · oleh ${d.nameId}`, art: null, help: d.category === "Trainer" ? textOf(d) : undefined };
+  });
 }
 
 function effectChip(v: PlayerView, e: ActiveEffect): Omit<Chip, "key"> | null {

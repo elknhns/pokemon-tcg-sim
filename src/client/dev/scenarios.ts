@@ -264,7 +264,7 @@ export const SCENARIOS: Record<string, { label: string; decks: [DeckId, DeckId];
     decks: ["dragonite", "gardevoir"],
     sides: [
       { active: "dratini", hand: ["team-rockets-watchtower-fc5155", "meowth-ex"], deck: ["dawn", "water-energy", "hilda", "water-energy"] },
-      { active: "ralts" },
+      { active: "ralts", bench: ["meowth-ex"] },
     ],
   },
   lastditch: {

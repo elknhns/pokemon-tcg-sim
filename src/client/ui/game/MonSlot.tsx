@@ -14,6 +14,7 @@ import type { EnergyType } from "@/data/card-data";
 import { card } from "@/engine/catalog";
 import { toolsOf } from "@/engine/core";
 import { CardFace } from "./CardFace";
+import { OffBadge } from "./OffBadge";
 import { rectOf, type Rect } from "./ui-store";
 import { cardArt, energyIcon, energyPips, gaugeColor, hpLeft, maxHpOf, monData, topUid } from "./model";
 
@@ -76,6 +77,7 @@ export function MonSlot({ v, m, size, lit, picked, chosen, tally = 0, dim, abili
   const { setNodeRef, isOver } = useDroppable({ id: `mon:${m.id}`, disabled: !lit });
   const dnd = useDraggable({ id: `${promote ? "promote" : "retreat"}:${m.id}`, data: promote ? { promote: m.id } : { retreat: m.id }, disabled: !drag && !promote });
   const d = monData(v, m);
+  const off = v.abilitiesOff?.[m.id];
   const max = maxHpOf(v, m);
   const hp = pending ? Math.max(0, max - Math.max(0, m.damage - pending)) : hpLeft(v, m);
   const pct = Math.round((100 * hp) / max);
@@ -131,7 +133,7 @@ export function MonSlot({ v, m, size, lit, picked, chosen, tally = 0, dim, abili
       </span>
 
       <EnergyRow types={energyPips(v, m)} uids={m.energy} units={v.energyUnits} big={big} />
-      {ability && (
+      {off ? <OffBadge by={off} className={big ? "-top-2.5 -left-2.5 size-7" : "-top-2 -left-2 size-[22px]"} /> : ability && (
         <span title={ability === "ready" ? "Kemampuan bisa dipakai" : "Kemampuan sudah dipakai giliran ini"}
           className={`absolute z-20 flex items-center justify-center rounded-full font-bold shadow-[0_2px_6px_rgba(0,0,0,.6)] ${big ? "-top-2.5 -left-2.5 size-6 text-[13px]" : "-top-2 -left-2 size-[18px] text-[10px]"} ${ability === "ready" ? "bg-[#E11D48] text-white" : "bg-[#334155] text-slate-300"}`}>
           {ability === "ready" && <span className="absolute inset-0 animate-ping rounded-full bg-[#FB7185]/60" aria-hidden />}

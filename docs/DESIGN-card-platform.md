@@ -469,6 +469,8 @@ Pack: **2.061 kartu dari 2.101** cetakan Indonesia (98%). Tes: `primitives-c6.te
 
 **Pratinjau dengan koin lawan**: `flip` = sisa kerusakan atau HP kalau koin lawan sisi depan (Kecleon, Cinccino ex, Mega Hawlucha ex).
 
+**Ability yang dimatikan kartu lain**: `PlayerView.abilitiesOff` (Pokémon di arena), `handAbilitiesOff` (kartu di tangan sendiri, seandainya ditaruh di Bangku sekarang), dan `abilityLock` (Stadium yang mematikannya, berlaku untuk Pokémon apa). Papan menampilkan satu banner per kartu penyebab (`offChips`) dan simbol terlarang di kiri atas tiap Pokémon yang kena (`OffBadge`). Sandbox: `watchtower`.
+
 **Riwayat dan replay**
 
 - Worker menyimpan partai yang selesai kalau minimal satu pemainnya masuk akun (D1 `party/migrations/0004_matches.sql`). Browser membuktikan akunnya ke room dengan tiket sekali pakai (`POST /api/ticket`), karena cookie akun tidak ikut ke WebSocket room.

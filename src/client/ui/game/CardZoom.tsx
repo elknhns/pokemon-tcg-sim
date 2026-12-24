@@ -70,7 +70,13 @@ export function CardZoom({ z, v, legal, act, setupPlays, pickOnBoard, onClose }:
       </>
     );
   } else if (z.kind === "hand") {
-    side = <HandPlays v={v} uid={z.uid} legal={legal} act={act} setupPlays={setupPlays} pickOnBoard={pickOnBoard} />;
+    const off = v.handAbilitiesOff?.[z.uid];
+    side = (
+      <>
+        {off && <p className="m-0 text-sm font-semibold text-amber-200">Ability-nya tidak akan berfungsi: dimatikan oleh {card(off).nameId}.</p>}
+        <HandPlays v={v} uid={z.uid} legal={legal} act={act} setupPlays={setupPlays} pickOnBoard={pickOnBoard} />
+      </>
+    );
   }
 
   return (

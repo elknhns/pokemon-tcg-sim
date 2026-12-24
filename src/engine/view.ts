@@ -7,7 +7,8 @@
 import type { DeckId } from "@/data/card-data";
 import { previewAttacks, prizeSlots, type AttackPreview } from "./combat";
 import { cardsOf, inPlay, topCard } from "./core";
-import { attachedProvides, attacksOf, maxHp, stadiumCards, suppressedBy } from "./effects/query";
+import { attachedProvides, attacksOf, maxHp, stadiumAbilityLock, stadiumCards, suppressedBy, wouldSuppress } from "./effects/query";
+import type { Filter } from "./effects/types";
 import { other, type ActiveEffect, type GameEvent, type GameState, type InPlay, type PlayerId, type Prompt, type TurnFlags } from "./types";
 
 export interface PublicPlayer {
@@ -58,6 +59,10 @@ export interface PlayerView {
   borrowed?: Record<string, [string, number][]>;
   /** In-play Pokémon id → the card (key) turning its Abilities off (Team Rocket's Watchtower). */
   abilitiesOff?: Record<string, string>;
+  /** The same for the Pokémon in this player's own hand (uid), if they came into play now. */
+  handAbilitiesOff?: Record<string, string>;
+  /** The Stadium in play that turns Abilities off, and of which Pokémon. */
+  abilityLock?: { card: string; on: Filter };
   /** Attached Energy uid → how many Energy it counts as, when that's more than one (Meganium's Wild Growth). */
   energyUnits?: Record<string, number>;
   /** uid → card key, only for cards this player may see. */
@@ -86,6 +91,7 @@ export function viewFor(s: GameState, viewer: Viewer): PlayerView {
   const preview: Record<string, (AttackPreview | null)[]> = {};
   const borrowed: Record<string, [string, number][]> = {};
   const off: Record<string, string> = {};
+  const handOff: Record<string, string> = {};
   const units: Record<string, number> = {};
   const reveal = (uids: string[]) => uids.forEach((u) => (cards[u] = s.cards[u].key));
   const faceDown = s.phase === "setup" && !s.players.every((x) => x.setupDone);
@@ -94,7 +100,13 @@ export function viewFor(s: GameState, viewer: Viewer): PlayerView {
     const pl = s.players[p];
     const own = p === viewer;
     const showField = own || !faceDown;
-    if (own) reveal(pl.hand);
+    if (own) {
+      reveal(pl.hand);
+      if (s.phase === "playing") for (const u of pl.hand) {
+        const by = wouldSuppress(s, u);
+        if (by) handOff[u] = by;
+      }
+    }
     reveal(pl.discard);
     if (showField) for (const m of inPlay(pl)) {
       reveal(cardsOf(m));
@@ -136,11 +148,14 @@ export function viewFor(s: GameState, viewer: Viewer): PlayerView {
     return { ...pr, options: [], ...(pr.shown ? { shown: [] } : {}) };
   });
 
+  const lock = s.phase === "playing" ? stadiumAbilityLock(s) : null;
   return {
     you, ...(viewer === "spectator" ? { spectator: true as const } : {}), version: s.version, phase: s.phase, turn: s.turn, current: s.current, first: s.first,
     flags: s.flags, pending, effects: s.effects, winner: s.winner, winReason: s.winReason,
     players: [pub(0), pub(1)], maxHp: hp, attackPreview: preview, cards, ...(Object.keys(borrowed).length ? { borrowed } : {}),
     ...(Object.keys(off).length ? { abilitiesOff: off } : {}),
+    ...(Object.keys(handOff).length ? { handAbilitiesOff: handOff } : {}),
+    ...(lock ? { abilityLock: lock } : {}),
     ...(Object.keys(units).length ? { energyUnits: units } : {}),
     resolving: s.frames.filter((f) => f.kind === "trainer").map((f) => f.source),
     stadium: s.stadium ?? null, ...(s.stadiumHalf ? { stadiumHalf: s.stadiumHalf } : {}),
