@@ -6,7 +6,7 @@
 
 import type { AttackData, CardData, EnergyType, PokemonData } from "@/data/card-data";
 import { allCards, card, energyProvides, isEnergy, isFossil, isPokemon, pokemonForm, printedDamage } from "../catalog";
-import { BENCH_SIZE, inPlay, toolsOf, topCard, type Ctx } from "../core";
+import { BENCH_SIZE, inPlay, newInPlay, toolsOf, topCard, type Ctx } from "../core";
 import { flipCoin } from "../rng";
 import { canPayCost } from "../combat";
 import { other, UNTIL_LEAVES, type DamagePart, type Frame, type GameState, type InPlay, type PlayerId, type SpecialCondition } from "../types";
@@ -401,6 +401,25 @@ export function suppressedBy(s: GameState, mon: InPlay, what: "abilities" | "too
     }
   }
   return null;
+}
+
+/** The Stadium in play turning Abilities off, and of which Pokémon (for the board's banner), or null. */
+export function stadiumAbilityLock(s: GameState): { card: string; on: Filter } | null {
+  const st = stadiumOf(s);
+  for (const x of (st && scriptOf(st.key)?.stadium?.modifiers) || []) {
+    if (x.mod.mod === "suppress" && x.mod.what === "abilities") return { card: st!.key, on: x.mod.filter ?? {} };
+  }
+  return null;
+}
+
+/** The card that would turn off this Pokémon card's Abilities if it came into play on the Bench now, or null. */
+export function wouldSuppress(s: GameState, uid: string): string | null {
+  const d = card(s.cards[uid].key);
+  if (d.category !== "Pokemon" || !d.abilities.length) return null;
+  // An Ability used by discarding the card from the hand doesn't need it in play.
+  const defs = scriptOf(d.key)?.abilities ?? [];
+  if (defs.length && defs.every((a) => a.kind === "fromHand")) return null;
+  return suppressedBy(s, newInPlay(s, uid), "abilities");
 }
 
 /** "Prevent all effects of your opponent's Pokémon's Abilities done to this Pokémon" (read raw: it decides what suppresses what). */

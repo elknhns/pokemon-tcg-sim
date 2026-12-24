@@ -10,6 +10,7 @@ import { motion } from "motion/react";
 import { useLayoutEffect, useRef, useState } from "react";
 import type { PlayerView } from "@/engine";
 import { CardFace } from "./CardFace";
+import { OffBadge } from "./OffBadge";
 import { rectOf, type Rect } from "./ui-store";
 
 export function Hand({ v, playable, picked, onOpen, hidden, plain }: {
@@ -55,7 +56,7 @@ export function Hand({ v, playable, picked, onOpen, hidden, plain }: {
           const shift = lifted < 0 ? 0 : i < lifted ? 0 : i === lifted ? spread : 2 * spread;
           return (
             <HandCard key={uid} uid={uid} cardKey={v.cards[uid] ?? null} left={i * step + shift} z={i === lifted ? 40 : i + 1}
-              up={i === lifted} plain={plain} playable={playable.has(uid)} picked={picked === uid}
+              up={i === lifted} plain={plain} playable={playable.has(uid)} picked={picked === uid} off={v.handAbilitiesOff?.[uid]}
               onHover={() => setHover(i)} onOpen={(from) => onOpen(uid, from)} />
           );
         })}
@@ -64,8 +65,10 @@ export function Hand({ v, playable, picked, onOpen, hidden, plain }: {
   );
 }
 
-function HandCard({ uid, cardKey, left, z, up, plain, playable, picked, onHover, onOpen }: {
+function HandCard({ uid, cardKey, left, z, up, plain, playable, picked, off, onHover, onOpen }: {
   uid: string; cardKey: string | null; left: number; z: number; up: boolean; plain?: boolean;
+  /** The card that would turn its Abilities off. */
+  off?: string;
   playable: boolean; picked: boolean; onHover: () => void; onOpen: (from: Rect) => void;
 }) {
   const { setNodeRef, attributes, listeners, isDragging } = useDraggable({ id: `hand:${uid}`, data: { uid }, disabled: !playable });
@@ -94,6 +97,7 @@ function HandCard({ uid, cardKey, left, z, up, plain, playable, picked, onHover,
       transition={{ type: "spring", stiffness: 500, damping: 38 }}
     >
       <CardFace cardKey={cardKey} width="100%" />
+      {off && <OffBadge by={off} className="top-1 left-1 size-6 md:size-7" />}
     </motion.button>
   );
 }

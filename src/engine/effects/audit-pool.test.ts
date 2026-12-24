@@ -8,6 +8,7 @@ import packJson from "@/data/generated/cardpack.json";
 import { registerCards } from "../catalog";
 import { applyAction, viewFor, type GameState } from "../index";
 import { abilitiesOffText } from "@/client/ui/describe";
+import { offChips } from "@/client/ui/game/Buffs";
 import type { CardPack } from "../platform/cardpack";
 import { SCRIPTS } from "./cards";
 import { registerScripts } from "./query";
@@ -78,6 +79,15 @@ describe("Abilities turned off by another card", () => {
     const on = bench(start);
     expect(top(on).kind).toBe("effectConfirm");
     expect(viewFor(on, 0).abilitiesOff).toBeUndefined();
+    expect(viewFor(start, 0).handAbilitiesOff).toBeUndefined();
+    expect(viewFor(start, 0).abilityLock).toBeUndefined();
+
+    // Still in the hand: its owner is warned before playing it, the opponent learns nothing about the hand.
+    const down = play(start, tower);
+    expect(viewFor(down, 0).handAbilitiesOff).toEqual({ [handUid(down, 0, "meowth-ex")]: tower });
+    expect(viewFor(down, 1).handAbilitiesOff).toBeUndefined();
+    expect(viewFor(down, "spectator").handAbilitiesOff).toBeUndefined();
+    expect(offChips(viewFor(down, 1))).toMatchObject([{ title: "Ability mati", sub: "semua Pokémon Bening" }]);
 
     const s = bench(play(start, tower));
     const meowth = monOf(s, 0, "meowth-ex");
@@ -85,6 +95,15 @@ describe("Abilities turned off by another card", () => {
     for (const seat of [0, 1] as const) expect(viewFor(s, seat).abilitiesOff).toEqual({ [meowth.id]: tower }); // not Munkidori: Psychic
     expect(abilitiesOffText(viewFor(s, 0), meowth.stack[0])).toBe("Tangkapan Pemungkas tidak berfungsi: dimatikan oleh Menara Pemantau Tim Roket");
     expect(abilitiesOffText(viewFor(s, 0), s.players[0].active!.stack[0])).toBeNull();
+  });
+
+  it("a Pokémon turning Abilities off is named with those it reaches, and not marked on cards it wouldn't reach", () => {
+    // Flutter Mane: only the opponent's Active Pokémon, so a card in the opponent's hand isn't marked.
+    const s = board({ active: find("Flutter Mane") }, { active: "munkidori", hand: ["meowth-ex"] });
+    const v = viewFor(s, 1);
+    expect(v.abilityLock).toBeUndefined();
+    expect(v.handAbilitiesOff).toBeUndefined();
+    expect(offChips(v)).toMatchObject([{ title: "Ability mati", sub: "Munkidori · oleh Flutter Mane" }]);
   });
 });
 
