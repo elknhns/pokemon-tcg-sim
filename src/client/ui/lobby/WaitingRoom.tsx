@@ -2,6 +2,7 @@
 /** Room menunggu (mockup MobileLobby): share the code until the second player joins. */
 import { useEffect, useState } from "react";
 import type { RoomSnapshot } from "@/client/net/room-client";
+import { shareLink } from "@/client/share";
 import { FindAnother, useFoundTitle, useMatched } from "../find/matched";
 import { HoppingBall } from "../Loading";
 import { BackBar, PlayerRow, Shell } from "./parts";
@@ -37,11 +38,8 @@ function ShareRoom({ snap, code }: { snap: RoomSnapshot; code: string }) {
   const [copied, setCopied] = useState<"link" | "code" | null>(null);
   const r = snap.room!;
   const copy = async (what: "link" | "code") => {
-    const url = location.href;
-    if (what === "link" && navigator.share) {
-      try { await navigator.share({ title: "Main Pokémon TCG", text: `Gabung room ${code}`, url }); return; } catch { /* cancelled: fall back to copy */ }
-    }
-    await navigator.clipboard.writeText(what === "link" ? url : code);
+    if (what === "code") await navigator.clipboard.writeText(code);
+    else if ((await shareLink(`Ayo main TCG Pokémon lawan aku! Kode room: ${code}`, location.href)) !== "copied") return;
     setCopied(what);
     setTimeout(() => setCopied(null), 1800);
   };

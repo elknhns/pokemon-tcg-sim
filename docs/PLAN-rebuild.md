@@ -327,6 +327,7 @@ Track kartu dan akun (detail C1–C5b di DESIGN-card-platform §13):
 | T1 ✅ | Tutorial untuk pemula (`/belajar`): satu partai pendek yang dipandu, dari menaruh Pokémon sampai Hadiah terakhir, §13.23 | selalu bisa dimenangkan dengan pilihan apa pun yang dibuka |
 | Q1 ✅ | Cari lawan otomatis (`/cari`): dua pemain yang menunggu dipasangkan ke satu room tanpa kode, §13.24 | `npm run e2e:queue`: pasangan, pemain diam, putus, menyambung ulang, 20 sekaligus |
 | S1 ✅ | Statistik deck (`/statistik`): persentase menang tiap deck dan hasilnya melawan deck lain, dari game sendiri atau semua pemain, §13.25 | `src/server/stats.test.ts`; angkanya cocok dengan 18 game percobaan di worker lokal |
+| L1 ✅ | Ajakan lewat link: pratinjau link berbahasa Indonesia dengan gambar, dan "Tantang teman" di layar akhir, §13.26 | tag-nya ada di HTML untuk WhatsApp dan Telegram; `src/client/share.test.ts` |
 
 M5 selesai 2026-12-19: pemilik sudah mencoba keempat deck awal dan hasilnya oke.
 

@@ -23,10 +23,14 @@ const outfit = Outfit({
 const barlow = Barlow_Condensed({ variable: "--font-num", subsets: ["latin"], weight: ["400", "500"] });
 const grotesk = Space_Grotesk({ variable: "--font-dmg", subsets: ["latin"], weight: ["600", "700"] });
 
+const DESCRIPTION = "Main TCG Pokémon di browser, di HP atau laptop: lawan teman lewat link, cari lawan otomatis, atau latihan lawan komputer. Gratis, kartu berbahasa Indonesia.";
+
+/** Pages set their own title and description; link previews (og:) follow those. The picture is opengraph-image.jpg. */
 export const metadata: Metadata = {
-  title: "Pokémon TCG Simulator",
-  description:
-    "Play the Pokémon Trading Card Game in your browser — Standard format (Regulation G & H).",
+  title: "Mega Arena · Main TCG Pokémon di browser",
+  description: DESCRIPTION,
+  openGraph: { type: "website", siteName: "Mega Arena", locale: "id_ID" },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({

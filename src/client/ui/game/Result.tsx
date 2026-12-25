@@ -13,6 +13,7 @@ import type { RoomClient, RoomSnapshot } from "@/client/net/room-client";
 import type { PlayerId, PlayerView } from "@/engine";
 import type { SeatView } from "@/server/protocol";
 import { sfxLater } from "@/client/audio/sfx";
+import { ChallengeFriend } from "../ChallengeFriend";
 import { WIN_REASON } from "../describe";
 import { FindAnother, useMatched } from "../find/matched";
 import { DECK_META } from "../lobby/deck-meta";
@@ -101,7 +102,8 @@ export function Result({ v, snap, client, ending }: { v: PlayerView; snap: RoomS
         </>
       )}
 
-      <div className="relative flex w-full max-w-sm flex-col items-center gap-4">
+      {/* A phone on its side has no room for the panel under the card. */}
+      <div className="relative flex w-full max-w-sm flex-col items-center gap-4 [@media(max-height:500px)]:max-w-xl [@media(max-height:500px)]:flex-row">
         {deck && (
           // The ace: rises to the middle, then glows (a win) or stays greyed (a loss).
           <motion.div className="relative" style={{ width: "min(58vw, 240px, calc(44dvh * 63 / 88))" }}
@@ -140,6 +142,7 @@ export function Result({ v, snap, client, ending }: { v: PlayerView; snap: RoomS
             </button>
           ))}
           {matched && !snap.spectator && <FindAnother />}
+          {!ending && !snap.spectator && <ChallengeFriend wonWith={won ? deck?.name : undefined} />}
         </motion.div>
       </div>
     </div>

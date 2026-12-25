@@ -572,3 +572,9 @@ Dihitung dari tabel `matches` yang sudah ada, tanpa migrasi. `AccountStore.resul
 - Deck turnamen dikenali dari isinya, kartu demi kartu (`custom.meta`), saat game selesai. Satu kartu berbeda berarti deck buatan sendiri. Game lama tanpa `meta` dikenali dari namanya.
 - Nama deck buatan sendiri hanya terlihat oleh pemiliknya. Bagi yang lain namanya "Deck buatan pemain".
 - Tidak dihitung: berhenti sebelum giliran 2, satu akun di dua kursi, dan (untuk semua pemain) deck melawan deck yang sama, karena selalu satu menang satu kalah. Persentase semua pemain baru muncul setelah 10 game.
+
+### 13.26 Ajakan lewat link (2026-12-26) ✅
+
+- Pratinjau: judul dan deskripsi tiap halaman (`metadata`) dipakai juga untuk `og:`. Halaman room memakai `generateMetadata`, jadi kodenya ada di judul; teks yang bukan kode room tidak ditampilkan.
+- Gambarnya satu untuk semua halaman, `src/app/opengraph-image.jpg`, dibuat ulang dengan `npx tsx scripts/og-image.ts`. Jaga di bawah 300 KB supaya WhatsApp menampilkannya.
+- "Tantang teman" di layar akhir membuat kode baru, membuka menu bagikan HP (atau menyalin link), lalu membawa pemain ke room itu. Room baru ada begitu orang pertama membukanya, jadi teman boleh datang lebih dulu.
