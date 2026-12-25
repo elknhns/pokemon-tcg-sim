@@ -57,7 +57,8 @@ export interface MatchSeat {
   name: string;
   /** The deck, or for a custom one the official deck whose colours it borrows. */
   deck: DeckId;
-  custom?: { name: string; cover?: { image: string; small: string }; coin?: CoinId };
+  /** `meta`: the tournament deck it is, "" for a player's own (missing in games from before 2026-12-25). */
+  custom?: { name: string; cover?: { image: string; small: string }; coin?: CoinId; meta?: string };
 }
 
 export interface MatchSummary {

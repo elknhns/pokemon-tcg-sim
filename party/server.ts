@@ -116,13 +116,14 @@ export class GameRoom extends Server<Env> {
     for (let i = 0; i < keys.length; i += 128) await this.ctx.storage.delete(keys.slice(i, i + 128));
   }
 
-  /** The game just ended: put it in its players' histories. Nothing here may keep the room from going on. */
+  /** The game just ended: put it in its players' histories and the deck statistics. Nothing here may keep the room from going on. */
   private async keepMatch() {
     const done = this.room && finishedMatch(this.room, Date.now());
     if (!done) return;
     const pinned = this.room!.pinned;
     try {
-      const steps = [...(await this.ctx.storage.list<ReplayStep>({ prefix: STEP })).values()];
+      // Between guests there is nobody who could watch it again.
+      const steps = !done.users.length ? [] : [...(await this.ctx.storage.list<ReplayStep>({ prefix: STEP })).values()];
       // Without its first step (a game that began before replays existed) there's nothing to build on.
       const whole = steps.length > 0 && steps[0].action === null;
       const replay = whole ? await packReplay({ v: 1, ...(pinned ? { pinned } : {}), steps }) : null;

@@ -3,6 +3,7 @@ import { cleanDeckList } from "@/engine/deck";
 import type { PlayerId } from "@/engine";
 import type { AccountStore, DeckRecord, User } from "@/server/accounts";
 import type { MatchEntry, MatchSummary } from "@/server/replay";
+import type { StatRow, StatSeat } from "@/server/stats";
 
 type UserRow = { id: string; username: string; username_key: string; password_hash: string; created_at: number };
 type DeckRow = { id: string; name: string; cards: string; cover: string | null; coin: string | null; updated_at: number; deleted: number };
@@ -98,6 +99,21 @@ export class D1AccountStore implements AccountStore {
        WHERE p.user_id = ? GROUP BY m.id ORDER BY m.finished_at DESC LIMIT ?`,
     ).bind(userId, limit).all<{ summary: string; seat: PlayerId; has_replay: number }>();
     return results.map((r) => ({ ...(JSON.parse(r.summary) as MatchSummary), seat: r.seat, replay: !!r.has_replay }));
+  }
+
+  async results(userId: string | null, minTurns: number, since: number): Promise<StatRow[]> {
+    const seat = (i: PlayerId) => ["deck", "custom.name", "custom.meta", "custom.cover.small"].map((f, k) => `json_extract(m.summary, '$.seats[${i}].${f}') AS s${i}${k}`).join(", ");
+    const { results } = await this.db.prepare(
+      `SELECT ${seat(0)}, ${seat(1)}, json_extract(m.summary, '$.winner') AS winner, ${userId ? "p.seat" : "NULL"} AS seat, COUNT(*) AS n
+       FROM ${userId ? "match_players p JOIN matches m ON m.id = p.match_id" : "matches m"}
+       WHERE ${userId ? "p.user_id = ? AND " : ""}m.finished_at >= ? AND json_extract(m.summary, '$.turns') >= ?
+         AND NOT EXISTS (SELECT 1 FROM match_players a JOIN match_players b ON b.match_id = a.match_id AND b.user_id = a.user_id AND b.seat > a.seat WHERE a.match_id = m.id)
+       GROUP BY s00, s01, s02, s03, s10, s11, s12, s13, winner${userId ? ", p.seat" : ""}`,
+    ).bind(...(userId ? [userId] : []), since, minTurns).all<Record<string, string | number | null>>();
+    return results.map((r) => ({
+      seats: ([0, 1] as const).map((i) => ({ deck: r[`s${i}0`], name: r[`s${i}1`], meta: r[`s${i}2`], cover: r[`s${i}3`] }) as StatSeat) as StatRow["seats"],
+      winner: r.winner as StatRow["winner"], seat: r.seat as StatRow["seat"], n: r.n as number,
+    }));
   }
 
   async replay(matchId: string, userId: string): Promise<ArrayBuffer | null> {

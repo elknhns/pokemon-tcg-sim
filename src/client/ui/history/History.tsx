@@ -30,6 +30,7 @@ export function History() {
   return (
     <Shell>
       <BackBar title="Riwayat" right={<AccountButton />} />
+      <Link href="/statistik" className="-mt-2 self-start py-1 text-sm font-semibold text-[#F5C443] hover:text-[#FFD86E]">Statistik deck →</Link>
       {me.status === "guest" ? (
         <Empty title="Masuk untuk menyimpan riwayat" text="Pertandingan yang kamu mainkan setelah masuk akan tercatat di sini, lengkap dengan replay-nya." />
       ) : error ? <p role="alert" className="text-red-300">{error}</p>
