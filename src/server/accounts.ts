@@ -244,8 +244,9 @@ export async function handleAccount(req: Request, env: AccountEnv): Promise<Resp
       return json({}, 200, { "Set-Cookie": sessionCookie(req, "", 0) });
     }
     case "GET /api/stats":
-      // The same for everyone, and it reads every recent game: the page's host may keep it for a while.
-      return json(tally(await env.store.results(null, MIN_TURNS, env.now - STATS_DAYS * 86_400_000)), 200, { "Cache-Control": "public, max-age=60, s-maxage=600" });
+      // Only the browser may keep it: the page's host would store one compressed copy and send that to everyone,
+      // also to browsers that can't read that compression (it did, with zstd).
+      return json(tally(await env.store.results(null, MIN_TURNS, env.now - STATS_DAYS * 86_400_000)), 200, { "Cache-Control": "private, max-age=60" });
     case "GET /api/stats/mine": {
       const user = await currentUser(req, env);
       return user ? json(tally(await env.store.results(user.id, MIN_TURNS, 0))) : fail(401, "Masuk dulu.");
