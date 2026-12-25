@@ -433,17 +433,19 @@ function grantPrizes(ctx: Ctx, p: PlayerId, slots: number[]): void {
   ctx.ev.push({ t: "prizeTaken", player: p, count: cards.length, slots, cards, keys: cards.map((u) => ctx.s.cards[u].key), ...(faceUp.length ? { faceUp } : {}) });
 }
 
+/**
+ * A player wins by taking their last Prize card or when their opponent has no Pokémon left in play. When both do at
+ * once, whoever met more of those conditions wins; as many each is a tie (tournaments then play a tiebreaker game).
+ */
 function checkWin(ctx: Ctx): void {
   const s = ctx.s;
   if (s.phase !== "playing") return;
-  const wins = ([0, 1] as PlayerId[]).map((p) => {
-    if (s.players[p].prizes.length === 0) return "prizes" as const;
-    if (inPlay(s.players[other(p)]).length === 0) return "noPokemon" as const;
-    return null;
-  });
-  if (wins[0] && wins[1]) endGame(ctx, "draw", wins[0]); // simplification of Sudden Death
-  else if (wins[0]) endGame(ctx, 0, wins[0]);
-  else if (wins[1]) endGame(ctx, 1, wins[1]);
+  const [a, b] = ([0, 1] as PlayerId[]).map((p) => [
+    ...(s.players[p].prizes.length === 0 ? ["prizes" as const] : []),
+    ...(inPlay(s.players[other(p)]).length === 0 ? ["noPokemon" as const] : []),
+  ]);
+  if (!a.length && !b.length) return;
+  endGame(ctx, a.length === b.length ? "draw" : a.length > b.length ? 0 : 1, (a.length >= b.length ? a : b)[0]);
 }
 
 const onBench = (s: GameState, mon: InPlay) => s.players.some((pl) => pl.bench.includes(mon));

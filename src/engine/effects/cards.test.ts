@@ -334,6 +334,17 @@ describe("Pokémon", () => {
     expect(keys(s, s.players[0].hand)).toContain("meowth-ex");
   });
 
+  it("both players win at once: more win conditions decides, as many each is a tie", () => {
+    // Meowth ex takes the other side's only Pokémon with it back to its own empty field.
+    const both = (mine: number, bench: string[] = [], theirs = 6) => {
+      const s = attack(board({ active: { key: "meowth-ex", energy: "WWW" }, prizes: mine, bench }, { active: { key: "ralts", damage: 60 }, prizes: theirs }), 0);
+      return [s.phase, s.winner, s.winReason];
+    };
+    expect(both(6)).toEqual(["finished", "draw", "noPokemon"]);
+    expect(both(1)).toEqual(["finished", 0, "prizes"]); // the last Prize as well: two against one
+    expect(both(6, ["dratini"])).toEqual(["finished", 0, "noPokemon"]);
+  });
+
   it("Munkidori — Adrena-Brain moves up to 3 counters; Mind Bend confuses", () => {
     let s = board({ active: { key: "munkidori", energy: "D" }, bench: [{ key: "keldeo-ex", damage: 50 }] }, { bench: ["dratini"] });
     s = ability(s, "munkidori"); // Keldeo ex is the only damaged one → chosen automatically
