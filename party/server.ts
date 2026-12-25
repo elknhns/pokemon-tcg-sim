@@ -4,11 +4,14 @@
  * src/server/room.ts; this file only stores state, tracks which seat each
  * socket holds, and runs alarms. Hibernation: no timers, nothing in memory
  * that isn't reloaded in onStart, ping/pong answered without waking the DO.
+ * Players looking for anyone share one more DO, /parties/queue/main (src/server/queue.ts).
  */
 import { routePartykitRequest, Server, type Connection, type WSMessage } from "partyserver";
 import { handleAccount, redeemTicket } from "@/server/accounts";
 import { packReplay, type ReplayStep } from "@/server/replay";
 import { describeError, fileReport, handleReport, withoutNames, type Fault } from "@/server/reports";
+import { answer, expire, join, leave, nextExpiry, type QueueResult, type Waiter } from "@/server/queue";
+import { newCode } from "@/server/room-code";
 import { D1AccountStore } from "./accounts-d1";
 import { D1ReportStore } from "./reports-d1";
 import { finishedMatch, handleMessage, type HandleResult, linkAccount, newRoom, nextAlarm, onAlarm, seatDisconnected, setWatchers, type Member, type Outgoing, type RoomState } from "@/server/room";
@@ -16,6 +19,8 @@ import { finishedMatch, handleMessage, type HandleResult, linkAccount, newRoom, 
 interface Env {
   // Binding name decides the URL: "Room" → /parties/room/<code>.
   Room: DurableObjectNamespace<GameRoom>;
+  /** "Queue" → /parties/queue/main. */
+  Queue: DurableObjectNamespace<MatchQueue>;
   /** Comma-separated origins allowed to open sockets; empty = any. */
   ALLOWED_ORIGINS?: string;
   /** Accounts and saved decks (A1). */
@@ -178,6 +183,51 @@ export class GameRoom extends Server<Env> {
       if (o.to === "sender") sender?.send(data);
       else for (const c of conns) if (c.state?.seat === o.to) c.send(data);
     }
+  }
+}
+
+/** Everyone looking for an opponent. The sockets are the queue: each carries its own place in line, nothing is stored. */
+export class MatchQueue extends Server<Env> {
+  static options = { hibernate: true };
+
+  onStart() {
+    this.ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
+  }
+
+  async onConnect(conn: Connection<Waiter | null>) {
+    // The page's socket keeps its id when it reconnects, so the id says which page this is.
+    await this.apply(join(this.queue(), crypto.randomUUID(), conn.id, Date.now()), conn);
+  }
+
+  async onMessage(conn: Connection<Waiter | null>, message: WSMessage) {
+    if (conn.state && message === '{"t":"here"}') await this.apply(answer(this.queue(), conn.state.key, newCode));
+  }
+
+  async onClose(conn: Connection<Waiter | null>) {
+    const key = conn.state?.key;
+    if (!key) return;
+    conn.setState(null);
+    await this.apply(leave(this.queue(), key, Date.now()));
+  }
+
+  async onAlarm() {
+    await this.apply(expire(this.queue(), Date.now()));
+  }
+
+  private queue(): Waiter[] {
+    return [...this.getConnections<Waiter | null>()].flatMap((c) => (c.state?.key ? [c.state] : []));
+  }
+
+  /** Write the new line back onto the sockets, then tell them. `joined`: the socket that has no place yet. */
+  private async apply(r: QueueResult, joined?: Connection<Waiter | null>) {
+    const conns = new Map([...this.getConnections<Waiter | null>()].flatMap((c) => (c.state?.key ? [[c.state.key, c] as const] : [])));
+    if (joined) for (const w of r.queue) if (!conns.has(w.key)) conns.set(w.key, joined);
+    const waiting = new Map(r.queue.map((w) => [w.key, w]));
+    for (const [key, c] of conns) c.setState(waiting.get(key) ?? null);
+    for (const { to, msg } of r.out) conns.get(to)?.send(JSON.stringify(msg));
+    for (const key of r.drop) conns.get(key)?.close(4000, "no answer");
+    const at = nextExpiry(r.queue);
+    if (at !== null) await this.ctx.storage.setAlarm(at);
   }
 }
 

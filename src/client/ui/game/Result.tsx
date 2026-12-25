@@ -14,6 +14,7 @@ import type { PlayerId, PlayerView } from "@/engine";
 import type { SeatView } from "@/server/protocol";
 import { sfxLater } from "@/client/audio/sfx";
 import { WIN_REASON } from "../describe";
+import { FindAnother, useMatched } from "../find/matched";
 import { DECK_META } from "../lobby/deck-meta";
 
 /** When the burst goes off (s): with the jingle's first punch (its tune starts at TUNE_AT). */
@@ -42,6 +43,7 @@ let tunePlayed = "";
 
 export function Result({ v, snap, client, ending }: { v: PlayerView; snap: RoomSnapshot; client: RoomClient; /** Shown instead of the rematch button. */ ending?: ReactNode }) {
   const reduce = useReducedMotion();
+  const matched = useMatched();
   const draw = v.winner === "draw" || v.winner == null;
   const won = v.winner === v.you;
   const celebrate = !draw && (won || snap.spectator);
@@ -137,6 +139,7 @@ export function Result({ v, snap, client, ending }: { v: PlayerView; snap: RoomS
               {voted ? "Menunggu lawan…" : "Main lagi"}
             </button>
           ))}
+          {matched && !snap.spectator && <FindAnother />}
         </motion.div>
       </div>
     </div>

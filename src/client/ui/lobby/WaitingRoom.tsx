@@ -1,10 +1,39 @@
 "use client";
 /** Room menunggu (mockup MobileLobby): share the code until the second player joins. */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { RoomSnapshot } from "@/client/net/room-client";
+import { FindAnother, useFoundTitle, useMatched } from "../find/matched";
+import { HoppingBall } from "../Loading";
 import { BackBar, PlayerRow, Shell } from "./parts";
 
-export function WaitingRoom({ snap, code }: { snap: RoomSnapshot; code: string }) {
+/** An opponent found by "Cari lawan" is on their way: later than this they probably aren't coming. */
+const NO_SHOW_MS = 12_000;
+
+export function WaitingRoom(props: { snap: RoomSnapshot; code: string }) {
+  return useMatched() ? <Arriving /> : <ShareRoom {...props} />;
+}
+
+/** Matched, and here first. */
+function Arriving() {
+  const [late, setLate] = useState(false);
+  useFoundTitle(!late);
+  useEffect(() => {
+    const t = setTimeout(() => setLate(true), NO_SHOW_MS);
+    return () => clearTimeout(t);
+  }, []);
+  return (
+    <Shell>
+      <BackBar title="Cari lawan" />
+      <div className="flex flex-1 flex-col items-center justify-center gap-5 text-center">
+        <HoppingBall />
+        <p role="status" className="m-0 text-sm font-semibold text-[#A7B0C6]">{late ? "Lawanmu tidak datang." : "Lawan ditemukan, menunggu dia masuk…"}</p>
+      </div>
+      {late && <FindAnother />}
+    </Shell>
+  );
+}
+
+function ShareRoom({ snap, code }: { snap: RoomSnapshot; code: string }) {
   const [copied, setCopied] = useState<"link" | "code" | null>(null);
   const r = snap.room!;
   const copy = async (what: "link" | "code") => {

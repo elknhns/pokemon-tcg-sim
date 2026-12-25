@@ -4,10 +4,10 @@
   "main": "server.ts",
   "compatibility_date": "2026-12-01",
   "durable_objects": {
-    "bindings": [{ "name": "Room", "class_name": "GameRoom" }]
+    "bindings": [{ "name": "Room", "class_name": "GameRoom" }, { "name": "Queue", "class_name": "MatchQueue" }]
   },
   // Free plan: Durable Objects must be SQLite-backed.
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["GameRoom"] }],
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["GameRoom"] }, { "tag": "v2", "new_sqlite_classes": ["MatchQueue"] }],
   "vars": { "ALLOWED_ORIGINS": "" },
   // Accounts (A1). Pinned to the database the first deploy created, so a later deploy can't provision another.
   // New migrations: npx wrangler d1 migrations apply DB --remote --config party/wrangler.jsonc

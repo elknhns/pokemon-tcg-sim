@@ -15,6 +15,7 @@ import type { PackCard } from "@/engine/platform/cardpack";
 import { TYPE_COLOR, TYPE_ID } from "../game/model";
 import type { RoomClient, RoomSnapshot } from "@/client/net/room-client";
 import { deckCount, savedDecks, type SavedDeck } from "../builder/saved-decks";
+import { FindAnother, useFoundTitle, useMatched } from "../find/matched";
 import { DECK_META, type DeckMeta } from "./deck-meta";
 import { coverArt, loadDeckCards, metaCover, THUMB_SIZES, usePackIndex } from "./lobby-art";
 import { BackBar, Shell } from "./parts";
@@ -24,6 +25,8 @@ export function DeckSelect({ snap, client, code }: { snap: RoomSnapshot; client:
   const r = snap.room!;
   const me = r.seats[snap.seat!]!;
   const opp = r.seats[1 - snap.seat!];
+  const matched = useMatched();
+  useFoundTitle(matched);
   const [viewing, setViewing] = useState<Viewing | null>(null);
   // Shown at once on tap, before the server confirms (a slow link takes a second);
   // the server's value wins as soon as it catches up or moves on.
@@ -139,8 +142,10 @@ export function DeckSelect({ snap, client, code }: { snap: RoomSnapshot; client:
             {meta && <p className="m-0 text-xs text-[#A7B0C6]">Tingkat kesulitan: {meta.level}</p>}
           </section>
         )}
+        {/* A stranger who left (and didn't come right back), or keeps you waiting: no need to stay. */}
+        {matched && opp && (!opp.connected || (ready && !opp.ready)) && <FindAnother key={String(opp.connected)} after={opp.connected ? 30_000 : 4_000} className="bg-[#0B1020]" />}
         {ready && !locking && (
-          <p className="m-0 text-center text-[13px] text-[#A7B0C6]" aria-live="polite">
+          <p className="m-0 rounded-lg bg-[#0B1020]/90 py-1 text-center text-[13px] text-[#A7B0C6]" aria-live="polite">
             {opp?.ready ? "Memulai…" : `Menunggu ${opp?.name || "lawan"} mengunci deck…`}
           </p>
         )}

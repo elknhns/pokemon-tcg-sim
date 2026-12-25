@@ -325,6 +325,7 @@ Track kartu dan akun (detail C1–C5b di DESIGN-card-platform §13):
 | D1 ✅ | 12 deck turnamen siap pakai (room, latihan, pembuat deck), §13.21 | legal di pack, dimainkan bot dan di room lokal |
 | B3 ✅ | Komputer menilai serangan dari efeknya, bukan angka cetaknya; aturan menang bersamaan, §13.22 | menang atas versi sebelumnya dengan deck turnamen di `scripts/arena.ts` |
 | T1 ✅ | Tutorial untuk pemula (`/belajar`): satu partai pendek yang dipandu, dari menaruh Pokémon sampai Hadiah terakhir, §13.23 | selalu bisa dimenangkan dengan pilihan apa pun yang dibuka |
+| Q1 ✅ | Cari lawan otomatis (`/cari`): dua pemain yang menunggu dipasangkan ke satu room tanpa kode, §13.24 | `npm run e2e:queue`: pasangan, pemain diam, putus, menyambung ulang, 20 sekaligus |
 
 M5 selesai 2026-12-19: pemilik sudah mencoba keempat deck awal dan hasilnya oke.
 

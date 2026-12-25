@@ -550,3 +550,15 @@ Lawan semua deck lain, kedua pihak versi baru (365 partai, tidak ada yang macet 
 - Tidak disimpan: memuat ulang halaman memulai dari awal.
 
 Mengubah naskah: kartu yang dibutuhkan setelah Ketetapan Hati Lillie tidak bisa diatur (tangan dikocok ke deck), jadi langkah sesudahnya hanya boleh memakai yang sudah ada di arena. Tes memainkan naskah 60 kali dengan pilihan acak.
+
+### 13.24 Cari lawan otomatis (2026-12-25) ✅
+
+Satu Durable Object lagi, `MatchQueue` di `/parties/queue/main` (migrasi wrangler `v2`). Antreannya adalah socket yang sedang terbuka: tempat tiap pemain disimpan di socketnya sendiri, tidak ada yang ditulis ke penyimpanan. Aturannya di `src/server/queue.ts`, tanpa Cloudflare, seperti `room.ts`.
+
+- Dua yang terlama menunggu ditanya dulu (`offer`), halaman menjawab sendiri (`here`). Baru setelah dua-duanya menjawab, mereka dapat kode room (`match`). Yang diam 4 detik (HP tidur) dikeluarkan, yang menjawab tetap di tempatnya.
+- Yang dikeluarkan diberi tahu lewat pesan (`gone`), bukan hanya ditutup: di browser, kejadian "socket tertutup" bisa datang jauh lebih lambat.
+- Halaman yang menyambung ulang memakai id socket yang sama, jadi menggantikan yang lama dan tidak pernah bertemu dirinya sendiri.
+- Pindah ke room dengan `location.replace`, bukan router: transisi halaman menunggu layar digambar, sehingga tab di belakang macet di "Membuka room…".
+- Room dari antrean bertanda `?cari`. Di sana ada "Cari lawan lain" kalau lawan tidak datang (12 detik), pergi, atau belum mengunci deck 30 detik setelah kamu, dan di layar akhir.
+
+Belum ada: peringkat, pencocokan menurut kekuatan, pemblokiran pemain. Halaman tidak bisa memberi tahu kalau sudah ditutup.
