@@ -518,3 +518,24 @@ Dua baris terakhir diukur sebelum nilai Energi terpasang ditambahkan. Dicoba dan
 - Penjelasan deck yang dipilih kini menempel di atas tombol "Kunci deck".
 
 **Komputer dengan deck ini** (`scripts/bot-decks.ts`, Sedang, 273 partai): tidak ada yang macet, error, atau langkah yang ditolak. Menang terbanyak: Hydrapple 27/37, Crustle 24/35, Kotak Dasar 26/38. Paling lemah: Festival Seaking 4/37, Zoroark N 7/37, Alakazam 10/35. Aturannya benar (serangan ganda Festival jalan); bot menyerang di ±1/3 gilirannya karena salah menaruh Energi dan jarang mencarinya. Dengan 250 simulasi per langkah, Festival dan Zoroark menang 10/20 (lawan tetap Sedang; sampel kecil).
+
+### 13.22 Komputer mengerti serangan tanpa angka, menang bersamaan (2026-12-25) ✅
+
+**Sebab deck turnamen lemah di tangan komputer:** ia menilai serangan dari angka cetaknya. "20×" dan serangan tanpa angka (Powerful Hand, Night Joker) dianggap hampir tidak berguna, jadi Pokémon itu jarang diberi Energi.
+
+- `src/bot/power.ts` membaca langkah skrip serangan: jumlah yang dihitung dari papan, counter, serangan pinjaman, serangan dua kali, damage ke Bangku. Koin dan pilihan ditaksir. Kartu baru otomatis ikut.
+- Energi juga dinilai untuk serangan Pokémon evolusinya nanti (hanya dari daftar deck sendiri), dan kurang berharga untuk serangan lemah.
+- Isi tangan ikut dinilai: Energi yang masih dibutuhkan, kartu evolusi untuk Pokémon di arena, satu Supporter. Dulu semua kartu sama nilainya, jadi mencari Energi tidak ada gunanya.
+
+Sedang lawan versi sebelumnya (deck sama, kursi ditukar, jumlah simulasi sama, kocokan yang tidak dipakai memilih bobot):
+
+| Deck | Menang |
+|---|---|
+| Festival, Zoroark N, Alakazam (270 partai) | 64% ± 5 |
+| Dragapult, Kotak Dasar, Slowking, Excadrill, Hydrapple, Crustle (308) | 56% ± 5 |
+| Rayquaza, Lucario, Dhelmise, tiga deck resmi (330) | 64% ± 5 |
+| Enam deck campuran dengan 200 simulasi, mendekati Sulit (108) | 58% ± 9 |
+
+Lawan semua deck lain, kedua pihak versi baru (365 partai, tidak ada yang macet atau ditolak): Zoroark N 22/48 (dulu 7/37), Alakazam 19/48 (10/35), Festival 9/45 (4/37). Festival masih yang terlemah; 9 dari 36 kekalahannya karena deck habis.
+
+**Menang bersamaan** (`checkWin`): yang memenuhi lebih banyak syarat menang (Hadiah habis, lawan tanpa Pokémon) menang; sama banyak = seri. Dulu selalu seri. Turnamen melanjutkan seri dengan partai penentu 6 Hadiah; Sudden Death dihapus dari buku aturan Februari 2026 ([Professor Program](https://professorprogram.pokemon.com/news/11473085), [Compendium](https://compendium.pokegym.net/category/7-gameplay/win-states)). Game ini berhenti di seri.

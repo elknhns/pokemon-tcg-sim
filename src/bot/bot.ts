@@ -4,13 +4,13 @@
  * first move of the lines that did best. It knows no card by name, so it can play any deck in the pool.
  */
 import { applyAction, legalActions, other, type Action, type GameState, type InPlay, type PlayerId, type Prompt } from "@/engine";
-import type { EnergyType } from "@/data/card-data";
-import { isBasicPokemon, isPokemon, prizeValue, printedDamage } from "@/engine/catalog";
-import { previewAttacks } from "@/engine/combat";
+import type { EnergyType, PokemonData } from "@/data/card-data";
+import { card, isBasicPokemon, isPokemon, prizeValue, printedDamage } from "@/engine/catalog";
 import { cloneState } from "@/engine/clone";
 import { cardOf, inPlay, topCard } from "@/engine/core";
-import { attachedProvides, attacksOf, maxHp } from "@/engine/effects/query";
+import { attachedProvides, attacksOf, maxHp, scriptOf } from "@/engine/effects/query";
 import { mulberry } from "@/engine/simulate";
+import { power } from "./power";
 
 export interface BotLimits {
   /** Stop after this many ms… */
@@ -70,9 +70,9 @@ export function imagine(s: GameState, me: PlayerId, rnd: () => number): GameStat
 
 // ------------------------------------------------------ judging a board
 
-/** Energy units still missing to pay a cost: symbols no attached unit covers. */
-function missing(s: GameState, m: InPlay, cost: readonly EnergyType[]): number {
-  const units = attachedProvides(s, m);
+/** Energy units still missing to pay a cost: symbols no attached unit (or one of `more` cards) covers. */
+function missing(s: GameState, m: InPlay, cost: readonly EnergyType[], more: string[] = []): number {
+  const units = attachedProvides(s, m, [...m.energy, ...more]);
   // The pickiest units first, each to a symbol of its own type; what's left over pays for {C}.
   const typed = cost.filter((c) => c !== "Colorless"), plain = cost.length - typed.length;
   let spare = 0;
@@ -84,47 +84,63 @@ function missing(s: GameState, m: InPlay, cost: readonly EnergyType[]): number {
   return typed.length + Math.max(0, plain - spare);
 }
 const READY = [1, 0.55, 0.25, 0.1];
+const ready = (lacks: number) => READY[lacks] ?? 0.03;
+
+/** Each of `p`'s own cards, by the English name of the Pokémon it evolves from. The deal never changes, so it's worked out once. */
+const evolutions = new WeakMap<GameState["cards"], [Map<string, PokemonData[]>, Map<string, PokemonData[]>]>();
+function evolvesInto(s: GameState, p: PlayerId, name: string): PokemonData[] {
+  let all = evolutions.get(s.cards);
+  if (!all) {
+    evolutions.set(s.cards, all = [new Map(), new Map()]);
+    const seen = new Set<string>();
+    for (const { key, owner } of Object.values(s.cards)) {
+      const c = card(key);
+      if (!isPokemon(c) || !c.evolveFrom || seen.has(owner + key)) continue;
+      seen.add(owner + key);
+      all[owner].set(c.evolveFrom, [...(all[owner].get(c.evolveFrom) ?? []), c]);
+    }
+  }
+  const next = all[p].get(name) ?? [];
+  return next.flatMap((c) => [c, ...evolvesInto(s, p, c.nameEn)]);
+}
+
+/** An attack: what it's worth as the board stands, its cost, and the Energy still missing for it. */
+interface Price { worth: number; needs: readonly EnergyType[]; lacks: number }
+/** A Pokémon's own attacks, and those of the Pokémon it can still become. */
+interface Outlook { mon: InPlay; attacks: (ReturnType<typeof power> & Price)[]; later: Price[] }
+function outlook(s: GameState, p: PlayerId, mon: InPlay, me: PlayerId): Outlook {
+  return {
+    mon,
+    attacks: attacksOf(s, mon).map((a) => ({ ...power(s, p, mon, a), needs: a.data.cost, lacks: missing(s, mon, a.data.cost) })),
+    // Only what the bot may know: its own deck list.
+    later: p !== me ? [] : evolvesInto(s, p, topCard(s, mon).nameEn).flatMap((c) => c.attacks.map((a, index) => ({
+      worth: power(s, p, mon, { index, data: a, steps: scriptOf(c.key)?.attacks?.[index]?.steps ?? [{ op: "mainDamage", amount: printedDamage(a.damage) }], firstTurn: false }).worth,
+      needs: a.cost, lacks: missing(s, mon, a.cost),
+    }))),
+  };
+}
 
 /** The most damage an attack of this Pokémon may do once it's paid for, less the further away that is. */
-function strength(s: GameState, m: InPlay): number {
-  let best = 0;
-  for (const { data } of attacksOf(s, m)) {
-    // An attack with only an effect is still worth something.
-    const power = Math.max(20, printedDamage(data.damage));
-    best = Math.max(best, power * (READY[missing(s, m, data.cost)] ?? 0.03));
-  }
-  return best;
-}
+const strength = (o: Outlook) => o.attacks.reduce((n, a) => Math.max(n, Math.max(20, Math.min(a.worth, 350)) * ready(a.lacks)), 0);
 
-/** Attached Energy units that its most expensive attack has a use for. */
-function charged(s: GameState, m: InPlay): number {
-  let n = 0;
-  for (const { data } of attacksOf(s, m)) n = Math.max(n, data.cost.length - missing(s, m, data.cost));
-  return n;
-}
+/** Attached Energy units an attack has a use for, its own or one it gets by evolving; for a weak attack they count for less. */
+const charged = (o: Outlook) => [...o.attacks, ...o.later].reduce((n, a) => Math.max(n, (a.needs.length - a.lacks) * (0.4 + 0.6 * Math.min(1, a.worth / 120))), 0);
 
-/** The damage `m` could do to the other Active within `extra` more Energy. */
-function reach(s: GameState, p: PlayerId, m: InPlay, extra: number): number {
-  if (!s.players[other(p)].active) return 0;
-  const previews = previewAttacks(s, p, m);
-  let best = 0;
-  attacksOf(s, m).forEach(({ data }, i) => {
-    if (missing(s, m, data.cost) <= extra) best = Math.max(best, previews[i]?.damage ?? 0);
-  });
-  return best;
-}
+/** The damage it could do to the other Active within `extra` more Energy. */
+const reach = (o: Outlook, extra: number) => o.attacks.reduce((n, a) => (a.lacks <= extra ? Math.max(n, a.hit) : n), 0);
 
 /** More than a card in hand is worth, or the bot would rather keep its Energy than attach it. */
-const CHARGED = 8;
+const CHARGED = 20;
 
-function side(s: GameState, p: PlayerId): number {
+function side(s: GameState, p: PlayerId, field: Outlook[]): number {
   const pl = s.players[p];
   let v = 0;
-  for (const m of inPlay(pl)) {
+  for (const o of field) {
+    const m = o.mon;
     const c = topCard(s, m);
     const hp = maxHp(s, m);
-    v += 14 + (m.stack.length - 1) * 12 + c.abilities.length * 8 + (m.tool ? 5 : 0);
-    v += (hp - m.damage) * 0.06 + strength(s, m) * 0.28 + charged(s, m) * CHARGED;
+    v += 14 + (m.stack.length - 1) * 16 + c.abilities.length * 8 + (m.tool ? 5 : 0);
+    v += (hp - m.damage) * 0.06 + strength(o) * 0.28 + charged(o) * CHARGED;
     v -= (m.damage / hp) ** 1.4 * prizeValue(c) * 38;
   }
   v -= (pl.active?.conditions.length ?? 0) * 12;
@@ -132,16 +148,34 @@ function side(s: GameState, p: PlayerId): number {
   return v;
 }
 
+/**
+ * What the hand is good for next turn, on top of its size: an Energy someone still needs, a card that evolves a
+ * Pokémon in play, a Supporter. Without it, any card found or thrown away would be as good as another.
+ */
+function handUse(s: GameState, me: PlayerId, field: Outlook[]): number {
+  let energy = 0, evolve = 0, supporter = 0;
+  for (const u of s.players[me].hand) {
+    const c = cardOf(s, u);
+    if (c.category === "Energy") {
+      if (energy < 2 && field.some((o) => [...o.attacks, ...o.later].some((a) => a.lacks > 0 && missing(s, o.mon, a.needs, [u]) < a.lacks))) energy++;
+    } else if (isPokemon(c)) {
+      if (evolve < 2 && c.evolveFrom && field.some((o) => topCard(s, o.mon).nameEn === c.evolveFrom)) evolve++;
+    } else if (c.trainerType === "Supporter") supporter++;
+  }
+  return Math.min(energy, 1) * 7 + Math.min(energy, 2) * 3 + evolve * 8 + (supporter ? 8 : 0);
+}
+
 /** How good the position is for `me`, as their turn has just ended. */
 export function evaluate(s: GameState, me: PlayerId): number {
   if (s.phase === "finished") return s.winner === me ? 10_000 : s.winner === "draw" ? 0 : -10_000;
   const foe = other(me);
   const mine = s.players[me], theirs = s.players[foe];
-  let v = side(s, me) - side(s, foe);
+  const ours = inPlay(mine).map((m) => outlook(s, me, m, me)), others = inPlay(theirs).map((m) => outlook(s, foe, m, me));
+  let v = side(s, me, ours) - side(s, foe, others);
   // Prize cards count for more the closer the game is to its end.
   const taken = (n: number) => (6 - n) * 90 + (6 - n) ** 2 * 6;
   v += taken(mine.prizes.length) - taken(theirs.prizes.length);
-  v += Math.min(mine.hand.length, 9) * 5 - Math.min(theirs.hand.length, 9) * 2.5;
+  v += Math.min(mine.hand.length, 9) * 5 - Math.min(theirs.hand.length, 9) * 2.5 + handUse(s, me, ours);
   if (mine.deck.length < 10) v -= (10 - mine.deck.length) ** 2 * 3;
 
   // What their next attack would do to the Active, then what mine would do back.
@@ -149,10 +183,10 @@ export function evaluate(s: GameState, me: PlayerId): number {
   if (active && target) {
     const left = maxHp(s, active) - active.damage;
     const worth = prizeValue(topCard(s, active));
-    const hit = Math.max(reach(s, foe, target, 1), 0.6 * Math.max(0, ...theirs.bench.map((m) => reach(s, foe, m, 0))));
+    const hit = Math.max(...others.map((o) => (o.mon === target ? reach(o, 1) : 0.6 * reach(o, 0))));
     if (hit >= left) v -= worth >= theirs.prizes.length ? 500 : worth * 50;
     else v -= (hit / left) * worth * 14;
-    const back = reach(s, me, active, 1);
+    const back = reach(ours.find((o) => o.mon === active)!, 1);
     const need = maxHp(s, target) - target.damage;
     v += Math.min(1, back / need) * prizeValue(topCard(s, target)) * 22;
   }
@@ -172,7 +206,7 @@ function weight(s: GameState, p: PlayerId, a: Action): number {
     case "attachTool": return 5;
     case "attachEnergy": {
       const m = inPlay(pl).find((x) => x.id === a.target)!;
-      const costs = attacksOf(s, m).map((x) => x.data.cost);
+      const costs = [...attacksOf(s, m).map((x) => x.data.cost), ...evolvesInto(s, p, topCard(s, m).nameEn).flatMap((c) => c.attacks.map((x) => x.cost))];
       const lacks = Math.max(0, ...costs.map((c) => missing(s, m, c)));
       return !lacks ? 0.7 : m === pl.active ? 14 : 7;
     }
