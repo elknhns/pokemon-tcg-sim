@@ -27,6 +27,8 @@ const DESCRIPTION = "Main TCG Pokémon di browser, di HP atau laptop: lawan tema
 
 /** Pages set their own title and description; link previews (og:) follow those. The picture is opengraph-image.jpg. */
 export const metadata: Metadata = {
+  // Left alone, Vercel picks another of the project's domains for the picture's address.
+  metadataBase: process.env.VERCEL_ENV === "production" ? new URL("https://pokemon-tcg-sim-id.vercel.app") : undefined,
   title: "Mega Arena · Main TCG Pokémon di browser",
   description: DESCRIPTION,
   openGraph: { type: "website", siteName: "Mega Arena", locale: "id_ID" },

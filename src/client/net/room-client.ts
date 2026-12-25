@@ -20,6 +20,8 @@ export function roomHost(): string {
 }
 /** Ping this often; a ping still unanswered at the next one means the link is dead (reconnect). */
 const PING_MS = 10_000;
+/** A slow phone link may need this long to connect; giving up sooner (4 s by default) would never get there. */
+const CONNECT_MS = 10_000;
 const LOG_MAX = 200;
 
 export interface LogEntry {
@@ -90,7 +92,7 @@ export class RoomClient {
   connect() {
     if (this.socket) return;
     openContext(this.about);
-    const socket = new PartySocket({ host: this.host, party: "room", room: this.code });
+    const socket = new PartySocket({ host: this.host, party: "room", room: this.code, connectionTimeout: CONNECT_MS });
     socket.addEventListener("open", () => {
       this.heardAt = this.pingedAt = Date.now();
       this.set({ status: "open" });

@@ -23,7 +23,7 @@ export const HoppingBall = ({ size = 64 }: { size?: number }) => (
   </span>
 );
 
-export function Loading({ text, children }: { text: string; children?: ReactNode }) {
+export function Loading({ text, action, children }: { text: string; /** Under the text: a way out when it takes too long. */ action?: ReactNode; children?: ReactNode }) {
   return (
     <main className="relative isolate flex min-h-dvh w-full flex-col text-[#EEF1F8]">
       {children}
@@ -33,6 +33,7 @@ export function Loading({ text, children }: { text: string; children?: ReactNode
           <div><HoppingBall /></div>
         </ViewTransition>
         <p role="status" className="m-0 text-center text-sm font-semibold text-[#A7B0C6]">{text}</p>
+        {action && <div className="pointer-events-auto">{action}</div>}
       </div>
     </main>
   );
