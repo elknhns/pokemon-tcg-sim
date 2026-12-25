@@ -567,7 +567,7 @@ Belum ada: peringkat, pencocokan menurut kekuatan, pemblokiran pemain. Halaman t
 
 Dihitung dari tabel `matches` yang sudah ada, tanpa migrasi. `AccountStore.results` hanya mengelompokkan game yang sama; aturannya di `src/server/stats.ts` (`tally`, `deckLines`).
 
-- `GET /api/stats` untuk semua pemain (90 hari terakhir, boleh disimpan cache 10 menit) dan `GET /api/stats/mine` untuk game sendiri (perlu masuk).
+- `GET /api/stats` untuk semua pemain (90 hari terakhir; hanya boleh disimpan browser, karena cache Vercel mengirim satu salinan zstd ke semua browser) dan `GET /api/stats/mine` untuk game sendiri (perlu masuk).
 - Game antartamu sekarang juga disimpan, tanpa nama pemain, nama deck, atau replay, dan tanpa baris di `match_players`. Sebelumnya hanya game dengan pemain yang masuk.
 - Deck turnamen dikenali dari isinya, kartu demi kartu (`custom.meta`), saat game selesai. Satu kartu berbeda berarti deck buatan sendiri. Game lama tanpa `meta` dikenali dari namanya.
 - Nama deck buatan sendiri hanya terlihat oleh pemiliknya. Bagi yang lain namanya "Deck buatan pemain".

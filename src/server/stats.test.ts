@@ -60,7 +60,10 @@ it("the API: everyone's without signing in, yours only signed in; no quick exits
   await save("left", [{ seat: 0, userId: me }], { turns: 1 });
   await save("old", [{ seat: 0, userId: me }], { finishedAt: 0 });
   await save("alone", [{ seat: 0, userId: me }, { seat: 1, userId: me }]);
-  expect(await (await get("/api/stats")).json()).toMatchObject({ games: 2 });
+  const all = await get("/api/stats");
+  expect(await all.json()).toMatchObject({ games: 2 });
+  // A shared cache in front of this once sent one browser's compression to all of them.
+  expect(all.headers.get("Cache-Control")).toMatch(/^private/);
   expect((await get("/api/stats/mine")).status).toBe(401);
   // Your own numbers go back as far as your games do.
   expect(await (await get("/api/stats/mine", reg.headers.get("Set-Cookie")!.split(";")[0])).json()).toMatchObject({
