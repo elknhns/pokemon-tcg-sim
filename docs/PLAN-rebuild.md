@@ -324,6 +324,7 @@ Track kartu dan akun (detail C1–C5b di DESIGN-card-platform §13):
 | B2 ✅ | Komputer lebih pintar, tiga tingkat kesulitan, §13.20 | menang atas versi sebelumnya di `scripts/arena.ts` |
 | D1 ✅ | 12 deck turnamen siap pakai (room, latihan, pembuat deck), §13.21 | legal di pack, dimainkan bot dan di room lokal |
 | B3 ✅ | Komputer menilai serangan dari efeknya, bukan angka cetaknya; aturan menang bersamaan, §13.22 | menang atas versi sebelumnya dengan deck turnamen di `scripts/arena.ts` |
+| T1 ✅ | Tutorial untuk pemula (`/belajar`): satu partai pendek yang dipandu, dari menaruh Pokémon sampai Hadiah terakhir, §13.23 | selalu bisa dimenangkan dengan pilihan apa pun yang dibuka |
 
 M5 selesai 2026-12-19: pemilik sudah mencoba keempat deck awal dan hasilnya oke.
 

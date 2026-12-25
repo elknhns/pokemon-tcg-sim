@@ -8,7 +8,7 @@
  */
 import Image from "next/image";
 import { motion, useReducedMotion } from "motion/react";
-import { useEffect } from "react";
+import { useEffect, type ReactNode } from "react";
 import type { RoomClient, RoomSnapshot } from "@/client/net/room-client";
 import type { PlayerId, PlayerView } from "@/engine";
 import type { SeatView } from "@/server/protocol";
@@ -40,7 +40,7 @@ const SPARKS = Array.from({ length: 22 }, (_, i) => ({
 /** The game end whose tune has played (the result can unmount and come back while a late overlay plays). */
 let tunePlayed = "";
 
-export function Result({ v, snap, client }: { v: PlayerView; snap: RoomSnapshot; client: RoomClient }) {
+export function Result({ v, snap, client, ending }: { v: PlayerView; snap: RoomSnapshot; client: RoomClient; /** Shown instead of the rematch button. */ ending?: ReactNode }) {
   const reduce = useReducedMotion();
   const draw = v.winner === "draw" || v.winner == null;
   const won = v.winner === v.you;
@@ -131,12 +131,12 @@ export function Result({ v, snap, client }: { v: PlayerView; snap: RoomSnapshot;
           </p>
           {deck && !draw && <p className="m-0 text-xs font-semibold tracking-[.12em] uppercase" style={{ color }}>{deck.name}</p>}
           <p className="m-0 text-sm text-slate-400">{v.winReason && WIN_REASON[v.winReason]}</p>
-          {!snap.spectator && (
+          {ending ?? (!snap.spectator && (
             <button type="button" disabled={!!voted} onClick={() => client.send({ t: "rematch" })}
               className="mt-2 h-12 w-full rounded-2xl bg-[#F5C443] font-bold text-slate-950 disabled:opacity-50">
               {voted ? "Menunggu lawan…" : "Main lagi"}
             </button>
-          )}
+          ))}
         </motion.div>
       </div>
     </div>

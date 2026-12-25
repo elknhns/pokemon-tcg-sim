@@ -67,10 +67,12 @@ const collide: CollisionDetection = (args) => {
 const parseTarget = (id: string): DropTarget | "active" | null =>
   id.startsWith("mon:") ? { kind: "mon", id: id.slice(4) } : id === "bench" ? { kind: "bench" } : id === "play" ? { kind: "play" } : id === "active" ? "active" : null;
 
-export function GameScreen({ snap, client, code, onSettled }: {
+export function GameScreen({ snap, client, code, onSettled, ending }: {
   snap: RoomSnapshot; client: RoomClient; code: string;
   /** This version's cinematics (attack, Knock Out, banner…) have played out: a replay goes on from here. */
   onSettled?: (version: number) => void;
+  /** The tutorial: what the result offers instead of a rematch (and there is no giving up). */
+  ending?: ReactNode;
 }) {
   const { view: live, legal: liveLegal, version } = snap.game!;
   const ui = useUi();
@@ -680,7 +682,7 @@ export function GameScreen({ snap, client, code, onSettled }: {
               <div className="hidden lg:@min-[800px]:block" />
             </Mat>
 
-            {settingUp && (
+            {settingUp && !ending && (
               <p className="pointer-events-none absolute inset-x-0 bottom-[calc(var(--hand-w)*0.95)] z-10 text-center text-xs font-semibold text-emerald-100">
                 {setup.active ? "Tambahkan Pokémon Dasar ke Bangku (opsional), lalu tekan Siap." : "Seret Pokémon Dasar ke Arena."}
               </p>
@@ -713,7 +715,7 @@ export function GameScreen({ snap, client, code, onSettled }: {
           <div className="flex min-h-0 flex-1 flex-col gap-2 rounded-2xl bg-[#151B2E] p-4">
             <h3 className="text-sm font-bold">Log</h3>
             <GameLog log={snap.log} />
-            {!snap.spectator && <Concede act={act} />}
+            {!snap.spectator && !ending && <Concede act={act} />}
           </div>
         </aside>
       </div>
@@ -731,7 +733,7 @@ export function GameScreen({ snap, client, code, onSettled }: {
               </span>
             </div>
             <GameLog log={snap.log} />
-            {!snap.spectator && <Concede act={act} />}
+            {!snap.spectator && !ending && <Concede act={act} />}
           </motion.div>
         )}
       </AnimatePresence>
@@ -776,7 +778,7 @@ export function GameScreen({ snap, client, code, onSettled }: {
       )}
       {!busy && myPrompt && !boardPick && v.phase !== "finished" && <PromptHost key={`prompt-${myPrompt.id}`} v={v} pr={myPrompt} act={act} />}
       {retreatPay && <PromptHost key="retreat" v={v} pr={retreatPay} act={payRetreat} onCancel={() => ui.set({ retreat: null })} />}
-      {!busy && v.phase === "finished" && <Result v={v} snap={snap} client={client} />}
+      {!busy && v.phase === "finished" && <Result v={v} snap={snap} client={client} ending={ending} />}
 
       <DragOverlay dropAnimation={null}>
         {ui.dragging ? <CardFace cardKey={v.cards[ui.dragging] ?? null} width="var(--hand-w)" className="rotate-3 shadow-2xl" />
@@ -895,7 +897,7 @@ function BenchZone({ lit, onTap, children }: { lit: boolean; onTap: () => void; 
   const { setNodeRef, isOver } = useDroppable({ id: "bench", disabled: !lit });
   return (
     <div className={benchCell}>
-      <div ref={setNodeRef} onClick={onTap} style={benchFit(children)}
+      <div ref={setNodeRef} data-bench-zone onClick={onTap} style={benchFit(children)}
         className={`${benchBox} ${isOver ? "border-white bg-white/10" : lit ? "border-[#F5C443] bg-[#F5C443]/10" : "border-emerald-200/35 bg-[rgba(5,30,18,.45)]"}`}>
         {children}
       </div>
@@ -926,7 +928,7 @@ function MonDragCard({ v, id }: { v: PlayerView; id: string }) {
 function SetupActive({ uid, v, lit, onTap }: { uid: string | null; v: PlayerView; lit: boolean; onTap: () => void }) {
   const { setNodeRef, isOver } = useDroppable({ id: "active", disabled: !lit });
   return (
-    <button ref={setNodeRef} type="button" onClick={onTap} aria-label={uid ? "Kembalikan Pokémon Arena ke tangan" : "Arena"}
+    <button ref={setNodeRef} type="button" data-setup-active={uid ? "filled" : "empty"} onClick={onTap} aria-label={uid ? "Kembalikan Pokémon Arena ke tangan" : "Arena"}
       className={`flex aspect-[63/88] items-center justify-center rounded-[6%] border-[1.5px] border-dashed text-xs font-semibold ${isOver ? "border-white bg-white/10" : lit ? "border-[#F5C443] bg-[#F5C443]/10 text-[#F5C443]" : "border-emerald-300/50 text-emerald-200/80"}`}
       style={{ width: "var(--active-w)" }}>
       {uid ? <motion.div layoutId={uid} className="w-full"><CardFace cardKey={v.cards[uid]} width="100%" big /></motion.div> : "Arena"}
