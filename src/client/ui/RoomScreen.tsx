@@ -36,7 +36,7 @@ export function RoomScreens({ code, snap, client, onSettled }: { code: string; s
   const [kind, screen] = ((): [kind: string, screen: ReactNode] => {
     const game = r && r.phase !== "lobby" ? snap.game : null;
     const tossed = game && game.view.phase !== "chooseFirst";
-    if (!r) return ["loading", <RoomLoading key="l" code={code} text={snap.status === "closed" ? "Koneksi terputus, menyambung ulang…" : "Menghubungkan ke room…"} />];
+    if (!r) return ["loading", <Connecting key="c" code={code} />];
     if (tossed) return ["game", <GameScreen key="g" snap={snap} client={client} code={code} onSettled={onSettled} />];
     if (snap.spectator) {
       const names = r.seats.map((s, i) => s?.name ?? `Pemain ${i + 1}`).join(" vs ");
@@ -58,8 +58,25 @@ export function RoomScreens({ code, snap, client, onSettled }: { code: string; s
   );
 }
 
-const RoomLoading = ({ code, text }: { code: string; text: string }) => (
-  <Loading text={text}><div className="relative mx-auto w-full max-w-md px-5 pt-3"><BackBar title={`Room ${code}`} /></div></Loading>
+/** Longer than this without an answer, and the player is told what may be wrong (it keeps trying). */
+const SLOW_MS = 8000;
+
+function Connecting({ code }: { code: string }) {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setSlow(true), SLOW_MS);
+    return () => clearTimeout(t);
+  }, []);
+  if (!slow) return <RoomLoading code={code} text="Menghubungkan ke room…" />;
+  return (
+    <RoomLoading code={code} text="Belum tersambung ke server room. Cek internetmu, atau coba jaringan lain." action={
+      <button type="button" onClick={() => location.reload()} className="h-11 rounded-xl bg-[#F5C443] px-6 text-sm font-bold text-[#1A1404] active:scale-[.98]">Coba lagi</button>
+    } />
+  );
+}
+
+const RoomLoading = ({ code, text, action }: { code: string; text: string; action?: ReactNode }) => (
+  <Loading text={text} action={action}><div className="relative mx-auto w-full max-w-md px-5 pt-3"><BackBar title={`Room ${code}`} /></div></Loading>
 );
 
 function Notice({ code, text }: { code: string; text: string }) {
