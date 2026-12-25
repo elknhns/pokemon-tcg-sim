@@ -12,6 +12,7 @@ import { savedName, saveName } from "@/client/net/room-client";
 import { AccountButton } from "@/client/ui/AccountButton";
 import { SoundButton } from "@/client/audio/SoundSettings";
 import { HoppingBall, PokeBall } from "@/client/ui/Loading";
+import { InstallButton } from "@/client/ui/InstallButton";
 import { PageFade } from "@/client/ui/PageFade";
 import { CoinFace } from "@/client/ui/lobby/CoinFace";
 import { DECK_META } from "@/client/ui/lobby/deck-meta";
@@ -51,7 +52,7 @@ export default function Home() {
               const d = DECK_META[id];
               return (
                 <motion.article key={id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 + i * 0.07, duration: 0.4 }}
-                  className="relative flex items-start gap-3.5 overflow-hidden rounded-2xl bg-[#151B2E] p-4 shadow-[0_0_0_1px_#232C47]">
+                  className="relative isolate flex items-start gap-3.5 overflow-hidden rounded-2xl bg-[#151B2E] p-4 shadow-[0_0_0_1px_#232C47]">
                   <div aria-hidden className="pointer-events-none absolute -top-10 -right-10 size-32 rounded-full opacity-25 blur-2xl" style={{ background: d.color }} />
                   <CoinFace coin={d.coin} size={56} label={d.name} />
                   <div className="relative flex min-w-0 flex-col gap-1">
@@ -174,6 +175,7 @@ function RoomForm() {
       </form>
       <Link href="/latihan" className="flex h-[46px] items-center justify-center gap-2 rounded-[14px] bg-[#1B2440] text-[15px] font-bold text-[#EEF1F8] hover:bg-[#232E50]">Lawan komputer</Link>
       <Link href="/belajar" className="flex h-[46px] items-center justify-center rounded-[14px] text-[15px] font-bold text-[#EEF1F8] shadow-[inset_0_0_0_1.5px_#2A3350] hover:shadow-[inset_0_0_0_1.5px_#F5C443]">Baru main? Belajar dulu</Link>
+      <InstallButton />
       <Link href="/deck" className="text-center text-sm font-semibold text-[#A7B0C6] hover:text-[#F5C443]">Buat deck sendiri dari 1.900+ kartu →</Link>
       <Link href="/riwayat" className="-mt-2 text-center text-sm font-semibold text-[#A7B0C6] hover:text-[#F5C443]">Riwayat dan replay →</Link>
       <Link href="/statistik" className="-mt-2 text-center text-sm font-semibold text-[#A7B0C6] hover:text-[#F5C443]">Statistik deck →</Link>

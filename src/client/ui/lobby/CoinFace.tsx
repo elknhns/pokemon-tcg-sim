@@ -25,6 +25,7 @@ export function CoinFace({ coin, size, label, style }: { coin: CoinConfig; size:
         backgroundSize: `${W}px ${H}px`,
         backgroundPosition: `${size / 2 - coin.focus.x * W}px ${size / 2 - coin.focus.y * H}px`,
         filter: "drop-shadow(0 2px 0 rgb(0 0 0 / .25))",
+        clipPath: "circle()", // Safari doesn't cut a filtered child to its parent's round corners
       }} />
       <Rim size={size} color={`${coin.rim}55`} />
     </div>

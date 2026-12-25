@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Barlow_Condensed, Geist, Geist_Mono, Outfit, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import { AudioRoot } from "@/client/audio/AudioRoot";
@@ -33,7 +33,11 @@ export const metadata: Metadata = {
   description: DESCRIPTION,
   openGraph: { type: "website", siteName: "Mega Arena", locale: "id_ID" },
   twitter: { card: "summary_large_image" },
+  // iPhone home screen; Android reads manifest.ts.
+  appleWebApp: { title: "Mega Arena", statusBarStyle: "black" },
 };
+
+export const viewport: Viewport = { themeColor: "#0B1020", colorScheme: "dark" };
 
 export default function RootLayout({
   children,

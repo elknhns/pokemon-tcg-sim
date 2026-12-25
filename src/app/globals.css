@@ -151,6 +151,11 @@
    (a Bench card is 0.62 of an Active one, both 88:63 tall). The floors (Active
    and hand, 84px) are the tablet's, not higher: at 1024x768 the formula gives
    93px, and 104px / 96px floors pushed the hand nearly off screen. */
+/* Installed on an iPhone the page reaches the bottom edge, where a swipe up leaves the app: the hand stays
+   above it. (--bar: height the board leaves free; the callout property is iOS only.) */
+@media (display-mode: standalone) {
+  @supports (-webkit-touch-callout: none) { :root { --bar: 20px; } }
+}
 /* Phones and tablets set --active-w on the board itself (GameScreen): only
    the Active cards follow the height there, as the Bench is limited by the
    width. */

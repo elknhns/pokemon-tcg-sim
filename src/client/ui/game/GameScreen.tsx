@@ -1106,8 +1106,9 @@ function TopBar({ code, snap, v, opp, name, myTurn }: { code: string; snap: Room
   const status = v.phase === "finished" ? "Selesai" : snap.spectator ? (v.phase === "setup" ? "Persiapan" : v.pending.length && !snap.replay ? "Menunggu pilihan…" : `Giliran ${snap.room?.seats[v.current]?.name ?? "pemain"}`) : oppDeciding ? "Menunggu lawan…" : v.pending.length ? "Pilihanmu"
     : v.phase === "setup" ? (v.players[v.you].setupDone ? "Menunggu lawan siap…" : "Persiapan") : myTurn ? "Giliranmu" : "Giliran lawan";
   return (
-    <div className="relative z-[48] flex h-9 shrink-0 items-center gap-2.5 bg-[#0B1020] px-2.5 lg:h-8 lg:px-0 lg:pb-1.5">
-      <span className="flex size-6 items-center justify-center rounded-full bg-[#4A3A7A] text-[11px] font-bold lg:size-7">{name.slice(0, 1).toUpperCase()}</span>
+    <div className="relative z-[48] flex h-9 shrink-0 items-center gap-2 bg-[#0B1020] px-2.5 sm:gap-2.5 lg:h-8 lg:px-0 lg:pb-1.5">
+      {/* A phone's bar holds the name, both clocks and whose turn it is; the rest starts at `sm`. */}
+      <span className="hidden size-6 shrink-0 items-center justify-center rounded-full bg-[#4A3A7A] text-[11px] font-bold sm:flex lg:size-7">{name.slice(0, 1).toUpperCase()}</span>
       <span className="truncate text-[13px] font-semibold lg:text-sm">{name}{snap.room?.seats[opp]?.connected === false && <span className="ml-1 text-amber-400">(terputus)</span>}</span>
       <Clock clock={snap.room?.clock} at={snap.roomAt ?? 0} player={opp} />
       <span className="flex-1" />
@@ -1116,15 +1117,15 @@ function TopBar({ code, snap, v, opp, name, myTurn }: { code: string; snap: Room
       {/* Fades in only after 300 ms: on a normal link the answer beats it and nothing flashes. */}
       {snap.sending && <span className="animate-[appear_150ms_300ms_both] text-xs text-sky-300">Mengirim…</span>}
       {forfeit != null && <span className="text-xs text-amber-400">menang otomatis {fmt(Math.max(0, forfeit - now))}</span>}
-      <span className={`text-xs ${myTurn ? "font-semibold text-[#F5C443]" : "text-slate-400"}`}>
-        {!snap.replay && <span className="hidden sm:inline">Room {code} · </span>}{v.phase === "playing" ? `Giliran ${v.turn} · ` : ""}{status}
+      <span className={`text-xs whitespace-nowrap ${myTurn ? "font-semibold text-[#F5C443]" : "text-slate-400"}`}>
+        {!snap.replay && <span className="hidden sm:inline">Room {code} · </span>}{v.phase === "playing" && <span className={snap.spectator ? "" : "hidden sm:inline"}>Giliran {v.turn} · </span>}{status}
       </span>
-      <span className="flex items-center gap-1 text-[11px] text-slate-400">{snap.spectator ? snap.room?.seats[v.you]?.name : "Kamu"}<Clock clock={snap.room?.clock} at={snap.roomAt ?? 0} player={v.you} /></span>
+      <span className="flex items-center gap-1 text-[11px] text-slate-400">{snap.spectator ? snap.room?.seats[v.you]?.name : <span className="sr-only sm:not-sr-only">Kamu</span>}<Clock clock={snap.room?.clock} at={snap.roomAt ?? 0} player={v.you} /></span>
       {/* Phones: in the log drawer instead (the bar has no room left there). */}
       <SoundButton className="hidden size-[30px] rounded-lg bg-[#151B2E] sm:flex lg:size-7" />
-      <span className={`size-2 rounded-full ${snap.status === "open" ? "bg-green-400" : "animate-pulse bg-amber-400"}`} title={snap.status === "open" ? "Tersambung" : "Menyambung ulang…"} />
+      <span className={`size-2 shrink-0 rounded-full ${snap.status === "open" ? "bg-green-400" : "animate-pulse bg-amber-400"}`} title={snap.status === "open" ? "Tersambung" : "Menyambung ulang…"} />
       <button type="button" aria-label="Log pertandingan" onClick={() => set({ logOpen: true })}
-        className="flex size-[30px] items-center justify-center rounded-lg bg-[#151B2E] lg:hidden">
+        className="flex size-[30px] shrink-0 items-center justify-center rounded-lg bg-[#151B2E] lg:hidden">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d="M4 6h16M4 12h16M4 18h10" /></svg>
       </button>
     </div>
