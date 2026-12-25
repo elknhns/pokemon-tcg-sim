@@ -84,7 +84,7 @@ registerArt({"antique-jaw-fossil-8dfa2a":{"image":"https://asia.pokemon-card.com
 
 // Straight from the card pack, for the scenarios after these.
 const POOL = ["meganium-403be4", "chikorita-2f102a", "crustle-b4678b", "archaludon-ex-af9b82", "metang-b00d47", "grass-energy", "metal-energy",
-  "legendary-pyroduct-c69ca2", "legendary-pyroduct-c69ca2-r", "legendary-summit-3bf301", "legendary-summit-3bf301-r"];
+  "legendary-pyroduct-c69ca2", "legendary-pyroduct-c69ca2-r", "legendary-summit-3bf301", "legendary-summit-3bf301-r", "judge-8d72aa"];
 const pool = (packJson as unknown as CardPack).cards.filter((c) => !c.builtin && POOL.includes(c.data.key));
 registerCards(pool.map((c) => c.data));
 registerScripts(Object.fromEntries(pool.flatMap((c) => (c.script ? [[c.data.key, c.script]] : []))));
@@ -389,6 +389,14 @@ export const SCENARIOS: Record<string, { label: string; decks: [DeckId, DeckId];
     sides: [
       { active: { key: "kirlia", under: ["ralts"] }, hand: ["lillies-determination", "ralts", "psychic-energy", "ultra-ball", "psychic-energy"], deck: ["fire-energy", "water-energy", "darkness-energy"] },
       { active: "carvanha" },
+    ],
+  },
+  judge: {
+    label: "Judge: both hands go into their decks, then each deck is shuffled, then both draw 4 (look from both seats)",
+    decks: ["gardevoir", "sharpedo"],
+    sides: [
+      { active: "ralts", hand: ["judge-8d72aa", "psychic-energy", "ultra-ball", "psychic-energy"] },
+      { active: "carvanha", hand: ["darkness-energy", "ultra-ball", "darkness-energy", "carvanha", "darkness-energy"] },
     ],
   },
   fossils: {

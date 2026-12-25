@@ -41,7 +41,7 @@ import { AttackFx, IMPACT_MS, attackBatch, attackFxMs, counterHitMs } from "./At
 import { AttackCall, CALL_MS, callBatch } from "./AttackCall";
 import { LastPrize, lastPrizeBatch, lastPrizeMs } from "./LastPrize";
 import { TurnBanner, BANNER_DRAW_MS, BANNER_MS, TURN_READY_MS } from "./TurnBanner";
-import { shuffleAt, useCardFlights, type Stage } from "./flights";
+import { timeline, useCardFlights, type Stage } from "./flights";
 import { tossMs } from "./CoinTossHost";
 import { rectOf, useUi, type Rect } from "./ui-store";
 import { setMood } from "@/client/audio/music";
@@ -517,18 +517,22 @@ export function GameScreen({ snap, client, code, onSettled }: {
   const pendingFor = (id: string) => (hitsWait && !ghosts.has(id) ? (hits.get(id) ?? []).reduce((n, h) => n + h.amount, 0) : 0);
   const hitsFor = (id: string) => (ghosts.has(id) ? (koStep === 1 ? (hits.get(id) ?? []).map((h) => ({ ...h, delay: 0 })) : []) : hitsDone === version || hitsWait ? [] : hits.get(id) ?? []);
 
-  // Last deck shuffle per player (version), and how long it should wait: an opponent's reveal in the same update plays first.
+  // Last deck shuffle per player (version), and how long it should wait: for the cards going into the deck, which
+  // themselves wait for `holdMs`, and for an opponent's reveal in the same update.
   const shuffles = useMemo(() => {
-    const out = [{ at: -1, delay: 0 }, { at: -1, delay: 0 }];
-    for (const { e, v: after } of fresh) {
-      if (e.t !== "shuffle") continue;
-      const shown = fresh.filter((x) => x.v.version === after.version && x.e.t === "move" && x.e.reveal && x.e.player !== v.you)
-        .reduce((n, x) => n + (x.e.t === "move" ? x.e.keys.length : 0), 0);
-      const here = fresh.filter((x) => x.v.version === after.version).map((x) => x.e);
-      out[e.player] = { at: after.version, delay: Math.max(shown ? revealMs(shown) : 0, shuffleAt(here, e.player)) };
+    const out: [DeckRiffle, DeckRiffle] = [{ at: -1, delay: 0, sound: true }, { at: -1, delay: 0, sound: true }];
+    for (const at of new Set(fresh.filter((x) => x.e.t === "shuffle").map((x) => x.v.version))) {
+      const here = fresh.filter((x) => x.v.version === at).map((x) => x.e);
+      const shown = here.reduce((n, e) => n + (e.t === "move" && e.reveal && e.player !== v.you ? e.keys.length : 0), 0);
+      const starts = timeline(here).at;
+      const first = ([0, 1] as const).map((p) => here.findIndex((e) => e.t === "shuffle" && e.player === p));
+      first.forEach((i, p) => {
+        // Both decks at once (Judge): one riffle is enough to hear.
+        if (i >= 0) out[p] = { at, delay: Math.max(shown ? revealMs(shown) : 0, starts[i] + (at === version ? holdMs : 0)), sound: p === v.you || first[v.you] < 0 };
+      });
     }
     return out;
-  }, [fresh, v.you]);
+  }, [fresh, v.you, version, holdMs]);
 
   const detailMon = zoom?.kind === "mon" ? findMon(v, zoom.id) : null;
   const panelMon = detailMon ?? (v.phase === "playing" ? me.active : null);
@@ -1059,7 +1063,7 @@ function AbilityNote({ id, name, v, waiting, onOpen }: { id: string; name: strin
   );
 }
 
-function Piles({ p, who, v, shuffle, onTrash, hide, className = "" }: { p: PlayerView["players"][number]; who: PlayerId; v: PlayerView; shuffle: { at: number; delay: number }; onTrash: () => void; hide?: string | null; className?: string }) {
+function Piles({ p, who, v, shuffle, onTrash, hide, className = "" }: { p: PlayerView["players"][number]; who: PlayerId; v: PlayerView; shuffle: DeckRiffle; onTrash: () => void; hide?: string | null; className?: string }) {
   // The Trainer on the field is already in the discard pile as far as the game goes: it shows there once it flies in.
   const discard = hide ? p.discard.filter((u) => u !== hide) : p.discard;
   const top = discard[discard.length - 1];
@@ -1076,14 +1080,17 @@ function Piles({ p, who, v, shuffle, onTrash, hide, className = "" }: { p: Playe
   );
 }
 
+/** A deck's last shuffle: the version it came with, how long it waits (ms), and whether it's heard. */
+interface DeckRiffle { at: number; delay: number; sound: boolean }
+
 /** The deck: a card-back stack with its count; riffles when it gets shuffled (not for shuffles before this board mounted). */
-function DeckPile({ count, shuffle, who, mine }: { count: number; shuffle: { at: number; delay: number }; who: PlayerId; mine: boolean }) {
+function DeckPile({ count, shuffle, who, mine }: { count: number; shuffle: DeckRiffle; who: PlayerId; mine: boolean }) {
   const [atMount] = useState(shuffle.at);
   const reduce = useReducedMotion();
   const play = shuffle.at !== atMount && !reduce;
   return (
     <div className="card-back relative z-10 flex aspect-[63/88] items-center justify-center rounded-[5px] shadow-[2px_2px_0_#1E2A4C,4px_4px_0_#16203C]" style={{ width: "var(--pile-w)" }} aria-label={`Deck ${count} kartu`} data-deck={who}>
-      {play && <BoardShuffle key={shuffle.at} delay={shuffle.delay / 1000} mine={mine} />}
+      {play && <BoardShuffle key={shuffle.at} delay={shuffle.delay / 1000} mine={mine} sound={shuffle.sound} />}
       <span className="num-outline relative z-10 text-xl font-medium">{count}</span>
     </div>
   );
