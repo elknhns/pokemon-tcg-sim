@@ -318,17 +318,39 @@ export function useCardFlights(v: PlayerView, events: GameEvent[], skip: Set<str
 }
 
 /**
- * When player p's deck riffle starts within an update: once the cards going
- * into it (or found in it) have flown.
+ * When each event's cards take off (ms from the update; for a shuffle, when the deck's riffle starts), and when each
+ * player's cards are all through. Most cards take off together. Some things happen in order, though: a hand shuffled
+ * back into the deck goes in first, the deck is riffled, then the new hand comes out; and a new turn's draw waits for
+ * the turn banner. Each player has their own order: when both shuffle their hand in (Judge), they do it side by side.
  */
-export function shuffleAt(events: GameEvent[], p: PlayerId): number {
-  let n = 0;
-  for (const e of events) {
-    if (e.t === "move" && e.player === p && (e.to.startsWith("deck") || e.from.startsWith("deck"))) n += e.cards.length;
-    if (e.t === "attach" && e.player === p) n++; // straight from the deck onto a Pokémon (Mega Symphonia)
-    if (e.t === "shuffle" && e.player === p) return legMs(n);
-  }
-  return 0;
+export function timeline(events: GameEvent[], turnDrawAt = 0): { at: number[]; end: [number, number] } {
+  const end: [number, number] = [0, 0];
+  /** Cards that went into or came out of each deck since it was last shuffled. */
+  const moved = [0, 0];
+  const at = events.map((e) => {
+    if (e.t === "turnStart") {
+      end[0] = Math.max(end[0], turnDrawAt);
+      end[1] = Math.max(end[1], turnDrawAt);
+      return turnDrawAt;
+    }
+    if (!("player" in e)) return 0;
+    const p = e.player, start = end[p];
+    if (e.t === "swap" || e.t === "attach") moved[p]++; // an attach may come straight from the deck (Mega Symphonia)
+    if (e.t === "move") {
+      if (e.to.startsWith("deck") && e.from === "hand") {
+        end[p] += legMs(e.cards.length);
+        moved[p] = e.cards.length;
+      } else if (e.to.startsWith("deck") || e.from.startsWith("deck")) moved[p] += e.cards.length;
+    }
+    if (e.t === "shuffle") {
+      const riffle = Math.max(start, legMs(moved[p]));
+      if (moved[p]) end[p] = riffle + SHUFFLE_MS;
+      moved[p] = 0;
+      return riffle;
+    }
+    return start;
+  });
+  return { at, end };
 }
 
 function plan(
@@ -361,15 +383,11 @@ function plan(
     return { x: strip.x + strip.w / 2 - w / 2, y: p === me ? strip.y : strip.y - h / 2, w, h };
   };
 
-  // Most cards take off together (a little staggered). Some things happen in order, though:
-  // a hand shuffled back into the deck goes in first, the deck is riffled, then the new hand
-  // comes out; and a new turn's draw waits for the turn banner.
-  let cursor = 0;
+  const { at: startAt, end } = timeline(events, turnDrawAt);
   const toDeckAt = new Map<string, number>();
   const drawAt = new Map<string, number>();
-  const deckMoves = [0, 0];
-  for (const e of events) {
-    if (e.t === "turnStart") cursor = Math.max(cursor, turnDrawAt);
+  events.forEach((e, ei) => {
+    const start = startAt[ei];
     if (e.t === "prizeTaken" && e.slots) {
       e.slots.forEach((s, i) => {
         const from = old.get(`prize:${e.player}:${s}`);
@@ -383,7 +401,7 @@ function plan(
     }
     if (e.t === "draw") {
       e.cards.forEach((u, i) => {
-        const at = cursor + i * STAGGER;
+        const at = start + i * STAGGER;
         if (!hidden(e.player)) drawAt.set(u, at);
         else {
           const from = deck(e.player), to = hand(e.player);
@@ -393,7 +411,6 @@ function plan(
     }
     // A Pokémon in play switched for a card from the deck (or the Trash, which is in sight).
     if (e.t === "swap") {
-      deckMoves[e.player]++;
       if (!before.locs.has(e.card)) fromHint.set(e.card, deck(e.player) ?? undefined);
       if (!locs.has(e.old)) toHint.set(e.old, deck(e.player) ?? undefined);
     }
@@ -406,23 +423,15 @@ function plan(
         if (at) plans.push({ from: slot, to: at, key: e.takenKey, at: 0, wait: true, sfx: "prize" }, { from: at, to: slot, key: e.key, at: STAGGER, wait: true });
       }
     }
-    if (e.t === "attach") deckMoves[e.player]++;
-    if (e.t === "shuffle" && deckMoves[e.player]) {
-      cursor = Math.max(cursor, legMs(deckMoves[e.player])) + SHUFFLE_MS;
-      deckMoves[e.player] = 0;
-    }
     if (e.t === "move") {
       const intoDeck = e.to.startsWith("deck");
-      if (intoDeck || e.from.startsWith("deck")) deckMoves[e.player] += e.cards.length;
       if (intoDeck && e.from === "hand") {
         // A hand going back into the deck: every card goes in, even one that comes straight back out.
-        e.cards.forEach((u, i) => toDeckAt.set(u, cursor + i * STAGGER));
+        e.cards.forEach((u, i) => toDeckAt.set(u, start + i * STAGGER));
         if (hidden(e.player)) {
           const from = hand(e.player), to = deck(e.player);
-          if (from && to) e.cards.forEach((_, i) => plans.push({ from, to, key: null, at: cursor + i * STAGGER, wait: true, sfx: "deal" }));
+          if (from && to) e.cards.forEach((_, i) => plans.push({ from, to, key: null, at: start + i * STAGGER, wait: true, sfx: "deal" }));
         }
-        cursor += legMs(e.cards.length);
-        deckMoves[e.player] = e.cards.length;
       }
       e.cards.forEach((u) => {
         if (e.from.startsWith("deck")) fromHint.set(u, deck(e.player) ?? undefined);
@@ -431,7 +440,7 @@ function plan(
         else if (e.to === "hand" && hidden(e.player)) toHint.set(u, hand(e.player) ?? undefined);
       });
     }
-  }
+  });
 
   // A card that turns up from nowhere came out of a hidden hand, or else (yours) out of the deck.
   const unseen = (u: string) => (hidden(ownerOf(u)) ? hand(ownerOf(u)) : deck(ownerOf(u)));
@@ -469,7 +478,7 @@ function plan(
         const from = old.get(`card:${u}`) ?? box(hide), d = deck(me);
         if (from && d && to) {
           plans.push({ from, to: d, key: key(u), at: toDeckAt.get(u)!, wait: true, sfx: "deal" });
-          plans.push({ from: d, to, key: key(u), hide, at: drawAt.get(u) ?? cursor, sfx: "draw" });
+          plans.push({ from: d, to, key: key(u), hide, at: drawAt.get(u) ?? end[me], sfx: "draw" });
         }
       }
       continue;

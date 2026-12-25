@@ -2,7 +2,7 @@
 /**
  * Hot-seat board without a server: the real GameScreen, fed by the engine
  * running in the browser. You always see the board as the player who has to
- * act. Dev only (see app/dev/sandbox).
+ * act, or as one player throughout (`?view=0|1`). Dev only (see app/dev/sandbox).
  */
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
@@ -20,11 +20,11 @@ const actor = (s: GameState): PlayerId => {
   return (waiting >= 0 ? waiting : s.current) as PlayerId;
 };
 
-export function Sandbox({ name, seed }: { name: string; seed: number }) {
+export function Sandbox({ name, seed, view: fixed }: { name: string; seed: number; view?: PlayerId }) {
   const [game, setGame] = useState<{ s: GameState; log: LogEntry[]; error: RoomSnapshot["error"] }>(() => ({ s: buildScenario(name, seed), log: [], error: null }));
   const sc = SCENARIOS[name] ?? SCENARIOS.oricorio;
   const { s } = game;
-  const seat = actor(s);
+  const seat = fixed ?? actor(s);
   const [chat, setChat] = useState<ChatLine[]>([]);
   const seatRef = useRef(seat);
   useEffect(() => {
@@ -37,7 +37,7 @@ export function Sandbox({ name, seed }: { name: string; seed: number }) {
       const r = applyAction(g.s, who, a);
       if (!r.ok) return { ...g, error: { reason: r.error, at: Date.now() } };
       // Each seat's view of the same events; the sandbox shows whoever acts next.
-      const next = actor(r.state);
+      const next = fixed ?? actor(r.state);
       const prev = viewFor(g.s, next);
       const after = viewFor(r.state, next);
       const entries = eventsFor(r.events, next).map((e) => ({ e, v: after, prev }));
@@ -51,7 +51,7 @@ export function Sandbox({ name, seed }: { name: string; seed: number }) {
       add(me);
       setTimeout(() => add((1 - me) as PlayerId), 1200);
     },
-  }) as unknown as RoomClient, []);
+  }) as unknown as RoomClient, [fixed]);
 
   // Client only: the board's drag ids differ between server and browser renders.
   const mounted = useSyncExternalStore(noop, () => true, () => false);
@@ -64,7 +64,7 @@ export function Sandbox({ name, seed }: { name: string; seed: number }) {
       seats: [0, 1].map((p) => ({ name: `Pemain ${p + 1}`, connected: true, hasDeck: true, ready: true, deck: sc.decks[p] })) as [SeatView, SeatView],
       rematch: [false, false], forfeitAt: [null, null],
     },
-    game: { version: s.version, view, legal: legalActions(s, seat) },
+    game: { version: s.version, view, legal: seat === actor(s) ? legalActions(s, seat) : [] },
     log: game.log,
     chat,
     error: game.error,
