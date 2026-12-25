@@ -16,6 +16,7 @@ import { DeckSelect } from "./lobby/DeckSelect";
 import { Loading } from "./Loading";
 import { loadDeckThumbs, warmLobby } from "./lobby/lobby-art";
 import { useReady } from "./preload";
+import { useAwake } from "./use-awake";
 import { BackBar, Shell } from "./lobby/parts";
 import { WaitingRoom } from "./lobby/WaitingRoom";
 import { sfxLater } from "@/client/audio/sfx";
@@ -31,6 +32,7 @@ export function RoomScreen({ code }: { code: string }) {
 export function RoomScreens({ code, snap, client, onSettled }: { code: string; snap: RoomSnapshot; client: RoomClient; onSettled?: (version: number) => void }) {
   const r = snap.room;
   useEffect(() => warmLobby(), []);
+  useAwake(!!r && r.phase !== "finished", snap);
   const thumbs = useReady(loadDeckThumbs, THUMBS_WAIT_MS);
   // `kind` names the screen: a change of it plays the curtain.
   const [kind, screen] = ((): [kind: string, screen: ReactNode] => {

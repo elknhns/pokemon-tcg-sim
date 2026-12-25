@@ -7,6 +7,7 @@
  * dark veil. Spectators see the winner's celebration. A draw shows no card.
  */
 import Image from "next/image";
+import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
 import { useEffect, type ReactNode } from "react";
 import type { RoomClient, RoomSnapshot } from "@/client/net/room-client";
@@ -143,6 +144,8 @@ export function Result({ v, snap, client, ending }: { v: PlayerView; snap: RoomS
           ))}
           {matched && !snap.spectator && <FindAnother />}
           {!ending && !snap.spectator && <ChallengeFriend wonWith={won ? deck?.name : undefined} />}
+          {/* The installed app has no browser back button. */}
+          {!ending && <Link href="/" className="flex min-h-11 items-center text-sm font-semibold text-[#A7B0C6] hover:text-[#F5C443]">Ke beranda</Link>}
         </motion.div>
       </div>
     </div>

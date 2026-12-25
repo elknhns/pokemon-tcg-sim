@@ -5,6 +5,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { TutorialRoom } from "@/client/tutorial/tutorial-room";
 import { STEPS } from "@/client/tutorial/script";
 import { GameScreen } from "../game/GameScreen";
+import { useAwake } from "../use-awake";
 import { useUi } from "../game/ui-store";
 import { Coach } from "./Coach";
 
@@ -27,6 +28,7 @@ function Lesson({ again }: { again: () => void }) {
   }, [client]);
   const snap = useSyncExternalStore(client.subscribe, client.getSnapshot);
   const guide = useSyncExternalStore(client.subscribe, () => client.guide);
+  useAwake(!!snap.game && snap.game.view.phase !== "finished", snap);
   if (!snap.game) return null;
   const step = STEPS[guide.at];
   return (

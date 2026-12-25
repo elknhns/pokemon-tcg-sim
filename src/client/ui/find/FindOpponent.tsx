@@ -6,6 +6,7 @@ import { sfx } from "@/client/audio/sfx";
 import { useQueue } from "@/client/net/use-queue";
 import { HoppingBall } from "../Loading";
 import { BackBar, Shell } from "../lobby/parts";
+import { useAwake } from "../use-awake";
 import { useFoundTitle } from "./matched";
 
 /** Waiting this long, say what else there is to do. */
@@ -18,6 +19,7 @@ export function FindOpponent() {
     // you're waiting in while looking at another isn't, so it would hang there. The pause lets the chime ring.
     setTimeout(() => location.replace(`/r/${code}?cari`), 400);
   });
+  useAwake(true, status);
   const [s, setS] = useState(0);
   useEffect(() => {
     const from = Date.now();

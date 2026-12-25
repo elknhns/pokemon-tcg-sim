@@ -8,6 +8,7 @@ import PartySocket from "partysocket";
 import type { Action, GameEvent, PlayerId, PlayerView } from "@/engine";
 import { registerCards } from "@/engine/catalog";
 import { closeContext, openContext } from "@/client/report";
+import { LinkWatch } from "./link-watch";
 import { registerArt } from "@/client/ui/game/model";
 import { PROTOCOL, type ChatLine, type ClientMsg, type EmoteId, type RoomView, type ServerMsg } from "@/server/protocol";
 
@@ -69,6 +70,7 @@ export const saveName = (n: string) => localStorage.setItem("tcg.name", n);
 export class RoomClient {
   private socket: PartySocket | null = null;
   private ping: ReturnType<typeof setInterval> | null = null;
+  private watch: LinkWatch;
   private listeners = new Set<() => void>();
   private seq = 0;
   /** Seat confirmed (welcome) on the current socket; until then messages wait in `held`. */
@@ -87,14 +89,18 @@ export class RoomClient {
   snapshot: RoomSnapshot = { status: "connecting", seat: null, room: null, game: null, log: [], chat: [], error: null };
 
   /** `ticket` proves who is signed in, so the game goes into their history (null for a guest). */
-  constructor(readonly code: string, private ticket?: () => Promise<string | null>, private host = roomHost()) {}
+  constructor(readonly code: string, private ticket?: () => Promise<string | null>, private host = roomHost()) {
+    this.watch = new LinkWatch("Room", host);
+  }
 
   connect() {
     if (this.socket) return;
     openContext(this.about);
+    this.watch.start();
     const socket = new PartySocket({ host: this.host, party: "room", room: this.code, connectionTimeout: CONNECT_MS });
     socket.addEventListener("open", () => {
       this.heardAt = this.pingedAt = Date.now();
+      this.watch.open();
       this.set({ status: "open" });
       const token = sessionStorage.getItem(tokenKey(this.code)) ?? undefined;
       this.send({ t: "hello", name: savedName(), token });
@@ -103,6 +109,7 @@ export class RoomClient {
     socket.addEventListener("close", () => {
       if (this.socket !== socket) return;
       this.welcomed = false;
+      this.watch.failed();
       this.set({ status: "connecting" });
     });
     socket.addEventListener("message", (e: MessageEvent) => {
@@ -126,6 +133,7 @@ export class RoomClient {
   }
 
   disconnect() {
+    this.watch.stop();
     if (this.ping) clearInterval(this.ping);
     const s = this.socket;
     this.socket = null;
@@ -199,6 +207,7 @@ export class RoomClient {
         this.awaiting = null;
         return this.set({ seat: null, spectator: true, stale: m.protocol > PROTOCOL, sending: false });
       case "room":
+        this.watch.stop();
         // Back in the lobby (rematch): the old game is gone.
         return this.set({ room: m.room, roomAt: Date.now(), ...(m.room.phase === "lobby" ? { game: null, log: [] } : {}) });
       case "game": {

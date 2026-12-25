@@ -578,3 +578,10 @@ Dihitung dari tabel `matches` yang sudah ada, tanpa migrasi. `AccountStore.resul
 - Pratinjau: judul dan deskripsi tiap halaman (`metadata`) dipakai juga untuk `og:`. Halaman room memakai `generateMetadata`, jadi kodenya ada di judul; teks yang bukan kode room tidak ditampilkan.
 - Gambarnya satu untuk semua halaman, `src/app/opengraph-image.jpg`, dibuat ulang dengan `npx tsx scripts/og-image.ts`. Jaga di bawah 300 KB supaya WhatsApp menampilkannya.
 - "Tantang teman" di layar akhir membuat kode baru, membuka menu bagikan HP (atau menyalin link), lalu membawa pemain ke room itu. Room baru ada begitu orang pertama membukanya, jadi teman boleh datang lebih dulu.
+
+### 13.27 Siap di HP, dan sambungan yang gagal tercatat (2026-12-26) ✅
+
+- Dipasang ke layar utama: `src/app/manifest.ts`, ikon dari `npx tsx scripts/app-icons.ts`. Tanpa service worker, jadi tidak bisa dibuka tanpa internet. Tombolnya (`InstallButton`) hanya muncul di HP: Android memakai `beforeinstallprompt`, iPhone hanya bisa diberi petunjuk.
+- Aplikasi terpasang tidak punya tombol kembali, jadi setiap layar perlu jalan ke beranda. Di iPhone halamannya sampai ke tepi bawah, tempat geseran ke atas menutup aplikasi: papan menyisakan 20 px (`--bar`).
+- Layar tetap menyala (`use-awake.ts`) di room, latihan, tutorial, dan antrean, sampai 10 menit tanpa sentuhan atau kejadian. Safari menolak sebelum halaman disentuh, dan sentuhan baru dihitung saat jari diangkat (`pointerup`, bukan `pointerdown`).
+- Sambungan yang menggantung tidak melempar error. `LinkWatch` (`link-watch.ts`) melapor setelah 12 detik, dengan satu permintaan biasa ke server yang sama untuk membedakan: "server unreachable" (alamatnya diblokir), "socket blocked, server reachable" (hanya WebSocket), "socket open, no answer". Tab di belakang, HP tidur, dan tanpa internet tidak dilaporkan. Tampil di `npm run reports` sebagai `page`.
