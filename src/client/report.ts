@@ -2,8 +2,8 @@
 import { describeError, publicPath, type Report } from "@/server/reports";
 
 const MAX_PER_VISIT = 5;
-/** Not ours to fix: extensions, a lost connection, a browser that wouldn't play a sound, a page older than the deploy. */
-const NOISE = /^Script error|ResizeObserver loop|Failed to fetch|Load failed|NetworkError|AbortError|NotAllowedError|ChunkLoadError|Loading chunk|dynamically imported module|Failed to load chunk/i;
+/** Not ours to fix: extensions, a lost connection, a browser that wouldn't play a sound, a page animation cut short, a page older than the deploy. */
+const NOISE = /^Script error|ResizeObserver loop|Failed to fetch|Load failed|NetworkError|AbortError|NotAllowedError|Transition was (aborted|skipped)|ChunkLoadError|Loading chunk|dynamically imported module|Failed to load chunk/i;
 const EXTENSION = /(chrome|moz|safari(-web)?)-extension:\/\//;
 
 type Context = () => Partial<Report>;

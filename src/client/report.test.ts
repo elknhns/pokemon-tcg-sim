@@ -25,7 +25,7 @@ describe("page reports", () => {
   });
 
   it("sends each problem once, a few per visit, and none that aren't ours", () => {
-    for (const m of ["Failed to fetch", "ResizeObserver loop limit exceeded"]) r.reportError(new Error(m));
+    for (const m of ["Failed to fetch", "ResizeObserver loop limit exceeded", "Transition was aborted because of invalid state. Document hidden"]) r.reportError(new Error(m));
     const theirs = new Error("x");
     theirs.stack = "at chrome-extension://abc/a.js:1";
     r.reportError(theirs);

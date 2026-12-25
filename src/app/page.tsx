@@ -16,10 +16,7 @@ import { PageFade } from "@/client/ui/PageFade";
 import { CoinFace } from "@/client/ui/lobby/CoinFace";
 import { DECK_META } from "@/client/ui/lobby/deck-meta";
 import { DECK_IDS } from "@/engine";
-
-// No 0/O, 1/I/L: codes get read out loud and typed on phones.
-const ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
-const newCode = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => ALPHABET[b % ALPHABET.length]).join("");
+import { newCode } from "@/server/room-code";
 
 const noop = () => () => {};
 
@@ -141,10 +138,11 @@ function RoomForm() {
   const [fresh] = useState(newCode);
   useEffect(() => router.prefetch(`/r/${fresh}`), [router, fresh]);
   const [opening, startOpening] = useTransition();
-  const go = (c: string) => {
+  const open = (path: string) => {
     saveName(name.trim());
-    startOpening(() => router.push(`/r/${c}`));
+    startOpening(() => router.push(path));
   };
+  const go = (c: string) => open(`/r/${c}`);
   const cleanCode = code.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
   const field = "box-border rounded-xl bg-[#0F1526] text-[#EEF1F8] shadow-[0_0_0_1px_#2A3350] outline-none placeholder:text-[#7E88A3] focus:shadow-[0_0_0_2px_#F5C443]";
 
@@ -156,7 +154,11 @@ function RoomForm() {
       </label>
       <button type="button" disabled={opening} onClick={() => go(fresh)}
         className="h-[52px] rounded-[14px] bg-[#F5C443] text-base font-bold text-[#1A1404] transition-colors hover:bg-[#FFD86E] active:scale-[.99]">
-        {opening ? "Membuka room…" : "Buat room baru"}
+        {opening ? "Membuka…" : "Buat room baru"}
+      </button>
+      <button type="button" disabled={opening} onClick={() => open("/cari")}
+        className="-mt-1.5 h-[52px] rounded-[14px] text-base font-bold text-[#F5C443] shadow-[inset_0_0_0_1.5px_#F5C443] transition-colors hover:bg-[#F5C443]/10 active:scale-[.99]">
+        Cari lawan otomatis
       </button>
       <div className="flex items-center gap-2.5 text-xs text-[#7E88A3]">
         <span className="h-px flex-1 bg-[#2A3350]" />atau gabung<span className="h-px flex-1 bg-[#2A3350]" />

@@ -14,7 +14,7 @@ import { PROTOCOL, type ChatLine, type ClientMsg, type EmoteId, type RoomView, t
 export const PARTY_HOST = process.env.NEXT_PUBLIC_PARTY_HOST ?? "localhost:8799";
 
 /** Dev builds only: `?party=localhost:8800` sends this tab's room traffic elsewhere (scripts/slow-proxy.ts). */
-function roomHost(): string {
+export function roomHost(): string {
   if (process.env.NODE_ENV === "production" || typeof location === "undefined") return PARTY_HOST;
   return new URLSearchParams(location.search).get("party") ?? PARTY_HOST;
 }
