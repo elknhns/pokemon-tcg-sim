@@ -150,7 +150,8 @@ function Deal({ seg, mine, dealt, me, names }: { seg: Seg; mine: string[][]; dea
 
   const deck = (p: PlayerId, top: string) => (
     <div className="absolute left-1/2 flex -translate-x-1/2 flex-col items-center gap-2" style={{ top }}>
-      <div className="card-back relative aspect-[63/88] rounded-[6%] shadow-[2px_2px_0_#1E2A4C,4px_4px_0_#16203C]" style={{ width: "var(--mw)" }}>
+      {/* The shuffle draws the deck itself (slanted): the pile at rest steps out for it. */}
+      <div className={`relative aspect-[63/88] rounded-[6%] ${seg.phase === "shuffle" ? "" : "card-back shadow-[2px_2px_0_#1E2A4C,4px_4px_0_#16203C]"}`} style={{ width: "var(--mw)" }}>
         {seg.phase === "shuffle" && <DeckShuffle delay={p === me ? 0 : 0.08} sound={p === me} />}
       </div>
       <span className="text-xs font-semibold text-[#A7B0C6]">{p === me ? "Deck kamu" : `Deck ${names[p]}`}</span>

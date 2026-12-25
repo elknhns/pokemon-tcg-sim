@@ -133,7 +133,7 @@ const RECIPES: Record<SfxName, (v: Voice, o: SfxOpts) => void> = {
   prize: (v) => v.notes([E6, 1760, 2093], 0.07, { dur: 0.35, gain: 0.09 }),
   swap: (v) => v.noise({ f: 500, f2: 1900, q: 0.8, dur: 0.26, gain: 0.13, attack: 0.12 }),
   shuffle: (v) => {
-    // One packet of a Hindu shuffle: a soft slide of card on card, then a papery tap as it drops on the pile.
+    // One packet of an overhand shuffle: a soft slide of card on card, then a papery tap as it drops on the pile.
     v.noise({ f: 2400, f2: 1300, q: 0.9, dur: 0.09, gain: 0.07, attack: 0.035 });
     v.noise({ f: 1500, q: 1.6, at: 0.068, dur: 0.035, gain: 0.11 });
     v.tone({ type: "triangle", f: 210, f2: 150, at: 0.068, dur: 0.05, gain: 0.07, lp: 900 });
