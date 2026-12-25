@@ -176,6 +176,7 @@ function RoomForm() {
       <Link href="/belajar" className="flex h-[46px] items-center justify-center rounded-[14px] text-[15px] font-bold text-[#EEF1F8] shadow-[inset_0_0_0_1.5px_#2A3350] hover:shadow-[inset_0_0_0_1.5px_#F5C443]">Baru main? Belajar dulu</Link>
       <Link href="/deck" className="text-center text-sm font-semibold text-[#A7B0C6] hover:text-[#F5C443]">Buat deck sendiri dari 1.900+ kartu →</Link>
       <Link href="/riwayat" className="-mt-2 text-center text-sm font-semibold text-[#A7B0C6] hover:text-[#F5C443]">Riwayat dan replay →</Link>
+      <Link href="/statistik" className="-mt-2 text-center text-sm font-semibold text-[#A7B0C6] hover:text-[#F5C443]">Statistik deck →</Link>
     </>
   );
 }

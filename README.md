@@ -49,6 +49,7 @@ Each deck is the official 60-card list, unmodified.
 - **Play the computer** at `/latihan`, on one of three levels: the whole room runs in your browser, and the bot never sees your hand or either deck's order.
 - **Problems report themselves:** when a card's script, the bot or a page fails, the game goes on where it can, and the board and the action land in the database (never a name, account or room code). `npm run reports -- replay <n>` plays that exact move again on the current code.
 - **Match history and replays** at `/riwayat` for signed-in players: play, pause, jump by turn, or watch from the other seat.
+- **Deck statistics** at `/statistik`: how often each deck wins and against what, in your games or everyone's.
 - **Rematch, forfeit, a 5-minute reconnect grace period,** and a "new version available" screen when a deploy makes an open tab out of date.
 
 ## System design

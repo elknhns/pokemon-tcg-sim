@@ -12,6 +12,7 @@ import { cleanDeckList, coverOf, lookFor, type DeckList, type DeckSpec } from "@
 import { checkDeck, mergeDefs, packIndex, pinDeck, registerPinned, type CardPack, type PinnedDefs } from "@/engine/platform/cardpack";
 import { describeError, type Fault } from "./reports";
 import { diff, type MatchSummary, type ReplayStep } from "./replay";
+import { metaOf } from "./stats";
 import { CHAT_MAX, EMOTES, PROTOCOL, type ChatLine, type ClientMsg, type RoomPhase, type RoomView, type SeatView, type ServerMsg } from "./protocol";
 
 /** The card pack custom decks are checked against and pinned from (C4). */
@@ -131,13 +132,19 @@ export function linkAccount(r: RoomState, seat: PlayerId, userId: string): void 
   if (s) s.userId = userId;
 }
 
-/** The finished game for the players' histories, or null when there's none to keep (nobody is signed in). */
+/**
+ * The finished game to keep, or null when there's none. Between guests (`users` empty) only what the deck
+ * statistics need goes with it: no names, not theirs and not their decks'.
+ */
 export function finishedMatch(r: RoomState, now: number): { summary: MatchSummary; users: { seat: PlayerId; userId: string }[] } | null {
   const g = r.game;
   if (!g || g.phase !== "finished" || !r.match || g.winner === null || !g.winReason) return null;
   const users = SEATS.flatMap((seat) => (r.seats[seat]?.userId ? [{ seat, userId: r.seats[seat]!.userId! }] : []));
-  if (!users.length) return null;
-  const seats = r.seats.map((s) => ({ name: s!.name, deck: s!.deck!, ...(s!.custom ? { custom: customLook(s!.custom) } : {}) })) as MatchSummary["seats"];
+  const seats = r.seats.map((s) => {
+    const meta = s!.custom && metaOf(s!.custom);
+    if (!users.length) return { name: "", deck: s!.deck!, ...(s!.custom ? { custom: { name: "", meta } } : {}) };
+    return { name: s!.name, deck: s!.deck!, ...(s!.custom ? { custom: { ...customLook(s!.custom), meta } } : {}) };
+  }) as MatchSummary["seats"];
   return { users, summary: { ...r.match, finishedAt: now, turns: g.turn, winner: g.winner, reason: g.winReason, seats } };
 }
 const cleanName = (n: unknown) => (typeof n === "string" ? n.trim().replace(/\s+/g, " ").slice(0, 20) : "") || "Pemain";

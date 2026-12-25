@@ -70,13 +70,15 @@ describe("match history", () => {
     expect(replayStates(back)).toEqual(states);
   });
 
-  it("only games with a signed-in player are kept", () => {
+  it("a signed-in player's game is kept with names, one between guests without", () => {
     const { r, now } = playRoom("u1");
     const done = finishedMatch(r, now)!;
     expect(done.users).toEqual([{ seat: 0, userId: "u1" }]);
     expect(done.summary).toMatchObject({ winner: r.game!.winner, turns: r.game!.turn, seats: [{ name: "Ana", deck: "charizard" }, { name: "Budi", deck: "sharpedo" }] });
     const guests = playRoom();
-    expect(finishedMatch(guests.r, guests.now)).toBeNull();
+    const anon = finishedMatch(guests.r, guests.now)!;
+    expect(anon.users).toEqual([]);
+    expect(anon.summary.seats).toEqual([{ name: "", deck: "charizard" }, { name: "", deck: "sharpedo" }]);
   });
 
   it("is listed and shown only to those who played", async () => {

@@ -5,6 +5,7 @@
  */
 import { setDeckSync } from "@/client/ui/builder/saved-decks";
 import type { MatchEntry, ReplayData } from "@/server/replay";
+import type { DeckStats } from "@/server/stats";
 import { savedName, saveName } from "./room-client";
 
 export interface AccountState {
@@ -81,6 +82,8 @@ async function load<T>(path: string): Promise<T> {
 }
 /** Your latest games, newest first. */
 export const loadMatches = async () => (await load<{ matches: MatchEntry[] }>("/api/matches")).matches;
+/** How each deck does: in your games, or in everyone's. */
+export const loadStats = (whose: "mine" | "all") => load<DeckStats>(whose === "mine" ? "/api/stats/mine" : "/api/stats");
 export const loadReplay = (id: string) => load<ReplayData>(`/api/matches/${id}`);
 
 export async function signOut() {

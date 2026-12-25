@@ -562,3 +562,13 @@ Satu Durable Object lagi, `MatchQueue` di `/parties/queue/main` (migrasi wrangle
 - Room dari antrean bertanda `?cari`. Di sana ada "Cari lawan lain" kalau lawan tidak datang (12 detik), pergi, atau belum mengunci deck 30 detik setelah kamu, dan di layar akhir.
 
 Belum ada: peringkat, pencocokan menurut kekuatan, pemblokiran pemain. Halaman tidak bisa memberi tahu kalau sudah ditutup.
+
+### 13.25 Statistik deck (2026-12-25) ✅
+
+Dihitung dari tabel `matches` yang sudah ada, tanpa migrasi. `AccountStore.results` hanya mengelompokkan game yang sama; aturannya di `src/server/stats.ts` (`tally`, `deckLines`).
+
+- `GET /api/stats` untuk semua pemain (90 hari terakhir, boleh disimpan cache 10 menit) dan `GET /api/stats/mine` untuk game sendiri (perlu masuk).
+- Game antartamu sekarang juga disimpan, tanpa nama pemain, nama deck, atau replay, dan tanpa baris di `match_players`. Sebelumnya hanya game dengan pemain yang masuk.
+- Deck turnamen dikenali dari isinya, kartu demi kartu (`custom.meta`), saat game selesai. Satu kartu berbeda berarti deck buatan sendiri. Game lama tanpa `meta` dikenali dari namanya.
+- Nama deck buatan sendiri hanya terlihat oleh pemiliknya. Bagi yang lain namanya "Deck buatan pemain".
+- Tidak dihitung: berhenti sebelum giliran 2, satu akun di dua kursi, dan (untuk semua pemain) deck melawan deck yang sama, karena selalu satu menang satu kalah. Persentase semua pemain baru muncul setelah 10 game.

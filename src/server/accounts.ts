@@ -13,6 +13,7 @@
 import { cleanDeckList, type DeckList } from "@/engine/deck";
 import type { PlayerId } from "@/engine";
 import { unpackReplay, type MatchEntry, type MatchSummary } from "./replay";
+import { MIN_TURNS, STATS_DAYS, tally, type StatRow, type StatSeat } from "./stats";
 
 export interface User {
   id: string;
@@ -53,6 +54,11 @@ export interface AccountStore {
   saveMatch(summary: MatchSummary, users: { seat: PlayerId; userId: string }[], replay: ArrayBuffer | null): Promise<void>;
   /** This user's latest games, newest first. */
   matches(userId: string, limit: number): Promise<MatchEntry[]>;
+  /**
+   * Games of at least `minTurns`, equal ones counted together: this user's, or everyone's (null) since `since`.
+   * Without games someone played against themselves (one account in both seats).
+   */
+  results(userId: string | null, minTurns: number, since: number): Promise<StatRow[]>;
   /** A game's gzipped replay, only for someone who played in it. */
   replay(matchId: string, userId: string): Promise<ArrayBuffer | null>;
 }
@@ -192,6 +198,8 @@ async function currentUser(req: Request, env: AccountEnv): Promise<User | null> 
  *   POST /api/decks         {decks}                → {decks}  merged, newest per id wins
  *   POST /api/ticket                               → {ticket}  for a room's "account" message
  *   GET  /api/matches                              → {matches}  your latest games
+ *   GET  /api/stats                                → DeckStats  everyone's, no sign-in needed
+ *   GET  /api/stats/mine                           → DeckStats  yours
  *   GET  /api/matches/<id>                         → ReplayData, when you played in it
  */
 export async function handleAccount(req: Request, env: AccountEnv): Promise<Response | null> {
@@ -234,6 +242,13 @@ export async function handleAccount(req: Request, env: AccountEnv): Promise<Resp
       const token = cookieOf(req, SESSION_COOKIE);
       if (token) await env.store.deleteSession(await tokenHash(token));
       return json({}, 200, { "Set-Cookie": sessionCookie(req, "", 0) });
+    }
+    case "GET /api/stats":
+      // The same for everyone, and it reads every recent game: the page's host may keep it for a while.
+      return json(tally(await env.store.results(null, MIN_TURNS, env.now - STATS_DAYS * 86_400_000)), 200, { "Cache-Control": "public, max-age=60, s-maxage=600" });
+    case "GET /api/stats/mine": {
+      const user = await currentUser(req, env);
+      return user ? json(tally(await env.store.results(user.id, MIN_TURNS, 0))) : fail(401, "Masuk dulu.");
     }
     case "GET /api/auth/me": {
       const user = await currentUser(req, env);
@@ -303,6 +318,15 @@ export class MemoryAccountStore implements AccountStore {
       const me = g.users.find((u) => u.userId === userId);
       return me ? [{ ...g.summary, seat: me.seat, replay: !!g.replay }] : [];
     }).sort((a, b) => b.finishedAt - a.finishedAt).slice(0, limit);
+  }
+  async results(userId: string | null, minTurns: number, since: number) {
+    return [...this.games.values()].flatMap(({ summary: s, users }): StatRow[] => {
+      if (s.turns < minTurns || s.finishedAt < since || (users.length === 2 && users[0].userId === users[1].userId)) return [];
+      const me = users.find((u) => u.userId === userId);
+      if (userId !== null && !me) return [];
+      const seats = s.seats.map((x): StatSeat => ({ deck: x.deck, name: x.custom?.name ?? null, meta: x.custom?.meta ?? null, cover: x.custom?.cover?.small ?? null }));
+      return [{ seats: seats as StatRow["seats"], winner: s.winner, seat: me?.seat ?? null, n: 1 }];
+    });
   }
   async replay(matchId: string, userId: string) {
     const g = this.games.get(matchId);
