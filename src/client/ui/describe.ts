@@ -97,7 +97,7 @@ export function actionLabel(a: Action, v: PlayerView): string {
 const who = (v: PlayerView, p: PlayerId) => (v.spectator ? `Pemain ${p + 1}` : p === v.you ? "Kamu" : "Lawan");
 
 export const WIN_REASON: Record<string, string> = {
-  prizes: "semua Prize diambil", noPokemon: "tidak ada Pokémon tersisa", deckOut: "deck habis", concede: "menyerah / terputus", timeout: "waktu habis",
+  prizes: "semua Hadiah diambil", noPokemon: "tidak ada Pokémon tersisa", deckOut: "deck habis", concede: "menyerah / terputus", timeout: "waktu habis",
 };
 
 /** "No card it can use in your deck" — an effect that found nothing to take (both players see it). */
@@ -122,7 +122,7 @@ export function eventText(e: GameEvent, v: ViewCtx): string | null {
     case "mulligan": return `${who(v, e.player)} mulligan`;
     case "draw": return `${who(v, e.player)} ambil ${e.cards.length} kartu`;
     case "setup": return `${who(v, e.player)} selesai setup`;
-    case "prizesSet": return "Prize disiapkan";
+    case "prizesSet": return "Hadiah disiapkan";
     case "turnStart": return `— Giliran ${e.turn}: ${who(v, e.player)} —`;
     case "playBasic": return `${who(v, e.player)} menaruh ${cardName(v, e.card)}`;
     case "attach": return `${who(v, e.player)} menempel ${cardName(v, e.card)} ke ${monName(v, e.target)}`;

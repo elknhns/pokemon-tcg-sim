@@ -539,3 +539,14 @@ Sedang lawan versi sebelumnya (deck sama, kursi ditukar, jumlah simulasi sama, k
 Lawan semua deck lain, kedua pihak versi baru (365 partai, tidak ada yang macet atau ditolak): Zoroark N 22/48 (dulu 7/37), Alakazam 19/48 (10/35), Festival 9/45 (4/37). Festival masih yang terlemah; 9 dari 36 kekalahannya karena deck habis.
 
 **Menang bersamaan** (`checkWin`): yang memenuhi lebih banyak syarat menang (Hadiah habis, lawan tanpa Pokémon) menang; sama banyak = seri. Dulu selalu seri. Turnamen melanjutkan seri dengan partai penentu 6 Hadiah; Sudden Death dihapus dari buku aturan Februari 2026 ([Professor Program](https://professorprogram.pokemon.com/news/11473085), [Compendium](https://compendium.pokegym.net/category/7-gameplay/win-states)). Game ini berhenti di seri.
+
+### 13.23 Tutorial (2026-12-25) ✅
+
+`/belajar`: papan dan mesin aturan yang asli, tanpa server. Deck Sharpedo (kamu) lawan Gardevoir, urutan kartunya ditumpuk, Hadiah dipotong menjadi 2.
+
+- `src/client/tutorial/script.ts`: naskahnya (13 langkah yang dibaca atau dikerjakan) dan langkah lawan. Tiap langkah memilih gerakan yang dibuka dari `legalActions`; papan menyalakan kartu dari daftar itu, jadi tidak ada sorotan yang ditulis terpisah.
+- `tutorial-room.ts`: `RoomClient` lain, seperti latihan. Lawan baru bergerak setelah papan selesai menampilkan langkah terakhir dan bacaan ditutup.
+- `src/client/ui/tutorial/Coach.tsx`: kotak panduan, bingkai berdenyut, dan titik yang memperagakan seretan. Menepi saat kartu dibuka atau diseret.
+- Tidak disimpan: memuat ulang halaman memulai dari awal.
+
+Mengubah naskah: kartu yang dibutuhkan setelah Ketetapan Hati Lillie tidak bisa diatur (tangan dikocok ke deck), jadi langkah sesudahnya hanya boleh memakai yang sudah ada di arena. Tes memainkan naskah 60 kali dengan pilihan acak.
