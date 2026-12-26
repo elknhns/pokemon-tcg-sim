@@ -9,6 +9,8 @@ import type { DeckList } from "@/engine/deck";
 export interface SavedDeck extends DeckList {
   id: string;
   updatedAt: number;
+  /** Listed first. */
+  fav?: true;
 }
 
 const KEY = "tcg.decks";
@@ -30,7 +32,7 @@ function read(): SavedDeck[] {
 }
 
 function write(decks: SavedDeck[], sync = true) {
-  cache = [...decks].sort((a, b) => b.updatedAt - a.updatedAt);
+  cache = [...decks].sort((a, b) => Number(!!b.fav) - Number(!!a.fav) || b.updatedAt - a.updatedAt);
   localStorage.setItem(KEY, JSON.stringify(cache));
   listeners.forEach((l) => l());
   if (sync) scheduleSync();
@@ -82,7 +84,7 @@ export async function syncDecks(): Promise<boolean> {
     const server = new Map(decks.map((d) => [d.id, d.updatedAt]));
     const newer = [...best.values()].filter((r) => (server.get(r.id) ?? -1) < r.updatedAt);
     writeDeleted(Object.fromEntries(newer.filter((r) => r.deleted).map((r) => [r.id, r.updatedAt])));
-    write([...best.values()].filter((r) => !r.deleted).map(({ id, name, cards, cover, coin, updatedAt }) => ({ id, name, cards, ...(cover ? { cover } : {}), ...(coin ? { coin } : {}), updatedAt })), false);
+    write([...best.values()].filter((r) => !r.deleted).map(({ id, name, cards, cover, coin, fav, updatedAt }) => ({ id, name, cards, ...(cover ? { cover } : {}), ...(coin ? { coin } : {}), ...(fav ? { fav } : {}), updatedAt })), false);
     if (newer.length) scheduleSync(); // the account hasn't seen these yet
     return true;
   } catch {
@@ -96,8 +98,8 @@ export const savedDecks = {
   subscribe(l: () => void) {
     listeners.add(l);
     const onStorage = (e: StorageEvent) => {
-      if (e.key !== KEY) return;
-      cache = null;
+      if (e.key !== KEY && e.key !== DRAFT_KEY) return;
+      cache = draftCache = null;
       l();
     };
     window.addEventListener("storage", onStorage);
@@ -110,10 +112,17 @@ export const savedDecks = {
   getServer: () => EMPTY,
 };
 
-export function saveDeck(d: DeckList & { id?: string }): SavedDeck {
+export function saveDeck(d: DeckList & { id?: string; fav?: true }): SavedDeck {
   const cards = d.cards.filter((c) => c.qty > 0);
   const cover = d.cover && cards.some((c) => c.key === d.cover) ? d.cover : undefined;
   const deck: SavedDeck = { id: d.id ?? crypto.randomUUID(), name: d.name, cards, ...(cover ? { cover } : {}), ...(d.coin ? { coin: d.coin } : {}), updatedAt: Date.now() };
+  if (d.fav ?? read().find((x) => x.id === deck.id)?.fav) deck.fav = true;
+  // Saved again after a deletion (undone): newer than its tombstone, wherever that one got to.
+  const { [deck.id]: gone, ...deleted } = readDeleted();
+  if (gone !== undefined) {
+    deck.updatedAt = Math.max(deck.updatedAt, gone + 1);
+    writeDeleted(deleted);
+  }
   write([deck, ...read().filter((x) => x.id !== deck.id)]);
   return deck;
 }
@@ -122,5 +131,46 @@ export function deleteDeck(id: string) {
   writeDeleted({ ...readDeleted(), [id]: Date.now() });
   write(read().filter((x) => x.id !== id));
 }
+
+export function toggleFav(id: string) {
+  write(read().map((d) => {
+    if (d.id !== id) return d;
+    const { fav, ...rest } = d;
+    return { ...rest, ...(fav ? {} : { fav: true as const }), updatedAt: Date.now() };
+  }));
+}
+
+// -------------------------------------------------------------- drafts
+
+/** Unsaved changes in the editor, by deck id (a new deck has its id from the start). Only in this browser. */
+export interface Draft extends DeckList { at: number }
+const DRAFT_KEY = "tcg.decks.drafts";
+let draftCache: Record<string, Draft> | null = null;
+const NO_DRAFTS: Record<string, Draft> = {};
+
+function readDrafts(): Record<string, Draft> {
+  if (draftCache) return draftCache;
+  if (typeof localStorage === "undefined") return NO_DRAFTS;
+  try {
+    const raw = JSON.parse(localStorage.getItem(DRAFT_KEY) ?? "{}") as unknown;
+    draftCache = raw && typeof raw === "object" && !Array.isArray(raw)
+      ? Object.fromEntries(Object.entries(raw as Record<string, Draft>).filter(([, d]) => d && typeof d.name === "string" && Array.isArray(d.cards)))
+      : {};
+  } catch {
+    draftCache = {};
+  }
+  return draftCache;
+}
+
+/** Keep (or, with null, drop) a deck's draft. */
+export function setDraft(id: string, list: DeckList | null) {
+  const { [id]: had, ...rest } = readDrafts();
+  if (!list && !had) return;
+  draftCache = list ? { ...rest, [id]: { ...list, at: Date.now() } } : rest;
+  localStorage.setItem(DRAFT_KEY, JSON.stringify(draftCache));
+  listeners.forEach((l) => l());
+}
+
+export const deckDrafts = { subscribe: savedDecks.subscribe, get: readDrafts, getServer: () => NO_DRAFTS };
 
 export const deckCount = (d: DeckList) => d.cards.reduce((n, c) => n + c.qty, 0);
