@@ -12,6 +12,7 @@
 
 import { cleanDeckList, type DeckList } from "@/engine/deck";
 import type { PlayerId } from "@/engine";
+import { BACK_HEADERS, MAX_BACKS, readBack } from "./card-backs";
 import { unpackReplay, type MatchEntry, type MatchSummary } from "./replay";
 import { MIN_TURNS, STATS_DAYS, tally, type StatRow, type StatSeat } from "./stats";
 
@@ -63,6 +64,13 @@ export interface AccountStore {
   results(userId: string | null, minTurns: number, since: number): Promise<StatRow[]>;
   /** A game's gzipped replay, only for someone who played in it. */
   replay(matchId: string, userId: string): Promise<ArrayBuffer | null>;
+  /** The card backs this user uploaded, oldest first. */
+  backs(userId: string): Promise<string[]>;
+  /** False (and nothing stored) when the user already has `max`. */
+  addBack(id: string, userId: string, image: Uint8Array, at: number, max: number): Promise<boolean>;
+  back(id: string): Promise<Uint8Array | null>;
+  /** Only the user's own. */
+  deleteBack(id: string, userId: string): Promise<void>;
 }
 
 export const SESSION_COOKIE = "tcg_session";
@@ -203,6 +211,10 @@ async function currentUser(req: Request, env: AccountEnv): Promise<User | null> 
  *   GET  /api/stats                                → DeckStats  everyone's, no sign-in needed
  *   GET  /api/stats/mine                           → DeckStats  yours
  *   GET  /api/matches/<id>                         → ReplayData, when you played in it
+ *   GET  /api/backs                                → {backs}  the card backs you uploaded
+ *   POST /api/backs         {image}                → {id, backs}  a cropped JPEG, base64
+ *   GET  /api/backs/<id>                           → the picture, for anyone
+ *   DELETE /api/backs/<id>                         → {backs}
  */
 export async function handleAccount(req: Request, env: AccountEnv): Promise<Response | null> {
   const path = new URL(req.url).pathname;
@@ -274,6 +286,28 @@ export async function handleAccount(req: Request, env: AccountEnv): Promise<Resp
       return json({ decks: await env.store.decks(user.id) });
     }
   }
+  const picture = /^\/api\/backs(?:\/(u-[0-9a-f]{32}))?$/.exec(path);
+  if (picture) {
+    const id = picture[1];
+    if (id && req.method === "GET") {
+      const image = await env.store.back(id);
+      return image ? new Response(image as BodyInit, { headers: BACK_HEADERS }) : fail(404, "Gambar tidak ditemukan.");
+    }
+    const user = await currentUser(req, env);
+    if (!user) return fail(401, "Masuk dulu.");
+    if (id && req.method === "DELETE") {
+      await env.store.deleteBack(id, user.id);
+      return json({ backs: await env.store.backs(user.id) });
+    }
+    if (!id && req.method === "GET") return json({ backs: await env.store.backs(user.id) });
+    if (!id && req.method === "POST") {
+      const image = readBack((await body(req))?.image);
+      if (typeof image === "string") return fail(400, image);
+      const added = `u-${[...randomBytes(16)].map((b) => b.toString(16).padStart(2, "0")).join("")}`;
+      if (!(await env.store.addBack(added, user.id, image, env.now, MAX_BACKS))) return fail(400, `Maksimal ${MAX_BACKS} gambar per akun. Hapus salah satu dulu.`);
+      return json({ id: added, backs: await env.store.backs(user.id) });
+    }
+  }
   const match = req.method === "GET" ? /^\/api\/matches(?:\/([0-9a-z]{1,64}))?$/.exec(path) : null;
   if (match || route === "POST /api/ticket") {
     const user = await currentUser(req, env);
@@ -334,6 +368,22 @@ export class MemoryAccountStore implements AccountStore {
   async replay(matchId: string, userId: string) {
     const g = this.games.get(matchId);
     return g?.users.some((u) => u.userId === userId) ? g.replay : null;
+  }
+
+  pictures = new Map<string, { userId: string; image: Uint8Array }>();
+  async backs(userId: string) {
+    return [...this.pictures].filter(([, p]) => p.userId === userId).map(([id]) => id);
+  }
+  async addBack(id: string, userId: string, image: Uint8Array, _at: number, max: number) {
+    if ((await this.backs(userId)).length >= max) return false;
+    this.pictures.set(id, { userId, image });
+    return true;
+  }
+  async back(id: string) {
+    return this.pictures.get(id)?.image ?? null;
+  }
+  async deleteBack(id: string, userId: string) {
+    if (this.pictures.get(id)?.userId === userId) this.pictures.delete(id);
   }
 
   async loginFailures(key: string, since: number) {

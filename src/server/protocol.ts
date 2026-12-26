@@ -65,6 +65,8 @@ export interface SeatView {
    * Its cover card's art and its coin's heads design, when shown.
    */
   custom?: { name: string; cover?: { image: string; small: string }; coin?: CoinId };
+  /** The back of a custom deck's cards. The opponent sees it from the start of the game: it's on the table before their deck is known. */
+  back?: string;
 }
 
 export interface RoomView {

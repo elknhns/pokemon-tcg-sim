@@ -114,7 +114,10 @@ function part(b: Box, l: Loc): Box {
  * (a card still in the hand) instead of being invisible (a card still in the deck).
  */
 interface Plan {
-  from: Box; to: Box; key: string | null; hide?: HTMLElement | null; at: number; wait?: boolean;
+  from: Box; to: Box; key: string | null;
+  /** Face down: whose card it is (its back). */
+  whose?: PlayerId;
+  hide?: HTMLElement | null; at: number; wait?: boolean;
   /** Centre stage on the way (an ex coming into play): up above the EvoFx backdrop, through `via`. */
   stage?: Stage & { via: Box };
   /** An evolution landing on its Pokémon: the board jolts. */
@@ -227,9 +230,9 @@ function fly(plans: Plan[]) {
     const art = f.key ? cardArt(f.key) : null;
     // Over the ex backdrop (z 60) for centre stage; under the overlays otherwise.
     const into = f.stage ? layer("card-stage", 61) : layer("card-flights", 45);
-    el.className = art ? "" : "card-back";
-    el.style.cssText = `position:absolute;left:0;top:0;width:${w}px;height:${h}px;border-radius:6%;box-shadow:0 8px 18px rgba(0,0,0,.55);background-size:cover;background-position:center;will-change:transform;opacity:0`;
-    if (art) el.style.backgroundImage = `url("${art}")`;
+    el.className = art ? "" : `card-back${f.whose === undefined ? "" : ` back-p${f.whose}`}`;
+    el.style.cssText = `position:absolute;left:0;top:0;width:${w}px;height:${h}px;border-radius:6%;box-shadow:0 8px 18px rgba(0,0,0,.55);will-change:transform;opacity:0`;
+    if (art) el.style.background = `url("${art}") center / cover`;
     into.appendChild(el);
     if (f.hide) hold(f.hide);
     const landed = f.into === undefined ? null : awaitCard(f.into, true);
@@ -408,7 +411,7 @@ function plan(
         if (e.player === me && u && u !== "?") { fromHint.set(u, from); fromPrize.add(u); }
         else if (from && hidden(e.player)) {
           const to = hand(e.player);
-          if (to) plans.push({ from, to, key: null, at: i * STAGGER, wait: true, sfx: "prize", into: e.player });
+          if (to) plans.push({ from, to, key: null, whose: e.player, at: i * STAGGER, wait: true, sfx: "prize", into: e.player });
         }
       });
     }
@@ -418,7 +421,7 @@ function plan(
         if (!hidden(e.player)) drawAt.set(u, at);
         else {
           const from = deck(e.player), to = hand(e.player);
-          if (from && to) plans.push({ from, to, key: null, at, sfx: "draw", into: e.player });
+          if (from && to) plans.push({ from, to, key: null, whose: e.player, at, sfx: "draw", into: e.player });
         }
       });
     }
@@ -443,7 +446,7 @@ function plan(
         e.cards.forEach((u, i) => toDeckAt.set(u, start + i * STAGGER));
         if (hidden(e.player)) {
           const from = hand(e.player), to = deck(e.player);
-          if (from && to) e.cards.forEach((_, i) => plans.push({ from, to, key: null, at: start + i * STAGGER, wait: true, sfx: "deal", out: e.player }));
+          if (from && to) e.cards.forEach((_, i) => plans.push({ from, to, key: null, whose: e.player, at: start + i * STAGGER, wait: true, sfx: "deal", out: e.player }));
         }
       }
       e.cards.forEach((u) => {

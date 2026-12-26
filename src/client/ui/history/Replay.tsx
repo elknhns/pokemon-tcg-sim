@@ -122,7 +122,7 @@ export function Replay({ data, states, match }: Loaded) {
 
   const view = viewAt(at.i, seat);
   const snap = useMemo((): RoomSnapshot => ({
-    status: "open", seat: null, spectator: true, replay: true,
+    status: "open", seat: match?.seat ?? null, spectator: true, replay: true,
     room: {
       code: "REPLAY", phase: view.phase === "finished" ? "finished" : "playing", you: null,
       seats: ([0, 1] as const).map((p) => ({ name: `Pemain ${p + 1}`, connected: true, hasDeck: true, ready: true, ...match?.seats[p] })) as [SeatView, SeatView],

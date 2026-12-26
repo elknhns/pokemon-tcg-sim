@@ -120,7 +120,7 @@ export function MonSlot({ v, m, size, lit, picked, chosen, tally = 0, dim, abili
           initial={reveal ? { rotateY: 180 } : false} animate={{ rotateY: 0 }}
           transition={{ delay: big ? 0.25 : 0.45, duration: 0.6, ease: "easeInOut" }}>
           <div style={{ backfaceVisibility: "hidden" }}><CardFace cardKey={v.cards[topUid(m)]} width="100%" big={big} /></div>
-          {reveal && <div className="card-back absolute inset-0 rounded-[6%]" style={{ backfaceVisibility: "hidden", transform: "rotateY(180deg)" }} />}
+          {reveal && <div className={`card-back back-p${1 - v.you} absolute inset-0 rounded-[6%]`} style={{ backfaceVisibility: "hidden", transform: "rotateY(180deg)" }} />}
         </motion.div>
       </motion.div>
 

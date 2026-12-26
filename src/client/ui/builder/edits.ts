@@ -2,7 +2,7 @@
 import { cleanDeckList, type CoinId, type DeckList } from "@/engine/deck";
 import { evenHalves, type PackCard } from "@/engine/platform/cardpack";
 
-export interface Edit { name: string; qty: Record<string, number>; cover?: string; coin?: CoinId }
+export interface Edit { name: string; qty: Record<string, number>; cover?: string; coin?: CoinId; back?: string }
 export interface Edits {
   past: Edit[];
   now: Edit;
@@ -34,7 +34,7 @@ export function toEdit(list: DeckList, index: Map<string, PackCard>): Edit {
     if (key) qty[key] = (qty[key] ?? 0) + e.qty;
   }
   const cover = list.cover && now(list.cover);
-  return { name: list.name, qty, ...(cover ? { cover } : {}), ...(list.coin ? { coin: list.coin } : {}) };
+  return { name: list.name, qty, ...(cover ? { cover } : {}), ...(list.coin ? { coin: list.coin } : {}), ...(list.back ? { back: list.back } : {}) };
 }
 
 export function toList(e: Edit): DeckList {
@@ -43,6 +43,7 @@ export function toList(e: Edit): DeckList {
     cards: Object.entries(e.qty).filter(([, n]) => n > 0).map(([key, qty]) => ({ key, qty })),
     ...(e.cover && e.qty[e.cover] > 0 ? { cover: e.cover } : {}),
     ...(e.coin ? { coin: e.coin } : {}),
+    ...(e.back ? { back: e.back } : {}),
   };
 }
 
@@ -51,6 +52,6 @@ export const cleanName = (name: string) => cleanDeckList({ name, cards: [] })!.n
 
 export function sameList(a: DeckList, b: DeckList): boolean {
   const qty = new Map(b.cards.map((c) => [c.key, c.qty]));
-  return a.name === b.name && a.cover === b.cover && a.coin === b.coin
+  return a.name === b.name && a.cover === b.cover && a.coin === b.coin && a.back === b.back
     && a.cards.length === b.cards.length && a.cards.every((c) => qty.get(c.key) === c.qty);
 }

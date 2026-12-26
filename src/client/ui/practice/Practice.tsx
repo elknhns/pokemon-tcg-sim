@@ -68,7 +68,7 @@ function Setup({ start }: { start: (g: Game) => void }) {
   ];
   const groups: { title: string; choices: DeckChoice[] }[] = [
     { title: "Deck resmi", choices: starters },
-    { title: "Deck saya", choices: mine.map((d) => ({ id: `own:${d.id}`, name: d.name, note: "Deck buatanmu", deck: { name: d.name, cards: d.cards, cover: d.cover, coin: d.coin } })) },
+    { title: "Deck saya", choices: mine.map((d) => ({ id: `own:${d.id}`, name: d.name, note: "Deck buatanmu", deck: { name: d.name, cards: d.cards, cover: d.cover, coin: d.coin, back: d.back } })) },
     { title: "Deck turnamen", choices: META_DECKS.map((d) => ({ id: `meta:${d.id}`, name: d.name, note: `${d.types.map((t) => TYPE_ID[t]).join(" / ")} · ${d.style}`, deck: metaList(d), art: metaCover(d) })) },
   ];
   const chosen = groups.flatMap((g) => g.choices).find((c) => c.id === pick);

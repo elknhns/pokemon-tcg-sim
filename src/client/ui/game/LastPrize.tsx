@@ -56,7 +56,7 @@ export function LastPrize({ b, mine, name }: { b: LastPrizeBatch; mine: boolean;
                 <CardFace cardKey={k} big sizes="220px" width={many ? "clamp(96px, 26vw, 168px)" : "clamp(140px, 42vw, 220px)"}
                   className="shadow-[0_0_40px_rgba(245,196,67,.45),0_12px_28px_rgba(0,0,0,.55)]" />
               </div>
-              <div className="card-back absolute inset-0 rounded-[5%] [backface-visibility:hidden] [transform:rotateY(180deg)]" />
+              <div className={`card-back back-p${b.player} absolute inset-0 rounded-[5%] [backface-visibility:hidden] [transform:rotateY(180deg)]`} />
             </motion.div>
           ))}
         </div>

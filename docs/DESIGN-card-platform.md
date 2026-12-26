@@ -653,3 +653,15 @@ Dihitung dari tabel `matches` yang sudah ada, tanpa migrasi. `AccountStore.resul
 - Peluang mulligan dihitung persis (hipergeometrik), dan "Coba tangan awal" mengocok 7 kartu (`hand.ts`). Keduanya hanya menghitung Pokémon Basic, bukan kartu yang boleh mulai lewat Ability.
 - Favorit (`fav`) ikut ke akun: kolom D1 di migrasi `0006_deck_fav.sql`. Migrasi harus jalan sebelum Worker dirilis. Server lama membuang tandanya saat sinkron.
 - Tahap 2: card back pilihan sendiri (bawaan dan unggahan yang bisa dipotong), terlihat oleh lawan.
+
+### 13.35 Card back pilihan sendiri (2026-12-26) ✅ tahap 2
+
+- Pilihan ada per deck (`DeckList.back`): kosong = biru standar, salah satu `BACK_IDS`, atau `u-<32 hex>` untuk gambar unggahan. `cleanBack` membuang nilai lain, jadi isinya tidak pernah masuk ke CSS mentah.
+- Tampilan: `.card-back` membaca `--card-back`. Halaman deck memasangnya per elemen (`backStyle`). Papan memasang `--back-p0/1` di akar halaman (`useBoardBacks`), dan barang tiap pemain memakai kelas `back-p0/1`. Karena itu kartu terbang dan kocokan, yang hidup di luar pohon papan, ikut berubah.
+- Lawan menerimanya di `SeatView.back` sejak game mulai, terpisah dari `custom` yang tetap rahasia sampai kedua papan siap. Riwayat menyimpannya untuk replay.
+- Unggah: dipotong di browser (`BackPick.tsx`, hitungannya di `crop.ts`) jadi JPEG 504×704 paling besar 200 KB. Server hanya menerima JPEG dengan ukuran persis itu (`src/server/card-backs.ts`), paling banyak 12 per akun, dan perlu masuk.
+- Gambar disimpan sebagai BLOB di D1 (migrasi `0007_card_backs.sql`), bukan R2: kecil, sedikit, dan tanpa layanan baru. `GET /api/backs/<id>` terbuka untuk siapa pun yang tahu id-nya, dengan cache satu hari, jadi gambar yang dihapus bisa masih terlihat sampai sehari di browser yang pernah membukanya.
+- Biru standar selalu ada di bawah gambar: gambar yang belum termuat atau sudah dihapus tidak meninggalkan lubang.
+- Setelan "Sembunyikan gambar card back lawan" (per browser) hanya menyembunyikan unggahan, bukan desain bawaan. Penonton tidak punya kursi, jadi untuk mereka unggahan kedua pemain disembunyikan.
+- Belum ada pemeriksaan isi gambar atau tombol lapor. Gambar yang bermasalah dihapus lewat barisnya di `card_backs`.
+- Urutan rilis: migrasi D1, lalu Worker, lalu halaman.

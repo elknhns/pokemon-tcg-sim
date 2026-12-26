@@ -12,6 +12,7 @@ import type { DeckData } from "@/data/card-data";
 import decksJson from "@/data/generated/decks.json";
 import { META_DECKS, metaList } from "@/data/meta-decks";
 import { DECK_NAME_MAX, type DeckList as List } from "@/engine/deck";
+import { backStyle } from "../card-backs";
 import { AccountButton } from "../AccountButton";
 import { Loading } from "../Loading";
 import { DECK_META } from "../lobby/deck-meta";
@@ -71,9 +72,9 @@ function Decks({ p, back }: { p: Pack; back: string }) {
     } });
   };
   const copy = ({ list }: Row) => {
-    const { name, cards, cover, coin } = list;
+    const { name, cards, cover, coin, back } = list;
     const end = " (salinan)";
-    const d = saveDeck({ name: name.slice(0, DECK_NAME_MAX - end.length) + end, cards, cover, coin });
+    const d = saveDeck({ name: name.slice(0, DECK_NAME_MAX - end.length) + end, cards, cover, coin, back });
     setToast({ text: `"${d.name}" dibuat` });
   };
 
@@ -176,7 +177,7 @@ function DeckTile({ r, p, href, status, fav, remove, copy, exportIt }: {
       <div className="group relative aspect-[74/86]">
         <Link href={href} aria-label={`Buka ${r.list.name}`} className="absolute inset-0 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-[#F5C443]">
           {/* The card back peeks out from behind the main card, further when pointed at. */}
-          <span className="card-back absolute top-[5%] right-[9%] aspect-[63/88] w-[74%] origin-bottom rotate-[6deg] rounded-[5%] shadow-[0_4px_12px_rgba(0,0,0,.4)] transition-transform duration-200 motion-safe:group-hover:translate-x-[4%] motion-safe:group-hover:rotate-[9deg]" />
+          <span className="card-back absolute top-[5%] right-[9%] aspect-[63/88] w-[74%] origin-bottom rotate-[6deg] rounded-[5%] shadow-[0_4px_12px_rgba(0,0,0,.4)] transition-transform duration-200 motion-safe:group-hover:translate-x-[4%] motion-safe:group-hover:rotate-[9deg]" style={backStyle(r.list.back)} />
           {c && (
             <span className="absolute bottom-0 left-0 block w-[80%] rounded-[4.5%] shadow-[0_8px_22px_rgba(0,0,0,.6)] transition-transform duration-200 motion-safe:group-hover:-translate-y-1">
               <Art c={c} tile />
