@@ -19,6 +19,7 @@ import { sfxLater } from "@/client/audio/sfx";
 import type { LogEntry } from "@/client/net/room-client";
 import type { PlayerId } from "@/engine";
 import { card, isPokemon } from "@/engine/catalog";
+import { auraOf } from "./mega-aura";
 
 export interface EvoBatch {
   at: number;
@@ -54,7 +55,9 @@ export const EVO_LEAVE = 1820;
 export const EVO_MS = 2400;
 /** How long it plays; the board holds prompts and this update's other flights for it. */
 export const evoMs = (b: EvoBatch | null) => (b ? EVO_MS : 0);
-export const evoGlow = (b: EvoBatch) => (b.mega ? "#F472B6" : "#F5C443");
+/** Its light: gold for an ex, its own two colours for a Mega. */
+const evoLights = (b: EvoBatch) => auraOf(b.key) ?? (["#F5C443", "#F5C443"] as const);
+export const evoGlow = (b: EvoBatch) => evoLights(b)[0];
 
 const SPARKS = Array.from({ length: 16 }, (_, k) => {
   const a = (k / 16) * Math.PI * 2 + (k % 2 ? 0.2 : 0);
@@ -71,7 +74,7 @@ export function EvoFx({ b, mine, who, onSkip, onEnd }: { b: EvoBatch; mine: bool
     return () => s.forEach((f) => f());
   }, []);
   const c = card(b.key);
-  const glow = evoGlow(b);
+  const lights = evoLights(b);
   const t = (ms: number) => `${ms}ms`;
   const anim = (name: string, dur: number, delay: number, extra = "both"): CSSProperties => ({ animation: `${name} ${t(dur)} ${t(delay)} ${extra}` });
   const label = b.kind === "evolve" ? `${mine ? "Pokémon-mu" : `Pokémon ${who}`} berevolusi menjadi ${c.nameId}` : `${mine ? "Kamu" : who} memainkan ${c.nameId}`;
@@ -82,15 +85,15 @@ export function EvoFx({ b, mine, who, onSkip, onEnd }: { b: EvoBatch; mine: bool
       <div className="absolute inset-0 bg-[#04060e]/80" />
       {/* Light rays turning behind the card, from the burst until it leaves. */}
       <div className="absolute top-1/2 left-1/2 size-[150vmax] rounded-full opacity-0"
-        style={{ background: `repeating-conic-gradient(from 0deg, ${glow}55 0deg 6deg, transparent 6deg 18deg)`, maskImage: "radial-gradient(circle, black 0%, transparent 60%)", ...anim("evo-rays", EVO_LEAVE - boom + 200, boom) }} />
+        style={{ background: `repeating-conic-gradient(from 0deg, ${lights[0]}55 0deg 6deg, transparent 6deg 18deg, ${lights[1]}55 18deg 24deg, transparent 24deg 36deg)`, maskImage: "radial-gradient(circle, black 0%, transparent 60%)", ...anim("evo-rays", EVO_LEAVE - boom + 200, boom) }} />
       {/* Shockwaves. */}
-      {[0, 160, 320].map((d) => (
+      {[0, 160, 320].map((d, k) => (
         <div key={d} className="absolute top-1/2 left-1/2 size-[30vmin] rounded-full border-[6px] opacity-0"
-          style={{ borderColor: glow, boxShadow: `0 0 30px 6px ${glow}, inset 0 0 30px 6px ${glow}`, ...anim("evo-ring", 900, boom + d, "both") }} />
+          style={{ borderColor: lights[k % 2], boxShadow: `0 0 30px 6px ${lights[k % 2]}, inset 0 0 30px 6px ${lights[k % 2]}`, ...anim("evo-ring", 900, boom + d, "both") }} />
       ))}
       {SPARKS.map((p, k) => (
         <span key={k} className="absolute top-1/2 left-1/2 rounded-full opacity-0"
-          style={{ width: p.s, height: p.s, background: "#fff", boxShadow: `0 0 12px 4px ${glow}`, ["--dx" as string]: p.dx, ["--dy" as string]: p.dy, ...anim("evo-spark", 800, boom + (k % 3) * 40, "both") }} />
+          style={{ width: p.s, height: p.s, background: "#fff", boxShadow: `0 0 12px 4px ${lights[k % 2]}`, ["--dx" as string]: p.dx, ["--dy" as string]: p.dy, ...anim("evo-spark", 800, boom + (k % 3) * 40, "both") }} />
       ))}
       <div className="absolute inset-0 bg-white opacity-0" style={anim("evo-flash", 420, boom)} />
     </div>

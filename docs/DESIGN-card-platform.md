@@ -585,3 +585,11 @@ Dihitung dari tabel `matches` yang sudah ada, tanpa migrasi. `AccountStore.resul
 - Aplikasi terpasang tidak punya tombol kembali, jadi setiap layar perlu jalan ke beranda. Di iPhone halamannya sampai ke tepi bawah, tempat geseran ke atas menutup aplikasi: papan menyisakan 20 px (`--bar`).
 - Layar tetap menyala (`use-awake.ts`) di room, latihan, tutorial, dan antrean, sampai 10 menit tanpa sentuhan atau kejadian. Safari menolak sebelum halaman disentuh, dan sentuhan baru dihitung saat jari diangkat (`pointerup`, bukan `pointerdown`).
 - Sambungan yang menggantung tidak melempar error. `LinkWatch` (`link-watch.ts`) melapor setelah 12 detik, dengan satu permintaan biasa ke server yang sama untuk membedakan: "server unreachable" (alamatnya diblokir), "socket blocked, server reachable" (hanya WebSocket), "socket open, no answer". Tab di belakang, HP tidur, dan tanpa internet tidak dilaporkan. Tampil di `npm run reports` sebagai `page`.
+
+### 13.28 Bloom serangan dan aura Mega (2026-12-26) ✅
+
+- Bloom (`Bloom` di `AttackFx.tsx`): cahaya lebar sewarna tipe (`light` di `STYLE`) di bawah efek, inti putih singkat di atasnya. Kuatnya ikut damage (`hitStrength`); serangan yang tertahan hampir tidak menyala. Kegelapan tanpa inti putih, hanya tepinya yang menyala.
+- Aura (`mega-aura.ts`): dua warna per Mega, dari gambar kartunya. `megaPulse` besar saat Mega masuk ke papan (`flights.ts`), kecil saat hantaman panggilan serangan (`AttackCall`). Mega baru tanpa warna memakai warna tipenya dan emas; `mega-aura.test.ts` gagal sampai warnanya diisi.
+- Cahayanya `mix-blend-mode: screen`, yang hanya bercampur dalam stacking context yang sama. Karena itu tiap cahaya jadi elemen kecil sendiri di samping lapisan efek, bukan di dalamnya. Gelombang kedua sengaja lebih pendek: dua warna yang bertumpuk menjadi putih.
+- Bukan WebGL: efeknya DOM/SVG, jadi bloom sungguhan berarti menulis ulang kesepuluh tipe.
+- Coba semuanya di `/dev/efek` (hanya lokal).

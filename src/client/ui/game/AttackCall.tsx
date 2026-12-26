@@ -11,6 +11,7 @@ import type { PlayerId } from "@/engine";
 import { idName } from "../card-text";
 import { CardFace } from "./CardFace";
 import { hold, release } from "./flights";
+import { auraOf, megaPulse } from "./mega-aura";
 import { topUid } from "./model";
 import { shake } from "./shake";
 import { sfx } from "@/client/audio/sfx";
@@ -79,7 +80,8 @@ export function AttackCall({ b, mine, who, onEnd }: { b: CallBatch; mine: boolea
   }, [b, reduce]);
 
   // It lands: the board jolts. (The real card comes back when the call ends, under the copy that's settled on it.)
-  const land = () => { shake("medium"); sfx("slam"); };
+  // A Mega's aura pulses out from under it.
+  const land = () => { shake("medium"); sfx("slam"); if (geo?.slot) megaPulse(b.key, geo.slot, "small"); };
 
   const vw = typeof window === "undefined" ? 400 : window.innerWidth, vh = typeof window === "undefined" ? 800 : window.innerHeight;
   // Big: the Active spot is near the middle already, so the lift reads as the card growing toward you.
@@ -103,7 +105,11 @@ export function AttackCall({ b, mine, who, onEnd }: { b: CallBatch; mine: boolea
         const y0 = slot.y + (slot.h - h) / 2;
         // Scaled about its centre (so the squash stays on its spot): centre to centre.
         const tx = vw / 2 - (slot.x + slot.w / 2), ty = vh / 2 - 36 - (y0 + h / 2);
-        const lit = "0 0 40px 10px rgba(245,196,67,.55)", high = "0 30px 50px 8px rgba(0,0,0,.55)", flat = "0 4px 10px rgba(0,0,0,.5)";
+        // A Mega glows in its own two colours while it's up, and all the way down.
+        const aura = auraOf(b.key);
+        const lit = aura ? `0 0 34px 8px ${aura[0]}b3, 0 0 70px 22px ${aura[1]}66` : "0 0 40px 10px rgba(245,196,67,.55)";
+        const high = aura ? `0 0 30px 10px ${aura[0]}, 0 30px 60px 14px ${aura[1]}80` : "0 30px 50px 8px rgba(0,0,0,.55)";
+        const flat = "0 4px 10px rgba(0,0,0,.5)";
         return (
           <motion.div className="absolute" style={{ left: slot.x, top: y0, width: slot.w, transformOrigin: "50% 50%" }}
             initial={{ x: 0, y: 0, scale: 1 }}
