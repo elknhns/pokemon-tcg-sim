@@ -12,8 +12,10 @@ import { packReplay, type ReplayStep } from "@/server/replay";
 import { describeError, fileReport, handleReport, withoutNames, type Fault } from "@/server/reports";
 import { answer, expire, join, leave, nextExpiry, type QueueResult, type Waiter } from "@/server/queue";
 import { newCode } from "@/server/room-code";
+import { handleShare } from "@/server/shares";
 import { D1AccountStore } from "./accounts-d1";
 import { D1ReportStore } from "./reports-d1";
+import { D1ShareStore } from "./shares-d1";
 import { finishedMatch, handleMessage, type HandleResult, linkAccount, newRoom, nextAlarm, onAlarm, seatDisconnected, setWatchers, type Member, type Outgoing, type RoomState } from "@/server/room";
 
 interface Env {
@@ -242,6 +244,7 @@ export default {
     if (pathname === "/api/report") {
       return handleReport(req, new D1ReportStore(env.DB), Date.now()).catch(() => new Response(null, { status: 204 }));
     }
+    if (pathname === "/api/shares" || pathname.startsWith("/api/shares/")) return handleShare(req, new D1ShareStore(env.DB), Date.now());
     if (pathname.startsWith("/api/")) {
       return (await handleAccount(req, { store: new D1AccountStore(env.DB), now: Date.now() }))!;
     }

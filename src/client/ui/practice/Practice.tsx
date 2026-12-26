@@ -10,6 +10,7 @@ import { DECK_SIZE, type DeckList } from "@/engine/deck";
 import { cleanName } from "../builder/edits";
 import { editHref } from "../builder/links";
 import { deckCount, deckDrafts, savedDecks } from "../builder/saved-decks";
+import { hideBacks, reportedBacks, shownBack } from "../card-backs";
 import type { Exit } from "../game/Result";
 import { CoinFace } from "../lobby/CoinFace";
 import { DECK_META } from "../lobby/deck-meta";
@@ -38,7 +39,7 @@ function savedLevel(): BotLevel {
 const noop = () => () => {};
 type DeckChoice = { id: string; name: string; note: string; deck: BotDeck; official?: (typeof DECK_IDS)[number]; art?: string };
 type Game = { deck: BotDeck; level: BotLevel; resume: RoomState | null };
-/** Trying a deck from the editor: as it is there now, saved or not. */
+/** Trying a deck: from the editor, as it is there now, saved or not; or one shared by link. */
 type Trial = { list: DeckList; exit: Exit };
 
 function trialOf(id: string, back: string): Trial | null {
@@ -47,15 +48,20 @@ function trialOf(id: string, back: string): Trial | null {
   return { list: { name: cleanName(d.name), cards: d.cards, cover: d.cover, coin: d.coin, back: d.back }, exit: { href: editHref(id, back), label: "Kembali ke editor" } };
 }
 
-export function Practice({ deckId, back = "/" }: { deckId?: string; back?: string }) {
-  // The unfinished game is in this tab's storage, which the server render can't see.
-  const inBrowser = useSyncExternalStore(noop, () => true, () => false);
-  return inBrowser ? <InBrowser deckId={deckId} back={back} /> : null;
+type Shared = { id: string; list: DeckList };
+function sharedTrial({ id, list }: Shared): Trial {
+  return { list: { ...list, back: shownBack(list.back, false, hideBacks.get(), reportedBacks.get()) }, exit: { href: `/d/${id}`, label: "Kembali ke deck" } };
 }
 
-function InBrowser({ deckId, back }: { deckId?: string; back: string }) {
+export function Practice({ deckId, back = "/", shared }: { deckId?: string; back?: string; shared?: Shared }) {
+  // The unfinished game is in this tab's storage, which the server render can't see.
+  const inBrowser = useSyncExternalStore(noop, () => true, () => false);
+  return inBrowser ? <InBrowser deckId={deckId} back={back} shared={shared} /> : null;
+}
+
+function InBrowser({ deckId, back, shared }: { deckId?: string; back: string; shared?: Shared }) {
   const [game, setGame] = useState<Game | null>(null);
-  const [trial] = useState(() => (deckId ? trialOf(deckId, back) : null));
+  const [trial] = useState(() => (shared ? sharedTrial(shared) : deckId ? trialOf(deckId, back) : null));
   return game ? <Play {...game} trial={trial} /> : <Setup start={setGame} trial={trial} />;
 }
 

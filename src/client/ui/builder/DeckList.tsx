@@ -22,6 +22,7 @@ import { editHref } from "./links";
 import { usePack, type Pack } from "./pack";
 import { Art, BTN, BTN_MAIN, chip, coverCard, deckStatus, Dialog, FIELD, Toast } from "./parts";
 import { deckCount, deckDrafts, deleteDeck, saveDeck, savedDecks, setDraft, toggleFav } from "./saved-decks";
+import { ShareDeck } from "./ShareDeck";
 
 /** One deck on the page. `draft`: it has unsaved changes; `unsaved`: it was never saved at all. */
 interface Row { id: string; list: List; fav: boolean; at: number; draft: boolean; unsaved: boolean }
@@ -29,7 +30,7 @@ type Show = "all" | "fav" | "ready" | "unfinished";
 const SHOW: { id: Show; label: string }[] = [
   { id: "all", label: "Semua" }, { id: "fav", label: "★ Favorit" }, { id: "ready", label: "Siap main" }, { id: "unfinished", label: "Belum selesai" },
 ];
-type Open = { t: "new" } | { t: "template" } | { t: "import" } | { t: "export"; list: List } | null;
+type Open = { t: "new" } | { t: "template" } | { t: "import" } | { t: "export" | "share"; list: List } | null;
 
 export function DeckListPage({ back }: { back: string }) {
   const p = usePack();
@@ -113,7 +114,7 @@ function Decks({ p, back }: { p: Pack; back: string }) {
         <ul className="m-0 grid list-none grid-cols-2 gap-x-3 gap-y-6 p-0 pt-1 sm:grid-cols-3 md:gap-x-5 lg:grid-cols-5">
           {shown.map((r) => (
             <DeckTile key={r.id} r={r} p={p} href={href(r.id)} status={status.get(r.id)!}
-              fav={() => toggleFav(r.id)} remove={() => remove(r)} copy={() => copy(r)} exportIt={() => setOpen({ t: "export", list: r.list })} />
+              fav={() => toggleFav(r.id)} remove={() => remove(r)} copy={() => copy(r)} exportIt={() => setOpen({ t: "export", list: r.list })} share={() => setOpen({ t: "share", list: r.list })} />
           ))}
         </ul>
       ) : rows.length > 0 ? (
@@ -134,6 +135,7 @@ function Decks({ p, back }: { p: Pack; back: string }) {
       {open?.t === "template" && <Templates p={p} close={() => setOpen(null)} pick={go} />}
       {open?.t === "import" && <Import p={p} close={() => setOpen(null)} load={go} />}
       {open?.t === "export" && <Export list={open.list} p={p} close={() => setOpen(null)} />}
+      {open?.t === "share" && <ShareDeck list={open.list} close={() => setOpen(null)} />}
       {toast && <Toast {...toast} close={() => setToast(null)} />}
     </main>
   );
@@ -155,8 +157,8 @@ function Ways({ pick }: { pick: (t: "blank" | "template" | "import") => void }) 
   );
 }
 
-function DeckTile({ r, p, href, status, fav, remove, copy, exportIt }: {
-  r: Row; p: Pack; href: string; status: { ok: boolean; text: string }; fav: () => void; remove: () => void; copy: () => void; exportIt: () => void;
+function DeckTile({ r, p, href, status, fav, remove, copy, exportIt, share }: {
+  r: Row; p: Pack; href: string; status: { ok: boolean; text: string }; fav: () => void; remove: () => void; copy: () => void; exportIt: () => void; share: () => void;
 }) {
   const [menu, setMenu] = useState(false);
   const box = useRef<HTMLDivElement>(null);
@@ -199,7 +201,7 @@ function DeckTile({ r, p, href, status, fav, remove, copy, exportIt }: {
           className="-mt-1.5 -mr-1 flex size-10 shrink-0 items-center justify-center rounded-full text-xl text-[#A7B0C6] hover:bg-white/5">⋯</button>
         {menu && (
           <div role="menu" className="absolute right-0 bottom-full z-20 w-40 rounded-xl bg-[#1B2440] p-1 shadow-[0_0_0_1px_#2A3350,0_12px_30px_rgba(0,0,0,.6)]">
-            {item("Ekspor", exportIt)}{item("Duplikat", copy)}{item("Hapus", remove, true)}
+            {status.ok && item("Bagikan", share)}{item("Ekspor", exportIt)}{item("Duplikat", copy)}{item("Hapus", remove, true)}
           </div>
         )}
       </div>

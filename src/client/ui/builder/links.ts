@@ -10,4 +10,6 @@ const query = (q: Record<string, string>, back: string) => {
 export const listHref = (back: string) => `/deck${query({}, back)}`;
 /** Play this deck against the computer, then come back to the editor. */
 export const tryHref = (id: string, back: string) => `/latihan${query({ deck: id }, back)}`;
+/** The same for a deck shared by link, coming back to its page. */
+export const trySharedHref = (share: string) => `/latihan${query({ link: share }, "/")}`;
 export const editHref = (id: string, back: string) => `/deck/edit${query({ id }, back)}`;

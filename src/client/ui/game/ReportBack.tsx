@@ -13,17 +13,20 @@ type Picture = { id: string; name: string };
 export function ReportBack({ snap }: { snap: RoomSnapshot }) {
   const hide = useSyncExternalStore(hideBacks.subscribe, hideBacks.get, hideBacks.getServer);
   const reported = useSyncExternalStore(reportedBacks.subscribe, reportedBacks.get, reportedBacks.getServer);
-  // What the dialog opened with: a picture reported from it stays listed, with what came of it.
-  const [open, setOpen] = useState<Picture[] | null>(null);
   const pictures = (snap.room?.seats ?? []).flatMap((s, p): Picture[] => {
     const id = shownBack(s?.back, p === snap.seat, hide, reported);
     return p !== snap.seat && isUploadedBack(id) ? [{ id, name: s?.name || `Pemain ${p + 1}` }] : [];
   });
+  return <ReportPictures pictures={pictures} className="h-10 shrink-0 rounded-xl border border-[#2A3350] text-[13px] font-semibold text-slate-400" />;
+}
+
+/** The button (while there's a picture to report) and its dialog. */
+export function ReportPictures({ pictures, className }: { pictures: Picture[]; className: string }) {
+  // What the dialog opened with: a picture reported from it stays listed, with what came of it.
+  const [open, setOpen] = useState<Picture[] | null>(null);
   return (
     <>
-      {pictures.length > 0 && (
-        <button type="button" onClick={() => setOpen(pictures)} className="h-10 shrink-0 rounded-xl border border-[#2A3350] text-[13px] font-semibold text-slate-400">Laporkan card back</button>
-      )}
+      {pictures.length > 0 && <button type="button" onClick={() => setOpen(pictures)} className={className}>Laporkan card back</button>}
       {/* On the body: the phone's log drawer is moved by a transform, which would hold a fixed dialog inside it. */}
       {open && createPortal(
         <Dialog title="Laporkan card back" close={() => setOpen(null)}>
