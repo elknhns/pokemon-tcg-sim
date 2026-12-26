@@ -1,7 +1,7 @@
 "use client";
 /**
  * Coin flips during play (attacks like Mega Kangaskhan ex's "flip until you
- * get tails", Confused / Burned / Asleep checks). Like TCG Pocket, every flip
+ * get tails", a Confused Pokémon's attack; those at Pokémon Checkup land on the Pokémon itself: ConditionFx). Like TCG Pocket, every flip
  * drops a new coin in the middle of the screen, one after another, with a
  * running heads / tails count. Both players see it; it never blocks the board
  * and goes away on its own. Coins use the flipping player's deck coin.
@@ -10,6 +10,7 @@ import { idName } from "../card-text";
 import { motion, useReducedMotion } from "motion/react";
 import { useEffect, useMemo, useState } from "react";
 import type { LogEntry } from "@/client/net/room-client";
+import { isToss } from "./checkup";
 import type { PlayerId, PlayerView } from "@/engine";
 import { CoinBack, CoinFace } from "../lobby/CoinFace";
 import type { CoinConfig } from "@/data/decklists";
@@ -22,18 +23,18 @@ const HOLD_MS = 1300; // after the last coin lands
 /** How long the overlay for `n` flips stays up. */
 export const tossMs = (n: number) => ((n - 1) * STEP + FLIP) * 1000 + HOLD_MS;
 
-const WHY: Record<string, string> = { confusion: "cek Bingung", burn: "cek Terbakar", sleep: "cek Tertidur" };
+const WHY: Record<string, string> = { confusion: "cek Bingung" };
 
 /** `wait`: the update whose coins these may be is still playing its attack call; nothing starts until it's false. */
 export function CoinTossHost({ v, log, names, coins, wait = -1 }: { v: PlayerView; log: LogEntry[]; names: [string, string]; coins: [CoinConfig, CoinConfig]; wait?: number }) {
   const toss = useMemo(() => {
     let last = -1;
-    log.forEach(({ e }, i) => { if (e.t === "coin" && e.reason !== "firstPlayer") last = i; });
+    log.forEach(({ e }, i) => { if (isToss(e)) last = i; });
     if (last < 0) return null;
     const at = log[last].v.version;
-    // One overlay per flipping player per update (Burned + Asleep checks can both happen at a turn's end).
+    // One overlay per flipping player per update.
     const player = (log[last].e as { player: PlayerId }).player;
-    const flips = log.filter((x) => x.v.version === at && x.e.t === "coin" && x.e.reason !== "firstPlayer" && x.e.player === player)
+    const flips = log.filter((x) => x.v.version === at && isToss(x.e) && x.e.player === player)
       .map((x) => (x.e as { heads: boolean; reason: string }));
     const reason = flips[flips.length - 1].reason;
     let what = WHY[reason] ?? null;
@@ -80,7 +81,7 @@ export function CoinTossHost({ v, log, names, coins, wait = -1 }: { v: PlayerVie
 
   return (
     <motion.div key={toss.at} initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-      className="pointer-events-none fixed inset-0 z-[64] flex bg-[#060914]/45 p-4" role="status" aria-live="polite" aria-label="Lempar koin">
+      className="pointer-events-none fixed inset-0 z-[64] flex bg-[#060914]/45 p-4 pr-board" role="status" aria-live="polite" aria-label="Lempar koin">
       <div className="m-auto flex w-full max-w-md flex-col items-center gap-4 rounded-3xl bg-[#151B2E]/95 px-5 py-5 text-center text-[#EEF1F8] shadow-2xl">
         <p className="m-0 text-sm font-semibold text-[#A7B0C6]">
           {who} lempar koin{toss.what ? <> · <span className="text-[#F5C443]">{toss.what}</span></> : ""}

@@ -105,7 +105,7 @@ export function MulliganHost({ batch, v, names, onDealt, onDone }: {
 
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-      className={`fixed inset-0 z-[66] flex p-4 transition-colors duration-500 ${seg.phase === "review" ? "bg-[#060914]/55" : "bg-[#060914]/75"}`}
+      className={`fixed inset-0 z-[66] flex p-4 pr-board transition-colors duration-500 ${seg.phase === "review" ? "bg-[#060914]/55" : "bg-[#060914]/75"}`}
       role="status" aria-live="polite" aria-label="Tangan awal">
       <AnimatePresence mode="wait">
         {seg.phase === "review"

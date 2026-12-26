@@ -76,23 +76,6 @@ export function Result({ v, snap, client, ending }: { v: PlayerView; snap: RoomS
 
       {celebrate && deck && (
         <>
-          {/* The deck's colour, bursting out from the card until it fills the screen. */}
-          <motion.div aria-hidden className="absolute top-1/2 left-1/2 size-[60vmax] -translate-x-1/2 -translate-y-1/2 rounded-full"
-            style={{ background: `radial-gradient(circle, ${color} 0%, ${color}99 22%, ${color}33 48%, transparent 70%)` }}
-            initial={{ scale: calm ? 3.2 : 0, opacity: calm ? 0.55 : 0 }}
-            animate={{ scale: 3.2, opacity: calm ? 0.55 : [0, 1, 0.55] }}
-            transition={{ duration: 1.3, delay: at(BURST), ease: [0.16, 1, 0.3, 1] }} />
-          {/* Light rays turning slowly behind the card. */}
-          <motion.div aria-hidden className="absolute top-1/2 left-1/2 size-[220vmax] -translate-x-1/2 -translate-y-1/2"
-            style={{ background: `repeating-conic-gradient(from 0deg, ${color}00 0deg 9deg, rgba(255,255,255,.16) 11deg 13deg, ${color}00 15deg 24deg)`, maskImage: "radial-gradient(circle, #000 8%, transparent 46%)" }}
-            initial={{ scale: calm ? 1 : 0.1, opacity: calm ? 1 : 0, rotate: 0 }}
-            animate={{ scale: 1, opacity: 1, rotate: reduce ? 0 : 360 }}
-            transition={{ scale: { duration: 1, delay: at(BURST), ease: "easeOut" }, opacity: { duration: 0.4, delay: at(BURST) }, rotate: { duration: 40, repeat: Infinity, ease: "linear" } }} />
-          {/* The flash on the first punch. */}
-          {!calm && (
-            <motion.div aria-hidden className="absolute inset-0 bg-white" initial={{ opacity: 0 }} animate={{ opacity: [0, 0.85, 0] }}
-              transition={{ duration: 0.55, delay: BURST, times: [0, 0.15, 1] }} />
-          )}
           {/* Sparkles drifting up. */}
           {!reduce && SPARKS.map((p, i) => (
             <motion.span key={i} aria-hidden className="absolute rounded-full bg-white"
@@ -106,25 +89,50 @@ export function Result({ v, snap, client, ending }: { v: PlayerView; snap: RoomS
       {/* A phone on its side has no room for the panel under the card. */}
       <div className="relative flex w-full max-w-sm flex-col items-center gap-4 [@media(max-height:500px)]:max-w-xl [@media(max-height:500px)]:flex-row">
         {deck && (
-          // The ace: rises to the middle, then glows (a win) or stays greyed (a loss).
-          <motion.div className="relative" style={{ width: "min(58vw, 240px, calc(44dvh * 63 / 88))" }}
-            initial={calm ? false : { y: 140, scale: 0.5, rotate: celebrate ? -10 : 4, opacity: 0 }}
-            animate={{ y: 0, scale: 1, rotate: 0, opacity: 1 }}
-            transition={celebrate ? { type: "spring", stiffness: 140, damping: 13, delay: TUNE_AT } : { duration: 0.9, ease: "easeOut" }}>
-            <motion.div className="relative overflow-hidden rounded-[5%]"
-              style={{ filter: celebrate ? undefined : "grayscale(1) brightness(.6)" }}
-              animate={celebrate && !reduce ? { boxShadow: [`0 0 0 3px ${color}, 0 0 30px 8px ${color}99`, `0 0 0 3px #fff, 0 0 70px 22px ${color}`] } : { boxShadow: celebrate ? `0 0 0 3px ${color}, 0 0 50px 14px ${color}` : "0 10px 30px rgba(0,0,0,.6)" }}
-              transition={{ duration: 1.1, delay: at(BURST), repeat: Infinity, repeatType: "reverse", ease: "easeInOut" }}>
-              <Image src={deck.ace.image} alt={deck.name} width={315} height={440} priority className="block h-auto w-full select-none" draggable={false} />
-              {/* A shine sweeping across the card. */}
-              {celebrate && !reduce && (
-                <motion.span aria-hidden className="pointer-events-none absolute inset-0"
-                  style={{ background: "linear-gradient(115deg, transparent 35%, rgba(255,255,255,.55) 50%, transparent 65%)" }}
-                  initial={{ x: "-120%" }} animate={{ x: "120%" }}
-                  transition={{ duration: 1.1, delay: at(BURST + 0.1), repeat: Infinity, repeatDelay: 1.6, ease: "easeInOut" }} />
-              )}
+          // The card's place stays put while the card springs into it: the light comes from behind the card, not from
+          // the middle of the screen (below the card, where its pivot showed until the panel came up over it).
+          <div className="relative">
+            {celebrate && (
+              <>
+                {/* The deck's colour, bursting out from the card until it fills the screen. */}
+                <motion.div aria-hidden className="absolute top-1/2 left-1/2 size-[60vmax] -translate-x-1/2 -translate-y-1/2 rounded-full"
+                  style={{ background: `radial-gradient(circle, ${color} 0%, ${color}99 22%, ${color}33 48%, transparent 70%)` }}
+                  initial={{ scale: calm ? 3.2 : 0, opacity: calm ? 0.55 : 0 }}
+                  animate={{ scale: 3.2, opacity: calm ? 0.55 : [0, 1, 0.55] }}
+                  transition={{ duration: 1.3, delay: at(BURST), ease: [0.16, 1, 0.3, 1] }} />
+                {/* Light rays turning slowly behind the card. */}
+                <motion.div aria-hidden className="absolute top-1/2 left-1/2 size-[220vmax] -translate-x-1/2 -translate-y-1/2"
+                  style={{ background: `repeating-conic-gradient(from 0deg, ${color}00 0deg 9deg, rgba(255,255,255,.16) 11deg 13deg, ${color}00 15deg 24deg)`, maskImage: "radial-gradient(circle, #000 8%, transparent 46%)" }}
+                  initial={{ scale: calm ? 1 : 0.1, opacity: calm ? 1 : 0, rotate: 0 }}
+                  animate={{ scale: 1, opacity: 1, rotate: reduce ? 0 : 360 }}
+                  transition={{ scale: { duration: 1, delay: at(BURST), ease: "easeOut" }, opacity: { duration: 0.4, delay: at(BURST) }, rotate: { duration: 40, repeat: Infinity, ease: "linear" } }} />
+                {/* The flash on the first punch. */}
+                {!calm && (
+                  <motion.div aria-hidden className="fixed inset-0 bg-white" initial={{ opacity: 0 }} animate={{ opacity: [0, 0.85, 0] }}
+                    transition={{ duration: 0.55, delay: BURST, times: [0, 0.15, 1] }} />
+                )}
+              </>
+            )}
+            {/* The ace: rises to the middle, then glows (a win) or stays greyed (a loss). */}
+            <motion.div className="relative" style={{ width: "min(58vw, 240px, calc(44dvh * 63 / 88))" }}
+              initial={calm ? false : { y: 140, scale: 0.5, rotate: celebrate ? -10 : 4, opacity: 0 }}
+              animate={{ y: 0, scale: 1, rotate: 0, opacity: 1 }}
+              transition={celebrate ? { type: "spring", stiffness: 140, damping: 13, delay: TUNE_AT } : { duration: 0.9, ease: "easeOut" }}>
+              <motion.div className="relative overflow-hidden rounded-[5%]"
+                style={{ filter: celebrate ? undefined : "grayscale(1) brightness(.6)" }}
+                animate={celebrate && !reduce ? { boxShadow: [`0 0 0 3px ${color}, 0 0 30px 8px ${color}99`, `0 0 0 3px #fff, 0 0 70px 22px ${color}`] } : { boxShadow: celebrate ? `0 0 0 3px ${color}, 0 0 50px 14px ${color}` : "0 10px 30px rgba(0,0,0,.6)" }}
+                transition={{ duration: 1.1, delay: at(BURST), repeat: Infinity, repeatType: "reverse", ease: "easeInOut" }}>
+                <Image src={deck.ace.image} alt={deck.name} width={315} height={440} priority className="block h-auto w-full select-none" draggable={false} />
+                {/* A shine sweeping across the card. */}
+                {celebrate && !reduce && (
+                  <motion.span aria-hidden className="pointer-events-none absolute inset-0"
+                    style={{ background: "linear-gradient(115deg, transparent 35%, rgba(255,255,255,.55) 50%, transparent 65%)" }}
+                    initial={{ x: "-120%" }} animate={{ x: "120%" }}
+                    transition={{ duration: 1.1, delay: at(BURST + 0.1), repeat: Infinity, repeatDelay: 1.6, ease: "easeInOut" }} />
+                )}
+              </motion.div>
             </motion.div>
-          </motion.div>
+          </div>
         )}
 
         <motion.div initial={calm ? false : { y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }}

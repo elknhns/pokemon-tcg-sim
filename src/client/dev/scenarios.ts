@@ -243,6 +243,22 @@ export const SCENARIOS: Record<string, { label: string; decks: [DeckId, DeckId];
       { active: { key: "kirlia", under: ["ralts"], energy: "PP", conditions: ["Paralyzed"] }, bench: ["ralts"] },
     ],
   },
+  checkup: {
+    label: "Pokémon Checkup: end the turn. Poison, then burn and its coin on yours, while the opponent's flips to wake up",
+    decks: ["dragonite", "gardevoir"],
+    sides: [
+      { active: { key: "mega-kangaskhan-ex", energy: "WWW", conditions: ["Burned", "Poisoned"] }, bench: ["dratini"] },
+      { active: { key: "kirlia", under: ["ralts"], energy: "PP", conditions: ["Asleep"] }, bench: ["ralts"] },
+    ],
+  },
+  checkupko: {
+    label: "Pokémon Checkup that Knocks Out: your poisoned Pokémon faints after its damage lands; the opponent's is Confused",
+    decks: ["dragonite", "gardevoir"],
+    sides: [
+      { active: { key: "kirlia", under: ["ralts"], energy: "PP", damage: 90, conditions: ["Poisoned"] }, bench: ["dratini"] },
+      { active: { key: "mega-kangaskhan-ex", energy: "WWW", conditions: ["Confused"] }, bench: ["ralts"] },
+    ],
+  },
   redraw: {
     label: "Lillie's Determination with a 1-card deck: the whole hand goes in, is shuffled and comes back out",
     decks: ["gardevoir", "dragonite"],
@@ -397,6 +413,14 @@ export const SCENARIOS: Record<string, { label: string; decks: [DeckId, DeckId];
     sides: [
       { active: "ralts", hand: ["judge-8d72aa", "psychic-energy", "ultra-ball", "psychic-energy"] },
       { active: "carvanha", hand: ["darkness-energy", "ultra-ball", "darkness-energy", "carvanha", "darkness-energy"] },
+    ],
+  },
+  redcard: {
+    label: "Special Red Card: their whole hand goes under the deck, then 3 cards come out (their count follows the cards)",
+    decks: ["gardevoir", "sharpedo"],
+    sides: [
+      { active: "ralts", hand: ["special-red-card", "psychic-energy"] },
+      { active: "carvanha", hand: ["darkness-energy", "ultra-ball", "darkness-energy", "carvanha", "darkness-energy"], prizes: ["carvanha", "carvanha", "carvanha"] },
     ],
   },
   fossils: {

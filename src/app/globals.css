@@ -169,6 +169,23 @@
   }
 }
 
+/*
+ * The side panel (detail + log) sits right of the board from lg. `--side` is the width it takes, so whatever
+ * plays "in the centre" centres on the board, not on the screen: `pr-board` for a centred overlay (its backdrop
+ * still covers everything), `left-board` in place of left-1/2, boardWidth() (board-area.ts) in scripts.
+ * 356px: the panel (340) + the gap (16) + the padding right of it (16) - the same padding left of the board.
+ */
+:root { --side: 0px; }
+@media (min-width: 64rem) {
+  :root:has([data-side-panel]) { --side: 356px; }
+}
+@utility pr-board {
+  padding-right: calc(var(--side) + 1rem);
+}
+@utility left-board {
+  left: calc(50% - var(--side) / 2);
+}
+
 /* "Mengirim…" in the top bar: shown late so fast replies never flash it. */
 @keyframes appear {
   from { opacity: 0; }

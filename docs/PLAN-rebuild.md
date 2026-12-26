@@ -330,6 +330,7 @@ Track kartu dan akun (detail C1–C5b di DESIGN-card-platform §13):
 | L1 ✅ | Ajakan lewat link: pratinjau link berbahasa Indonesia dengan gambar, dan "Tantang teman" di layar akhir, §13.26 | tag-nya ada di HTML untuk WhatsApp dan Telegram; `src/client/share.test.ts` |
 | P1 ✅ | Siap di HP: bisa dipasang ke layar utama, layar tidak mati saat main, bilah atas muat, dan sambungan room yang gagal tercatat, §13.27 | satu game penuh dari aplikasi terpasang di simulator iPhone; `use-awake.test.ts`, `link-watch.test.ts` |
 | P2 ✅ | Bloom di serangan sepuluh tipe dan aura lautan api dua warna tiap Mega (warna pita kartunya, 12 fps) saat hantaman, §13.28 | `mega-aura.test.ts`; dicek di papan uji (laptop, ukuran HP, Safari simulator iPhone) |
+| P3 ✅ | Animasi tiap kondisi khusus saat Pokémon Checkup, dengan koin di atas kartunya, §13.29 | `checkup.test.ts`; dicek di papan uji (laptop, ukuran HP) |
 
 M5 selesai 2026-12-19: pemilik sudah mencoba keempat deck awal dan hasilnya oke.
 

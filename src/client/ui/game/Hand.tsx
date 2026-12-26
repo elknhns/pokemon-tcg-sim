@@ -10,6 +10,7 @@ import { motion } from "motion/react";
 import { useLayoutEffect, useRef, useState } from "react";
 import type { PlayerView } from "@/engine";
 import { CardFace } from "./CardFace";
+import { HandCount } from "./HandCount";
 import { OffBadge } from "./OffBadge";
 import { rectOf, type Rect } from "./ui-store";
 
@@ -50,7 +51,7 @@ export function Hand({ v, playable, picked, onOpen, hidden, plain }: {
 
   return (
     <div ref={ref} className="pointer-events-none relative h-[calc(var(--hand-w)*0.9)] w-full" onMouseLeave={() => setHover(null)} data-hand-anchor={v.you}>
-      <span className="num-outline absolute -top-1 left-1/2 z-30 -translate-x-1/2 text-xl font-medium">{n}</span>
+      <span className="num-outline absolute -top-1 left-1/2 z-30 -translate-x-1/2 text-xl font-medium"><HandCount p={v.you} n={n} /></span>
       <div className="absolute bottom-0 left-1/2 h-full -translate-x-1/2" style={{ width: total }}>
         {hand.map((uid, i) => {
           const shift = lifted < 0 ? 0 : i < lifted ? 0 : i === lifted ? spread : 2 * spread;

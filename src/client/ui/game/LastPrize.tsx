@@ -43,7 +43,7 @@ export function LastPrize({ b, mine, name }: { b: LastPrizeBatch; mine: boolean;
   useEffect(() => sfxLater("lastPrize", 0), []);
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }}
-      className="pointer-events-none fixed inset-0 z-[65] flex bg-[#060914]/60 p-4" role="status" aria-live="polite">
+      className="pointer-events-none fixed inset-0 z-[65] flex bg-[#060914]/60 p-4 pr-board" role="status" aria-live="polite">
       <div className="m-auto flex flex-col items-center gap-4 text-center text-[#EEF1F8]">
         <span className="text-xs font-semibold tracking-[.12em] text-[#F5C443] uppercase">Kartu Hadiah terakhir</span>
         <p className="m-0 text-base font-bold">{mine ? "Kamu" : name} mengambil {many ? `${b.keys.length} kartu Hadiah terakhir` : "kartu Hadiah terakhir"}</p>
