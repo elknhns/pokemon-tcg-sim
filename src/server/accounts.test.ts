@@ -129,6 +129,17 @@ describe("decks", () => {
     expect(byId.b).not.toHaveProperty("coin");
   });
 
+  it("keeps a favourite, and drops the mark when the newer record has none", async () => {
+    const c = client();
+    await c.call("POST", "/api/auth/register", { username: "lillie", password: "clefairy1" });
+    const first = await c.call("POST", "/api/decks", { decks: [{ ...deck("a", 1), fav: true }, { ...deck("b", 1), fav: "yes" }] });
+    const byId = Object.fromEntries((first.body.decks as { id: string }[]).map((d) => [d.id, d]));
+    expect(byId.a).toMatchObject({ fav: true });
+    expect(byId.b).not.toHaveProperty("fav");
+    const later = await c.call("POST", "/api/decks", { decks: [deck("a", 2)] });
+    expect((later.body.decks as { id: string }[]).find((d) => d.id === "a")).not.toHaveProperty("fav");
+  });
+
   it("rejects malformed decks without storing any", async () => {
     const c = client();
     await c.call("POST", "/api/auth/register", { username: "iris", password: "axew12345" });

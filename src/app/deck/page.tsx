@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
 import { PageFade } from "@/client/ui/PageFade";
-import { DeckBuilder } from "@/client/ui/builder/DeckBuilder";
+import { DeckListPage } from "@/client/ui/builder/DeckList";
+import { safeBack } from "@/client/ui/builder/links";
 
-export const metadata: Metadata = { title: "Deck saya · Mega Arena", description: "Susun deck TCG Pokémon sendiri dari 1.900+ kartu berbahasa Indonesia." };
+export const metadata: Metadata = { title: "Deck saya · Mega Arena", description: "Susun deck TCG Pokémon sendiri dari 2.000+ kartu berbahasa Indonesia." };
 
-/** `?back=/r/CODE`: where the back button goes (the page that opened the builder). Only paths on this site. */
-const safeBack = (b: string | undefined) => (b && b.startsWith("/") && !b.startsWith("//") && !b.includes("\\") ? b : "/");
-
-export default async function DeckPage({ searchParams }: { searchParams: Promise<{ back?: string }> }) {
+export default async function DeckPage({ searchParams }: { searchParams: Promise<{ back?: string | string[] }> }) {
   const { back } = await searchParams;
-  return <PageFade><DeckBuilder back={safeBack(back)} /></PageFade>;
+  return <PageFade><DeckListPage back={safeBack(back)} /></PageFade>;
 }

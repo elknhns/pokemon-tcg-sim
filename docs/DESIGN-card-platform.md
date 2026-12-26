@@ -640,3 +640,16 @@ Dihitung dari tabel `matches` yang sudah ada, tanpa migrasi. `AccountStore.resul
 - Tiap hasil diam 0,7 detik (`REST`) sebelum koin berikutnya naik. Dulu koin berikutnya naik sebelum yang pertama mendarat; pada "lempar sampai belakang" itu sudah membocorkan hasilnya.
 - Koin yang berputar itu benda padat (`CoinBody`): dua sisi dengan tepi di antaranya, dan rebah 12° saat diam. Tanpa tepi, putarannya terlihat seperti gambar yang digepengkan.
 - Papan uji: `kangaskhan`, `checkup`, `status`.
+
+### 13.34 Deck builder dua halaman (2026-12-26) ✅ tahap 1
+
+- `/deck` (`DeckList.tsx`) memilih deck, `/deck/edit?id=` (`DeckEditor.tsx`) mengubah satu deck. `?back=` ikut ke keduanya, jadi tombol kembali tetap ke room asalnya (`links.ts`).
+- Tiap deck tampil sebagai kartu utamanya (utuh, tegak) dengan card back di belakangnya. Deck resmi memakai kartu yang namanya sama dengan deck itu.
+- Deck baru: dari template (4 resmi, 12 turnamen), dari nol, atau impor. Template dan impor langsung tersimpan; "dari nol" baru jadi draf setelah ada perubahan.
+- Setiap perubahan di editor jadi draf di browser ini (`tcg.decks.drafts`, per id deck). Deck yang tersimpan tidak berubah sampai Simpan, jadi room selalu memakai versi tersimpan. Draf tidak ikut ke akun.
+- Urungkan menyimpan 100 langkah (`edits.ts`). Mengetik nama dihitung satu langkah. Reset dan "Kembali ke versi tersimpan" juga bisa diurungkan. Hapus deck tidak bertanya dulu, tapi menawarkan Urungkan.
+- "Di deck ini" menahan kartu yang baru dikeluarkan sampai chip ditekan lagi, supaya kartu berikutnya tidak bergeser ke bawah jari.
+- Filter: pilihan dalam satu kelompok bersifat "atau"; tipe dan tahap saling mempersempit; jenis Trainer menambah (`filters.ts`).
+- Peluang mulligan dihitung persis (hipergeometrik), dan "Coba tangan awal" mengocok 7 kartu (`hand.ts`). Keduanya hanya menghitung Pokémon Basic, bukan kartu yang boleh mulai lewat Ability.
+- Favorit (`fav`) ikut ke akun: kolom D1 di migrasi `0006_deck_fav.sql`. Migrasi harus jalan sebelum Worker dirilis. Server lama membuang tandanya saat sinkron.
+- Tahap 2: card back pilihan sendiri (bawaan dan unggahan yang bisa dipotong), terlihat oleh lawan.

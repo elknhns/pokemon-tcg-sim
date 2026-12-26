@@ -28,6 +28,8 @@ export interface User {
 export interface DeckRecord extends DeckList {
   id: string;
   updatedAt: number;
+  /** Marked as a favourite: listed first. */
+  fav?: true;
   deleted?: true;
 }
 
@@ -123,12 +125,12 @@ async function tokenHash(token: string): Promise<string> {
 /** A deck record from the outside, cleaned up, or null when it isn't one. */
 export function cleanDeckRecord(raw: unknown): DeckRecord | null {
   if (!raw || typeof raw !== "object") return null;
-  const o = raw as { id?: unknown; updatedAt?: unknown; deleted?: unknown };
+  const o = raw as { id?: unknown; updatedAt?: unknown; fav?: unknown; deleted?: unknown };
   if (typeof o.id !== "string" || !/^[\w-]{1,64}$/.test(o.id)) return null;
   if (typeof o.updatedAt !== "number" || !Number.isFinite(o.updatedAt) || o.updatedAt < 0) return null;
   if (o.deleted === true) return { id: o.id, updatedAt: o.updatedAt, deleted: true, name: "", cards: [] };
   const list = cleanDeckList(raw);
-  return list && { id: o.id, updatedAt: o.updatedAt, ...list };
+  return list && { id: o.id, updatedAt: o.updatedAt, ...list, ...(o.fav === true ? { fav: true as const } : {}) };
 }
 
 // ------------------------------------------------------------- handler
