@@ -8,7 +8,8 @@
  * Psychic, golden claws for Dragon, a dark aura blast for Darkness, and so on.
  * The board is seen from above: what flies off a hit spreads evenly and
  * shrinks away, it never falls. The damage numbers land with the hit
- * (`IMPACT_MS`). Never blocks the board.
+ * (`IMPACT_MS`). Each hit also blooms: its light spills over the cards around it, stronger
+ * the harder it hits (`Bloom`). Never blocks the board.
  */
 import { motion, useReducedMotion } from "motion/react";
 import { useEffect, useState } from "react";
@@ -20,6 +21,7 @@ import { idName } from "../card-text";
 import { tossMs } from "./CoinTossHost";
 import { monData } from "./model";
 import { StrikeSpot, TOOL_SPOT_MS } from "./AbilitySpot";
+import { softLight } from "./mega-aura";
 import { shake } from "./shake";
 import { sfxLater } from "@/client/audio/sfx";
 import { hitStrength } from "@/client/audio/events";
@@ -102,19 +104,20 @@ export function attackBatch(log: LogEntry[], version: number): AttackBatch | nul
 }
 
 type Impact = "flame" | "bloom" | "slash" | "splash" | "rings" | "claw" | "void" | "plasma" | "rock" | "star";
-interface Style { orb: boolean; core: string; glow: string; impact: Impact }
+/** `light`: what its bloom adds to the board (`glow` where that's bright enough to show). */
+interface Style { orb: boolean; core: string; glow: string; light: string; impact: Impact }
 
 const STYLE: Record<EnergyType, Style> = {
-  Fire: { orb: true, core: "#FFE7A3", glow: "#FF5A1F", impact: "flame" },
-  Water: { orb: true, core: "#E0F4FF", glow: "#2E8BFF", impact: "splash" },
-  Psychic: { orb: true, core: "#FFE1F4", glow: "#EC4899", impact: "rings" },
-  Grass: { orb: false, core: "#ECFCCB", glow: "#22C55E", impact: "bloom" },
-  Lightning: { orb: true, core: "#FEF9C3", glow: "#FACC15", impact: "plasma" },
-  Dragon: { orb: false, core: "#FFF7D6", glow: "#F5B400", impact: "claw" },
-  Darkness: { orb: false, core: "#C4B5FD", glow: "#4C1D95", impact: "void" },
-  Fighting: { orb: false, core: "#FFEDD5", glow: "#EA580C", impact: "rock" },
-  Metal: { orb: false, core: "#F8FAFC", glow: "#94A3B8", impact: "slash" },
-  Colorless: { orb: false, core: "#FDE047", glow: "#F97316", impact: "star" },
+  Fire: { orb: true, core: "#FFE7A3", glow: "#FF5A1F", light: "#FF6A1F", impact: "flame" },
+  Water: { orb: true, core: "#E0F4FF", glow: "#2E8BFF", light: "#3B9DFF", impact: "splash" },
+  Psychic: { orb: true, core: "#FFE1F4", glow: "#EC4899", light: "#FF5CB0", impact: "rings" },
+  Grass: { orb: false, core: "#ECFCCB", glow: "#22C55E", light: "#3EE07A", impact: "bloom" },
+  Lightning: { orb: true, core: "#FEF9C3", glow: "#FACC15", light: "#FFD91F", impact: "plasma" },
+  Dragon: { orb: false, core: "#FFF7D6", glow: "#F5B400", light: "#FFBE1A", impact: "claw" },
+  Darkness: { orb: false, core: "#C4B5FD", glow: "#4C1D95", light: "#8B4DFF", impact: "void" },
+  Fighting: { orb: false, core: "#FFEDD5", glow: "#EA580C", light: "#FF8A3D", impact: "rock" },
+  Metal: { orb: false, core: "#F8FAFC", glow: "#94A3B8", light: "#BFD9FF", impact: "slash" },
+  Colorless: { orb: false, core: "#FDE047", glow: "#F97316", light: "#FFB45C", impact: "star" },
 };
 
 type Pt = { x: number; y: number; w: number };
@@ -157,6 +160,7 @@ export function AttackFx({ b }: { b: AttackBatch }) {
   const st = STYLE[b.type];
   const d = b.delay / 1000;
   return (
+    <>
     <div aria-hidden className="pointer-events-none fixed inset-0 z-[44]">
       {geo.to.map((t, k) => (
         <div key={k}>
@@ -173,6 +177,15 @@ export function AttackFx({ b }: { b: AttackBatch }) {
         <Counter key={`c${k}`} c={c} delay={(b.delay + IMPACT_MS + COUNTER_LEAD_MS) / 1000} />
       ))}
     </div>
+    {/* Beside that layer, not in it: a blend only reaches what's in the same stacking context, and it has to reach the board. */}
+    {geo.to.map((t, k) => (
+      <Bloom key={`b${k}`} from={st.orb || st.impact === "bloom" ? geo.from : null} at={t} color={st.light} dark={st.impact === "void"}
+        power={t.blocked ? 0.3 : hitStrength(b.amount)} delay={d + k * 0.08} />
+    ))}
+    {geo.counters.map((c, k) => (
+      <Bloom key={`bc${k}`} from={null} at={c.to} color={COUNTER.light} power={0.8} delay={(counterHitMs(b) - IMPACT_MS) / 1000} />
+    ))}
+    </>
   );
 }
 
@@ -182,7 +195,7 @@ const rect = (sel: string): Spot | null => {
   return r && r.width ? { x: r.left, y: r.top, w: r.width, h: r.height } : null;
 };
 
-const COUNTER: Style = { orb: false, core: "#FFF1F2", glow: "#F43F5E", impact: "star" };
+const COUNTER: Style = { orb: false, core: "#FFF1F2", glow: "#F43F5E", light: "#FF5470", impact: "star" };
 
 /** The card striking back lights up (with its name), then the attacker takes a plain hit from it. */
 function Counter({ c, delay }: { c: { spot: Spot; to: Pt; name: string; card: string; ability?: string }; delay: number }) {
@@ -211,6 +224,38 @@ const CLAW_PATH = "M0 10 L9 8.6 L17 7.1 L25 7.6 L33 5.6 L42 5.1 L50 3.9 L58 4.7 
 const CLAWS = [{ x: 0.08, len: 0.8 }, { x: 0.02, len: 0.94 }, { x: 0.12, len: 0.78 }];
 
 const abs = (x: number, y: number, size: number) => ({ left: x - size / 2, top: y - size / 2, width: size, height: size });
+
+/**
+ * The light an attack gives off, added to the board under it (`screen`): a glow travelling with the shot
+ * (`from`), then at the hit a white-hot core and a wide soft light in the type's colour, there at once and
+ * fading fast. The wide light lies under the effect (z 43), so leaves, rocks and claws keep their colours; only the
+ * brief core is over it. `power` is the hit's strength (`hitStrength`). `dark`: a black core stays black, only its rim lights up.
+ * Small elements rather than one screen-sized layer, so a phone has little to blend again each frame.
+ */
+function Bloom({ from, at, color, dark, power, delay }: { from: Pt | null; at: Pt; color: string; dark?: boolean; power: number; delay: number }) {
+  const cls = "pointer-events-none fixed rounded-full mix-blend-screen";
+  const travel = IMPACT_MS / 1000, hit = delay + travel;
+  const s = from ? Math.max(26, from.w * 0.32) : 0; // the ball's size (Orb), and its path
+  const wide = at.w * (2.4 + power * 1.1), core = at.w * (0.8 + power * 0.5);
+  const peak = Math.min(1, 0.35 + power * 0.5);
+  return (
+    <>
+      {from && (
+        <motion.div aria-hidden className={`${cls} z-[43]`} style={{ ...abs(from.x, from.y, s * 4.4), background: softLight(color), opacity: 0 }}
+          animate={{ x: [0, (at.x - from.x) / 2, at.x - from.x], y: [0, (at.y - from.y) / 2 - s * 0.6, at.y - from.y], opacity: [0, 0.75, 0.75, 0] }}
+          transition={{ duration: travel, delay, ease: "easeIn", times: [0, 0.5, 1], opacity: { duration: travel + 0.08, delay, times: [0, 0.2, 0.85, 1] } }} />
+      )}
+      <motion.div aria-hidden className={`${cls} z-[43]`} style={{ ...abs(at.x, at.y, wide), background: dark ? `radial-gradient(closest-side, ${color}00 22%, ${color}b3 40%, ${color}4d 60%, ${color}00)` : softLight(color), opacity: 0 }}
+        animate={{ scale: [0.45, 1, 1.1], opacity: [0, peak * 0.85, 0] }}
+        transition={{ duration: HIT_S * (0.7 + power * 0.25), delay: hit, times: [0, 0.12, 1], ease: "easeOut" }} />
+      {!dark && (
+        <motion.div aria-hidden className={`${cls} z-[44]`} style={{ ...abs(at.x, at.y, core), background: `radial-gradient(closest-side, #fff, #ffffffcc 24%, ${color}99 50%, ${color}00)`, opacity: 0 }}
+          animate={{ scale: [0.3, 1, 0.7], opacity: [0, peak, 0] }}
+          transition={{ duration: 0.22, delay: hit, times: [0, 0.2, 1], ease: "easeOut" }} />
+      )}
+    </>
+  );
+}
 
 /** A glowing ball with a short trail, attacker → target. */
 function Orb({ from, to, st, delay }: { from: Pt; to: Pt; st: Style; delay: number }) {

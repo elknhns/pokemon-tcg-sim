@@ -16,6 +16,7 @@
 import { useLayoutEffect, useRef } from "react";
 import type { GameEvent, PlayerId, PlayerView } from "@/engine";
 import { cardArt } from "./model";
+import { megaPulse } from "./mega-aura";
 import { shake } from "./shake";
 import { sfx, type SfxName } from "@/client/audio/sfx";
 import { cry } from "@/client/audio/cries";
@@ -251,6 +252,8 @@ function fly(plans: Plan[]) {
     if (f.stage) {
       shake("hard", f.at + f.stage.boom);
       shake("hard", f.at + stageLand(f.stage));
+      // A Mega's aura sweeps over the board from where it lands.
+      megaPulse(f.key, { x: x1, y: y1, w: f.to.w, h: h * s }, "big", f.at + stageLand(f.stage));
     }
     if (f.jolt) shake("medium", f.at + EVOLVE_MS * EVOLVE_LAND);
     a.onfinish = done;
