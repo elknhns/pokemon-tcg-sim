@@ -222,17 +222,21 @@ function drawCure(g: G, w: number, h: number, c: SpecialCondition, p: number) {
   }
 }
 
-/** Draws on a canvas in `slot`, around its card (`at`), `ms` long from `delay`, a pose at a time. */
-function flipbook(slot: HTMLElement, at: Spot, ms: number, delay: number, draw: (g: G, t: number, p: number) => void) {
+/** Waiting for a coin to be thrown: how long it has waited so far (ms), once it does. */
+export type Waited = () => number;
+
+/** Draws on a canvas in `slot`, around its card (`at`), `ms` long from `delay` (plus what it `waited`), a pose at a time. `left`: seconds to go. */
+function flipbook(slot: HTMLElement, at: Spot, ms: number, delay: number, draw: (g: G, t: number, p: number, left: number) => void, waited: Waited = () => 0) {
   const px = Math.max(at.w, at.h) * 2.1, el = document.createElement("canvas"), scale = Math.min(devicePixelRatio || 1, 2);
   const g = el.getContext("2d"), start = performance.now() + delay;
   let drawn = -1, id = 0;
   const frame = (now: number) => {
     const t = now - start, pose = Math.floor((t * FIRE_FPS) / 1000);
-    if (!g || t >= ms) return el.remove();
+    const end = ms + waited();
+    if (!g || t >= end) return el.remove();
     if (t >= 0 && pose !== drawn) {
       drawn = pose;
-      const held = Math.min(((pose + 0.5) * 1000) / FIRE_FPS, ms);
+      const held = Math.min(((pose + 0.5) * 1000) / FIRE_FPS, end);
       if (!el.isConnected) {
         el.setAttribute("aria-hidden", "true");
         el.dataset.condition = "";
@@ -243,7 +247,7 @@ function flipbook(slot: HTMLElement, at: Spot, ms: number, delay: number, draw: 
       g.setTransform(1, 0, 0, 1, 0, 0);
       g.clearRect(0, 0, el.width, el.height);
       g.setTransform(scale, 0, 0, scale, (px / 2) * scale, (px / 2) * scale);
-      draw(g, held / 1000, held / ms);
+      draw(g, held / 1000, held / end, (end - held) / 1000);
     }
     id = requestAnimationFrame(frame);
   };
@@ -251,14 +255,13 @@ function flipbook(slot: HTMLElement, at: Spot, ms: number, delay: number, draw: 
   return () => { cancelAnimationFrame(id); el.remove(); };
 }
 
-/** The condition on the Pokémon in `slot` (on screen at `at`), from `delay` ms on for `ms`; `cure` (ms, on the same clock): when it breaks off instead. */
-export function conditionFx(c: SpecialCondition, slot: HTMLElement, at: Spot, delay: number, ms: number, cure?: number): () => void {
+/** The condition on the Pokémon in `slot` (on screen at `at`), from `delay` ms on for `ms`; `cure` (ms, on the same clock): when it breaks off instead. `waited`: it goes on for that much longer. */
+export function conditionFx(c: SpecialCondition, slot: HTMLElement, at: Spot, delay: number, ms: number, cure?: number, waited?: Waited): () => void {
   const live = cure === undefined ? ms : cure - delay;
-  const stops = [flipbook(slot, at, live, delay, (g, t) => {
-    const left = live / 1000 - t;
+  const stops = [flipbook(slot, at, live, delay, (g, t, _, left) => {
     DRAW[c](g, at.w, at.h, t, Math.min(1, 0.45 + t * 4) * (cure === undefined ? Math.min(1, 0.15 + left * 4) : 1));
-  })];
-  if (cure !== undefined) stops.push(flipbook(slot, at, 460, cure, (g, _, p) => drawCure(g, at.w, at.h, c, p)));
+  }, waited)];
+  if (cure !== undefined && !waited) stops.push(cureFx(c, slot, at, cure));
   // The light it throws on the board: on <body>, since a blend only reaches its own stacking context.
   const glow = document.createElement("div"), size = at.h * 2.6;
   glow.setAttribute("aria-hidden", "true");
@@ -275,3 +278,6 @@ export function conditionFx(c: SpecialCondition, slot: HTMLElement, at: Spot, de
   stops.push(() => { lit.cancel(); glow.remove(); });
   return () => stops.forEach((f) => f());
 }
+
+/** It breaks off, `delay` ms from now (conditionFx does this itself, except for one that waits: it can't tell when). */
+export const cureFx = (c: SpecialCondition, slot: HTMLElement, at: Spot, delay: number) => flipbook(slot, at, 460, delay, (g, _, p) => drawCure(g, at.w, at.h, c, p));

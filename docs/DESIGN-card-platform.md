@@ -627,3 +627,13 @@ Dihitung dari tabel `matches` yang sudah ada, tanpa migrasi. `AccountStore.resul
 - Yang sudah dicoba dan ditolak: akor mayor dengan lonceng (terlalu "homey"), detak jantung dengan nada sumbang (terasa mengancam).
 - `exSlam` dijadwalkan bersama penerbangan kartunya (`flights.ts`), jadi tetap berbunyi walau adegannya dilewati. Tanpa animasi, `EvoFx` yang memutarnya.
 - `swell` di `sfx.ts`: volume naik rata. Tanpa itu, kenaikan eksponensial baru terdengar di ujungnya.
+
+### 13.33 Koin dilempar sendiri (2026-12-26) ✅
+
+- Koin milikmu menunggu dilempar: geser ke atas, pelan atau keras (`FlickCoin`, `flick.ts`). Ketuk, Enter, atau Spasi juga bisa. Didiamkan 6 detik, koinnya terlempar sendiri.
+- Kekuatannya hanya mengubah tampilan (tinggi, lama, putaran). Hasilnya sudah ditentukan server sebelum koin dilempar.
+- Kalau lemparannya banyak, hanya yang pertama dilempar sendiri; sisanya otomatis. Di Pokémon Checkup juga: koin pertama di sisimu saja.
+- Koin lawan, penonton, dan putar ulang tetap otomatis. Lawan tidak menunggu lemparanmu: layarnya memutar koin itu begitu hasilnya datang.
+- Selama koin menunggu, papan memakai tampilan sebelum update (`tossPrev`), jadi HP, kondisi, dan kartu tidak membocorkan hasilnya. Log juga menahan baris update itu sampai koin dan checkup selesai.
+- Di checkup, sisi pelempar berhenti di koinnya (`heldCoin`, `makeGate`, `laterHeld`) dan sisi lawan jalan terus. Tarikan giliran berikutnya ditahan `beforeDraw`.
+- Papan uji: `kangaskhan`, `checkup`, `status`.
