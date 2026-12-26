@@ -8,7 +8,7 @@ import { motion, useMotionValue } from "motion/react";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { sfx } from "@/client/audio/sfx";
 import type { CoinConfig } from "@/data/decklists";
-import { CoinBack, CoinFace } from "../lobby/CoinFace";
+import { COIN_TILT, CoinBody, coinView } from "../lobby/CoinFace";
 import { flickPower, flightOf, TAP_POWER } from "./flick";
 
 export const AUTO_MS = 6000;
@@ -48,11 +48,11 @@ export function FlickCoin({ coin, size, heads, reduce, onThrow }: { coin: CoinCo
   return (
     <motion.button ref={el} type="button" autoFocus aria-label="Lempar koin" disabled={!!flight} data-flick={flight ? "thrown" : "ready"}
       className="pointer-events-auto relative block cursor-grab touch-none rounded-full outline-none select-none focus-visible:ring-4 focus-visible:ring-white/70 active:cursor-grabbing disabled:cursor-default"
-      style={{ width: size, height: size, x, y, transformStyle: "preserve-3d", transformPerspective: 800 }}
-      initial={reduce ? false : { scale: 0.4, opacity: 0 }}
+      style={{ width: size, height: size, x, y, transformStyle: "preserve-3d", transformPerspective: coinView(size) }}
+      initial={reduce ? false : { scale: 0.4, opacity: 0, rotateX: COIN_TILT }}
       animate={flight
-        ? { opacity: 1, x: [null, 0, 0], y: [null, -flight.height, 0], scale: [null, 1 + flight.power * 0.7, 1], rotateX: flight.spins * 360 + (heads ? 0 : 180) }
-        : { opacity: 1, scale: reduce ? 1 : [1, 1.07, 1] }}
+        ? { opacity: 1, x: [null, 0, 0], y: [null, -flight.height, 0], scale: [null, 1 + flight.power * 0.7, 1], rotateX: flight.spins * 360 + (heads ? 0 : 180) + COIN_TILT }
+        : { opacity: 1, scale: reduce ? 1 : [1, 1.07, 1], rotateX: COIN_TILT }}
       transition={flight
         ? { duration: flight.ms / 1000, ease: "linear", y: { duration: flight.ms / 1000, times: [0, 0.48, 1], ease: ["easeOut", "easeIn"] }, x: { duration: flight.ms / 1000, times: [0, 0.48, 1] }, scale: { duration: flight.ms / 1000, times: [0, 0.48, 1], ease: ["easeOut", "easeIn"] } }
         : { opacity: { duration: 0.15 }, scale: { duration: 1.3, repeat: Infinity, ease: "easeInOut" } }}
@@ -72,8 +72,7 @@ export function FlickCoin({ coin, size, heads, reduce, onThrow }: { coin: CoinCo
       onPointerUp={drop} onPointerCancel={drop}
       // A pointer has thrown it by now: this is the keyboard (or a screen reader).
       onClick={() => throwIt(TAP_POWER)}>
-      <CoinFace coin={coin} size={size} style={{ position: "absolute", inset: 0, backfaceVisibility: "hidden" }} />
-      <CoinBack size={size} style={{ position: "absolute", inset: 0, backfaceVisibility: "hidden", transform: "rotateX(180deg)" }} />
+      <CoinBody coin={coin} size={size} />
     </motion.button>
   );
 }

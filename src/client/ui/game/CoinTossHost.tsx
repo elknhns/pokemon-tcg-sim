@@ -12,13 +12,14 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { LogEntry } from "@/client/net/room-client";
 import { isToss } from "./checkup";
 import type { PlayerId, PlayerView } from "@/engine";
-import { CoinBack, CoinFace } from "../lobby/CoinFace";
+import { COIN_TILT, CoinBody, coinView } from "../lobby/CoinFace";
 import { FLICK_HINT, FlickCoin } from "./FlickCoin";
 import type { CoinConfig } from "@/data/decklists";
 import { sfx } from "@/client/audio/sfx";
 
-const STEP = 0.5; // s between coins
 const FLIP = 0.6; // s per coin spin
+const REST = 0.7; // s each result is there to be read before the next coin goes up (a next coin already tells it was heads, in "until tails")
+const STEP = FLIP + REST; // s from one coin to the next
 const HOLD_MS = 1300; // after the last coin lands
 
 /** How long the overlay for `n` flips stays up. */
@@ -50,6 +51,8 @@ export function lastToss(log: LogEntry[]): Toss | null {
 
 /** The size of a coin about to be thrown, beside the others' (they line up small once they're down). */
 const BIG = 2.1;
+/** s it stays big once it's down, showing its side, before it joins the row (done before the next one goes up). */
+const SHOW = 0.35;
 
 /**
  * `wait`: the update whose coins these may be is still playing its attack call; nothing starts until it's false.
@@ -113,14 +116,14 @@ export function CoinTossHost({ v, toss, names, coins, wait = -1, ready = false, 
           {who} lempar koin{toss.what ? <> · <span className="text-[#F5C443]">{toss.what}</span></> : ""}
         </p>
         {/* Left-aligned and growing coin by coin: a centred row would show the total as soon as it opens. */}
-        <motion.div ref={row} className="flex w-full flex-wrap content-start justify-start gap-2.5" style={{ perspective: hand ? undefined : 600 }}
-          initial={false} animate={{ minHeight: `${big ? stage : size}px` }} transition={{ duration: reduce ? 0 : 0.28, ease: "easeOut" }}>
+        <motion.div ref={row} className="flex w-full flex-wrap content-start justify-start gap-2.5"
+          initial={false} animate={{ minHeight: `${big ? stage : size}px` }} transition={{ duration: reduce ? 0 : 0.28, delay: landed && !reduce ? SHOW : 0, ease: "easeOut" }}>
           {toss.flips.slice(0, inAir).map((h, i) => (!i && hand ? (
             // Drawn big and shrunk into the row, not the other way round: enlarged, it would be blurry.
             <div key="hand" className="relative z-10" style={{ width: size, height: size }}>
             <motion.div className="absolute" style={{ left: (size - bigSize) / 2, top: (size - bigSize) / 2 }}
               initial={false} animate={big ? { x: (rowW - size) / 2, y: (stage - size) / 2, scale: 1 } : { x: 0, y: 0, scale: size / bigSize }}
-              transition={{ duration: landed && !reduce ? 0.28 : 0, ease: "easeOut" }}>
+              transition={{ duration: landed && !reduce ? 0.28 : 0, delay: landed && !reduce ? SHOW : 0, ease: "easeOut" }}>
               <FlickCoin coin={coin} size={bigSize} heads={h} reduce={!!reduce} onThrow={(ms) => {
                 setByHand({ at: toss.at, air: true });
                 landing.current = setTimeout(() => onThrown?.(toss.at), ms - FLIP * 1000);
@@ -128,12 +131,12 @@ export function CoinTossHost({ v, toss, names, coins, wait = -1, ready = false, 
             </motion.div>
             </div>
           ) : (
-            <motion.div key={i} className="relative" style={{ width: size, height: size, transformStyle: "preserve-3d" }}
-              initial={reduce ? false : { opacity: 0, y: -40, rotateX: 0, scale: 0.6 }}
-              animate={{ opacity: 1, y: [-40, -size * 0.9, 0], rotateX: 360 * 3 + (h ? 0 : 180), scale: 1 }}
-              transition={{ duration: FLIP, ease: "easeOut", y: { duration: FLIP, times: [0, 0.45, 1] } }}>
-              <CoinFace coin={coin} size={size} style={{ position: "absolute", backfaceVisibility: "hidden" }} />
-              <CoinBack size={size} style={{ position: "absolute", backfaceVisibility: "hidden", transform: "rotateX(180deg)" }} />
+            <motion.div key={i} className="relative" style={{ width: size, height: size, transformStyle: "preserve-3d", transformPerspective: coinView(size) }}
+              initial={reduce ? false : { opacity: 0, y: -40, rotateX: COIN_TILT, scale: 0.6 }}
+              animate={{ opacity: 1, y: [-40, -size * 0.9, 0], rotateX: 360 * 3 + (h ? 0 : 180) + COIN_TILT, scale: 1 }}
+              // See-through only for a moment: opacity flattens what's 3D.
+              transition={{ duration: FLIP, ease: "easeOut", opacity: { duration: 0.08 }, y: { duration: FLIP, times: [0, 0.45, 1] } }}>
+              <CoinBody coin={coin} size={size} />
             </motion.div>
           )))}
         </motion.div>

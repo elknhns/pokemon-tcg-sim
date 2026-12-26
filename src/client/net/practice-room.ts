@@ -21,7 +21,7 @@ const KEY = "tcg.practice";
 /** The least time between two of its moves, so each can be followed. */
 const GAP_MS = 650;
 /** Moves wait for the board to finish showing the last one, but never longer than this (a hidden tab shows nothing). */
-const SETTLE_MAX_MS = 15_000;
+const SETTLE_MAX_MS = 30_000;
 
 const random32 = () => crypto.getRandomValues(new Uint32Array(1))[0];
 const env = () => ({ now: Date.now(), newSeed: random32, newToken: () => random32().toString(16) + random32().toString(16) });

@@ -64,16 +64,16 @@ const poison: Draw = (g, w, h, t, e) => {
     const k = Math.floor(u * n), f = 2 * (u * n - k) - 1;
     return w * e * (base + size * (0.45 + 0.55 * wobble(k + 0.5, n, t * 2.6, seed)) * Math.sqrt(1 - f * f));
   };
-  around(g, w, h, ooze(19, 0.07, 0.2, 3)); fill(g, deep);
-  around(g, w, h, ooze(23, 0.03, 0.15, 8)); fill(g, main);
-  around(g, w, h, ooze(17, 0, 0.07, 5)); fill(g, light);
+  around(g, w, h, ooze(19, 0.03, 0.1, 3)); fill(g, deep);
+  around(g, w, h, ooze(23, 0.01, 0.075, 8)); fill(g, main);
+  around(g, w, h, ooze(17, 0, 0.03, 5)); fill(g, light);
   clearCard(g, w, h);
   // Bubbles rising towards you out of the ooze and over the card: they grow, then pop into a ring.
-  for (let k = 0; k < 16; k++) {
+  for (let k = 0; k < 8; k++) {
     const life = 0.42 + noise(k, 2) * 0.2, age = t - noise(k, 1) * 0.75;
     if (age < 0) continue;
-    const q = age / life, a = ((k + noise(k, 3)) / 16) * TAU, d = 0.25 + 0.5 * noise(k, 4);
-    const x = Math.cos(a) * w * d * 1.15, y = Math.sin(a) * h * d * 1.05, r = w * (0.05 + noise(k, 5) * 0.075);
+    const q = age / life, a = ((k + noise(k, 3)) / 8) * TAU, d = 0.25 + 0.5 * noise(k, 4);
+    const x = Math.cos(a) * w * d * 0.8, y = Math.sin(a) * h * d * 0.8, r = w * (0.03 + noise(k, 5) * 0.04);
     if (q < 0.75) {
       const s = r * Math.min(1, q * 1.9);
       dot(g, x, y, s, deep); dot(g, x, y, s * 0.82, main); dot(g, x - s * 0.3, y - s * 0.32, s * 0.28, light);
@@ -90,21 +90,21 @@ const burn: Draw = (g, w, h, t, e) => {
   const [deep, main, light] = INK.Burned;
   const fire = (n: number, size: number, seed: number) => (u: number) =>
     w * e * (0.02 + size * (crest(u, n, t * 3.4, seed) ** 1.7 * (0.35 + 0.9 * wobble(u * 8, 8, t * 2.4, seed + 5)) + crest(u, n * 2, t * 5, seed + 2) ** 3 * 0.2));
-  around(g, w, h, fire(26, 0.52, 1)); fill(g, deep);
-  around(g, w, h, fire(26, 0.38, 1)); fill(g, main);
-  around(g, w, h, fire(26, 0.17, 1)); fill(g, light);
+  around(g, w, h, fire(26, 0.1, 1)); fill(g, deep);
+  around(g, w, h, fire(26, 0.065, 1)); fill(g, main);
+  around(g, w, h, fire(26, 0.02, 1)); fill(g, light);
   clearCard(g, w, h);
   // Tongues creeping in over the card's edge, and embers flung off.
-  for (let k = 0; k < 14; k++) {
-    const a = ((k + noise(k, 7) * 0.7) / 14) * TAU, s = w * (0.14 + noise(k, 8) * 0.12) * e * (0.7 + 0.5 * wobble(k + 0.5, 14, t * 5, 4));
+  for (let k = 0; k < 9; k++) {
+    const a = ((k + noise(k, 7) * 0.7) / 9) * TAU, s = w * (0.06 + noise(k, 8) * 0.05) * e * (0.7 + 0.5 * wobble(k + 0.5, 9, t * 5, 4));
     g.save();
     g.translate(Math.cos(a) * w * 0.47, Math.sin(a) * h * 0.47); g.rotate(a + Math.sin(t * 10 + k) * 0.35);
     lick(g, s, 0.2); fill(g, main); g.scale(0.55, 0.55); lick(g, s, 0.2); fill(g, light);
     g.restore();
   }
-  for (let k = 0; k < 18; k++) {
-    const q = (t * (0.9 + noise(k, 9) * 0.8) + noise(k, 10)) % 1, a = ((k + noise(k, 11)) / 18) * TAU;
-    dot(g, Math.cos(a) * w * (0.5 + q * 0.5), Math.sin(a) * (h * 0.5 + w * q * 0.5), w * 0.028 * (1 - q) * e, k % 2 ? light : main);
+  for (let k = 0; k < 9; k++) {
+    const q = (t * (0.9 + noise(k, 9) * 0.8) + noise(k, 10)) % 1, a = ((k + noise(k, 11)) / 9) * TAU;
+    dot(g, Math.cos(a) * w * (0.5 + q * 0.18), Math.sin(a) * (h * 0.5 + w * q * 0.18), w * 0.02 * (1 - q) * e, k % 2 ? light : main);
   }
 };
 
@@ -122,17 +122,17 @@ const sleep: Draw = (g, w, h, t, e) => {
     const k = Math.floor(u * n), f = 2 * (u * n - k) - 1;
     return w * e * breath * (base + size * (0.6 + 0.4 * noise(k, seed)) * Math.sqrt(1 - f * f));
   };
-  around(g, w, h, cloud(13, 0.09, 0.17, 2)); fill(g, deep);
-  around(g, w, h, cloud(13, 0.04, 0.16, 2)); fill(g, main);
-  around(g, w, h, cloud(16, 0, 0.08, 6)); fill(g, light);
+  around(g, w, h, cloud(13, 0.035, 0.095, 2)); fill(g, deep);
+  around(g, w, h, cloud(13, 0.01, 0.08, 2)); fill(g, main);
+  around(g, w, h, cloud(16, 0, 0.03, 6)); fill(g, light);
   clearCard(g, w, h);
   // Zs drift off the card, growing as they come nearer.
   for (let k = 0; k < 6; k++) {
     const q = (t - k * 0.24) / 1.05;
     if (q <= 0 || q >= 1) continue;
-    const side = k % 2 ? -1 : 1, s = w * (0.14 + q * 0.3) * Math.min(1, (1 - q) * 5);
+    const side = k % 2 ? -1 : 1, s = w * (0.08 + q * 0.15) * Math.min(1, (1 - q) * 5);
     g.save();
-    g.translate(side * w * (0.06 + q * 0.5) + Math.sin(q * 7 + k) * w * 0.05, h * (0.18 - q * 0.62)); g.rotate(side * 0.28 + Math.sin(t * 5 + k) * 0.12);
+    g.translate(side * w * (0.05 + q * 0.34) + Math.sin(q * 7 + k) * w * 0.05, h * (0.14 - q * 0.5)); g.rotate(side * 0.28 + Math.sin(t * 5 + k) * 0.12);
     zed(g, s); g.lineJoin = "round"; g.strokeStyle = deep; g.lineWidth = s * 0.26; g.stroke(); fill(g, k % 3 === 1 ? light : "#fff");
     g.restore();
   }
@@ -147,24 +147,24 @@ const confuse: Draw = (g, w, h, t, e) => {
   const [deep, main, light] = INK.Confused;
   // A wavering ring that never sits still.
   const ring = (base: number, size: number, k: number) => (u: number) => w * e * (base + size * (0.5 + 0.5 * Math.sin(u * TAU * 7 + t * 9 * k)));
-  around(g, w, h, ring(0.06, 0.17, 1)); fill(g, deep);
-  around(g, w, h, ring(0.02, 0.13, -1)); fill(g, main);
+  around(g, w, h, ring(0.03, 0.085, 1)); fill(g, deep);
+  around(g, w, h, ring(0.01, 0.06, -1)); fill(g, main);
   clearCard(g, w, h);
   // Two arms of a solid spiral turning over the card, thick outside and thin in the middle.
   g.lineCap = "round";
-  for (const [ink, wide] of [[deep, 0.075], [light, 0.036]] as const) for (const arm of [0, Math.PI]) {
+  for (const [ink, wide] of [[deep, 0.045], [light, 0.022]] as const) for (const arm of [0, Math.PI]) {
     g.strokeStyle = ink;
     for (let i = 0; i < 44; i++) {
-      const p = (k: number) => { const q = k / 44, a = arm + q * TAU * 1.35 - t * 7, d = w * 0.44 * q * e; return [Math.cos(a) * d, Math.sin(a) * d] as const; };
+      const p = (k: number) => { const q = k / 44, a = arm + q * TAU * 1.35 - t * 7, d = w * 0.27 * q * e; return [Math.cos(a) * d, Math.sin(a) * d] as const; };
       g.lineWidth = w * wide * (0.3 + (i / 44) * 0.9);
       g.beginPath(); g.moveTo(...p(i)); g.lineTo(...p(i + 1)); g.stroke();
     }
   }
   // Stars circling it.
   for (let k = 0; k < 6; k++) {
-    const a = (k / 6) * TAU + t * 3.6, s = w * 0.105 * e * (0.8 + 0.35 * Math.sin(t * 11 + k * 2));
+    const a = (k / 6) * TAU + t * 3.6, s = w * 0.055 * e * (0.8 + 0.35 * Math.sin(t * 11 + k * 2));
     g.save();
-    g.translate(Math.cos(a) * w * 0.68, Math.sin(a) * h * 0.6); g.rotate(t * 4 + k);
+    g.translate(Math.cos(a) * w * 0.55, Math.sin(a) * h * 0.53); g.rotate(t * 4 + k);
     star(g, s * 1.4); fill(g, deep); star(g, s); fill(g, k % 2 ? "#FDE047" : "#fff");
     g.restore();
   }
@@ -178,38 +178,41 @@ const paralyze: Draw = (g, w, h, t, e) => {
     const k = Math.floor(u * n), f = u * n - k;
     return w * e * (0.015 + size * (0.25 + noise(k + seed, pose)) * (1 - Math.abs(2 * f - 1)) ** 1.5);
   };
-  around(g, w, h, spikes(30, 0.26, 1)); fill(g, deep);
-  around(g, w, h, spikes(30, 0.2, 1)); fill(g, main);
+  around(g, w, h, spikes(30, 0.11, 1)); fill(g, deep);
+  around(g, w, h, spikes(30, 0.075, 1)); fill(g, main);
   clearCard(g, w, h);
   // Bolts leaping across the card from edge to edge.
   g.lineJoin = "miter"; g.lineCap = "round";
-  const bolts = Array.from({ length: 3 }, (_, k) => {
+  const bolts = Array.from({ length: 2 }, (_, k) => {
     const a = noise(k, pose) * TAU, b = a + Math.PI * (0.7 + 0.6 * noise(k + 4, pose));
-    const [x0, y0, x1, y1] = [Math.cos(a) * w * 0.6, Math.sin(a) * h * 0.56, Math.cos(b) * w * 0.6, Math.sin(b) * h * 0.56];
+    const [x0, y0, x1, y1] = [Math.cos(a) * w * 0.5, Math.sin(a) * h * 0.5, Math.cos(b) * w * 0.5, Math.sin(b) * h * 0.5];
     const len = Math.hypot(x1 - x0, y1 - y0) || 1;
     return Array.from({ length: 8 }, (_, i) => {
       const q = i / 7, j = i && i < 7 ? (noise(k * 9 + i, pose + 3) - 0.5) * w * 0.34 : 0;
       return [x0 + (x1 - x0) * q - ((y1 - y0) / len) * j, y0 + (y1 - y0) * q + ((x1 - x0) / len) * j] as const;
     });
   });
-  for (const [ink, wide] of [[deep, 0.085], [main, 0.055], ["#fff", 0.02]] as const) for (const b of bolts) {
+  for (const [ink, wide] of [[deep, 0.045], [main, 0.029], ["#fff", 0.011]] as const) for (const b of bolts) {
     g.beginPath(); b.forEach(([x, y]) => g.lineTo(x, y));
     g.strokeStyle = ink; g.lineWidth = w * wide * e; g.stroke();
   }
   // Sparks.
-  for (let k = 0; k < 12; k++) {
-    const a = ((k + noise(k, pose)) / 12) * TAU, d = 0.62 + noise(k + 20, pose) * 0.3;
-    g.save(); g.translate(Math.cos(a) * w * d, Math.sin(a) * h * d * 0.86); g.rotate(a);
-    g.fillStyle = k % 2 ? light : main; g.fillRect(-w * 0.05 * e, -w * 0.011, w * 0.1 * e, w * 0.022);
+  for (let k = 0; k < 8; k++) {
+    const a = ((k + noise(k, pose)) / 8) * TAU, d = 0.55 + noise(k + 20, pose) * 0.12;
+    g.save(); g.translate(Math.cos(a) * w * d, Math.sin(a) * h * d * 0.95); g.rotate(a);
+    g.fillStyle = k % 2 ? light : main; g.fillRect(-w * 0.03 * e, -w * 0.008, w * 0.06 * e, w * 0.016);
     g.restore();
   }
 };
+
+/** How strong the cure's burst and the light on the board are. All five frame the card and no more: they come up at every checkup. */
+const REACH = 0.5;
 
 const DRAW: Record<SpecialCondition, Draw> = { Poisoned: poison, Burned: burn, Asleep: sleep, Confused: confuse, Paralyzed: paralyze };
 
 /** Recovered: the condition breaks off the card in pieces of its own colour and a clean white ring runs out. `p`: 0…1. */
 function drawCure(g: G, w: number, h: number, c: SpecialCondition, p: number) {
-  const [deep, main, light] = INK[c], out = 1 - (1 - p) ** 2.4, thin = 1 - p;
+  const [deep, main, light] = INK[c], out = (1 - (1 - p) ** 2.4) * REACH, thin = (1 - p) * REACH;
   around(g, w, h, () => w * 0.52 * out); fill(g, "#fff");
   g.globalCompositeOperation = "destination-out";
   around(g, w, h, () => w * (0.52 * out - 0.11 * thin)); g.fill();
@@ -263,7 +266,7 @@ export function conditionFx(c: SpecialCondition, slot: HTMLElement, at: Spot, de
   }, waited)];
   if (cure !== undefined && !waited) stops.push(cureFx(c, slot, at, cure));
   // The light it throws on the board: on <body>, since a blend only reaches its own stacking context.
-  const glow = document.createElement("div"), size = at.h * 2.6;
+  const glow = document.createElement("div"), size = at.h * (1 + 1.6 * REACH);
   glow.setAttribute("aria-hidden", "true");
   glow.dataset.condition = "";
   Object.assign(glow.style, {
@@ -271,8 +274,8 @@ export function conditionFx(c: SpecialCondition, slot: HTMLElement, at: Spot, de
     borderRadius: "50%", mixBlendMode: "screen", opacity: "0", background: softLight(INK[c][3]),
   });
   const lit = glow.animate([
-    { opacity: 0, transform: "scale(.5)", easing: "ease-out" }, { opacity: 0.6, transform: "scale(1)", offset: 0.22 },
-    { opacity: 0.4, transform: "scale(.94)", offset: 0.6 }, { opacity: 0, transform: "scale(1.05)" },
+    { opacity: 0, transform: "scale(.5)", easing: "ease-out" }, { opacity: 0.6 * REACH, transform: "scale(1)", offset: 0.22 },
+    { opacity: 0.4 * REACH, transform: "scale(.94)", offset: 0.6 }, { opacity: 0, transform: "scale(1.05)" },
   ], { duration: live + 200, delay, fill: "both" });
   lit.onfinish = () => glow.remove();
   stops.push(() => { lit.cancel(); glow.remove(); });

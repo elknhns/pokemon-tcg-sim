@@ -10,7 +10,7 @@ import type { CoinConfig } from "@/data/decklists";
 import type { SpecialCondition } from "@/engine";
 import { sfx } from "@/client/audio/sfx";
 import type { SfxName } from "@/client/audio/sfx";
-import { CoinBack, CoinFace } from "../lobby/CoinFace";
+import { COIN_TILT, CoinBody, coinView } from "../lobby/CoinFace";
 import { BEAT_HIT, COIN_AT, COIN_FLIP, cureAt, type CheckBatch, type CheckBeat } from "./checkup";
 import { conditionFx, cureFx } from "./condition-fx";
 import { FLICK_HINT, FlickCoin } from "./FlickCoin";
@@ -115,12 +115,11 @@ function Beat({ x, s, coin, art, reduce, thrower }: { x: CheckBeat; s: Spot; coi
       )}
       {!thrower && (coin === "air" || coin === "down") && (
         // Seen from above: it comes up towards you, turning, and drops back onto the card.
-        <motion.div className="absolute" style={{ left: left - size / 2, top: top - size / 2, width: size, height: size, transformStyle: "preserve-3d", transformPerspective: 700 }}
-          initial={reduce ? false : { opacity: 0, scale: 0.4, rotateX: 0 }}
-          animate={{ opacity: 1, scale: [0.4, 1.5, 1], rotateX: 1080 + (x.heads ? 0 : 180) }}
+        <motion.div className="absolute" style={{ left: left - size / 2, top: top - size / 2, width: size, height: size, transformStyle: "preserve-3d", transformPerspective: coinView(size) }}
+          initial={reduce ? false : { opacity: 0, scale: 0.4, rotateX: COIN_TILT }}
+          animate={{ opacity: 1, scale: [0.4, 1.5, 1], rotateX: 1080 + (x.heads ? 0 : 180) + COIN_TILT }}
           transition={{ duration: reduce ? 0 : COIN_FLIP / 1000, ease: "easeOut", opacity: { duration: 0.08 }, scale: { duration: reduce ? 0 : COIN_FLIP / 1000, times: [0, 0.5, 1] } }}>
-          <CoinFace coin={art} size={size} style={{ position: "absolute", backfaceVisibility: "hidden" }} />
-          <CoinBack size={size} style={{ position: "absolute", backfaceVisibility: "hidden", transform: "rotateX(180deg)" }} />
+          <CoinBody coin={art} size={size} />
         </motion.div>
       )}
     </>
