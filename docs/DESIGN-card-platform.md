@@ -589,7 +589,9 @@ Dihitung dari tabel `matches` yang sudah ada, tanpa migrasi. `AccountStore.resul
 ### 13.28 Bloom serangan dan aura Mega (2026-12-26) ✅
 
 - Bloom (`Bloom` di `AttackFx.tsx`): cahaya lebar sewarna tipe (`light` di `STYLE`) di bawah efek, inti putih singkat di atasnya. Kuatnya ikut damage (`hitStrength`); serangan yang tertahan hampir tidak menyala. Kegelapan tanpa inti putih, hanya tepinya yang menyala.
-- Aura (`mega-aura.ts`): dua warna per Mega, dari gambar kartunya. `megaPulse` besar saat Mega masuk ke papan (`flights.ts`), kecil saat hantaman panggilan serangan (`AttackCall`). Mega baru tanpa warna memakai warna tipenya dan emas; `mega-aura.test.ts` gagal sampai warnanya diisi.
-- Cahayanya `mix-blend-mode: screen`, yang hanya bercampur dalam stacking context yang sama. Karena itu tiap cahaya jadi elemen kecil sendiri di samping lapisan efek, bukan di dalamnya. Gelombang kedua sengaja lebih pendek: dua warna yang bertumpuk menjadi putih.
+- Aura (`mega-aura.ts`): dua warna per Mega, dari pita berkilau di gambar kartunya, bukan warna Pokémon-nya. `megaPulse` besar saat Mega masuk ke papan (`flights.ts`), kecil saat hantaman panggilan serangan (`AttackCall`). Mega baru tanpa warna memakai warna tipenya dan emas; `mega-aura.test.ts` gagal sampai warnanya diisi.
+- Bentuknya lautan api padat di satu kanvas (`drawSea`): lidah api dari noise, tidak pernah menutupi kartunya, dan terbakar habis dari tengah alih-alih memudar. Kedua warna tidak dicampur: campurannya jadi warna ketiga yang keruh.
+- Apinya 12 pose per detik (`FIRE_FPS`), gaya "on twos" Spider-Verse; kartu, cahaya, dan papan tetap mulus.
+- Cahayanya `mix-blend-mode: screen`, yang hanya bercampur dalam stacking context yang sama. Karena itu tiap cahaya jadi elemen kecil sendiri di samping lapisan efek, bukan di dalamnya.
 - Bukan WebGL: efeknya DOM/SVG, jadi bloom sungguhan berarti menulis ulang kesepuluh tipe.
 - Coba semuanya di `/dev/efek` (hanya lokal).

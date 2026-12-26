@@ -2,32 +2,38 @@
 /** Attack effects and Mega auras on demand, on a bare board: to compare colours and strengths side by side. Dev only (app/dev/efek). */
 import { useRef, useState } from "react";
 import packJson from "@/data/generated/cardpack.json";
-import type { EnergyType } from "@/data/card-data";
+import type { EnergyType, PokemonData } from "@/data/card-data";
 import { registerCards } from "@/engine/catalog";
 import type { CardPack } from "@/engine/platform/cardpack";
 import { AttackCall, type CallBatch } from "@/client/ui/game/AttackCall";
 import { AttackFx, type AttackBatch } from "@/client/ui/game/AttackFx";
 import { CardFace } from "@/client/ui/game/CardFace";
-import { auraOf, megaPulse } from "@/client/ui/game/mega-aura";
+import { auraOf, FIRE_FPS, megaPulse } from "@/client/ui/game/mega-aura";
 import { registerArt, TYPE_ID } from "@/client/ui/game/model";
 
 const cards = (packJson as unknown as CardPack).cards;
 registerCards(cards.filter((c) => !c.builtin).map((c) => c.data));
 registerArt(Object.fromEntries(cards.flatMap((c) => (c.art && !c.builtin ? [[c.data.key, c.art]] : []))));
-const MEGAS = cards.map((c) => c.data).filter((c) => c.category === "Pokemon" && c.mega).sort((a, b) => a.nameId.localeCompare(b.nameId));
+const MEGAS = cards.map((c) => c.data).filter((c): c is PokemonData => c.category === "Pokemon" && !!c.mega).sort((a, b) => a.nameId.localeCompare(b.nameId));
 const TYPES = Object.keys(TYPE_ID) as EnergyType[];
 const DAMAGE = [0, 30, 120, 250];
+const FPS = [8, 12, 15, 60];
 
 export function Effects() {
   const [mega, setMega] = useState("mega-gardevoir-ex");
   const [damage, setDamage] = useState(120);
+  const [fps, setFps] = useState(FIRE_FPS);
   const [hit, setHit] = useState<AttackBatch | null>(null);
   const [call, setCall] = useState<CallBatch | null>(null);
   const n = useRef(0);
-  const attack = (type: EnergyType) => setHit({ at: ++n.current, from: "a", type, targets: ["b"], blocked: damage ? [] : ["b"], delay: 0, counters: [], amount: damage, weak: false });
+  // The attacker is a Mega of that type.
+  const attack = (type: EnergyType) => {
+    setMega(MEGAS.find((c) => c.types[0] === type)!.key);
+    setHit({ at: ++n.current, from: "a", type, targets: ["b"], blocked: damage ? [] : ["b"], delay: 0, counters: [], amount: damage, weak: false });
+  };
   const pulse = (key: string, size: "small" | "big") => {
     const r = document.querySelector('[data-mon="a"]')!.getBoundingClientRect();
-    megaPulse(key, { x: r.left, y: r.top, w: r.width, h: r.height }, size);
+    megaPulse(key, { x: r.left, y: r.top, w: r.width, h: r.height }, size, 0, fps);
   };
   const btn = "rounded bg-white/10 px-2 py-1 hover:bg-white/20";
   return (
@@ -45,6 +51,7 @@ export function Effects() {
       <div className="mt-16 flex flex-wrap justify-center gap-1">
         {TYPES.map((t) => <button key={t} className={btn} onClick={() => attack(t)}>{TYPE_ID[t]}</button>)}
         {DAMAGE.map((d) => <button key={d} className={`${btn} ${d === damage ? "outline" : ""}`} onClick={() => setDamage(d)}>{d}</button>)}
+        {FPS.map((f) => <button key={f} className={`${btn} ${f === fps ? "outline" : ""}`} onClick={() => setFps(f)}>{f} fps</button>)}
         <button className={btn} onClick={() => pulse(mega, "big")}>Aura evolusi</button>
         <button className={btn} onClick={() => setCall({ at: ++n.current, player: 0, pokemon: "a", name: "Tackle", key: mega })}>Panggilan serangan</button>
       </div>

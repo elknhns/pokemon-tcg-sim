@@ -11,7 +11,7 @@ const megas = all.filter((c) => c.category === "Pokemon" && c.mega);
 const rgb = (c: string) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
 
 describe("Mega auras", () => {
-  it("every Mega in the game has two colours of its own", () => {
+  it("every Mega in the game has two colours", () => {
     expect(megas.length).toBeGreaterThan(40);
     const named = new Set(megas.map((c) => c.nameEn.replace(/^Mega /, "").replace(/ ex$/, "")));
     expect([...named].filter((n) => !MEGA_AURA[n])).toEqual([]);
@@ -19,13 +19,11 @@ describe("Mega auras", () => {
     expect(Object.keys(MEGA_AURA).filter((n) => !named.has(n))).toEqual([]);
   });
 
-  it("no two Megas share a pair, and a pair's colours are bright and easy to tell apart", () => {
-    const pairs = Object.values(MEGA_AURA);
-    expect(new Set(pairs.map((p) => [...p].sort().join())).size).toBe(pairs.length);
+  it("a pair's colours are bright and easy to tell apart", () => {
     for (const [name, [a, b]] of Object.entries(MEGA_AURA)) {
       for (const c of [a, b]) {
         expect(c, name).toMatch(/^#[0-9A-F]{6}$/);
-        // Added to a dark board, a dark colour doesn't show.
+        // The glow is added to a dark board: a dark colour wouldn't show.
         expect(Math.max(...rgb(c)), name).toBeGreaterThan(200);
       }
       expect(Math.hypot(...rgb(a).map((v, i) => v - rgb(b)[i])), name).toBeGreaterThan(70);
