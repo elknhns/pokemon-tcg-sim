@@ -22,7 +22,7 @@ export interface CheckBatch {
   at: number;
   beats: CheckBeat[];
   /** Damage dealt during the checkup, and when each lands. */
-  hits: { id: string; target: string; amount: number; at: number }[];
+  hits: { id: string; target: string; player: PlayerId; amount: number; at: number }[];
   /** Each Pokémon's conditions as the checkup starts (the view already has the cured ones gone). */
   before: Record<string, SpecialCondition[]>;
   ms: number;
@@ -110,23 +110,49 @@ export function checkupBatch(log: LogEntry[], version: number): CheckBatch | nul
     let at = 0;
     const timed = mine.map((b) => { const ms = beatMs(b.heads, b.cured), x = { ...b, at, ms }; at += ms; return x; });
     beats.push(...timed);
-    for (const [i, k] of dealt) hits.push({ id: `${version}-check-${i}`, target: id, amount: (after[i] as { amount: number }).amount, at: timed[k].at + BEAT_HIT });
+    for (const [i, k] of dealt) hits.push({ id: `${version}-check-${i}`, target: id, player: p, amount: (after[i] as { amount: number }).amount, at: timed[k].at + BEAT_HIT });
   }
   after.forEach((e, i) => { if (e.t === "damage" && !claimed.has(i)) other.push(i); });
   const done = Math.max(0, ...beats.map((b) => b.at + b.ms));
-  for (const i of other) { const e = after[i] as { target: string; amount: number }; hits.push({ id: `${version}-check-${i}`, target: e.target, amount: e.amount, at: done }); }
+  for (const i of other) { const e = after[i] as { target: string; amount: number }; hits.push({ id: `${version}-check-${i}`, target: e.target, player: v.you, amount: e.amount, at: done }); }
   return hits.length || beats.length ? { at: version, beats, hits, before, ms: done + (other.length ? OTHER_MS : 0) } : null;
 }
 
-/** `v` while the checkup plays, `t` ms in (-1: not started): a condition stays on its Pokémon until it's seen to be cured. */
-export function checkView(v: PlayerView, b: CheckBatch, t: number): PlayerView {
+/**
+ * The coin `you` throw by hand (the first one, if there are two): that player's side of the checkup stops at
+ * `from` until it's thrown, and goes on from there. The other side keeps its own pace.
+ */
+export function heldCoin(b: CheckBatch, you: PlayerId): { beat: number; from: number } | null {
+  const beat = b.beats.findIndex((x) => x.player === you && x.heads !== undefined);
+  return beat < 0 ? null : { beat, from: b.beats[beat].at + COIN_AT };
+}
+
+/** The turn's draw not made yet (it comes in the same update as the checkup): a held checkup shows this meanwhile. */
+export function beforeDraw(v: PlayerView, events: GameEvent[]): PlayerView {
+  const i = events.findIndex((e) => e.t === "turnStart");
+  const drawn = events.slice(i < 0 ? events.length : i).flatMap((e) => (e.t === "draw" ? [e] : []));
+  // Half a version back, so putting it right counts as an update (its cards fly: useCardFlights).
+  return {
+    ...v, version: v.version - 0.5,
+    players: v.players.map((p, k) => {
+      const cards = drawn.filter((e) => e.player === k).flatMap((e) => e.cards);
+      return cards.length ? { ...p, hand: p.hand && p.hand.filter((u) => !cards.includes(u)), handCount: p.handCount - cards.length, deckCount: p.deckCount + cards.length } : p;
+    }) as PlayerView["players"],
+  };
+}
+
+/** How far each player's side of the checkup is (ms; -1: not started). */
+export type CheckTime = [number, number];
+
+/** `v` while the checkup plays: a condition stays on its Pokémon until it's seen to be cured. */
+export function checkView(v: PlayerView, b: CheckBatch, t: CheckTime): PlayerView {
   const fix = (m: InPlay): InPlay => {
     const start = b.before[m.id];
     if (!start) return m;
-    return { ...m, conditions: start.filter((c) => !b.beats.some((x) => x.mon === m.id && x.cond === c && x.cured && t >= cureAt(x))) };
+    return { ...m, conditions: start.filter((c) => !b.beats.some((x) => x.mon === m.id && x.cond === c && x.cured && t[x.player] >= cureAt(x))) };
   };
   return { ...v, players: v.players.map((p) => ({ ...p, active: p.active && fix(p.active), bench: p.bench.map(fix) })) as PlayerView["players"] };
 }
 
-/** When something on the board changes during the checkup: a hit lands, its number goes, a condition is cured. */
-export const checkMarks = (b: CheckBatch) => [...new Set([...b.hits.flatMap((h) => [h.at, h.at + HIT_SHOW]), ...b.beats.filter((x) => x.cured).map(cureAt)])].sort((x, y) => x - y);
+/** When something on `p`'s side changes during the checkup: a hit lands, its number goes, a condition is cured. */
+export const checkMarks = (b: CheckBatch, p: PlayerId) => [...new Set([...b.hits.filter((h) => h.player === p).flatMap((h) => [h.at, h.at + HIT_SHOW]), ...b.beats.filter((x) => x.cured && x.player === p).map(cureAt)])].sort((x, y) => x - y);

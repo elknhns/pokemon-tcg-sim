@@ -602,6 +602,7 @@ Dihitung dari tabel `matches` yang sudah ada, tanpa migrasi. `AccountStore.resul
 - Kondisi awal = keadaan sebelum update ditambah event sampai `turnEnd`, karena serangan bisa meracuni dan langsung dicek dalam update yang sama.
 - Kedua Pokémon Arena dicek bersamaan. Bingung dan Lumpuh yang belum pulih tetap tampil walau tidak berbuat apa-apa.
 - Gambarnya (`condition-fx.ts`) kanvas 12 pose per detik di dalam slot Pokémon: di atas kartu, di bawah HP, lencana, dan angka damage.
+- Kelimanya sengaja kecil dan seukuran: hanya membingkai kartu, sekitar sepersepuluh lebarnya. Efek ini muncul di setiap checkup, dan versi besarnya terasa berlebihan.
 - `GameScreen`: panggilan serangan → koin → hantaman → KO akibat serangan → checkup → KO akibat checkup → banner giliran. HP turun dan lencana hilang tepat saat ketukannya (`checkView`, `checkMarks`). `koBatches` memisahkan kedua KO.
 - Koin checkup jatuh di atas kartunya (`ConditionFx`), bukan lagi di lapisan koin tengah layar; dulu koin itu tercampur dengan koin serangan, dan kalau kedua pemain melempar hanya satu yang tampil.
 - Papan uji: skenario `checkup` dan `checkupko`; tiap efek di `/dev/efek`.
@@ -627,3 +628,15 @@ Dihitung dari tabel `matches` yang sudah ada, tanpa migrasi. `AccountStore.resul
 - Yang sudah dicoba dan ditolak: akor mayor dengan lonceng (terlalu "homey"), detak jantung dengan nada sumbang (terasa mengancam).
 - `exSlam` dijadwalkan bersama penerbangan kartunya (`flights.ts`), jadi tetap berbunyi walau adegannya dilewati. Tanpa animasi, `EvoFx` yang memutarnya.
 - `swell` di `sfx.ts`: volume naik rata. Tanpa itu, kenaikan eksponensial baru terdengar di ujungnya.
+
+### 13.33 Koin dilempar sendiri (2026-12-26) ✅
+
+- Koin milikmu menunggu dilempar: geser ke atas, pelan atau keras (`FlickCoin`, `flick.ts`). Ketuk, Enter, atau Spasi juga bisa. Didiamkan 6 detik, koinnya terlempar sendiri.
+- Kekuatannya hanya mengubah tampilan (tinggi, lama, putaran). Hasilnya sudah ditentukan server sebelum koin dilempar.
+- Kalau lemparannya banyak, hanya yang pertama dilempar sendiri; sisanya otomatis. Di Pokémon Checkup juga: koin pertama di sisimu saja.
+- Koin lawan, penonton, dan putar ulang tetap otomatis. Lawan tidak menunggu lemparanmu: layarnya memutar koin itu begitu hasilnya datang.
+- Selama koin menunggu, papan memakai tampilan sebelum update (`tossPrev`), jadi HP, kondisi, dan kartu tidak membocorkan hasilnya. Log juga menahan baris update itu sampai koin dan checkup selesai.
+- Di checkup, sisi pelempar berhenti di koinnya (`heldCoin`, `makeGate`, `laterHeld`) dan sisi lawan jalan terus. Tarikan giliran berikutnya ditahan `beforeDraw`.
+- Tiap hasil diam 0,7 detik (`REST`) sebelum koin berikutnya naik. Dulu koin berikutnya naik sebelum yang pertama mendarat; pada "lempar sampai belakang" itu sudah membocorkan hasilnya.
+- Koin yang berputar itu benda padat (`CoinBody`): dua sisi dengan tepi di antaranya, dan rebah 12° saat diam. Tanpa tepi, putarannya terlihat seperti gambar yang digepengkan.
+- Papan uji: `kangaskhan`, `checkup`, `status`.

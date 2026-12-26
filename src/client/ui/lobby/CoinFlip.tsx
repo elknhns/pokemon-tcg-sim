@@ -12,7 +12,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { useEffect, useState } from "react";
 import type { PlayerId } from "@/engine";
 import type { RoomClient, RoomSnapshot } from "@/client/net/room-client";
-import { CoinBack, CoinFace } from "./CoinFace";
+import { COIN_TILT, CoinBody, coinView } from "./CoinFace";
 import { seatCoin } from "./coins";
 import { Shell } from "./parts";
 import { preloadRaw, useReady } from "../preload";
@@ -50,14 +50,13 @@ export function CoinFlip({ snap, client, code }: { snap: RoomSnapshot; client: R
     <Shell>
       <div className="flex-1" />
       <p className="m-0 text-center text-[13px] text-[#7E88A3]">Room <b className="tracking-[.1em] text-[#A7B0C6]">{code}</b></p>
-      <div className="flex justify-center py-2" style={{ perspective: 800 }}>
-        <motion.div className="relative" style={{ width: SIZE, height: SIZE, transformStyle: "preserve-3d" }}
+      <div className="flex justify-center py-2">
+        <motion.div className="relative" style={{ width: SIZE, height: SIZE, rotateX: COIN_TILT, transformStyle: "preserve-3d", transformPerspective: coinView(SIZE) }}
           initial={reduce ? false : { rotateY: 0, y: 0 }}
           animate={thrown ? { rotateY: 360 * 5 + (heads ? 0 : 180), y: [0, -70, 0] } : { rotateY: 0, y: 0 }}
           transition={{ rotateY: { duration: 1.9, ease: [0.15, 0.6, 0.25, 1] }, y: { duration: 1.9, times: [0, 0.4, 1], ease: "easeInOut" } }}
           onAnimationComplete={() => { if (!thrown) return; if (!landed) sfx(heads ? "coinHeads" : "coinTails"); setLanded(true); }}>
-          <CoinFace coin={coin} size={SIZE} label="Sisi depan koin" style={{ position: "absolute", backfaceVisibility: "hidden" }} />
-          <CoinBack size={SIZE} style={{ position: "absolute", backfaceVisibility: "hidden", transform: "rotateY(180deg)" }} />
+          <CoinBody coin={coin} size={SIZE} label="Sisi depan koin" axis="Y" />
         </motion.div>
       </div>
 

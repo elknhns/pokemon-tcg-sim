@@ -3,7 +3,7 @@ import type { LogEntry } from "@/client/net/room-client";
 import { buildScenario } from "@/client/dev/scenarios";
 import { applyAction, eventsFor, viewFor, type Action, type GameState, type PlayerId, type SpecialCondition } from "@/engine";
 import { attackBatch } from "./AttackFx";
-import { checkMarks, checkView, checkupBatch, cureAt } from "./checkup";
+import { beforeDraw, checkMarks, checkView, checkupBatch, COIN_AT, cureAt, heldCoin } from "./checkup";
 import { ghostViews, koBatches } from "./knockout";
 
 /** One action's update as player `you` sees it. */
@@ -57,9 +57,9 @@ describe("checkupBatch", () => {
     const { v, log } = endTurn(board(["Paralyzed"], []));
     const b = checkupBatch(log, v.version)!, at = cureAt(b.beats[0]);
     expect(v.players[0].active!.conditions).toEqual([]);
-    expect(checkView(v, b, -1).players[0].active!.conditions).toEqual(["Paralyzed"]);
-    expect(checkView(v, b, at).players[0].active!.conditions).toEqual([]);
-    expect(checkMarks(b)).toEqual([at]);
+    expect(checkView(v, b, [-1, -1]).players[0].active!.conditions).toEqual(["Paralyzed"]);
+    expect(checkView(v, b, [at, -1]).players[0].active!.conditions).toEqual([]);
+    expect(checkMarks(b, 0)).toEqual([at]);
   });
 
   it("is nothing when no one has a condition, or no turn ended", () => {
@@ -102,5 +102,27 @@ describe("Knock Outs around a checkup", () => {
     const { v, log } = step(s, 0, { type: "attack", index: 0 });
     expect(log.some((x) => x.e.t === "coin" && x.e.reason === "burn")).toBe(true);
     expect(attackBatch(log, v.version)!.delay).toBe(plain.delay);
+  });
+});
+
+describe("a coin thrown by hand at checkup", () => {
+  it("is only this player's, and only their first", () => {
+    const { v, log } = endTurn(board(["Burned", "Asleep"], ["Asleep"]));
+    const b = checkupBatch(log, v.version)!;
+    expect(b.beats.filter((x) => x.player === 0 && x.heads !== undefined)).toHaveLength(2);
+    const mine = heldCoin(b, 0)!, theirs = heldCoin(b, 1)!;
+    expect(b.beats[mine.beat]).toMatchObject({ player: 0, cond: "Burned" });
+    expect(mine.from).toBe(b.beats[mine.beat].at + COIN_AT);
+    expect(b.beats[theirs.beat]).toMatchObject({ player: 1, cond: "Asleep" });
+    expect(heldCoin(checkupBatch(endTurn(board(["Poisoned"], [])).log, v.version)!, 0)).toBeNull();
+  });
+
+  it("holds the next turn's draw back, and comes after burn's damage", () => {
+    const { v, log } = endTurn(board(["Burned"], []));
+    const b = checkupBatch(log, v.version)!, held = beforeDraw(v, log.map((x) => x.e));
+    expect(held.players[1].handCount).toBe(v.players[1].handCount - 1);
+    expect(held.players[1].deckCount).toBe(v.players[1].deckCount + 1);
+    expect(held.players[0]).toEqual(v.players[0]);
+    expect(b.hits[0].at).toBeLessThan(heldCoin(b, 0)!.from);
   });
 });
