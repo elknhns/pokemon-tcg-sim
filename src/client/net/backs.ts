@@ -52,3 +52,6 @@ export async function uploadBack(picture: Blob): Promise<{ id: string } | { erro
 
 /** Delete one of your pictures for good. An error to show, or null. */
 export const deleteBack = async (id: string) => (await ask(`/api/backs/${id}`, { method: "DELETE" })).error ?? null;
+
+/** Report someone's picture, signed in or not. False when it didn't get through. */
+export const reportBack = async (id: string) => !(await ask(`/api/backs/${id}/report`, { method: "POST" })).error;

@@ -146,6 +146,13 @@ export class D1AccountStore implements AccountStore {
     await this.db.prepare("DELETE FROM card_backs WHERE id = ? AND user_id = ?").bind(id, userId).run();
   }
 
+  async reportBack(id: string, at: number) {
+    await this.db.prepare(
+      `INSERT INTO back_reports (back, count, first_at, last_at) SELECT id, 1, ?, ? FROM card_backs WHERE id = ?
+       ON CONFLICT (back) DO UPDATE SET count = count + 1, last_at = excluded.last_at`,
+    ).bind(at, at, id).run();
+  }
+
   async mergeDecks(userId: string, decks: DeckRecord[]) {
     if (!decks.length) return;
     const stmt = this.db.prepare(

@@ -8,4 +8,6 @@ const query = (q: Record<string, string>, back: string) => {
   return s ? `?${s}` : "";
 };
 export const listHref = (back: string) => `/deck${query({}, back)}`;
+/** Play this deck against the computer, then come back to the editor. */
+export const tryHref = (id: string, back: string) => `/latihan${query({ deck: id }, back)}`;
 export const editHref = (id: string, back: string) => `/deck/edit${query({ id }, back)}`;

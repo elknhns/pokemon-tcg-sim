@@ -25,6 +25,9 @@ const BURST = TUNE_AT + 0.6;
 /** When the title and button come in. */
 const PANEL = BURST + 0.45;
 
+/** Where leaving the game goes, when not to the home page. */
+export interface Exit { href: string; label: string }
+
 /** The deck a seat played, as shown: a custom deck keeps its own name and cover card. */
 function deckOf(s: SeatView | null | undefined) {
   if (!s?.deck) return null;
@@ -43,7 +46,7 @@ const SPARKS = Array.from({ length: 22 }, (_, i) => ({
 /** The game end whose tune has played (the result can unmount and come back while a late overlay plays). */
 let tunePlayed = "";
 
-export function Result({ v, snap, client, ending }: { v: PlayerView; snap: RoomSnapshot; client: RoomClient; /** Shown instead of the rematch button. */ ending?: ReactNode }) {
+export function Result({ v, snap, client, ending, exit = { href: "/", label: "Ke beranda" } }: { v: PlayerView; snap: RoomSnapshot; client: RoomClient; /** Shown instead of the rematch button. */ ending?: ReactNode; exit?: Exit }) {
   const reduce = useReducedMotion();
   const matched = useMatched();
   const draw = v.winner === "draw" || v.winner == null;
@@ -153,7 +156,7 @@ export function Result({ v, snap, client, ending }: { v: PlayerView; snap: RoomS
           {matched && !snap.spectator && <FindAnother />}
           {!ending && !snap.spectator && <ChallengeFriend wonWith={won ? deck?.name : undefined} />}
           {/* The installed app has no browser back button. */}
-          {!ending && <Link href="/" className="flex min-h-11 items-center text-sm font-semibold text-[#A7B0C6] hover:text-[#F5C443]">Ke beranda</Link>}
+          {!ending && <Link href={exit.href} className="flex min-h-11 items-center text-sm font-semibold text-[#A7B0C6] hover:text-[#F5C443]">{exit.label}</Link>}
         </motion.div>
       </div>
     </div>

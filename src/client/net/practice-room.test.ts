@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Bot, actorOf } from "@/bot/bot";
+import { META_DECKS, metaList } from "@/data/meta-decks";
 import * as engine from "@/engine";
 import type { RoomState } from "@/server/room";
 import { PracticeRoom } from "./practice-room";
@@ -70,6 +71,37 @@ describe("a practice game goes on when the computer fails", () => {
     p.act({ type: "endTurn" });
     await vi.advanceTimersByTimeAsync(10);
     expect(roomOf(p).game).not.toBe(before);
+    p.disconnect();
+  });
+});
+
+describe("trying your own deck", () => {
+  afterEach(() => sessionStorage.clear());
+  const flush = () => new Promise((r) => setTimeout(r, 0));
+
+  it("starts at once with it, and again after a rematch", async () => {
+    const list = { ...metaList(META_DECKS[0]), name: "Percobaan", back: "night" };
+    const p = new PracticeRoom("charizard", "easy", null, list);
+    p.connect();
+    expect(roomOf(p).phase).toBe("playing");
+    expect(p.snapshot.room!.seats[0]).toMatchObject({ custom: { name: "Percobaan" }, back: "night" });
+    const first = roomOf(p).match!.id;
+    p.act({ type: "concede" });
+    await flush();
+    expect(roomOf(p).phase).toBe("finished");
+    p.send({ t: "rematch" });
+    await flush();
+    expect(roomOf(p).phase).toBe("playing");
+    expect(roomOf(p).match!.id).not.toBe(first);
+    p.disconnect();
+  });
+
+  it("leaves the choice to you when it isn't legal", () => {
+    const p = new PracticeRoom("charizard", "easy", null, { name: "Rusak", cards: [{ key: "nope", qty: 60 }] });
+    p.connect();
+    expect(roomOf(p).phase).toBe("lobby");
+    expect(p.snapshot.room!.seats[0]!.ready).toBe(false);
+    expect(p.snapshot.error?.reason).toMatch(/^Deck belum legal/);
     p.disconnect();
   });
 });

@@ -19,7 +19,7 @@ import { CATEGORY_LABEL, deckStats, sortedEntries } from "./deck-text";
 import { cleanName, EMPTY_EDIT, sameList, step, toEdit, toList, undo, type Edit, type Edits } from "./edits";
 import { filterCount, matches, NO_FILTERS, type Filters } from "./filters";
 import { drawHand, isStarter, mulliganChance } from "./hand";
-import { listHref } from "./links";
+import { listHref, tryHref } from "./links";
 import { usePack, type Pack } from "./pack";
 import { Art, BTN, BTN_MAIN, chip, deckStatus, Detail, Dialog, FIELD, isMon, limitBadge, limitText, Toast } from "./parts";
 import { deckCount, deckDrafts, saveDeck, savedDecks, setDraft } from "./saved-decks";
@@ -111,7 +111,7 @@ function Editor({ p, id, back }: { p: Pack; id: string; back: string }) {
     return () => window.removeEventListener("keydown", key);
   }, []);
 
-  const panel = <Panel p={p} list={list} status={status} problems={problems} left={left} add={add} open={setDetail}
+  const panel = <Panel p={p} tryOut={tryHref(id, back)} list={list} status={status} problems={problems} left={left} add={add} open={setDetail}
     look={(x) => change((e) => ({ ...e, ...x }))} draw={() => setHand(drawHand(list, index))} />;
   const nf = filterCount(filters);
   const item = (label: string, act: () => void, off: boolean, extra = "") => (
@@ -246,8 +246,8 @@ type Tab = "cards" | "stats" | "look";
 const TABS: { id: Tab; label: string }[] = [{ id: "cards", label: "Kartu" }, { id: "stats", label: "Analisis" }, { id: "look", label: "Tampilan" }];
 
 /** The deck itself: what's in it, how it adds up, how it looks. */
-function Panel({ p, list, status, problems, left, add, open, look, draw }: {
-  p: Pack; list: DeckList; status: { ok: boolean; text: string }; problems: string[];
+function Panel({ p, tryOut, list, status, problems, left, add, open, look, draw }: {
+  p: Pack; tryOut: string; list: DeckList; status: { ok: boolean; text: string }; problems: string[];
   left: (c: PackCard) => number; add: (c: PackCard, n: number) => void; open: (c: PackCard) => void;
   look: (x: LookChange) => void; draw: () => void;
 }) {
@@ -262,6 +262,8 @@ function Panel({ p, list, status, problems, left, add, open, look, draw }: {
       {problems.length > 0 && (
         <ul className="m-0 flex list-none flex-col gap-1 rounded-lg bg-[#2A1E0C] p-2.5 text-[13px] text-[#F59E0B]">{problems.slice(0, 4).map((x) => <li key={x}>{x}</li>)}</ul>
       )}
+      {/* The draft is what's played, so changes can be tried before they're saved. */}
+      {status.ok && <Link href={tryOut} className={BTN}>Coba lawan komputer</Link>}
       <div className="flex gap-2" role="group" aria-label="Bagian deck">
         {TABS.map((t) => <button key={t.id} type="button" aria-pressed={tab === t.id} onClick={() => setTab(t.id)} className={chip(tab === t.id)}>{t.label}</button>)}
       </div>

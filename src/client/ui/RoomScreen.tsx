@@ -11,6 +11,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import type { RoomClient, RoomSnapshot } from "@/client/net/room-client";
 import { useGameRoom } from "@/client/net/use-game-room";
 import { GameScreen } from "./game/GameScreen";
+import type { Exit } from "./game/Result";
 import { CoinFlip } from "./lobby/CoinFlip";
 import { DeckSelect } from "./lobby/DeckSelect";
 import { Loading } from "./Loading";
@@ -29,7 +30,7 @@ export function RoomScreen({ code }: { code: string }) {
 }
 
 /** A room's screens, wherever it runs: on the server, or in this browser against the computer. */
-export function RoomScreens({ code, snap, client, onSettled }: { code: string; snap: RoomSnapshot; client: RoomClient; onSettled?: (version: number) => void }) {
+export function RoomScreens({ code, snap, client, onSettled, exit }: { code: string; snap: RoomSnapshot; client: RoomClient; onSettled?: (version: number) => void; exit?: Exit }) {
   const r = snap.room;
   useEffect(() => warmLobby(), []);
   useAwake(!!r && r.phase !== "finished", snap);
@@ -39,7 +40,7 @@ export function RoomScreens({ code, snap, client, onSettled }: { code: string; s
     const game = r && r.phase !== "lobby" ? snap.game : null;
     const tossed = game && game.view.phase !== "chooseFirst";
     if (!r) return ["loading", <Connecting key="c" code={code} />];
-    if (tossed) return ["game", <GameScreen key="g" snap={snap} client={client} code={code} onSettled={onSettled} />];
+    if (tossed) return ["game", <GameScreen key="g" snap={snap} client={client} code={code} onSettled={onSettled} exit={exit} />];
     if (snap.spectator) {
       const names = r.seats.map((s, i) => s?.name ?? `Pemain ${i + 1}`).join(" vs ");
       return ["notice", <Notice key="n" code={code} text={`Room ini sudah penuh, kamu menonton ${names}. Papan muncul begitu game dimulai.`} />];

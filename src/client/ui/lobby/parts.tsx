@@ -11,9 +11,9 @@ export const Shell = ({ children, wide }: { children: ReactNode; wide?: boolean 
   </main>
 );
 
-export const BackBar = ({ title, right }: { title: ReactNode; right?: ReactNode }) => (
+export const BackBar = ({ title, right, back = { href: "/", label: "Kembali ke beranda" } }: { title: ReactNode; right?: ReactNode; back?: { href: string; label: string } }) => (
   <header className="flex min-h-11 items-center gap-1">
-    <Link href="/" aria-label="Kembali ke beranda" className="-ml-2 flex size-11 items-center justify-center rounded-full text-[#EEF1F8] hover:bg-white/5">
+    <Link href={back.href} aria-label={back.label} className="-ml-2 flex size-11 items-center justify-center rounded-full text-[#EEF1F8] hover:bg-white/5">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden><path d="M15 5l-7 7 7 7" /></svg>
     </Link>
     <span className="font-[family-name:var(--font-dmg)] text-lg font-bold">{title}</span>
