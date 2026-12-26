@@ -54,7 +54,8 @@ export class PracticeRoom extends RoomClient {
   private shown = -1;
   private movedAt = 0;
 
-  constructor(private botDeck: BotDeck, level: BotLevel, resume: RoomState | null = null) {
+  /** `yourDeck`: played without asking, every game. */
+  constructor(private botDeck: BotDeck, level: BotLevel, resume: RoomState | null = null, private yourDeck: DeckList | null = null) {
     super(PRACTICE);
     this.limits = LEVELS[level];
     this.room = resume ?? newRoom(PRACTICE, Date.now());
@@ -142,6 +143,12 @@ export class PracticeRoom extends RoomClient {
       // An own deck that's no longer legal: any other will do.
       if (!seat.deck && !seat.random) this.handle(BOT, { t: "pickDeck", deck: "random" });
       if (!seat.ready) this.handle(BOT, { t: "ready", ready: true });
+      if (this.yourDeck && !room.seats[YOU]!.ready) {
+        this.handle(YOU, { t: "pickDeck", deck: "custom", list: this.yourDeck });
+        // Not legal after all: you pick one yourself, with the reason on screen.
+        if (room.seats[YOU]!.deck) this.handle(YOU, { t: "ready", ready: true });
+        else this.yourDeck = null;
+      }
       if ((room.phase as RoomState["phase"]) === "playing") this.next();
       return;
     }

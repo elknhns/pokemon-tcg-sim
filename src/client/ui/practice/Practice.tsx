@@ -6,7 +6,11 @@ import type { BotLevel } from "@/bot/bot";
 import type { RoomState } from "@/server/room";
 import { META_DECKS, metaList } from "@/data/meta-decks";
 import { DECK_IDS } from "@/engine";
-import { deckCount, savedDecks } from "../builder/saved-decks";
+import { DECK_SIZE, type DeckList } from "@/engine/deck";
+import { cleanName } from "../builder/edits";
+import { editHref } from "../builder/links";
+import { deckCount, deckDrafts, savedDecks } from "../builder/saved-decks";
+import type { Exit } from "../game/Result";
 import { CoinFace } from "../lobby/CoinFace";
 import { DECK_META } from "../lobby/deck-meta";
 import { metaCover, THUMB_SIZES } from "../lobby/lobby-art";
@@ -34,26 +38,38 @@ function savedLevel(): BotLevel {
 const noop = () => () => {};
 type DeckChoice = { id: string; name: string; note: string; deck: BotDeck; official?: (typeof DECK_IDS)[number]; art?: string };
 type Game = { deck: BotDeck; level: BotLevel; resume: RoomState | null };
+/** Trying a deck from the editor: as it is there now, saved or not. */
+type Trial = { list: DeckList; exit: Exit };
 
-export function Practice() {
-  // The unfinished game is in this tab's storage, which the server render can't see.
-  const inBrowser = useSyncExternalStore(noop, () => true, () => false);
-  const [game, setGame] = useState<Game | null>(null);
-  if (!inBrowser) return null;
-  return game ? <Play {...game} /> : <Setup start={setGame} />;
+function trialOf(id: string, back: string): Trial | null {
+  const d = deckDrafts.get()[id] ?? savedDecks.get().find((x) => x.id === id);
+  if (!d || deckCount(d) !== DECK_SIZE) return null;
+  return { list: { name: cleanName(d.name), cards: d.cards, cover: d.cover, coin: d.coin, back: d.back }, exit: { href: editHref(id, back), label: "Kembali ke editor" } };
 }
 
-function Play({ deck, level, resume }: Game) {
-  const [client] = useState(() => new PracticeRoom(deck, level, resume));
+export function Practice({ deckId, back = "/" }: { deckId?: string; back?: string }) {
+  // The unfinished game is in this tab's storage, which the server render can't see.
+  const inBrowser = useSyncExternalStore(noop, () => true, () => false);
+  return inBrowser ? <InBrowser deckId={deckId} back={back} /> : null;
+}
+
+function InBrowser({ deckId, back }: { deckId?: string; back: string }) {
+  const [game, setGame] = useState<Game | null>(null);
+  const [trial] = useState(() => (deckId ? trialOf(deckId, back) : null));
+  return game ? <Play {...game} trial={trial} /> : <Setup start={setGame} trial={trial} />;
+}
+
+function Play({ deck, level, resume, trial }: Game & { trial: Trial | null }) {
+  const [client] = useState(() => new PracticeRoom(deck, level, resume, trial?.list));
   useEffect(() => {
     client.connect();
     return () => client.disconnect();
   }, [client]);
   const snap = useSyncExternalStore(client.subscribe, client.getSnapshot);
-  return <RoomScreens code={PRACTICE} snap={snap} client={client} onSettled={client.settled} />;
+  return <RoomScreens code={PRACTICE} snap={snap} client={client} onSettled={client.settled} exit={trial?.exit} />;
 }
 
-function Setup({ start }: { start: (g: Game) => void }) {
+function Setup({ start, trial }: { start: (g: Game) => void; trial: Trial | null }) {
   const [unfinished] = useState(savedPractice);
   const [pick, setPick] = useState<string>("random");
   const [level, setLevel] = useState(savedLevel);
@@ -74,7 +90,7 @@ function Setup({ start }: { start: (g: Game) => void }) {
   const chosen = groups.flatMap((g) => g.choices).find((c) => c.id === pick);
   return (
     <Shell>
-      <BackBar title="Lawan komputer" />
+      <BackBar title={trial ? "Coba deck" : "Lawan komputer"} back={trial?.exit} />
       {unfinished && (
         <section className="flex items-center gap-3 rounded-2xl bg-[#151B2E] p-4 shadow-[0_0_0_1px_#F5C443]">
           <p className="flex-1 text-sm"><b className="block text-[15px]">Pertandingan belum selesai</b><span className="text-[#A7B0C6]">Giliran {unfinished.game!.turn}</span></p>
@@ -93,7 +109,7 @@ function Setup({ start }: { start: (g: Game) => void }) {
       </div>
       <div className="flex flex-col gap-1">
         <h2 className="font-[family-name:var(--font-dmg)] text-[18px] font-bold">Deck komputer</h2>
-        <p className="text-[13px] text-[#A7B0C6]">Kamu memilih deckmu setelah ini. Komputer tidak bisa melihat kartu di tanganmu.</p>
+        <p className="text-[13px] text-[#A7B0C6]">{trial ? <>Kamu main dengan <b className="text-[#EEF1F8]">{trial.list.name}</b>.</> : "Kamu memilih deckmu setelah ini."} Komputer tidak bisa melihat kartu di tanganmu.</p>
       </div>
       <div role="radiogroup" aria-label="Deck komputer" className="flex flex-col gap-2">
         {groups.map((g) => g.choices.length > 0 && (<Fragment key={g.title}>
@@ -110,7 +126,7 @@ function Setup({ start }: { start: (g: Game) => void }) {
         </Fragment>))}
       </div>
       <button type="button" onClick={() => start({ deck: chosen?.deck ?? "random", level, resume: null })}
-        className="sticky bottom-4 h-[52px] shrink-0 rounded-[14px] bg-[#F5C443] text-base font-bold text-[#1A1404] shadow-[0_8px_24px_#0B1020]">Lanjut pilih deckmu</button>
+        className="sticky bottom-4 h-[52px] shrink-0 rounded-[14px] bg-[#F5C443] text-base font-bold text-[#1A1404] shadow-[0_8px_24px_#0B1020]">{trial ? "Mulai" : "Lanjut pilih deckmu"}</button>
     </Shell>
   );
 }

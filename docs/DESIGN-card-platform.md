@@ -663,5 +663,14 @@ Dihitung dari tabel `matches` yang sudah ada, tanpa migrasi. `AccountStore.resul
 - Gambar disimpan sebagai BLOB di D1 (migrasi `0007_card_backs.sql`), bukan R2: kecil, sedikit, dan tanpa layanan baru. `GET /api/backs/<id>` terbuka untuk siapa pun yang tahu id-nya, dengan cache satu hari, jadi gambar yang dihapus bisa masih terlihat sampai sehari di browser yang pernah membukanya.
 - Biru standar selalu ada di bawah gambar: gambar yang belum termuat atau sudah dihapus tidak meninggalkan lubang.
 - Setelan "Sembunyikan gambar card back lawan" (per browser) hanya menyembunyikan unggahan, bukan desain bawaan. Penonton tidak punya kursi, jadi untuk mereka unggahan kedua pemain disembunyikan.
-- Belum ada pemeriksaan isi gambar atau tombol lapor. Gambar yang bermasalah dihapus lewat barisnya di `card_backs`.
+- Belum ada pemeriksaan isi gambar otomatis. Tombol lapor: §13.36.
+- Urutan rilis: migrasi D1, lalu Worker, lalu halaman.
+
+### 13.36 Lapor card back dan coba deck dari editor (2026-12-27)
+
+- "Laporkan card back" ada di panel Log selama card back unggahan pemain lain terlihat (`ReportBack.tsx`), juga untuk penonton. Tidak ada di latihan: komputer hanya memakai deckmu sendiri.
+- Pelapor langsung melihat biru standar, juga kalau laporannya gagal terkirim. Daftarnya di browser itu (`tcg.backs.reported`, 200 terakhir), bukan di akun.
+- `POST /api/backs/<id>/report` terbuka tanpa akun, karena lawan bisa saja tamu. Satu baris per gambar dengan hitungan (`back_reports`, migrasi `0008`), tanpa mencatat siapa yang melapor. Hitungannya bisa diulang orang yang sama, jadi laporan tidak pernah menurunkan gambar otomatis.
+- Meninjau: `npm run backs` (daftar), lalu `-- show N`, `-- delete N`, atau `-- ok N`. Yang ditandai ok tidak masuk daftar lagi walau dilaporkan lagi. Gambar yang dihapus membawa laporannya (cascade).
+- "Coba lawan komputer" di editor membuka `/latihan?deck=<id>` dan memainkan draf seperti adanya, tersimpan atau belum. `PracticeRoom` memilih dan mengunci deck itu sendiri di setiap game (`yourDeck`), jadi "Main lagi" juga langsung mulai. Hasil dan panel Log punya jalan kembali ke editor (`Exit`).
 - Urutan rilis: migrasi D1, lalu Worker, lalu halaman.

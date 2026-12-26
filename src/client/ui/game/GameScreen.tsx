@@ -6,6 +6,7 @@
  * some action uses glow, and while one is dragged (or tap-picked) only the
  * places it can go light up. Drag & drop and tap → target both work.
  */
+import Link from "next/link";
 import {
   DndContext, DragOverlay, PointerSensor, TouchSensor, pointerWithin, rectIntersection, useDroppable, useSensor, useSensors,
   type CollisionDetection, type DragEndEvent, type DragStartEvent,
@@ -18,7 +19,8 @@ import { card, isBasicPokemon } from "@/engine/catalog";
 import { abilitiesOffText, nothingText } from "../describe";
 import { idName } from "../card-text";
 import { Buffs } from "./Buffs";
-import { Result } from "./Result";
+import { ReportBack } from "./ReportBack";
+import { Result, type Exit } from "./Result";
 import { CardFace } from "./CardFace";
 import { CardZoom, findMon, type ZoomPlay } from "./CardZoom";
 import { DetailPanel } from "./DetailPanel";
@@ -75,12 +77,13 @@ const collide: CollisionDetection = (args) => {
 const parseTarget = (id: string): DropTarget | "active" | null =>
   id.startsWith("mon:") ? { kind: "mon", id: id.slice(4) } : id === "bench" ? { kind: "bench" } : id === "play" ? { kind: "play" } : id === "active" ? "active" : null;
 
-export function GameScreen({ snap, client, code, onSettled, ending }: {
+export function GameScreen({ snap, client, code, onSettled, ending, exit }: {
   snap: RoomSnapshot; client: RoomClient; code: string;
   /** This version's cinematics (attack, Knock Out, banner…) have played out: a replay goes on from here. */
   onSettled?: (version: number) => void;
   /** The tutorial: what the result offers instead of a rematch (and there is no giving up). */
   ending?: ReactNode;
+  exit?: Exit;
 }) {
   const { view: live, legal: liveLegal, version } = snap.game!;
   const ui = useUi();
@@ -801,6 +804,8 @@ export function GameScreen({ snap, client, code, onSettled, ending }: {
           <div className="flex min-h-0 flex-1 flex-col gap-2 rounded-2xl bg-[#151B2E] p-4">
             <h3 className="text-sm font-bold">Log</h3>
             <GameLog log={shownLog} />
+            {!client.solo && <ReportBack snap={snap} />}
+            {exit && <Link href={exit.href} className="flex h-10 shrink-0 items-center justify-center rounded-xl border border-[#2A3350] text-[13px] font-semibold text-slate-400">{exit.label}</Link>}
             {!snap.spectator && !ending && <Concede act={act} />}
           </div>
         </aside>
@@ -819,6 +824,8 @@ export function GameScreen({ snap, client, code, onSettled, ending }: {
               </span>
             </div>
             <GameLog log={shownLog} />
+            {!client.solo && <ReportBack snap={snap} />}
+            {exit && <Link href={exit.href} className="flex h-10 shrink-0 items-center justify-center rounded-xl border border-[#2A3350] text-[13px] font-semibold text-slate-400">{exit.label}</Link>}
             {!snap.spectator && !ending && <Concede act={act} />}
           </motion.div>
         )}
@@ -865,7 +872,7 @@ export function GameScreen({ snap, client, code, onSettled, ending }: {
       )}
       {!busy && myPrompt && !boardPick && v.phase !== "finished" && <PromptHost key={`prompt-${myPrompt.id}`} v={v} pr={myPrompt} act={act} />}
       {retreatPay && <PromptHost key="retreat" v={v} pr={retreatPay} act={payRetreat} onCancel={() => ui.set({ retreat: null })} />}
-      {!busy && v.phase === "finished" && <Result v={v} snap={snap} client={client} ending={ending} />}
+      {!busy && v.phase === "finished" && <Result v={v} snap={snap} client={client} ending={ending} exit={exit} />}
 
       <DragOverlay dropAnimation={null}>
         {ui.dragging ? <CardFace cardKey={v.cards[ui.dragging] ?? null} width="var(--hand-w)" className="rotate-3 shadow-2xl" />

@@ -18,6 +18,7 @@
     "meta": "tsx scripts/meta.ts",
     "pool": "tsx scripts/pool.ts",
     "reports": "tsx scripts/reports.ts",
+    "backs": "tsx scripts/backs.ts",
     "e2e:room": "tsx scripts/e2e-room.ts",
     "e2e:queue": "tsx scripts/e2e-queue.ts",
     "party:dev": "wrangler dev --config party/wrangler.jsonc --port 8799",

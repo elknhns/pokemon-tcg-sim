@@ -5,7 +5,6 @@
  *   npm run reports -- replay 12    play its last action again on this code, to see the bug or that it's gone
  * Add --local for the local worker's database.
  */
-import { execFileSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -14,17 +13,9 @@ import { applyAction, legalActions, type GameState, type PlayerId } from "@/engi
 import { inPlay } from "@/engine/core";
 import { registerPinned } from "@/engine/platform/cardpack";
 import type { Report } from "@/server/reports";
+import { args, sql, when } from "./d1";
 
-const args = process.argv.slice(2).filter((a) => !a.startsWith("--"));
-const where = process.argv.includes("--local") ? "--local" : "--remote";
 const [command = "list", id = ""] = args;
-
-function sql<T>(query: string): T[] {
-  const out = execFileSync("npx", ["wrangler", "d1", "execute", "DB", where, "--json", "--config", "party/wrangler.jsonc", "--command", query],
-    { encoding: "utf8", maxBuffer: 64 * 1024 * 1024, stdio: ["ignore", "pipe", "inherit"] });
-  return (JSON.parse(out.slice(out.indexOf("["))) as { results: T[] }[])[0].results;
-}
-const when = (t: number) => new Date(t).toLocaleString("id-ID", { dateStyle: "short", timeStyle: "short" });
 
 function load(): Report {
   if (!/^\d+$/.test(id)) throw new Error("Which one? Give its number from the list.");

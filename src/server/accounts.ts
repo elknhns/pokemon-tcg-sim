@@ -71,6 +71,8 @@ export interface AccountStore {
   back(id: string): Promise<Uint8Array | null>;
   /** Only the user's own. */
   deleteBack(id: string, userId: string): Promise<void>;
+  /** Count a report of this picture; nothing when there's no such picture. */
+  reportBack(id: string, at: number): Promise<void>;
 }
 
 export const SESSION_COOKIE = "tcg_session";
@@ -215,6 +217,7 @@ async function currentUser(req: Request, env: AccountEnv): Promise<User | null> 
  *   POST /api/backs         {image}                → {id, backs}  a cropped JPEG, base64
  *   GET  /api/backs/<id>                           → the picture, for anyone
  *   DELETE /api/backs/<id>                         → {backs}
+ *   POST /api/backs/<id>/report                    → {}  by anyone: an opponent may have no account
  */
 export async function handleAccount(req: Request, env: AccountEnv): Promise<Response | null> {
   const path = new URL(req.url).pathname;
@@ -285,6 +288,12 @@ export async function handleAccount(req: Request, env: AccountEnv): Promise<Resp
       }
       return json({ decks: await env.store.decks(user.id) });
     }
+  }
+  const reported = req.method === "POST" ? /^\/api\/backs\/(u-[0-9a-f]{32})\/report$/.exec(path) : null;
+  if (reported) {
+    // The same answer for a picture that's gone: there is nothing left to report.
+    await env.store.reportBack(reported[1], env.now);
+    return json({});
   }
   const picture = /^\/api\/backs(?:\/(u-[0-9a-f]{32}))?$/.exec(path);
   if (picture) {
@@ -383,7 +392,13 @@ export class MemoryAccountStore implements AccountStore {
     return this.pictures.get(id)?.image ?? null;
   }
   async deleteBack(id: string, userId: string) {
-    if (this.pictures.get(id)?.userId === userId) this.pictures.delete(id);
+    if (this.pictures.get(id)?.userId !== userId) return;
+    this.pictures.delete(id);
+    this.backReports.delete(id);
+  }
+  backReports = new Map<string, number>();
+  async reportBack(id: string) {
+    if (this.pictures.has(id)) this.backReports.set(id, (this.backReports.get(id) ?? 0) + 1);
   }
 
   async loginFailures(key: string, since: number) {

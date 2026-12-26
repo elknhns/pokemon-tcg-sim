@@ -68,13 +68,40 @@ export const hideBacks = {
   },
 };
 
-/** The back to show for a seat: an uploaded one that isn't yours gives way to the standard one when you hide those. */
-export const shownBack = (back: string | undefined, mine: boolean, hide: boolean) => (hide && !mine && isUploadedBack(back) ? undefined : back);
+const REPORTED_KEY = "tcg.backs.reported";
+const REPORTED_MAX = 200;
+const NONE: readonly string[] = [];
+let reported: readonly string[] | null = null;
+/** The pictures you reported: never shown again in this browser. */
+export const reportedBacks = {
+  subscribe: hideBacks.subscribe,
+  get(): readonly string[] {
+    if (reported === null) {
+      try {
+        const raw = JSON.parse(localStorage.getItem(REPORTED_KEY) ?? "[]") as unknown;
+        reported = Array.isArray(raw) ? raw.filter(isUploadedBack) : NONE;
+      } catch { reported = NONE; }
+    }
+    return reported;
+  },
+  getServer: () => NONE,
+  add(id: string) {
+    if (reportedBacks.get().includes(id)) return;
+    reported = [...reportedBacks.get(), id].slice(-REPORTED_MAX);
+    try { localStorage.setItem(REPORTED_KEY, JSON.stringify(reported)); } catch { /* storage blocked: still applies for this visit */ }
+    listeners.forEach((l) => l());
+  },
+};
+
+/** The back to show for a seat: an uploaded one that isn't yours gives way to the standard one when you hide those, or reported it. */
+export const shownBack = (back: string | undefined, mine: boolean, hide: boolean, reported: readonly string[]) =>
+  (!mine && isUploadedBack(back) && (hide || reported.includes(back)) ? undefined : back);
 
 /** Give each player's cards their back while the board is up. `own`: the seat that's yours, null when you only watch. */
 export function useBoardBacks(backs: [string | undefined, string | undefined], own: PlayerId | null) {
   const hide = useSyncExternalStore(hideBacks.subscribe, hideBacks.get, hideBacks.getServer);
-  const [a, b] = backs.map((x, p) => shownBack(x, p === own, hide));
+  const reported = useSyncExternalStore(reportedBacks.subscribe, reportedBacks.get, reportedBacks.getServer);
+  const [a, b] = backs.map((x, p) => shownBack(x, p === own, hide, reported));
   useLayoutEffect(() => {
     const root = document.documentElement.style;
     [a, b].forEach((x, p) => {
