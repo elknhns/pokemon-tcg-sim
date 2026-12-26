@@ -12,6 +12,7 @@ import { registerPinned } from "@/engine/platform/cardpack";
 import type { SeatView } from "@/server/protocol";
 import { replayStates, type MatchEntry, type ReplayData } from "@/server/replay";
 import { tossMs } from "../game/CoinTossHost";
+import { isToss } from "../game/checkup";
 import { GameScreen } from "../game/GameScreen";
 import { registerArt } from "../game/model";
 import { Loading } from "../Loading";
@@ -98,7 +99,7 @@ export function Replay({ data, states, match }: Loaded) {
   useEffect(() => {
     if (!playing || ended || settled !== here) return;
     const ev = steps[at.i].events;
-    const coins = ev.filter((e) => e.t === "coin").length;
+    const coins = ev.filter(isToss).length;
     const t = setTimeout(next, ((ev.length ? PAUSE_MS : QUIET_MS) / (fast ? 3 : 1)) + (coins ? tossMs(coins) : 0));
     return () => clearTimeout(t);
   }, [playing, ended, settled, here, steps, at.i, next, fast]);

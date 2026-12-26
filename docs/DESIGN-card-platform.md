@@ -595,3 +595,35 @@ Dihitung dari tabel `matches` yang sudah ada, tanpa migrasi. `AccountStore.resul
 - Cahayanya `mix-blend-mode: screen`, yang hanya bercampur dalam stacking context yang sama. Karena itu tiap cahaya jadi elemen kecil sendiri di samping lapisan efek, bukan di dalamnya.
 - Bukan WebGL: efeknya DOM/SVG, jadi bloom sungguhan berarti menulis ulang kesepuluh tipe.
 - Coba semuanya di `/dev/efek` (hanya lokal).
+
+### 13.29 Efek kondisi khusus di Pokémon Checkup (2026-12-26) ✅
+
+- Urutannya dihitung di klien (`checkup.ts`, `checkupBatch`): event sesudah `turnEnd` dibagi jadi satu ketukan per kondisi. Engine tidak menandai asal damage; urutannya yang memberi tahu (Racun, lalu Terbakar yang langsung diikuti koinnya). Server tidak berubah.
+- Kondisi awal = keadaan sebelum update ditambah event sampai `turnEnd`, karena serangan bisa meracuni dan langsung dicek dalam update yang sama.
+- Kedua Pokémon Arena dicek bersamaan. Bingung dan Lumpuh yang belum pulih tetap tampil walau tidak berbuat apa-apa.
+- Gambarnya (`condition-fx.ts`) kanvas 12 pose per detik di dalam slot Pokémon: di atas kartu, di bawah HP, lencana, dan angka damage.
+- `GameScreen`: panggilan serangan → koin → hantaman → KO akibat serangan → checkup → KO akibat checkup → banner giliran. HP turun dan lencana hilang tepat saat ketukannya (`checkView`, `checkMarks`). `koBatches` memisahkan kedua KO.
+- Koin checkup jatuh di atas kartunya (`ConditionFx`), bukan lagi di lapisan koin tengah layar; dulu koin itu tercampur dengan koin serangan, dan kalau kedua pemain melempar hanya satu yang tampil.
+- Papan uji: skenario `checkup` dan `checkupko`; tiap efek di `/dev/efek`.
+
+### 13.30 Pusat papan, bukan pusat layar (2026-12-26) ✅
+
+- Di desktop sidebar (detail + log) memakan 356 px di kanan. `--side` di `globals.css` menyimpan lebar itu (0 di HP dan tablet, atau kalau tidak ada elemen `data-side-panel`).
+- Overlay baru yang tampil "di tengah" harus memakai `pr-board` (isi flex), `left-board` (pengganti `left-1/2`), atau `boardWidth()` di JS. Latar gelapnya tetap menutupi seluruh layar.
+- `CardZoom` bergeser sejauh kartu dan panelnya masih muat (848 px berdampingan), jadi di layar 1024 px hanya bergeser sebagian.
+- Layar hasil (`Result`) dan pemberitahuan versi baru tetap di tengah layar.
+
+### 13.31 Cahaya dan jumlah kartu mengikuti kartunya (2026-12-26) ✅
+
+- Animasi CSS berjeda yang frame pertamanya sudah terang memakai `forwards`, bukan `both`: `both` menampilkan frame pertama selama jeda (cincin dan percikan `EvoFx`).
+- Cahaya layar menang berpusat di tempat kartunya (`Result`), bukan di tengah layar.
+- Jumlah kartu di tangan (`hand-count.ts`) mengikuti penerbangan: turun saat kartu lepas landas ke deck, naik saat kartu mendarat. Dihitung dari angka akhir ± kartu yang masih terbang, jadi tidak bisa meleset setelah semuanya mendarat. Papan uji: `redcard`, `judge`.
+
+### 13.32 Suara kartu ex (2026-12-26) ✅
+
+- `evoRise` (naik ke tengah) → `exCharge` ("shwing" pendek, glitter yang menipis, desiran saat berangkat) → hening ±0,1 detik → `exSlam` (hantaman).
+- Acuannya ex di Pokémon TCG Pocket, diukur dari rekaman permainan: ledakan ±0,15 detik di 1,2 kHz dan 5–8 kHz, lalu udara 5–16 kHz ±0,9 detik; hampir tanpa bass, tanpa akor. Suaranya disintesis sendiri, bukan rekamannya.
+- Meniru ukuran itu apa adanya terdengar kosong. Bobotnya dari dentuman rendah yang meluncur (bukan nada tetap), lapisan 200–900 Hz untuk speaker HP, dan gema ruangan pendek (`ROOM`).
+- Yang sudah dicoba dan ditolak: akor mayor dengan lonceng (terlalu "homey"), detak jantung dengan nada sumbang (terasa mengancam).
+- `exSlam` dijadwalkan bersama penerbangan kartunya (`flights.ts`), jadi tetap berbunyi walau adegannya dilewati. Tanpa animasi, `EvoFx` yang memutarnya.
+- `swell` di `sfx.ts`: volume naik rata. Tanpa itu, kenaikan eksponensial baru terdengar di ujungnya.

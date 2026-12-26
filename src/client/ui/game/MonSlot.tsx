@@ -18,7 +18,7 @@ import { OffBadge } from "./OffBadge";
 import { rectOf, type Rect } from "./ui-store";
 import { cardArt, energyIcon, energyPips, gaugeColor, hpLeft, maxHpOf, monData, topUid } from "./model";
 
-const COND: Record<SpecialCondition, { label: string; color: string; ink: string }> = {
+export const COND: Record<SpecialCondition, { label: string; color: string; ink: string }> = {
   Asleep: { label: "Tidur", color: "#3B82F6", ink: "#fff" },
   Burned: { label: "Terbakar", color: "#F97316", ink: "#fff" },
   Confused: { label: "Bingung", color: "#D946EF", ink: "#fff" },

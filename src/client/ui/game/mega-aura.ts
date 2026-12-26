@@ -81,15 +81,18 @@ export interface Spot { x: number; y: number; w: number; h: number }
 
 const TAU = Math.PI * 2;
 /** The same "random" numbers every time: 0…1 for each pair. */
-const noise = (a: number, b: number) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
+export const noise = (a: number, b: number) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
 
 /** Smooth noise, 0…1: around a circle of `n` cells (`x` wraps) and changing with `y`. */
-function wobble(x: number, n: number, y: number, seed: number) {
+export function wobble(x: number, n: number, y: number, seed: number) {
   const xi = Math.floor(x), yi = Math.floor(y), u = x - xi, v = y - yi, su = u * u * (3 - 2 * u), sv = v * v * (3 - 2 * v);
   const c = (i: number, j: number) => noise(((i % n) + n) % n + seed * 17, j + seed);
   const top = c(xi, yi) * (1 - su) + c(xi + 1, yi) * su, low = c(xi, yi + 1) * (1 - su) + c(xi + 1, yi + 1) * su;
   return top * (1 - sv) + low * sv;
 }
+
+/** Folded noise around a circle of `cells`, sharp where it crosses the middle: the crests of flames. `u`: 0…1 of the way round. */
+export const crest = (u: number, cells: number, y: number, seed: number) => 1 - Math.abs(2 * wobble(u * cells, cells, y, seed) - 1);
 
 /**
  * A closed outline of fire around the centre, seen from above: sharp crests over round hollows, big tongues and small
@@ -100,9 +103,7 @@ function flames(g: CanvasRenderingContext2D, r: number, len: number, n: number, 
   g.beginPath();
   for (let i = 0; i < N; i++) {
     const u = i / N;
-    // Folded noise: a crest where it crosses the middle.
-    const crest = (cells: number, speed: number, k: number) => 1 - Math.abs(2 * wobble(u * cells, cells, t * speed + k, seed + k) - 1);
-    const h = crest(n, 3.2, 1) ** 2.6 * (0.35 + 0.9 * wobble(u * 7, 7, t * 2, seed + 5)) + crest(n * 2, 5, 3) ** 3 * 0.22;
+    const h = crest(u, n, t * 3.2 + 1, seed + 1) ** 2.6 * (0.35 + 0.9 * wobble(u * 7, 7, t * 2, seed + 5)) + crest(u, n * 2, t * 5 + 3, seed + 3) ** 3 * 0.22;
     const a = u * TAU + seed + h * (0.1 + 0.34 * wobble(u * 5, 5, t, seed + 9));
     const d = r + len * h;
     g[i ? "lineTo" : "moveTo"](Math.cos(a) * d, Math.sin(a) * d);
@@ -111,7 +112,7 @@ function flames(g: CanvasRenderingContext2D, r: number, len: number, n: number, 
 }
 
 /** One lick of flame along +x, from its round root to its curling tip, `s` long. */
-function lick(g: CanvasRenderingContext2D, s: number, curl: number) {
+export function lick(g: CanvasRenderingContext2D, s: number, curl: number) {
   g.beginPath();
   g.moveTo(-s * 0.45, 0);
   g.bezierCurveTo(-s * 0.4, s * 0.3, s * 0.12, s * 0.26, s * 0.55, s * curl);

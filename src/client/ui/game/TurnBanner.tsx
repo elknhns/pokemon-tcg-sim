@@ -1,6 +1,6 @@
 "use client";
 /**
- * "Your Turn" / "<name>'s Turn" across the middle of the screen when a turn
+ * "Your Turn" / "<name>'s Turn" across the middle of the board when a turn
  * starts. The turn's draw follows straight on: the card takes off as the
  * banner slides out, and the board lights up what can be played once it lands.
  */
@@ -24,7 +24,7 @@ export function TurnBanner({ mine, name, turn }: { mine: boolean; name: string; 
   useEffect(() => sfxLater(mine ? "turnMine" : "turnOpp", 0), [mine]);
   return (
     <motion.div aria-live="polite" role="status"
-      className="pointer-events-none fixed inset-x-0 top-1/2 z-[60] flex -translate-y-1/2 justify-center overflow-hidden py-5"
+      className="pointer-events-none fixed right-[var(--side)] left-0 top-1/2 z-[60] flex -translate-y-1/2 justify-center overflow-hidden py-5"
       style={{ background: `linear-gradient(90deg, transparent, rgba(6,9,20,.82) 18%, rgba(6,9,20,.82) 82%, transparent)` }}
       initial={{ opacity: 0, scaleY: 0.4 }} animate={{ opacity: [0, 1, 1, 0], scaleY: [0.4, 1, 1, 1] }}
       transition={{ duration: BANNER_MS / 1000, times: [0, 0.14, 0.78, 1], ease: "easeOut" }}>

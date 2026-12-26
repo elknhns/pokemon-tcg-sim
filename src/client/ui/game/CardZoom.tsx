@@ -79,8 +79,9 @@ export function CardZoom({ z, v, legal, act, setupPlays, pickOnBoard, onClose }:
     );
   }
 
+  // Centred on the board, as far as the card and its panel (848px side by side) still fit.
   return (
-    <div className="fixed inset-0 z-[70] flex overflow-y-auto overscroll-contain bg-[#060914]/80 p-4 backdrop-blur-[3px]"
+    <div className="fixed inset-0 z-[70] flex overflow-y-auto overscroll-contain bg-[#060914]/80 p-4 pr-[calc(1rem+min(var(--side),max(0px,100vw-880px)))] backdrop-blur-[3px]"
       onClick={onClose} role="dialog" aria-modal="true" aria-label={d.nameId}>
       <div className="m-auto flex w-full max-w-4xl flex-col items-center gap-4 lg:flex-row lg:items-start lg:justify-center lg:gap-6"
         onClick={(e) => e.stopPropagation()}>

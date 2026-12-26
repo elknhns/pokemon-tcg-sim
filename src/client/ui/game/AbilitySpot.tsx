@@ -48,7 +48,7 @@ export function SpotCard({ cardKey, tag, name, text, caption }: { cardKey: strin
   );
 }
 
-const SHADE = "fixed inset-0 z-[60] flex flex-col items-center justify-center gap-3 bg-black/75 px-6";
+const SHADE = "fixed inset-0 z-[60] flex flex-col items-center justify-center gap-3 bg-black/75 pl-4 pr-board";
 
 /**
  * Up for `ms`, on a CSS animation (`spot-life`) that ends it: it starts when it's first painted, so a page

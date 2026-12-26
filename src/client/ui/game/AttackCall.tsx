@@ -1,7 +1,7 @@
 "use client";
 /**
  * An attack is called before it plays: the attacking Pokémon's card lifts off its spot to the
- * centre of the screen with the attack's name under it, then slams back down (the board shakes),
+ * centre of the board with the attack's name under it, then slams back down (the board shakes),
  * and only then do its coin flips, its hit (AttackFx) and its Knock Outs play.
  */
 import { motion, useReducedMotion } from "motion/react";
@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from "react";
 import type { LogEntry } from "@/client/net/room-client";
 import type { PlayerId } from "@/engine";
 import { idName } from "../card-text";
+import { boardWidth } from "./board-area";
 import { CardFace } from "./CardFace";
 import { hold, release } from "./flights";
 import { auraOf, megaPulse } from "./mega-aura";
@@ -83,7 +84,7 @@ export function AttackCall({ b, mine, who, onEnd }: { b: CallBatch; mine: boolea
   // A Mega's aura pulses out from under it.
   const land = () => { shake("medium"); sfx("slam"); if (geo?.slot) megaPulse(b.key, geo.slot, "small"); };
 
-  const vw = typeof window === "undefined" ? 400 : window.innerWidth, vh = typeof window === "undefined" ? 800 : window.innerHeight;
+  const vw = boardWidth(), vh = typeof window === "undefined" ? 800 : window.innerHeight;
   // Big: the Active spot is near the middle already, so the lift reads as the card growing toward you.
   const W = Math.min(vw * 0.62, vh * 0.4, 290);
   const total = CALL_MS / 1000;
@@ -129,7 +130,7 @@ export function AttackCall({ b, mine, who, onEnd }: { b: CallBatch; mine: boolea
       })()}
       <Lander at={total} onLand={onEnd} />
       {/* The attack's name, under the card while it's up. */}
-      <motion.div className="absolute left-1/2 flex -translate-x-1/2 flex-col items-center gap-1 text-center"
+      <motion.div className="left-board absolute flex -translate-x-1/2 flex-col items-center gap-1 text-center"
         style={{ top: `calc(50% + ${(W * CARD_H) / 2 - 36 + 14}px)` }}
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: [0, 1, 1, 0, 0, 0, 0, 0], y: [10, 0, 0, -4, -4, -4, -4, -4] }}

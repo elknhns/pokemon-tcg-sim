@@ -24,14 +24,14 @@ export function PromptHost({ v, pr, act, onCancel }: { v: PlayerView; pr: Prompt
   if (peek) {
     return (
       <button type="button" onClick={() => setPeek(false)}
-        className="fixed bottom-4 left-1/2 z-50 -translate-x-1/2 rounded-full bg-[#F5C443] px-5 py-3 text-sm font-bold text-slate-950 shadow-xl">
+        className="left-board fixed bottom-4 z-50 -translate-x-1/2 rounded-full bg-[#F5C443] px-5 py-3 text-sm font-bold text-slate-950 shadow-xl">
         Kembali ke pilihan
       </button>
     );
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/55 md:items-center" role="dialog" aria-modal="true" aria-label={title(v, pr)}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/55 pr-[var(--side)] md:items-center" role="dialog" aria-modal="true" aria-label={title(v, pr)}>
       <motion.div initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }}
         // Capped to the visible height (dvh: a phone's browser bars excluded). Only a long list of cards scrolls,
         // so the button under it always stays on screen.

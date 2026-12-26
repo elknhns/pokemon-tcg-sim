@@ -19,6 +19,7 @@ import type { PlayerView } from "@/engine";
 import { card } from "@/engine/catalog";
 import { idName } from "../card-text";
 import { tossMs } from "./CoinTossHost";
+import { isToss } from "./checkup";
 import { monData } from "./model";
 import { StrikeSpot, TOOL_SPOT_MS } from "./AbilitySpot";
 import { softLight } from "./mega-aura";
@@ -99,7 +100,7 @@ export function attackBatch(log: LogEntry[], version: number): AttackBatch | nul
     }
   }
   if (!targets.length) return null;
-  const flips = here.filter((x) => x.e.t === "coin" && x.e.player === a.player).length;
+  const flips = here.filter((x) => isToss(x.e) && x.e.player === a.player).length;
   return { at: version, from: a.pokemon, type: monData(view, mon).types[0] ?? "Colorless", targets, blocked: targets.filter((t) => !hurt.has(t)), delay: flips ? tossMs(flips) : 0, counters, amount, weak };
 }
 

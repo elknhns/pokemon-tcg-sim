@@ -33,15 +33,19 @@ import { AbilitySpot, spotMs } from "./AbilitySpot";
 import { EVO_ARRIVE, EVO_BOOM, EVO_LEAVE, EVO_MS, EvoFx, evoBatch, evoGlow, evoMs } from "./EvoFx";
 import { CoinTossHost } from "./CoinTossHost";
 import { seatCoin } from "../lobby/coins";
-import { KO_STEPS, KoFlights, cardsOf, ghostView, koBatch, koMs, measureFlights, type Flight } from "./knockout";
+import { KO_STEPS, KoFlights, cardsOf, ghostViews, koBatches, koKey, koMs, measureFlights, type Flight } from "./knockout";
 import { MulliganHost, openingBatch } from "./MulliganHost";
 import { ChatBubbles, ChatButton, useChat } from "./Chat";
 import { Clock } from "./Clock";
 import { AttackFx, IMPACT_MS, attackBatch, attackFxMs, counterHitMs } from "./AttackFx";
+import { ConditionFx } from "./ConditionFx";
+import { checkMarks, checkView, checkupBatch, HIT_SHOW, isToss } from "./checkup";
 import { AttackCall, CALL_MS, callBatch } from "./AttackCall";
 import { LastPrize, lastPrizeBatch, lastPrizeMs } from "./LastPrize";
 import { TurnBanner, BANNER_DRAW_MS, BANNER_MS, TURN_READY_MS } from "./TurnBanner";
 import { timeline, useCardFlights, type Stage } from "./flights";
+import { HandCount } from "./HandCount";
+import { useHandCount } from "./hand-count";
 import { tossMs } from "./CoinTossHost";
 import { rectOf, useUi, type Rect } from "./ui-store";
 import { setMood } from "@/client/audio/music";
@@ -97,14 +101,24 @@ export function GameScreen({ snap, client, code, onSettled, ending }: {
   // not after a fixed CALL_MS, so a page that stalls mid-call can't play them over it.
   const callWait = callLive && call ? call.at : -1;
 
-  const kb = useMemo(() => koBatch(fresh, version), [fresh, version]);
+  // Pokémon Checkup, if this update ends a turn: after the attack and its Knock Outs, before its own Knock Outs.
+  const ck = useMemo(() => checkupBatch(fresh, version), [fresh, version]);
+  const [ckDone, setCkDone] = useState(-1);
+  // How far into the checkup the board shows (ms): moves on as each hit lands and each condition is cured.
+  const [ckRun, setCkRun] = useState({ at: -1, t: -1 });
+  const ckLive = !!ck && ck.at > mountAt && ck.at > ckDone;
+  const ckT = ckLive && ckRun.at === ck.at ? ckRun.t : -1;
+
+  const kbs = useMemo(() => koBatches(fresh, version), [fresh, version]);
   const [koDone, setKoDone] = useState(-1);
+  const kb = kbs.find((x) => koKey(x) > koDone) ?? null;
   const [koRun, setKoRun] = useState<{ at: number; step: number; flights: Flight[] }>({ at: -1, step: 0, flights: [] });
-  const koLive = !!kb && kb.at > mountAt && kb.at > koDone;
-  const koStep = koLive && koRun.at === kb.at ? koRun.step : 0;
+  const koLive = !!kb && kb.at > mountAt;
+  const koWait = !!kb?.late && ckLive;
+  const koStep = koLive && koRun.at === koKey(kb) ? koRun.step : 0;
   useEffect(() => {
-    if (!koLive || !kb || kb.at === callWait) return;
-    const at = kb.at, d = kb.delay;
+    if (!koLive || !kb || kb.at === callWait || koWait) return;
+    const at = koKey(kb), d = kb.delay;
     const t = [
       setTimeout(() => setKoRun({ at, step: 1, flights: [] }), d + KO_STEPS[0]),
       setTimeout(() => setKoRun({ at, step: 2, flights: [] }), d + KO_STEPS[1]),
@@ -118,9 +132,14 @@ export function GameScreen({ snap, client, code, onSettled, ending }: {
       return () => clearTimeout(id);
     });
     return () => { t.forEach(clearTimeout); koSound(); cries.forEach((c) => c()); };
-  }, [koLive, kb, callWait]);
-  const ghosts = useMemo(() => new Set(koLive ? kb.mons.map((x) => x.m.id) : []), [koLive, kb]);
-  const v = useMemo(() => (koLive ? ghostView(live, kb, koStep) : live), [koLive, live, kb, koStep]);
+  }, [koLive, kb, callWait, koWait]);
+  const fainting = useMemo(() => new Set(koLive ? kb.mons.map((x) => x.m.id) : []), [koLive, kb]);
+  // Those whose damage only shows as they faint (at a checkup it has landed by then).
+  const ghosts = useMemo(() => (kb?.late ? new Set<string>() : fainting), [fainting, kb]);
+  const v = useMemo(() => {
+    const ghosted = koLive ? ghostViews(live, kbs, kb, koStep) : live;
+    return ckLive ? checkView(ghosted, ck, ckT) : ghosted;
+  }, [koLive, live, kbs, kb, koStep, ckLive, ck, ckT]);
   const nowEvents = useMemo(() => fresh.filter((x) => x.v.version === version).map((x) => x.e), [fresh, version]);
 
   // Both sides ready: the opponent's face-down Pokémon flip over before the game goes on.
@@ -161,14 +180,20 @@ export function GameScreen({ snap, client, code, onSettled, ending }: {
     return null;
   }, [fresh]);
   const turnWait = useMemo(() => {
-    if (!turnAt) return 0;
+    // A checkup holds the banner back itself (`turnGate`), and has already waited for all this.
+    if (!turnAt || ck) return 0;
     const here = fresh.filter((x) => x.v.version === turnAt.at);
-    const coins = here.filter((x) => x.e.t === "coin" && x.e.reason !== "firstPlayer").length;
+    const coins = here.filter((x) => isToss(x.e)).length;
     const hit = ab && ab.at === turnAt.at ? attackFxMs(ab) : 0;
     return Math.max(hit, coins ? tossMs(coins) : 0);
-  }, [fresh, turnAt, ab]);
+  }, [fresh, turnAt, ab, ck]);
+  // This update's own coin flips, which a checkup waits for.
+  const tossWait = useMemo(() => {
+    const coins = fresh.filter((x) => x.v.version === version && isToss(x.e)).length;
+    return coins ? tossMs(coins) : 0;
+  }, [fresh, version]);
   const [turnStage, setTurnStage] = useState({ at: -1, show: false, done: false });
-  const turnGate = !!turnAt && turnAt.at > mountAt && !(turnStage.at === turnAt.at && turnStage.done) && !koLive && !openLive && !revealLive;
+  const turnGate = !!turnAt && turnAt.at > mountAt && !(turnStage.at === turnAt.at && turnStage.done) && !ckLive && !koLive && !openLive && !revealLive;
   useEffect(() => {
     // Counted from the end of the attack's call, if this update has one.
     if (!turnGate || !turnAt || turnAt.at === callWait) return;
@@ -187,7 +212,7 @@ export function GameScreen({ snap, client, code, onSettled, ending }: {
   const lp = useMemo(() => lastPrizeBatch(fresh, version), [fresh, version]);
   const [lpDone, setLpDone] = useState(-1);
   const lpLive = !!lp && lp.at > mountAt && lp.at > lpDone;
-  const lpShow = lpLive && !koLive && !fxLive && lp.at !== callWait;
+  const lpShow = lpLive && !koLive && !fxLive && !ckLive && lp.at !== callWait;
   useEffect(() => {
     if (!lpShow || !lp) return;
     const at = lp.at;
@@ -232,6 +257,21 @@ export function GameScreen({ snap, client, code, onSettled, ending }: {
     return () => clearTimeout(t);
   }, [spotLive, spotNow, spotFor]);
 
+  // The checkup's turn: the attack has hit (or its coins have been seen), and who it Knocked Out is gone.
+  const ckGo = ckLive && ck.at !== callWait && !fxLive && !spotLive && (!koLive || kb.late);
+  const ckDelay = ck && !ab && !kbs.some((x) => !x.late) ? tossWait : 0;
+  const [ckShow, setCkShow] = useState(-1);
+  useEffect(() => {
+    if (!ckGo || !ck) return;
+    const at = ck.at;
+    const t = [
+      setTimeout(() => { setCkShow(at); setCkRun({ at, t: 0 }); }, ckDelay),
+      ...checkMarks(ck).map((x) => setTimeout(() => setCkRun({ at, t: x }), ckDelay + x)),
+      setTimeout(() => setCkDone(at), ckDelay + ck.ms),
+    ];
+    return () => t.forEach(clearTimeout);
+  }, [ckGo, ck, ckDelay]);
+
   // A Pokémon ex coming into play (as a Basic or an evolution) is a big moment: it plays first, at the centre of the screen.
   const evo = useMemo(() => evoBatch(fresh), [fresh]);
   const [evoDone, setEvoDone] = useState(-1);
@@ -248,15 +288,15 @@ export function GameScreen({ snap, client, code, onSettled, ending }: {
   const [nothingDone, setNothingDone] = useState(-1);
   const nothingLive = !!nothing && nothing.at > mountAt && nothingDone !== nothing.at && !spotNote;
 
-  const busy = koLive || openLive || revealLive || turnGate || fxLive || lpLive || spotLive || evoLive || callLive;
+  const busy = koLive || openLive || revealLive || turnGate || fxLive || ckLive || lpLive || spotLive || evoLive || callLive;
   const legal = useMemo(() => (busy ? [] : liveLegal), [busy, liveLegal]);
   useEffect(() => { if (!busy) onSettled?.(version); }, [busy, version, onSettled]);
 
   // Every other card that changes zone flies there (Knock Outs have their own flights; the opening deal has its own overlay).
-  const koCards = useMemo(() => new Set(kb ? kb.mons.flatMap((x) => cardsOf(x.m)) : []), [kb]);
+  const koCards = useMemo(() => new Set(kbs.flatMap((k) => k.mons.flatMap((x) => cardsOf(x.m)))), [kbs]);
   // Card flights are planned when the update lands, so they count the call by its planned length.
   const callAhead = call && turnAt && call.at > mountAt && call.at === turnAt.at ? CALL_MS : 0;
-  const turnDrawAt = (revealLive ? REVEAL_MS : 0) + callAhead + (koLive && kb ? koMs(kb) : 0) + turnWait + BANNER_DRAW_MS;
+  const turnDrawAt = (revealLive ? REVEAL_MS : 0) + callAhead + (koLive && kb ? koMs(kb) : 0) + (ckLive && ck ? (ab ? attackFxMs(ab) : tossWait) + ck.ms : turnWait) + BANNER_DRAW_MS;
   // A played Trainer stays on the field while its effect resolves, so both players can open it and read what it does.
   // One that needs no choice resolves at once: it stays a moment anyway. Then it flies to the discard pile.
   const playedNow = useMemo(() => {
@@ -498,8 +538,11 @@ export function GameScreen({ snap, client, code, onSettled, ending }: {
   const hitDelay = ab ? ab.delay + IMPACT_MS : 0;
   const hits = useMemo(() => {
     const out = new Map<string, { id: string; amount: number; delay?: number }[]>();
+    let ended = false;
     fresh.forEach(({ e, v: at }, i) => {
-      if (e.t === "damage" && at.version === version) {
+      // A checkup's land one by one, further down.
+      if (e.t === "turnEnd" && at.version === version) ended = true;
+      if (e.t === "damage" && at.version === version && !ended) {
         // Damage striking back (Punk Helmet) lands with its own, later hit.
         const delay = !ab ? 0 : e.source && ab.counters.length ? counterHitMs(ab) / 1000 : ab.targets.includes(e.target) ? hitDelay / 1000 : 0;
         out.set(e.target, [...(out.get(e.target) ?? []), { id: `${version}-${i}`, amount: e.amount, delay }]);
@@ -516,8 +559,10 @@ export function GameScreen({ snap, client, code, onSettled, ending }: {
     return () => clearTimeout(t);
   }, [version, hitDelay, ab, hitsWait]);
   // While the call plays, the damage hasn't landed yet: the HP shown stays where it was.
-  const pendingFor = (id: string) => (hitsWait && !ghosts.has(id) ? (hits.get(id) ?? []).reduce((n, h) => n + h.amount, 0) : 0);
-  const hitsFor = (id: string) => (ghosts.has(id) ? (koStep === 1 ? (hits.get(id) ?? []).map((h) => ({ ...h, delay: 0 })) : []) : hitsDone === version || hitsWait ? [] : hits.get(id) ?? []);
+  const ckHits = (id: string, landed: boolean) => (ckLive ? ck.hits.filter((h) => h.target === id && h.at <= ckT === landed) : []);
+  const pendingFor = (id: string) => (hitsWait && !ghosts.has(id) ? (hits.get(id) ?? []).reduce((n, h) => n + h.amount, 0) : 0) + ckHits(id, false).reduce((n, h) => n + h.amount, 0);
+  // Once the checkup runs, only its own numbers show, each for its beat.
+  const hitsFor = (id: string) => (ckT >= 0 ? ckHits(id, true).filter((h) => ckT < h.at + HIT_SHOW).map((h) => ({ id: h.id, amount: h.amount })) : ghosts.has(id) ? (koStep === 1 ? (hits.get(id) ?? []).map((h) => ({ ...h, delay: 0 })) : []) : hitsDone === version || hitsWait ? [] : hits.get(id) ?? []);
 
   // Last deck shuffle per player (version), and how long it should wait: for the cards going into the deck, which
   // themselves wait for `holdMs`, and for an opponent's reveal in the same update.
@@ -551,7 +596,7 @@ export function GameScreen({ snap, client, code, onSettled, ending }: {
     return v.flags.abilitiesUsed.some((k) => k.startsWith(`${m.id}:`)) ? ("used" as const) : null;
   };
   const slot = (m: InPlay, mine: boolean, size: "active" | "bench") => (
-    <MonSlot key={m.id} v={v} m={m} size={size} reveal={revealLive && !mine} ko={ghosts.has(m.id) ? (koStep >= 3 ? "gone" : koStep === 2 ? "ko" : undefined) : undefined}
+    <MonSlot key={m.id} v={v} m={m} size={size} reveal={revealLive && !mine} ko={fainting.has(m.id) ? (koStep >= 3 ? "gone" : koStep === 2 ? "ko" : undefined) : undefined}
       lit={lit.has(`mon:${m.id}`) || (retreatPicking && mine && size === "bench") || pickable.has(m.id)} ability={abilityState(m, mine)}
       chosen={picks.includes(m.id)} tally={tally(m.id)} dim={!!boardPick && !pickable.has(m.id)}
       drag={mine && size === "active" && canRetreat && !busy} promote={mine && size === "bench" && boardPick?.kind === "promote"}
@@ -582,11 +627,9 @@ export function GameScreen({ snap, client, code, onSettled, ending }: {
             {/* Opponent's hand: card backs peeking from the top edge. */}
             <div className="relative flex h-6 shrink-0 justify-center overflow-hidden md:h-7" data-hand-anchor={opp}>
               <div className="flex -translate-y-1/2">
-                {Array.from({ length: Math.min(v.players[opp].handCount, 12) }, (_, i) => (
-                  <CardFace key={i} cardKey={null} width="var(--pile-w)" style={{ marginLeft: i ? "calc(var(--pile-w) * -0.6)" : 0 }} />
-                ))}
+                <HandBacks p={opp} n={v.players[opp].handCount} />
               </div>
-              <span className="num-outline absolute top-0.5 left-1/2 -translate-x-1/2 text-lg font-medium">{v.players[opp].handCount}</span>
+              <span className="num-outline absolute top-0.5 left-1/2 -translate-x-1/2 text-lg font-medium"><HandCount p={opp} n={v.players[opp].handCount} /></span>
             </div>
 
             <Mat>
@@ -694,11 +737,9 @@ export function GameScreen({ snap, client, code, onSettled, ending }: {
                 // face down to and from this strip, like the opponent's.
                 <div className="relative flex h-[calc(var(--hand-w)*0.6)] justify-center overflow-hidden" data-hand-anchor={v.you}>
                   <div className="flex translate-y-1/3">
-                    {Array.from({ length: Math.min(me.handCount, 12) }, (_, i) => (
-                      <CardFace key={i} cardKey={null} width="var(--pile-w)" style={{ marginLeft: i ? "calc(var(--pile-w) * -0.6)" : 0 }} />
-                    ))}
+                    <HandBacks p={v.you} n={me.handCount} />
                   </div>
-                  <span className="num-outline absolute top-0.5 left-1/2 -translate-x-1/2 text-lg font-medium">{me.handCount}</span>
+                  <span className="num-outline absolute top-0.5 left-1/2 -translate-x-1/2 text-lg font-medium"><HandCount p={v.you} n={me.handCount} /></span>
                 </div>
               ) : <Hand v={v} playable={playable} plain={snap.replay} picked={ui.handPick} hidden={handHeld ? new Set(me.hand ?? []) : settingUp ? new Set([setup.active, ...setup.bench].filter((x): x is string => !!x)) : undefined}
                 onOpen={(uid, from) => ui.set({ zoom: { kind: "hand", uid, from }, handPick: null, retreat: null })} />}
@@ -707,7 +748,7 @@ export function GameScreen({ snap, client, code, onSettled, ending }: {
         </div>
 
         {/* Desktop side panel: detail + log. */}
-        <aside className="hidden w-[340px] shrink-0 flex-col gap-3 pb-3 lg:flex">
+        <aside data-side-panel className="hidden w-[340px] shrink-0 flex-col gap-3 pb-3 lg:flex">
           <div className="rounded-2xl bg-[#151B2E] p-4">
             {panelMon ? <DetailPanel v={v} m={panelMon} legal={legal} act={act} />
               : <p className="text-sm text-slate-400">Ketuk Pokémon untuk melihat serangan dan kemampuannya.</p>}
@@ -752,7 +793,7 @@ export function GameScreen({ snap, client, code, onSettled, ending }: {
         coins={[seatCoin(snap.room?.seats[0]), seatCoin(snap.room?.seats[1])]} wait={callWait} />
       {/* These overlays are siblings: each key needs its own prefix (an attack that Knocks Out has the same version as its KO,
           and a duplicate key leaves React unable to remove one of them: its cards stayed on screen for good). */}
-      {koLive && koStep === 3 && <KoFlights key={`ko-${kb.at}`} flights={koRun.flights} />}
+      {koLive && koStep === 3 && <KoFlights key={`ko-${koKey(kb)}`} flights={koRun.flights} />}
       {openLive && <MulliganHost key={`open-${ob.at}`} batch={ob} v={v} names={[snap.room?.seats[0]?.name || "Pemain 1", snap.room?.seats[1]?.name || "Pemain 2"]}
         onDealt={() => setOpenDealt(ob.at)} onDone={() => setOpenDone(ob.at)} />}
       {callLive && call && (
@@ -760,6 +801,7 @@ export function GameScreen({ snap, client, code, onSettled, ending }: {
           who={snap.room?.seats[call.player]?.name || "Lawan"} onEnd={() => setCallDone(call.at)} />
       )}
       {ab && ab.at !== callWait && <AttackFx key={`fx-${ab.at}`} b={ab} />}
+      {ckGo && ckShow === ck.at && <ConditionFx key={`check-${ck.at}`} b={ck} coins={[seatCoin(snap.room?.seats[0]), seatCoin(snap.room?.seats[1])]} />}
       {lpShow && lp && <LastPrize key={`prize-${lp.at}`} b={lp} mine={lp.player === v.you} name={snap.room?.seats[lp.player]?.name || "Lawan"} />}
       {bannerOn && turnAt && <TurnBanner key={`turn-${turnAt.at}`} mine={turnAt.player === v.you && !snap.spectator} name={snap.room?.seats[turnAt.player]?.name || "Lawan"} turn={turnAt.turn} />}
       {snap.stale && <StaleBanner />}
@@ -1028,7 +1070,7 @@ function PlayedCard({ uid, v, resolving, onOpen }: { uid: string; v: PlayerView;
 /** "Lawan: tidak ada kartu yang bisa diambil di deck" — on both screens, then gone (ended by its own CSS animation). */
 function NothingNote({ text, onEnd }: { text: string; onEnd: () => void }) {
   return (
-    <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 top-[38%] z-[59] flex justify-center px-6"
+    <div role="status" aria-live="polite" className="pr-board pointer-events-none fixed inset-x-0 top-[38%] z-[59] flex justify-center pl-4"
       style={{ animation: `spot-life ${NOTHING_MS}ms both` }}
       onAnimationEnd={(e) => { if (e.target === e.currentTarget && e.animationName === "spot-life") onEnd(); }}>
       <span className="rounded-xl border border-amber-300/60 bg-[#1A1404]/90 px-4 py-2.5 text-center text-sm font-semibold text-amber-100 shadow-2xl">
@@ -1080,6 +1122,14 @@ function Piles({ p, who, v, shuffle, onTrash, hide, className = "" }: { p: Playe
       </button>
     </div>
   );
+}
+
+/** A hand this view can't see: a row of card backs, one per card that's there by now. */
+function HandBacks({ p, n }: { p: PlayerId; n: number }) {
+  const count = useHandCount(p, n);
+  return Array.from({ length: Math.min(count, 12) }, (_, i) => (
+    <CardFace key={i} cardKey={null} width="var(--pile-w)" style={{ marginLeft: i ? "calc(var(--pile-w) * -0.6)" : 0 }} />
+  ));
 }
 
 /** A deck's last shuffle: the version it came with, how long it waits (ms), and whether it's heard. */
@@ -1157,7 +1207,7 @@ function Concede({ act }: { act: (a: Action) => void }) {
 function PileViewer({ v, p, onClose, onOpen }: { v: PlayerView; p: PlayerId; onClose: () => void; onOpen: (uid: string, from: Rect) => void }) {
   const cards = [...v.players[p].discard].reverse();
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/55 md:items-center" onClick={onClose} role="dialog" aria-modal="true" aria-label="Isi Trash">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/55 pr-[var(--side)] md:items-center" onClick={onClose} role="dialog" aria-modal="true" aria-label="Isi Trash">
       <div className="max-h-[80vh] w-full overflow-y-auto rounded-t-3xl bg-[#151B2E] p-5 md:max-w-2xl md:rounded-3xl" onClick={(e) => e.stopPropagation()}>
         <div className="mb-3 flex justify-between">
           <h2 className="font-bold">Trash {p === v.you ? "kamu" : "lawan"} · {cards.length}</h2>
