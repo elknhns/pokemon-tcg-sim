@@ -8,12 +8,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { EnergyType } from "@/data/card-data";
-import { copiesLeft, coverOf, DECK_NAME_MAX, DECK_SIZE, lookFor, type CoinId, type DeckList } from "@/engine/deck";
+import { copiesLeft, coverOf, DECK_NAME_MAX, DECK_SIZE, lookFor, type DeckList } from "@/engine/deck";
 import { checkDeck, type PackCard } from "@/engine/platform/cardpack";
 import { energyIcon, TYPE_ID } from "../game/model";
 import { Loading } from "../Loading";
 import { CoinFace } from "../lobby/CoinFace";
 import { COIN_CHOICES, coinConfig } from "../lobby/coins";
+import { BackPick } from "./BackPick";
 import { CATEGORY_LABEL, deckStats, sortedEntries } from "./deck-text";
 import { cleanName, EMPTY_EDIT, sameList, step, toEdit, toList, undo, type Edit, type Edits } from "./edits";
 import { filterCount, matches, NO_FILTERS, type Filters } from "./filters";
@@ -88,7 +89,7 @@ function Editor({ p, id, back }: { p: Pack; id: string; back: string }) {
     const key = c.data.key, had = e.qty[key] ?? 0;
     return n > 0 ? (left(c, e.qty) < n ? e : { ...e, qty: { ...e.qty, [key]: had + n } }) : had ? { ...e, qty: { ...e.qty, [key]: Math.max(0, had + n) } } : e;
   });
-  const reset = () => { change((e) => ({ name: e.name, qty: {}, ...(e.coin ? { coin: e.coin } : {}) })); setToast({ text: "Semua kartu dikeluarkan", undo: back1 }); };
+  const reset = () => { change((e) => ({ name: e.name, qty: {}, ...(e.coin ? { coin: e.coin } : {}), ...(e.back ? { back: e.back } : {}) })); setToast({ text: "Semua kartu dikeluarkan", undo: back1 }); };
   const revert = () => { change(() => base); setToast({ text: "Kembali ke versi tersimpan", undo: back1 }); };
   const save = () => {
     const name = cleanName(now.name);
@@ -240,6 +241,7 @@ function FilterPanel({ f, set, beta }: { f: Filters; set: (f: Filters) => void; 
 
 // ------------------------------------------------------------ the deck
 
+type LookChange = Pick<Edit, "cover" | "coin" | "back">;
 type Tab = "cards" | "stats" | "look";
 const TABS: { id: Tab; label: string }[] = [{ id: "cards", label: "Kartu" }, { id: "stats", label: "Analisis" }, { id: "look", label: "Tampilan" }];
 
@@ -247,7 +249,7 @@ const TABS: { id: Tab; label: string }[] = [{ id: "cards", label: "Kartu" }, { i
 function Panel({ p, list, status, problems, left, add, open, look, draw }: {
   p: Pack; list: DeckList; status: { ok: boolean; text: string }; problems: string[];
   left: (c: PackCard) => number; add: (c: PackCard, n: number) => void; open: (c: PackCard) => void;
-  look: (x: { cover?: string; coin?: CoinId }) => void; draw: () => void;
+  look: (x: LookChange) => void; draw: () => void;
 }) {
   const [tab, setTab] = useState<Tab>("cards");
   const total = deckCount(list);
@@ -338,7 +340,7 @@ function Hand({ hand, again, close }: { hand: PackCard[]; again: () => void; clo
  * How the deck shows in a room: its cover card (in your deck pick and on the result screen; default its first
  * Pokémon), its card back, and the heads side of its coin (default the coin of the official deck of its main type).
  */
-function Look({ list, index, set }: { list: DeckList; index: Map<string, PackCard>; set: (x: { cover?: string; coin?: CoinId }) => void }) {
+function Look({ list, index, set }: { list: DeckList; index: Map<string, PackCard>; set: (x: LookChange) => void }) {
   const cover = coverOf(list, isMon(index));
   const mons = list.cards.filter((e) => isMon(index)(e.key));
   const look = lookFor(list.cards.flatMap((e) => { const d = index.get(e.key)?.data; return d ? [{ card: d, qty: e.qty }] : []; }));
@@ -372,10 +374,7 @@ function Look({ list, index, set }: { list: DeckList; index: Map<string, PackCar
           ))}
         </div>
       </section>
-      <section className="flex flex-col gap-2">
-        <h3 className={title}>Card back</h3>
-        <div className="flex items-center gap-3"><div className="card-back aspect-[63/88] w-14 shrink-0 rounded-[4px]" aria-hidden /><span className="text-[13px] text-[#A7B0C6]">Biru standar</span></div>
-      </section>
+      <BackPick back={list.back} set={(back) => set({ back })} />
     </>
   );
 }

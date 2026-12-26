@@ -29,6 +29,7 @@ import { actionForDrop, playsFor, retreatEnergy, targetId, type DropTarget } fro
 import { PromptHost } from "./PromptHost";
 import { RevealHost, revealMs } from "./RevealHost";
 import { BoardShuffle } from "./Shuffle";
+import { useBoardBacks } from "../card-backs";
 import { AbilitySpot, spotMs } from "./AbilitySpot";
 import { EVO_ARRIVE, EVO_BOOM, EVO_LEAVE, EVO_MS, EvoFx, evoBatch, evoGlow, evoMs } from "./EvoFx";
 import { CoinTossHost, lastToss } from "./CoinTossHost";
@@ -103,6 +104,7 @@ export function GameScreen({ snap, client, code, onSettled, ending }: {
   // The update still playing its call: its coins, hit and Knock Outs start only when the call ends (onEnd),
   // not after a fixed CALL_MS, so a page that stalls mid-call can't play them over it.
   const byHand = !snap.spectator && !snap.replay;
+  useBoardBacks([snap.room?.seats[0]?.back, snap.room?.seats[1]?.back], snap.seat);
   // Your own coins: you throw the first one. Until you do, the board stays as it was before this update, so
   // nothing on it (HP, conditions, cards, the log) gives the result away, and everything else in it waits.
   const toss = useMemo(() => lastToss(fresh), [fresh]);
@@ -681,7 +683,7 @@ export function GameScreen({ snap, client, code, onSettled, ending }: {
               <BenchRow>
                 {v.players[opp].bench.map((m) => slot(m, false, "bench"))}
                 {!v.players[opp].setupDone && v.players[opp].benchCount === 0 && <span className="self-center text-xs text-emerald-200/70">{snap.spectator ? oppSeat?.name ?? "Pemain 2" : "Lawan"} sedang menyiapkan…</span>}
-                {v.players[opp].bench.length === 0 && v.players[opp].benchCount > 0 && Array.from({ length: v.players[opp].benchCount }, (_, i) => <PlacedBack key={i} i={i + 1} width="var(--bench-w)" />)}
+                {v.players[opp].bench.length === 0 && v.players[opp].benchCount > 0 && Array.from({ length: v.players[opp].benchCount }, (_, i) => <PlacedBack key={i} p={opp} i={i + 1} width="var(--bench-w)" />)}
               </BenchRow>
               {/* Narrow board: right of the opponent's Active (like yours), so their Bench gets two columns. */}
               <Piles p={v.players[opp]} who={opp} v={v} shuffle={shuffles[opp]} onTrash={() => setPile(opp)} hide={played}
@@ -696,7 +698,7 @@ export function GameScreen({ snap, client, code, onSettled, ending }: {
               <div className="flex justify-center pb-2">
                 {v.players[opp].active ? slot(v.players[opp].active, false, "active")
                   // The opponent is ready but their Pokémon stay face down until you are: show them being placed.
-                  : v.phase === "setup" && v.players[opp].setupDone ? <PlacedBack i={0} width="var(--active-w)" />
+                  : v.phase === "setup" && v.players[opp].setupDone ? <PlacedBack p={opp} i={0} width="var(--active-w)" />
                   : <div className="aspect-[63/88]" style={{ width: "var(--active-w)" }} />}
               </div>
               <div className="hidden lg:@min-[800px]:block" />
@@ -812,7 +814,7 @@ export function GameScreen({ snap, client, code, onSettled, ending }: {
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-bold">Log</h3>
               <span className="flex items-center gap-3">
-                <SoundButton label="Suara" className="h-8 gap-1.5 rounded-lg bg-white/5 px-2.5 text-xs font-semibold sm:hidden" />
+                <SoundButton label="Pengaturan" className="h-8 gap-1.5 rounded-lg bg-white/5 px-2.5 text-xs font-semibold sm:hidden" />
                 <button type="button" className="text-sm text-slate-400" onClick={() => ui.set({ logOpen: false })}>Tutup</button>
               </span>
             </div>
@@ -925,9 +927,9 @@ function TurnGlow({ side }: { side: "me" | "opp" | null }) {
 }
 
 /** A face-down card the opponent just put on the board (setup): slides in from their hand. */
-function PlacedBack({ i, width }: { i: number; width: string }) {
+function PlacedBack({ p, i, width }: { p: PlayerId; i: number; width: string }) {
   return (
-    <motion.div initial={{ y: -160, opacity: 0, rotate: -8 }} animate={{ y: 0, opacity: 1, rotate: 0 }}
+    <motion.div className={`back-p${p}`} initial={{ y: -160, opacity: 0, rotate: -8 }} animate={{ y: 0, opacity: 1, rotate: 0 }}
       transition={{ delay: i * 0.12, type: "spring", stiffness: 260, damping: 24 }}>
       <CardFace cardKey={null} width={width} className="shadow-[0_6px_16px_rgba(0,0,0,.5)]" />
     </motion.div>
@@ -1026,7 +1028,7 @@ function Prizes({ v, who, onOpen }: { v: PlayerView; who: PlayerId; onOpen: (uid
   const { prizeSlots: slots, prizesUp } = v.players[who];
   const up = (i: number) => prizesUp?.find((x) => x.slot === i)?.card;
   return (
-    <div className="grid grid-cols-2 justify-center gap-[3px] justify-self-center lg:@min-[800px]:flex lg:@min-[800px]:gap-1" aria-label={`${slots.length} kartu Hadiah tersisa`}>
+    <div className={`back-p${who} grid grid-cols-2 justify-center gap-[3px] justify-self-center lg:@min-[800px]:flex lg:@min-[800px]:gap-1`} aria-label={`${slots.length} kartu Hadiah tersisa`}>
       {Array.from({ length: 6 }, (_, i) => up(i) ? (
         // Turned face up by an effect: it stays so, and both players can read it.
         <button key={i} type="button" data-prize={`${who}:${i}`} onClick={(e) => onOpen(up(i)!, rectOf(e.currentTarget))}
@@ -1171,7 +1173,7 @@ function Piles({ p, who, v, shuffle, onTrash, hide, className = "" }: { p: Playe
 function HandBacks({ p, n }: { p: PlayerId; n: number }) {
   const count = useHandCount(p, n);
   return Array.from({ length: Math.min(count, 12) }, (_, i) => (
-    <CardFace key={i} cardKey={null} width="var(--pile-w)" style={{ marginLeft: i ? "calc(var(--pile-w) * -0.6)" : 0 }} />
+    <CardFace key={i} cardKey={null} className={`back-p${p}`} width="var(--pile-w)" style={{ marginLeft: i ? "calc(var(--pile-w) * -0.6)" : 0 }} />
   ));
 }
 
@@ -1184,8 +1186,8 @@ function DeckPile({ count, shuffle, who, mine }: { count: number; shuffle: DeckR
   const reduce = useReducedMotion();
   const play = shuffle.at !== atMount && !reduce;
   return (
-    <div className="card-back relative z-10 flex aspect-[63/88] items-center justify-center rounded-[5px] shadow-[2px_2px_0_#1E2A4C,4px_4px_0_#16203C]" style={{ width: "var(--pile-w)" }} aria-label={`Deck ${count} kartu`} data-deck={who}>
-      {play && <BoardShuffle key={shuffle.at} delay={shuffle.delay / 1000} mine={mine} sound={shuffle.sound} />}
+    <div className={`card-back back-p${who} relative z-10 flex aspect-[63/88] items-center justify-center rounded-[5px] shadow-[2px_2px_0_#1E2A4C,4px_4px_0_#16203C]`} style={{ width: "var(--pile-w)" }} aria-label={`Deck ${count} kartu`} data-deck={who}>
+      {play && <BoardShuffle key={shuffle.at} delay={shuffle.delay / 1000} who={who} mine={mine} sound={shuffle.sound} />}
       <span className="num-outline relative z-10 text-xl font-medium">{count}</span>
     </div>
   );

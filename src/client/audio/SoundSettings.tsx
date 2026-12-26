@@ -1,11 +1,13 @@
 "use client";
 /**
  * The gear button and its small "Pengaturan" panel: a slider each for sound
- * effects and music (0–100), and a mute. Changes apply at once and are kept
+ * effects and music (0–100), a mute, and whether opponents' own card back
+ * pictures show. Changes apply at once and are kept
  * in localStorage. Releasing the effects slider plays a short preview.
  */
 import { useEffect, useId, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
+import { hideBacks } from "@/client/ui/card-backs";
 import { audioSettings } from "./settings";
 import { unlock } from "./engine";
 import { sfx } from "./sfx";
@@ -16,7 +18,7 @@ export function SoundButton({ className = "", label }: { className?: string; lab
   const s = useSyncExternalStore(audioSettings.subscribe, audioSettings.get, audioSettings.getServer);
   return (
     <>
-      <button type="button" aria-label="Pengaturan suara" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}
+      <button type="button" aria-label="Pengaturan" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}
         className={`flex shrink-0 items-center justify-center text-[#EEF1F8] ${className}`}>
         <GearIcon muted={s.muted || (s.sfx === 0 && s.music === 0)} />
         {label}
@@ -27,6 +29,7 @@ export function SoundButton({ className = "", label }: { className?: string; lab
 }
 
 function SoundPanel({ onClose }: { onClose: () => void }) {
+  const hide = useSyncExternalStore(hideBacks.subscribe, hideBacks.get, hideBacks.getServer);
   const s = useSyncExternalStore(audioSettings.subscribe, audioSettings.get, audioSettings.getServer);
   useEffect(() => {
     const key = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -49,6 +52,10 @@ function SoundPanel({ onClose }: { onClose: () => void }) {
           Bisukan semua
           <input type="checkbox" checked={s.muted} onChange={(e) => audioSettings.set({ muted: e.target.checked })}
             className="size-5 accent-[#F5C443]" />
+        </label>
+        <label className="flex cursor-pointer items-center justify-between gap-3 text-sm font-semibold">
+          <span>Sembunyikan gambar card back lawan<span className="block text-[13px] font-normal text-[#A7B0C6]">Gambar yang diunggah lawan jadi biru standar.</span></span>
+          <input type="checkbox" checked={hide} onChange={(e) => hideBacks.set(e.target.checked)} className="size-5 shrink-0 accent-[#F5C443]" />
         </label>
       </div>
     </div>,

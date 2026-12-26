@@ -6,7 +6,7 @@ import type { MatchEntry, MatchSummary } from "@/server/replay";
 import type { StatRow, StatSeat } from "@/server/stats";
 
 type UserRow = { id: string; username: string; username_key: string; password_hash: string; created_at: number };
-type DeckRow = { id: string; name: string; cards: string; cover: string | null; coin: string | null; fav: number; updated_at: number; deleted: number };
+type DeckRow = { id: string; name: string; cards: string; cover: string | null; coin: string | null; back: string | null; fav: number; updated_at: number; deleted: number };
 
 const toUser = (r: UserRow): User => ({ id: r.id, username: r.username, key: r.username_key, passwordHash: r.password_hash, createdAt: r.created_at });
 
@@ -46,11 +46,11 @@ export class D1AccountStore implements AccountStore {
 
   async decks(userId: string): Promise<DeckRecord[]> {
     const { results } = await this.db.prepare(
-      "SELECT id, name, cards, cover, coin, fav, updated_at, deleted FROM decks WHERE user_id = ? ORDER BY updated_at DESC",
+      "SELECT id, name, cards, cover, coin, back, fav, updated_at, deleted FROM decks WHERE user_id = ? ORDER BY updated_at DESC",
     ).bind(userId).all<DeckRow>();
     return results.map((r) => r.deleted
       ? { id: r.id, updatedAt: r.updated_at, deleted: true as const, name: "", cards: [] }
-      : { id: r.id, updatedAt: r.updated_at, ...cleanDeckList({ name: r.name, cards: JSON.parse(r.cards), cover: r.cover, coin: r.coin })!, ...(r.fav ? { fav: true as const } : {}) });
+      : { id: r.id, updatedAt: r.updated_at, ...cleanDeckList({ name: r.name, cards: JSON.parse(r.cards), cover: r.cover, coin: r.coin, back: r.back })!, ...(r.fav ? { fav: true as const } : {}) });
   }
 
   async loginFailures(key: string, since: number) {
@@ -124,14 +124,36 @@ export class D1AccountStore implements AccountStore {
     return r?.replay ? new Uint8Array(r.replay).buffer : null;
   }
 
+  async backs(userId: string): Promise<string[]> {
+    const { results } = await this.db.prepare("SELECT id FROM card_backs WHERE user_id = ? ORDER BY created_at, id").bind(userId).all<{ id: string }>();
+    return results.map((r) => r.id);
+  }
+
+  async addBack(id: string, userId: string, image: Uint8Array, at: number, max: number): Promise<boolean> {
+    // Counted in the same statement, so two uploads at once can't both take the last place.
+    const r = await this.db.prepare(
+      "INSERT INTO card_backs (id, user_id, image, created_at) SELECT ?, ?, ?, ? WHERE (SELECT COUNT(*) FROM card_backs WHERE user_id = ?) < ?",
+    ).bind(id, userId, image, at, userId, max).run();
+    return r.meta.changes > 0;
+  }
+
+  async back(id: string): Promise<Uint8Array | null> {
+    const r = await this.db.prepare("SELECT image FROM card_backs WHERE id = ?").bind(id).first<{ image: number[] | ArrayBuffer }>();
+    return r ? new Uint8Array(r.image) : null;
+  }
+
+  async deleteBack(id: string, userId: string) {
+    await this.db.prepare("DELETE FROM card_backs WHERE id = ? AND user_id = ?").bind(id, userId).run();
+  }
+
   async mergeDecks(userId: string, decks: DeckRecord[]) {
     if (!decks.length) return;
     const stmt = this.db.prepare(
-      `INSERT INTO decks (user_id, id, name, cards, cover, coin, fav, updated_at, deleted) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-       ON CONFLICT (user_id, id) DO UPDATE SET name = excluded.name, cards = excluded.cards, cover = excluded.cover, coin = excluded.coin, fav = excluded.fav,
+      `INSERT INTO decks (user_id, id, name, cards, cover, coin, back, fav, updated_at, deleted) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT (user_id, id) DO UPDATE SET name = excluded.name, cards = excluded.cards, cover = excluded.cover, coin = excluded.coin, back = excluded.back, fav = excluded.fav,
          updated_at = excluded.updated_at, deleted = excluded.deleted
        WHERE excluded.updated_at > decks.updated_at`,
     );
-    await this.db.batch(decks.map((d) => stmt.bind(userId, d.id, d.name, JSON.stringify(d.cards), d.cover ?? null, d.coin ?? null, d.fav ? 1 : 0, d.updatedAt, d.deleted ? 1 : 0)));
+    await this.db.batch(decks.map((d) => stmt.bind(userId, d.id, d.name, JSON.stringify(d.cards), d.cover ?? null, d.coin ?? null, d.back ?? null, d.fav ? 1 : 0, d.updatedAt, d.deleted ? 1 : 0)));
   }
 }

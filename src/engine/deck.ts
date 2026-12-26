@@ -13,11 +13,21 @@ export interface DeckList {
   cover?: string;
   /** The heads side of the deck's coin. Default: the official deck whose look it borrows. */
   coin?: CoinId;
+  /** The back of its cards: one of BACK_IDS, or an uploaded picture ("u-…"). Default: the standard blue. */
+  back?: string;
 }
 
 /** Heads designs a custom deck can pick: the four official decks' coins, its cover card, or an emblem. */
 export const COIN_IDS = ["charizard", "gardevoir", "sharpedo", "dragonite", "cover", "star", "crown", "bolt", "leaf"] as const;
 export type CoinId = (typeof COIN_IDS)[number];
+
+/** Card back designs besides the standard blue one. */
+export const BACK_IDS = ["red", "green", "purple", "gold", "night", "ocean", "ball"] as const;
+/** An uploaded card back's size in pixels (63:88, like a card). */
+export const BACK_W = 504, BACK_H = 704;
+export const isUploadedBack = (back: unknown): back is string => typeof back === "string" && /^u-[0-9a-f]{32}$/.test(back);
+/** A card back from outside, or undefined for the standard one (and for anything unknown). */
+export const cleanBack = (back: unknown): string | undefined => (isUploadedBack(back) ? back : BACK_IDS.find((b) => b === back));
 
 /** The card a deck is shown by: its chosen cover while that card is still in it, else its first Pokémon, else its first card. */
 export function coverOf(list: DeckList, isPokemon: (key: string) => boolean): string | undefined {
@@ -97,7 +107,7 @@ export function lookFor(entries: { card: CardData; qty: number }[]): DeckId {
 /** A list from the network, cleaned up: a trimmed name, whole positive copies, keys merged. Null when it isn't one. */
 export function cleanDeckList(raw: unknown): DeckList | null {
   if (!raw || typeof raw !== "object") return null;
-  const o = raw as { name?: unknown; cards?: unknown; cover?: unknown; coin?: unknown };
+  const o = raw as { name?: unknown; cards?: unknown; cover?: unknown; coin?: unknown; back?: unknown };
   if (!Array.isArray(o.cards) || o.cards.length > DECK_SIZE) return null;
   const qty = new Map<string, number>();
   for (const e of o.cards as { key?: unknown; qty?: unknown }[]) {
@@ -107,5 +117,6 @@ export function cleanDeckList(raw: unknown): DeckList | null {
   const name = typeof o.name === "string" ? o.name.trim().replace(/\s+/g, " ").slice(0, DECK_NAME_MAX) : "";
   const cover = typeof o.cover === "string" && qty.has(o.cover) ? o.cover : undefined;
   const coin = COIN_IDS.find((c) => c === o.coin);
-  return { name: name || "Deck saya", cards: [...qty].map(([key, n]) => ({ key, qty: n })), ...(cover ? { cover } : {}), ...(coin ? { coin } : {}) };
+  const back = cleanBack(o.back);
+  return { name: name || "Deck saya", cards: [...qty].map(([key, n]) => ({ key, qty: n })), ...(cover ? { cover } : {}), ...(coin ? { coin } : {}), ...(back ? { back } : {}) };
 }

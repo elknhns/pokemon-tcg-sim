@@ -143,7 +143,7 @@ export function finishedMatch(r: RoomState, now: number): { summary: MatchSummar
   const seats = r.seats.map((s) => {
     const meta = s!.custom && metaOf(s!.custom);
     if (!users.length) return { name: "", deck: s!.deck!, ...(s!.custom ? { custom: { name: "", meta } } : {}) };
-    return { name: s!.name, deck: s!.deck!, ...(s!.custom ? { custom: { ...customLook(s!.custom), meta } } : {}) };
+    return { name: s!.name, deck: s!.deck!, ...(s!.custom ? { custom: { ...customLook(s!.custom), meta } } : {}), ...(s!.custom?.back ? { back: s!.custom.back } : {}) };
   }) as MatchSummary["seats"];
   return { users, summary: { ...r.match, finishedAt: now, turns: g.turn, winner: g.winner, reason: g.winReason, seats } };
 }
@@ -168,6 +168,7 @@ export function roomView(r: RoomState, you: PlayerId | null): RoomView {
         deck: shown || i === you ? s.deck : null,
         ...(i === you && !started && s.random ? { random: true } : {}),
         ...((shown || i === you) && s.custom ? { custom: customLook(s.custom) } : {}),
+        ...((started || i === you) && s.custom?.back ? { back: s.custom.back } : {}),
       }) as RoomView["seats"],
     rematch: r.rematch,
     forfeitAt: r.seats.map((s) =>

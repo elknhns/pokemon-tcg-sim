@@ -67,7 +67,7 @@ export function DeckSelect({ snap, client, code }: { snap: RoomSnapshot; client:
     if (m) client.send({ t: "pickDeck", deck: "custom", list: metaList(m) });
     else if (isCustom(id)) {
       const d = mine.find((x) => `custom:${x.id}` === id)!;
-      client.send({ t: "pickDeck", deck: "custom", list: { name: d.name, cards: d.cards, cover: d.cover, coin: d.coin } });
+      client.send({ t: "pickDeck", deck: "custom", list: { name: d.name, cards: d.cards, cover: d.cover, coin: d.coin, back: d.back } });
     } else client.send({ t: "pickDeck", deck: id as DeckId | "random" });
   };
   // The server refused the list (not legal with its cards): show the server's pick again.

@@ -3,6 +3,7 @@ import { motion } from "motion/react";
 import { useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { sfxLater } from "@/client/audio/sfx";
+import type { PlayerId } from "@/engine";
 
 /**
  * An overhand shuffle: the pile is held at a slant, and packets are drawn out
@@ -143,7 +144,7 @@ const BOARD_PACKETS = 6;
  *
  * `delay` counts from when it mounts: a later change (what it waited for is over) must not start it again.
  */
-export function BoardShuffle({ delay: wait, mine, sound }: { delay: number; mine: boolean; sound: boolean }) {
+export function BoardShuffle({ delay: wait, who, mine, sound }: { delay: number; who: PlayerId; mine: boolean; sound: boolean }) {
   const [delay] = useState(wait);
   const anchor = useRef<HTMLSpanElement>(null);
   const [box, setBox] = useState<{ x: number; y: number; w: number; h: number; shift: number; side: 1 | -1; labelX: number } | null>(null);
@@ -173,7 +174,7 @@ export function BoardShuffle({ delay: wait, mine, sound }: { delay: number; mine
     <span ref={anchor} className="hidden">
       {box && createPortal(
         <>
-          <div className="pointer-events-none fixed z-[45]" style={{ left: box.x, top: box.y, width: box.w, height: box.h }}>
+          <div className={`back-p${who} pointer-events-none fixed z-[45]`} style={{ left: box.x, top: box.y, width: box.w, height: box.h }}>
             <DeckShuffle delay={delay} lift={BOARD_LIFT} shift={box.shift} side={box.side} duration={BOARD_SHUFFLE_S} packets={BOARD_PACKETS} glow sound={sound} />
           </div>
           <motion.span className="pointer-events-none fixed z-[46] -translate-x-1/2 rounded-full bg-[#0B1020]/90 px-2.5 py-1 text-[11px] font-bold whitespace-nowrap text-[#F5C443] shadow-[0_4px_12px_rgba(0,0,0,.5)] ring-1 ring-[#F5C443]/40"

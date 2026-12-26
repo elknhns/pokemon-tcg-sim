@@ -24,7 +24,8 @@ export function AccountButton() {
   );
 }
 
-function AccountDialog({ username, onClose }: { username: string | null; onClose: () => void }) {
+/** `onSignedIn`: what to do instead of closing once someone signed in here. */
+export function AccountDialog({ username, onClose, onSignedIn = onClose }: { username: string | null; onClose: () => void; onSignedIn?: () => void }) {
   const [mode, setMode] = useState<"login" | "register">("login");
   const [name, setName] = useState("");
   const [password, setPassword] = useState("");
@@ -37,7 +38,7 @@ function AccountDialog({ username, onClose }: { username: string | null; onClose
     const err = await signIn(mode, name.trim(), password);
     setBusy(false);
     if (err) return setError(err);
-    onClose();
+    onSignedIn();
   };
 
   const input = "h-11 rounded-xl bg-[#0F1526] px-3.5 text-[#EEF1F8] shadow-[0_0_0_1px_#2A3350] outline-none placeholder:text-[#7E88A3] focus:shadow-[0_0_0_2px_#F5C443]";

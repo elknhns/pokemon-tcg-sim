@@ -149,7 +149,7 @@ function Deal({ seg, mine, dealt, me, names }: { seg: Seg; mine: string[][]; dea
   const fanned = seg.phase === "show";
 
   const deck = (p: PlayerId, top: string) => (
-    <div className="absolute left-1/2 flex -translate-x-1/2 flex-col items-center gap-2" style={{ top }}>
+    <div className={`back-p${p} absolute left-1/2 flex -translate-x-1/2 flex-col items-center gap-2`} style={{ top }}>
       {/* The shuffle draws the deck itself (slanted): the pile at rest steps out for it. */}
       <div className={`relative aspect-[63/88] rounded-[6%] ${seg.phase === "shuffle" ? "" : "card-back shadow-[2px_2px_0_#1E2A4C,4px_4px_0_#16203C]"}`} style={{ width: "var(--mw)" }}>
         {seg.phase === "shuffle" && <DeckShuffle delay={p === me ? 0 : 0.08} sound={p === me} />}
@@ -168,7 +168,7 @@ function Deal({ seg, mine, dealt, me, names }: { seg: Seg; mine: string[][]; dea
         {deck(opp, OPP_DECK)}
         {deck(me, MY_DECK)}
         {(seg.phase === "show" || seg.phase === "gather") && keys.map((key, k) => (
-          <motion.div key={`${seg.hand}-${k}`} className="absolute left-1/2" style={{ width: "var(--mw)", transformStyle: "preserve-3d" }}
+          <motion.div key={`${seg.hand}-${k}`} className={`back-p${me} absolute left-1/2`} style={{ width: "var(--mw)", transformStyle: "preserve-3d" }}
             initial={{ x: "-50%", top: MY_DECK, rotate: 0, rotateY: 180 }}
             animate={fanned
               ? { x: `${-50 + (k - mid) * 72}%`, top: SHOW, rotate: (k - mid) * 4, rotateY: 0 }
@@ -180,7 +180,7 @@ function Deal({ seg, mine, dealt, me, names }: { seg: Seg; mine: string[][]; dea
         ))}
         {/* Each deck deals its own player's hand, the two alternating: yours down toward your hand, theirs up toward theirs. */}
         {seg.phase === "deal" && ([me, opp] as PlayerId[]).flatMap((p) => Array.from({ length: dealt[p] }, (_, k) => (
-          <motion.div key={`${p}-${k}`} className="absolute left-1/2" style={{ width: "var(--mw)", top: p === me ? MY_DECK : OPP_DECK }}
+          <motion.div key={`${p}-${k}`} className={`back-p${p} absolute left-1/2`} style={{ width: "var(--mw)", top: p === me ? MY_DECK : OPP_DECK }}
             initial={{ x: "-50%", y: "0%", opacity: 1, scale: 1 }}
             animate={{ x: `${-50 + (k - (dealt[p] - 1) / 2) * 40}%`, y: p === me ? "45vh" : "-25vh", opacity: [1, 1, 0], scale: p === me ? 0.9 : 0.5 }}
             transition={{ duration: 0.45, delay: (2 * k + (p === me ? 0 : 1)) * DEAL_STEP, ease: [0.3, 0.6, 0.4, 1] }}>

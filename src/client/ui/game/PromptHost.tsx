@@ -6,7 +6,7 @@
  */
 import { motion } from "motion/react";
 import { useState } from "react";
-import type { Action, PlayerView, Prompt } from "@/engine";
+import type { Action, PlayerId, PlayerView, Prompt } from "@/engine";
 import { card } from "@/engine/catalog";
 import { idName, nameOf, RulesText, textOf } from "../card-text";
 import { CardFace } from "./CardFace";
@@ -141,9 +141,9 @@ function Body({ v, pr, resolve }: { v: PlayerView; pr: Prompt; resolve: (c: Extr
       if (pr.zone !== "pokemon" && pr.max > 1 && pr.min < pr.max && pr.options.length > 1 && !pr.about) return <SlotPick v={v} pr={pr} resolve={resolve} />;
       return <Choose v={v} pr={pr} resolve={resolve} />;
     case "takePrize":
-      return <PrizePick pl={v.players[v.you]} v={v} slots={v.players[v.you].prizeSlots} count={pr.count} verb="Ambil" onPick={(slots) => resolve({ kind: "takePrize", slots })} />;
+      return <PrizePick pl={v.players[v.you]} v={v} slots={v.players[v.you].prizeSlots} who={v.you} count={pr.count} verb="Ambil" onPick={(slots) => resolve({ kind: "takePrize", slots })} />;
     case "effectPrize":
-      return <PrizePick pl={v.players[pr.owner]} v={v} slots={pr.slots} count={1} verb="Pilih" onPick={([slot]) => resolve({ kind: "effectPrize", slot })} />;
+      return <PrizePick pl={v.players[pr.owner]} v={v} slots={pr.slots} who={pr.owner} count={1} verb="Pilih" onPick={([slot]) => resolve({ kind: "effectPrize", slot })} />;
     default:
       // A decision this page doesn't know (the server is newer): never leave an empty dialog.
       return (
@@ -202,8 +202,8 @@ function AttackOptions({ pr, resolve }: {
 }
 
 /** The six Prize slots (a card turned up by an effect shows its face): tap `count` of those in `slots`, then the button. */
-function PrizePick({ pl, v, slots, count, verb, onPick }: {
-  pl: PlayerView["players"][number]; v: PlayerView; slots: number[]; count: number; verb: string; onPick: (slots: number[]) => void;
+function PrizePick({ pl, v, who, slots, count, verb, onPick }: {
+  pl: PlayerView["players"][number]; v: PlayerView; who: PlayerId; slots: number[]; count: number; verb: string; onPick: (slots: number[]) => void;
 }) {
   const face = (i: number) => { const u = pl.prizesUp?.find((x) => x.slot === i)?.card; return u ? v.cards[u] : undefined; };
   const need = Math.min(count, slots.length);
@@ -224,7 +224,7 @@ function PrizePick({ pl, v, slots, count, verb, onPick }: {
             <motion.button key={i} type="button" aria-pressed={on} aria-label={`Hadiah ${i + 1}`} data-prize-pick={i}
               animate={{ y: on ? -8 : 0, scale: on ? 1.06 : 1 }} whileHover={{ y: on ? -8 : -3 }}
               onClick={() => toggle(i)}
-              className={`aspect-[24/34] w-20 overflow-hidden rounded-lg shadow-lg ${up ? "" : "card-back"} ${on ? "ring-3 ring-[#F5C443]" : ""}`}>
+              className={`aspect-[24/34] w-20 overflow-hidden rounded-lg shadow-lg ${up ? "" : `card-back back-p${who}`} ${on ? "ring-3 ring-[#F5C443]" : ""}`}>
               {up && <CardFace cardKey={up} width="100%" />}
             </motion.button>
           );

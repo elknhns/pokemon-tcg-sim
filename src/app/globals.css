@@ -141,9 +141,12 @@
   text-shadow: -1.5px -1.5px 0 #0b1020, 1.5px -1.5px 0 #0b1020, -1.5px 1.5px 0 #0b1020, 1.5px 1.5px 0 #0b1020, 0 0 6px rgb(0 0 0 / 0.7);
 }
 @utility card-back {
-  background: repeating-linear-gradient(135deg, #2c3d6b 0 6px, #27365f 6px 12px);
-  border: 1px solid #6b7fb8;
+  background: var(--card-back, repeating-linear-gradient(135deg, #2c3d6b 0 6px, #27365f 6px 12px));
+  border: 1px solid var(--card-back-edge, #6b7fb8);
 }
+/* A player's things on the board: their deck's card back, set on the root by useBoardBacks (unset = the standard one). */
+.back-p0 { --card-back: var(--back-p0); --card-back-edge: var(--back-p0-edge); }
+.back-p1 { --card-back: var(--back-p1); --card-back-edge: var(--back-p1-edge); }
 
 /* Desktop card sizes follow the screen height: the two halves of the board
    (bench + active, twice) plus the middle line, top bar, opponent's hand strip

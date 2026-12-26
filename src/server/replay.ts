@@ -59,6 +59,8 @@ export interface MatchSeat {
   deck: DeckId;
   /** `meta`: the tournament deck it is, "" for a player's own (missing in games from before 2026-12-25). */
   custom?: { name: string; cover?: { image: string; small: string }; coin?: CoinId; meta?: string };
+  /** The back of its cards (custom decks). */
+  back?: string;
 }
 
 export interface MatchSummary {

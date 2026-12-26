@@ -3,7 +3,7 @@ import { DECK_IDS, legalActions, type Action, type PlayerId } from "@/engine";
 import { randomDeck } from "@/engine/platform/cardpack";
 import { mulberry } from "@/engine/simulate";
 import { CHAT_MAX, type ServerMsg } from "./protocol";
-import { CHAT_GAP_MS, CLOCK_MS, FORFEIT_MS, handleMessage, PACK, LOBBY_SEAT_TTL_MS, newRoom, nextAlarm, onAlarm, seatDisconnected, setWatchers, type Member, type Outgoing, type RoomEnv, type RoomState } from "./room";
+import { finishedMatch, CHAT_GAP_MS, CLOCK_MS, FORFEIT_MS, handleMessage, PACK, LOBBY_SEAT_TTL_MS, newRoom, nextAlarm, onAlarm, seatDisconnected, setWatchers, type Member, type Outgoing, type RoomEnv, type RoomState } from "./room";
 
 let t = 1_000;
 let tok = 0;
@@ -390,6 +390,25 @@ describe("custom deck (C4)", () => {
     expect(shown.name).toBe("Deck Ana");
     expect(shown.cover?.image).toMatch(/^https?:|^\//); // its first Pokémon's art, for the result screen
     expect(last(inbox["1"], "game")!.view.players[0].deckName).toBe("Deck Ana");
+  });
+
+  it("shows the opponent a deck's card back once the cards are on the table, while the deck stays secret", () => {
+    const { r, inbox, send } = setup();
+    send(0, { t: "pickDeck", deck: "custom", list: { ...legal, back: "night" } });
+    send(1, { t: "pickDeck", deck: "sharpedo" });
+    expect(last(inbox["0"], "room")!.room.seats[0]!.back).toBe("night");
+    expect(last(inbox["1"], "room")!.room.seats[0]).not.toHaveProperty("back");
+    send(0, { t: "ready", ready: true });
+    send(1, { t: "ready", ready: true });
+    const seen = last(inbox["1"], "room")!.room.seats;
+    expect(seen[0]).toMatchObject({ back: "night", deck: null });
+    expect(seen[0]!.custom).toBeUndefined();
+    expect(seen[1]).not.toHaveProperty("back");
+    // A signed-in player's history keeps it, for the replay.
+    r.seats[0]!.userId = "ana";
+    for (let i = 0; i < 200 && r.game!.phase === "setup"; i++) step(r, send);
+    send(0, { t: "action", seq: 1, action: { type: "concede", player: 0 } });
+    expect(finishedMatch(r, 1)!.summary.seats[0].back).toBe("night");
   });
 
   it("sends an opponent's card definition only when a message first shows that card", () => {
