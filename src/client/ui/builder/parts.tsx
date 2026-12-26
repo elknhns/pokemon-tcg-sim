@@ -81,8 +81,8 @@ export function Art({ c, big, tile, pick, thumb }: { c: PackCard; big?: boolean;
   );
 }
 
-/** A card's text and, when the deck can be changed from here, how many copies it runs. */
-export function Detail({ c, qty, full, add, close }: { c: PackCard; qty: number; full: boolean; add: (n: number) => void; close: () => void }) {
+/** A card's text and how many copies the deck runs, with `add` to change that. */
+export function Detail({ c, qty, full = false, add, close }: { c: PackCard; qty: number; full?: boolean; add?: (n: number) => void; close: () => void }) {
   const d = c.data;
   return (
     <Dialog title={d.nameId} close={close} wide>
@@ -111,12 +111,12 @@ export function Detail({ c, qty, full, add, close }: { c: PackCard; qty: number;
             </>
           )}
           {d.category !== "Pokemon" && textOf(d) && <RulesText text={textOf(d)} className="text-[#C9D0E0]" />}
-          <div className="mt-auto flex items-center gap-3">
+          {!add ? <p className="m-0 mt-auto text-sm font-semibold text-[#A7B0C6]">{qty} kopi di deck ini</p> : <div className="mt-auto flex items-center gap-3">
             <button type="button" aria-label="Kurangi" onClick={() => add(-1)} disabled={!qty} className="size-11 rounded-xl bg-[#0F1526] text-xl font-bold disabled:opacity-40">−</button>
             <span className="w-8 text-center font-[family-name:var(--font-num)] text-2xl">{qty}</span>
             <button type="button" aria-label="Tambah" onClick={() => add(1)} disabled={full} className="size-11 rounded-xl bg-[#F5C443] text-xl font-bold text-[#1A1404] disabled:bg-[#1B2440] disabled:text-[#7E88A3]">+</button>
             {full && <span className="text-[12px] text-[#A7B0C6]">{limitText(c)}</span>}
-          </div>
+          </div>}
         </div>
       </div>
     </Dialog>

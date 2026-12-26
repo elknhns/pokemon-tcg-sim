@@ -674,3 +674,13 @@ Dihitung dari tabel `matches` yang sudah ada, tanpa migrasi. `AccountStore.resul
 - Meninjau: `npm run backs` (daftar), lalu `-- show N`, `-- delete N`, atau `-- ok N`. Yang ditandai ok tidak masuk daftar lagi walau dilaporkan lagi. Gambar yang dihapus membawa laporannya (cascade).
 - "Coba lawan komputer" di editor membuka `/latihan?deck=<id>` dan memainkan draf seperti adanya, tersimpan atau belum. `PracticeRoom` memilih dan mengunci deck itu sendiri di setiap game (`yourDeck`), jadi "Main lagi" juga langsung mulai. Hasil dan panel Log punya jalan kembali ke editor (`Exit`).
 - Urutan rilis: migrasi D1, lalu Worker, lalu halaman.
+
+### 13.37 Bagikan deck lewat link pendek (2026-12-27)
+
+- "Bagikan" ada di menu deck (daftar), di editor, dan di halaman deck yang dibagikan, hanya untuk deck yang legal. Dialognya membuat link, lalu "Salin link" atau "Kirim" (menu bagikan HP). Link dibuat dulu karena menu bagikan HP hanya mau dibuka langsung dari ketukan.
+- `/d/<id>`: kartu utama, card back, 60 kartu per kategori, "Salin ke deck saya" dan "Coba lawan komputer" (`/latihan?link=<id>`, tidak ikut tersimpan). Id salah: halaman "Deck tidak ditemukan" (404).
+- Tabel `shares` (migrasi 0009), `POST /api/shares` dan `GET /api/shares/<id>` (`src/server/shares.ts`). Tanpa akun, dan tidak mencatat siapa yang membagikan. Id 10 karakter dihitung dari isi deck: deck yang sama selalu dapat link yang sama dan disimpan sekali. Deck yang diubah dapat link baru; link lama tetap berisi deck lama.
+- Supaya tidak bisa diisi sembarangan: hanya deck legal, badan maksimal 16 KB, dan maksimal 300 deck baru per jam dari semua orang.
+- Pratinjau chat: `opengraph-image.tsx` menggambar kartu utama, dua Pokémon lain, dan nama deck, lalu dijadikan JPEG (sekitar 100 KB, batas WhatsApp 300 KB). Gambar kartu diambil lewat `/_next/image` situs. `sharp` jadi dependensi biasa karena dipakai saat situs berjalan.
+- Card back unggahan ikut dibagikan. Pengaturan sembunyikan dan laporan berlaku di halaman ini, dan gambar yang disembunyikan tidak ikut tersalin. Card back unggahan tidak masuk gambar pratinjau.
+- Belum ada: menghapus link yang sudah dibagikan.

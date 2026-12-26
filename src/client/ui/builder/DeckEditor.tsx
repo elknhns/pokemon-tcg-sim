@@ -23,6 +23,7 @@ import { listHref, tryHref } from "./links";
 import { usePack, type Pack } from "./pack";
 import { Art, BTN, BTN_MAIN, chip, deckStatus, Detail, Dialog, FIELD, isMon, limitBadge, limitText, Toast } from "./parts";
 import { deckCount, deckDrafts, saveDeck, savedDecks, setDraft } from "./saved-decks";
+import { ShareDeck } from "./ShareDeck";
 
 type Show = "all" | "Pokemon" | "Trainer" | "Energy" | "deck";
 const SHOW: { id: Show; label: string }[] = [
@@ -63,6 +64,7 @@ function Editor({ p, id, back }: { p: Pack; id: string; back: string }) {
   const [detail, setDetail] = useState<PackCard | null>(null);
   const [sheet, setSheet] = useState(false);
   const [menu, setMenu] = useState(false);
+  const [sharing, setSharing] = useState(false);
   const [hand, setHand] = useState<PackCard[] | null>(null);
   const [toast, setToast] = useState<{ text: string; undo?: () => void } | null>(null);
 
@@ -111,7 +113,7 @@ function Editor({ p, id, back }: { p: Pack; id: string; back: string }) {
     return () => window.removeEventListener("keydown", key);
   }, []);
 
-  const panel = <Panel p={p} tryOut={tryHref(id, back)} list={list} status={status} problems={problems} left={left} add={add} open={setDetail}
+  const panel = <Panel p={p} tryOut={tryHref(id, back)} share={() => setSharing(true)} list={list} status={status} problems={problems} left={left} add={add} open={setDetail}
     look={(x) => change((e) => ({ ...e, ...x }))} draw={() => setHand(drawHand(list, index))} />;
   const nf = filterCount(filters);
   const item = (label: string, act: () => void, off: boolean, extra = "") => (
@@ -187,6 +189,7 @@ function Editor({ p, id, back }: { p: Pack; id: string; back: string }) {
       {sheet && <Dialog title="Isi deck" close={() => setSheet(false)}>{panel}</Dialog>}
       {hand && <Hand hand={hand} again={() => setHand(drawHand(list, index))} close={() => setHand(null)} />}
       {detail && <Detail c={detail} qty={now.qty[detail.data.key] ?? 0} full={!left(detail)} add={(n) => add(detail, n)} close={() => setDetail(null)} />}
+      {sharing && <ShareDeck list={{ ...list, name: cleanName(now.name) }} close={() => setSharing(false)} />}
       {toast && <Toast {...toast} close={() => setToast(null)} />}
     </main>
   );
@@ -246,8 +249,8 @@ type Tab = "cards" | "stats" | "look";
 const TABS: { id: Tab; label: string }[] = [{ id: "cards", label: "Kartu" }, { id: "stats", label: "Analisis" }, { id: "look", label: "Tampilan" }];
 
 /** The deck itself: what's in it, how it adds up, how it looks. */
-function Panel({ p, tryOut, list, status, problems, left, add, open, look, draw }: {
-  p: Pack; tryOut: string; list: DeckList; status: { ok: boolean; text: string }; problems: string[];
+function Panel({ p, tryOut, share, list, status, problems, left, add, open, look, draw }: {
+  p: Pack; tryOut: string; share: () => void; list: DeckList; status: { ok: boolean; text: string }; problems: string[];
   left: (c: PackCard) => number; add: (c: PackCard, n: number) => void; open: (c: PackCard) => void;
   look: (x: LookChange) => void; draw: () => void;
 }) {
@@ -263,7 +266,12 @@ function Panel({ p, tryOut, list, status, problems, left, add, open, look, draw 
         <ul className="m-0 flex list-none flex-col gap-1 rounded-lg bg-[#2A1E0C] p-2.5 text-[13px] text-[#F59E0B]">{problems.slice(0, 4).map((x) => <li key={x}>{x}</li>)}</ul>
       )}
       {/* The draft is what's played, so changes can be tried before they're saved. */}
-      {status.ok && <Link href={tryOut} className={BTN}>Coba lawan komputer</Link>}
+      {status.ok && (
+        <div className="flex gap-2">
+          <Link href={tryOut} className={`${BTN} flex-1 px-2`}>Coba lawan komputer</Link>
+          <button type="button" onClick={share} className={BTN}>Bagikan</button>
+        </div>
+      )}
       <div className="flex gap-2" role="group" aria-label="Bagian deck">
         {TABS.map((t) => <button key={t.id} type="button" aria-pressed={tab === t.id} onClick={() => setTab(t.id)} className={chip(tab === t.id)}>{t.label}</button>)}
       </div>

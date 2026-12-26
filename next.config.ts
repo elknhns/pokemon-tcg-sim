@@ -1,8 +1,5 @@
 import type { NextConfig } from "next";
-
-/** The rooms Worker (same host the page's sockets use), which also serves accounts at /api/*. */
-const partyHost = process.env.NEXT_PUBLIC_PARTY_HOST ?? "localhost:8799";
-const partyOrigin = `${/^(localhost|127\.0\.0\.1)(:|$)/.test(partyHost) ? "http" : "https"}://${partyHost}`;
+import { PARTY_ORIGIN } from "./src/party-origin";
 
 const nextConfig: NextConfig = {
   // Problem reports say which build they came from.
@@ -17,7 +14,7 @@ const nextConfig: NextConfig = {
   },
   // Accounts (A1) live on the Worker; proxying them through this origin keeps the session cookie first-party.
   async rewrites() {
-    return [{ source: "/api/:path*", destination: `${partyOrigin}/api/:path*` }];
+    return [{ source: "/api/:path*", destination: `${PARTY_ORIGIN}/api/:path*` }];
   },
   images: {
     // Card art for pool cards (deck builder, custom decks): Indonesian printings from TCGdex's image CDN
