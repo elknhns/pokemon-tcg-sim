@@ -1,11 +1,10 @@
 "use client";
 /** Report a card back picture an opponent uploaded. It's gone from your screen at once, whatever comes of the report. */
 import { useState, useSyncExternalStore } from "react";
-import { createPortal } from "react-dom";
 import type { RoomSnapshot } from "@/client/net/room-client";
 import { reportBack } from "@/client/net/backs";
 import { isUploadedBack } from "@/engine/deck";
-import { BTN, Dialog } from "../builder/parts";
+import { BTN, Dialog } from "../kit";
 import { backStyle, hideBacks, reportedBacks, shownBack } from "../card-backs";
 
 type Picture = { id: string; name: string };
@@ -27,12 +26,12 @@ export function ReportPictures({ pictures, className }: { pictures: Picture[]; c
   return (
     <>
       {pictures.length > 0 && <button type="button" onClick={() => setOpen(pictures)} className={className}>Laporkan card back</button>}
-      {/* On the body: the phone's log drawer is moved by a transform, which would hold a fixed dialog inside it. */}
-      {open && createPortal(
+      {open && (
         <Dialog title="Laporkan card back" close={() => setOpen(null)}>
           <p className="m-0 text-sm text-[#A7B0C6]">Laporkan gambar yang tidak pantas. Gambarnya langsung jadi biru standar di layarmu. Pemiliknya tidak diberi tahu.</p>
           {open.map((x) => <Row key={x.id} {...x} />)}
-        </Dialog>, document.body)}
+        </Dialog>
+      )}
     </>
   );
 }

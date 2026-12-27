@@ -44,11 +44,11 @@ export function CardZoom({ z, v, legal, act, setupPlays, pickOnBoard, onClose }:
   onClose: () => void;
 }) {
   const mon = z.kind === "mon" ? findMon(v, z.id) : null;
-  const baseUid = z.kind === "mon" ? (mon ? mon.stack[mon.stack.length - 1] : null) : z.uid;
+  const baseUid = z.kind === "mon" ? (mon ? mon.stack[mon.stack.length - 1] : null) : z.kind === "key" ? null : z.uid;
   // A Pokémon's attached cards can be swapped into the big view.
   const [shown, setShown] = useState<string | null>(null);
   const uid = shown ?? baseUid;
-  const key = uid ? v.cards[uid] ?? null : null;
+  const key = z.kind === "key" ? z.key : uid ? v.cards[uid] ?? null : null;
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();

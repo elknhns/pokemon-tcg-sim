@@ -12,6 +12,7 @@ import { registerPinned } from "@/engine/platform/cardpack";
 import type { SeatView } from "@/server/protocol";
 import { replayStates, type MatchEntry, type ReplayData } from "@/server/replay";
 import { GameScreen } from "../game/GameScreen";
+import { Slider, Tip } from "../kit";
 import { registerArt } from "../game/model";
 import { Loading } from "../Loading";
 import { BackBar, Shell } from "../lobby/parts";
@@ -141,8 +142,7 @@ export function Replay({ data, states, match }: Loaded) {
       <GameScreen key={board} snap={snap} client={noClient} code="" onSettled={onSettled} />
       <div role="group" aria-label="Kendali replay" className="fixed inset-x-0 bottom-0 z-[60] flex h-[92px] flex-col justify-center gap-1 bg-[#0B1020] px-3 text-[#EEF1F8] shadow-[0_-1px_0_#2A3350]">
         <div className="mx-auto flex w-full max-w-3xl items-center gap-3">
-          <input type="range" min={first} max={last} value={at.i} aria-label="Posisi replay" aria-valuetext={`Giliran ${view.turn}`}
-            onChange={(e) => { setPlaying(false); jump(Number(e.target.value)); }} className="h-6 min-w-0 flex-1 accent-[#F5C443]" />
+          <Slider label="Posisi replay" min={first} max={last} value={at.i} text={`Giliran ${view.turn}`} onChange={(i) => { setPlaying(false); jump(i); }} className="min-w-0 flex-1" />
           <span className="shrink-0 text-xs text-[#A7B0C6] tabular-nums">{view.turn ? `Giliran ${view.turn}` : "Persiapan"}</span>
         </div>
         <div className="mx-auto flex w-full max-w-3xl items-center justify-between gap-1">
@@ -167,7 +167,7 @@ export function Replay({ data, states, match }: Loaded) {
 }
 
 const Btn = ({ label, on, off, children }: { label: string; on: () => void; off?: boolean; children: ReactNode }) => (
-  <button type="button" aria-label={label} title={label} disabled={off} onClick={on} className="flex h-10 min-w-9 items-center justify-center rounded-xl hover:bg-white/5 disabled:opacity-30">{children}</button>
+  <Tip text={label}><button type="button" aria-label={label} disabled={off} onClick={on} className="flex h-10 min-w-9 items-center justify-center rounded-xl hover:bg-white/5 disabled:opacity-30">{children}</button></Tip>
 );
 const Icon = ({ d, w = 2.2 }: { d: string; w?: number }) => (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={d} /></svg>

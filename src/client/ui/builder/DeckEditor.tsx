@@ -11,6 +11,7 @@ import type { EnergyType } from "@/data/card-data";
 import { copiesLeft, coverOf, DECK_NAME_MAX, DECK_SIZE, lookFor, type DeckList } from "@/engine/deck";
 import { checkDeck, type PackCard } from "@/engine/platform/cardpack";
 import { energyIcon, TYPE_ID } from "../game/model";
+import { BTN, BTN_MAIN, chip, Dialog, FIELD, Menu, Tip, Toast } from "../kit";
 import { Loading } from "../Loading";
 import { CoinFace } from "../lobby/CoinFace";
 import { COIN_CHOICES, coinConfig } from "../lobby/coins";
@@ -21,7 +22,7 @@ import { filterCount, matches, NO_FILTERS, type Filters } from "./filters";
 import { drawHand, isStarter, mulliganChance } from "./hand";
 import { listHref, tryHref } from "./links";
 import { usePack, type Pack } from "./pack";
-import { Art, BTN, BTN_MAIN, chip, deckStatus, Detail, Dialog, FIELD, isMon, limitBadge, limitText, Toast } from "./parts";
+import { Art, deckStatus, Detail, isMon, limitBadge, limitText } from "./parts";
 import { deckCount, deckDrafts, saveDeck, savedDecks, setDraft } from "./saved-decks";
 import { ShareDeck } from "./ShareDeck";
 
@@ -63,7 +64,6 @@ function Editor({ p, id, back }: { p: Pack; id: string; back: string }) {
   const [limit, setLimit] = useState(PAGE);
   const [detail, setDetail] = useState<PackCard | null>(null);
   const [sheet, setSheet] = useState(false);
-  const [menu, setMenu] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [hand, setHand] = useState<PackCard[] | null>(null);
   const [toast, setToast] = useState<{ text: string; undo?: () => void } | null>(null);
@@ -116,9 +116,6 @@ function Editor({ p, id, back }: { p: Pack; id: string; back: string }) {
   const panel = <Panel p={p} tryOut={tryHref(id, back)} share={() => setSharing(true)} list={list} status={status} problems={problems} left={left} add={add} open={setDetail}
     look={(x) => change((e) => ({ ...e, ...x }))} draw={() => setHand(drawHand(list, index))} />;
   const nf = filterCount(filters);
-  const item = (label: string, act: () => void, off: boolean, extra = "") => (
-    <button type="button" role="menuitem" disabled={off} onClick={() => { setMenu(false); act(); }} className={`h-11 w-full rounded-lg px-3 text-left text-sm font-semibold hover:bg-white/5 disabled:opacity-40 ${extra}`}>{label}</button>
-  );
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-[1300px] flex-col gap-3 px-4 pt-3 pb-24 text-[#EEF1F8] md:px-8 md:pb-8">
@@ -137,17 +134,11 @@ function Editor({ p, id, back }: { p: Pack; id: string; back: string }) {
           <span className="max-md:hidden">Urungkan</span>
         </button>
         <button type="button" onClick={reset} disabled={!total} className={`${BTN} text-[#F87171] max-md:hidden`}>Reset dari nol</button>
-        <div className={`relative shrink-0 ${saved && dirty ? "" : "md:hidden"}`}>
-          <button type="button" aria-label="Menu lain" aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu(!menu)} className="flex size-11 items-center justify-center rounded-full text-xl text-[#A7B0C6] hover:bg-white/5">⋯</button>
-          {menu && (
-            <>
-              <div className="fixed inset-0 z-20" onClick={() => setMenu(false)} />
-              <div role="menu" className="absolute top-full right-0 z-30 w-60 rounded-xl bg-[#1B2440] p-1 shadow-[0_0_0_1px_#2A3350,0_12px_30px_rgba(0,0,0,.6)]">
-                {item("Reset dari nol", reset, !total, "text-[#F87171] md:hidden")}
-                {item("Kembali ke versi tersimpan", revert, !saved || !dirty)}
-              </div>
-            </>
-          )}
+        <div className={`shrink-0 ${saved && dirty ? "" : "md:hidden"}`}>
+          <Menu label="Menu lain" items={[
+            { label: "Reset dari nol", act: reset, off: !total, danger: true, className: "md:hidden" },
+            { label: "Kembali ke versi tersimpan", act: revert, off: !saved || !dirty },
+          ]} />
         </div>
         <button type="button" onClick={save} disabled={!dirty} className={`${BTN_MAIN} max-md:px-3`}>Simpan</button>
       </header>
@@ -338,7 +329,7 @@ function Stats({ list, index, draw }: { list: DeckList; index: Map<string, PackC
 function Hand({ hand, again, close }: { hand: PackCard[]; again: () => void; close: () => void }) {
   const ok = hand.some(isStarter);
   return (
-    <Dialog title="Tangan awal" close={close} wide>
+    <Dialog title="Tangan awal" close={close} size="lg">
       <p role="status" className={`m-0 text-sm font-semibold ${ok ? "text-[#4ADE80]" : "text-[#F59E0B]"}`}>{ok ? "Bisa mulai: ada Pokémon Basic." : "Mulligan: tidak ada Pokémon Basic."}</p>
       <div className="grid grid-cols-4 gap-2 md:grid-cols-7">{hand.map((c, i) => <Art key={i} c={c} />)}</div>
       <button type="button" onClick={again} className={BTN_MAIN}>Kocok lagi</button>
@@ -366,8 +357,8 @@ function Look({ list, index, set }: { list: DeckList; index: Map<string, PackCar
             {mons.map(({ key }) => {
               const c = index.get(key)!;
               return (
-                <button key={key} type="button" role="radio" aria-checked={key === cover} aria-label={c.data.nameId} title={c.data.nameId} onClick={() => set({ cover: key })}
-                  className={`rounded-[5px] ${key === cover ? "shadow-[0_0_0_3px_#F5C443]" : "opacity-65 hover:opacity-100"}`}><Art c={c} pick /></button>
+                <Tip key={key} text={c.data.nameId}><button type="button" role="radio" aria-checked={key === cover} aria-label={c.data.nameId} onClick={() => set({ cover: key })}
+                  className={`rounded-[5px] ${key === cover ? "shadow-[0_0_0_3px_#F5C443]" : "opacity-65 hover:opacity-100"}`}><Art c={c} pick /></button></Tip>
               );
             })}
           </div>
@@ -377,10 +368,10 @@ function Look({ list, index, set }: { list: DeckList; index: Map<string, PackCar
         <h3 className={title}>Koin</h3>
         <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Sisi depan koin">
           {COIN_CHOICES.filter((c) => c.id !== "cover" || coverArt).map((c) => (
-            <button key={c.id} type="button" role="radio" aria-checked={c.id === coin} title={c.name} onClick={() => set({ coin: c.id })}
+            <Tip key={c.id} text={c.name}><button type="button" role="radio" aria-checked={c.id === coin} onClick={() => set({ coin: c.id })}
               className={`rounded-full p-0.5 ${c.id === coin ? "shadow-[0_0_0_3px_#F5C443]" : "opacity-70 hover:opacity-100"}`}>
               <CoinFace coin={coinConfig(c.id, look, coverArt)} size={48} label={c.name} />
-            </button>
+            </button></Tip>
           ))}
         </div>
       </section>

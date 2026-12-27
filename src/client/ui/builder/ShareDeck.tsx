@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { shareDeck } from "@/client/net/shares";
 import type { DeckList } from "@/engine/deck";
 import { shareLink } from "../../share";
-import { BTN, BTN_MAIN, Dialog, FIELD } from "./parts";
+import { BTN, BTN_MAIN, Dialog, FIELD } from "../kit";
 
 export function ShareDeck({ list, close }: { list: DeckList; close: () => void }) {
   const [deck] = useState(list);

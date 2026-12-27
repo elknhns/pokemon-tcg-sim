@@ -684,3 +684,13 @@ Dihitung dari tabel `matches` yang sudah ada, tanpa migrasi. `AccountStore.resul
 - Pratinjau chat: `opengraph-image.tsx` menggambar kartu utama, dua Pokémon lain, dan nama deck, lalu dijadikan JPEG (sekitar 100 KB, batas WhatsApp 300 KB). Gambar kartu diambil lewat `/_next/image` situs. `sharp` jadi dependensi biasa karena dipakai saat situs berjalan.
 - Card back unggahan ikut dibagikan. Pengaturan sembunyikan dan laporan berlaku di halaman ini, dan gambar yang disembunyikan tidak ikut tersalin. Card back unggahan tidak masuk gambar pratinjau.
 - Belum ada: menghapus link yang sudah dibagikan.
+
+### 13.38 Komponen UI bersama dan log bergambar (2026-12-27)
+
+- Komponen dasar ada di satu file, `src/client/ui/kit.tsx`: tombol, `Dialog`, `Confirm`, `Select`, `Menu`, `Switch`, `Slider`, `Tip`, `Toast`. Perilakunya (fokus, keyboard, pembaca layar, posisi) dari Base UI, yang sudah terpasang dan tidak membawa gaya; tampilannya punya kita. Halaman tidak mengimpor Base UI langsung.
+- Tidak ada lagi `<select>`, `confirm()`, checkbox, atau penggeser bawaan browser. `Confirm` dipakai untuk yang tidak bisa dibatalkan (menyerah, hapus gambar): ketukan di luar tidak menutupnya, dan fokus awal di pilihan aman. Hapus deck tetap langsung dengan "Urungkan".
+- Dialog berurutan (isi deck, lalu detail kartu) boleh bertumpuk; Escape hanya menutup yang paling atas.
+- Overlay di papan (kartu besar, pilihan efek, Trash, hasil) tidak dipindah: animasi dan urutan lapisannya terikat pada papan.
+- Log: `game/game-log.ts` mengubah kejadian jadi baris per tindakan dengan kartunya, akibatnya (damage, KO, Hadiah, kartu yang diambil) di bawahnya, dikelompokkan per giliran. Kartu bisa diketuk untuk dibaca. Log mengikuti yang terbaru kecuali kamu sedang menggulir ke atas.
+- Kartu tersembunyi tampil tertutup. Setelah halaman dimuat ulang, kartu yang sudah kembali ke deck juga tertutup, karena server hanya mengirim papan saat ini.
+- Bangku selalu tepat di tengah Pokémon Bertarung, di semua lebar layar. Di HP dengan 5 Pokémon, kartunya mengecil agar muat (dulu kotaknya yang bergeser).

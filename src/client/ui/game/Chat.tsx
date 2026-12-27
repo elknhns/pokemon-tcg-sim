@@ -9,6 +9,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import type { PlayerId } from "@/engine";
 import { CHAT_MAX, EMOTES, type ChatLine, type EmoteId } from "@/server/protocol";
+import { Tip } from "../kit";
 
 export const EMOTE_LOOK: Record<EmoteId, { icon: string; label: string }> = {
   hi: { icon: "👋", label: "Halo!" },
@@ -165,11 +166,11 @@ function Panel({ chat, names, say }: { chat: ChatState; names: [string, string];
         ) : <>
         <div className="grid grid-cols-8 gap-0.5 border-t border-[#2A3350] px-2 py-1.5">
           {EMOTES.map((id) => (
-            <button key={id} type="button" title={EMOTE_LOOK[id].label} aria-label={EMOTE_LOOK[id].label}
+            <Tip key={id} text={EMOTE_LOOK[id].label}><button type="button" aria-label={EMOTE_LOOK[id].label}
               onClick={() => { say({ emote: id }); close(); }}
               className="flex aspect-square items-center justify-center rounded-lg text-xl transition-transform hover:bg-[#2A3350] active:scale-90">
               {EMOTE_LOOK[id].icon}
-            </button>
+            </button></Tip>
           ))}
         </div>
 

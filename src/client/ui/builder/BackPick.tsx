@@ -6,7 +6,7 @@ import { BACK_H, BACK_W, isUploadedBack } from "@/engine/deck";
 import { AccountDialog } from "../AccountButton";
 import { BACK_CHOICES, backStyle } from "../card-backs";
 import { CENTRED, drawBox, fit, moveBy, ZOOM_MAX, zoomAt, type Crop, type Size } from "./crop";
-import { BTN, BTN_MAIN, Dialog } from "./parts";
+import { BTN, BTN_MAIN, Confirm, Dialog, Slider, Tip } from "../kit";
 
 /** The server's limit is 200 KB. */
 const MAX_BYTES = 200 * 1024;
@@ -18,8 +18,8 @@ export function BackPick({ back, set }: { back: string | undefined; set: (back: 
   // A picture that isn't among yours (signed out, or a copied deck) still shows as this deck's choice.
   const pictures = isUploadedBack(back) && !ids.includes(back) ? [...ids, back] : ids;
   const tile = (id: string | undefined, name: string) => (
-    <button key={id ?? "standard"} type="button" role="radio" aria-checked={id === back} aria-label={name} title={name} onClick={() => set(id)} style={backStyle(id)}
-      className={`card-back aspect-[63/88] w-full rounded-[5px] ${id === back ? "shadow-[0_0_0_3px_#F5C443]" : "hover:shadow-[0_0_0_2px_#4A5577]"}`} />
+    <Tip key={id ?? "standard"} text={name}><button type="button" role="radio" aria-checked={id === back} aria-label={name} onClick={() => set(id)} style={backStyle(id)}
+      className={`card-back aspect-[63/88] w-full rounded-[5px] ${id === back ? "shadow-[0_0_0_3px_#F5C443]" : "hover:shadow-[0_0_0_2px_#4A5577]"}`} /></Tip>
   );
   return (
     <section className="flex flex-col gap-2">
@@ -54,17 +54,13 @@ function Delete({ id, close, done }: { id: string; close: () => void; done: () =
     else done();
   };
   return (
-    <Dialog title="Hapus gambar?" close={close}>
-      <div className="flex items-center gap-4">
-        <div className="card-back aspect-[63/88] w-20 shrink-0 rounded-[5px]" style={backStyle(id)} aria-hidden />
-        <p className="m-0 text-sm text-[#A7B0C6]">Gambar ini dihapus dari akunmu dan tidak bisa dikembalikan. Deck lain yang memakainya jadi biru standar.</p>
-      </div>
-      {error && <p role="alert" className="m-0 text-sm text-[#F87171]">{error}</p>}
-      <div className="flex justify-end gap-2">
-        <button type="button" onClick={close} className={BTN}>Batal</button>
-        <button type="button" onClick={go} disabled={busy} className={`${BTN} text-[#F87171]`}>{busy ? "Menghapus…" : "Hapus"}</button>
-      </div>
-    </Dialog>
+    <Confirm title="Hapus gambar?" yes={busy ? "Menghapus…" : "Hapus"} busy={busy} act={() => void go()} close={close}>
+      <span className="flex items-center gap-4">
+        <span className="card-back aspect-[63/88] w-20 shrink-0 rounded-[5px]" style={backStyle(id)} aria-hidden />
+        Gambar ini dihapus dari akunmu dan tidak bisa dikembalikan. Deck lain yang memakainya jadi biru standar.
+      </span>
+      {error && <span role="alert" className="mt-3 block text-[#F87171]">{error}</span>}
+    </Confirm>
   );
 }
 
@@ -111,11 +107,11 @@ function Upload({ close, done }: { close: () => void; done: (id: string) => void
       {img ? (
         <>
           <Frame img={img} crop={crop} set={setCrop} />
-          <label className="mx-auto flex w-full max-w-[300px] items-center gap-3 text-[13px] font-semibold text-[#A7B0C6]">
+          <div className="mx-auto flex w-full max-w-[300px] items-center gap-3 text-[13px] font-semibold text-[#A7B0C6]">
             Zoom
-            <input type="range" min={0} max={1} step={0.005} value={Math.log(crop.zoom) / Math.log(ZOOM_MAX)} aria-valuetext={`${Math.round(crop.zoom * 100)}%`}
-              onChange={(e) => { const to = ZOOM_MAX ** Number(e.target.value); setCrop((c) => zoomAt(c, to / c.zoom, { x: 0, y: 0 }, sizeOf(img))); }} className="h-8 min-w-0 flex-1 accent-[#F5C443]" />
-          </label>
+            <Slider label="Zoom" max={1} step={0.005} value={Math.log(crop.zoom) / Math.log(ZOOM_MAX)} text={`${Math.round(crop.zoom * 100)}%`}
+              onChange={(v) => { const to = ZOOM_MAX ** v; setCrop((c) => zoomAt(c, to / c.zoom, { x: 0, y: 0 }, sizeOf(img))); }} className="min-w-0 flex-1" />
+          </div>
         </>
       ) : (
         <button type="button" onClick={() => input.current?.click()} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); void take(e.dataTransfer.files[0]); }}

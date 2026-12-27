@@ -123,6 +123,7 @@
   }
   body {
     @apply bg-background text-foreground;
+    position: relative; /* iOS 26 Safari: dialog backdrops (kit.tsx) are placed from here */
   }
   html {
     @apply font-sans;

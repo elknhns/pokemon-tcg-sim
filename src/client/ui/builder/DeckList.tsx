@@ -7,7 +7,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { DeckData } from "@/data/card-data";
 import decksJson from "@/data/generated/decks.json";
 import { META_DECKS, metaList } from "@/data/meta-decks";
@@ -20,7 +20,8 @@ import { metaCover } from "../lobby/lobby-art";
 import { deckToText, textToDeck } from "./deck-text";
 import { editHref } from "./links";
 import { usePack, type Pack } from "./pack";
-import { Art, BTN, BTN_MAIN, chip, coverCard, deckStatus, Dialog, FIELD, Toast } from "./parts";
+import { BTN, BTN_MAIN, chip, Dialog, FIELD, Menu, Select, Toast } from "../kit";
+import { Art, coverCard, deckStatus } from "./parts";
 import { deckCount, deckDrafts, deleteDeck, saveDeck, savedDecks, setDraft, toggleFav } from "./saved-decks";
 import { ShareDeck } from "./ShareDeck";
 
@@ -30,6 +31,7 @@ type Show = "all" | "fav" | "ready" | "unfinished";
 const SHOW: { id: Show; label: string }[] = [
   { id: "all", label: "Semua" }, { id: "fav", label: "★ Favorit" }, { id: "ready", label: "Siap main" }, { id: "unfinished", label: "Belum selesai" },
 ];
+const SORT = [{ value: "new", label: "Terbaru" }, { value: "name", label: "Nama" }] as const;
 type Open = { t: "new" } | { t: "template" } | { t: "import" } | { t: "export" | "share"; list: List } | null;
 
 export function DeckListPage({ back }: { back: string }) {
@@ -44,7 +46,7 @@ function Decks({ p, back }: { p: Pack; back: string }) {
   const drafts = useSyncExternalStore(deckDrafts.subscribe, deckDrafts.get, deckDrafts.getServer);
   const [query, setQuery] = useState("");
   const [show, setShow] = useState<Show>("all");
-  const [sort, setSort] = useState<"new" | "name">("new");
+  const [sort, setSort] = useState<(typeof SORT)[number]["value"]>("new");
   const [open, setOpen] = useState<Open>(null);
   const [toast, setToast] = useState<{ text: string; undo?: () => void } | null>(null);
 
@@ -99,10 +101,7 @@ function Decks({ p, back }: { p: Pack; back: string }) {
         <>
           <div className="flex gap-2">
             <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cari deck…" aria-label="Cari deck" className={`${FIELD} flex-1`} />
-            <select value={sort} onChange={(e) => setSort(e.target.value as typeof sort)} aria-label="Urutkan" className={`${FIELD} text-sm font-semibold`}>
-              <option value="new">Terbaru</option>
-              <option value="name">Nama</option>
-            </select>
+            <Select label="Urutkan" value={sort} options={SORT} onChange={setSort} />
           </div>
           <div className="-mx-4 flex gap-2 overflow-x-auto px-4 py-0.5 [scrollbar-width:none]" role="group" aria-label="Saring deck">
             {SHOW.map((s) => <button key={s.id} type="button" aria-pressed={show === s.id} onClick={() => setShow(s.id)} className={chip(show === s.id)}>{s.label}</button>)}
@@ -160,20 +159,7 @@ function Ways({ pick }: { pick: (t: "blank" | "template" | "import") => void }) 
 function DeckTile({ r, p, href, status, fav, remove, copy, exportIt, share }: {
   r: Row; p: Pack; href: string; status: { ok: boolean; text: string }; fav: () => void; remove: () => void; copy: () => void; exportIt: () => void; share: () => void;
 }) {
-  const [menu, setMenu] = useState(false);
-  const box = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!menu) return;
-    const out = (e: PointerEvent) => { if (!box.current?.contains(e.target as Node)) setMenu(false); };
-    const key = (e: KeyboardEvent) => { if (e.key === "Escape") setMenu(false); };
-    window.addEventListener("pointerdown", out);
-    window.addEventListener("keydown", key);
-    return () => { window.removeEventListener("pointerdown", out); window.removeEventListener("keydown", key); };
-  }, [menu]);
   const c = coverCard(r.list, p.index);
-  const item = (label: string, act: () => void, danger = false) => (
-    <button type="button" role="menuitem" onClick={() => { setMenu(false); act(); }} className={`h-11 w-full rounded-lg px-3 text-left text-sm font-semibold hover:bg-white/5 ${danger ? "text-[#F87171]" : ""}`}>{label}</button>
-  );
   return (
     <li className="flex min-w-0 flex-col gap-2">
       <div className="group relative aspect-[74/86]">
@@ -191,19 +177,15 @@ function DeckTile({ r, p, href, status, fav, remove, copy, exportIt, share }: {
             className={`absolute bottom-[3%] left-[3%] flex size-10 items-center justify-center rounded-full bg-[#0B1020]/90 text-xl ${r.fav ? "text-[#F5C443]" : "text-[#A7B0C6] hover:text-[#EEF1F8]"}`}>{r.fav ? "★" : "☆"}</button>
         )}
       </div>
-      <div ref={box} className="relative flex items-start gap-1">
+      <div className="flex items-start gap-1">
         <Link href={href} tabIndex={-1} className="min-w-0 flex-1">
           <b className="block truncate text-[15px]">{r.list.name}</b>
           <span className={`block text-[13px] font-semibold ${status.ok ? "text-[#4ADE80]" : "text-[#F59E0B]"}`}>{deckCount(r.list)}/60 · {status.text}</span>
           {r.draft && <span className="block text-[12px] text-[#A7B0C6]">{r.unsaved ? "Draf, belum disimpan" : "Ada perubahan belum disimpan"}</span>}
         </Link>
-        <button type="button" aria-label={`Menu ${r.list.name}`} aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu((x) => !x)}
-          className="-mt-1.5 -mr-1 flex size-10 shrink-0 items-center justify-center rounded-full text-xl text-[#A7B0C6] hover:bg-white/5">⋯</button>
-        {menu && (
-          <div role="menu" className="absolute right-0 bottom-full z-20 w-40 rounded-xl bg-[#1B2440] p-1 shadow-[0_0_0_1px_#2A3350,0_12px_30px_rgba(0,0,0,.6)]">
-            {status.ok && item("Bagikan", share)}{item("Ekspor", exportIt)}{item("Duplikat", copy)}{item("Hapus", remove, true)}
-          </div>
-        )}
+        <Menu label={`Menu ${r.list.name}`} className="-mt-1.5 -mr-1 size-10" items={[
+          ...(status.ok ? [{ label: "Bagikan", act: share }] : []), { label: "Ekspor", act: exportIt }, { label: "Duplikat", act: copy }, { label: "Hapus", act: remove, danger: true },
+        ]} />
       </div>
     </li>
   );
@@ -227,7 +209,7 @@ function Templates({ p, pick, close }: { p: Pack; pick: (l: List) => void; close
     { title: "Deck turnamen", decks: META_DECKS.map((d) => ({ id: d.id, name: d.name, art: metaCover(d), list: () => metaList(d) })) },
   ];
   return (
-    <Dialog title="Pilih template" close={close} wide>
+    <Dialog title="Pilih template" close={close} size="lg">
       <p className="m-0 text-[13px] text-[#A7B0C6]">Salinannya jadi milikmu dan bebas diubah.</p>
       {groups.map((g) => (
         <section key={g.title} className="flex flex-col gap-2">

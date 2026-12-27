@@ -12,7 +12,8 @@ import { Loading } from "../Loading";
 import { CATEGORY_LABEL, deckStats, sortedEntries } from "./deck-text";
 import { editHref, trySharedHref } from "./links";
 import { usePack, type Pack } from "./pack";
-import { Art, BTN, BTN_MAIN, coverCard, deckStatus, Detail } from "./parts";
+import { BTN, BTN_MAIN } from "../kit";
+import { Art, coverCard, deckStatus, Detail } from "./parts";
 import { saveDeck } from "./saved-decks";
 import { ShareDeck } from "./ShareDeck";
 
