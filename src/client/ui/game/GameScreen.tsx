@@ -18,6 +18,7 @@ import type { Action, InPlay, PlayerId, PlayerView, Prompt } from "@/engine";
 import { card, isBasicPokemon } from "@/engine/catalog";
 import { abilitiesOffText, nothingText } from "../describe";
 import { idName } from "../card-text";
+import { Confirm } from "../kit";
 import { Buffs } from "./Buffs";
 import { ReportBack } from "./ReportBack";
 import { Result, type Exit } from "./Result";
@@ -416,7 +417,7 @@ export function GameScreen({ snap, client, code, onSettled, ending, exit }: {
 
   // A zoom stays open across updates (the opponent acting shouldn't close what you're reading) until its card leaves.
   const zoom = ui.zoom;
-  const zoomGone = !!zoom && (zoom.kind === "hand" ? !(me.hand ?? []).includes(zoom.uid) : zoom.kind === "mon" ? !findMon(v, zoom.id) : !v.cards[zoom.uid]);
+  const zoomGone = !!zoom && (zoom.kind === "hand" ? !(me.hand ?? []).includes(zoom.uid) : zoom.kind === "mon" ? !findMon(v, zoom.id) : zoom.kind === "card" && !v.cards[zoom.uid]);
   const setUi = ui.set;
   useEffect(() => { if (zoomGone) setUi({ zoom: null }); }, [zoomGone, setUi]);
 
@@ -834,7 +835,7 @@ export function GameScreen({ snap, client, code, onSettled, ending, exit }: {
       {pile !== null && <PileViewer v={v} p={pile} onClose={() => setPile(null)} onOpen={(uid, from) => ui.set({ zoom: { kind: "card", uid, from } })} />}
       {/* Hidden (not closed) while a retreat waits for its bench tap. */}
       {zoom && !zoomGone && !retreatReady && !retreatPay && (
-        <CardZoom key={`zoom-${zoom.kind === "mon" ? zoom.id : zoom.uid}`} z={zoom} v={v} legal={legal} act={act}
+        <CardZoom key={`zoom-${zoom.kind === "mon" ? zoom.id : zoom.kind === "key" ? zoom.key : zoom.uid}`} z={zoom} v={v} legal={legal} act={act}
           setupPlays={settingUp && zoom.kind === "hand" ? setupPlays(zoom.uid) : undefined}
           pickOnBoard={(uid) => ui.set({ handPick: uid, zoom: null })}
           onClose={closeZoom} />
@@ -961,25 +962,23 @@ function Mat({ children }: { children: ReactNode }) {
   );
 }
 
-const benchBox = "flex min-h-[calc(var(--bench-w)*1.4+20px)] w-full mr-[clamp(0px,calc(100cqw-var(--bench-need)),var(--side))] lg:@min-[800px]:mr-0 max-w-[max(460px,calc(var(--bench-w)*5+96px))] flex-wrap items-center justify-center gap-x-2 gap-y-3 rounded-[14px] border-[1.5px] px-1.5 pt-3 pb-3.5 transition md:gap-x-3 md:px-2.5";
+const benchBox = "flex min-h-[calc(var(--bench-w)*1.4+20px)] w-full max-w-[max(460px,calc(var(--bench-w)*5+96px))] flex-wrap items-center justify-center gap-x-2 gap-y-3 rounded-[14px] border-[1.5px] px-1.5 pt-3 pb-3.5 transition md:gap-x-3 md:px-2.5";
 /**
  * The Bench's cell: two columns wide on a narrow board (the Prizes keep the first), one on the wide board.
- * On the narrow board the box keeps a right margin as wide as that extra column (`--side`, the column and its gap)
- * while its cards fit without it, so it lines up with the Active above it; on a phone with 5 cards it gives that up.
+ * The Bench is always centred on the Active: on the narrow board the cell pads off that extra column (`--side`, the
+ * column and its gap), whatever the number of cards. `100cqw` below is the width inside the padding.
  */
-const benchCell = "@container col-span-2 flex justify-center lg:@min-[800px]:col-span-1";
+const benchCell = "@container col-span-2 flex justify-center pr-(--side) lg:@min-[800px]:col-span-1 lg:@min-[800px]:[--side:0px]";
 
 /**
  * Bench cards stay on one row: never two rows of Bench a side, which made a phone's board taller than the screen.
  * They keep their size (`--bench-cap`) while `n` of them fit the cell, and shrink just enough when they don't
- * (5 on a 360 px phone). The numbers are the narrow box's: 8 px gaps, 6 px padding and 1.5 px border a side, 1 px slack.
+ * (5 on a phone). The numbers are the narrow box's: 8 px gaps, 6 px padding and 1.5 px border a side, 1 px slack.
  */
 const benchFit = (children: ReactNode): CSSProperties => {
   const n = Math.max(1, Children.toArray(children).length);
   return {
     "--bench-w": `min(var(--bench-cap), calc((100cqw - 16px - ${(n - 1) * 8}px) / ${n}))`,
-    // What the box needs for its cards at full size (wide gaps and padding, with room to spare).
-    "--bench-need": `calc(var(--bench-cap) * ${n} + ${(n - 1) * 12 + 26}px)`,
   } as CSSProperties;
 };
 
@@ -1248,11 +1247,12 @@ function StaleBanner() {
 }
 
 function Concede({ act }: { act: (a: Action) => void }) {
+  const [ask, setAsk] = useState(false);
   return (
-    <button type="button" className="h-10 shrink-0 rounded-xl border border-[#2A3350] text-[13px] font-semibold text-slate-400"
-      onClick={() => confirm("Yakin menyerah?") && act({ type: "concede" })}>
-      Menyerah
-    </button>
+    <>
+      <button type="button" className="h-10 shrink-0 rounded-xl border border-[#2A3350] text-[13px] font-semibold text-slate-400 hover:border-[#4A5577] hover:text-[#EEF1F8]" onClick={() => setAsk(true)}>Menyerah</button>
+      {ask && <Confirm title="Yakin menyerah?" yes="Menyerah" no="Lanjut main" act={() => { setAsk(false); act({ type: "concede" }); }} close={() => setAsk(false)}>Game langsung berakhir dan lawanmu menang.</Confirm>}
+    </>
   );
 }
 

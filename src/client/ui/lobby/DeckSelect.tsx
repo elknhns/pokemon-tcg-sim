@@ -16,6 +16,7 @@ import { TYPE_COLOR, TYPE_ID } from "../game/model";
 import type { RoomClient, RoomSnapshot } from "@/client/net/room-client";
 import { deckCount, savedDecks, type SavedDeck } from "../builder/saved-decks";
 import { FindAnother, useFoundTitle, useMatched } from "../find/matched";
+import { Dialog } from "../kit";
 import { DECK_META, type DeckMeta } from "./deck-meta";
 import { coverArt, loadDeckCards, metaCover, THUMB_SIZES, usePackIndex } from "./lobby-art";
 import { BackBar, Shell } from "./parts";
@@ -307,24 +308,17 @@ function OppPill({ name, ready, picked, connected }: { name: string; ready: bool
 
 function DeckList({ d, close }: { d: Viewing; close: () => void }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 md:items-center" onClick={close}>
-      <div role="dialog" aria-modal aria-label={`Daftar kartu ${d.name}`} onClick={(e) => e.stopPropagation()}
-        className="flex max-h-[85dvh] w-full max-w-2xl flex-col gap-3 rounded-t-2xl bg-[#151B2E] p-4 md:rounded-2xl">
-        <div className="flex items-center justify-between">
-          <h2 className="m-0 font-[family-name:var(--font-dmg)] text-lg font-bold">{d.name}</h2>
-          <button type="button" onClick={close} className="rounded-lg px-3 py-1.5 text-sm font-semibold text-[#F5C443]">Tutup</button>
-        </div>
-        <div className="grid grid-cols-4 gap-2 overflow-y-auto sm:grid-cols-5 md:grid-cols-6">
-          {d.cards.map((c) => (
-            <figure key={c.no} className="relative m-0">
-              {c.small
-                ? <Image src={c.small} alt={c.name} width={120} height={168} className="h-auto w-full rounded-[5px]" />
-                : <div className="card-back aspect-[120/168] w-full rounded-[5px]" role="img" aria-label={c.name} />}
-              <span className="num-outline absolute right-1 bottom-1 text-lg font-medium">×{c.qty}</span>
-            </figure>
-          ))}
-        </div>
+    <Dialog title={d.name} close={close} size="lg">
+      <div className="grid grid-cols-4 gap-2 sm:grid-cols-5 md:grid-cols-6">
+        {d.cards.map((c) => (
+          <figure key={c.no} className="relative m-0">
+            {c.small
+              ? <Image src={c.small} alt={c.name} width={120} height={168} className="h-auto w-full rounded-[5px]" />
+              : <div className="card-back aspect-[120/168] w-full rounded-[5px]" role="img" aria-label={c.name} />}
+            <span className="num-outline absolute right-1 bottom-1 text-lg font-medium">×{c.qty}</span>
+          </figure>
+        ))}
       </div>
-    </div>
+    </Dialog>
   );
 }

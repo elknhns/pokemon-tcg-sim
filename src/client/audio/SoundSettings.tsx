@@ -5,9 +5,9 @@
  * pictures show. Changes apply at once and are kept
  * in localStorage. Releasing the effects slider plays a short preview.
  */
-import { useEffect, useId, useState, useSyncExternalStore } from "react";
-import { createPortal } from "react-dom";
+import { useState, useSyncExternalStore } from "react";
 import { hideBacks } from "@/client/ui/card-backs";
+import { Dialog, Slider, Switch } from "@/client/ui/kit";
 import { audioSettings } from "./settings";
 import { unlock } from "./engine";
 import { sfx } from "./sfx";
@@ -31,52 +31,27 @@ export function SoundButton({ className = "", label }: { className?: string; lab
 function SoundPanel({ onClose }: { onClose: () => void }) {
   const hide = useSyncExternalStore(hideBacks.subscribe, hideBacks.get, hideBacks.getServer);
   const s = useSyncExternalStore(audioSettings.subscribe, audioSettings.get, audioSettings.getServer);
-  useEffect(() => {
-    const key = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", key);
-    return () => window.removeEventListener("keydown", key);
-  }, [onClose]);
-  // Over everything, the game's overlays included.
-  return createPortal(
-    <div className="fixed inset-0 z-[90] flex items-end justify-center bg-black/55 md:items-center" onClick={onClose}>
-      <div role="dialog" aria-modal="true" aria-label="Pengaturan" onClick={(e) => e.stopPropagation()}
-        className="flex w-full max-w-sm flex-col gap-5 rounded-t-3xl bg-[#151B2E] p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-[#EEF1F8] shadow-2xl md:rounded-3xl">
-        <div className="flex items-center justify-between">
-          <h2 className="m-0 text-lg font-bold">Pengaturan</h2>
-          <button type="button" onClick={onClose} className="-mr-2 h-9 rounded-lg px-2 text-sm text-[#A7B0C6] hover:text-[#EEF1F8]">Tutup</button>
-        </div>
-        <Slider label="Efek suara" value={s.sfx} disabled={s.muted} onChange={(v) => audioSettings.set({ sfx: v })}
-          onRelease={() => { unlock(); sfx("confirm"); }} />
-        <Slider label="Musik" value={s.music} disabled={s.muted} onChange={(v) => audioSettings.set({ music: v })} />
-        <label className="flex cursor-pointer items-center justify-between gap-3 text-sm font-semibold">
-          Bisukan semua
-          <input type="checkbox" checked={s.muted} onChange={(e) => audioSettings.set({ muted: e.target.checked })}
-            className="size-5 accent-[#F5C443]" />
-        </label>
-        <label className="flex cursor-pointer items-center justify-between gap-3 text-sm font-semibold">
-          <span>Sembunyikan gambar card back lawan<span className="block text-[13px] font-normal text-[#A7B0C6]">Gambar yang diunggah lawan jadi biru standar.</span></span>
-          <input type="checkbox" checked={hide} onChange={(e) => hideBacks.set(e.target.checked)} className="size-5 shrink-0 accent-[#F5C443]" />
-        </label>
-      </div>
-    </div>,
-    document.body,
+  return (
+    <Dialog title="Pengaturan" close={onClose} size="sm">
+      <Volume label="Efek suara" value={s.sfx} disabled={s.muted} onChange={(v) => audioSettings.set({ sfx: v })}
+        onRelease={() => { unlock(); sfx("confirm"); }} />
+      <Volume label="Musik" value={s.music} disabled={s.muted} onChange={(v) => audioSettings.set({ music: v })} />
+      <Switch label="Bisukan semua" on={s.muted} onChange={(muted) => audioSettings.set({ muted })} />
+      <Switch label="Sembunyikan gambar card back lawan" note="Gambar yang diunggah lawan jadi biru standar." on={hide} onChange={(x) => hideBacks.set(x)} />
+    </Dialog>
   );
 }
 
-function Slider({ label, value, disabled, onChange, onRelease }: {
+function Volume({ label, value, disabled, onChange, onRelease }: {
   label: string; value: number; disabled?: boolean; onChange: (v: number) => void; onRelease?: () => void;
 }) {
-  const id = useId();
   return (
-    <div className={`flex flex-col gap-2 ${disabled ? "opacity-45" : ""}`}>
+    <div className={`flex flex-col gap-1 ${disabled ? "opacity-45" : ""}`}>
       <div className="flex items-center justify-between text-sm font-semibold">
-        <label htmlFor={id}>{label}</label>
+        <span>{label}</span>
         <span className="font-[family-name:var(--font-num)] text-base text-[#F5C443] tabular-nums">{value}</span>
       </div>
-      <input id={id} type="range" min={0} max={100} step={1} value={value} disabled={disabled}
-        onChange={(e) => onChange(Number(e.target.value))}
-        onPointerUp={onRelease} onKeyUp={onRelease}
-        className="h-8 w-full cursor-pointer accent-[#F5C443] disabled:cursor-not-allowed" />
+      <Slider label={label} value={value} disabled={disabled} onChange={onChange} onRelease={onRelease} />
     </div>
   );
 }

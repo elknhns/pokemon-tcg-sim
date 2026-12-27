@@ -8,8 +8,8 @@ import { create } from "zustand";
 export interface Rect { x: number; y: number; w: number; h: number }
 export const rectOf = (el: Element): Rect => { const r = el.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; };
 
-/** The card shown big: a hand card (with its plays), a Pokémon in play (with its panel), or any other visible card. */
-export type Zoom = { kind: "hand" | "card"; uid: string; from?: Rect } | { kind: "mon"; id: string; from?: Rect };
+/** The card shown big: a hand card (with its plays), a Pokémon in play (with its panel), any other visible card, or (`key`) one named in the log, wherever it is now. */
+export type Zoom = { kind: "hand" | "card"; uid: string; from?: Rect } | { kind: "mon"; id: string; from?: Rect } | { kind: "key"; key: string; from?: Rect };
 
 interface UiState {
   /** Hand card picked by tap (tap-to-play fallback for drag & drop). */

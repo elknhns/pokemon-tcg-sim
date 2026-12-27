@@ -6,6 +6,7 @@
 import Link from "next/link";
 import { useState, useSyncExternalStore, type FormEvent } from "react";
 import { account, signIn, signOut } from "@/client/net/account";
+import { Dialog, FIELD } from "./kit";
 
 export function AccountButton() {
   const me = useSyncExternalStore(account.subscribe, account.get, account.getServer);
@@ -41,14 +42,10 @@ export function AccountDialog({ username, onClose, onSignedIn = onClose }: { use
     onSignedIn();
   };
 
-  const input = "h-11 rounded-xl bg-[#0F1526] px-3.5 text-[#EEF1F8] shadow-[0_0_0_1px_#2A3350] outline-none placeholder:text-[#7E88A3] focus:shadow-[0_0_0_2px_#F5C443]";
   return (
-    <div className="fixed inset-0 z-[80] flex items-end justify-center bg-black/60 md:items-center" onClick={onClose}>
-      <div role="dialog" aria-modal="true" aria-label="Akun" onClick={(e) => e.stopPropagation()}
-        className="flex w-full max-w-sm flex-col gap-4 rounded-t-3xl bg-[#151B2E] p-6 text-[#EEF1F8] md:rounded-3xl">
+    <Dialog title={username ? `Halo, ${username}` : "Akun"} close={onClose} size="sm">
         {username ? (
           <>
-            <p className="text-lg font-bold">Halo, {username}</p>
             <p className="text-sm text-[#A7B0C6]">Deck-mu tersimpan di akun ini dan ikut ke perangkat lain saat kamu masuk.</p>
             <Link href="/riwayat" className="flex h-11 items-center justify-center rounded-2xl bg-[#F5C443] font-bold text-slate-950">Riwayat pertandingan</Link>
             <button type="button" onClick={async () => { await signOut(); onClose(); }}
@@ -65,9 +62,9 @@ export function AccountDialog({ username, onClose, onSignedIn = onClose }: { use
               ))}
             </div>
             <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Nama pengguna" aria-label="Nama pengguna"
-              autoComplete="username" autoCapitalize="none" maxLength={20} required className={input} />
+              autoComplete="username" autoCapitalize="none" maxLength={20} required className={FIELD} />
             <input value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Kata sandi" aria-label="Kata sandi" type="password"
-              autoComplete={mode === "login" ? "current-password" : "new-password"} minLength={mode === "register" ? 8 : undefined} required className={input} />
+              autoComplete={mode === "login" ? "current-password" : "new-password"} minLength={mode === "register" ? 8 : undefined} required className={FIELD} />
             {mode === "register" && <p className="text-xs text-[#7E88A3]">3–20 karakter (huruf, angka, _). Kata sandi minimal 8 karakter.</p>}
             {error && <p role="alert" className="text-sm text-red-300">{error}</p>}
             <button type="submit" disabled={busy} className="h-12 rounded-2xl bg-[#F5C443] font-bold text-slate-950 disabled:opacity-50">
@@ -76,7 +73,6 @@ export function AccountDialog({ username, onClose, onSignedIn = onClose }: { use
             <p className="text-center text-xs text-[#7E88A3]">Tanpa akun pun kamu tetap bisa main; deck disimpan di browser ini.</p>
           </form>
         )}
-      </div>
-    </div>
+    </Dialog>
   );
 }
