@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Barlow_Condensed, Geist, Geist_Mono, Outfit, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import { AudioRoot } from "@/client/audio/AudioRoot";
+import { SiteInfo } from "@/client/ui/SiteInfo";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -51,6 +52,7 @@ export default function RootLayout({
     >
       <body className="flex min-h-full flex-col bg-[#0B1020] text-slate-100">
         {children}
+        <SiteInfo />
         <AudioRoot />
       </body>
     </html>

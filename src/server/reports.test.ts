@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import * as engine from "@/engine";
 import { playRandomGame } from "@/engine/simulate";
-import { cleanReport, fileReport, fingerprint, handleReport, MemoryReportStore, publicPath, REPORT_MAX, REPORTS_PER_HOUR, type Report } from "./reports";
+import { BUG_MAX, BUGS_PER_HOUR, cleanReport, fileReport, fingerprint, handleReport, MemoryReportStore, publicPath, REPORT_MAX, REPORTS_PER_HOUR, type Report } from "./reports";
 import { handleMessage, newRoom } from "./room";
 
 const post = (body: unknown, type = "application/json") =>
@@ -41,6 +41,25 @@ describe("problem reports", () => {
     expect(store.rows).toHaveLength(REPORTS_PER_HOUR);
     await fileReport(store, { kind: "page", message: "later" }, "a", 10 + 2 * 60 * 60_000);
     expect(store.rows).toHaveLength(REPORTS_PER_HOUR + 1);
+  });
+
+  it("tells the player whether what they wrote arrived, apart from the automatic ones", async () => {
+    const store = new MemoryReportStore();
+    const bug = (message: string) => handleReport(post({ kind: "bug", message, path: "/r/ABC123", version: "1.0.0", build: "a", username: "ana" }), store, 10);
+    for (let i = 0; i < REPORTS_PER_HOUR; i++) await fileReport(store, { kind: "page", message: "x".repeat(i + 1) }, "a", 10);
+    expect((await bug("Kartu 1 hilang\ndi giliran 2")).status).toBe(200);
+    // A second tap is the same report; other words, numbers included, are another.
+    expect((await bug("Kartu 1 hilang\ndi giliran 2")).status).toBe(200);
+    expect((await bug("Kartu 2 hilang\ndi giliran 2")).status).toBe(200);
+    const bugs = () => store.rows.filter((r) => r.kind === "bug");
+    expect(bugs().map((r) => r.count)).toEqual([2, 1]);
+    const kept = await unzip(bugs()[0].sample);
+    expect(kept).toEqual({ kind: "bug", message: "Kartu 1 hilang\ndi giliran 2", version: "1.0.0", path: "/r/…" });
+    expect((await bug("  \n ")).status).toBe(204);
+    await bug("y".repeat(BUG_MAX + 50));
+    expect(bugs()[2].message).toHaveLength(BUG_MAX);
+    for (let i = 3; i < BUGS_PER_HOUR; i++) expect((await bug(`n${i}`)).status).toBe(200);
+    expect((await bug("satu lagi")).status).toBe(429);
   });
 
   it("keeps escape codes out of the terminal, and two cards that crash alike apart", () => {

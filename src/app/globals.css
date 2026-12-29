@@ -173,6 +173,9 @@
   }
 }
 
+/* Full-height pages leave room for the footer (SiteInfo.tsx), so a short one doesn't scroll. */
+body:has(> [data-site-footer]) main { min-height: calc(100dvh - 3.5rem); }
+
 /*
  * The side panel (detail + log) sits right of the board from lg. `--side` is the width it takes, so whatever
  * plays "in the centre" centres on the board, not on the screen: `pr-board` for a centred overlay (its backdrop

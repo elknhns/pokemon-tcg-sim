@@ -1,6 +1,7 @@
 /**
  * The problems players ran into (src/server/reports.ts), read from the accounts database with your wrangler login.
- *   npm run reports                 the list, latest first
+ *   npm run reports                 the list, latest first ("bug": written by a player)
+ *   npm run reports -- bugs         only what players wrote, in full
  *   npm run reports -- show 12      one report: stack, device, cards on the board
  *   npm run reports -- replay 12    play its last action again on this code, to see the bug or that it's gone
  * Add --local for the local worker's database.
@@ -30,16 +31,20 @@ function boardLines(s: GameState): string[] {
     ...s.players.map((p, i) => `player ${i}: ${inPlay(p).map((m) => `${name(m.stack.at(-1)!)}${m.damage ? ` -${m.damage}` : ""}`).join(", ") || "no Pokémon"} | hand ${p.hand.length}, deck ${p.deck.length}, prizes ${p.prizes.length}`)];
 }
 
-if (command === "list") {
+if (command === "bugs") {
+  const rows = sql<{ n: number; build: string; message: string; last_at: number }>("SELECT rowid AS n, build, message, last_at FROM error_reports WHERE kind = 'bug' ORDER BY last_at DESC LIMIT 50");
+  if (!rows.length) console.log("No bugs reported.");
+  for (const r of rows) console.log(`${r.n}  ${when(r.last_at)}  ${r.build}\n${r.message.replace(/^/gm, "    ")}\n`);
+} else if (command === "list") {
   const rows = sql<{ n: number; kind: string; build: string; message: string; count: number; last_at: number }>(
     "SELECT rowid AS n, kind, build, message, count, last_at FROM error_reports ORDER BY last_at DESC LIMIT 50");
   if (!rows.length) console.log("No problems reported.");
-  for (const r of rows) console.log(`${String(r.n).padStart(4)}  ${when(r.last_at)}  ${String(r.count).padStart(4)}×  ${r.kind.padEnd(7)}  ${r.build}  ${r.message.slice(0, 140)}`);
+  for (const r of rows) console.log(`${String(r.n).padStart(4)}  ${when(r.last_at)}  ${String(r.count).padStart(4)}×  ${r.kind.padEnd(7)}  ${r.build}  ${r.message.replace(/\s+/g, " ").slice(0, 140)}`);
 } else {
   const r = load();
   if (r.pinned) registerPinned(r.pinned);
   if (command === "show") {
-    console.log(`${r.kind}: ${r.message}\n${[r.path, r.device].filter(Boolean).join(" · ")}\n`);
+    console.log(`${r.kind}: ${r.message}\n${[r.version && `version ${r.version}`, r.path, r.device].filter(Boolean).join(" · ")}\n`);
     if (r.action) console.log(`player ${r.player ?? "?"} did ${JSON.stringify(r.action)}`);
     if (r.state) console.log(boardLines(r.state).join("\n"));
     if (r.stack) console.log(`\n${r.stack}`);

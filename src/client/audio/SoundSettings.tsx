@@ -6,8 +6,10 @@
  * in localStorage. Releasing the effects slider plays a short preview.
  */
 import { useState, useSyncExternalStore } from "react";
+import { VERSION } from "@/changelog";
+import { openPanel, usePlaying } from "@/client/site";
 import { hideBacks } from "@/client/ui/card-backs";
-import { Dialog, Slider, Switch } from "@/client/ui/kit";
+import { BTN, Dialog, Slider, Switch } from "@/client/ui/kit";
 import { audioSettings } from "./settings";
 import { unlock } from "./engine";
 import { sfx } from "./sfx";
@@ -29,6 +31,7 @@ export function SoundButton({ className = "", label }: { className?: string; lab
 }
 
 function SoundPanel({ onClose }: { onClose: () => void }) {
+  const playing = usePlaying();
   const hide = useSyncExternalStore(hideBacks.subscribe, hideBacks.get, hideBacks.getServer);
   const s = useSyncExternalStore(audioSettings.subscribe, audioSettings.get, audioSettings.getServer);
   return (
@@ -38,6 +41,11 @@ function SoundPanel({ onClose }: { onClose: () => void }) {
       <Volume label="Musik" value={s.music} disabled={s.muted} onChange={(v) => audioSettings.set({ music: v })} />
       <Switch label="Bisukan semua" on={s.muted} onChange={(muted) => audioSettings.set({ muted })} />
       <Switch label="Sembunyikan gambar card back lawan" note="Gambar yang diunggah lawan jadi biru standar." on={hide} onChange={(x) => hideBacks.set(x)} />
+      <div className="mt-1 grid auto-cols-fr grid-flow-col gap-2">
+        {!playing && <button type="button" onClick={() => { onClose(); openPanel("news"); }} className={BTN}>Yang baru</button>}
+        <button type="button" onClick={() => { onClose(); openPanel("bug"); }} className={BTN}>Laporkan bug</button>
+      </div>
+      <p className="m-0 text-center text-[13px] text-[#A7B0C6] tabular-nums">Versi {VERSION}</p>
     </Dialog>
   );
 }

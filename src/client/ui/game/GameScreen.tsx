@@ -18,6 +18,7 @@ import type { Action, InPlay, PlayerId, PlayerView, Prompt } from "@/engine";
 import { card, isBasicPokemon } from "@/engine/catalog";
 import { abilitiesOffText, nothingText } from "../describe";
 import { idName } from "../card-text";
+import { useInGame } from "@/client/site";
 import { Confirm } from "../kit";
 import { Buffs } from "./Buffs";
 import { ReportBack } from "./ReportBack";
@@ -86,6 +87,7 @@ export function GameScreen({ snap, client, code, onSettled, ending, exit }: {
   ending?: ReactNode;
   exit?: Exit;
 }) {
+  useInGame();
   const { view: live, legal: liveLegal, version } = snap.game!;
   const ui = useUi();
   const chat = useChat(snap.chat, live.you);

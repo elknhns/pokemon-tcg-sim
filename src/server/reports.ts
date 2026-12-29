@@ -8,14 +8,14 @@ import type { PinnedDefs } from "@/engine/platform/cardpack";
 
 /**
  * page: the page broke. crash: the engine threw. refused: an action the engine itself offered was turned down.
- * stuck: nobody can do anything. bot: the computer opponent failed.
+ * stuck: nobody can do anything. bot: the computer opponent failed. bug: a player wrote it ("Laporkan bug").
  */
-export const REPORT_KINDS = ["page", "crash", "refused", "stuck", "bot"] as const;
+export const REPORT_KINDS = ["page", "crash", "refused", "stuck", "bot", "bug"] as const;
 export type ReportKind = (typeof REPORT_KINDS)[number];
 
 /** Something wrong with the engine: with the state before and the action, it can be played again (`npm run reports -- replay`). */
 export interface Fault {
-  kind: Exclude<ReportKind, "page">;
+  kind: Exclude<ReportKind, "page" | "bug">;
   message: string;
   stack?: string;
   state?: GameState;
@@ -25,6 +25,8 @@ export interface Fault {
 
 export interface Report extends Omit<Fault, "kind"> {
   kind: ReportKind;
+  /** The site's version (src/changelog.ts), on a "bug". */
+  version?: string;
   /** The page's path without anything that identifies a room. */
   path?: string;
   /** Browser and screen, for problems only some devices have. */
@@ -39,7 +41,8 @@ export interface ReportRow { fingerprint: string; build: string; kind: ReportKin
 export interface ReportStore {
   /** Count one more of a known problem; false when this one is new. */
   countReport(fingerprint: string, build: string, at: number): Promise<boolean>;
-  newReportsSince(since: number): Promise<number>;
+  /** Counted apart: neither a flood of crashes nor one of written reports keeps the other out. */
+  newReportsSince(since: number, written: boolean): Promise<number>;
   /** Keep a new problem, and drop those last seen before `keepSince`. */
   addReport(row: ReportRow, keepSince: number): Promise<void>;
 }
@@ -47,6 +50,10 @@ export interface ReportStore {
 export const REPORT_MAX = 512 * 1024;
 /** New problems kept per hour: a flood of made-up ones stops here. */
 export const REPORTS_PER_HOUR = 40;
+/** Reports players wrote, per hour from everyone together. */
+export const BUGS_PER_HOUR = 60;
+/** How long a written one can be. */
+export const BUG_MAX = 1000;
 export const REPORT_KEEP_MS = 60 * 24 * 60 * 60_000;
 
 const text = (x: unknown, max: number): string | undefined =>
@@ -71,8 +78,8 @@ export function withoutNames<T extends { players: { deckName?: string }[] }>(s: 
 export function cleanReport(raw: unknown): Report | null {
   if (!raw || typeof raw !== "object") return null;
   const o = raw as Record<string, unknown>;
-  const message = text(o.message, 500);
   const kind = REPORT_KINDS.find((k) => k === o.kind);
+  const message = text(o.message, kind === "bug" ? BUG_MAX : 500)?.trim();
   if (!message || !kind) return null;
   const obj = <T,>(x: unknown) => (x && typeof x === "object" ? (x as T) : undefined);
   const board = <T extends { players: { deckName?: string }[] }>(x: unknown) => {
@@ -80,7 +87,7 @@ export function cleanReport(raw: unknown): Report | null {
     return b && Array.isArray(b.players) ? withoutNames(b) : undefined;
   };
   return {
-    kind, message, stack: text(o.stack, 6000), path: text(o.path, 200) && publicPath(text(o.path, 200)!), device: text(o.device, 300),
+    kind, message, version: text(o.version, 20), stack: text(o.stack, 6000), path: text(o.path, 200) && publicPath(text(o.path, 200)!), device: text(o.device, 300),
     state: board<GameState>(o.state),
     player: o.player === 0 || o.player === 1 ? o.player : undefined,
     action: obj(o.action), pinned: obj(o.pinned), shown: board(o.shown),
@@ -89,6 +96,8 @@ export function cleanReport(raw: unknown): Report | null {
 
 /** The same problem reads the same whatever ids and numbers are in it. */
 export function fingerprint(r: Report): string {
+  // Someone's own words: only the very same ones are the same report (a second tap on "Kirim").
+  if (r.kind === "bug") return `bug|${r.path ?? ""}|${r.message}`;
   const said = r.message.replace(/\b\d+-\d+-\d+\b|\b[0-9a-f]{8,}\b|\d+/g, "#");
   // What was being played says more than a bundled stack: two cards that crash alike are two problems.
   const a = r.action as { type?: string; card?: string } | undefined;
@@ -98,14 +107,20 @@ export function fingerprint(r: Report): string {
 
 const gzip = (x: unknown) => new Response(new Response(JSON.stringify(x)).body!.pipeThrough(new CompressionStream("gzip"))).arrayBuffer();
 
-export async function fileReport(store: ReportStore, r: Report, build: string, now: number): Promise<void> {
+/** False: not kept, there were too many this hour. */
+export async function fileReport(store: ReportStore, r: Report, build: string, now: number): Promise<boolean> {
   const fp = fingerprint(r);
-  if (await store.countReport(fp, build, now)) return;
-  if ((await store.newReportsSince(now - 60 * 60_000)) >= REPORTS_PER_HOUR) return;
+  if (await store.countReport(fp, build, now)) return true;
+  const written = r.kind === "bug";
+  if ((await store.newReportsSince(now - 60 * 60_000, written)) >= (written ? BUGS_PER_HOUR : REPORTS_PER_HOUR)) return false;
   await store.addReport({ fingerprint: fp, build, kind: r.kind, message: r.message, at: now, sample: await gzip(r) }, now - REPORT_KEEP_MS);
+  return true;
 }
 
-/** POST /api/report. Always answers 204: the page has nothing to do about a report that wasn't kept. */
+/**
+ * POST /api/report. An automatic one always gets 204: the page has nothing to do about it if it wasn't kept.
+ * A player who wrote one hears whether it arrived: 200, or 429 when there were too many.
+ */
 export async function handleReport(req: Request, store: ReportStore, now: number): Promise<Response> {
   const none = () => new Response(null, { status: 204 });
   if (req.method !== "POST" || !req.headers.get("Content-Type")?.startsWith("application/json")) return none();
@@ -119,8 +134,9 @@ export async function handleReport(req: Request, store: ReportStore, now: number
     return none();
   }
   const r = cleanReport(raw);
-  if (r) await fileReport(store, r, text(raw?.build, 40) ?? "?", now);
-  return none();
+  if (!r) return none();
+  const kept = await fileReport(store, r, text(raw?.build, 40) ?? "?", now);
+  return r.kind === "bug" ? new Response(null, { status: kept ? 200 : 429 }) : none();
 }
 
 /** For tests. */
@@ -131,8 +147,8 @@ export class MemoryReportStore implements ReportStore {
     if (r) { r.count++; r.lastAt = at; }
     return !!r;
   }
-  async newReportsSince(since: number) {
-    return this.rows.filter((r) => r.at > since).length;
+  async newReportsSince(since: number, written: boolean) {
+    return this.rows.filter((r) => r.at > since && (r.kind === "bug") === written).length;
   }
   async addReport(row: ReportRow, keepSince: number) {
     this.rows = [...this.rows.filter((r) => r.lastAt >= keepSince), { ...row, count: 1, lastAt: row.at }];
