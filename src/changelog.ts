@@ -1,0 +1,98 @@
+/**
+ * What changed on the site, for players: "Yang baru" on every page shows it, newest first.
+ * The first release is the site's version. Every deploy players can notice adds one here (and the same
+ * version in package.json): new features raise the middle number, only fixes the last one.
+ * Say what a player can do now or what no longer goes wrong, in Indonesian, without technical words.
+ */
+export interface Release {
+  version: string;
+  /** YYYY-MM-DD */
+  date: string;
+  title: string;
+  /** New things to do. */
+  added?: string[];
+  /** What was there already and got better. */
+  better?: string[];
+  fixed?: string[];
+}
+
+export const RELEASES: readonly [Release, ...Release[]] = [
+  {
+    version: "1.0.0", date: "2026-12-29", title: "Yang baru dan lapor bug",
+    added: [
+      "Daftar perubahan di tiap versi, dari halaman mana pun. Kalau ada versi baru sejak kunjunganmu, muncul pemberitahuan kecil.",
+      "Tombol \"Laporkan bug\" di bawah halaman dan di Pengaturan, juga saat sedang bertanding.",
+    ],
+  },
+  {
+    version: "0.9.0", date: "2026-12-27", title: "Log bergambar dan bagikan deck",
+    added: [
+      "Bagikan deck lewat link pendek. Temanmu bisa melihat, mencoba, dan menyalinnya.",
+      "Coba deck lawan komputer langsung dari editor.",
+      "Laporkan gambar card back lawan yang tidak pantas.",
+    ],
+    better: [
+      "Log pertandingan menampilkan kartu yang terlibat. Ketuk kartunya untuk membaca.",
+      "Menu, dialog, dan pengaturan tampil lebih rapi, di HP dan laptop.",
+    ],
+    fixed: ["Bangku selalu tepat di tengah Pokémon Bertarung."],
+  },
+  {
+    version: "0.8.0", date: "2026-12-26", title: "Deck builder baru dan efek serangan",
+    added: [
+      "Halaman \"Deck saya\" dan editor deck yang baru.",
+      "Card back pilihan sendiri, termasuk gambar unggahan. Lawan juga melihatnya.",
+      "Lempar koinmu sendiri, pelan atau kencang.",
+      "Pasang Mega Arena di layar utama HP.",
+    ],
+    better: [
+      "Serangan lebih bercahaya, dan tiap Mega punya aura dengan warnanya sendiri.",
+      "Tiap Kondisi Khusus punya animasi di Pemeriksaan Pokémon.",
+      "Link room menampilkan gambar saat dibagikan di chat.",
+    ],
+  },
+  {
+    version: "0.7.0", date: "2026-12-25", title: "Cari lawan dan belajar bermain",
+    added: [
+      "Cari lawan otomatis, tanpa berbagi kode.",
+      "Belajar bermain: satu game pendek yang dipandu langkah demi langkah.",
+      "Dua belas deck turnamen siap pakai.",
+      "Statistik: seberapa sering tiap deck menang.",
+    ],
+    better: ["Komputer lebih pintar memilih serangan."],
+  },
+  {
+    version: "0.6.0", date: "2026-12-24", title: "Lawan komputer dan replay",
+    added: ["Latihan lawan komputer dengan tiga tingkat kesulitan.", "Riwayat pertandingan, dan replay untuk menontonnya lagi."],
+  },
+  {
+    version: "0.5.0", date: "2026-12-20", title: "Semua kartu H, I, dan J",
+    added: ["Semua kartu berhuruf H, I, dan J yang terbit di Indonesia bisa dimainkan."],
+    better: ["Biaya mundur dibayar dengan memilih Energi langsung."],
+  },
+  {
+    version: "0.4.0", date: "2026-12-18", title: "Musik dan suara",
+    added: ["Musik, efek suara, dan suara Pokémon.", "Kartu utama dan koin pilihan untuk tiap deck."],
+  },
+  {
+    version: "0.3.0", date: "2026-12-16", title: "Deck sendiri dan akun",
+    added: [
+      "Susun deck sendiri, impor, dan ekspor.",
+      "Akun untuk menyimpan deck di semua perangkatmu.",
+      "Menonton pertandingan, dan batas waktu 25 menit per pemain.",
+    ],
+  },
+  {
+    version: "0.2.0", date: "2026-12-15", title: "Main online",
+    added: ["Bertanding online lewat kode room, dengan empat deck resmi.", "Obrolan dan emote saat bertanding."],
+  },
+];
+
+export const VERSION = RELEASES[0].version;
+
+/** The releases since the one last seen (`seen` null: only the latest). None when it's the latest, or not one of ours. */
+export function since(seen: string | null, all: readonly Release[] = RELEASES): readonly Release[] {
+  return seen === null ? all.slice(0, 1) : all.slice(0, Math.max(0, all.findIndex((r) => r.version === seen)));
+}
+
+export const releaseDate = (r: Release) => new Date(`${r.date}T00:00:00Z`).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });

@@ -1,4 +1,5 @@
 /** Sends problems on this page to the server (src/server/reports.ts), at most a few per visit and never the same one twice. */
+import { VERSION } from "@/changelog";
 import { describeError, publicPath, type Report } from "@/server/reports";
 
 const MAX_PER_VISIT = 5;
@@ -23,23 +24,33 @@ export function closeContext(c: Context) {
   if (context === c) closedAt = Date.now();
 }
 
+/** The open game's board, or undefined outside one. */
+function board(): Partial<Report> | undefined {
+  try { return Date.now() - closedAt < CLOSED_MS ? context?.() : undefined; } catch { return undefined; }
+}
+const post = (r: Partial<Report>) => fetch("/api/report", {
+  method: "POST", headers: { "Content-Type": "application/json" }, credentials: "omit",
+  body: JSON.stringify({ ...r, build: process.env.NEXT_PUBLIC_BUILD, path: publicPath(location.pathname), device: `${navigator.userAgent} · ${innerWidth}×${innerHeight}` }),
+});
+
+/** What goes along with a bug someone writes down: taken when the form opens. */
+export const bugContext = board;
+export async function sendBug(message: string, about: Partial<Report> | undefined): Promise<"sent" | "failed" | "full"> {
+  const res = await post({ ...about, kind: "bug", message, version: VERSION }).catch(() => null);
+  return res?.status === 200 ? "sent" : res?.status === 429 ? "full" : "failed";
+}
+
 export function sendReport(r: Partial<Report> & Pick<Report, "kind" | "message">): void {
   const key = `${r.kind}|${r.message}`;
   if (sent.has(key) || sent.size >= MAX_PER_VISIT) return;
   sent.add(key);
-  const body = JSON.stringify({
-    ...r, build: process.env.NEXT_PUBLIC_BUILD, path: publicPath(location.pathname),
-    device: `${navigator.userAgent} · ${innerWidth}×${innerHeight}`,
-  });
-  void fetch("/api/report", { method: "POST", headers: { "Content-Type": "application/json" }, body, credentials: "omit" }).catch(() => {});
+  void post(r).catch(() => {});
 }
 
 export function reportError(e: unknown): void {
   try {
     const { message, stack } = describeError(e);
     if (NOISE.test(message) || EXTENSION.test(stack ?? "")) return;
-    let about: Partial<Report> = {};
-    try { if (Date.now() - closedAt < CLOSED_MS) about = context?.() ?? {}; } catch { /* the report goes without the board */ }
-    sendReport({ ...about, kind: "page", message, ...(stack ? { stack } : {}) });
+    sendReport({ ...board(), kind: "page", message, ...(stack ? { stack } : {}) });
   } catch { /* reporting must never be a problem of its own */ }
 }

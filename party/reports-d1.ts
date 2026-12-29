@@ -9,8 +9,8 @@ export class D1ReportStore implements ReportStore {
     return r.meta.changes > 0;
   }
 
-  async newReportsSince(since: number) {
-    const r = await this.db.prepare("SELECT COUNT(*) AS n FROM error_reports WHERE first_at > ?").bind(since).first<{ n: number }>();
+  async newReportsSince(since: number, written: boolean) {
+    const r = await this.db.prepare("SELECT COUNT(*) AS n FROM error_reports WHERE first_at > ? AND (kind = 'bug') = ?").bind(since, written ? 1 : 0).first<{ n: number }>();
     return r?.n ?? 0;
   }
 

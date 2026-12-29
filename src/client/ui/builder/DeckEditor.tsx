@@ -4,6 +4,7 @@
  * looks. Every change is kept as a draft in this browser until it's saved, so leaving the page loses nothing.
  * Only playable cards are in the pack; "Beta" marks the ones only automatic checks have passed, not a human.
  */
+import { openPanel } from "@/client/site";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
@@ -134,10 +135,12 @@ function Editor({ p, id, back }: { p: Pack; id: string; back: string }) {
           <span className="max-md:hidden">Urungkan</span>
         </button>
         <button type="button" onClick={reset} disabled={!total} className={`${BTN} text-[#F87171] max-md:hidden`}>Reset dari nol</button>
-        <div className={`shrink-0 ${saved && dirty ? "" : "md:hidden"}`}>
+        <div className="shrink-0">
           <Menu label="Menu lain" items={[
             { label: "Reset dari nol", act: reset, off: !total, danger: true, className: "md:hidden" },
             { label: "Kembali ke versi tersimpan", act: revert, off: !saved || !dirty },
+            { label: "Yang baru", act: () => openPanel("news") },
+            { label: "Laporkan bug", act: () => openPanel("bug") },
           ]} />
         </div>
         <button type="button" onClick={save} disabled={!dirty} className={`${BTN_MAIN} max-md:px-3`}>Simpan</button>

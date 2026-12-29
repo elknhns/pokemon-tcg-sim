@@ -7,6 +7,7 @@
  *   anything later              → GameScreen
  * A spectator (both seats taken) waits through the lobby and coin flip, then watches the board.
  */
+import { useInGame } from "@/client/site";
 import { useEffect, useState, type ReactNode } from "react";
 import type { RoomClient, RoomSnapshot } from "@/client/net/room-client";
 import { useGameRoom } from "@/client/net/use-game-room";
@@ -33,6 +34,7 @@ export function RoomScreen({ code }: { code: string }) {
 export function RoomScreens({ code, snap, client, onSettled, exit }: { code: string; snap: RoomSnapshot; client: RoomClient; onSettled?: (version: number) => void; exit?: Exit }) {
   const r = snap.room;
   useEffect(() => warmLobby(), []);
+  useInGame();
   useAwake(!!r && r.phase !== "finished", snap);
   const thumbs = useReady(loadDeckThumbs, THUMBS_WAIT_MS);
   // `kind` names the screen: a change of it plays the curtain.

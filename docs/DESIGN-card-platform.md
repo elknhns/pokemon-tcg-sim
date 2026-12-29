@@ -694,3 +694,11 @@ Dihitung dari tabel `matches` yang sudah ada, tanpa migrasi. `AccountStore.resul
 - Log: `game/game-log.ts` mengubah kejadian jadi baris per tindakan dengan kartunya, akibatnya (damage, KO, Hadiah, kartu yang diambil) di bawahnya, dikelompokkan per giliran. Kartu bisa diketuk untuk dibaca. Log mengikuti yang terbaru kecuali kamu sedang menggulir ke atas.
 - Kartu tersembunyi tampil tertutup. Setelah halaman dimuat ulang, kartu yang sudah kembali ke deck juga tertutup, karena server hanya mengirim papan saat ini.
 - Bangku selalu tepat di tengah Pokémon Bertarung, di semua lebar layar. Di HP dengan 5 Pokémon, kartunya mengecil agar muat (dulu kotaknya yang bergeser).
+
+### 13.39 Versi, "Yang baru", dan lapor bug (2026-12-29)
+
+- `src/changelog.ts` adalah satu-satunya sumber versi dan daftar perubahan. Entri teratas = versi situs; `package.json` harus sama (dites). Setiap rilis yang terasa oleh pemain menambah satu entri: fitur baru menaikkan angka tengah, hanya perbaikan menaikkan angka terakhir. Riwayat sebelum 1.0.0 disusun dari commit.
+- `SiteInfo` di root layout menampilkan footer (versi, Yang baru, Laporkan bug) di semua halaman kecuali room, papan, dan replay (`useInGame`). Editor deck menaruhnya di menu "⋯", karena di HP bagian bawahnya sudah dipakai.
+- Versi yang terakhir dilihat ada di `tcg.version` (localStorage). Pengunjung lama mendapat pemberitahuan sekali per versi; pengunjung baru tidak, karena baginya semuanya baru.
+- Laporan bug memakai tabel dan jalur laporan otomatis (`kind: "bug"`), jadi tanpa migrasi. Batas per jamnya terpisah, dan pemain diberi tahu terkirim atau tidak (200/429). Yang ikut: versi, halaman tanpa kode room, browser, ukuran layar, dan papan saat form dibuka. Baca dengan `npm run reports -- bugs`.
+- Rilis: worker dulu, baru situs. Worker lama menjawab 204 untuk laporan bug, dan situs menganggapnya gagal terkirim.
