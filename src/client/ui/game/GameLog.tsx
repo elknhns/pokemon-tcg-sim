@@ -3,14 +3,12 @@
 import { memo, useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { LogEntry } from "@/client/net/room-client";
 import type { PlayerId } from "@/engine";
-import { card } from "@/engine/catalog";
 import { who } from "../describe";
-import { CardFace } from "./CardFace";
 import { logTurns, type LogCard, type LogLine, type LogRow } from "./game-log";
-import { rectOf, useUi } from "./ui-store";
+import { ReadCard } from "./read-card";
 
 /** Cards shown in one line before the rest become a number. */
-const STRIP_MAX = 7;
+const STRIP_MAX = 6;
 /** This close to the bottom still counts as reading the newest. */
 const NEAR = 48;
 
@@ -59,7 +57,7 @@ function Row({ r, mine }: { r: LogRow; mine: boolean | null }) {
   return (
     <li className={`flex flex-col gap-2 rounded-[10px] p-2 ${mine === null ? "bg-[#0F1526]" : mine ? "bg-[#14264A]" : "bg-[#34182A]"}`}>
       <div className="flex items-center gap-2.5">
-        {r.main !== undefined && <Thumb c={r.main} width={38} />}
+        {r.main !== undefined && <Thumb c={r.main} width={46} />}
         <div className="flex min-w-0 flex-1 flex-col">
           <span className="text-[13px] leading-snug font-bold text-[#EEF1F8]">{r.title}</span>
           {r.note && <span className="text-xs leading-snug text-[#A7B0C6]">{r.note}</span>}
@@ -67,7 +65,7 @@ function Row({ r, mine }: { r: LogRow; mine: boolean | null }) {
         {r.to !== undefined && (
           <>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7E88A3" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" className="shrink-0" aria-hidden><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-            <Thumb c={r.to} width={38} />
+            <Thumb c={r.to} width={46} />
           </>
         )}
       </div>
@@ -81,15 +79,15 @@ const TONE = { hit: "text-[#FCA5A5]", ko: "font-bold text-[#F87171]", good: "tex
 function Line({ l }: { l: LogLine }) {
   const known = l.cards.filter((c) => c !== null), hidden = l.cards.length - known.length;
   const text = l.text && <span className={`min-w-0 text-xs leading-snug ${l.tone ? TONE[l.tone] : "text-[#C9D0E0]"}`}>{l.text}</span>;
-  if (l.cards.length === 1) return <li className="flex items-center gap-2"><Thumb c={l.cards[0]} width={26} />{text}</li>;
+  if (l.cards.length === 1) return <li className="flex items-center gap-2"><Thumb c={l.cards[0]} width={34} />{text}</li>;
   return (
     <li className="flex flex-col gap-1.5">
       {text}
       {l.cards.length > 0 && (
         <div className="flex flex-wrap items-center gap-1">
-          {known.slice(0, STRIP_MAX).map((c, i) => <Thumb key={i} c={c} width={30} />)}
+          {known.slice(0, STRIP_MAX).map((c, i) => <Thumb key={i} c={c} width={38} />)}
           {known.length > STRIP_MAX && <span className="px-1 text-xs font-bold text-[#A7B0C6]">+{known.length - STRIP_MAX}</span>}
-          {hidden > 0 && <><Thumb c={null} width={30} />{hidden > 1 && <span className="px-0.5 text-xs font-bold text-[#A7B0C6]">×{hidden}</span>}</>}
+          {hidden > 0 && <><Thumb c={null} width={38} />{hidden > 1 && <span className="px-0.5 text-xs font-bold text-[#A7B0C6]">×{hidden}</span>}</>}
         </div>
       )}
     </li>
@@ -97,11 +95,5 @@ function Line({ l }: { l: LogLine }) {
 }
 
 function Thumb({ c, width }: { c: LogCard; width: number }) {
-  if (!c) return <CardFace cardKey={null} width={width} />;
-  return (
-    <button type="button" aria-label={`Lihat ${card(c).nameId}`} onClick={(e) => useUi.getState().set({ zoom: { kind: "key", key: c, from: rectOf(e.currentTarget) } })}
-      className="shrink-0 rounded-[5%] outline-none hover:shadow-[0_0_0_2px_#F5C443] focus-visible:shadow-[0_0_0_2px_#F5C443]">
-      <CardFace cardKey={c} width={width} />
-    </button>
-  );
+  return <ReadCard cardKey={c} width={width} />;
 }

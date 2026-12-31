@@ -99,7 +99,7 @@ export function MonSlot({ v, m, size, lit, picked, chosen, tally = 0, dim, abili
       type="button"
       onClick={(e) => { e.stopPropagation(); onClick?.(rectOf(e.currentTarget)); }}
       aria-label={label ?? `${d.nameId}, HP ${hp} dari ${max}${m.conditions.length ? `, ${m.conditions.map((c) => COND[c].label).join(", ")}` : ""}`}
-      className="relative shrink-0 cursor-pointer rounded-[6%] outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
+      className={`relative shrink-0 rounded-[6%] ${drag || promote ? "cursor-grab touch-none" : "cursor-pointer"} outline-none focus-visible:ring-2 focus-visible:ring-sky-300`}
       style={{ width: w, boxShadow: ring }}
       data-mon={m.id}
       animate={ko === "ko" ? { y: 0, x: [0, -7, 7, -5, 5, -2, 0], opacity: 1 }

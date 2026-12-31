@@ -30,6 +30,16 @@ const FROM: Record<string, string> = { hand: "tangan", deck: "deck", deckBottom:
 /** What Pokémon Checkup is made of. */
 const CHECKUP = new Set<GameEvent["t"]>(["damage", "condition", "coin", "heal", "ko"]);
 const nameOf = (c: LogCard | undefined) => (c ? card(c).nameId : "Pokémon");
+/** Names listed after "mengambil 3 kartu" before the rest become a number. */
+const NAMES_MAX = 4;
+/** ": Bola Ultra, Energi Dasar Api ×2" for the face-up ones among them, or nothing. */
+function named(cards: LogCard[]): string {
+  const count = new Map<string, number>();
+  for (const c of cards) if (c) count.set(nameOf(c), (count.get(nameOf(c)) ?? 0) + 1);
+  if (!count.size) return "";
+  const all = [...count].map(([name, n]) => (n > 1 ? `${name} ×${n}` : name));
+  return `: ${all.slice(0, NAMES_MAX).join(", ")}${all.length > NAMES_MAX ? `, dan ${all.length - NAMES_MAX} lainnya` : ""}`;
+}
 const face = (key: string | undefined): LogCard => (key && key !== "?" ? key : null);
 
 export function logTurns(log: LogEntry[]): LogTurn[] {
@@ -105,7 +115,7 @@ export function logTurns(log: LogEntry[]): LogTurn[] {
         break;
       case "retreat":
         did(e.player, { main: mon(e.from), to: mon(e.to), title: "Mundur", note: `${nameOf(mon(e.to))} maju ke Arena` },
-          e.discarded.length ? [{ text: `Membuang ${e.discarded.length} Energi`, cards: e.discarded.map(uid) }] : []);
+          e.discarded.length ? [{ text: `Membuang ${e.discarded.length} Energi${named(e.discarded.map(uid))}`, cards: e.discarded.map(uid) }] : []);
         break;
       case "promote": did(e.player, { main: mon(e.pokemon), title: nameOf(mon(e.pokemon)), note: `${me(e.player)} memajukannya ke Arena` }); break;
       case "attack": did(e.player, { main: mon(e.pokemon), title: idName(e.name), note: `${me(e.player)} menyerang dengan ${nameOf(mon(e.pokemon))}` }); break;
@@ -124,7 +134,7 @@ export function logTurns(log: LogEntry[]): LogTurn[] {
           e.replaced ? [{ text: `Menggantikan ${uid(e.replaced) ? nameOf(uid(e.replaced)) : "Stadion lama"}`, cards: [uid(e.replaced)] }] : []);
         break;
       case "useStadium": did(e.player, { main: e.key, title: nameOf(e.key), note: `${me(e.player)} memakai Stadion` }); break;
-      case "mulligan": did(e.player, { title: "Mulligan", note: `${me(e.player)} tidak punya Pokémon Dasar` }, [{ text: "", cards: e.keys.map(face) }]); break;
+      case "mulligan": did(e.player, { title: "Mulligan", note: `${me(e.player)} tidak punya Pokémon Dasar` }, [{ text: `Menunjukkan ${e.keys.length} kartu${named(e.keys.map(face))}`, cards: e.keys.map(face) }]); break;
       case "gameOver": row = null; between = false; say(null); break;
 
       case "damage":
@@ -134,10 +144,10 @@ export function logTurns(log: LogEntry[]): LogTurn[] {
       case "heal": then(null, { tone: "good", cards: [mon(e.target)], text: `${nameOf(mon(e.target))} pulih ${e.amount} HP` }); break;
       case "condition": then(null, { ...(e.removed ? { tone: "good" as const } : {}), cards: [mon(e.target)], text: `${nameOf(mon(e.target))} ${e.removed ? "pulih dari" : "jadi"} ${CONDITION[e.condition]}` }); break;
       case "switch": then(e.player, { cards: [mon(e.from), mon(e.to)], text: `${me(e.player)} menukar ${nameOf(mon(e.from))} dengan ${nameOf(mon(e.to))}` }); break;
-      case "draw": if (e.cards.length) then(e.player, { cards: e.cards.map(uid), text: `${me(e.player)} mengambil ${e.cards.length} kartu` }); break;
-      case "prizeTaken": then(e.player, { tone: "good", cards: e.keys?.length ? e.keys.map(face) : Array<LogCard>(e.count).fill(null), text: `${me(e.player)} mengambil ${e.count} kartu Hadiah` }); break;
-      case "reveal": then(e.player, { cards: e.keys.map(face), text: `${me(e.player)} menunjukkan ${e.cards.length} kartu dari tangan` }); break;
-      case "move": if (e.cards.length) then(e.player, { cards: e.keys.map(face), text: moved(e, me(e.player)) }); break;
+      case "draw": if (e.cards.length) then(e.player, { cards: e.cards.map(uid), text: `${me(e.player)} mengambil ${e.cards.length} kartu${named(e.cards.map(uid))}` }); break;
+      case "prizeTaken": then(e.player, { tone: "good", cards: e.keys?.length ? e.keys.map(face) : Array<LogCard>(e.count).fill(null), text: `${me(e.player)} mengambil ${e.count} kartu Hadiah${named(e.keys?.map(face) ?? [])}` }); break;
+      case "reveal": then(e.player, { cards: e.keys.map(face), text: `${me(e.player)} menunjukkan ${e.cards.length} kartu dari tangan${named(e.keys.map(face))}` }); break;
+      case "move": if (e.cards.length) then(e.player, { cards: e.keys.map(face), text: moved(e, me(e.player)) + named(e.keys.map(face)) }); break;
       case "prizeUp": case "copySupporter": case "trainerFailed": case "stadiumDiscarded": say(e.player, [e.key]); break;
       case "prizeLook": say(e.player, [face(e.key)]); break;
       case "prizeSwap": say(e.player, [e.takenKey, e.key]); break;

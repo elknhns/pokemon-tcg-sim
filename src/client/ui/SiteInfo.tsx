@@ -1,7 +1,8 @@
 "use client";
 /**
- * In the root layout, so on every page: the footer (version, "Yang baru", "Laporkan bug"), a notice when there's a
- * new version since your last visit, and the two dialogs. A game keeps the whole screen: there only the dialogs, from its settings.
+ * In the root layout, so on every page: the footer (on the home page the version, "Yang baru" and who made this;
+ * everywhere "Laporkan bug"), a notice when there's a new version since your last visit, and the two dialogs.
+ * A game keeps the whole screen: there only the dialogs, from its settings.
  */
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -10,6 +11,7 @@ import { bugContext, sendBug } from "@/client/report";
 import { markSeen, openPanel, seenVersion, useMissed, usePanel, usePlaying } from "@/client/site";
 import { BUG_MAX } from "@/server/reports";
 import { BTN, BTN_MAIN, Dialog } from "./kit";
+import { Signature } from "./Signature";
 
 export function SiteInfo() {
   const path = usePathname();
@@ -19,7 +21,7 @@ export function SiteInfo() {
   return (
     <>
       {/* The editor has these in its menu: on phones a bar of its own sits at the bottom. */}
-      {!game && path !== "/deck/edit" && <Footer dot={missed} />}
+      {!game && path !== "/deck/edit" && <Footer home={path === "/"} dot={missed} />}
       {!game && missed && !panel && <Notice />}
       {panel === "news" && <News />}
       {panel === "bug" && <Bug />}
@@ -27,23 +29,30 @@ export function SiteInfo() {
   );
 }
 
-const LINK = "relative flex min-h-11 items-center rounded-lg px-2.5 font-semibold hover:text-[#F5C443]";
+const LINK = "relative flex min-h-11 items-center rounded-lg px-2.5 font-semibold whitespace-nowrap hover:text-[#F5C443]";
 
-function Footer({ dot }: { dot: boolean }) {
+/** The home page has all of it; elsewhere only the way to report a bug. */
+function Footer({ home, dot }: { home: boolean; dot: boolean }) {
+  const bug = <button type="button" onClick={() => openPanel("bug")} className={LINK}>Laporkan bug</button>;
+  const bar = "flex shrink-0 items-center justify-center bg-[#0B1020] pb-2 text-[13px] text-[#A7B0C6]";
+  if (!home) return <footer data-site-footer className={`${bar} h-14`}>{bug}</footer>;
   return (
-    <footer data-site-footer className="flex h-14 shrink-0 items-center justify-center gap-1 bg-[#0B1020] pb-2 text-[13px] text-[#A7B0C6]">
-      <span className="px-2 tabular-nums">Versi {VERSION}</span>
-      <button type="button" onClick={() => openPanel("news")} className={LINK}>
-        Yang baru{dot && <><span className="ml-1.5 size-2 rounded-full bg-[#F5C443]" aria-hidden /><span className="sr-only"> (belum dibaca)</span></>}
-      </button>
-      <button type="button" onClick={() => openPanel("bug")} className={LINK}>Laporkan bug</button>
+    <footer data-site-footer="home" className={`${bar} h-24 flex-col md:h-14 md:flex-row`}>
+      <div className="flex items-center justify-center">
+        <span className="px-2 whitespace-nowrap tabular-nums">Versi {VERSION}</span>
+        <button type="button" onClick={() => openPanel("news")} className={LINK}>
+          Yang baru{dot && <><span className="ml-1.5 size-2 rounded-full bg-[#F5C443]" aria-hidden /><span className="sr-only"> (belum dibaca)</span></>}
+        </button>
+        {bug}
+      </div>
+      <Signature />
     </footer>
   );
 }
 
 function Notice() {
   return (
-    <aside aria-label="Versi baru" className="fixed inset-x-4 bottom-20 z-30 mx-auto flex max-w-sm items-center gap-2 rounded-2xl bg-[#1B2440] py-2.5 pr-1.5 pl-4 text-[#EEF1F8] shadow-[0_0_0_1px_#F5C443,0_12px_30px_rgba(0,0,0,.6)] md:right-6 md:bottom-6 md:left-auto md:mx-0"
+    <aside aria-label="Versi baru" className="fixed inset-x-4 bottom-26 z-30 mx-auto flex max-w-sm items-center gap-2 rounded-2xl bg-[#1B2440] py-2.5 pr-1.5 pl-4 text-[#EEF1F8] shadow-[0_0_0_1px_#F5C443,0_12px_30px_rgba(0,0,0,.6)] md:right-6 md:bottom-6 md:left-auto md:mx-0"
       style={{ animation: "appear .3s .6s both" }}>
       <p className="m-0 min-w-0 flex-1 text-sm leading-snug"><b className="block text-[#F5C443]">Versi {VERSION}</b><span className="block truncate">{RELEASES[0].title}</span></p>
       <button type="button" onClick={() => openPanel("news")} className={BTN_MAIN}>Lihat</button>

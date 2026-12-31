@@ -11,7 +11,7 @@ import type { Action, ActiveEffect, PlayerView } from "@/engine";
 import { card } from "@/engine/catalog";
 import { UNTIL_LEAVES } from "@/engine/types";
 import { nameOf, textOf } from "../card-text";
-import { CardFace } from "./CardFace";
+import { ReadCard } from "./read-card";
 import { findMon } from "./CardZoom";
 import { monData, TYPE_ID, topUid } from "./model";
 import { OffSign } from "./OffBadge";
@@ -47,7 +47,7 @@ export function Buffs({ v, legal }: { v: PlayerView; legal: Action[] }) {
           <motion.span key={c.key} title={c.help} layout
             initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.8 }}
             className={`flex items-center gap-1.5 rounded-xl py-1 pr-2.5 pl-1 text-left shadow-lg ring-1 ${c.off ? "bg-[#1B2136]/95 ring-[#DC2626]/80" : c.mine ? "bg-[#3B2A05]/90 ring-[#F5C443]/70" : "bg-[#3A0F17]/90 ring-rose-400/60"}`}>
-            {c.off ? <span className="ml-0.5 block size-6 shrink-0 rounded-full bg-white"><OffSign /></span> : c.art ? <CardFace cardKey={c.art} width={22} /> : <span className="w-1" />}
+            {c.off ? <span className="ml-0.5 block size-6 shrink-0 rounded-full bg-white"><OffSign /></span> : c.art ? <ReadCard cardKey={c.art} width={22} /> : <span className="w-1" />}
             <span className="flex flex-col leading-tight">
               <span className={`text-[11px] font-bold ${c.off ? "text-white" : c.mine ? "text-[#F5C443]" : "text-rose-200"}`}>{c.title}</span>
               <span className="text-[10px] text-slate-200/85">{c.sub}</span>

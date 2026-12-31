@@ -18,6 +18,21 @@ export interface Release {
 
 export const RELEASES: readonly [Release, ...Release[]] = [
   {
+    version: "1.1.0", date: "2026-12-31", title: "Ketuk untuk baca, seret untuk main",
+    added: [
+      "Ketuk kartu di mana pun untuk melihat detailnya, juga saat memilih dari deck, Trash, atau tangan.",
+      "Pokémon yang sudah ditaruh saat persiapan bisa diseret: tukar ke Arena, atau kembalikan ke tangan.",
+      "Di \"Lihat 60 kartu\", ketuk kartunya untuk melihat ukuran besar.",
+      "Tombol \"Tambah ke layar utama\" di HP, lengkap dengan caranya. Ada di beranda.",
+    ],
+    better: [
+      "Memilih kartu, Energi, dan Pokémon sasaran sekarang dengan menyeret. Tombol pilihnya juga ada di detail kartu.",
+      "Kerusakan bisa ditaruh sekaligus: seret −10, atau semua sisanya.",
+      "Log pertandingan menampilkan kartu lebih besar, lengkap dengan nama kartu yang diambil, dibuang, atau ditunjukkan.",
+      "Kalau gambar kartu gagal dimuat, namanya tetap terlihat.",
+    ],
+  },
+  {
     version: "1.0.0", date: "2026-12-29", title: "Yang baru dan lapor bug",
     added: [
       "Daftar perubahan di tiap versi, dari halaman mana pun. Kalau ada versi baru sejak kunjunganmu, muncul pemberitahuan kecil.",

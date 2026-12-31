@@ -702,3 +702,17 @@ Dihitung dari tabel `matches` yang sudah ada, tanpa migrasi. `AccountStore.resul
 - Versi yang terakhir dilihat ada di `tcg.version` (localStorage). Pengunjung lama mendapat pemberitahuan sekali per versi; pengunjung baru tidak, karena baginya semuanya baru.
 - Laporan bug memakai tabel dan jalur laporan otomatis (`kind: "bug"`), jadi tanpa migrasi. Batas per jamnya terpisah, dan pemain diberi tahu terkirim atau tidak (200/429). Yang ikut: versi, halaman tanpa kode room, browser, ukuran layar, dan papan saat form dibuka. Baca dengan `npm run reports -- bugs`.
 - Rilis: worker dulu, baru situs. Worker lama menjawab 204 untuk laporan bug, dan situs menganggapnya gagal terkirim.
+
+### 13.40 Ketuk untuk baca, seret untuk main (2026-12-31)
+
+- Satu aturan di semua tempat: ketuk kartu = detail (`readCard` / `<ReadCard>` di `read-card.tsx`), seret = memainkan, memilih, atau memindahkan. Kartu tertutup (Hadiah) tidak punya isi untuk dibaca, jadi ketuk tetap memilih. Sinematik tetap ketuk = lewati.
+- Selama ada pilihan, detail kartu juga punya tombol pilih/batal (`zoom.pick`, atau `choice` untuk Pokémon di papan), atau alasan kenapa tidak bisa. Ini jalur untuk keyboard dan yang sulit menyeret.
+- Pilihan kartu lewat slot (`SlotPick`), Energi lewat baki (`EnergyPick`), Pokémon di papan lewat penanda di `PickBar`. Penghitung kerusakan punya dua penanda: −10 dan semua sisanya. Kalau hanya satu yang dipilih, menjatuhkannya langsung menyelesaikan.
+- Sentuhan baru dianggap menyeret setelah ditahan, sehingga ketukan lambat berakhir sebagai seret tanpa gerak. `isTap` (gerak < 6 px) membuka detailnya.
+- Pokémon yang bisa diseret memakai `touch-action: none`. Tanpa itu browser HP mengambil alih gerakannya.
+- Saat persiapan, Pokémon yang sudah ditaruh bisa diseret ke tangan (`HandZone`) atau ditukar ke Arena.
+- Di `SlotPick`, kartu di daftar harus ditahan dulu (usap cepat = menggulir), tetapi kartu yang sudah di slot langsung terseret (`PlacedSensor`).
+- Tarik-untuk-muat-ulang dimatikan untuk seluruh halaman (`overscroll-behavior-y: none` di `globals.css`). Dicek di Safari iOS 26 di simulator; halaman pembanding tanpa aturan itu memang termuat ulang.
+- `InstallButton` ada di beranda. Tanpa `beforeinstallprompt` (iPhone, Firefox), tombolnya membuka langkah-langkah di dialog.
+- `CardFace` menggambar ubin bernama kalau gambarnya gagal dimuat (server gambar resmi bisa mati). Log menyebut nama kartu yang terbuka lewat `named()` di `game-log.ts`; kartu tertutup tidak pernah disebut.
+- Footer lengkap (versi, Yang baru, Laporkan bug, tanda pembuat `Signature.tsx`) hanya di beranda; halaman lain hanya Laporkan bug. Pemberitahuan versi baru tetap di semua halaman. Di HP footer beranda dua baris; tingginya juga dipakai di `globals.css`.

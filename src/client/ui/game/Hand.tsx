@@ -1,7 +1,7 @@
 "use client";
 /**
  * Your hand: no panel, cards run off the bottom edge. They overlap more as
- * the hand grows; the hovered / picked card lifts and its neighbours slide
+ * the hand grows; the hovered card lifts and its neighbours slide
  * apart. Playable cards (some legal action uses them) glow gold, the rest
  * are dimmed. Each card is draggable; a tap opens it big (CardZoom).
  */
@@ -14,14 +14,13 @@ import { HandCount } from "./HandCount";
 import { OffBadge } from "./OffBadge";
 import { rectOf, type Rect } from "./ui-store";
 
-export function Hand({ v, playable, picked, onOpen, hidden, plain }: {
+export function Hand({ v, playable, onOpen, hidden, plain }: {
   v: PlayerView;
   /** Cards shown elsewhere for now (placed during setup). */
   hidden?: Set<string>;
   playable: Set<string>;
   /** Only to be looked at (a replay): nothing is dimmed for not being playable. */
   plain?: boolean;
-  picked: string | null;
   onOpen: (uid: string, from: Rect) => void;
 }) {
   const hand = (v.players[v.you].hand ?? []).filter((u) => !hidden?.has(u));
@@ -43,7 +42,7 @@ export function Hand({ v, playable, picked, onOpen, hidden, plain }: {
   }, []);
 
   const n = hand.length;
-  const lifted = hover ?? (picked ? hand.indexOf(picked) : -1);
+  const lifted = hover ?? -1;
   const spread = lifted >= 0 && n > 1 ? Math.min(26, box.card * 0.3) : 0;
   const room = Math.min(box.w - 16, 760);
   const step = n > 1 ? Math.min(box.card + 6, (room - box.card - 2 * spread) / (n - 1)) : 0;
@@ -57,7 +56,7 @@ export function Hand({ v, playable, picked, onOpen, hidden, plain }: {
           const shift = lifted < 0 ? 0 : i < lifted ? 0 : i === lifted ? spread : 2 * spread;
           return (
             <HandCard key={uid} uid={uid} cardKey={v.cards[uid] ?? null} left={i * step + shift} z={i === lifted ? 40 : i + 1}
-              up={i === lifted} plain={plain} playable={playable.has(uid)} picked={picked === uid} off={v.handAbilitiesOff?.[uid]}
+              up={i === lifted} plain={plain} playable={playable.has(uid)} off={v.handAbilitiesOff?.[uid]}
               onHover={() => setHover(i)} onOpen={(from) => onOpen(uid, from)} />
           );
         })}
@@ -66,11 +65,11 @@ export function Hand({ v, playable, picked, onOpen, hidden, plain }: {
   );
 }
 
-function HandCard({ uid, cardKey, left, z, up, plain, playable, picked, off, onHover, onOpen }: {
+function HandCard({ uid, cardKey, left, z, up, plain, playable, off, onHover, onOpen }: {
   uid: string; cardKey: string | null; left: number; z: number; up: boolean; plain?: boolean;
   /** The card that would turn its Abilities off. */
   off?: string;
-  playable: boolean; picked: boolean; onHover: () => void; onOpen: (from: Rect) => void;
+  playable: boolean; onHover: () => void; onOpen: (from: Rect) => void;
 }) {
   const { setNodeRef, attributes, listeners, isDragging } = useDraggable({ id: `hand:${uid}`, data: { uid }, disabled: !playable });
   return (
@@ -91,7 +90,7 @@ function HandCard({ uid, cardKey, left, z, up, plain, playable, picked, off, onH
         opacity: isDragging ? 0.3 : 1,
         // Explicit "none" (not undefined): motion keeps the last value of a style that disappears.
         filter: playable || plain ? "none" : "brightness(.5)",
-        boxShadow: picked || up ? "0 0 0 3px #F5C443, 0 16px 32px rgba(0,0,0,.6)" : playable ? "0 0 0 2px #F5C443, 0 0 14px rgba(245,196,67,.45)" : "none",
+        boxShadow: up ? "0 0 0 3px #F5C443, 0 16px 32px rgba(0,0,0,.6)" : playable ? "0 0 0 2px #F5C443, 0 0 14px rgba(245,196,67,.45)" : "none",
       }}
       initial={false}
       animate={{ bottom: up ? "calc(var(--hand-w) * -0.25)" : "calc(var(--hand-w) * -0.62)", left }}

@@ -307,18 +307,27 @@ function OppPill({ name, ready, picked, connected }: { name: string; ready: bool
 }
 
 function DeckList({ d, close }: { d: Viewing; close: () => void }) {
+  const [read, setRead] = useState<Viewing["cards"][number] | null>(null);
   return (
     <Dialog title={d.name} close={close} size="lg">
       <div className="grid grid-cols-4 gap-2 sm:grid-cols-5 md:grid-cols-6">
         {d.cards.map((c) => (
           <figure key={c.no} className="relative m-0">
             {c.small
-              ? <Image src={c.small} alt={c.name} width={120} height={168} className="h-auto w-full rounded-[5px]" />
+              ? <button type="button" onClick={() => setRead(c)} aria-label={`Lihat ${c.name}`} className="block w-full rounded-[5px] outline-none hover:shadow-[0_0_0_2px_#F5C443] focus-visible:shadow-[0_0_0_2px_#F5C443]">
+                <Image src={c.small} alt="" width={120} height={168} className="h-auto w-full rounded-[5px]" />
+              </button>
               : <div className="card-back aspect-[120/168] w-full rounded-[5px]" role="img" aria-label={c.name} />}
             <span className="num-outline absolute right-1 bottom-1 text-lg font-medium">×{c.qty}</span>
           </figure>
         ))}
       </div>
+      {read && (
+        <Dialog title={read.name} close={() => setRead(null)} size="sm">
+          {/* TCGdex serves two sizes; the others only have the one. */}
+          <Image src={read.small.replace(/\/low\.webp$/, "/high.webp")} alt={read.name} width={367} height={512} className="mx-auto h-auto w-full max-w-[340px] rounded-[4.5%]" />
+        </Dialog>
+      )}
     </Dialog>
   );
 }

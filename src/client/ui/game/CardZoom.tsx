@@ -5,6 +5,7 @@
  *   hand card       → what you can do with it right now (from `legal`)
  *   Pokémon in play → the attack / ability panel and its attached cards
  *   anything else   → just the card
+ * While something is being chosen, also the button that picks it.
  * Backdrop tap, the close button or Esc closes it.
  */
 import { nameOf } from "../card-text";
@@ -32,15 +33,15 @@ export function kindLabel(d: CardData): string {
 /** Extra ways to play a hand card that the board decides (setup placement). */
 export interface ZoomPlay { label: string; run: () => void; primary?: boolean }
 
-export function CardZoom({ z, v, legal, act, setupPlays, pickOnBoard, onClose }: {
+export function CardZoom({ z, v, legal, act, setupPlays, choice, onClose }: {
   z: Zoom;
   v: PlayerView;
   legal: Action[];
   act: (a: Action) => void;
   /** During setup the board places Basics itself; these replace `legal` plays. */
   setupPlays?: ZoomPlay[];
-  /** Close and let the player tap a lit target on the board instead. */
-  pickOnBoard: (uid: string) => void;
+  /** A Pokémon on the board that can be picked right now: how (GameScreen, which knows the picks so far). */
+  choice?: ReactNode;
   onClose: () => void;
 }) {
   const mon = z.kind === "mon" ? findMon(v, z.id) : null;
@@ -74,7 +75,7 @@ export function CardZoom({ z, v, legal, act, setupPlays, pickOnBoard, onClose }:
     side = (
       <>
         {off && <p className="m-0 text-sm font-semibold text-amber-200">Ability-nya tidak akan berfungsi: dimatikan oleh {card(off).nameId}.</p>}
-        <HandPlays v={v} uid={z.uid} legal={legal} act={act} setupPlays={setupPlays} pickOnBoard={pickOnBoard} />
+        <HandPlays v={v} uid={z.uid} legal={legal} act={act} setupPlays={setupPlays} />
       </>
     );
   }
@@ -107,6 +108,10 @@ export function CardZoom({ z, v, legal, act, setupPlays, pickOnBoard, onClose }:
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden><path d="M6 6l12 12M18 6L6 18" /></svg>
             </button>
           </div>
+          {choice}
+          {z.pick && (z.pick.run
+            ? <button type="button" onClick={() => { onClose(); z.pick!.run!(); }} className="min-h-12 rounded-xl bg-[#F5C443] px-3 text-sm font-bold text-[#1A1404]">{z.pick.label}</button>
+            : <p className="m-0 text-sm text-slate-400">{z.pick.label}</p>)}
           {side}
         </motion.div>
       </div>
@@ -132,8 +137,8 @@ function Grow({ from, children }: { from?: Rect; children: ReactNode }) {
   return <div ref={scope} className="shrink-0 will-change-transform">{children}</div>;
 }
 
-function HandPlays({ v, uid, legal, act, setupPlays, pickOnBoard }: {
-  v: PlayerView; uid: string; legal: Action[]; act: (a: Action) => void; setupPlays?: ZoomPlay[]; pickOnBoard: (uid: string) => void;
+function HandPlays({ v, uid, legal, act, setupPlays }: {
+  v: PlayerView; uid: string; legal: Action[]; act: (a: Action) => void; setupPlays?: ZoomPlay[];
 }) {
   const plays: ZoomPlay[] = setupPlays ?? playsFor(legal, uid).map(({ action: a, target }) => {
     if (target.kind === "bench") return { label: "Taruh di Bangku", run: () => act(a), primary: true };
@@ -144,7 +149,6 @@ function HandPlays({ v, uid, legal, act, setupPlays, pickOnBoard }: {
     const via = a.type === "useAbility" ? ` · ${abilityName(v, a.pokemon, a.ability)}` : "";
     return { label: `${verb} ${monData(v, m).nameId} (${where})${via}`, run: () => act(a) };
   });
-  const toMon = !setupPlays && playsFor(legal, uid).some((p) => p.target.kind === "mon");
   const d = card(v.cards[uid]);
   const half = d.category === "Trainer" && d.half;
   if (!plays.length) {
@@ -162,11 +166,6 @@ function HandPlays({ v, uid, legal, act, setupPlays, pickOnBoard }: {
           {p.label}
         </button>
       ))}
-      {toMon && (
-        <button type="button" onClick={() => pickOnBoard(uid)} className="py-1 text-left text-xs font-semibold text-[#F5C443]">
-          atau pilih targetnya di papan
-        </button>
-      )}
     </div>
   );
 }

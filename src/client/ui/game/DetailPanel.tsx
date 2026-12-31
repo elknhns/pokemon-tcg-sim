@@ -92,7 +92,7 @@ export function DetailPanel({ v, m, legal, act }: { v: PlayerView; m: InPlay; le
           <Wr label="Resistansi" list={d.resistances} />
         </div>
         {retreats.length > 0 ? (
-          <button type="button" onClick={() => set({ retreat: retreat ? null : { energy: retreatEnergy(v.cards, m.energy, retreatCost) ?? [] } })}
+          <button type="button" onClick={() => set({ zoom: null, retreat: retreat ? null : { energy: retreatEnergy(v.cards, m.energy, retreatCost) ?? [] } })}
             className={`flex h-11 items-center gap-1.5 rounded-xl border-[1.5px] px-3 text-sm font-semibold ${retreat ? "border-sky-300 bg-sky-900/40" : "border-[#2A3350]"}`}>
             {retreat ? "Batal mundur" : "Mundur"}
             {Array.from({ length: retreatCost }, (_, i) => (
@@ -116,7 +116,7 @@ export function DetailPanel({ v, m, legal, act }: { v: PlayerView; m: InPlay; le
           Buang dari arena
         </button>
       )}
-      {retreat && isMyActive && <p className="rounded-xl bg-sky-950/50 p-2.5 text-xs font-semibold text-sky-100">Ketuk Pokémon di Bangku untuk maju ke Arena.</p>}
+      {retreat && isMyActive && <p className="rounded-xl bg-sky-950/50 p-2.5 text-xs font-semibold text-sky-100">Seret Pokémon di Bangku ke Arena.</p>}
     </div>
   );
 }

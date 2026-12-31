@@ -61,6 +61,14 @@ describe("logTurns", () => {
     for (const r of lines) for (const c of [...(r.main === undefined ? [] : [r.main]), ...r.lines.flatMap((l) => l.cards)]) expect(c === null).toBe(r.player === 1);
   });
 
+  it("names the cards you can see, and never a hidden one", () => {
+    const lines = games.flatMap(({ log }) => logTurns(log)).flatMap((t) => t.rows).flatMap((r) => [
+      ...(r.main === undefined ? [] : [{ text: r.title, cards: [r.main] }]), ...r.lines,
+    ]).filter((l) => /mengambil \d+ kartu/.test(l.text));
+    expect(lines.length).toBeGreaterThan(20);
+    for (const l of lines) expect(l.text.includes(": ")).toBe(l.cards.some((c) => c !== null));
+  });
+
   it("tells the same story after a refresh, when every entry only has today's board", () => {
     let hidden = 0;
     for (const { s, log } of games) {
