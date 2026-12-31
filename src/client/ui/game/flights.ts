@@ -33,6 +33,8 @@ export const FLIGHT_MS = 480;
 const MS = FLIGHT_MS;
 /** Card height / width. */
 const CARD_H = 88 / 63;
+/** A card turning over on its way to the centre: nearly even, so its back is seen, easing as it arrives. */
+export const SPIN_EASE = [0.35, 0.3, 0.45, 1] as const;
 const STAGGER = 70;
 /** How long the board's deck shuffle takes (BOARD_SHUFFLE_S in Shuffle.tsx), before cards dealt from the reshuffled deck fly. */
 export const SHUFFLE_MS = 1600;
@@ -40,7 +42,8 @@ export const SHUFFLE_MS = 1600;
 export const legMs = (n: number) => (n ? MS + (n - 1) * STAGGER : 0);
 const ANCHORS = "[data-card],[data-trash],[data-mon],[data-deck],[data-prize],[data-hand-anchor],[data-played],[data-stadium]";
 
-const ownerOf = (uid: string): PlayerId => (Number(/^\D*(\d)/.exec(uid)?.[1] ?? 0) === 1 ? 1 : 0);
+/** Whose card it is (a Pokémon's id is its first card's). */
+export const ownerOf = (uid: string): PlayerId => (Number(/^\D*(\d)/.exec(uid)?.[1] ?? 0) === 1 ? 1 : 0);
 const locKey = (l: Loc | undefined) => (!l ? "" : l.z === "hand" || l.z === "played" || l.z === "stadium" ? l.z : l.z === "trash" ? `trash:${l.p}` : `mon:${l.id}:${l.part}`);
 
 /** Where every card this player can see currently is. */
@@ -119,7 +122,7 @@ interface Plan {
   whose?: PlayerId;
   hide?: HTMLElement | null; at: number; wait?: boolean;
   /** Centre stage on the way (an ex coming into play): up above the EvoFx backdrop, through `via`. */
-  stage?: Stage & { via: Box };
+  stage?: Stage & { via: Box; owner: PlayerId; faceDown: boolean };
   /** An evolution landing on its Pokémon: the board jolts. */
   jolt?: boolean;
   /** Its sound (as it takes off, or as it lands for a card put down on a Pokémon). */
@@ -135,7 +138,7 @@ const LANDING = new Set<SfxName>(["place", "attach", "tool"]);
 
 /**
  * A card that stops at the centre of the screen on its way (EvoFx draws the burst around it): it gets
- * there by `arrive`, pops at `boom`, glows, leaves at `leave` and lands by `ms` less a beat (ms from the start).
+ * there by `arrive`, turning over on the way, pops at `boom`, glows, leaves at `leave` and lands by `ms` less a beat (ms from the start).
  */
 export interface Stage { uid: string; glow: string; arrive: number; boom: number; leave: number; ms: number }
 
@@ -200,7 +203,8 @@ function stageFrames(f: Plan & { stage: NonNullable<Plan["stage"]> }, w: number,
   // From the centre it flies over its spot, winds up there and is slammed down (stageLand: when it hits).
   const hit = stageLand(f.stage);
   const frames: Keyframe[] = [
-    { offset: 0, transform: at(x0, y0, 1), boxShadow: shadow, easing: ease },
+    // No shadow while the card turns inside it (`spin`): a full card's shadow around one seen edge-on.
+    { offset: 0, transform: at(x0, y0, 1), boxShadow: `0 0 0 0 transparent`, easing: ease },
     { offset: arrive / ms, transform: at(xc, yc, sc), boxShadow: `0 0 0 0 ${glow}`, easing: "ease-out" },
     { offset: (boom + 90) / ms, transform: at(px, py, pop), boxShadow: `0 0 70px 22px ${glow}`, easing: "ease-in-out" },
     { offset: (boom + 360) / ms, transform: at(xc, yc, sc), boxShadow: `0 0 34px 8px ${glow}` },
@@ -209,6 +213,35 @@ function stageFrames(f: Plan & { stage: NonNullable<Plan["stage"]> }, w: number,
     { offset: 1, transform: at(x1, y1, s1), boxShadow: shadow },
   ];
   return frames.map((k) => ({ ...k, opacity: 1 }));
+}
+
+/**
+ * The turn on the way to the centre: the card's face and its owner's back, inside the clone. Yours leaves your
+ * hand face up and turns once; one from a hidden hand starts on its back, and so turns half as much again.
+ * Laid out at its size at the centre and scaled down into the clone: drawn at the clone's own small size (an
+ * opponent's hand card is tiny), it would be a blur by the time it's large.
+ */
+function spin(el: HTMLElement, f: Plan & { stage: NonNullable<Plan["stage"]> }, w: number) {
+  const big = f.stage.via.w;
+  const holder = document.createElement("div");
+  holder.style.cssText = `position:absolute;left:0;top:0;width:${big}px;height:${big * CARD_H}px;transform-origin:0 0;transform:scale(${w / big})`;
+  const turn = document.createElement("div");
+  turn.style.cssText = "position:absolute;inset:0;transform-style:preserve-3d;will-change:transform";
+  const side = "position:absolute;inset:0;border-radius:6%;backface-visibility:hidden;-webkit-backface-visibility:hidden";
+  const front = document.createElement("div");
+  front.style.cssText = side;
+  // The face moves off the clone itself, which doesn't turn.
+  front.style.background = el.style.background;
+  el.style.background = "none";
+  const back = document.createElement("div");
+  back.className = `card-back back-p${f.stage.owner}`;
+  back.style.cssText = `${side};transform:rotateY(180deg)`;
+  turn.append(front, back);
+  holder.append(turn);
+  el.appendChild(holder);
+  const at = (deg: number) => ({ transform: `perspective(${big * 5}px) rotateY(${deg}deg)` });
+  turn.animate([at(f.stage.faceDown ? -540 : -360), at(0)],
+    { duration: f.stage.arrive, delay: f.at, easing: `cubic-bezier(${SPIN_EASE.join()})`, fill: "both" });
 }
 
 function fly(plans: Plan[]) {
@@ -233,6 +266,7 @@ function fly(plans: Plan[]) {
     el.className = art ? "" : `card-back${f.whose === undefined ? "" : ` back-p${f.whose}`}`;
     el.style.cssText = `position:absolute;left:0;top:0;width:${w}px;height:${h}px;border-radius:6%;box-shadow:0 8px 18px rgba(0,0,0,.55);will-change:transform;opacity:0`;
     if (art) el.style.background = `url("${art}") center / cover`;
+    if (f.stage && art) spin(el, f as Plan & { stage: NonNullable<Plan["stage"]> }, w);
     into.appendChild(el);
     if (f.hide) hold(f.hide);
     const landed = f.into === undefined ? null : awaitCard(f.into, true);
@@ -482,7 +516,7 @@ function plan(
       const vw = boardWidth(), vh = window.innerHeight;
       const w = Math.min(vw * 0.56, vh * 0.34, 260), h = w * CARD_H;
       // The Pokémon stays hidden until the card lands on it (an evolution's old card would show through the backdrop).
-      if (from && to) plans.push({ from, to, key: key(u), hide: el, at: 0, stage: { ...stage, via: { x: (vw - w) / 2, y: (vh - h) / 2, w, h } } });
+      if (from && to) plans.push({ from, to, key: key(u), hide: el, at: 0, stage: { ...stage, owner: ownerOf(u), faceDown: !a, via: { x: (vw - w) / 2, y: (vh - h) / 2, w, h } } });
       continue;
     }
     if (locKey(a) === locKey(b)) {

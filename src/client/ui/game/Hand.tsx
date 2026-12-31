@@ -3,13 +3,14 @@
  * Your hand: no panel, cards run off the bottom edge. They overlap more as
  * the hand grows; the hovered card lifts and its neighbours slide
  * apart. Playable cards (some legal action uses them) glow gold, the rest
- * are dimmed. Each card is draggable; a tap opens it big (CardZoom).
+ * are dimmed. A Mega you can play burns in its own colours while you hover it. Each card is draggable; a tap opens it big (CardZoom).
  */
 import { useDraggable } from "@dnd-kit/core";
 import { motion } from "motion/react";
 import { useLayoutEffect, useRef, useState } from "react";
 import type { PlayerView } from "@/engine";
 import { CardFace } from "./CardFace";
+import { CardFire } from "./CardFire";
 import { HandCount } from "./HandCount";
 import { OffBadge } from "./OffBadge";
 import { rectOf, type Rect } from "./ui-store";
@@ -88,15 +89,15 @@ function HandCard({ uid, cardKey, left, z, up, plain, playable, off, onHover, on
       style={{
         left, zIndex: z, width: "var(--hand-w)",
         opacity: isDragging ? 0.3 : 1,
-        // Explicit "none" (not undefined): motion keeps the last value of a style that disappears.
-        filter: playable || plain ? "none" : "brightness(.5)",
         boxShadow: up ? "0 0 0 3px #F5C443, 0 16px 32px rgba(0,0,0,.6)" : playable ? "0 0 0 2px #F5C443, 0 0 14px rgba(245,196,67,.45)" : "none",
       }}
       initial={false}
       animate={{ bottom: up ? "calc(var(--hand-w) * -0.25)" : "calc(var(--hand-w) * -0.62)", left }}
       transition={{ type: "spring", stiffness: 500, damping: 38 }}
     >
-      <CardFace cardKey={cardKey} width="100%" />
+      {/* Dimmed by itself, not with the button: a fire still burning out over it stays bright. */}
+      <CardFace cardKey={cardKey} width="100%" style={{ filter: playable || plain ? "none" : "brightness(.5)" }} />
+      <CardFire cardKey={cardKey} lit={up && (playable || !!plain) && !isDragging} />
       {off && <OffBadge by={off} className="top-1 left-1 size-6 md:size-7" />}
     </motion.button>
   );

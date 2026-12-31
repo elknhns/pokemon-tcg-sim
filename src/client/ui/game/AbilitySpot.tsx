@@ -9,13 +9,14 @@
  * The pulse is a CSS animation (compositor-run), so it keeps going while the
  * page is busy; only the short fade in and out is motion's.
  */
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { useEffect, useState } from "react";
-import type { PlayerView } from "@/engine";
+import type { PlayerId, PlayerView } from "@/engine";
 import { card, pokemonForm } from "@/engine/catalog";
 import { idName, nameOf, RulesText, textOf } from "../card-text";
 import { CardFace } from "./CardFace";
 import { findMon } from "./CardZoom";
+import { SPIN_EASE } from "./flights";
 import { monData } from "./model";
 import { sfxLater } from "@/client/audio/sfx";
 
@@ -24,15 +25,24 @@ export const spotMs = (mine: boolean) => (mine ? 1100 : 1600);
 /** How long a Tool's spotlight shows in an attack (AttackFx). */
 export const TOOL_SPOT_MS = 1500;
 
+/** The card turning over as it comes up (s). */
+const SPIN_S = 0.5;
+
 /** The large card with its effect box ("Kemampuan" / "Alat") over its lower part. */
-export function SpotCard({ cardKey, tag, name, text, caption }: { cardKey: string | null; tag: string; name: string; text?: string; caption: string }) {
+export function SpotCard({ cardKey, owner, tag, name, text, caption }: { cardKey: string | null; owner: PlayerId; tag: string; name: string; text?: string; caption: string }) {
+  const reduce = useReducedMotion();
   return (
     <>
       <span className="text-sm font-semibold text-slate-200">{caption}</span>
       <motion.div className="flex flex-col items-center" initial={{ scale: 0.7, y: 24 }} animate={{ scale: 1, y: 0 }}
         transition={{ type: "spring", stiffness: 380, damping: 26 }}>
         <div className="[animation:spot-pulse_0.9s_ease-in-out_infinite_alternate]">
-          <CardFace cardKey={cardKey} width="min(54vw, 30dvh, 240px)" />
+          {/* It turns over once as it comes up (front, back, front); its box stays still, to be read. */}
+          <motion.div className="relative" style={{ transformStyle: "preserve-3d", transformPerspective: 1000 }}
+            initial={reduce ? false : { rotateY: -360 }} animate={{ rotateY: 0 }} transition={{ duration: SPIN_S, ease: SPIN_EASE }}>
+            <CardFace cardKey={cardKey} width="min(54vw, 30dvh, 240px)" style={{ backfaceVisibility: "hidden" }} />
+            <div className={`card-back back-p${owner} absolute inset-0 rounded-[5%]`} style={{ backfaceVisibility: "hidden", transform: "rotateY(180deg)" }} />
+          </motion.div>
         </div>
         {/* The effect's own box, drawn from the card data rather than cropped from the scan. */}
         <div className="relative -mt-12 w-[min(86vw,360px)] rounded-xl border border-rose-400/70 bg-[#2a0d16]/95 px-3 py-2.5 shadow-xl
@@ -54,8 +64,8 @@ const SHADE = "fixed inset-0 z-[60] flex flex-col items-center justify-center ga
  * Up for `ms`, on a CSS animation (`spot-life`) that ends it: it starts when it's first painted, so a page
  * that stalls right after the move still shows it in full (a timer from mount would cut it short).
  */
-export function AbilitySpot({ v, before, pokemon, name, tool, handKey, mine, who, ms, note, onSkip, onEnd }: {
-  v: PlayerView; pokemon: string; name: string; mine: boolean; who: string; ms: number;
+export function AbilitySpot({ v, before, pokemon, name, tool, handKey, owner, mine, who, ms, note, onSkip, onEnd }: {
+  v: PlayerView; pokemon: string; name: string; owner: PlayerId; mine: boolean; who: string; ms: number;
   /** The board as the Ability was used: the Pokémon may have left play by now (shuffled into the deck, Knocked Out…). */
   before?: PlayerView;
   /** A Pokémon Tool's own effect (its card key), shown instead of the Pokémon's Ability. */
@@ -81,9 +91,9 @@ export function AbilitySpot({ v, before, pokemon, name, tool, handKey, mine, who
       onAnimationEnd={(e) => { if (e.target === e.currentTarget && e.animationName === "spot-life") onEnd(); }}>
       {tool ? (() => {
         const c = card(tool);
-        return <SpotCard cardKey={tool} tag="Alat" name={c.nameId} text={c.category === "Trainer" ? textOf(c) : undefined} caption="Alat aktif" />;
+        return <SpotCard owner={owner} cardKey={tool} tag="Alat" name={c.nameId} text={c.category === "Trainer" ? textOf(c) : undefined} caption="Alat aktif" />;
       })() : (
-        <SpotCard cardKey={key} tag="Kemampuan" name={ab ? nameOf(ab) : idName(name)} text={ab ? textOf(ab) : undefined}
+        <SpotCard owner={owner} cardKey={key} tag="Kemampuan" name={ab ? nameOf(ab) : idName(name)} text={ab ? textOf(ab) : undefined}
           caption={`${mine ? "Kamu" : who} memakai Kemampuan`} />
       )}
       {note && (
@@ -101,7 +111,7 @@ export function AbilitySpot({ v, before, pokemon, name, tool, handKey, mine, who
  * A card striking back inside an attack (a Tool, or an Ability like it): its spotlight comes up `delay` (s)
  * into the attack and shows for `TOOL_SPOT_MS`, on the attack's clock (no skip: the damage lands on it too).
  */
-export function StrikeSpot({ cardKey, ability, delay }: { cardKey: string; ability?: string; delay: number }) {
+export function StrikeSpot({ cardKey, owner, ability, delay }: { cardKey: string; owner: PlayerId; ability?: string; delay: number }) {
   const [on, setOn] = useState(false);
   useEffect(() => {
     const t = setTimeout(() => setOn(true), delay * 1000);
@@ -115,8 +125,8 @@ export function StrikeSpot({ cardKey, ability, delay }: { cardKey: string; abili
     <motion.div role="status" aria-live="polite" className={`${SHADE} pointer-events-none`} style={{ opacity: 0 }}
       animate={{ opacity: [0, 1, 1, 0] }} transition={{ duration: show, times: [0, 0.12, 0.85, 1] }}>
       {ability
-        ? <SpotCard cardKey={cardKey} tag="Kemampuan" name={ab ? nameOf(ab) : idName(ability)} text={ab ? textOf(ab) : undefined} caption="Kemampuan aktif" />
-        : <SpotCard cardKey={cardKey} tag="Alat" name={c.nameId} text={c.category === "Trainer" ? textOf(c) : undefined} caption="Alat aktif" />}
+        ? <SpotCard owner={owner} cardKey={cardKey} tag="Kemampuan" name={ab ? nameOf(ab) : idName(ability)} text={ab ? textOf(ab) : undefined} caption="Kemampuan aktif" />
+        : <SpotCard owner={owner} cardKey={cardKey} tag="Alat" name={c.nameId} text={c.category === "Trainer" ? textOf(c) : undefined} caption="Alat aktif" />}
     </motion.div>
   );
 }

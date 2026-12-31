@@ -1,7 +1,7 @@
 "use client";
 /**
- * An attack is called before it plays: the attacking Pokémon's card lifts off its spot to the
- * centre of the board with the attack's name under it, then slams back down (the board shakes),
+ * An attack is called before it plays: the attacking Pokémon's card lifts off its spot, turning over
+ * once (front, back, front), to the centre of the board with the attack's name under it, then slams back down (the board shakes),
  * and only then do its coin flips, its hit (AttackFx) and its Knock Outs play.
  */
 import { motion, useReducedMotion } from "motion/react";
@@ -11,16 +11,16 @@ import type { PlayerId } from "@/engine";
 import { idName } from "../card-text";
 import { boardWidth } from "./board-area";
 import { CardFace } from "./CardFace";
-import { hold, release } from "./flights";
+import { hold, release, SPIN_EASE } from "./flights";
 import { auraOf, megaPulse } from "./mega-aura";
 import { topUid } from "./model";
 import { shake } from "./shake";
 import { sfx } from "@/client/audio/sfx";
 
-/** Card to the centre. */
-const LIFT = 340;
+/** Card to the centre, one full turn on the way: any faster and its back is only a blur. */
+const LIFT = 460;
 /** At the centre, with the name. */
-const HOLD = 720;
+const HOLD = 600;
 /** Winds up: rises a little and grows, like a hand raised to slam it down. */
 const WIND = 150;
 /** Down onto its spot, faster and faster. */
@@ -64,7 +64,7 @@ export function AttackCall({ b, mine, who, onEnd }: { b: CallBatch; mine: boolea
   useEffect(() => {
     // Measured on the next frame, once the board has its new layout.
     const id = requestAnimationFrame(() => {
-      sfx("call");
+      sfx("call", { delay: LIFT - 340 }); // its rise peaks as the card gets there
       const el = document.querySelector<HTMLElement>(`[data-mon="${b.pokemon}"]`);
       const r = el?.getBoundingClientRect();
       if (!el || !r?.width || reduce) return setGeo({ slot: null });
@@ -120,9 +120,13 @@ export function AttackCall({ b, mine, who, onEnd }: { b: CallBatch; mine: boolea
               scale: [1, k, k, k * 1.08, 1, 0.9, 1.03, 1],
             }}
             transition={{ duration: total, times, ease: ["easeOut", "easeInOut", "easeOut", SLAM_EASE, "easeOut", "easeInOut", "easeOut"] }}>
-            <motion.div className="rounded-[5%]" animate={{ boxShadow: [flat, lit, lit, high, flat, flat, flat, flat] }}
-              transition={{ duration: total, times }}>
-              <CardFace cardKey={b.key} width="100%" big />
+            {/* The glow is on what turns, so it turns with it. */}
+            <motion.div className="relative rounded-[5%]" style={{ transformStyle: "preserve-3d", transformPerspective: slot.w * 5 }}
+              initial={{ rotateY: -360 }}
+              animate={{ boxShadow: [flat, lit, lit, high, flat, flat, flat, flat], rotateY: 0 }}
+              transition={{ duration: total, times, rotateY: { duration: LIFT / 1000, ease: SPIN_EASE } }}>
+              <CardFace cardKey={b.key} width="100%" big style={{ backfaceVisibility: "hidden" }} />
+              <div className={`card-back back-p${b.player} absolute inset-0 rounded-[5%]`} style={{ backfaceVisibility: "hidden", transform: "rotateY(180deg)" }} />
             </motion.div>
             <Lander at={LAND / 1000} onLand={land} />
           </motion.div>

@@ -901,7 +901,7 @@ export function GameScreen({ snap, client, code, onSettled, ending, exit }: {
       )}
       <AnimatePresence>
         {spotLive && spotNow && (
-          <AbilitySpot key={`spot-${spotNow.at}`} v={v} before={spotNow.before ?? undefined} pokemon={spotNow.pokemon} name={spotNow.name} tool={spotNow.tool} handKey={spotNow.handKey} mine={spotNow.player === v.you}
+          <AbilitySpot key={`spot-${spotNow.at}`} v={v} before={spotNow.before ?? undefined} pokemon={spotNow.pokemon} name={spotNow.name} tool={spotNow.tool} handKey={spotNow.handKey} owner={spotNow.player} mine={spotNow.player === v.you}
             who={oppSeat?.name || "Lawan"} ms={spotFor} note={spotNote} onSkip={() => setSpotDone(spotNow.at)} onEnd={() => setSpotDone(spotNow.at)} />
         )}
       </AnimatePresence>

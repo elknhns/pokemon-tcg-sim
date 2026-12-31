@@ -716,3 +716,18 @@ Dihitung dari tabel `matches` yang sudah ada, tanpa migrasi. `AccountStore.resul
 - `InstallButton` ada di beranda. Tanpa `beforeinstallprompt` (iPhone, Firefox), tombolnya membuka langkah-langkah di dialog.
 - `CardFace` menggambar ubin bernama kalau gambarnya gagal dimuat (server gambar resmi bisa mati). Log menyebut nama kartu yang terbuka lewat `named()` di `game-log.ts`; kartu tertutup tidak pernah disebut.
 - Footer lengkap (versi, Yang baru, Laporkan bug, tanda pembuat `Signature.tsx`) hanya di beranda; halaman lain hanya Laporkan bug. Pemberitahuan versi baru tetap di semua halaman. Di HP footer beranda dua baris; tingginya juga dipakai di `globals.css`.
+
+### 13.41 Kartu berputar saat ke tengah layar (2026-12-31)
+- Satu putaran penuh selama kartu mendekat, di tiga tempat: panggilan serangan (`AttackCall`), masuknya ex/Mega (`spin` di `flights.ts`), dan sorotan Kemampuan/Alat (`SpotCard`). Easing-nya sama (`SPIN_EASE`).
+- Durasi total tidak berubah: waktu putarnya diambil dari waktu diam di tengah (`LIFT`/`HOLD`, `EVO_ARRIVE`/`EVO_BOOM`).
+- Kartu dari tangan yang tertutup (lawan) mulai dari sisi belakang, jadi putarannya 1,5 kali.
+- Pada ex/Mega, sisi kartu digambar seukuran di tengah layar lalu dikecilkan. Kalau digambar seukuran kartu di tangan lawan, hasilnya buram saat besar.
+- Dengan "kurangi gerakan" kartu tidak berputar.
+
+### 13.42 Kartu Mega di tangan terbakar saat disorot (2026-12-31)
+- `card-fire.ts` diambil dari web portofolio (`src/lib/card-fire.ts`); warnanya dari `MEGA_AURA`, sama seperti auranya di papan. `CardFire` memasangnya di atas kartu di `Hand`.
+- Hanya untuk Mega yang bisa dimainkan (atau di replay).
+- Padamnya bertahap: besar tiap lidah api mengikuti panas tertinggi selama hidupnya. Yang sudah menyala naik sampai habis, yang baru makin kecil selama `FADE_MS`, lalu tidak ada lagi (total sekitar 1–2 detik).
+- Kanvas hanya digambar selama menyala atau sedang padam, 60 ms per gambar. Setelah padam tidak ada yang berjalan.
+- Peredupan kartu yang belum bisa dimainkan sekarang di `CardFace`, bukan di tombolnya, supaya api yang sedang padam di atasnya tidak ikut redup.
+- Di HP kartu "disorot" sejak diketuk sampai mengetuk tempat lain. Dengan "kurangi gerakan" apinya diam.
