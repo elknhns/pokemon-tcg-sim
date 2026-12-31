@@ -20,6 +20,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { LogEntry } from "@/client/net/room-client";
 import type { PlayerId, PlayerView } from "@/engine";
 import { CardFace } from "./CardFace";
+import { ReadCard } from "./read-card";
 import { DeckShuffle } from "./Shuffle";
 import { sfx } from "@/client/audio/sfx";
 
@@ -227,7 +228,7 @@ function Review({ hands, name, bonus, onOk }: { hands: string[][]; name: string;
           <div className="grid grid-cols-4 gap-2 sm:grid-cols-7">
             {keys.map((key, k) => (
               <motion.div key={k} initial={{ rotateY: 90, opacity: 0 }} animate={{ rotateY: 0, opacity: 1 }} transition={{ delay: h * 0.15 + k * 0.04 }}>
-                <CardFace cardKey={key} width="100%" />
+                <ReadCard cardKey={key} />
               </motion.div>
             ))}
           </div>

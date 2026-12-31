@@ -11,7 +11,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { LogEntry } from "@/client/net/room-client";
 import type { PlayerId, PlayerView } from "@/engine";
 import { card } from "@/engine/catalog";
-import { CardFace } from "./CardFace";
+import { ReadCard } from "./read-card";
 
 /** Cards shown to both players: taken from the deck, or from a hand. */
 const shown = (e: LogEntry["e"], you: PlayerId): string[] => (
@@ -61,8 +61,8 @@ export function RevealHost({ v, log, name }: { v: PlayerView; log: LogEntry[]; n
             </p>
             <div className="flex flex-wrap justify-center gap-2.5">
               {latest.keys.map((k, i) => (
-                <motion.div key={i} initial={{ opacity: 0, y: 14, rotateY: 90 }} animate={{ opacity: 1, y: 0, rotateY: 0 }} transition={{ delay: STAGGER * i, duration: ENTER }}>
-                  <CardFace cardKey={k} big sizes="180px" width={latest.keys.length > 4 ? "clamp(64px, 20vw, 104px)" : "clamp(96px, 28vw, 168px)"} className="shadow-[0_10px_24px_rgba(0,0,0,.5)]" />
+                <motion.div key={i} className="pointer-events-auto" initial={{ opacity: 0, y: 14, rotateY: 90 }} animate={{ opacity: 1, y: 0, rotateY: 0 }} transition={{ delay: STAGGER * i, duration: ENTER }}>
+                  <ReadCard cardKey={k} big sizes="180px" width={latest.keys.length > 4 ? "clamp(64px, 20vw, 104px)" : "clamp(96px, 28vw, 168px)"} className="shadow-[0_10px_24px_rgba(0,0,0,.5)]" />
                 </motion.div>
               ))}
             </div>

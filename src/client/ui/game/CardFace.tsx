@@ -1,7 +1,7 @@
 "use client";
-/** One card: official Indonesian art, a coloured tile when there's no art, or the card back. */
+/** One card: official Indonesian art, a coloured tile with its name when there's no art, or the card back. */
 import Image from "next/image";
-import type { CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import { card, isPokemon } from "@/engine/catalog";
 import { cardArt, TYPE_COLOR } from "./model";
 
@@ -18,25 +18,33 @@ export function CardFace({ cardKey, width, big, sizes, className = "", style }: 
 }) {
   const box: CSSProperties = { width, aspectRatio: "63 / 88", ...style };
   if (!cardKey) return <div className={`card-back shrink-0 rounded-[6%] ${className}`} style={box} aria-label="Kartu tertutup" />;
+  return <Face cardKey={cardKey} box={box} big={big} sizes={sizes} className={className} />;
+}
+
+function Face({ cardKey, box, big, sizes, className }: { cardKey: string; box: CSSProperties; big?: boolean; sizes?: string; className: string }) {
+  // Images that didn't load (their site is down): without them there's the tile. Another card tries its own.
+  const [bad, setBad] = useState<string[]>([]);
+  const fail = (src: string) => setBad((b) => (b.includes(src) ? b : [...b, src]));
+  const ok = (src: string | null) => (src && !bad.includes(src) ? src : null);
   const d = card(cardKey);
-  const art = cardArt(cardKey, big);
-  const small = cardArt(cardKey);
-  if (art) {
+  const small = ok(cardArt(cardKey)), full = ok(cardArt(cardKey, big));
+  const large = full !== small ? full : null;
+  if (small || large) {
     // The small art is always drawn first and the big one (Active, zoom) on top of it. A Pokémon moving
     // between Bench and Active then never shows an empty card while the other size loads: the size it had
     // is already cached and stays visible underneath.
     return (
       <div className={`relative shrink-0 overflow-hidden rounded-[5%] ${className}`} style={box}>
-        {small && <Image src={small} alt={art === small ? d.nameId : ""} fill sizes="140px" loading="eager" draggable={false} className="pointer-events-none object-cover select-none" />}
-        {art !== small && <Image src={art} alt={d.nameId} fill sizes={sizes ?? "320px"} loading="eager" draggable={false} className="pointer-events-none object-cover select-none" />}
+        {small && <Image src={small} alt={large ? "" : d.nameId} fill sizes="140px" loading="eager" draggable={false} onError={() => fail(small)} className="pointer-events-none object-cover select-none" />}
+        {large && <Image src={large} alt={d.nameId} fill sizes={sizes ?? "320px"} loading="eager" draggable={false} onError={() => fail(large)} className="pointer-events-none object-cover select-none" />}
       </div>
     );
   }
   const color = isPokemon(d) ? TYPE_COLOR[d.types[0]] : d.category === "Energy" ? TYPE_COLOR[d.provides ?? "Colorless"] : "#DCE3F2";
   return (
-    <div className={`flex shrink-0 items-end rounded-[6%] p-1.5 text-[11px] leading-tight font-bold text-slate-950 ${className}`}
-      style={{ ...box, background: color }}>
-      {d.nameId}
+    <div className={`@container shrink-0 overflow-hidden rounded-[6%] shadow-[inset_0_0_0_1px_rgba(0,0,0,.35)] ${className}`} style={{ ...box, background: color }}>
+      {/* Sized by the card, so the name fits from a log thumbnail to the full view. */}
+      <span className="block p-[7cqw] text-[13cqw] leading-[1.15] font-bold break-words text-slate-950">{d.nameId}</span>
     </div>
   );
 }

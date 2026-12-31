@@ -175,6 +175,8 @@
 
 /* Full-height pages leave room for the footer (SiteInfo.tsx), so a short one doesn't scroll. */
 body:has(> [data-site-footer]) main { min-height: calc(100dvh - 3.5rem); }
+/* The home page's has two rows on phones. */
+@media (max-width: 47.99rem) { body:has(> [data-site-footer="home"]) main { min-height: calc(100dvh - 6rem); } }
 
 /*
  * The side panel (detail + log) sits right of the board from lg. `--side` is the width it takes, so whatever

@@ -8,17 +8,18 @@ import { create } from "zustand";
 export interface Rect { x: number; y: number; w: number; h: number }
 export const rectOf = (el: Element): Rect => { const r = el.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; };
 
+/** While something is being chosen: the button that picks (or un-picks) the card being read, or, without `run`, why it can't be. */
+export interface ZoomPick { label: string; run?: () => void }
+
 /** The card shown big: a hand card (with its plays), a Pokémon in play (with its panel), any other visible card, or (`key`) one named in the log, wherever it is now. */
-export type Zoom = { kind: "hand" | "card"; uid: string; from?: Rect } | { kind: "mon"; id: string; from?: Rect } | { kind: "key"; key: string; from?: Rect };
+export type Zoom = { pick?: ZoomPick } & ({ kind: "hand" | "card"; uid: string; from?: Rect } | { kind: "mon"; id: string; from?: Rect } | { kind: "key"; key: string; from?: Rect });
 
 interface UiState {
-  /** Hand card picked by tap (tap-to-play fallback for drag & drop). */
-  handPick: string | null;
   /** Hand card currently being dragged. */
   dragging: string | null;
   /**
-   * Retreat in progress: Energy chosen so far. Without `to` the next bench tap
-   * finishes it; with `to` (the Active was dragged onto that Bench slot)
+   * Retreat in progress: Energy chosen so far. Without `to` a Benched Pokémon dragged
+   * to the Active Spot finishes it; with `to` (the Active was dragged onto that Bench slot)
    * paying the Energy does.
    */
   retreat: { energy: string[]; to?: number } | null;
@@ -31,7 +32,7 @@ interface UiState {
   reset: () => void;
 }
 
-const empty = { handPick: null, dragging: null, retreat: null, draggingMon: null };
+const empty = { dragging: null, retreat: null, draggingMon: null };
 
 export const useUi = create<UiState>((set) => ({
   ...empty,

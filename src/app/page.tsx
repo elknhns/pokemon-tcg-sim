@@ -161,6 +161,7 @@ function RoomForm() {
         className="-mt-1.5 h-[52px] rounded-[14px] text-base font-bold text-[#F5C443] shadow-[inset_0_0_0_1.5px_#F5C443] transition-colors hover:bg-[#F5C443]/10 active:scale-[.99]">
         Cari lawan otomatis
       </button>
+      <InstallButton />
       <div className="flex items-center gap-2.5 text-xs text-[#7E88A3]">
         <span className="h-px flex-1 bg-[#2A3350]" />atau gabung<span className="h-px flex-1 bg-[#2A3350]" />
       </div>
@@ -175,7 +176,6 @@ function RoomForm() {
       </form>
       <Link href="/latihan" className="flex h-[46px] items-center justify-center gap-2 rounded-[14px] bg-[#1B2440] text-[15px] font-bold text-[#EEF1F8] hover:bg-[#232E50]">Lawan komputer</Link>
       <Link href="/belajar" className="flex h-[46px] items-center justify-center rounded-[14px] text-[15px] font-bold text-[#EEF1F8] shadow-[inset_0_0_0_1.5px_#2A3350] hover:shadow-[inset_0_0_0_1.5px_#F5C443]">Baru main? Belajar dulu</Link>
-      <InstallButton />
       <Link href="/deck" className="text-center text-sm font-semibold text-[#A7B0C6] hover:text-[#F5C443]">Buat deck sendiri dari 1.900+ kartu →</Link>
       <Link href="/riwayat" className="-mt-2 text-center text-sm font-semibold text-[#A7B0C6] hover:text-[#F5C443]">Riwayat dan replay →</Link>
       <Link href="/statistik" className="-mt-2 text-center text-sm font-semibold text-[#A7B0C6] hover:text-[#F5C443]">Statistik deck →</Link>

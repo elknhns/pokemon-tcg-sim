@@ -67,7 +67,7 @@ export const STEPS: Step[] = [
   },
   {
     kind: "do", title: "Mainkan Barang", from: { hand: "buddy-buddy-poffin" },
-    text: "Kartu Barang boleh dimainkan sebanyak apa pun dalam satu giliran. Seret Poffin Bersahabat ke tengah papan, lalu pilih Pokémon untuk Bangkumu.",
+    text: "Kartu Barang boleh dimainkan sebanyak apa pun dalam satu giliran. Seret Poffin Bersahabat ke tengah papan, lalu seret Pokémon pilihanmu ke slot. Kartu apa pun bisa diketuk untuk dibaca.",
     allow: plays("buddy-buddy-poffin"),
   },
   {
