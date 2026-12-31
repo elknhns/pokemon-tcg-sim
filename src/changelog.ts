@@ -18,6 +18,15 @@ export interface Release {
 
 export const RELEASES: readonly [Release, ...Release[]] = [
   {
+    version: "1.2.0", date: "2026-12-31", title: "Kartu berputar dan Mega yang membara",
+    added: [
+      "Arahkan kursor ke Pokémon Mega di tanganmu yang bisa dimainkan, atau ketuk di HP: kartunya terbakar dengan dua warna khasnya.",
+    ],
+    better: [
+      "Kartu berputar depan-belakang saat mendekat ke tengah layar: waktu menyerang, waktu Pokémon ex atau Mega masuk, dan waktu Kemampuan dipakai. Bagian belakangnya memakai card back pemiliknya.",
+    ],
+  },
+  {
     version: "1.1.0", date: "2026-12-31", title: "Ketuk untuk baca, seret untuk main",
     added: [
       "Ketuk kartu di mana pun untuk melihat detailnya, juga saat memilih dari deck, Trash, atau tangan.",

@@ -1,7 +1,7 @@
 "use client";
 /**
  * A Pokémon ex (or Mega) coming into play is a big moment: the board dims, the
- * card flies from the hand to the centre of the board, bursts there (white
+ * card flies from the hand to the centre of the board, turning over on the way, bursts there (white
  * flash, shockwave rings, light rays, sparks), then flies on to its place on the
  * board. An evolution into one gets the same; any other evolution is just a card
  * flight onto the Pokémon (flights.ts), with no centre stage.
@@ -50,8 +50,8 @@ export function evoBatch(log: LogEntry[]): EvoBatch | null {
 }
 
 /** The timeline (ms from the start): the card reaches the centre, bursts, leaves for the board, and it all ends. */
-export const EVO_ARRIVE = 480;
-export const EVO_BOOM = 520;
+export const EVO_ARRIVE = 620;
+export const EVO_BOOM = 660;
 export const EVO_LEAVE = 1820;
 export const EVO_MS = 2400;
 /** How long it plays; the board holds prompts and this update's other flights for it. */
@@ -73,7 +73,7 @@ export function EvoFx({ b, mine, who, onSkip, onEnd }: { b: EvoBatch; mine: bool
   // The Pokémon's cry comes after the slam (flights.ts).
   const reduce = useReducedMotion();
   useEffect(() => {
-    const s = [sfxLater("evoRise", 0), sfxLater("exCharge", EVO_ARRIVE - 20), ...(reduce ? [sfxLater("exSlam", EVO_MS - 220)] : [])];
+    const s = [sfxLater("evoRise", EVO_ARRIVE - 480), sfxLater("exCharge", EVO_ARRIVE - 20), ...(reduce ? [sfxLater("exSlam", EVO_MS - 220)] : [])];
     return () => s.forEach((f) => f());
   }, [reduce]);
   const c = card(b.key);
