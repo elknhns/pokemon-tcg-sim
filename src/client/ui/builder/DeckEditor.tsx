@@ -5,7 +5,7 @@
  * Only playable cards are in the pack; "Beta" marks the ones only automatic checks have passed, not a human.
  */
 import { openPanel } from "@/client/site";
-import Image from "next/image";
+import { Pic } from "@/client/ui/Pic";
 import Link from "next/link";
 import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { EnergyType } from "@/data/card-data";
@@ -223,7 +223,7 @@ function FilterPanel({ f, set, beta }: { f: Filters; set: (f: Filters) => void; 
         const on = f.types.includes(t);
         return (
           <button key={t} type="button" aria-pressed={on} aria-label={TYPE_ID[t]} title={TYPE_ID[t]} onClick={() => set({ ...f, types: flip(f.types, t) })}
-            className={`flex size-10 items-center justify-center rounded-full ${on ? "bg-[#F5C443]" : f.types.length ? "opacity-50" : ""}`}><Image src={energyIcon(t)} alt="" width={28} height={28} /></button>
+            className={`flex size-10 items-center justify-center rounded-full ${on ? "bg-[#F5C443]" : f.types.length ? "opacity-50" : ""}`}><Pic src={energyIcon(t)} alt="" width={28} height={28} /></button>
         );
       }))}
       {group("Tahap evolusi", STAGES.map(([k, label]) => <button key={k} type="button" aria-pressed={f.stages.includes(k)} onClick={() => set({ ...f, stages: flip(f.stages, k) })} className={chip(f.stages.includes(k))}>{label}</button>))}

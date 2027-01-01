@@ -4,7 +4,7 @@
  * or make a new one from nothing, a template or a pasted list. Decks live in saved-decks.ts; a deck started but
  * never saved shows here too, as a draft.
  */
-import Image from "next/image";
+import { Pic } from "@/client/ui/Pic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState, useSyncExternalStore } from "react";
@@ -217,7 +217,7 @@ function Templates({ p, pick, close }: { p: Pack; pick: (l: List) => void; close
           <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
             {g.decks.map((d) => (
               <button key={d.id} type="button" onClick={() => pick(d.list())} className="group flex min-w-0 flex-col gap-1.5 text-left">
-                <Image src={d.art} alt="" width={245} height={342} sizes="(min-width: 640px) 170px, 30vw" className="h-auto w-full rounded-[4.5%] group-hover:shadow-[0_0_0_2px_#F5C443]" />
+                <Pic src={d.art} alt="" width={245} height={342} sizes="(min-width: 640px) 170px, 30vw" className="h-auto w-full rounded-[4.5%] group-hover:shadow-[0_0_0_2px_#F5C443]" />
                 <span className="text-[13px] leading-tight font-semibold">{d.name}</span>
               </button>
             ))}

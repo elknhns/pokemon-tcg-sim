@@ -2,7 +2,7 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { since, VERSION } from "@/changelog";
 
-type Panel = "news" | "bug" | null;
+type Panel = "news" | "bug" | "about" | null;
 const SEEN_KEY = "tcg.version";
 
 const listeners = new Set<() => void>();

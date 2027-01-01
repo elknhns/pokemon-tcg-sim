@@ -5,7 +5,7 @@
  * left and Retreat bottom right. Attacks are buttons only on your own Active
  * Pokémon; one you can't pay keeps its met cost pips lit and the rest dashed.
  */
-import Image from "next/image";
+import { Pic } from "@/client/ui/Pic";
 import { useState } from "react";
 import { markDown } from "../preload";
 import { artOf } from "./card-art";
@@ -135,7 +135,7 @@ function Head({ v, m }: { v: PlayerView; m: InPlay }) {
   return (
     <div className="relative -mx-4 -mt-4 mb-1 flex h-[124px] flex-col justify-end overflow-hidden rounded-t-2xl" style={{ background: TYPE_COLOR[d.types[0]] }}>
       {/* A card's picture is its upper half, under the name line. */}
-      {src && <Image key={src} src={src} alt="" fill sizes="360px" draggable={false} onError={() => { markDown(src); setFailed(src); }} className="object-cover object-[50%_24%] select-none" />}
+      {src && <Pic key={src} src={src} alt="" fill sizes="360px" draggable={false} onError={() => { markDown(src); setFailed(src); }} className="object-cover object-[50%_24%] select-none" />}
       <span aria-hidden className="absolute inset-0 bg-linear-to-t from-[#151B2E] via-[#151B2E]/45 via-45% to-transparent" />
       <div className="relative flex items-end justify-between gap-3 px-4 [text-shadow:0_1px_4px_#0B1020,0_0_10px_#0B1020]">
         <span className="flex min-w-0 flex-col">

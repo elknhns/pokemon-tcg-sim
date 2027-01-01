@@ -19,6 +19,9 @@ const nextConfig: NextConfig = {
   images: {
     // A card's picture never changes, and the sites it comes from are down now and then: keep ours a month, not 4 hours.
     minimumCacheTTL: 2678400,
+    // Each size of each card counts toward the 5,000 a month Vercel resizes for free: one for the board, one for reading.
+    imageSizes: [384],
+    deviceSizes: [750],
     // Card art for pool cards (deck builder, custom decks): Indonesian printings from TCGdex's image CDN
     // and the official Indonesian card database; English TCGdex art as the fallback.
     remotePatterns: [

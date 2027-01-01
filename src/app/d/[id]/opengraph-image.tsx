@@ -18,7 +18,7 @@ async function art(key: string): Promise<string | null> {
   const src = index.get(key)?.art?.image;
   if (!src) return null;
   try {
-    const res = await fetch(`${SITE}/_next/image?url=${encodeURIComponent(src)}&w=640&q=75`, { signal: AbortSignal.timeout(6000) });
+    const res = await fetch(`${SITE}/_next/image?url=${encodeURIComponent(src)}&w=750&q=75`, { signal: AbortSignal.timeout(6000) });
     if (!res.ok) return null;
     // The renderer reads no WebP.
     const jpeg = await sharp(await res.arrayBuffer()).resize(380).jpeg({ quality: 90 }).toBuffer();

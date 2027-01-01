@@ -6,7 +6,7 @@
  * dragged (or picked) can go here. Your Active Pokémon can itself be dragged
  * onto a Benched one to retreat (`drag`).
  */
-import Image from "next/image";
+import { Pic } from "@/client/ui/Pic";
 import { useDraggable, useDroppable } from "@dnd-kit/core";
 import { AnimatePresence, animate, motion, useMotionValue, useTransform } from "motion/react";
 import { useState, useEffect } from "react";
@@ -253,7 +253,7 @@ function ToolThumb({ uid, cardKey, big, w }: { uid: string; cardKey: string; big
     <span title={name} aria-label={`Alat: ${name}`} data-tool={uid}
       className={`relative block overflow-hidden rounded-[4px] bg-sky-900 shadow-[0_2px_6px_rgba(0,0,0,.65)] ring-[1.5px] ring-white/85 ${big ? "h-[22px] md:h-[26px]" : "h-[15px] md:h-[17px]"}`}
       style={{ width: `calc(${w} * ${big ? 0.46 : 0.5})` }}>
-      {art && <Image src={art} alt="" fill sizes={SMALL_SIZES} loading="eager" onError={() => { markDown(art); setFailed(art); }} draggable={false} className="object-cover object-[center_30%]" />}
+      {art && <Pic src={art} alt="" fill sizes={SMALL_SIZES} loading="eager" onError={() => { markDown(art); setFailed(art); }} draggable={false} className="object-cover object-[center_30%]" />}
       {!art && <span className="block truncate px-0.5 text-[8px] leading-[15px] font-semibold text-sky-100">{name}</span>}
     </span>
   );

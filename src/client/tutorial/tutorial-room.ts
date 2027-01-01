@@ -1,5 +1,6 @@
 /** The guided first game, in this browser: every screen sees it as a room, like the practice games. */
 import { closeContext, openContext } from "@/client/report";
+import { countVisit } from "@/client/seen";
 import { RoomClient } from "@/client/net/room-client";
 import { eventsFor, viewFor, type Action, type GameEvent, type GameState, type PlayerId } from "@/engine";
 import type { ClientMsg, SeatView } from "@/server/protocol";
@@ -43,6 +44,7 @@ export class TutorialRoom extends RoomClient {
     openContext(this.board);
     // Dev-only handle for driving the lesson from the console.
     if (process.env.NODE_ENV === "development") (window as unknown as { __tcgTutorial: TutorialRoom }).__tcgTutorial = this;
+    countVisit("play", "learn");
     this.welcomed = true;
     this.set({ status: "open", seat: YOU });
     this.tellRoom();
@@ -97,7 +99,10 @@ export class TutorialRoom extends RoomClient {
     else if (step?.kind === "foe" && yourMove(r.state)) this.advance();
     else this.setGuide({ ready: false, nudge: null });
     this.tell(r.events, seq);
-    if (r.state.phase === "finished") this.tellRoom();
+    if (r.state.phase === "finished") {
+      this.tellRoom();
+      countVisit("learn-end");
+    }
     this.next();
   }
 

@@ -18,6 +18,20 @@ export interface Release {
 
 export const RELEASES: readonly [Release, ...Release[]] = [
   {
+    version: "1.4.2", date: "2027-01-02", title: "Siap dibagikan",
+    added: [
+      "Halaman tentang Mega Arena: proyek penggemar yang tidak resmi, dan data apa saja yang disimpan. Buka dari bagian bawah beranda.",
+      "Jumlah pemain kini dihitung tanpa nama dan akun. Kamu bisa mematikannya di halaman yang sama.",
+    ],
+    better: [
+      "Gambar kartu lebih hemat kuota internet di HP.",
+    ],
+    fixed: [
+      "Sampul deck turnamen tetap muncul saat situs gambar kartu sedang mati.",
+      "Lawan yang meninggalkan halaman game langsung ditandai terputus.",
+    ],
+  },
+  {
     version: "1.4.1", date: "2027-01-01", title: "Animasi lebih rapi, kartu tidak hilang lagi",
     added: [
       "Pokémon ex yang ditaruh saat persiapan punya animasi masuk. Milik lawan muncul setelah kedua pemain siap.",

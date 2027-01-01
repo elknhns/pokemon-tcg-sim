@@ -7,7 +7,7 @@
  * dark veil. Spectators see the winner's celebration. A draw shows no card.
  * The verdict lies on a band across the screen, as on a Mega's card; under it the score, then what to do next.
  */
-import Image from "next/image";
+import { Pic } from "@/client/ui/Pic";
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
 import { useEffect, type ReactNode } from "react";
@@ -169,7 +169,7 @@ export function Result({ v, snap, client, ending, exit = { href: "/", label: "Ke
                 style={{ filter: celebrate ? undefined : "grayscale(1) brightness(.6)" }}
                 animate={celebrate && !reduce ? { boxShadow: [`0 0 0 3px ${color}, 0 0 30px 8px ${color}99`, `0 0 0 3px #fff, 0 0 70px 22px ${color}`] } : { boxShadow: celebrate ? `0 0 0 3px ${color}, 0 0 50px 14px ${color}` : "0 10px 30px rgba(0,0,0,.6)" }}
                 transition={{ duration: 1.1, delay: at(BURST), repeat: Infinity, repeatType: "reverse", ease: "easeInOut" }}>
-                <Image src={deck.ace.image} alt={deck.name} width={315} height={440} priority className="block h-auto w-full select-none" draggable={false} />
+                <Pic src={deck.ace.image} alt={deck.name} width={315} height={440} priority className="block h-auto w-full select-none" draggable={false} />
                 {/* A shine sweeping across the card. */}
                 {celebrate && !reduce && (
                   <motion.span aria-hidden className="pointer-events-none absolute inset-0"

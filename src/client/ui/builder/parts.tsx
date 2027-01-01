@@ -1,7 +1,7 @@
 "use client";
 /** Pieces the deck pages share: card art, a deck's state, a card's details. */
 import { useState } from "react";
-import Image from "next/image";
+import { Pic } from "@/client/ui/Pic";
 import type { CardData } from "@/data/card-data";
 import { COPY_LIMIT, coverOf, type DeckList } from "@/engine/deck";
 import { checkDeck, type PackCard } from "@/engine/platform/cardpack";
@@ -34,7 +34,7 @@ export function Art({ c, big, tile, pick, thumb }: { c: PackCard; big?: boolean;
   const own = c.art && (large ? c.art.image : c.art.small);
   const src = [own, own && altArt(d.tcgdexId, large)].find((x) => x && !isDown(x));
   if (src) {
-    return <Image src={src} onError={() => { markDown(src); setFailed(src); }} alt={thumb || pick || tile ? "" : d.nameId} width={big ? 367 : 245} height={big ? 512 : 342}
+    return <Pic src={src} onError={() => { markDown(src); setFailed(src); }} alt={thumb || pick || tile ? "" : d.nameId} width={big ? 367 : 245} height={big ? 512 : 342}
       sizes={big ? "(min-width: 768px) 300px, 70vw" : thumb ? "28px" : pick ? "60px" : tile ? "(min-width: 1024px) 190px, 40vw" : "(min-width: 1024px) 150px, 30vw"} className="h-auto w-full rounded-[4.5%] bg-[#1B2440]" />;
   }
   const color = d.category === "Pokemon" ? TYPE_COLOR[d.types[0]] : d.category === "Energy" ? TYPE_COLOR[d.provides ?? "Colorless"] : "#DCE3F2";
@@ -65,7 +65,7 @@ export function Detail({ c, qty, full = false, add, close }: { c: PackCard; qty:
               {d.attacks.map((a) => (
                 <div key={a.name}>
                   <div className="flex items-center gap-1">
-                    {a.cost.map((t, i) => <Image key={i} src={energyIcon(t)} alt={TYPE_ID[t]} width={16} height={16} />)}
+                    {a.cost.map((t, i) => <Pic key={i} src={energyIcon(t)} alt={TYPE_ID[t]} width={16} height={16} />)}
                     <b className="ml-1">{nameOf(a)}</b>
                     <span className="ml-auto font-[family-name:var(--font-dmg)] font-bold">{a.damage}</span>
                   </div>

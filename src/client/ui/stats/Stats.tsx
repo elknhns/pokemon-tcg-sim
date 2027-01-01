@@ -1,6 +1,6 @@
 "use client";
 /** How often each deck wins (S1): in your games, or in everyone's. A deck opens to show how it does against each other one. */
-import Image from "next/image";
+import { Pic } from "@/client/ui/Pic";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import type { DeckId } from "@/data/card-data";
 import { META_DECKS } from "@/data/meta-decks";
@@ -112,7 +112,7 @@ function Line({ l, covers, min }: { l: DeckLine; covers: Record<string, string>;
 }
 
 const Cover = ({ src }: { src?: string }) => src
-  ? <Image src={src} alt="" width={63} height={88} className="h-[58px] w-auto shrink-0 rounded-[4px]" />
+  ? <Pic src={src} alt="" width={63} height={88} className="h-[58px] w-auto shrink-0 rounded-[4px]" />
   : <span className="card-back h-[58px] w-[42px] shrink-0 rounded-[4px] opacity-60" aria-hidden />;
 
 const Empty = ({ title, text }: { title: string; text: string }) => (

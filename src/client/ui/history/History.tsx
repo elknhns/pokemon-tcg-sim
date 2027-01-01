@@ -1,6 +1,6 @@
 "use client";
 /** Your finished games (A1): who won, with which decks, and a way to watch each one again. */
-import Image from "next/image";
+import { Pic } from "@/client/ui/Pic";
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { account, loadMatches } from "@/client/net/account";
@@ -55,8 +55,8 @@ function Game({ g }: { g: MatchEntry }) {
   return (
     <li className="flex items-center gap-3 rounded-2xl bg-[#151B2E] p-3 shadow-[inset_3px_0_0_var(--c)]" style={{ "--c": color } as React.CSSProperties}>
       <span className="relative h-[62px] w-[70px] shrink-0" aria-hidden>
-        <Image src={cover(theirs)} alt="" width={63} height={88} className="absolute top-0 right-0 h-[54px] w-auto rounded-[4px] opacity-80" />
-        <Image src={cover(mine)} alt="" width={63} height={88} className="absolute bottom-0 left-0 h-[58px] w-auto rounded-[4px] shadow-[2px_0_8px_rgba(0,0,0,.6)]" />
+        <Pic src={cover(theirs)} alt="" width={63} height={88} className="absolute top-0 right-0 h-[54px] w-auto rounded-[4px] opacity-80" />
+        <Pic src={cover(mine)} alt="" width={63} height={88} className="absolute bottom-0 left-0 h-[58px] w-auto rounded-[4px] shadow-[2px_0_8px_rgba(0,0,0,.6)]" />
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <p className="truncate text-[15px] font-semibold"><span style={{ color }}>{label}</span> vs {theirs.name}</p>

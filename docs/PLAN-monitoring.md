@@ -1,6 +1,6 @@
 # Rencana monitoring
 
-Status: rencana, belum dibuat. Ditulis 2026-12-31.
+Status: tahap 1 dibuat 2027-01-02 (DESIGN §13.56), tahap 2 dan 3 belum. Ditulis 2026-12-31.
 
 ## Tujuan
 

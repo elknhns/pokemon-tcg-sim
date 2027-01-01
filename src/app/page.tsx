@@ -4,7 +4,7 @@
  * their decks' colours, the room form, and a tile per deck below.
  */
 import { motion, useReducedMotion } from "motion/react";
-import Image from "next/image";
+import { Pic } from "@/client/ui/Pic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore, useTransition, ViewTransition } from "react";
@@ -115,7 +115,7 @@ function Fan() {
             transition={reduce ? { duration: 0 } : { delay: i * 0.08, type: "spring", stiffness: 170, damping: 18 }}
             whileHover={reduce ? undefined : { y: -14, rotate: f.r * 0.5, zIndex: 3, transition: { duration: 0.2 } }}>
             <motion.div animate={reduce ? undefined : { y: [0, -6, 0] }} transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut", delay: 1 + i * 0.4 }}>
-              <Image src={d.ace.image} alt={d.name} width={315} height={440} priority sizes="(min-width: 768px) 190px, 30vw" onLoad={() => arrived(id)} onError={() => arrived(id)}
+              <Pic src={d.ace.image} alt={d.name} width={315} height={440} priority sizes="(min-width: 768px) 190px, 30vw" onLoad={() => arrived(id)} onError={() => arrived(id)}
                 className="h-auto w-full rounded-[4.5%] shadow-[0_14px_30px_rgba(0,0,0,.55)]" />
             </motion.div>
           </motion.div>
