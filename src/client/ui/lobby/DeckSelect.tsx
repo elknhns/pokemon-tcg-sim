@@ -155,7 +155,7 @@ export function DeckSelect({ snap, client, code }: { snap: RoomSnapshot; client:
             className="h-[52px] rounded-[14px] border-[1.5px] border-[#2A3350] bg-[#0B1020] text-base font-bold disabled:text-[#7E88A3]">{locking ? "Mengunci…" : "Ubah pilihan"}</button>
         ) : (
           <button type="button" disabled={!deck || locking} onClick={() => lock(true)}
-            className="h-[52px] rounded-[14px] bg-[#F5C443] text-base font-bold text-[#1A1404] disabled:bg-[#1B2440] disabled:text-[#7E88A3]">
+            className="h-[52px] rounded-[14px] btn-gold text-base font-bold">
             {locking ? "Membuka kunci…" : deck ? "Kunci deck" : "Pilih deck dulu"}
           </button>
         )}

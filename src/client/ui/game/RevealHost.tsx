@@ -54,7 +54,7 @@ export function RevealHost({ v, log, name }: { v: PlayerView; log: LogEntry[]; n
         <motion.div key={latest.at} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }}
           className="pointer-events-none fixed inset-0 z-[65] flex bg-[#060914]/55 p-4 pr-board" role="status" aria-live="polite" aria-label="Kartu yang ditunjukkan lawan">
           <motion.div initial={{ scale: 0.94 }} animate={{ scale: 1 }} exit={{ scale: 0.97 }}
-            className="m-auto flex w-full max-w-xl flex-col items-center gap-3 rounded-3xl bg-[#151B2E]/95 p-5 text-center text-[#EEF1F8] shadow-2xl">
+            className="m-auto flex w-full max-w-xl flex-col items-center gap-3 rounded-3xl panel p-5 text-center text-[#EEF1F8]">
             <span className="text-xs font-semibold tracking-[.08em] text-[#A7B0C6] uppercase">{latest.prize ? "Kartu Hadiah" : "Ditunjukkan lawan"}</span>
             <p className="m-0 text-base font-bold">
               {latest.prize ?? <>{name}{latest.via ? <> memakai <span className="text-[#F5C443]">{latest.via}</span> dan</> : ""} {latest.fromHand ? "menunjukkan" : "mengambil"} {latest.keys.length} kartu dari {latest.fromHand ? "tangan" : "deck"}</>}

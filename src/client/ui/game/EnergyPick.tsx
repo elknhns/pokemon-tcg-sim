@@ -76,7 +76,7 @@ export function EnergyPick({ v, pr, resolve }: { v: PlayerView; pr: Extract<Prom
       </div>
       <Tray v={v} picks={picks} onOpen={open} empty={verb === "Buang" ? "Kartu yang dibuang" : "Kartu yang dipilih"} />
       {!(max === 1 && pr.min === 1) && (
-        <button type="button" disabled={!ok} className="h-12 shrink-0 rounded-2xl bg-[#F5C443] text-sm font-bold text-slate-950 disabled:opacity-40"
+        <button type="button" disabled={!ok} className="h-12 shrink-0 rounded-2xl btn-gold text-sm font-bold"
           onClick={() => resolve({ kind: "effectChoose", picks })}>
           {picks.length === 0 && pr.min === 0 ? "Lewati" : `${verb} ${picks.length} ${noun}`}
         </button>

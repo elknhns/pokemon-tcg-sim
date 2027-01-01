@@ -1,8 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28">
-  <!-- The brand ball (PokeBall in src/client/ui/Loading.tsx), with thicker lines to stay readable at 16px. -->
-  <g fill="#0B1020" stroke="#F5C443" stroke-width="3">
-    <circle cx="14" cy="14" r="12.25" />
-    <path d="M2 14h24" />
-    <circle cx="14" cy="14" r="4.25" />
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Written by scripts/app-icons.ts -->
+  <defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="8" y1="8" x2="56" y2="56"><stop offset="0.08" stop-color="#FF5FA8"/><stop offset="0.4" stop-color="#F5C443"/><stop offset="0.68" stop-color="#4FE0B5"/><stop offset="0.95" stop-color="#5AA8FF"/></linearGradient></defs>
+  <g fill="none" stroke="url(#g)" stroke-linejoin="round"><path d="M13.06 17.6L52.94 34.98M11.06 29.02L50.94 46.4" stroke-width="6"/><path d="M36.49 7.05C24.94 6.59 10.75 13.52 10.75 25.4C10.75 36.62 19 41.24 23.62 44.54C26.79 46.85 27.84 51.8 27.51 56.95C39.06 57.41 53.25 50.48 53.25 38.6C53.25 27.38 45 22.76 40.38 19.46C37.21 17.15 36.16 12.2 36.49 7.05Z" stroke-width="9.5"/></g>
 </svg>

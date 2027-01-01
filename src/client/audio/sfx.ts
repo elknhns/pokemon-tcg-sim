@@ -4,6 +4,7 @@
  * low-passed noise keep them gentle; per-sound spacing, a voice cap and the
  * master compressor keep a burst of them from clipping.
  */
+import type { HitTier } from "./events";
 import { isHidden, running, type Mixer } from "./engine";
 
 export type SfxName =
@@ -21,6 +22,8 @@ export interface SfxOpts {
   delay?: number;
   /** Strength, ~0.5–1.6 (a hit scales with its damage). */
   k?: number;
+  /** How big an attack is, in steps (a launch, a hit or a slash; `hitTier`). */
+  tier?: HitTier;
   /** A hit on a Weakness: an extra crack on top. */
   weak?: boolean;
 }
@@ -132,6 +135,24 @@ const C5 = 523.25, E5 = 659.25, G5 = 783.99, C6 = 1046.5, E6 = 1318.5, G6 = 1568
 const mid = (n: number) => 440 * 2 ** ((n - 69) / 12);
 const B4 = mid(71), D5 = mid(74), F5 = mid(77), A5 = mid(81), B5 = mid(83), C7 = mid(96), E7 = mid(100);
 
+/** What a bigger hit adds under and after its crack: a boom from tier 2, an explosion with debris at 3, and at 4 a second blast and a long tremor. */
+function boom(v: Voice, tier: HitTier) {
+  if (tier < 2) return;
+  // Nothing tuned: noise and sliding lows, with a layer at 200-900 Hz that a phone's speaker can play.
+  const g = [0, 0, 0.16, 0.37, 0.6][tier], long = [0, 0, 0.3, 0.75, 1.1][tier];
+  v.noise({ filter: "lowpass", f: 1800, f2: 140, dur: long, gain: g, attack: 0.006 });
+  v.noise({ f: 520, f2: 240, q: 0.8, dur: long * 0.7, gain: g * 0.8, attack: 0.006 });
+  v.tone({ f: 130, f2: 36, dur: long, gain: g });
+  if (tier < 3) return;
+  v.noise({ f: 2400, q: 0.8, dur: 0.06, gain: g * 0.7, attack: 0.002 });
+  // Debris rattling down.
+  for (let i = 0; i < tier * 4 - 6; i++) v.noise({ f: 900 + ((i * 1370) % 2600), q: 3, at: 0.14 + i * 0.065 + (i % 3) * 0.02, dur: 0.05, gain: g * 0.45 * (1 - i / 14), attack: 0.003 });
+  if (tier < 4) return;
+  v.noise({ filter: "lowpass", f: 2200, f2: 110, at: 0.17, dur: 0.9, gain: 0.75, attack: 0.01 });
+  v.tone({ f: 95, f2: 30, at: 0.17, dur: 1.2, gain: 0.65 });
+  v.tone({ type: "triangle", f: 260, f2: 70, at: 0.17, dur: 0.24, gain: 0.26 });
+}
+
 const RECIPES: Record<SfxName, (v: Voice, o: SfxOpts) => void> = {
   tap: (v) => v.tone({ f: 1050, f2: 820, dur: 0.06, gain: 0.1 }),
   confirm: (v) => { v.tone({ type: "triangle", f: 660, dur: 0.09, gain: 0.12 }); v.tone({ type: "triangle", f: 990, at: 0.06, dur: 0.15, gain: 0.12 }); },
@@ -229,11 +250,19 @@ const RECIPES: Record<SfxName, (v: Voice, o: SfxOpts) => void> = {
     v.noise({ f: 380, f2: 2300, q: 1.3, dur: 0.34, gain: 0.2, attack: 0.26 });
     v.tone({ type: "triangle", f: 220, f2: 440, dur: 0.34, gain: 0.05, attack: 0.22 });
   },
-  launch: (v) => v.noise({ f: 700, f2: 2600, q: 1.2, dur: 0.32, gain: 0.15, attack: 0.24 }),
+  launch: (v, o) => {
+    // The bigger the shot, the more air and weight it drags along.
+    const n = o.tier ?? 1;
+    v.noise({ f: 700, f2: 2600 + n * 300, q: 1.2, dur: 0.34, gain: 0.08 + n * 0.08, attack: 0.26 });
+    if (n >= 2) v.noise({ filter: "lowpass", f: 220, f2: 900 + n * 150, dur: 0.38, gain: 0.15 * n, attack: 0.33, swell: true });
+    if (n >= 3) v.noise({ f: 340, f2: 1500, q: 2.5, dur: 0.38, gain: 0.1 * n, attack: 0.34, swell: true });
+    if (n >= 4) { v.tone({ f: 60, f2: 170, dur: 0.38, gain: 0.3, attack: 0.33, swell: true }); v.noise({ filter: "highpass", f: 6000, dur: 0.38, gain: 0.1, attack: 0.34, swell: true }); }
+  },
   hit: (v, o) => {
     const k = o.k ?? 1;
     v.noise({ filter: "lowpass", f: 3200, f2: 380, dur: 0.16 + 0.1 * k, gain: 0.34 * k });
     v.tone({ f: 150, f2: 42, dur: 0.22 + 0.12 * k, gain: 0.36 * k });
+    boom(v, o.tier ?? 1);
     if (o.weak) {
       v.tone({ type: "square", f: 920, f2: 300, at: 0.02, dur: 0.16, gain: 0.07, lp: 2600 });
       v.noise({ filter: "highpass", f: 2200, at: 0.07, dur: 0.12, gain: 0.22 });
@@ -249,6 +278,7 @@ const RECIPES: Record<SfxName, (v: Voice, o: SfxOpts) => void> = {
     // Bars of metal ring at inharmonic partials; the detuned pair beats like a real blade.
     for (const [f, dur, g] of [[2140, 0.6, 0.05], [2163, 0.55, 0.04], [3870, 0.4, 0.035], [5930, 0.28, 0.022], [8120, 0.18, 0.012]] as const) v.tone({ f, at: 0.06, dur, gain: g * k, attack: 0.003 });
     v.tone({ f: 170, f2: 55, at: 0.04, dur: 0.16 + 0.1 * k, gain: 0.24 * k });
+    boom(v, o.tier ?? 1);
     if (o.weak) v.noise({ filter: "highpass", f: 2600, at: 0.14, dur: 0.12, gain: 0.2 });
   },
   // An attack that does no damage: a dull knock on something solid.
@@ -342,7 +372,8 @@ export function sfx(name: SfxName, opts: SfxOpts = {}) {
   out.gain.value = Math.min(1.6, Math.max(0.2, opts.k ?? 1)) ** (name === "hit" || name === "slash" || name === "slam" ? 0 : 0.5);
   out.connect(m.sfx);
   let room: AudioNode[] = [];
-  const wet = ROOM[name];
+  // A big hit rings in the arena.
+  const wet = ROOM[name] ?? (name === "hit" || name === "slash" ? [0, 0, 0, 0.3, 0.5][opts.tier ?? 0] : 0);
   if (wet) {
     const echo = m.ctx.createConvolver(), g = m.ctx.createGain();
     echo.buffer = roomBuffer(m.ctx);

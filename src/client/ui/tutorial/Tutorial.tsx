@@ -41,11 +41,11 @@ function Lesson({ again }: { again: () => void }) {
 
 function Ending({ again }: { again: () => void }) {
   return (
-    <div className="mt-1 flex w-full flex-col gap-2">
+    <div className="mt-1 flex w-full flex-col gap-3">
       <p className="m-0 text-left text-[13px] leading-snug text-slate-300">
         Kamu juga menang kalau lawan kehabisan Pokémon di arena, atau tidak bisa mengambil kartu di awal gilirannya.
       </p>
-      <Link href="/latihan" className="flex h-12 items-center justify-center rounded-2xl bg-[#F5C443] font-bold text-slate-950">Coba lawan komputer</Link>
+      <Link href="/latihan" className="flex h-12 items-center justify-center rounded-2xl btn-gold font-bold">Coba lawan komputer</Link>
       <span className="flex justify-center gap-6 text-sm font-semibold text-[#A7B0C6]">
         <button type="button" onClick={again} className="min-h-11 hover:text-[#F5C443]">Ulangi</button>
         <Link href="/" className="flex min-h-11 items-center hover:text-[#F5C443]">Ke beranda</Link>

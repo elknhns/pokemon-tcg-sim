@@ -37,12 +37,12 @@ export function PromptHost({ v, pr, act, onCancel }: { v: PlayerView; pr: Prompt
       <motion.div initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }}
         // Capped to the visible height (dvh: a phone's browser bars excluded). Only a long list of cards scrolls,
         // so the button under it always stays on screen.
-        className="flex max-h-[85dvh] w-full flex-col gap-4 overflow-y-auto rounded-t-3xl bg-[#151B2E] px-6 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-slate-100 shadow-2xl md:max-w-xl md:rounded-3xl md:p-7">
+        className="flex max-h-[85dvh] w-full flex-col gap-4 overflow-y-auto rounded-t-3xl panel px-6 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-slate-100 md:max-w-xl md:rounded-3xl md:p-7">
         <div className="flex shrink-0 items-start justify-between gap-3">
-          <h2 className="text-base font-bold">{title(v, pr)}</h2>
-          <span className="flex shrink-0 gap-4">
-            <button type="button" className="text-xs text-slate-400 underline" onClick={() => setPeek(true)}>Lihat papan</button>
-            {onCancel && <button type="button" className="text-xs text-slate-400 underline" onClick={onCancel}>Batal</button>}
+          <h2 className="m-0 font-[family-name:var(--font-dmg)] text-lg leading-snug font-bold text-balance">{title(v, pr)}</h2>
+          <span className="flex shrink-0 gap-2">
+            <button type="button" className="h-9 rounded-lg btn-line px-3 text-xs font-semibold" onClick={() => setPeek(true)}>Lihat papan</button>
+            {onCancel && <button type="button" className="h-9 rounded-lg btn-line px-3 text-xs font-semibold" onClick={onCancel}>Batal</button>}
           </span>
         </div>
         <Body v={v} pr={pr} resolve={resolve} />
@@ -71,8 +71,8 @@ function Body({ v, pr, resolve }: { v: PlayerView; pr: Prompt; resolve: (c: Extr
     case "chooseFirst":
       return (
         <div className="flex gap-3">
-          <button type="button" className={`${big} bg-[#F5C443] text-slate-950`} onClick={() => resolve({ kind: "chooseFirst", goFirst: true })}>Jalan duluan</button>
-          <button type="button" className={`${big} border border-[#2A3350]`} onClick={() => resolve({ kind: "chooseFirst", goFirst: false })}>Jalan kedua</button>
+          <button type="button" className={`${big} btn-gold`} onClick={() => resolve({ kind: "chooseFirst", goFirst: true })}>Jalan duluan</button>
+          <button type="button" className={`${big} btn-line`} onClick={() => resolve({ kind: "chooseFirst", goFirst: false })}>Jalan kedua</button>
         </div>
       );
     case "keepHand":
@@ -84,8 +84,8 @@ function Body({ v, pr, resolve }: { v: PlayerView; pr: Prompt; resolve: (c: Extr
             {(v.players[v.you].hand ?? []).map((u) => <ReadCard key={u} cardKey={v.cards[u]} width={72} />)}
           </div>
           <div className="flex gap-3">
-            <button type="button" className={`${big} bg-[#F5C443] text-slate-950`} onClick={() => resolve({ kind: "keepHand", keep: true })}>Pakai tangan ini</button>
-            <button type="button" className={`${big} border border-[#2A3350]`} onClick={() => resolve({ kind: "keepHand", keep: false })}>Mulligan</button>
+            <button type="button" className={`${big} btn-gold`} onClick={() => resolve({ kind: "keepHand", keep: true })}>Pakai tangan ini</button>
+            <button type="button" className={`${big} btn-line`} onClick={() => resolve({ kind: "keepHand", keep: false })}>Mulligan</button>
           </div>
         </div>
       );
@@ -98,7 +98,7 @@ function Body({ v, pr, resolve }: { v: PlayerView; pr: Prompt; resolve: (c: Extr
       return (
         <div className="flex w-full max-w-sm flex-col gap-2">
           {pr.options.map((o, index) => (
-            <button key={o} type="button" className="h-12 rounded-2xl border border-[#2A3350] px-4 text-left text-sm font-bold hover:border-[#F5C443]" onClick={() => resolve({ kind: "effectOption", index })}>{o}</button>
+            <button key={o} type="button" className="h-12 rounded-2xl btn-line px-4 text-left text-sm font-bold" onClick={() => resolve({ kind: "effectOption", index })}>{o}</button>
           ))}
         </div>
       );
@@ -116,8 +116,8 @@ function Body({ v, pr, resolve }: { v: PlayerView; pr: Prompt; resolve: (c: Extr
             </div>
           )}
           <div className="flex w-full gap-3">
-          <button type="button" className={`${big} bg-[#F5C443] text-slate-950`} onClick={() => resolve({ kind: "effectConfirm", yes: true })}>Ya</button>
-          <button type="button" className={`${big} border border-[#2A3350]`} onClick={() => resolve({ kind: "effectConfirm", yes: false })}>Tidak</button>
+          <button type="button" className={`${big} btn-gold`} onClick={() => resolve({ kind: "effectConfirm", yes: true })}>Ya</button>
+          <button type="button" className={`${big} btn-line`} onClick={() => resolve({ kind: "effectConfirm", yes: false })}>Tidak</button>
           </div>
         </div>
       );
@@ -133,7 +133,7 @@ function Body({ v, pr, resolve }: { v: PlayerView; pr: Prompt; resolve: (c: Extr
     default:
       // A decision this page doesn't know (the server is newer): never leave an empty dialog.
       return (
-        <button type="button" onClick={() => location.reload()} className={`${big} bg-[#F5C443] text-slate-950`}>
+        <button type="button" onClick={() => location.reload()} className={`${big} btn-gold flex-none`}>
           Muat ulang halaman
         </button>
       );
@@ -216,7 +216,7 @@ function PrizePick({ pl, v, who, slots, count, verb, onPick }: {
           );
         })}
       </div>
-      <button type="button" disabled={picks.length !== need} className="h-12 shrink-0 rounded-2xl bg-[#F5C443] text-sm font-bold text-slate-950 disabled:opacity-40"
+      <button type="button" disabled={picks.length !== need} className="h-12 shrink-0 rounded-2xl btn-gold text-sm font-bold"
         onClick={() => onPick(picks)}>
         {verb}
       </button>
@@ -241,7 +241,7 @@ function Look({ v, pr, resolve }: {
           </span>
         ))}
       </div>
-      <button type="button" className="h-12 shrink-0 rounded-2xl bg-[#F5C443] text-sm font-bold text-slate-950" onClick={() => resolve({ kind: "effectChoose", picks: [] })}>OK</button>
+      <button type="button" className="h-12 shrink-0 rounded-2xl btn-gold text-sm font-bold" onClick={() => resolve({ kind: "effectChoose", picks: [] })}>OK</button>
     </>
   );
 }

@@ -1,6 +1,8 @@
 # Rencana video teaser
 
-Status: rencana, belum dibuat. Ditulis 2026-12-31.
+Status: **backlog** sejak 2027-01-01, dilanjutkan setelah perbaikan tampilan arena. Ditulis 2026-12-31.
+
+Sudah ada contoh 25 detik (versi 2) di folder terpisah `~/mega-arena-teaser` (`out/contoh.mp4`). Arah yang diminta: tonjolkan kartu andalan dan strategi tiap Deck Taktik, bukan tipe serangan. Tiap deck 3 bar: kartu andalan, strategi di papan, hasilnya. Ini menggantikan bar 9–14 di tabel bawah. Setelah arena baru selesai, semua adegan perlu direkam ulang (`rekam/strategi.mjs`).
 
 ## Ringkasnya
 

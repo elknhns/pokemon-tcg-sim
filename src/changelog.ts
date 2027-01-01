@@ -18,6 +18,21 @@ export interface Release {
 
 export const RELEASES: readonly [Release, ...Release[]] = [
   {
+    version: "1.3.0", date: "2027-01-01", title: "Arena baru dan serangan yang meledak",
+    added: [
+      "Arena pertandingan punya tampilan baru: lapangan bertekstur dengan pusaran warna Mega.",
+      "Proyektil, ledakan, dan suara serangan makin dahsyat sesuai damage-nya: ada tingkat baru mulai 60, 130, dan 220 damage.",
+      "Nama serangan, Kemampuan, dan Alat Pokémon diumumkan di pita besar. Pita Kemampuan selalu merah.",
+    ],
+    better: [
+      "Layar menang dan kalah, pita giliran, tombol, dan panel di dalam game dirapikan dengan gaya yang sama.",
+      "Lambang dan ikon situs baru.",
+    ],
+    fixed: [
+      "Penonton tidak lagi melihat tulisan \"Kamu memakai Kemampuan\" saat pemain lain yang memakainya.",
+    ],
+  },
+  {
     version: "1.2.0", date: "2026-12-31", title: "Kartu berputar dan Mega yang membara",
     added: [
       "Arahkan kursor ke Pokémon Mega di tanganmu yang bisa dimainkan, atau ketuk di HP: kartunya terbakar dengan dua warna khasnya.",

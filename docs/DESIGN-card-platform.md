@@ -731,3 +731,32 @@ Dihitung dari tabel `matches` yang sudah ada, tanpa migrasi. `AccountStore.resul
 - Kanvas hanya digambar selama menyala atau sedang padam, 60 ms per gambar. Setelah padam tidak ada yang berjalan.
 - Peredupan kartu yang belum bisa dimainkan sekarang di `CardFace`, bukan di tombolnya, supaya api yang sedang padam di atasnya tidak ikut redup.
 - Di HP kartu "disorot" sejak diketuk sampai mengetuk tempat lain. Dengan "kurangi gerakan" apinya diam.
+
+### 13.43 Arena stadion dan lambang Mega Arena (2027-01-01)
+
+- **Lantai** (`ArenaFloor`, `Arena.tsx`): rumput bertekstur dengan garis potong, lampu sorot, dan tepi ungu seperti langit Dynamax. Diam sepenuhnya.
+- **Tengah** (`ArenaCentre`): lambang Mega Arena dicat di lapangan, menggantikan garis Poké Ball. Selama ada Pokémon Mega di Arena, pusaran awan muncul dengan warna aura Mega itu (dua Mega = warna keduanya).
+- **Kelancaran:** awannya satu gambar yang diputar compositor. Diukur di ukuran HP dengan CPU diperlambat 4×: 60 fps, tanpa layout ulang. Berhenti kalau perangkat meminta gerakan dikurangi.
+- **Tekstur** dibuat dari noise oleh `scripts/arena-textures.ts` (120 KB berdua), bukan gambar dari luar.
+- **Lambang** (`MegaMark.tsx`): simbol Evolusi Mega seperti yang tercetak di sebelah "Wujud Evolusi Mega dari …" di kartu, digambar sebagai garis tebal bergradasi warna Batu Mega dengan tiga garis lurus di tengah (setebal di kartu: segitiga di ujung atas dan bawah harus kecil), bukan bentuk penuh yang dilubangi (permintaan pemilik; sebelumnya Poké Ball berhuruf M, lalu untaian DNA biasa). Karena sangat mirip lambang resmi, gampang diganti: bentuk dan warnanya hanya di `mega-paths.ts`, lalu jalankan `scripts/app-icons.ts` dan `scripts/og-image.ts`. Ikon tab memakai dua garis supaya terbaca di 16 piksel. Dipakai di beranda, layar muat, layar error, arena, favicon, ikon aplikasi, dan gambar pratinjau link.
+
+
+### 13.44 Tampilan dalam game: layar hasil, tombol, dan panel (2027-01-01)
+
+- **Pita Mega** (`MegaText.tsx`, `.mega-band`): tulisan besar miring bergaris tepi gradasi di atas pita warna, meniru pita "Wujud Evolusi Mega dari …" di kartu. Dipakai untuk semua pengumuman besar: hasil game, pergantian giliran, serangan, Kemampuan, dan Alat yang aktif. Giliranmu berwarna Mega, giliran lawan biru, kalah dan seri abu-abu baja. Hurufnya SVG karena CSS tidak bisa memberi gradasi pada garis tepi huruf.
+- **Layar hasil** (`Result.tsx`): kotak abu-abu diganti pita selebar layar di kaki kartu andalan. Di bawahnya alasan game berakhir dalam kalimat utuh beserta gilirannya, skor kartu Hadiah kedua pemain dengan kartu andalan masing-masing, lalu tombol. Cahaya warna deck meledak ke seluruh layar, kemudian mengecil di sekitar kartu. Di akhir tutorial skor tidak tampil karena Hadiahnya tidak enam.
+- **Tombol dan panel** (`btn-gold`, `btn-line`, `panel` di `globals.css`): satu gaya untuk semua halaman; tombol punya bibir bawah dan masuk saat ditekan. Emas hanya untuk tindakan utama.
+- **Panel Pokémon** (`DetailPanel`, `art`): dikepalai gambar kartunya dengan sisa HP besar dan garis HP. Di kartu yang diperbesar tidak, karena kartunya sudah terlihat.
+- **Bar atas:** status giliran jadi label (emas saat giliranmu), foto lawan memakai kartu andalan decknya (`seat-deck.tsx`), jam tanpa emoji.
+- **Serangan dan Kemampuan** (`MegaCall`, permintaan pemilik): namanya di pita pada kaki kartu, dengan label miring di atasnya yang menyebut siapa (ungu = Alat). Milikmu berwarna Mega, milik lawan biru; pita Kemampuan selalu merah dengan teks putih, siapa pun pemakainya (permintaan pemilik). Isi efek Kemampuan tetap tampil di bawah pita. Nama lebih dari 24 huruf dipecah dua baris. Durasi dan urutannya tidak berubah.
+
+### 13.45 Proyektil dan ledakan bertingkat (2027-01-01)
+
+- Permintaan pemilik: efek serangan satu gaya dengan arena, dan makin dahsyat (gambar dan suara) menurut ambang damage.
+- **Tingkat** (`hitTier` di `events.ts`): di bawah 60, 60+, 130+, 220+; 0 untuk serangan yang tidak berdampak. Menurut damage yang tercetak di 2.238 serangan pool: 57%, 27%, 12%, 3%, jadi yang terbesar tetap langka. Damage yang dipakai adalah yang benar-benar diterima, per target (`took`).
+- **Gambar** (`attack-canvas.ts`): satu kanvas, bentuk energi datar bergerigi dua warna dengan tepi pucat, 12 pose per detik seperti aura Mega. Tingkat 2 menambah gelombang kejut; 3 pita spiral, papan meredup, lantai retak; 4 berkas cahaya, ledakan susulan, dan gelombang berwarna pita Mega. Ledakan habis dari tengah, jadi kartu dan angka damage cepat terlihat lagi.
+- Tepinya beda per tipe (`Look.edge`): lidah api, gelombang air, duri listrik, pecahan logam. Daun, bunga, kepalan, batu, cakar, dan tebasan tetap ada di atasnya (`AttackFx.tsx`).
+- Waktu benturan (`IMPACT_MS`) tetap. Hanya tingkat 3 dan 4 yang menahan prompt dan giliran berikutnya sedikit lebih lama (0,06 dan 0,4 detik).
+- **Suara** (`boom` di `sfx.ts`): tiap tingkat menambah lapisan: dentuman, puing, lalu ledakan kedua dengan gema. Tanpa nada, dengan lapisan 200-900 Hz supaya terdengar di speaker HP.
+- Ukuran kanvas ditulis dalam piksel, bukan 100%: getaran papan memakai `transform`, yang mengubah acuan ukuran lapisan `fixed`.
+- Coba di `/dev/efek` dengan damage 0, 30, 90, 170, 280.

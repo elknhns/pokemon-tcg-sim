@@ -71,7 +71,7 @@ export function Detail({ c, qty, full = false, add, close }: { c: PackCard; qty:
           {!add ? <p className="m-0 mt-auto text-sm font-semibold text-[#A7B0C6]">{qty} kopi di deck ini</p> : <div className="mt-auto flex items-center gap-3">
             <button type="button" aria-label="Kurangi" onClick={() => add(-1)} disabled={!qty} className="size-11 rounded-xl bg-[#0F1526] text-xl font-bold disabled:opacity-40">−</button>
             <span className="w-8 text-center font-[family-name:var(--font-num)] text-2xl">{qty}</span>
-            <button type="button" aria-label="Tambah" onClick={() => add(1)} disabled={full} className="size-11 rounded-xl bg-[#F5C443] text-xl font-bold text-[#1A1404] disabled:bg-[#1B2440] disabled:text-[#7E88A3]">+</button>
+            <button type="button" aria-label="Tambah" onClick={() => add(1)} disabled={full} className="size-11 rounded-xl btn-gold text-xl font-bold">+</button>
             {full && <span className="text-[12px] text-[#A7B0C6]">{limitText(c)}</span>}
           </div>}
         </div>

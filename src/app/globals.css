@@ -201,14 +201,10 @@ body:has(> [data-site-footer]) main { min-height: calc(100dvh - 3.5rem); }
   to { opacity: 1; }
 }
 
-/* An Ability's spotlight (AbilitySpot): the card breathes, its Ability box glows. */
+/* An Ability's spotlight (AbilitySpot): the card breathes. */
 @keyframes spot-pulse {
   from { transform: scale(1); }
   to { transform: scale(1.04); }
-}
-@keyframes spot-glow {
-  from { box-shadow: 0 0 0 1px rgba(244, 63, 94, 0.5), 0 0 10px 2px rgba(244, 63, 94, 0.3); }
-  to { box-shadow: 0 0 0 2px rgba(244, 63, 94, 0.95), 0 0 26px 8px rgba(244, 63, 94, 0.55); }
 }
 
 /* ex / Mega entrance (EvoFx; the card itself is a card flight). Durations and delays come from the component. */
@@ -290,4 +286,75 @@ html, body {
 @media (prefers-reduced-motion: reduce) {
   .ball-hop, .ball-shadow { animation: none; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 0s !important; animation-delay: 0s !important; }
+}
+
+/* The arena (Arena.tsx): a pitch under floodlights, in a stadium at dusk: violet at its edges, like a Dynamax sky. */
+.arena-floor {
+  background:
+    radial-gradient(ellipse 66% 105% at 50% 50%, transparent 50%, rgba(58, 14, 108, .72) 80%, rgba(34, 10, 78, .96) 104%),
+    radial-gradient(ellipse 60% 62% at 50% 50%, #21985b 0, #126c42 50%, #0a4f38 100%);
+}
+.arena-turf {
+  background: repeating-linear-gradient(0deg, rgba(150, 255, 130, .16) 0 56px, rgba(0, 24, 20, .2) 56px 112px), url("/arena/turf.webp") 50% / 256px;
+  opacity: .36;
+}
+.arena-lights {
+  background:
+    conic-gradient(from 112deg at -3% -6%, transparent 0, rgba(226, 244, 255, .2) 13deg, transparent 27deg),
+    conic-gradient(from 221deg at 103% -6%, transparent 0, rgba(226, 244, 255, .2) 14deg, transparent 27deg);
+}
+.arena-storm {
+  mask: url("/arena/storm.webp") center / 100% 100% no-repeat;
+  opacity: .85;
+  will-change: transform;
+  animation: arena-turn 48s linear infinite reverse;
+}
+@keyframes arena-turn { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { .arena-storm { animation: none; } }
+
+/* ── Surfaces and buttons ───────────────────────────────── */
+/* Raised keys: a lit face, a darker lip below that goes in when pressed. (`transform`, as `translate` centres some of them.) */
+@utility btn-gold {
+  color: #1a1404;
+  background-color: #f5c443;
+  background-image: linear-gradient(#ffe394, #f7c948 42%, #eaa727);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .7), inset 0 -3px 0 #b4761b, 0 5px 14px rgb(0 0 0 / .35);
+  transition: filter 120ms, transform 80ms;
+  &:hover:not(:disabled) { filter: brightness(1.07); }
+  &:active:not(:disabled) { transform: translateY(1px); box-shadow: inset 0 2px 4px rgb(90 50 0 / .55); }
+  &:disabled { color: #7e88a3; background: #1b2440; box-shadow: inset 0 0 0 1px #2a3350; }
+}
+@utility btn-line {
+  color: #eef1f8;
+  background-color: #1d2745;
+  background-image: linear-gradient(#2c385f, #1c2644);
+  box-shadow: inset 0 0 0 1px #3c4a76, inset 0 1px 0 rgb(255 255 255 / .16), inset 0 -3px 0 #131b33;
+  transition: filter 120ms, transform 80ms;
+  &:hover:not(:disabled) { filter: brightness(1.18); }
+  &:active:not(:disabled) { transform: translateY(1px); box-shadow: inset 0 0 0 1px #3c4a76, inset 0 2px 5px rgb(0 0 0 / .5); }
+}
+/* What sits over the arena: a lit top edge that settles into the flat colour within its heading (the log's sticky lines match that colour). */
+@utility panel {
+  background: linear-gradient(#222d52, #151b2e 48px);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .06), inset 0 1px 0 rgb(255 255 255 / .16), 0 16px 40px rgb(0 0 0 / .4);
+}
+
+/* The band on a Mega's card, across the screen behind big lettering (MegaText.tsx). */
+.mega-band {
+  --edge: linear-gradient(90deg, #d6127c, #7a4fb0 28%, #0a8fd6 52%, #0fa67a 76%, #8cbf26);
+  background: var(--edge) top / 100% 4px no-repeat, var(--edge) bottom / 100% 4px no-repeat,
+    linear-gradient(90deg, #fbd3e8, #e2dcfa 30%, #d3ecfb 55%, #d5f3e4 78%, #ecf6cf);
+  box-shadow: 0 14px 40px rgb(0 0 0 / .45);
+}
+.mega-band-foe {
+  --edge: linear-gradient(90deg, #1d3f8f, #5aa8ff 50%, #1d3f8f);
+  background: var(--edge) top / 100% 4px no-repeat, var(--edge) bottom / 100% 4px no-repeat, linear-gradient(90deg, #0f1d42, #2b4c93 50%, #0f1d42);
+}
+.mega-band-ability {
+  --edge: linear-gradient(90deg, #8c0f28, #ff8fa3 50%, #8c0f28);
+  background: var(--edge) top / 100% 4px no-repeat, var(--edge) bottom / 100% 4px no-repeat, linear-gradient(90deg, #a30f2d, #e0183f 50%, #a30f2d);
+}
+.mega-band-lost {
+  --edge: linear-gradient(90deg, #232b40, #5c6a8b 50%, #232b40);
+  background: var(--edge) top / 100% 2px no-repeat, var(--edge) bottom / 100% 2px no-repeat, linear-gradient(90deg, #0d1220, #1d2539 50%, #0d1220);
 }

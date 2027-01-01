@@ -95,7 +95,7 @@ export function CardZoom({ z, v, legal, act, setupPlays, choice, onClose }: {
             width="min(440px, 82vw, calc((100dvh - 14rem) * 63 / 88))" className="shadow-[0_24px_60px_rgba(0,0,0,.7)]" />}
         </Grow>
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.08, duration: 0.2 }}
-          className="flex w-full max-w-sm shrink-0 flex-col gap-3 rounded-2xl bg-[#151B2E] p-4 text-[#EEF1F8] lg:max-h-[calc(100dvh-2rem)] lg:overflow-y-auto">
+          className="flex w-full max-w-sm shrink-0 flex-col gap-3 rounded-2xl panel p-4 text-[#EEF1F8] lg:max-h-[calc(100dvh-2rem)] lg:overflow-y-auto">
           <div className="flex items-start justify-between gap-3">
             {!mon && (
               <div className="flex flex-col">
@@ -110,7 +110,7 @@ export function CardZoom({ z, v, legal, act, setupPlays, choice, onClose }: {
           </div>
           {choice}
           {z.pick && (z.pick.run
-            ? <button type="button" onClick={() => { onClose(); z.pick!.run!(); }} className="min-h-12 rounded-xl bg-[#F5C443] px-3 text-sm font-bold text-[#1A1404]">{z.pick.label}</button>
+            ? <button type="button" onClick={() => { onClose(); z.pick!.run!(); }} className="min-h-12 rounded-xl btn-gold px-3 text-sm font-bold">{z.pick.label}</button>
             : <p className="m-0 text-sm text-slate-400">{z.pick.label}</p>)}
           {side}
         </motion.div>
@@ -162,7 +162,7 @@ function HandPlays({ v, uid, legal, act, setupPlays }: {
     <div className="flex flex-col gap-2">
       {plays.map((p) => (
         <button key={p.label} type="button" onClick={p.run}
-          className={`min-h-11 rounded-xl px-3 text-left text-sm font-bold ${p.primary ? "bg-[#F5C443] text-[#1A1404]" : "border-[1.5px] border-[#F5C443]/70 hover:bg-[#F5C443]/10"}`}>
+          className={`min-h-11 rounded-xl px-3 text-left text-sm font-bold ${p.primary ? "btn-gold" : "btn-line"}`}>
           {p.label}
         </button>
       ))}

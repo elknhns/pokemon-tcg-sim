@@ -51,7 +51,7 @@ function ShareRoom({ snap, code }: { snap: RoomSnapshot; code: string }) {
         <span className="text-xs font-semibold tracking-[.08em] text-[#A7B0C6] uppercase">Kode room</span>
         <h1 className="m-0 font-[family-name:var(--font-dmg)] text-[44px] leading-none font-bold tracking-[.18em] text-[#F5C443]">{code}</h1>
         <div className="grid w-full grid-cols-2 gap-2.5">
-          <button type="button" onClick={() => copy("link")} className="h-12 rounded-xl bg-[#F5C443] text-[15px] font-bold text-[#1A1404] active:scale-[.98]">
+          <button type="button" onClick={() => copy("link")} className="h-12 rounded-xl btn-gold text-[15px] font-bold">
             {copied === "link" ? "Link disalin ✓" : "Bagikan link"}
           </button>
           <button type="button" onClick={() => copy("code")} className="h-12 rounded-xl border border-[#2A3350] text-[15px] font-bold active:scale-[.98]">

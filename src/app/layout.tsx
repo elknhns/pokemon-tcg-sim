@@ -22,6 +22,8 @@ const outfit = Outfit({
 
 // Board numbers (HP, counts) and attack damage, per the M4 design.
 const barlow = Barlow_Condensed({ variable: "--font-num", subsets: ["latin"], weight: ["400", "500"] });
+// The verdict and the turn banner (MegaText.tsx).
+const verdict = Barlow_Condensed({ variable: "--font-verdict", subsets: ["latin"], weight: "800", style: "italic" });
 const grotesk = Space_Grotesk({ variable: "--font-dmg", subsets: ["latin"], weight: ["600", "700"] });
 
 const DESCRIPTION = "Main TCG Pokémon di browser, di HP atau laptop: lawan teman lewat link, cari lawan otomatis, atau latihan lawan komputer. Gratis, kartu berbahasa Indonesia.";
@@ -48,7 +50,7 @@ export default function RootLayout({
   return (
     <html
       lang="id"
-      className={`${geistSans.variable} ${geistMono.variable} ${outfit.variable} ${barlow.variable} ${grotesk.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${outfit.variable} ${barlow.variable} ${grotesk.variable} ${verdict.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-[#0B1020] text-slate-100">
         {children}

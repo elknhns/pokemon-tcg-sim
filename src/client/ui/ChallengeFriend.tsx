@@ -21,7 +21,7 @@ export function ChallengeFriend({ wonWith }: { /** The deck you just won with. *
   };
   return (
     <button type="button" disabled={state !== "idle"} onClick={go}
-      className="h-12 w-full rounded-[14px] border-[1.5px] border-[#3A4566] text-[15px] font-bold text-[#EEF1F8] active:scale-[.99] disabled:opacity-70">
+      className="h-12 w-full min-w-0 flex-1 rounded-2xl btn-line text-[15px] font-bold disabled:opacity-70">
       {state === "copied" ? "Link disalin, membuka room…" : "Tantang teman"}
     </button>
   );

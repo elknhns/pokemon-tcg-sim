@@ -47,7 +47,7 @@ export function AccountDialog({ username, onClose, onSignedIn = onClose }: { use
         {username ? (
           <>
             <p className="text-sm text-[#A7B0C6]">Deck-mu tersimpan di akun ini dan ikut ke perangkat lain saat kamu masuk.</p>
-            <Link href="/riwayat" className="flex h-11 items-center justify-center rounded-2xl bg-[#F5C443] font-bold text-slate-950">Riwayat pertandingan</Link>
+            <Link href="/riwayat" className="flex h-11 items-center justify-center rounded-2xl btn-gold font-bold">Riwayat pertandingan</Link>
             <button type="button" onClick={async () => { await signOut(); onClose(); }}
               className="h-11 rounded-2xl border border-[#2A3350] font-semibold text-[#A7B0C6]">Keluar</button>
           </>
@@ -67,7 +67,7 @@ export function AccountDialog({ username, onClose, onSignedIn = onClose }: { use
               autoComplete={mode === "login" ? "current-password" : "new-password"} minLength={mode === "register" ? 8 : undefined} required className={FIELD} />
             {mode === "register" && <p className="text-xs text-[#7E88A3]">3–20 karakter (huruf, angka, _). Kata sandi minimal 8 karakter.</p>}
             {error && <p role="alert" className="text-sm text-red-300">{error}</p>}
-            <button type="submit" disabled={busy} className="h-12 rounded-2xl bg-[#F5C443] font-bold text-slate-950 disabled:opacity-50">
+            <button type="submit" disabled={busy} className="h-12 rounded-2xl btn-gold font-bold">
               {busy ? "Sebentar…" : mode === "login" ? "Masuk" : "Buat akun"}
             </button>
             <p className="text-center text-xs text-[#7E88A3]">Tanpa akun pun kamu tetap bisa main; deck disimpan di browser ini.</p>
