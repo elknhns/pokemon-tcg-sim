@@ -7,7 +7,8 @@ import { card, isPokemon } from "@/engine/catalog";
 import { isDown, markDown, preloadImage, shownImage } from "../preload";
 import { cardArt, energyIcon, TYPE_COLOR } from "./model";
 
-export const SMALL_SIZES = "140px", BIG_SIZES = "320px";
+/** 128px: the 384 px file (next.config.ts) is enough for it on the sharpest phones too. */
+export const SMALL_SIZES = "128px", BIG_SIZES = "320px";
 
 /**
  * The same card's English art on TCGdex, for when the official Indonesian site is down (it closes for maintenance, and

@@ -8,6 +8,7 @@ import PartySocket from "partysocket";
 import type { Action, GameEvent, PlayerId, PlayerView } from "@/engine";
 import { registerCards } from "@/engine/catalog";
 import { closeContext, openContext } from "@/client/report";
+import { countVisit } from "@/client/seen";
 import { LinkWatch } from "./link-watch";
 import { registerArt } from "@/client/ui/game/model";
 import { warmCards } from "@/client/ui/game/card-art";
@@ -120,6 +121,8 @@ export class RoomClient {
       this.receive(JSON.parse(String(e.data)) as ServerMsg);
     });
     this.socket = socket;
+    window.addEventListener("pagehide", this.leave);
+    window.addEventListener("pageshow", this.back);
     // A link can die without a close event (phone sleeps, network switches): the
     // socket still looks open but nothing arrives. No answer since the last ping → reconnect.
     this.ping = setInterval(() => {
@@ -133,7 +136,16 @@ export class RoomClient {
     }, PING_MS);
   }
 
+  /**
+   * The browser may keep a page you leave in memory for its back button, socket and all: the opponent would
+   * wait for someone who's gone. So it's closed on the way out, and opened again if you do come back.
+   */
+  private leave = () => this.socket?.close();
+  private back = (e: PageTransitionEvent) => { if (e.persisted) this.socket?.reconnect(); };
+
   disconnect() {
+    window.removeEventListener("pagehide", this.leave);
+    window.removeEventListener("pageshow", this.back);
     this.watch.stop();
     if (this.ping) clearInterval(this.ping);
     const s = this.socket;
@@ -209,6 +221,7 @@ export class RoomClient {
         return this.set({ seat: null, spectator: true, stale: m.protocol > PROTOCOL, sending: false });
       case "room":
         this.watch.stop();
+        if (!this.solo && m.room.you !== null && m.room.phase === "playing") countVisit("play", "online");
         // Back in the lobby (rematch): the old game is gone.
         return this.set({ room: m.room, roomAt: Date.now(), ...(m.room.phase === "lobby" ? { game: null, log: [] } : {}) });
       case "game": {

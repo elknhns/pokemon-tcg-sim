@@ -5,6 +5,7 @@
 import { Bot, LEVELS, actorOf, type BotLevel, type BotLimits } from "@/bot/bot";
 import type { BotAnswer, BotRequest } from "@/bot/bot.worker";
 import { closeContext, openContext, sendReport } from "@/client/report";
+import { countVisit } from "@/client/seen";
 import type { DeckId } from "@/data/card-data";
 import { legalActions, type Action, type GameState, type PlayerId } from "@/engine";
 import type { DeckList } from "@/engine/deck";
@@ -123,6 +124,8 @@ export class PracticeRoom extends RoomClient {
     if (res.seat === YOU || res.seat === BOT) this.room.seats[res.seat]!.disconnectedAt = null;
     const mine = (o: Outgoing) => o.to === YOU || (o.to === "sender" && from === YOU);
     for (const o of res.out) if (mine(o)) this.receive(o.msg.t === "room" ? { ...o.msg, room: { ...o.msg.room, clock: undefined } } : o.msg);
+    if (phase === "lobby" && this.room.phase === "playing") countVisit("play", "bot");
+    if (phase === "playing" && this.room.phase === "finished" && this.room.game?.winReason !== "concede") countVisit("bot-end");
     if (!res.dirty) return;
     try {
       if (this.room.phase === "playing") sessionStorage.setItem(KEY, JSON.stringify(this.room));

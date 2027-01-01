@@ -1,6 +1,6 @@
 {
   "name": "pokemon-tcg-sim",
-  "version": "1.4.1",
+  "version": "1.4.2",
   "private": true,
   "engines": {
     "node": ">=22.12.0"
@@ -18,6 +18,7 @@
     "meta": "tsx scripts/meta.ts",
     "pool": "tsx scripts/pool.ts",
     "reports": "tsx scripts/reports.ts",
+    "stats": "tsx scripts/stats.ts",
     "backs": "tsx scripts/backs.ts",
     "e2e:room": "tsx scripts/e2e-room.ts",
     "e2e:queue": "tsx scripts/e2e-queue.ts",

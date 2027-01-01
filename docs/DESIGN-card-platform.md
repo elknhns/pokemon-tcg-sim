@@ -826,3 +826,11 @@ Pokémon ex dan Mega yang ditaruh saat persiapan juga masuk lewat tengah arena (
 - **Tanpa cadangan** (Energi Dasar, beberapa promo, set terbaru): kotak warna bernama; Energi memakai lambang tipenya.
 - **Cache gambar sebulan** (`minimumCacheTTL`), sebelumnya 4 jam, supaya gambar yang pernah dimuat bertahan saat situsnya mati.
 - Berlaku di dalam game dan penyusun deck. Sampul deck di lobi, riwayat, dan statistik belum memakai cadangan.
+
+### 13.56 Siap dibagikan (2027-01-02)
+
+- **Keterangan:** `About.tsx`, dibuka dari "Proyek penggemar, tidak resmi" di kaki beranda. Berisi status tidak resmi, data yang disimpan, dan sakelar hitungan pemain.
+- **Hitungan pemain (`visits.ts`, `seen.ts`):** nomor acak per browser, satu baris per hari per jenis, dihapus setelah 90 hari. `visit_days` menyimpan jumlah harian selamanya. Paling banyak 10.000 catatan per hari supaya kiriman palsu tidak menghabiskan kuota database. Build percobaan Vercel tidak dihitung.
+- **Game online (`games`):** dicatat room saat mulai dan berakhir, termasuk milik tamu. `left` = menyerah karena pemain tidak kembali. Dibaca dengan `npm run stats`. Game lawan komputer dihitung sebagai orang per hari, bukan jumlah game.
+- **Kuota gambar:** Vercel hanya membuat dua ukuran (384 dan 750). Gambar TCGdex diambil langsung (`isDirect`). Jadi paling banyak sekitar dua kali jumlah kartu situs resmi per bulan, di bawah batas 5.000.
+- **Gambar cadangan sampul:** `standIns` (preload.ts) dipakai `Pic`. Gambar yang gagal tanpa cadangan disembunyikan.

@@ -1,15 +1,17 @@
 "use client";
 /**
- * In the root layout, so on every page: the footer (on the home page the version, "Yang baru" and who made this;
- * everywhere "Laporkan bug"), a notice when there's a new version since your last visit, and the two dialogs.
+ * In the root layout, so on every page: the footer (on the home page the version, "Yang baru", who made this and that
+ * it isn't official; everywhere "Laporkan bug"), a notice when there's a new version since your last visit, and the dialogs.
  * A game keeps the whole screen: there only the dialogs, from its settings.
  */
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { releaseDate, RELEASES, since, VERSION, type Release } from "@/changelog";
 import { bugContext, sendBug } from "@/client/report";
+import { countVisit } from "@/client/seen";
 import { markSeen, openPanel, seenVersion, useMissed, usePanel, usePlaying } from "@/client/site";
 import { BUG_MAX } from "@/server/reports";
+import { About } from "./About";
 import { BTN, BTN_MAIN, Dialog } from "./kit";
 import { Signature } from "./Signature";
 
@@ -17,6 +19,7 @@ export function SiteInfo() {
   const path = usePathname();
   const panel = usePanel();
   const missed = useMissed();
+  useEffect(() => countVisit("open"), []);
   const game = usePlaying() || path.startsWith("/r/") || path.startsWith("/dev/");
   return (
     <>
@@ -25,6 +28,7 @@ export function SiteInfo() {
       {!game && missed && !panel && <Notice />}
       {panel === "news" && <News />}
       {panel === "bug" && <Bug />}
+      {panel === "about" && <About />}
     </>
   );
 }
@@ -37,7 +41,7 @@ function Footer({ home, dot }: { home: boolean; dot: boolean }) {
   const bar = "flex shrink-0 items-center justify-center bg-[#0B1020] pb-2 text-[13px] text-[#A7B0C6]";
   if (!home) return <footer data-site-footer className={`${bar} h-14`}>{bug}</footer>;
   return (
-    <footer data-site-footer="home" className={`${bar} h-24 flex-col md:h-14 md:flex-row`}>
+    <footer data-site-footer="home" className={`${bar} h-35 flex-col md:h-14 md:flex-row`}>
       <div className="flex items-center justify-center">
         <span className="px-2 whitespace-nowrap tabular-nums">Versi {VERSION}</span>
         <button type="button" onClick={() => openPanel("news")} className={LINK}>
@@ -46,13 +50,14 @@ function Footer({ home, dot }: { home: boolean; dot: boolean }) {
         {bug}
       </div>
       <Signature />
+      <button type="button" onClick={() => openPanel("about")} className={LINK}>Proyek penggemar, tidak resmi</button>
     </footer>
   );
 }
 
 function Notice() {
   return (
-    <aside aria-label="Versi baru" className="fixed inset-x-4 bottom-26 z-30 mx-auto flex max-w-sm items-center gap-2 rounded-2xl bg-[#1B2440] py-2.5 pr-1.5 pl-4 text-[#EEF1F8] shadow-[0_0_0_1px_#F5C443,0_12px_30px_rgba(0,0,0,.6)] md:right-6 md:bottom-6 md:left-auto md:mx-0"
+    <aside aria-label="Versi baru" className="fixed inset-x-4 bottom-37 z-30 mx-auto flex max-w-sm items-center gap-2 rounded-2xl bg-[#1B2440] py-2.5 pr-1.5 pl-4 text-[#EEF1F8] shadow-[0_0_0_1px_#F5C443,0_12px_30px_rgba(0,0,0,.6)] md:right-6 md:bottom-6 md:left-auto md:mx-0"
       style={{ animation: "appear .3s .6s both" }}>
       <p className="m-0 min-w-0 flex-1 text-sm leading-snug"><b className="block text-[#F5C443]">Versi {VERSION}</b><span className="block truncate">{RELEASES[0].title}</span></p>
       <button type="button" onClick={() => openPanel("news")} className={BTN_MAIN}>Lihat</button>

@@ -6,7 +6,7 @@ import type { RoomState } from "@/server/room";
 import { PracticeRoom } from "./practice-room";
 
 const roomOf = (p: PracticeRoom) => (p as unknown as { room: RoomState }).room;
-const reports = () => vi.mocked(fetch).mock.calls.map(([, init]) => JSON.parse(String(init!.body)) as { kind: string; message: string; state?: unknown });
+const reports = () => vi.mocked(fetch).mock.calls.filter(([url]) => url === "/api/report").map(([, init]) => JSON.parse(String(init!.body)) as { kind: string; message: string; state?: unknown });
 
 /** A practice game (no Worker here, so the bot thinks in the page), played by you as simply as possible until `done`. */
 async function play(p: PracticeRoom, done: () => boolean) {

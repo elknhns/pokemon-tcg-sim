@@ -1,6 +1,6 @@
 "use client";
 /** One card: official Indonesian art, a coloured tile with its name when there's no art, or the card back. */
-import Image from "next/image";
+import { Pic } from "@/client/ui/Pic";
 import { useState, type CSSProperties } from "react";
 import { card } from "@/engine/catalog";
 import { isLoaded, markDown } from "../preload";
@@ -40,7 +40,7 @@ function Face({ cardKey, box, big, sizes, className }: { cardKey: string; box: C
       style={{ ...(small || large ? {} : box), background: tileColor(cardKey) }}>
       {/* Sized by the card, so the name fits from a log thumbnail to the full view. */}
       <span className="block p-[7cqw] text-[13cqw] leading-[1.15] font-bold break-words text-slate-950">{tileName(cardKey)}</span>
-      {tileIcon(cardKey) && <Image src={tileIcon(cardKey)!} alt="" width={64} height={64} draggable={false} className="absolute top-[58%] left-1/2 w-[46cqw] -translate-1/2" />}
+      {tileIcon(cardKey) && <Pic src={tileIcon(cardKey)!} alt="" width={64} height={64} draggable={false} className="absolute top-[58%] left-1/2 w-[46cqw] -translate-1/2" />}
     </div>
   );
   if (!small && !large) return tile;
@@ -51,8 +51,8 @@ function Face({ cardKey, box, big, sizes, className }: { cardKey: string; box: C
   return (
     <div className={`relative shrink-0 overflow-hidden rounded-[5%] ${className}`} style={box}>
       {!there && tile}
-      {small && <Image src={small} alt={large ? "" : d.nameId} fill sizes={SMALL_SIZES} loading="eager" decoding={warm.small ? "sync" : "async"} draggable={false} onLoad={() => draw(small)} onError={() => fail(small)} className="pointer-events-none object-cover select-none" />}
-      {large && <Image src={large} alt={d.nameId} fill sizes={bigSizes} loading="eager" decoding={warm.large ? "sync" : "async"} draggable={false} onLoad={() => draw(large)} onError={() => fail(large)} className="pointer-events-none object-cover select-none" />}
+      {small && <Pic src={small} alt={large ? "" : d.nameId} fill sizes={SMALL_SIZES} loading="eager" decoding={warm.small ? "sync" : "async"} draggable={false} onLoad={() => draw(small)} onError={() => fail(small)} className="pointer-events-none object-cover select-none" />}
+      {large && <Pic src={large} alt={d.nameId} fill sizes={bigSizes} loading="eager" decoding={warm.large ? "sync" : "async"} draggable={false} onLoad={() => draw(large)} onError={() => fail(large)} className="pointer-events-none object-cover select-none" />}
     </div>
   );
 }

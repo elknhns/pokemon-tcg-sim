@@ -13,9 +13,11 @@ import { describeError, fileReport, handleReport, withoutNames, type Fault } fro
 import { answer, expire, join, leave, nextExpiry, type QueueResult, type Waiter } from "@/server/queue";
 import { newCode } from "@/server/room-code";
 import { handleShare } from "@/server/shares";
+import { handleSeen } from "@/server/visits";
 import { D1AccountStore } from "./accounts-d1";
 import { D1ReportStore } from "./reports-d1";
 import { D1ShareStore } from "./shares-d1";
+import { D1VisitStore } from "./visits-d1";
 import { finishedMatch, handleMessage, type HandleResult, linkAccount, newRoom, nextAlarm, onAlarm, seatDisconnected, setWatchers, type Member, type Outgoing, type RoomState } from "@/server/room";
 
 interface Env {
@@ -109,8 +111,17 @@ export class GameRoom extends Server<Env> {
   }
 
   private async addStep(step: ReplayStep) {
-    if (!step.action) await this.dropSteps();
+    if (!step.action) {
+      await this.dropSteps();
+      const { match } = this.room!;
+      if (match) this.count((s) => s.gameStarted(match.id, match.startedAt));
+    }
     await this.ctx.storage.put(`${STEP}${String(this.room!.game!.version).padStart(6, "0")}`, step);
+  }
+
+  /** For the number of games played. Nothing waits for it, or minds if it fails. */
+  private count(what: (s: D1VisitStore) => Promise<void>) {
+    this.ctx.waitUntil(what(new D1VisitStore(this.env.DB)).catch((e) => console.error("game not counted", e)));
   }
 
   private async dropSteps() {
@@ -122,6 +133,9 @@ export class GameRoom extends Server<Env> {
   private async keepMatch() {
     const done = this.room && finishedMatch(this.room, Date.now());
     if (!done) return;
+    const { id, startedAt, finishedAt, reason, turns } = done.summary;
+    const left = reason === "concede" && this.room!.seats.some((s) => s?.disconnectedAt != null);
+    this.count((s) => s.gameEnded(id, startedAt, finishedAt, left ? "left" : reason, turns));
     const pinned = this.room!.pinned;
     try {
       // Between guests there is nobody who could watch it again.
@@ -243,6 +257,9 @@ export default {
     const { pathname } = new URL(req.url);
     if (pathname === "/api/report") {
       return handleReport(req, new D1ReportStore(env.DB), Date.now()).catch(() => new Response(null, { status: 204 }));
+    }
+    if (pathname === "/api/seen") {
+      return handleSeen(req, new D1VisitStore(env.DB), Date.now()).catch(() => new Response(null, { status: 204 }));
     }
     if (pathname === "/api/shares" || pathname.startsWith("/api/shares/")) return handleShare(req, new D1ShareStore(env.DB), Date.now());
     if (pathname.startsWith("/api/")) {
