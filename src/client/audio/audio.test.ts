@@ -80,39 +80,79 @@ describe("event sounds", () => {
   });
 });
 
-describe("chiptune music", async () => {
-  const { BATTLES, LOBBY, RHYTHMS, barScale, pickSong, pulseCoefficients } = await import("./music");
+describe("music", async () => {
+  const { BATTLES, LOBBY, OVER, PASS, chordPcs, keyScale, pickSong, readTune } = await import("./music");
+  const SONGS = [LOBBY, OVER, ...BATTLES];
+  const themes = SONGS.flatMap((song) => [song.a, song.b].map((theme, i) => ({ song, theme, name: `${song.name} ${"AB"[i]}` })));
 
-  it("has well-formed tunes: 8 bars, 16-step patterns, rhythms of 2 bars", () => {
-    for (const song of [LOBBY, ...BATTLES]) {
-      expect(song.chords).toHaveLength(8);
-      for (const p of [song.bass, song.kick, song.snare, song.hat, song.fill]) expect(p).toHaveLength(16);
-      for (const r of song.rhythms) expect(RHYTHMS[r]).toBeDefined();
-      expect(song.bpm).toBeGreaterThanOrEqual(song === LOBBY ? 110 : 140);
+  it("has well-formed tunes: 16-step patterns, and bars that are exactly full", () => {
+    for (const song of SONGS) {
+      for (const p of [song.bass, song.taiko, song.snare, song.hat, song.strum, song.fill, song.figure]) expect(p, song.name).toHaveLength(16);
     }
-    for (const r of RHYTHMS) expect(r).toHaveLength(32);
+    for (const { theme, name } of themes) {
+      expect(theme.chords.split(" "), name).toHaveLength(8);
+      expect(theme.tune, name).toHaveLength(8);
+      theme.tune.forEach((bar) => expect(bar.split(" ").reduce((n, w) => n + Number(w.split(":")[1]), 0), `${name}: ${bar}`).toBe(16));
+      expect(Math.max(...readTune(theme.tune).map((n) => n.at))).toBeLessThan(PASS);
+    }
   });
 
-  it("lets a major V bring its leading tone into a minor key", () => {
-    const am = BATTLES[0];
-    expect(barScale(am, [7, "M"])).toContain(11); // G# over E major in A minor
-    expect(barScale(am, [7, "M"])).not.toContain(10);
-    expect(barScale(am, [0, "m"])).toEqual([0, 2, 3, 5, 7, 8, 10]);
+  it("lands on a note of the chord at the start and middle of each bar, and stays in the key or the chord elsewhere", () => {
+    for (const { song, theme, name } of themes) {
+      for (const n of readTune(theme.tune)) {
+        const bar = Math.floor(n.at / 16), chord: number[] = chordPcs(theme.chords.split(" ")[bar]);
+        expect(n.at % 8 === 0 ? chord : [...keyScale(song.key), ...chord], `${name}, bar ${bar + 1}, step ${n.at % 16}`).toContain(n.midi % 12);
+      }
+    }
   });
 
-  it("builds a square wave from odd harmonics only", () => {
-    const { real, imag } = pulseCoefficients(0.5, 6);
-    expect(Math.abs(real[2]) + Math.abs(imag[2])).toBeLessThan(1e-9);
-    expect(imag[1]).toBeGreaterThan(0.6);
+  it("keeps D, E, G and A in every key, for the sound effects", () => {
+    for (const song of SONGS) for (const pc of [2, 4, 7, 9]) expect(keyScale(song.key), song.name).toContain(pc);
   });
 
   it("keeps the lobby tune and never draws the same battle tune twice running", () => {
     expect(pickSong("lobby")).toBe(LOBBY);
+    expect(pickSong("over")).toBe(OVER);
     let prev = pickSong("game", () => 0);
     for (let i = 0; i < 50; i++) {
       const next = pickSong("game", () => (i * 0.37) % 1);
       expect(next).not.toBe(prev);
       prev = next;
+    }
+  });
+});
+
+describe("instruments", async () => {
+  const { RATE, hz, renderNote } = await import("./instruments");
+
+  /** The pitch heard, by how far the sound must be shifted to match itself. */
+  function pitchOf(d: Float32Array, about: number) {
+    const from = Math.round(RATE * 0.15), n = 6000, mid = RATE / about;
+    const match = (lag: number) => { let s = 0; for (let i = from; i < from + n; i++) s += d[i] * d[i + lag]; return s; };
+    let best = 0, lag = 0;
+    for (let l = Math.floor(mid * 0.94); l <= Math.ceil(mid * 1.06); l++) { const s = match(l); if (s > best) { best = s; lag = l; } }
+    const [a, b, c] = [match(lag - 1), match(lag), match(lag + 1)];
+    return RATE / (lag + (a - c) / (2 * (a - 2 * b + c)));
+  }
+
+  it("plays in tune", () => {
+    for (const [inst, midis] of [["harp", [51, 60, 72, 81]], ["bass", [30, 36, 42]], ["piano", [45, 60, 72, 84]], ["guitar", [45, 57, 69]], ["horn", [51, 63]]] as const) {
+      for (const midi of midis) {
+        const cents = 1200 * Math.log2(pitchOf(renderNote(inst, midi)[0], hz(midi)) / hz(midi));
+        expect(Math.abs(cents), `${inst} ${midi}: ${cents.toFixed(1)} cents`).toBeLessThan(12);
+      }
+    }
+  });
+
+  it("gives every instrument a sound that neither clips nor ends in a click", () => {
+    for (const inst of ["piano", "guitar", "bell", "harp", "bass", "strings", "horn", "taiko", "snare", "hat", "wood", "cymbal", "arc", "snore"] as const) {
+      for (const d of renderNote(inst, 60)) {
+        let peak = 0;
+        for (const x of d) peak = Math.max(peak, Math.abs(x));
+        expect(peak, inst).toBeGreaterThan(0.3);
+        expect(peak, inst).toBeLessThan(1.5);
+        expect(Math.abs(d[d.length - 1]), inst).toBeLessThan(0.001);
+      }
     }
   });
 });

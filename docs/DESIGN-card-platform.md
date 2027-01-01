@@ -760,3 +760,13 @@ Dihitung dari tabel `matches` yang sudah ada, tanpa migrasi. `AccountStore.resul
 - **Suara** (`boom` di `sfx.ts`): tiap tingkat menambah lapisan: dentuman, puing, lalu ledakan kedua dengan gema. Tanpa nada, dengan lapisan 200-900 Hz supaya terdengar di speaker HP.
 - Ukuran kanvas ditulis dalam piksel, bukan 100%: getaran papan memakai `transform`, yang mengubah acuan ukuran lapisan `fixed`.
 - Coba di `/dev/efek` dengan damage 0, 30, 90, 170, 280.
+
+### 13.46 Musik dan efek suara akustik (2027-01-01)
+
+- Permintaan pemilik: jangan 8-bit lagi, acuannya cara game Forest Shuffle miliknya (semua dibuat di browser), dengan warna piano, gitar, dan senar.
+- **Instrumen** (`instruments.ts`): piano, gitar akustik, gesek, horn, bas petik, harpa, lonceng, dan drum. Versi pertama memakai kalimba, marimba, shaker, dan ketukan kayu; pemilik menilainya terlalu tropis, jadi jangan dipakai lagi. Tiap nada dihitung sekali jadi buffer lalu diputar seperti sampel, satu buffer per tiga setengah nada. Tanpa berkas audio dan tanpa unduhan.
+- **Musik** (`music.ts`): lobby tenang, empat lagu pertandingan bertenaga. Melodi ditulis tangan, dua tema per lagu (sebelumnya acak). Satu putaran: tema A ringan, A penuh, B penuh, lalu 8 birama tanpa melodi supaya tidak bosan di game panjang.
+- **Efek** (`sfx.ts`): semua yang bernada pindah ke instrumen yang sama. Di dalam game nadanya D, E, G, dan A, yang ada di tangga nada semua lagu, jadi tidak bentrok dengan musik (dijaga tes). Kalah, status, bingung, dan gagal sengaja memakai nada lain. Desis, dentuman serangan, dan masuknya Pokémon ex tidak diubah.
+- **Kondisi khusus** (permintaan pemilik): Bingung = burung berkicau berputar dari telinga ke telinga, Tidur = ngorok, Lumpuh = kesetrum.
+- **Akhir game** (`gameOver`, permintaan pemilik): begitu layar hasil muncul, lagu pertandingan meredup 0,35 detik, lalu jingle menang atau kalah main sendirian, lalu masuk "Sekali Lagi" (pelan, haru lalu terangkat; satu lagu untuk menang dan kalah) sampai main lagi atau keluar. Jingle dan animasinya mundur 0,3 detik supaya tidak bertumpuk. Kalau halaman dibuka saat game sudah selesai, lagunya langsung masuk tanpa jingle.
+- Nada lagu berikutnya disiapkan sedikit-sedikit (paling lama sekitar 6 md per 50 md) selama lagu lama meredup. Kerasnya disamakan dengan versi lama.

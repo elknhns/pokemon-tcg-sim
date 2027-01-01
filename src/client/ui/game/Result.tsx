@@ -14,14 +14,15 @@ import { useEffect, type ReactNode } from "react";
 import type { RoomClient, RoomSnapshot } from "@/client/net/room-client";
 import type { PlayerId, PlayerView } from "@/engine";
 import type { RoomView } from "@/server/protocol";
+import { HUSH } from "@/client/audio/music";
 import { sfxLater } from "@/client/audio/sfx";
 import { ChallengeFriend } from "../ChallengeFriend";
 import { FindAnother, useMatched } from "../find/matched";
 import { BAND, MegaText } from "../MegaText";
 import { AceBadge, deckOf } from "./seat-deck";
 
-/** When the burst goes off (s): with the jingle's first punch (its tune starts at TUNE_AT). */
-const TUNE_AT = 0.15;
+/** When the burst goes off (s): with the jingle's first punch (its tune starts at TUNE_AT, once the battle music is gone). */
+const TUNE_AT = HUSH + 0.1;
 const BURST = TUNE_AT + 0.6;
 /** When the title and button come in. */
 const PANEL = BURST + 0.45;

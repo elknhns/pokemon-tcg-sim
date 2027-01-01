@@ -18,6 +18,17 @@ export interface Release {
 
 export const RELEASES: readonly [Release, ...Release[]] = [
   {
+    version: "1.4.0", date: "2027-01-01", title: "Musik dan suara baru",
+    added: [
+      "Semua musik diganti: kini dimainkan piano, gitar, senar, dan horn. Ada satu lagu di lobby dan empat lagu pertandingan.",
+      "Setelah game selesai, musik pertandingan berhenti, jingle menang atau kalah terdengar sendirian, lalu masuk lagu tenang sampai kamu main lagi.",
+    ],
+    better: [
+      "Suara tombol, kartu, koin, giliran, dan Kemampuan dibuat ulang supaya senada dengan musiknya.",
+      "Kondisi Khusus punya suara yang pas: burung berkicau untuk Bingung, ngorok untuk Tidur, dan setruman untuk Lumpuh.",
+    ],
+  },
+  {
     version: "1.3.0", date: "2027-01-01", title: "Arena baru dan serangan yang meledak",
     added: [
       "Arena pertandingan punya tampilan baru: lapangan bertekstur dengan pusaran warna Mega.",

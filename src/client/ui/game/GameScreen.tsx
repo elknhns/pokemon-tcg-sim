@@ -59,7 +59,7 @@ import { useHandCount } from "./hand-count";
 import { tossMs } from "./CoinTossHost";
 import { dragRect, isTap } from "./read-card";
 import { rectOf, useUi, type Rect } from "./ui-store";
-import { setMood } from "@/client/audio/music";
+import { gameOver, setMood } from "@/client/audio/music";
 import { sfx, sfxLater } from "@/client/audio/sfx";
 import { updateSfx } from "@/client/audio/events";
 import { SoundButton } from "@/client/audio/SoundSettings";
@@ -387,7 +387,15 @@ export function GameScreen({ snap, client, code, onSettled, ending, exit }: {
   // Sound: the game's own music while the board is up, and the update's smaller moments (heal, retreat,
   // a Special Condition…) after whatever plays first. Marked played when it sounds, so a re-render or a
   // changed delay can't repeat it, and nothing from before this board mounted (a reconnect) sounds.
-  useEffect(() => { setMood("game"); return () => setMood("lobby"); }, []);
+  // Once the result is up, the battle tune makes way for the jingle and then the closing tune (the result
+  // can step aside for a late overlay: the music doesn't go back).
+  useEffect(() => () => setMood("lobby"), []);
+  const finished = v.phase === "finished", resultUp = finished && !busy;
+  const endedLive = resultUp && snap.log.some((x) => !x.replayed && x.e.t === "gameOver");
+  useEffect(() => {
+    if (!finished) setMood("game");
+    else if (resultUp) gameOver(endedLive);
+  }, [finished, resultUp, endedLive]);
   // Cries of what's on the board and in your hand, decoded ahead so they sound with their card.
   useEffect(() => {
     const keys: (string | undefined)[] = [];

@@ -1,11 +1,14 @@
 /**
- * Sound effects, synthesised on the spot (no audio files): each one is a few
- * oscillators and filtered noise bursts with short envelopes. Soft attacks and
- * low-passed noise keep them gentle; per-sound spacing, a voice cap and the
+ * Sound effects, made on the spot (no audio files): air, paper and impacts are
+ * filtered noise and sliding lows; anything with a note is played on the same
+ * piano, guitar and strings as the music (`instruments.ts`). In a game those
+ * notes are D, E, G and A, which every tune's key holds, so an effect never
+ * clashes with the music under it. Per-sound spacing, a voice cap and the
  * master compressor keep a burst of them from clipping.
  */
 import type { HitTier } from "./events";
 import { isHidden, running, type Mixer } from "./engine";
+import { playNote, type Instrument, type NoteOpts } from "./instruments";
 
 export type SfxName =
   | "tap" | "confirm" | "error"
@@ -63,10 +66,25 @@ function roomBuffer(ctx: BaseAudioContext): AudioBuffer {
   return buf;
 }
 /** Sounds that ring in a room (how much of it is heard): without it they're dry, and sound small. */
-const ROOM: Partial<Record<SfxName, number>> = { evoRise: 0.35, exCharge: 0.45, exSlam: 0.5 };
+const ROOM: Partial<Record<SfxName, number>> = {
+  evoRise: 0.35, exCharge: 0.45, exSlam: 0.5,
+  confirm: 0.2, prize: 0.4, evolve: 0.4, ability: 0.5, coinHeads: 0.3, coinTails: 0.2, turnMine: 0.4, turnOpp: 0.35,
+  win: 0.45, lose: 0.55, lastPrize: 0.45, heal: 0.4, status: 0.25, sleep: 0.5, confuse: 0.25, cured: 0.4, nothing: 0.3, ko: 0.3,
+};
+let room: { m: Mixer; echo: ConvolverNode } | null = null;
+/** The one room every sound rings in. */
+function roomOf(m: Mixer): ConvolverNode {
+  if (room?.m !== m) {
+    const echo = m.ctx.createConvolver();
+    echo.buffer = roomBuffer(m.ctx);
+    echo.connect(m.sfx);
+    room = { m, echo };
+  }
+  return room.echo;
+}
 
 /** `swell`: the attack grows evenly (heard building up all along), not in a rush at its end. */
-interface ToneOpts { f: number; f2?: number; dur: number; gain: number; at?: number; type?: OscillatorType; attack?: number; lp?: number; lp2?: number; swell?: boolean }
+interface ToneOpts { f: number; f2?: number; dur: number; gain: number; at?: number; type?: OscillatorType; attack?: number; lp?: number; lp2?: number; swell?: boolean; /** −1 left to 1 right. */ pan?: number }
 interface NoiseOpts { dur: number; gain: number; at?: number; filter?: BiquadFilterType; f: number; f2?: number; q?: number; attack?: number; swell?: boolean }
 
 /** One sound being built: its start time and its own output (which carries the sound's strength). */
@@ -103,7 +121,12 @@ class Voice {
       osc.connect(f).connect(g);
       nodes.push(f);
     } else osc.connect(g);
-    g.connect(this.out);
+    if (o.pan && typeof ctx.createStereoPanner === "function") {
+      const p = ctx.createStereoPanner();
+      p.pan.value = o.pan;
+      g.connect(p).connect(this.out);
+      nodes.push(p);
+    } else g.connect(this.out);
     osc.start(t);
     osc.stop(t + o.dur + 0.05);
     this.track(osc, nodes);
@@ -126,14 +149,20 @@ class Voice {
     this.track(src, [src, f, g]);
   }
 
-  notes(fs: number[], step: number, o: Omit<ToneOpts, "f" | "at"> & { at?: number }) {
-    fs.forEach((f, i) => this.tone({ ...o, f, at: (o.at ?? 0) + i * step }));
+  /** A note on one of the band's instruments. */
+  play(inst: Instrument, midi: number, o: NoteOpts & { at?: number }) {
+    const { src, nodes } = playNote(this.m.ctx, this.out, inst, midi + 12 * Math.log2(this.pitch), this.t + (o.at ?? 0), o);
+    this.track(src, nodes);
+  }
+
+  /** Several, one after another. */
+  run(inst: Instrument, midis: number[], step: number, o: NoteOpts & { at?: number }) {
+    midis.forEach((n, i) => this.play(inst, n, { ...o, at: (o.at ?? 0) + i * step }));
   }
 }
 
-const C5 = 523.25, E5 = 659.25, G5 = 783.99, C6 = 1046.5, E6 = 1318.5, G6 = 1568, A4 = 440, G4 = 392;
-const mid = (n: number) => 440 * 2 ** ((n - 69) / 12);
-const B4 = mid(71), D5 = mid(74), F5 = mid(77), A5 = mid(81), B5 = mid(83), C7 = mid(96), E7 = mid(100);
+// MIDI numbers.
+const D4 = 62, E4 = 64, G4 = 67, A4 = 69, D5 = 74, E5 = 76, G5 = 79, A5 = 81, D6 = 86, E6 = 88, G6 = 91, A6 = 93, D7 = 98;
 
 /** What a bigger hit adds under and after its crack: a boom from tier 2, an explosion with debris at 3, and at 4 a second blast and a long tremor. */
 function boom(v: Voice, tier: HitTier) {
@@ -154,29 +183,29 @@ function boom(v: Voice, tier: HitTier) {
 }
 
 const RECIPES: Record<SfxName, (v: Voice, o: SfxOpts) => void> = {
-  tap: (v) => v.tone({ f: 1050, f2: 820, dur: 0.06, gain: 0.1 }),
-  confirm: (v) => { v.tone({ type: "triangle", f: 660, dur: 0.09, gain: 0.12 }); v.tone({ type: "triangle", f: 990, at: 0.06, dur: 0.15, gain: 0.12 }); },
+  tap: (v) => v.play("wood", 64, { gain: 0.11, soft: 2600 }),
+  confirm: (v) => { v.play("wood", 60, { gain: 0.032 }); v.run("piano", [A5, D6], 0.07, { gain: 0.068, dur: 0.5, release: 0.4 }); },
   error: (v) => {
-    v.tone({ type: "triangle", f: 311, f2: 277, dur: 0.12, gain: 0.16, lp: 1400 });
-    v.tone({ type: "triangle", f: 233, f2: 207, at: 0.1, dur: 0.2, gain: 0.16, lp: 1100 });
+    v.run("piano", [E4, E4 - 1], 0.11, { gain: 0.12, dur: 0.16, soft: 1500 });
+    v.play("wood", 50, { gain: 0.04, soft: 1200 });
   },
 
   draw: (v) => v.noise({ f: 1700, f2: 4200, q: 1.1, dur: 0.12, gain: 0.2, attack: 0.012 }),
   deal: (v) => v.noise({ f: 2200, f2: 4800, q: 1.2, dur: 0.08, gain: 0.14, attack: 0.008 }),
   place: (v) => { v.noise({ filter: "lowpass", f: 1100, f2: 400, dur: 0.09, gain: 0.26 }); v.tone({ f: 170, f2: 70, dur: 0.12, gain: 0.22 }); },
   discard: (v) => v.noise({ f: 2600, f2: 900, q: 0.9, dur: 0.15, gain: 0.14, attack: 0.02 }),
-  play: (v) => { v.noise({ f: 1500, f2: 3600, dur: 0.1, gain: 0.16, attack: 0.01 }); v.tone({ type: "triangle", f: 587, at: 0.06, dur: 0.14, gain: 0.05 }); },
+  play: (v) => { v.noise({ f: 1500, f2: 3600, dur: 0.1, gain: 0.16, attack: 0.01 }); v.play("guitar", D4, { at: 0.06, gain: 0.09, dur: 0.3, release: 0.3 }); },
   attach: (v) => {
-    v.tone({ f: 880, f2: 1320, dur: 0.16, gain: 0.11 });
-    v.tone({ f: 1320, f2: 1980, at: 0.05, dur: 0.2, gain: 0.07 });
-    v.noise({ filter: "highpass", f: 6000, dur: 0.03, gain: 0.06 });
+    v.run("bell", [D6, A6], 0.05, { gain: 0.051, dur: 0.3, release: 0.3 });
+    v.play("wood", 67, { gain: 0.042 });
   },
   tool: (v) => {
-    v.tone({ type: "triangle", f: 1900, dur: 0.05, gain: 0.09 });
-    v.tone({ type: "triangle", f: 2650, at: 0.035, dur: 0.08, gain: 0.07 });
     v.noise({ f: 3500, q: 3, dur: 0.04, gain: 0.08 });
+    v.play("wood", 72, { gain: 0.06 });
+    v.play("wood", 77, { at: 0.045, gain: 0.054 });
+    v.play("bell", D7, { at: 0.045, gain: 0.024, dur: 0.15 });
   },
-  prize: (v) => v.notes([E6, 1760, 2093], 0.07, { dur: 0.35, gain: 0.09 }),
+  prize: (v) => { v.run("harp", [D5, G5, A5], 0.07, { gain: 0.16 }); v.run("bell", [D6, G6, A6], 0.07, { gain: 0.07 }); },
   swap: (v) => v.noise({ f: 500, f2: 1900, q: 0.8, dur: 0.26, gain: 0.13, attack: 0.12 }),
   shuffle: (v) => {
     // One packet of an overhand shuffle: a soft slide of card on card, then a papery tap as it drops on the pile.
@@ -193,7 +222,8 @@ const RECIPES: Record<SfxName, (v: Voice, o: SfxOpts) => void> = {
   },
 
   evolve: (v) => {
-    v.notes([C5, E5, G5, C6], 0.06, { dur: 0.28, gain: 0.07 });
+    v.run("harp", [D5, E5, G5, A5, D6], 0.05, { gain: 0.15 });
+    v.play("bell", A6, { at: 0.22, gain: 0.05 });
     v.noise({ filter: "highpass", f: 3000, f2: 7000, dur: 0.3, gain: 0.05, attack: 0.15 });
   },
   slam: (v, o) => {
@@ -240,15 +270,16 @@ const RECIPES: Record<SfxName, (v: Voice, o: SfxOpts) => void> = {
     for (let i = 0; i < 6; i++) v.noise({ f: 7600 + ((i * 2300) % 4000), q: 9, at: 0.07 + i * 0.062, dur: 0.05, gain: 0.2 * (1 - i / 7), attack: 0.003 });
   },
   ability: (v) => {
-    for (const [f, at, g] of [[C6, 0, 0.09], [G6, 0, 0.06], [E6, 0.12, 0.08]] as const) {
-      v.tone({ f, at, dur: 0.75, gain: g, attack: 0.008 });
-      v.tone({ f: f * 2.76, at, dur: 0.25, gain: g * 0.25 }); // the bell's inharmonic shimmer
-    }
+    v.play("bell", D6, { gain: 0.111 });
+    v.play("bell", A6, { at: 0.01, gain: 0.06 });
+    v.play("bell", G6, { at: 0.12, gain: 0.068 });
+    v.play("strings", D5, { gain: 0.06, dur: 0.5, attack: 0.2, release: 0.6 });
+    v.play("strings", A4, { gain: 0.06, dur: 0.5, attack: 0.2, release: 0.6 });
   },
 
   call: (v) => {
     v.noise({ f: 380, f2: 2300, q: 1.3, dur: 0.34, gain: 0.2, attack: 0.26 });
-    v.tone({ type: "triangle", f: 220, f2: 440, dur: 0.34, gain: 0.05, attack: 0.22 });
+    v.play("strings", D4, { gain: 0.1, dur: 0.28, attack: 0.19, release: 0.08 });
   },
   launch: (v, o) => {
     // The bigger the shot, the more air and weight it drags along.
@@ -264,7 +295,7 @@ const RECIPES: Record<SfxName, (v: Voice, o: SfxOpts) => void> = {
     v.tone({ f: 150, f2: 42, dur: 0.22 + 0.12 * k, gain: 0.36 * k });
     boom(v, o.tier ?? 1);
     if (o.weak) {
-      v.tone({ type: "square", f: 920, f2: 300, at: 0.02, dur: 0.16, gain: 0.07, lp: 2600 });
+      v.noise({ f: 1300, f2: 420, q: 1.4, at: 0.02, dur: 0.14, gain: 0.3, attack: 0.002 });
       v.noise({ filter: "highpass", f: 2200, at: 0.07, dur: 0.12, gain: 0.22 });
       v.tone({ f: 120, f2: 38, at: 0.07, dur: 0.3, gain: 0.3 });
     }
@@ -288,70 +319,88 @@ const RECIPES: Record<SfxName, (v: Voice, o: SfxOpts) => void> = {
     v.noise({ filter: "lowpass", f: 1400, f2: 500, dur: 0.07, gain: 0.16 });
   },
   ko: (v) => {
-    v.tone({ type: "triangle", f: 660, f2: 110, dur: 0.7, gain: 0.14, lp: 2000 });
-    v.tone({ f: 92, f2: 40, at: 0.05, dur: 0.5, gain: 0.32 });
+    v.play("taiko", 58, { gain: 0.325 });
+    v.run("piano", [A4, G4, E4, D4], 0.1, { gain: 0.104, soft: 1800 });
+    v.tone({ f: 92, f2: 40, at: 0.05, dur: 0.5, gain: 0.28 });
     v.noise({ filter: "lowpass", f: 700, dur: 0.3, gain: 0.16 });
   },
 
   coinFlip: (v) => {
-    for (let i = 0; i < 4; i++) {
-      v.tone({ f: 2350 + i * 140, at: i * 0.1, dur: 0.07, gain: 0.05 });
-      v.tone({ f: 3500 + i * 160, at: i * 0.1, dur: 0.05, gain: 0.025 });
-    }
+    for (let i = 0; i < 4; i++) v.play("bell", D7 + 3 + i, { at: i * 0.1, gain: 0.04 - i * 0.006, dur: 0.05, release: 0.05 });
   },
-  coinHeads: (v) => { v.tone({ f: E6, dur: 0.35, gain: 0.11 }); v.tone({ f: 1975.5, at: 0.06, dur: 0.42, gain: 0.07 }); },
-  coinTails: (v) => { v.tone({ type: "triangle", f: G4, dur: 0.24, gain: 0.12, lp: 1500 }); v.tone({ type: "triangle", f: 330, at: 0.08, dur: 0.3, gain: 0.09, lp: 1300 }); },
+  coinHeads: (v) => { v.play("bell", A6, { gain: 0.061 }); v.play("bell", D7, { at: 0.06, gain: 0.05 }); v.play("piano", D6, { at: 0.06, gain: 0.055 }); },
+  coinTails: (v) => { v.play("wood", 55, { gain: 0.054 }); v.run("piano", [G4, E4], 0.08, { gain: 0.09, soft: 2200 }); },
 
-  turnMine: (v) => { v.notes([G4, C5, E5], 0.09, { type: "triangle", dur: 0.3, gain: 0.09 }); v.tone({ type: "triangle", f: G5, at: 0.27, dur: 0.55, gain: 0.09 }); },
-  turnOpp: (v) => v.notes([A4, 329.63], 0.13, { type: "triangle", dur: 0.38, gain: 0.08, lp: 1800 }),
-  // Victory jingle (original, chiptune): a quick run up, three punches with the band, a held top note
-  // over a C major chord, a sparkle and a cymbal. The burst on screen lands with the punches (~0.6 s).
-  win: (v) => {
-    const lead = { type: "square" as const, gain: 0.05, lp: 3200 };
-    v.notes([G4, C5, E5], 0.085, { ...lead, dur: 0.12 });
-    v.tone({ ...lead, f: G5, at: 0.255, dur: 0.3 });
-    // The punches: chord + bass + snare.
-    const hits: [number, number[], number][] = [[0.6, [C5, E5, G5], mid(48)], [0.82, [C5, F5, A5], mid(41)], [1.04, [D5, G5, B5], mid(43)]];
-    for (const [at, chord, bass] of hits) {
-      for (const f of chord) v.tone({ type: "square", f, at, dur: 0.16, gain: 0.025, lp: 2600 });
-      v.tone({ type: "triangle", f: bass, at, dur: 0.2, gain: 0.14 });
-      v.noise({ filter: "bandpass", f: 1900, at, dur: 0.12, gain: 0.08 });
-    }
-    // The held top note, its chord and bass, then a sparkle and a cymbal over it.
-    v.tone({ ...lead, f: C6, at: 1.3, dur: 1.5, gain: 0.06, attack: 0.01 });
-    v.tone({ type: "square", f: C6 * 1.006, at: 1.3, dur: 1.4, gain: 0.015, lp: 3000 });
-    for (const f of [G4, C5, E5]) v.tone({ type: "triangle", f, at: 1.3, dur: 1.5, gain: 0.05, attack: 0.02 });
-    v.tone({ type: "triangle", f: mid(36), at: 1.3, dur: 1.4, gain: 0.16 });
-    v.notes([E6, G6, C7, E7], 0.05, { at: 1.42, dur: 0.35, gain: 0.03 });
-    v.noise({ filter: "highpass", f: 6000, at: 1.3, dur: 1.2, gain: 0.05 });
-    v.tone({ type: "sine", f: 160, f2: 45, at: 1.3, dur: 0.22, gain: 0.25 });
+  turnMine: (v) => {
+    v.run("piano", [D5, G5, A5, D6], 0.09, { gain: 0.11 });
+    v.run("guitar", [D4 - 12, A4 - 12, D4], 0.012, { gain: 0.07 });
+    v.play("strings", D5, { at: 0.2, gain: 0.035, dur: 0.4, attack: 0.15, release: 0.5 });
   },
-  // Defeat: a slow step down a minor scale, settling on A minor, soft and low.
+  turnOpp: (v) => v.run("piano", [A4, E4], 0.13, { gain: 0.099, soft: 2400 }),
+  // Victory (original): a run up the harp, three blows by the whole band, then a D major chord held under bells.
+  // The burst on screen lands with the blows (~0.6 s).
+  win: (v) => {
+    v.run("harp", [57, 62, 66, 69, 74, 78, 81], 0.08, { gain: 0.122 });
+    v.play("horn", A4, { gain: 0.086, at: 0.255, dur: 0.26, attack: 0.06 });
+    const blows: [number, number[], number][] = [[0.6, [62, 66, 69], 38], [0.82, [62, 67, 71], 43], [1.04, [64, 69, 73], 45]];
+    for (const [at, chord, bass] of blows) {
+      for (const n of chord) { v.play("horn", n, { at, gain: 0.072, dur: 0.13, attack: 0.02, release: 0.1 }); v.play("strings", n + 12, { at, gain: 0.05, dur: 0.12, attack: 0.015, release: 0.1 }); }
+      v.play("bass", bass, { at, gain: 0.216, dur: 0.2 });
+      v.play("taiko", 62, { at, gain: 0.216 });
+    }
+    // The held chord, its melody going home to D, and light falling over it.
+    for (const n of [50, 57, 62, 66, 69]) v.play("horn", n, { at: 1.3, gain: 0.061, dur: 1.4, attack: 0.03, release: 0.9 });
+    for (const n of [74, 78, 86]) v.play("strings", n, { at: 1.3, gain: 0.05, dur: 1.5, attack: 0.06, release: 0.9 });
+    v.play("bass", 38, { at: 1.3, gain: 0.288 });
+    v.play("taiko", 57, { at: 1.3, gain: 0.396 });
+    v.play("cymbal", 60, { at: 1.3, gain: 0.144 });
+    v.run("bell", [86, 90, 93, 98], 0.07, { at: 1.42, gain: 0.05 });
+  },
+  // Defeat: low strings step down to D minor, slow and soft, with a last note on the piano.
   lose: (v) => {
-    const o = { type: "triangle" as const, gain: 0.09, lp: 1500 };
-    v.tone({ ...o, f: E5, dur: 0.45 });
-    v.tone({ ...o, f: D5, at: 0.36, dur: 0.45 });
-    v.tone({ ...o, f: C5, at: 0.72, dur: 0.45 });
-    v.tone({ ...o, f: B4, at: 1.08, dur: 0.6 });
-    for (const f of [A4, mid(60), mid(64)]) v.tone({ type: "triangle", f, at: 1.55, dur: 1.3, gain: 0.05, lp: 1200, attack: 0.04 });
-    v.tone({ type: "triangle", f: mid(45), at: 1.55, dur: 1.3, gain: 0.13 });
-    v.tone({ type: "triangle", f: mid(33), at: 1.55, dur: 1.2, gain: 0.08 });
+    const o = { gain: 0.098, attack: 0.12, release: 0.35, soft: 1800 };
+    v.play("strings", 69, { ...o, dur: 0.38 });
+    v.play("strings", 67, { ...o, at: 0.36, dur: 0.38 });
+    v.play("strings", 65, { ...o, at: 0.72, dur: 0.38 });
+    v.play("strings", 64, { ...o, at: 1.08, dur: 0.5 });
+    for (const n of [38, 50, 57, 62, 65]) v.play("strings", n, { at: 1.55, gain: 0.064, dur: 1.2, attack: 0.2, release: 1, soft: 1400 });
+    v.play("taiko", 55, { at: 1.55, gain: 0.188 });
+    v.play("piano", 74, { at: 1.95, gain: 0.098, soft: 2400 });
   },
   lastPrize: (v) => {
-    const scale = [E6, G6, 1760, 2093, 2349, 2637];
-    for (let i = 0; i < 9; i++) v.tone({ f: scale[(i * 2) % scale.length], at: i * 0.05, dur: 0.3, gain: 0.045 });
+    const scale = [D6, E6, G6, A6, D7, D7 + 2];
+    for (let i = 0; i < 9; i++) v.play("bell", scale[(i * 2) % scale.length], { at: i * 0.05, gain: 0.051, pan: (i % 3) * 0.4 - 0.4 });
+    v.run("harp", [D5, A5], 0.1, { gain: 0.102 });
   },
 
-  heal: (v) => v.notes([G5, 987.77, 1174.66], 0.08, { dur: 0.3, gain: 0.07 }),
-  status: (v) => { v.tone({ type: "triangle", f: 233, f2: 196, dur: 0.22, gain: 0.1, lp: 900 }); v.tone({ type: "triangle", f: 277, f2: 220, at: 0.12, dur: 0.25, gain: 0.08, lp: 900 }); },
+  heal: (v) => { v.run("harp", [G5, A5, D6], 0.08, { gain: 0.15 }); v.run("piano", [G5, A5, D6], 0.08, { gain: 0.06 }); },
+  status: (v) => { v.play("piano", 52, { gain: 0.091, soft: 1100 }); v.play("piano", 51, { at: 0.12, gain: 0.084, soft: 1000 }); v.play("strings", 51, { gain: 0.028, dur: 0.25, attack: 0.1, soft: 900 }); },
   // Special Conditions at Pokémon Checkup: bubbles, crackling flames, a slow breath, a wobble, a zap; then feeling better.
   poison: (v) => { [0, 0.13, 0.22, 0.38, 0.47].forEach((at, i) => v.tone({ f: 190 + (i % 3) * 70, f2: 420 + (i % 2) * 160, at, dur: 0.1, gain: 0.11 })); v.tone({ type: "triangle", f: 130, f2: 92, dur: 0.5, gain: 0.1, lp: 700 }); },
   burn: (v) => { v.noise({ filter: "lowpass", f: 500, f2: 1500, dur: 0.6, gain: 0.2, attack: 0.12 }); [0.06, 0.15, 0.21, 0.34, 0.45].forEach((at) => v.noise({ f: 3200, q: 2, at, dur: 0.035, gain: 0.16 })); },
-  sleep: (v) => { v.noise({ filter: "lowpass", f: 300, f2: 700, dur: 0.7, gain: 0.12, attack: 0.35 }); v.notes([E5, C5, A4], 0.2, { dur: 0.45, gain: 0.06, attack: 0.04 }); },
-  confuse: (v) => [0, 0.12, 0.24, 0.36, 0.48].forEach((at, i) => v.tone({ type: "triangle", f: i % 2 ? 620 : 470, f2: i % 2 ? 470 : 620, at, dur: 0.14, gain: 0.08, lp: 2000 })),
-  paralyze: (v) => [0, 0.09, 0.26, 0.33, 0.5].forEach((at) => { v.noise({ f: 2600, f2: 5200, q: 3, at, dur: 0.06, gain: 0.15 }); v.tone({ type: "square", f: 110, f2: 160, at, dur: 0.06, gain: 0.05, lp: 1600 }); }),
-  cured: (v) => { v.noise({ f: 2400, f2: 6000, dur: 0.18, gain: 0.08, attack: 0.02 }); v.notes([G5, C6, E6], 0.06, { dur: 0.3, gain: 0.08 }); },
-  nothing: (v) => v.tone({ type: "triangle", f: C5, f2: G4, dur: 0.26, gain: 0.07 }),
+  // Snoring: the breath drawn in, rattling, and out again with a little whistle through the lips.
+  sleep: (v) => {
+    v.play("snore", 60, { gain: 0.14 });
+    v.tone({ f: 1180, f2: 760, at: 0.92, dur: 0.5, gain: 0.022, attack: 0.14 });
+  },
+  // Little birds circling a dizzy head, from one ear to the other and back.
+  confuse: (v) => {
+    [0, 0.17, 0.31, 0.52, 0.69, 0.83].forEach((at, i) => {
+      const f = [3100, 3700, 3350, 2950, 3800, 3300][i], pan = Math.sin((i / 6) * 2 * Math.PI) * 0.75;
+      // Each chirp is a quick dip and a rise, with its octave faintly on top.
+      v.tone({ f: f * 1.25, f2: f * 0.86, at, dur: 0.045, gain: 0.09, attack: 0.008, pan });
+      v.tone({ f: f * 0.9, f2: f * 1.5, at: at + 0.04, dur: 0.075, gain: 0.125, attack: 0.02, pan });
+      v.tone({ f: f * 1.8, f2: f * 3, at: at + 0.04, dur: 0.06, gain: 0.012, attack: 0.02, pan });
+      if (i % 3 === 1) v.tone({ f: f * 1.5, f2: f * 1.05, at: at + 0.105, dur: 0.06, gain: 0.09, attack: 0.01, pan });
+    });
+  },
+  // An electric shock: a snap, then mains sparking through it.
+  paralyze: (v) => {
+    v.noise({ f: 4200, q: 0.7, dur: 0.025, gain: 0.3, attack: 0.001 });
+    v.play("arc", 60, { gain: 0.28 });
+  },
+  cured: (v) => { v.noise({ f: 2400, f2: 6000, dur: 0.18, gain: 0.08, attack: 0.02 }); v.run("harp", [G5, D6], 0.06, { gain: 0.14 }); v.play("bell", A6, { at: 0.12, gain: 0.07 }); },
+  nothing: (v) => v.run("piano", [D5, A4], 0.1, { gain: 0.045, soft: 1800 }),
 };
 
 /** Jingles that ring on for longer than an ordinary sound (their node stays connected until done). */
@@ -371,20 +420,19 @@ export function sfx(name: SfxName, opts: SfxOpts = {}) {
   const out = m.ctx.createGain();
   out.gain.value = Math.min(1.6, Math.max(0.2, opts.k ?? 1)) ** (name === "hit" || name === "slash" || name === "slam" ? 0 : 0.5);
   out.connect(m.sfx);
-  let room: AudioNode[] = [];
+  const nodes: AudioNode[] = [out];
   // A big hit rings in the arena.
   const wet = ROOM[name] ?? (name === "hit" || name === "slash" ? [0, 0, 0, 0.3, 0.5][opts.tier ?? 0] : 0);
   if (wet) {
-    const echo = m.ctx.createConvolver(), g = m.ctx.createGain();
-    echo.buffer = roomBuffer(m.ctx);
+    const g = m.ctx.createGain();
     g.gain.value = wet;
-    out.connect(echo).connect(g).connect(m.sfx);
-    room = [echo, g];
+    out.connect(g).connect(roomOf(m));
+    nodes.push(g);
   }
   const pitch = WOBBLE.has(name) ? 1 + (Math.random() - 0.5) * 0.06 : 1;
   try { RECIPES[name](new Voice(m, t, out, pitch), opts); } catch { /* an odd browser lacking a node type: no sound */ }
   // The per-play node goes once its longest voice is surely over.
-  setTimeout(() => [out, ...room].forEach((n) => n.disconnect()), (t - m.ctx.currentTime + (LONG.has(name) ? 4.5 : 3)) * 1000);
+  setTimeout(() => nodes.forEach((n) => n.disconnect()), (t - m.ctx.currentTime + (LONG.has(name) ? 4.5 : 3)) * 1000);
 }
 
 /**
