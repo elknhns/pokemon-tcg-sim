@@ -11,7 +11,8 @@ import { useEffect, useState, useSyncExternalStore, useTransition, ViewTransitio
 import { savedName, saveName } from "@/client/net/room-client";
 import { AccountButton } from "@/client/ui/AccountButton";
 import { SoundButton } from "@/client/audio/SoundSettings";
-import { HoppingBall, PokeBall } from "@/client/ui/Loading";
+import { HoppingBall } from "@/client/ui/Loading";
+import { MegaMark } from "@/client/ui/MegaMark";
 import { InstallButton } from "@/client/ui/InstallButton";
 import { PageFade } from "@/client/ui/PageFade";
 import { CoinFace } from "@/client/ui/lobby/CoinFace";
@@ -26,7 +27,7 @@ export default function Home() {
     <PageFade><main className="relative w-full flex-1 overflow-x-clip bg-[#0B1020] text-[#EEF1F8]">
       <div className="mx-auto flex max-w-[1240px] flex-col gap-8 px-5 pt-4 pb-10 md:gap-12 md:px-10 md:pt-6 md:pb-14">
         <header className="flex items-center gap-2.5">
-          <ViewTransition name="brand-ball" share="brand-ball" enter="none" exit="none" default="none"><div><PokeBall /></div></ViewTransition>
+          <ViewTransition name="brand-ball" share="brand-ball" enter="none" exit="none" default="none"><div><MegaMark size={34} /></div></ViewTransition>
           <span className="font-[family-name:var(--font-dmg)] text-lg font-bold tracking-[.04em] md:text-xl">MEGA ARENA</span>
           <span className="ml-auto flex items-center gap-2"><SoundButton className="size-9 rounded-full bg-[#151B2E] ring-1 ring-[#2A3350] hover:ring-[#F5C443]/60" /><AccountButton /></span>
         </header>
@@ -35,7 +36,7 @@ export default function Home() {
         <div className="flex flex-wrap items-center justify-center gap-8 md:gap-12">
           <section className="flex min-w-0 flex-[999_1_520px] flex-col items-center gap-5 text-center md:gap-7 min-[1040px]:items-start min-[1040px]:text-left">
             <Fan />
-            <div className="flex max-w-[600px] flex-col gap-2 md:gap-2.5">
+            <div className="relative flex max-w-[600px] flex-col gap-2 md:gap-2.5">
               <h1 className="m-0 font-[family-name:var(--font-dmg)] text-[28px] leading-[1.12] font-bold md:text-5xl md:leading-[1.08]">Deck Taktik Evolusi Mega</h1>
               <p className="m-0 text-sm leading-normal text-[#A7B0C6] md:text-[17px] md:leading-[1.55]">
                 Empat deck resmi siap main. Buat room, bagikan kodenya, dan bertanding langsung dari browser — di HP maupun laptop.
@@ -96,6 +97,10 @@ function Fan() {
   return (
     <div className="relative aspect-[100/58] w-full max-w-[620px]">
       {!ready && <div className="absolute inset-0 flex items-center justify-center" style={{ animation: "appear .2s .25s both" }}><HoppingBall size={56} /></div>}
+      {/* The arena's storm (Arena.tsx), in the four decks' colours. */}
+      <div aria-hidden className="pointer-events-none absolute top-1/2 left-1/2 aspect-square w-[92%] -translate-1/2 opacity-60">
+        <div className="arena-storm size-full" style={{ background: `conic-gradient(${[...DECK_IDS, DECK_IDS[0]].map((id) => DECK_META[id].color).join(", ")})` }} />
+      </div>
       {/* A glow in each deck's colour behind its card. */}
       {DECK_IDS.map((id, i) => (
         <div key={id} aria-hidden className="absolute top-[18%] size-[34%] rounded-full opacity-40 blur-3xl"
@@ -154,11 +159,11 @@ function RoomForm() {
         <input className={`${field} h-12 px-3.5 text-base font-medium`} value={name} maxLength={20} onChange={(e) => setName(e.target.value)} placeholder="Pemain" />
       </label>
       <button type="button" disabled={opening} onClick={() => go(fresh)}
-        className="h-[52px] rounded-[14px] bg-[#F5C443] text-base font-bold text-[#1A1404] transition-colors hover:bg-[#FFD86E] active:scale-[.99]">
+        className="h-[52px] rounded-[14px] btn-gold text-base font-bold">
         {opening ? "Membuka…" : "Buat room baru"}
       </button>
       <button type="button" disabled={opening} onClick={() => open("/cari")}
-        className="-mt-1.5 h-[52px] rounded-[14px] text-base font-bold text-[#F5C443] shadow-[inset_0_0_0_1.5px_#F5C443] transition-colors hover:bg-[#F5C443]/10 active:scale-[.99]">
+        className="-mt-1.5 h-[52px] rounded-[14px] text-base font-bold btn-line">
         Cari lawan otomatis
       </button>
       <InstallButton />
@@ -170,12 +175,12 @@ function RoomForm() {
         <input id="kode" className={`${field} h-[52px] min-w-0 flex-1 text-center font-[family-name:var(--font-dmg)] text-lg font-bold tracking-[.3em] uppercase`}
           value={cleanCode} onChange={(e) => setCode(e.target.value)} placeholder="KODE ROOM" autoCapitalize="characters" autoComplete="off" />
         <button disabled={cleanCode.length !== 6 || opening}
-          className="h-[52px] w-[104px] rounded-[14px] text-[15px] font-bold text-[#F5C443] shadow-[inset_0_0_0_1.5px_#F5C443] transition-opacity disabled:opacity-40">
+          className="h-[52px] w-[104px] rounded-[14px] text-[15px] font-bold btn-line disabled:opacity-40">
           Gabung
         </button>
       </form>
-      <Link href="/latihan" className="flex h-[46px] items-center justify-center gap-2 rounded-[14px] bg-[#1B2440] text-[15px] font-bold text-[#EEF1F8] hover:bg-[#232E50]">Lawan komputer</Link>
-      <Link href="/belajar" className="flex h-[46px] items-center justify-center rounded-[14px] text-[15px] font-bold text-[#EEF1F8] shadow-[inset_0_0_0_1.5px_#2A3350] hover:shadow-[inset_0_0_0_1.5px_#F5C443]">Baru main? Belajar dulu</Link>
+      <Link href="/latihan" className="flex h-[46px] items-center justify-center gap-2 rounded-[14px] btn-line text-[15px] font-bold">Lawan komputer</Link>
+      <Link href="/belajar" className="flex h-[46px] items-center justify-center rounded-[14px] text-[15px] font-bold btn-line">Baru main? Belajar dulu</Link>
       <Link href="/deck" className="text-center text-sm font-semibold text-[#A7B0C6] hover:text-[#F5C443]">Buat deck sendiri dari 1.900+ kartu →</Link>
       <Link href="/riwayat" className="-mt-2 text-center text-sm font-semibold text-[#A7B0C6] hover:text-[#F5C443]">Riwayat dan replay →</Link>
       <Link href="/statistik" className="-mt-2 text-center text-sm font-semibold text-[#A7B0C6] hover:text-[#F5C443]">Statistik deck →</Link>

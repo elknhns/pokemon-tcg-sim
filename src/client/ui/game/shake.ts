@@ -2,12 +2,13 @@
  * Screen shake: the whole board jolts for a moment (a card slammed down, an attack's hit,
  * an evolution). Imperative, like the card flights: no re-render, and safe to call from anywhere.
  */
-export type ShakePower = "soft" | "medium" | "hard";
+export type ShakePower = "soft" | "medium" | "hard" | "massive";
 
 const FRAMES: Record<ShakePower, { px: number; ms: number }> = {
   soft: { px: 4, ms: 260 },
   medium: { px: 7, ms: 340 },
   hard: { px: 11, ms: 460 },
+  massive: { px: 19, ms: 720 },
 };
 
 /**

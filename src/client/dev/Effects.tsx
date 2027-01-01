@@ -21,12 +21,12 @@ registerCards(cards.filter((c) => !c.builtin).map((c) => c.data));
 registerArt(Object.fromEntries(cards.flatMap((c) => (c.art && !c.builtin ? [[c.data.key, c.art]] : []))));
 const MEGAS = cards.map((c) => c.data).filter((c): c is PokemonData => c.category === "Pokemon" && !!c.mega).sort((a, b) => a.nameId.localeCompare(b.nameId));
 const TYPES = Object.keys(TYPE_ID) as EnergyType[];
-const DAMAGE = [0, 30, 120, 250];
+const DAMAGE = [0, 30, 90, 170, 280];
 const FPS = [8, 12, 15, 60];
 
 export function Effects() {
   const [mega, setMega] = useState("mega-gardevoir-ex");
-  const [damage, setDamage] = useState(120);
+  const [damage, setDamage] = useState(90);
   const [fps, setFps] = useState(FIRE_FPS);
   const [hit, setHit] = useState<AttackBatch | null>(null);
   const [call, setCall] = useState<CallBatch | null>(null);
@@ -41,7 +41,7 @@ export function Effects() {
   // The attacker is a Mega of that type.
   const attack = (type: EnergyType) => {
     setMega(MEGAS.find((c) => c.types[0] === type)!.key);
-    setHit({ at: ++n.current, from: "a", type, targets: ["b"], blocked: damage ? [] : ["b"], delay: 0, counters: [], amount: damage, weak: false });
+    setHit({ at: ++n.current, from: "a", type, targets: ["b"], blocked: damage ? [] : ["b"], delay: 0, counters: [], took: { b: damage }, amount: damage, weak: false });
   };
   const pulse = (key: string, size: "small" | "big") => {
     const r = document.querySelector('[data-mon="a"]')!.getBoundingClientRect();

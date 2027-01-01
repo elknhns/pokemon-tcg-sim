@@ -177,7 +177,7 @@ function Editor({ p, id, back }: { p: Pack; id: string; back: string }) {
 
       {/* Phones: the deck lives in a sheet behind a bar at the bottom. */}
       <button type="button" onClick={() => setSheet(true)}
-        className="fixed inset-x-4 bottom-4 z-10 flex h-12 items-center justify-between rounded-xl bg-[#F5C443] px-4 font-bold text-[#1A1404] shadow-[0_8px_24px_rgba(0,0,0,.5)] md:hidden">
+        className="fixed inset-x-4 bottom-4 z-10 flex h-12 items-center justify-between rounded-xl btn-gold px-4 font-bold shadow-[0_8px_24px_rgba(0,0,0,.5)] md:hidden">
         <span>Lihat deck</span><span>{total}/{DECK_SIZE}</span>
       </button>
       {sheet && <Dialog title="Isi deck" close={() => setSheet(false)}>{panel}</Dialog>}

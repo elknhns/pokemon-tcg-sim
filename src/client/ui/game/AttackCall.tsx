@@ -1,7 +1,7 @@
 "use client";
 /**
  * An attack is called before it plays: the attacking Pokémon's card lifts off its spot, turning over
- * once (front, back, front), to the centre of the board with the attack's name under it, then slams back down (the board shakes),
+ * once (front, back, front), to the centre of the board with the attack's name on a band over its foot, then slams back down (the board shakes),
  * and only then do its coin flips, its hit (AttackFx) and its Knock Outs play.
  */
 import { motion, useReducedMotion } from "motion/react";
@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from "react";
 import type { LogEntry } from "@/client/net/room-client";
 import type { PlayerId } from "@/engine";
 import { idName } from "../card-text";
+import { MegaCall } from "../MegaText";
 import { boardWidth } from "./board-area";
 import { CardFace } from "./CardFace";
 import { hold, release, SPIN_EASE } from "./flights";
@@ -92,12 +93,11 @@ export function AttackCall({ b, mine, who, onEnd }: { b: CallBatch; mine: boolea
   const marks = [0, LIFT, HOLD, WIND, SLAM, SQUASH, REBOUND].reduce<number[]>((acc, d) => [...acc, (acc.at(-1) ?? 0) + d], []).slice(1);
   const times = [0, ...marks.map((ms) => ms / CALL_MS), 1];
   const LAND = marks[3];
-  const caption = `${mine ? "Kamu" : who} menyerang dengan`;
   if (!geo) return null;
   const { slot } = geo;
 
   return (
-    <div aria-live="polite" className="pointer-events-none fixed inset-0 z-[58]">
+    <div aria-live="polite" className="pointer-events-none fixed inset-0 z-[58] overflow-hidden">
       <motion.div className="absolute inset-0 bg-black" initial={{ opacity: 0 }}
         animate={{ opacity: [0, 0.5, 0.5, 0.5, 0, 0, 0, 0] }} transition={{ duration: total, times }} />
       {slot && b.key && (() => {
@@ -133,16 +133,13 @@ export function AttackCall({ b, mine, who, onEnd }: { b: CallBatch; mine: boolea
         );
       })()}
       <Lander at={total} onLand={onEnd} />
-      {/* The attack's name, under the card while it's up. */}
-      <motion.div className="left-board absolute flex -translate-x-1/2 flex-col items-center gap-1 text-center"
-        style={{ top: `calc(50% + ${(W * CARD_H) / 2 - 36 + 14}px)` }}
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: [0, 1, 1, 0, 0, 0, 0, 0], y: [10, 0, 0, -4, -4, -4, -4, -4] }}
+      {/* The attack's name on its band, over the foot of the card while it's up. */}
+      <motion.div className="left-board absolute -translate-x-1/2"
+        style={{ top: `calc(50% + ${(W * CARD_H) / 2 - 36 - 30}px)` }}
+        initial={{ opacity: 0, scaleX: 0.3 }}
+        animate={{ opacity: [0, 1, 1, 0, 0, 0, 0, 0], scaleX: [0.3, 1, 1, 1, 1, 1, 1, 1] }}
         transition={{ duration: total, times }}>
-        <span className="text-xs font-semibold text-slate-200 drop-shadow">{caption}</span>
-        <span className="rounded-full bg-[#F5C443] px-5 py-1.5 font-[family-name:var(--font-dmg)] text-xl font-bold whitespace-nowrap text-[#1A1404] shadow-[0_6px_20px_rgba(0,0,0,.6)]">
-          {idName(b.name)}
-        </span>
+        <MegaCall text={idName(b.name)} tab={`${mine ? "Kamu" : who} menyerang dengan`} kind="attack" mine={mine} />
       </motion.div>
     </div>
   );

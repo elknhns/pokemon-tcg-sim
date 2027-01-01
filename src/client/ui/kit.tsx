@@ -13,8 +13,8 @@ import { Tooltip } from "@base-ui/react/tooltip";
 import { useEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
 
 export const chip = (on: boolean) => `h-9 shrink-0 rounded-full px-3.5 text-[13px] font-semibold transition-colors ${on ? "bg-[#F5C443] text-[#1A1404]" : "bg-[#151B2E] text-[#A7B0C6] shadow-[0_0_0_1px_#2A3350] hover:text-[#EEF1F8]"}`;
-export const BTN = "flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#151B2E] px-4 text-sm font-semibold text-[#EEF1F8] shadow-[0_0_0_1px_#2A3350] hover:shadow-[0_0_0_1px_#4A5577] disabled:opacity-40";
-export const BTN_MAIN = "flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#F5C443] px-4 text-sm font-bold text-[#1A1404] hover:bg-[#FFD86E] disabled:bg-[#1B2440] disabled:text-[#7E88A3]";
+export const BTN = "flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl btn-line px-4 text-sm font-semibold disabled:opacity-40";
+export const BTN_MAIN = "flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl btn-gold px-4 text-sm font-bold";
 const BTN_DANGER = "flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#DC2626] px-4 text-sm font-bold text-white hover:bg-[#EF4444] disabled:opacity-50";
 export const FIELD = "h-11 min-w-0 rounded-xl bg-[#0F1526] px-3.5 text-[#EEF1F8] shadow-[0_0_0_1px_#2A3350] outline-none placeholder:text-[#7E88A3] focus:shadow-[0_0_0_2px_#F5C443]";
 
@@ -22,7 +22,7 @@ export const FIELD = "h-11 min-w-0 rounded-xl bg-[#0F1526] px-3.5 text-[#EEF1F8]
 const SHADE = "fixed inset-0 z-[90] bg-black/60 transition-opacity duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none supports-[-webkit-touch-callout:none]:absolute";
 const POPUP = "origin-(--transform-origin) rounded-xl bg-[#1B2440] p-1 text-[#EEF1F8] shadow-[0_0_0_1px_#2A3350,0_12px_30px_rgba(0,0,0,.6)] outline-none transition-[scale,opacity] duration-120 ease-out data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 motion-reduce:transition-none";
 const ITEM = "flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-3 text-sm font-semibold outline-none select-none data-disabled:cursor-default data-disabled:opacity-40 data-highlighted:bg-white/8";
-const PANEL = "bg-[#151B2E] text-[#EEF1F8] shadow-[0_0_0_1px_#2A3350,0_24px_60px_rgba(0,0,0,.6)] outline-none transition-[translate,scale,opacity] duration-200 ease-out motion-reduce:transition-none";
+const PANEL = "panel text-[#EEF1F8] outline-none transition-[translate,scale,opacity] duration-200 ease-out motion-reduce:transition-none";
 
 /** Shown while its owner renders it: a sheet from the bottom on phones, in the middle elsewhere. Escape or a tap outside closes it. */
 export function Dialog({ title, close, children, size = "md" }: { title: string; close: () => void; children: ReactNode; size?: "sm" | "md" | "lg" }) {

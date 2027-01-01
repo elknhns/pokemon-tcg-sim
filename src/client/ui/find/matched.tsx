@@ -24,7 +24,7 @@ export function FindAnother({ className = "", after = 0 }: { className?: string;
     return () => clearTimeout(t);
   }, [after]);
   return shown && (
-    <Link href="/cari" replace className={`flex h-12 w-full items-center justify-center rounded-[14px] border-[1.5px] border-[#F5C443] text-[15px] font-bold text-[#F5C443] active:scale-[.99] ${className}`}>
+    <Link href="/cari" replace className={`flex h-12 w-full items-center justify-center rounded-2xl btn-line text-[15px] font-bold ${className}`}>
       Cari lawan lain
     </Link>
   );

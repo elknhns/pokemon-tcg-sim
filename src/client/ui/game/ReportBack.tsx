@@ -16,7 +16,7 @@ export function ReportBack({ snap }: { snap: RoomSnapshot }) {
     const id = shownBack(s?.back, p === snap.seat, hide, reported);
     return p !== snap.seat && isUploadedBack(id) ? [{ id, name: s?.name || `Pemain ${p + 1}` }] : [];
   });
-  return <ReportPictures pictures={pictures} className="h-10 shrink-0 rounded-xl border border-[#2A3350] text-[13px] font-semibold text-slate-400" />;
+  return <ReportPictures pictures={pictures} className="h-10 shrink-0 rounded-xl btn-line text-[13px] font-semibold" />;
 }
 
 /** The button (while there's a picture to report) and its dialog. */

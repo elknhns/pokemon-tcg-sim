@@ -64,7 +64,7 @@ export function NumberWheel({ min, max, initial, unit, step = 1, onPick }: {
         </div>
       </div>
       <button type="button" onClick={() => onPick(value)}
-        className="h-12 w-full rounded-2xl bg-[#F5C443] text-base font-bold text-slate-950">
+        className="h-12 w-full rounded-2xl btn-gold text-base font-bold">
         OK
       </button>
     </div>

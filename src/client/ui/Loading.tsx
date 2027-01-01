@@ -1,24 +1,15 @@
 /**
- * The loading screen, the same everywhere: a Poké Ball that hops and rocks. No progress bar, since
+ * The loading screen, the same everywhere: our mark (a Poké Ball) that hops and rocks. No progress bar, since
  * nothing here has a length to show (a connection, a few images). From the home page the header's
  * ball glides into its place (the shared "brand-ball" view transition).
  */
 import { ViewTransition, type ReactNode } from "react";
-
-export function PokeBall({ size = 30 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 28 28" aria-hidden>
-      <circle cx="14" cy="14" r="12" fill="#0B1020" stroke="#F5C443" strokeWidth="2.5" />
-      <path d="M2 14h24" stroke="#F5C443" strokeWidth="2.5" />
-      <circle cx="14" cy="14" r="4" fill="#0B1020" stroke="#F5C443" strokeWidth="2.5" />
-    </svg>
-  );
-}
+import { MegaMark } from "./MegaMark";
 
 /** The ball alone, hopping (`size` px). */
 export const HoppingBall = ({ size = 64 }: { size?: number }) => (
   <span className="flex flex-col items-center" aria-hidden>
-    <span className="ball-hop block"><PokeBall size={size} /></span>
+    <span className="ball-hop block"><MegaMark size={size} /></span>
     <span className="ball-shadow mt-2 block h-1.5 rounded-full bg-black/60 blur-[2px]" style={{ width: size * 0.6 }} />
   </span>
 );

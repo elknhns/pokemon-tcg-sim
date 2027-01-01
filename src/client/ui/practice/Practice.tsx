@@ -100,7 +100,7 @@ function Setup({ start, trial }: { start: (g: Game) => void; trial: Trial | null
       {unfinished && (
         <section className="flex items-center gap-3 rounded-2xl bg-[#151B2E] p-4 shadow-[0_0_0_1px_#F5C443]">
           <p className="flex-1 text-sm"><b className="block text-[15px]">Pertandingan belum selesai</b><span className="text-[#A7B0C6]">Giliran {unfinished.game!.turn}</span></p>
-          <button type="button" onClick={() => start({ deck: "random", level: savedLevel(), resume: unfinished })} className="h-11 rounded-xl bg-[#F5C443] px-4 font-bold text-[#1A1404]">Lanjutkan</button>
+          <button type="button" onClick={() => start({ deck: "random", level: savedLevel(), resume: unfinished })} className="h-11 rounded-xl btn-gold px-4 font-bold">Lanjutkan</button>
         </section>
       )}
       <div className="flex flex-col gap-2">
@@ -132,7 +132,7 @@ function Setup({ start, trial }: { start: (g: Game) => void; trial: Trial | null
         </Fragment>))}
       </div>
       <button type="button" onClick={() => start({ deck: chosen?.deck ?? "random", level, resume: null })}
-        className="sticky bottom-4 h-[52px] shrink-0 rounded-[14px] bg-[#F5C443] text-base font-bold text-[#1A1404] shadow-[0_8px_24px_#0B1020]">{trial ? "Mulai" : "Lanjut pilih deckmu"}</button>
+        className="sticky bottom-4 h-[52px] shrink-0 rounded-[14px] btn-gold text-base font-bold shadow-[0_8px_24px_#0B1020]">{trial ? "Mulai" : "Lanjut pilih deckmu"}</button>
     </Shell>
   );
 }

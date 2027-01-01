@@ -34,10 +34,10 @@ export function Clock({ clock, at, player, className = "" }: { clock: RoomView["
   const low = ms < LOW_MS;
   return (
     <span role="timer" aria-label={`Sisa waktu ${formatClock(ms)}`}
-      className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 font-mono text-[12px] font-bold tabular-nums ring-1 ${
+      className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[12px] font-bold tabular-nums ring-1 ${
         running ? (low ? "bg-red-600/90 text-white ring-red-300 animate-pulse" : "bg-[#F5C443] text-slate-950 ring-[#F5C443]")
           : low ? "text-red-300 ring-red-400/40" : "text-slate-300 ring-white/15"} ${className}`}>
-      <span aria-hidden>⏱</span>{formatClock(ms)}
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden><circle cx="12" cy="13.5" r="8" /><path d="M12 9.5v4l2.5 2M9.5 2.5h5" /></svg>{formatClock(ms)}
     </span>
   );
 }

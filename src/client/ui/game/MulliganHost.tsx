@@ -214,7 +214,7 @@ function Order({ first, chose }: { first: boolean; chose: string | null }) {
 function Review({ hands, name, bonus, onOk }: { hands: string[][]; name: string; bonus: number; onOk: () => void }) {
   return (
     <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
-      className="m-auto flex max-h-full w-full max-w-3xl flex-col gap-4 overflow-y-auto rounded-3xl bg-[#151B2E] p-5 text-[#EEF1F8] shadow-2xl"
+      className="m-auto flex max-h-full w-full max-w-3xl flex-col gap-4 overflow-y-auto rounded-3xl panel p-5 text-[#EEF1F8]"
       role="dialog" aria-modal="true" aria-label={`${name} mulligan`}>
       <div className="flex flex-col gap-1">
         <h2 className="m-0 text-lg font-bold">{name} mulligan{hands.length > 1 ? ` ${hands.length}×` : ""}</h2>
@@ -234,7 +234,7 @@ function Review({ hands, name, bonus, onOk }: { hands: string[][]; name: string;
           </div>
         </div>
       ))}
-      <button type="button" autoFocus onClick={onOk} className="h-12 shrink-0 rounded-2xl bg-[#F5C443] font-bold text-slate-950">OK</button>
+      <button type="button" autoFocus onClick={onOk} className="h-12 shrink-0 rounded-2xl btn-gold font-bold">OK</button>
     </motion.div>
   );
 }

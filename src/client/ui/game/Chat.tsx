@@ -177,7 +177,7 @@ function Panel({ chat, names, say }: { chat: ChatState; names: [string, string];
         <form onSubmit={submit} className="flex gap-2 border-t border-[#2A3350] p-2">
           <input ref={input} value={text} onChange={(e) => setText(e.target.value)} maxLength={CHAT_MAX} placeholder="Tulis pesan…" aria-label="Pesan"
             enterKeyHint="send" className="h-9 min-w-0 flex-1 rounded-xl bg-[#0B1020] px-3 text-sm outline-none placeholder:text-slate-500 focus:ring-1 focus:ring-[#F5C443]" />
-          <button type="submit" disabled={!text.trim()} className="h-9 rounded-xl bg-[#F5C443] px-3 text-sm font-bold text-slate-950 disabled:opacity-40">Kirim</button>
+          <button type="submit" disabled={!text.trim()} className="h-9 rounded-xl btn-gold px-3 text-sm font-bold">Kirim</button>
         </form>
         </>}
       </motion.div>

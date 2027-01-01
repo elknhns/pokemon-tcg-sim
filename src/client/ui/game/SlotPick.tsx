@@ -89,7 +89,7 @@ export function SlotPick({ v, pr, resolve }: { v: PlayerView; pr: Extract<Prompt
       </div>
       {!(one && exact) && (
         <button type="button" disabled={!ok}
-          className={`h-12 shrink-0 rounded-2xl text-sm font-bold disabled:opacity-40 ${full || none || exact ? "bg-[#F5C443] text-slate-950" : "border border-[#F5C443]/60 text-[#F5C443]"}`}
+          className={`h-12 shrink-0 rounded-2xl text-sm font-bold ${full || none || exact ? "btn-gold" : "btn-line disabled:opacity-40"}`}
           onClick={() => resolve({ kind: "effectChoose", picks })}>
           {none ? "Lewati" : pr.ordered ? "Selesai" : `${verb} ${picks.length} kartu${full || exact ? "" : " saja"}`}
         </button>

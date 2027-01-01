@@ -75,7 +75,7 @@ function Connecting({ code }: { code: string }) {
   if (!slow) return <RoomLoading code={code} text="Menghubungkan ke room…" />;
   return (
     <RoomLoading code={code} text="Belum tersambung ke server room. Cek internetmu, atau coba jaringan lain." action={
-      <button type="button" onClick={() => location.reload()} className="h-11 rounded-xl bg-[#F5C443] px-6 text-sm font-bold text-[#1A1404] active:scale-[.98]">Coba lagi</button>
+      <button type="button" onClick={() => location.reload()} className="h-11 rounded-xl btn-gold px-6 text-sm font-bold">Coba lagi</button>
     } />
   );
 }

@@ -42,3 +42,10 @@ export function updateSfx(events: GameEvent[]): SfxName[] {
 
 /** A hit's strength from its damage: 10 is a tap, 120+ lands hard. */
 export const hitStrength = (amount: number) => Math.min(1.6, Math.max(0.55, 0.45 + amount / 110));
+
+export type HitTier = 0 | 1 | 2 | 3 | 4;
+/**
+ * How big a hit looks and sounds, in steps a player can tell apart: nothing, under 60, 60+, 130+, 220+.
+ * Of the attacks in the pool, by their printed damage, that's about 57%, 27%, 12% and 3%, so the biggest stays a rare sight.
+ */
+export const hitTier = (amount: number): HitTier => (amount <= 0 ? 0 : amount < 60 ? 1 : amount < 130 ? 2 : amount < 220 ? 3 : 4);

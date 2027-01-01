@@ -5,6 +5,9 @@
  */
 import sharp from "sharp";
 import { statSync } from "node:fs";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { MegaMark } from "../src/client/ui/MegaMark";
 
 const W = 1200, H = 630, OUT = "src/app/opengraph-image.jpg";
 /** Back to front: card, centre x/y, height, tilt. */
@@ -21,6 +24,7 @@ async function main() {
   const back = `<svg width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg">
     <defs><radialGradient id="g" cx="74%" cy="50%" r="60%"><stop offset="0" stop-color="#3B2F6B"/><stop offset=".5" stop-color="#1B2440"/><stop offset="1" stop-color="#0B1020"/></radialGradient></defs>
     <rect width="${W}" height="${H}" fill="url(#g)"/>
+    <g transform="translate(60 82)">${renderToStaticMarkup(createElement(MegaMark, { size: 104 }))}</g>
     ${text(262, 78, 800, "#F5C443", "Mega Arena")}
     ${text(326, 40, 600, "#EEF1F8", "Main TCG Pokémon")}
     ${text(376, 40, 600, "#EEF1F8", "langsung di browser")}

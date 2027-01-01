@@ -76,7 +76,7 @@ export function CoinFlip({ snap, client, code }: { snap: RoomSnapshot; client: R
 
       {landed && iWon && (
         <motion.div className="flex flex-col gap-2.5" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
-          <button type="button" onClick={() => choose(true)} className="flex h-16 flex-col items-center justify-center rounded-[14px] bg-[#F5C443] text-[#1A1404] active:scale-[.98]">
+          <button type="button" onClick={() => choose(true)} className="flex h-16 flex-col items-center justify-center rounded-[14px] btn-gold">
             <span className="text-base font-bold">Jalan duluan</span>
             <span className="text-xs">Tidak bisa menyerang &amp; main Supporter di giliran 1</span>
           </button>

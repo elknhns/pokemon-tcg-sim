@@ -27,6 +27,7 @@ import { Result, type Exit } from "./Result";
 import { CardFace } from "./CardFace";
 import { CardZoom, findMon, type ZoomPlay } from "./CardZoom";
 import { DetailPanel } from "./DetailPanel";
+import { AceBadge } from "./seat-deck";
 import { GameLog } from "./GameLog";
 import { Hand } from "./Hand";
 import { MonSlot } from "./MonSlot";
@@ -48,6 +49,7 @@ import { ConditionFx } from "./ConditionFx";
 import { beforeDraw, checkMarks, checkView, checkupBatch, heldCoin, HIT_SHOW, isToss, type CheckTime } from "./checkup";
 import { AUTO_MS } from "./FlickCoin";
 import { laterHeld, makeGate } from "./flick";
+import { ArenaCentre, ArenaFloor } from "./Arena";
 import { AttackCall, CALL_MS, callBatch } from "./AttackCall";
 import { LastPrize, lastPrizeBatch, lastPrizeMs } from "./LastPrize";
 import { TurnBanner, BANNER_DRAW_MS, BANNER_MS, TURN_READY_MS } from "./TurnBanner";
@@ -616,7 +618,7 @@ export function GameScreen({ snap, client, code, onSettled, ending, exit }: {
           <div className="flex items-center gap-2">
             <button type="button" aria-label="Kurangi 10" disabled={!tally(id)} onClick={() => unpick(id)} className="size-12 rounded-xl bg-white/10 text-xl font-bold disabled:opacity-40">−</button>
             <span aria-live="polite" className="flex-1 text-center text-sm font-bold">{tally(id) * 10} kerusakan di sini</span>
-            <button type="button" aria-label="Tambah 10" disabled={!canAdd(id)} onClick={() => pickMon(id)} className="size-12 rounded-xl bg-[#F5C443] text-xl font-bold text-[#1A1404] disabled:opacity-40">+</button>
+            <button type="button" aria-label="Tambah 10" disabled={!canAdd(id)} onClick={() => pickMon(id)} className="size-12 rounded-xl btn-gold text-xl font-bold">+</button>
           </div>
           {left > 1 && canAdd(id) && <button type="button" className={CHOICE} onClick={() => { closeZoom(); pickMon(id, left); }}>Taruh semua sisanya ({left * 10})</button>}
         </div>
@@ -713,7 +715,8 @@ export function GameScreen({ snap, client, code, onSettled, ending, exit }: {
           {/* @container: the wide layout (Prizes in a row, Deck/Trash side by side) follows the board's own width, not
               the screen's (from lg, once the board is 800 px wide). At 1024 px the side panel leaves the board 636 px: 180 px side columns squeezed the Bench into
               3 rows and pushed the hand off screen. */}
-          <div className="@container relative flex min-h-0 flex-1 flex-col overflow-clip bg-[#0D3B27] lg:rounded-[18px]">
+          <div className="@container relative flex min-h-0 flex-1 flex-col overflow-clip bg-[#0E4632] lg:rounded-[18px]">
+            <ArenaFloor />
             <ChatBubbles chat={chat} />
             <TurnGlow side={v.phase !== "playing" ? null : v.current === v.you ? "me" : "opp"} />
             <AnimatePresence>
@@ -729,7 +732,7 @@ export function GameScreen({ snap, client, code, onSettled, ending, exit }: {
               <span className="num-outline absolute top-0.5 left-1/2 -translate-x-1/2 text-lg font-medium"><HandCount p={opp} n={v.players[opp].handCount} /></span>
             </div>
 
-            <Mat>
+            <Mat v={v}>
               {/* Opponent */}
               <Prizes v={v} who={opp} onOpen={(uid, from) => ui.set({ zoom: { kind: "card", uid, from } })} />
               <BenchRow>
@@ -773,13 +776,13 @@ export function GameScreen({ snap, client, code, onSettled, ending, exit }: {
                 )}
                 {settingUp && (
                   <button type="button" disabled={!setup.active} onClick={() => setup.active && act({ type: "setup", active: setup.active, bench: setup.bench })}
-                    className="h-12 rounded-2xl bg-[#F5C443] px-6 text-base font-extrabold text-[#1A1404] shadow-[0_8px_20px_rgba(0,0,0,.4)] disabled:opacity-40">
+                    className="h-12 rounded-2xl btn-gold px-6 text-base font-extrabold">
                     Siap
                   </button>
                 )}
                 {endTurn && (
                   <button type="button" onClick={() => act(endTurn)}
-                    className="h-12 rounded-2xl bg-[#F5C443] px-6 text-base font-extrabold text-[#1A1404] shadow-[0_8px_20px_rgba(0,0,0,.4)] md:h-[52px] md:px-8">
+                    className="h-12 rounded-2xl btn-gold px-6 text-base font-extrabold md:h-[52px] md:px-8">
                     Selesai
                   </button>
                 )}
@@ -837,15 +840,15 @@ export function GameScreen({ snap, client, code, onSettled, ending, exit }: {
 
         {/* Desktop side panel: detail + log. */}
         <aside data-side-panel className="hidden w-[340px] shrink-0 flex-col gap-3 pb-3 lg:flex">
-          <div className="rounded-2xl bg-[#151B2E] p-4">
-            {panelMon ? <DetailPanel v={v} m={panelMon} legal={legal} act={act} />
+          <div className="panel rounded-2xl p-4">
+            {panelMon ? <DetailPanel art v={v} m={panelMon} legal={legal} act={act} />
               : <p className="text-sm text-slate-400">Ketuk Pokémon untuk melihat serangan dan kemampuannya.</p>}
           </div>
-          <div className="flex min-h-0 flex-1 flex-col gap-2 rounded-2xl bg-[#151B2E] p-4">
+          <div className="flex min-h-0 flex-1 flex-col gap-2 panel rounded-2xl p-4">
             <h3 className="text-sm font-bold">Log</h3>
             <GameLog log={shownLog} />
             {!client.solo && <ReportBack snap={snap} />}
-            {exit && <Link href={exit.href} className="flex h-10 shrink-0 items-center justify-center rounded-xl border border-[#2A3350] text-[13px] font-semibold text-slate-400">{exit.label}</Link>}
+            {exit && <Link href={exit.href} className="flex h-10 shrink-0 items-center justify-center rounded-xl btn-line text-[13px] font-semibold">{exit.label}</Link>}
             {!snap.spectator && !ending && <Concede act={act} />}
           </div>
         </aside>
@@ -855,7 +858,7 @@ export function GameScreen({ snap, client, code, onSettled, ending, exit }: {
       <AnimatePresence>
         {ui.logOpen && (
           <motion.div key="log" initial={{ x: "100%" }} animate={{ x: 0 }} exit={{ x: "100%" }}
-            className="fixed inset-y-0 right-0 z-[49] flex w-[85vw] max-w-sm flex-col gap-2 bg-[#151B2E] p-4 text-[#EEF1F8] shadow-2xl lg:hidden">
+            className="fixed inset-y-0 right-0 z-[49] flex w-[85vw] max-w-sm flex-col gap-2 panel p-4 text-[#EEF1F8] lg:hidden">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-bold">Log</h3>
               <span className="flex items-center gap-3">
@@ -865,7 +868,7 @@ export function GameScreen({ snap, client, code, onSettled, ending, exit }: {
             </div>
             <GameLog log={shownLog} />
             {!client.solo && <ReportBack snap={snap} />}
-            {exit && <Link href={exit.href} className="flex h-10 shrink-0 items-center justify-center rounded-xl border border-[#2A3350] text-[13px] font-semibold text-slate-400">{exit.label}</Link>}
+            {exit && <Link href={exit.href} className="flex h-10 shrink-0 items-center justify-center rounded-xl btn-line text-[13px] font-semibold">{exit.label}</Link>}
             {!snap.spectator && !ending && <Concede act={act} />}
           </motion.div>
         )}
@@ -891,7 +894,7 @@ export function GameScreen({ snap, client, code, onSettled, ending, exit }: {
         <AttackCall key={`call-${call.at}`} b={call} mine={call.player === v.you && !snap.spectator}
           who={snap.room?.seats[call.player]?.name || "Lawan"} onEnd={() => setCallDone(call.at)} />
       )}
-      {ab && ab.at !== callWait && <AttackFx key={`fx-${ab.at}`} b={ab} />}
+      {ab && ab.at !== callWait && <AttackFx key={`fx-${ab.at}`} b={ab} you={snap.spectator ? undefined : v.you} />}
       {ckGo && ckShow === ck.at && <ConditionFx key={`check-${ck.at}`} b={ck} coins={[seatCoin(snap.room?.seats[0]), seatCoin(snap.room?.seats[1])]} held={ckHeld} gate={ckGate} />}
       {lpShow && lp && <LastPrize key={`prize-${lp.at}`} b={lp} mine={lp.player === v.you} name={snap.room?.seats[lp.player]?.name || "Lawan"} />}
       {bannerOn && turnAt && <TurnBanner key={`turn-${turnAt.at}`} mine={turnAt.player === v.you && !snap.spectator} name={snap.room?.seats[turnAt.player]?.name || "Lawan"} turn={turnAt.turn} />}
@@ -901,8 +904,8 @@ export function GameScreen({ snap, client, code, onSettled, ending, exit }: {
       )}
       <AnimatePresence>
         {spotLive && spotNow && (
-          <AbilitySpot key={`spot-${spotNow.at}`} v={v} before={spotNow.before ?? undefined} pokemon={spotNow.pokemon} name={spotNow.name} tool={spotNow.tool} handKey={spotNow.handKey} owner={spotNow.player} mine={spotNow.player === v.you}
-            who={oppSeat?.name || "Lawan"} ms={spotFor} note={spotNote} onSkip={() => setSpotDone(spotNow.at)} onEnd={() => setSpotDone(spotNow.at)} />
+          <AbilitySpot key={`spot-${spotNow.at}`} v={v} before={spotNow.before ?? undefined} pokemon={spotNow.pokemon} name={spotNow.name} tool={spotNow.tool} handKey={spotNow.handKey} owner={spotNow.player} mine={spotNow.player === v.you && !snap.spectator}
+            who={snap.room?.seats[spotNow.player]?.name || "Lawan"} ms={spotFor} note={spotNote} onSkip={() => setSpotDone(spotNow.at)} onEnd={() => setSpotDone(spotNow.at)} />
         )}
       </AnimatePresence>
       {nothingLive && nothing && !spotLive && !evoLive && (
@@ -959,7 +962,7 @@ function PickBar({ label, count, min, max, onDone, counters, promote, onReset }:
       )}
       {!promote && (max > 1 || min === 0) && (
         <button type="button" disabled={!ok} onClick={onDone}
-          className="h-10 shrink-0 rounded-xl bg-[#F5C443] px-4 text-sm font-extrabold text-[#1A1404] disabled:opacity-40">
+          className="h-10 shrink-0 rounded-xl btn-gold px-4 text-sm font-extrabold">
           {count === 0 && min === 0 ? "Lewati" : "Selesai"}
         </button>
       )}
@@ -968,7 +971,7 @@ function PickBar({ label, count, min, max, onDone, counters, promote, onReset }:
 }
 
 /** The button in a Pokémon's detail that picks it. */
-const CHOICE = "min-h-12 rounded-xl bg-[#F5C443] px-3 text-sm font-bold text-[#1A1404]";
+const CHOICE = "min-h-12 rounded-xl btn-gold px-3 text-sm font-bold";
 
 /** What's dragged onto a Pokémon to choose it: a target, or damage counters. */
 function Token({ n, counters, held }: { n: number; counters: boolean; held?: boolean }) {
@@ -1031,19 +1034,13 @@ function PlacedBack({ p, i, width }: { p: PlayerId; i: number; width: string }) 
   );
 }
 
-/** The playmat grid with the Poké Ball outline behind it; your half is the "play" drop zone for Trainers. */
-function Mat({ children }: { children: ReactNode }) {
+/** The playmat grid with the arena's centre behind it; your half is the "play" drop zone for Trainers. */
+function Mat({ v, children }: { v: PlayerView; children: ReactNode }) {
   const lit = useUi((s) => !!s.dragging);
   const { setNodeRef, isOver } = useDroppable({ id: "play" });
   return (
     <div ref={setNodeRef} className={`relative isolate my-auto grid grid-cols-[52px_minmax(0,1fr)_52px] items-center gap-x-1.5 [--side:58px] md:[--side:78px] gap-y-1.5 px-2 pt-1 transition md:grid-cols-[72px_minmax(0,1fr)_72px] lg:@min-[800px]:grid-cols-[180px_minmax(0,1fr)_180px] lg:@min-[800px]:gap-x-3 lg:@min-[800px]:px-4 ${isOver && lit ? "bg-white/5" : ""}`}>
-      <svg viewBox="0 0 100 100" aria-hidden className="absolute top-1/2 left-1/2 -z-10 size-[370px] -translate-1/2 md:size-[520px] lg:size-[600px]">
-        <path d="M4 50 A46 46 0 0 1 96 50 Z" fill="rgba(226,59,59,.22)" />
-        <circle cx="50" cy="50" r="46" fill="none" stroke="rgba(190,235,208,.22)" strokeWidth="1.6" />
-        <path d="M4 50 H37 M63 50 H96" stroke="rgba(190,235,208,.22)" strokeWidth="1.6" />
-        <circle cx="50" cy="50" r="13" fill="#0D3B27" stroke="rgba(190,235,208,.22)" strokeWidth="1.6" />
-        <circle cx="50" cy="50" r="6.5" fill="none" stroke="rgba(190,235,208,.22)" strokeWidth="1.6" />
-      </svg>
+      <ArenaCentre v={v} />
       {children}
     </div>
   );
@@ -1179,7 +1176,7 @@ function StadiumCard({ uid, half, v, usable, onUse, onOpen }: { uid: string; /**
       </button>
       {usable && (
         <button type="button" onClick={onUse}
-          className="absolute -bottom-3 left-1/2 h-9 -translate-x-1/2 rounded-xl bg-[#F5C443] px-3 text-xs font-extrabold text-[#1A1404] shadow-lg">
+          className="absolute -bottom-3 left-1/2 h-9 -translate-x-1/2 rounded-xl btn-gold px-3 text-xs font-extrabold">
           Pakai
         </button>
       )}
@@ -1296,7 +1293,7 @@ function TopBar({ code, snap, v, opp, name, myTurn }: { code: string; snap: Room
   return (
     <div className="relative z-[48] flex h-9 shrink-0 items-center gap-2 bg-[#0B1020] px-2.5 sm:gap-2.5 lg:h-8 lg:px-0 lg:pb-1.5">
       {/* A phone's bar holds the name, both clocks and whose turn it is; the rest starts at `sm`. */}
-      <span className="hidden size-6 shrink-0 items-center justify-center rounded-full bg-[#4A3A7A] text-[11px] font-bold sm:flex lg:size-7">{name.slice(0, 1).toUpperCase()}</span>
+      <span className="hidden sm:block"><AceBadge seat={snap.room?.seats[opp]} ring={false} className="size-6" /></span>
       <span className="truncate text-[13px] font-semibold lg:text-sm">{name}{snap.room?.seats[opp]?.connected === false && <span className="ml-1 text-amber-400">(terputus)</span>}</span>
       <Clock clock={snap.room?.clock} at={snap.roomAt ?? 0} player={opp} />
       <span className="flex-1" />
@@ -1305,8 +1302,9 @@ function TopBar({ code, snap, v, opp, name, myTurn }: { code: string; snap: Room
       {/* Fades in only after 300 ms: on a normal link the answer beats it and nothing flashes. */}
       {snap.sending && <span className="animate-[appear_150ms_300ms_both] text-xs text-sky-300">Mengirim…</span>}
       {forfeit != null && <span className="text-xs text-amber-400">menang otomatis {fmt(Math.max(0, forfeit - now))}</span>}
-      <span className={`text-xs whitespace-nowrap ${myTurn ? "font-semibold text-[#F5C443]" : "text-slate-400"}`}>
-        {!snap.replay && <span className="hidden sm:inline">Room {code} · </span>}{v.phase === "playing" && <span className={snap.spectator ? "" : "hidden sm:inline"}>Giliran {v.turn} · </span>}{status}
+      <span className="flex items-center gap-2 text-xs whitespace-nowrap text-slate-400">
+        {!snap.replay && <span className="hidden sm:inline">Room {code}</span>}{v.phase === "playing" && <span className={snap.spectator ? "" : "hidden sm:inline"}>Giliran {v.turn}</span>}
+        <span className={`rounded-md px-2 py-0.5 font-bold ${myTurn ? "bg-[#F5C443] text-[#1A1404]" : "bg-white/8 text-[#C9D0E0]"}`}>{status}</span>
       </span>
       <span className="flex items-center gap-1 text-[11px] text-slate-400">{snap.spectator ? snap.room?.seats[v.you]?.name : <span className="sr-only sm:not-sr-only">Kamu</span>}<Clock clock={snap.room?.clock} at={snap.roomAt ?? 0} player={v.you} /></span>
       {/* Phones: in the log drawer instead (the bar has no room left there). */}
@@ -1324,10 +1322,10 @@ function TopBar({ code, snap, v, opp, name, myTurn }: { code: string; snap: Room
 function StaleBanner() {
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/70 p-4" role="alertdialog" aria-label="Versi baru tersedia">
-      <div className="flex w-full max-w-sm flex-col items-center gap-3 rounded-3xl bg-[#151B2E] p-6 text-center text-[#EEF1F8]">
+      <div className="flex w-full max-w-sm flex-col items-center gap-3 rounded-3xl panel p-6 text-center text-[#EEF1F8]">
         <p className="text-lg font-bold">Versi baru tersedia</p>
         <p className="text-sm text-slate-400">Game ini memakai versi terbaru. Muat ulang halaman untuk lanjut bermain; posisimu tetap tersimpan.</p>
-        <button type="button" onClick={() => location.reload()} className="h-12 w-full rounded-2xl bg-[#F5C443] font-bold text-slate-950">Muat ulang</button>
+        <button type="button" onClick={() => location.reload()} className="h-12 w-full rounded-2xl btn-gold font-bold">Muat ulang</button>
       </div>
     </div>
   );
@@ -1337,7 +1335,7 @@ function Concede({ act }: { act: (a: Action) => void }) {
   const [ask, setAsk] = useState(false);
   return (
     <>
-      <button type="button" className="h-10 shrink-0 rounded-xl border border-[#2A3350] text-[13px] font-semibold text-slate-400 hover:border-[#4A5577] hover:text-[#EEF1F8]" onClick={() => setAsk(true)}>Menyerah</button>
+      <button type="button" className="h-10 shrink-0 rounded-xl btn-line text-[13px] font-semibold" onClick={() => setAsk(true)}>Menyerah</button>
       {ask && <Confirm title="Yakin menyerah?" yes="Menyerah" no="Lanjut main" act={() => { setAsk(false); act({ type: "concede" }); }} close={() => setAsk(false)}>Game langsung berakhir dan lawanmu menang.</Confirm>}
     </>
   );
@@ -1347,9 +1345,9 @@ function PileViewer({ v, p, onClose, onOpen }: { v: PlayerView; p: PlayerId; onC
   const cards = [...v.players[p].discard].reverse();
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/55 pr-[var(--side)] md:items-center" onClick={onClose} role="dialog" aria-modal="true" aria-label="Isi Trash">
-      <div className="max-h-[80vh] w-full overflow-y-auto rounded-t-3xl bg-[#151B2E] p-5 md:max-w-2xl md:rounded-3xl" onClick={(e) => e.stopPropagation()}>
+      <div className="max-h-[80vh] w-full overflow-y-auto rounded-t-3xl panel p-5 md:max-w-2xl md:rounded-3xl" onClick={(e) => e.stopPropagation()}>
         <div className="mb-3 flex justify-between">
-          <h2 className="font-bold">Trash {p === v.you ? "kamu" : "lawan"} · {cards.length}</h2>
+          <h2 className="font-[family-name:var(--font-dmg)] text-lg font-bold">Trash {p === v.you ? "kamu" : "lawan"} · {cards.length}</h2>
           <button type="button" className="text-sm text-slate-400" onClick={onClose}>Tutup</button>
         </div>
         {cards.length === 0 ? <p className="text-sm text-slate-400">Kosong.</p> : (

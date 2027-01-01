@@ -73,7 +73,7 @@ export function Coach({ at, step, view, nudge, onRead }: { at: number; step: Tol
         <p className="m-0 text-[13px] leading-snug text-[#D5DBEA] md:text-sm">{step.text}</p>
         {nudge && <p role="alert" className="m-0 text-[13px] leading-snug font-semibold text-amber-300">{nudge}</p>}
         {step.kind === "read" && (
-          <button type="button" autoFocus onClick={onRead} className="mt-0.5 h-11 rounded-xl bg-[#F5C443] font-bold text-[#1A1404]">Lanjut</button>
+          <button type="button" autoFocus onClick={onRead} className="mt-0.5 h-11 rounded-xl btn-gold font-bold">Lanjut</button>
         )}
       </motion.section>
     </>

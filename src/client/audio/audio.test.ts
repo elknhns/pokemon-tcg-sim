@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { AUDIO_DEFAULTS, AUDIO_KEY, audioSettings, clampVolume, parseSettings, volumeGain } from "./settings";
-import { eventSfx, hitStrength, updateSfx } from "./events";
+import { eventSfx, hitStrength, hitTier, updateSfx } from "./events";
 
 describe("audio settings", () => {
   it("clamps volumes to whole numbers in 0–100", () => {
@@ -73,6 +73,10 @@ describe("event sounds", () => {
     expect(hitStrength(10)).toBe(0.55);
     expect(hitStrength(60)).toBeGreaterThan(hitStrength(30));
     expect(hitStrength(400)).toBe(1.6);
+  });
+
+  it("steps a hit up at 60, 130 and 220 damage", () => {
+    expect([0, 10, 50, 60, 120, 130, 210, 220, 350].map(hitTier)).toEqual([0, 1, 1, 2, 2, 3, 3, 4, 4]);
   });
 });
 
