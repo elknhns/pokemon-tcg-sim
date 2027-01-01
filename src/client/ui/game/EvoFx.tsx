@@ -15,12 +15,13 @@
  * ever painted. A tap skips it.
  */
 import { useReducedMotion } from "motion/react";
-import { useEffect, type CSSProperties } from "react";
+import { useEffect, type CSSProperties, useLayoutEffect, useRef } from "react";
 import { sfxLater } from "@/client/audio/sfx";
 import type { LogEntry } from "@/client/net/room-client";
 import type { PlayerId } from "@/engine";
 import { card, isPokemon } from "@/engine/catalog";
 import { auraOf } from "./mega-aura";
+import { cssTwos } from "./twos";
 
 export interface EvoBatch {
   at: number;
@@ -76,6 +77,9 @@ export function EvoFx({ b, mine, who, onSkip, onEnd }: { b: EvoBatch; mine: bool
     const s = [sfxLater("evoRise", EVO_ARRIVE - 480), sfxLater("exCharge", EVO_ARRIVE - 20), ...(reduce ? [sfxLater("exSlam", EVO_MS - 220)] : [])];
     return () => s.forEach((f) => f());
   }, [reduce]);
+  // The rays, rings and sparks on twos, like the fire the card throws up and the attacks.
+  const root = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => cssTwos(root.current), []);
   const c = card(b.key);
   const lights = evoLights(b);
   const t = (ms: number) => `${ms}ms`;
@@ -84,20 +88,20 @@ export function EvoFx({ b, mine, who, onSkip, onEnd }: { b: EvoBatch; mine: bool
   const anim = (name: string, dur: number, delay: number, extra = "both"): CSSProperties => ({ animation: `${name} ${t(dur)} ${t(delay)} ${extra}` });
   const label = b.kind === "evolve" ? `${mine ? "Pokémon-mu" : `Pokémon ${who}`} berevolusi menjadi ${c.nameId}` : `${mine ? "Kamu" : who} memainkan ${c.nameId}`;
   return (
-    <div role="status" aria-live="polite" aria-label={label} onClick={onSkip}
+    <div ref={root} role="status" aria-live="polite" aria-label={label} onClick={onSkip}
       onAnimationEnd={(e) => { if (e.target === e.currentTarget && e.animationName === "evo-shade") onEnd(); }}
-      className="fixed inset-0 z-[60] overflow-hidden" style={anim("evo-shade", EVO_MS, 0)}>
+      className="over-arena fixed inset-0 z-[60] overflow-hidden" style={anim("evo-shade", EVO_MS, 0)}>
       <div className="absolute inset-0 bg-[#04060e]/80" />
       {/* Light rays turning behind the card, from the burst until it leaves. */}
-      <div className="left-board absolute top-1/2 size-[150vmax] rounded-full opacity-0"
+      <div data-twos className="left-board absolute top-1/2 size-[150vmax] rounded-full opacity-0"
         style={{ background: `repeating-conic-gradient(from 0deg, ${lights[0]}55 0deg 6deg, transparent 6deg 18deg, ${lights[1]}55 18deg 24deg, transparent 24deg 36deg)`, maskImage: "radial-gradient(circle, black 0%, transparent 60%)", ...anim("evo-rays", EVO_LEAVE - boom + 200, boom) }} />
       {/* Shockwaves. */}
       {[0, 160, 320].map((d, k) => (
-        <div key={d} className="left-board absolute top-1/2 size-[30vmin] rounded-full border-[6px] opacity-0"
+        <div key={d} data-twos className="left-board absolute top-1/2 size-[30vmin] rounded-full border-[6px] opacity-0"
           style={{ borderColor: lights[k % 2], boxShadow: `0 0 30px 6px ${lights[k % 2]}, inset 0 0 30px 6px ${lights[k % 2]}`, ...anim("evo-ring", 900, boom + d, "forwards") }} />
       ))}
       {SPARKS.map((p, k) => (
-        <span key={k} className="left-board absolute top-1/2 rounded-full opacity-0"
+        <span key={k} data-twos className="left-board absolute top-1/2 rounded-full opacity-0"
           style={{ width: p.s, height: p.s, background: "#fff", boxShadow: `0 0 12px 4px ${lights[k % 2]}`, ["--dx" as string]: p.dx, ["--dy" as string]: p.dy, ...anim("evo-spark", 800, boom + (k % 3) * 40, "forwards") }} />
       ))}
       <div className="absolute inset-0 bg-white opacity-0" style={anim("evo-flash", 420, boom)} />

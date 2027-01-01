@@ -10,6 +10,7 @@ import { registerCards } from "@/engine/catalog";
 import { closeContext, openContext } from "@/client/report";
 import { LinkWatch } from "./link-watch";
 import { registerArt } from "@/client/ui/game/model";
+import { warmCards } from "@/client/ui/game/card-art";
 import { PROTOCOL, type ChatLine, type ClientMsg, type EmoteId, type RoomView, type ServerMsg } from "@/server/protocol";
 
 export const PARTY_HOST = process.env.NEXT_PUBLIC_PARTY_HOST ?? "localhost:8799";
@@ -225,6 +226,7 @@ export class RoomClient {
         // A custom deck's cards: the board looks them up by key like the built-in ones.
         registerCards(m.cards);
         registerArt(m.art);
+        warmCards(Object.keys(m.art));
         return;
       case "chat":
         return this.set({ chat: m.reset ? m.lines : [...this.snapshot.chat, ...m.lines].slice(-LOG_MAX) });

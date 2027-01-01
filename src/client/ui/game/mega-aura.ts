@@ -3,6 +3,7 @@
  * down (big as it comes into play, small each time it attacks). Imperative, like the card flights
  * and the shake: no re-render, and it keeps time with the slam it belongs to.
  */
+import { arenaRight } from "./board-area";
 import { card, isPokemon } from "@/engine/catalog";
 import { TYPE_COLOR } from "./model";
 
@@ -184,10 +185,14 @@ export function megaPulse(key: string | null, at: Spot, size: "small" | "big", d
   const big = size === "big", z = big ? 60 : 57, ms = big ? 1050 : 620;
   const cx = at.x + at.w / 2, cy = at.y + at.h / 2;
   const reach = big ? Math.max(at.w * 2.8, Math.min(Math.max(innerWidth, innerHeight) * 0.46, 560)) : at.w * 1.55;
+  const edge = arenaRight();
   const place = (el: HTMLElement, px: number) => {
     el.setAttribute("aria-hidden", "true");
     el.dataset.aura = "";
     el.style.cssText = `position:fixed;left:${cx - px / 2}px;top:${cy - px / 2}px;width:${px}px;height:${px}px;pointer-events:none;z-index:${z}`;
+    // Its light and fire end with the arena: the log beside it stays readable.
+    const over = cx + px / 2 - edge;
+    if (over > 0) el.style.clipPath = `inset(0 ${over}px 0 0)`;
     document.body.appendChild(el);
   };
   // The light it throws on the board. On <body>, by itself: a blend only reaches what's in the same stacking context.

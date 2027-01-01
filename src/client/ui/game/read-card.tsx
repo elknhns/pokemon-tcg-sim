@@ -19,6 +19,12 @@ export const dragRect = (e: DragEndEvent): Rect | undefined => {
   return r ? { x: r.left, y: r.top, w: r.width, h: r.height } : undefined;
 };
 
+/** Where the dragged card was let go. */
+export const dropRect = (e: DragEndEvent): Rect | undefined => {
+  const r = e.active.rect.current.translated;
+  return r ? { x: r.left, y: r.top, w: r.width, h: r.height } : undefined;
+};
+
 /** A face-up card to read. A face-down one is only drawn. */
 export function ReadCard({ cardKey, width = "100%", big, sizes, className = "", pick, children }: {
   cardKey: string | null | undefined; width?: number | string; big?: boolean; sizes?: string; className?: string; pick?: ZoomPick; children?: ReactNode;

@@ -52,7 +52,7 @@ function SpotCard({ cardKey, owner, mine, kind, tab, name, text }: { cardKey: st
   );
 }
 
-const SHADE = "fixed inset-0 z-[60] flex flex-col items-center justify-center gap-3 overflow-hidden bg-black/80 pl-4 pr-board";
+const SHADE = "over-arena fixed inset-0 z-[60] flex flex-col items-center justify-center gap-3 overflow-hidden bg-black/80 pl-4 pr-board";
 
 /**
  * Up for `ms`, on a CSS animation (`spot-life`) that ends it: it starts when it's first painted, so a page

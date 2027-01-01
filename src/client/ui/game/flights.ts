@@ -18,6 +18,7 @@ import type { GameEvent, PlayerId, PlayerView } from "@/engine";
 import { boardWidth } from "./board-area";
 import { cardArt } from "./model";
 import { awaitCard } from "./hand-count";
+import { flyingFace } from "./card-art";
 import { megaPulse } from "./mega-aura";
 import { shake } from "./shake";
 import { sfx, type SfxName } from "@/client/audio/sfx";
@@ -231,8 +232,7 @@ function spin(el: HTMLElement, f: Plan & { stage: NonNullable<Plan["stage"]> }, 
   const front = document.createElement("div");
   front.style.cssText = side;
   // The face moves off the clone itself, which doesn't turn.
-  front.style.background = el.style.background;
-  el.style.background = "none";
+  front.append(...el.childNodes);
   const back = document.createElement("div");
   back.className = `card-back back-p${f.stage.owner}`;
   back.style.cssText = `${side};transform:rotateY(180deg)`;
@@ -265,7 +265,7 @@ function fly(plans: Plan[]) {
     const into = f.stage ? layer("card-stage", 61) : layer("card-flights", 45);
     el.className = art ? "" : `card-back${f.whose === undefined ? "" : ` back-p${f.whose}`}`;
     el.style.cssText = `position:absolute;left:0;top:0;width:${w}px;height:${h}px;border-radius:6%;box-shadow:0 8px 18px rgba(0,0,0,.55);will-change:transform;opacity:0`;
-    if (art) el.style.background = `url("${art}") center / cover`;
+    if (art) el.appendChild(flyingFace(f.key!, !!f.stage));
     if (f.stage && art) spin(el, f as Plan & { stage: NonNullable<Plan["stage"]> }, w);
     into.appendChild(el);
     if (f.hide) hold(f.hide);
@@ -306,6 +306,19 @@ function fly(plans: Plan[]) {
   });
 }
 
+/** Where a centre-stage card stops: the middle of the board. */
+function centreBox(): Box {
+  const vw = boardWidth(), vh = window.innerHeight;
+  const w = Math.min(vw * 0.56, vh * 0.34, 260), h = w * CARD_H;
+  return { x: (vw - w) / 2, y: (vh - h) / 2, w, h };
+}
+
+/** A centre-stage entrance on its own, not out of an update (debut.ts): from `from` (its own place, if left out) onto `el`. */
+export function enterStage(el: HTMLElement | null, key: string, owner: PlayerId, stage: Stage, { from, faceDown = false }: { from?: Box; faceDown?: boolean } = {}) {
+  const to = box(el);
+  if (to) fly([{ from: from ?? to, to, key, hide: el, at: 0, stage: { ...stage, owner, faceDown, via: centreBox() } }]);
+}
+
 /**
  * Keeps a real card hidden while clones fly to it. A count in `data-flying`, with a CSS `!important` rule,
  * not an inline style: motion's layout projection rewrites inline `visibility` on `layoutId` cards (the hand),
@@ -329,8 +342,11 @@ export interface FlightOpts {
   played?: string | null;
   /** Everything in this update waits this long first (an Ability's spotlight plays before its cards move). */
   holdMs?: number;
-  /** A card that takes the centre-stage path (an ex coming into play); it doesn't wait for `holdMs`. */
-  stage?: Stage | null;
+  /**
+   * A card that takes the centre-stage path (an ex coming into play); it doesn't wait for `holdMs`. `waits`: what brought
+   * it is still being announced (Excited Dive): it sets off when that's cleared, however long that took.
+   */
+  stage?: (Stage & { waits?: boolean }) | null;
 }
 
 /**
@@ -340,6 +356,7 @@ export interface FlightOpts {
 export function useCardFlights(v: PlayerView, events: GameEvent[], skip: Set<string>, opts: FlightOpts = {}) {
   const prev = useRef<{ v: PlayerView; played: string | null; locs: Map<string, Loc>; boxes: Map<string, Box> } | null>(null);
   const { quiet = false, turnDrawAt = 0, played = null, holdMs = 0, stage = null } = opts;
+  const waiting = useRef<Plan | null>(null);
 
   useLayoutEffect(() => {
     const before = prev.current;
@@ -349,14 +366,29 @@ export function useCardFlights(v: PlayerView, events: GameEvent[], skip: Set<str
     // A new view, or the same one with the played Trainer leaving the field for the discard pile.
     if (before && (before.v !== v || before.played !== played) && before.v.you === v.you && !reduce && !quiet) {
       // Event-only flights (hidden cards) once per server update, not again for each Knock Out ghost step.
-      fly(plan(before, v, locs, before.v.version !== v.version ? events : [], skip, turnDrawAt, stage)
-        .map((f) => (holdMs && !f.stage ? { ...f, at: f.at + holdMs, wait: true } : f)));
+      const plans = plan(before, v, locs, before.v.version !== v.version ? events : [], skip, turnDrawAt, stage)
+        .map((f) => (holdMs && !f.stage ? { ...f, at: f.at + holdMs, wait: true } : f));
+      const late = stage?.waits ? plans.find((f) => f.stage) : undefined;
+      if (late) {
+        waiting.current = late;
+        if (late.hide) hold(late.hide);
+      }
+      fly(plans.filter((f) => f !== late));
     }
     prev.current = { v, played, locs, boxes: measure() };
     // Motion's own layout animations (hand fanning out, bench reordering) settle after this; measure again then.
     const t = setTimeout(() => prev.current && prev.current.v === v && (prev.current.boxes = measure()), 700);
     return () => clearTimeout(t);
   }, [v, events, skip, quiet, turnDrawAt, played, holdMs, stage]);
+
+  useLayoutEffect(() => {
+    const f = waiting.current;
+    if (!f || stage?.waits) return;
+    waiting.current = null;
+    // Unless the game has moved on meanwhile: then it's simply there.
+    if (stage && stage.uid === f.stage?.uid) fly([{ ...f, to: box(f.hide ?? null) ?? f.to }]);
+    if (f.hide) release(f.hide);
+  }, [stage, v]);
 
   useLayoutEffect(() => {
     const re = () => prev.current && (prev.current.boxes = measure());
@@ -399,6 +431,19 @@ export function timeline(events: GameEvent[], turnDrawAt = 0): { at: number[]; e
     return start;
   });
   return { at, end };
+}
+
+/**
+ * How long the decks shuffled in this update keep the board (ms): until each riffle is through and the cards dealt
+ * from that deck after it have landed. `riffleAt`: when each player's riffle starts (null: none).
+ */
+export function shuffleMs(events: GameEvent[], riffleAt: [number | null, number | null]): number {
+  return Math.max(0, ...riffleAt.map((at, p) => {
+    if (at === null) return 0;
+    const last = events.findLastIndex((e) => e.t === "shuffle" && e.player === p);
+    const dealt = events.slice(last + 1).reduce((n, e) => n + (e.t === "draw" && e.player === p ? e.cards.length : 0), 0);
+    return at + SHUFFLE_MS + legMs(dealt);
+  }));
 }
 
 function plan(
@@ -513,10 +558,8 @@ function plan(
       const from = a?.z === "hand" ? old.get(`card:${u}`) ?? handStrip(me) : hand(ownerOf(u)) ?? undefined;
       const el = document.querySelector<HTMLElement>(`[data-mon="${b.id}"]`);
       const to = box(el);
-      const vw = boardWidth(), vh = window.innerHeight;
-      const w = Math.min(vw * 0.56, vh * 0.34, 260), h = w * CARD_H;
       // The Pokémon stays hidden until the card lands on it (an evolution's old card would show through the backdrop).
-      if (from && to) plans.push({ from, to, key: key(u), hide: el, at: 0, stage: { ...stage, owner: ownerOf(u), faceDown: !a, via: { x: (vw - w) / 2, y: (vh - h) / 2, w, h } } });
+      if (from && to) plans.push({ from, to, key: key(u), hide: el, at: 0, stage: { ...stage, owner: ownerOf(u), faceDown: !a, via: centreBox() } });
       continue;
     }
     if (locKey(a) === locKey(b)) {

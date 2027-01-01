@@ -84,7 +84,7 @@ registerArt({"antique-jaw-fossil-8dfa2a":{"image":"https://asia.pokemon-card.com
 
 // Straight from the card pack, for the scenarios after these.
 const POOL = ["meganium-403be4", "chikorita-2f102a", "crustle-b4678b", "archaludon-ex-af9b82", "metang-b00d47", "grass-energy", "metal-energy",
-  "legendary-pyroduct-c69ca2", "legendary-pyroduct-c69ca2-r", "legendary-summit-3bf301", "legendary-summit-3bf301-r", "judge-8d72aa"];
+  "legendary-pyroduct-c69ca2", "legendary-pyroduct-c69ca2-r", "legendary-summit-3bf301", "legendary-summit-3bf301-r", "judge-8d72aa", "talonflame-ex-5ff50c"];
 const pool = (packJson as unknown as CardPack).cards.filter((c) => !c.builtin && POOL.includes(c.data.key));
 registerCards(pool.map((c) => c.data));
 registerScripts(Object.fromEntries(pool.flatMap((c) => (c.script ? [[c.data.key, c.script]] : []))));
@@ -94,7 +94,24 @@ const E: Record<string, string> = { G: "grass-energy", M: "metal-energy", R: "fi
 type MonSpec = string | { key: string; energy?: string; under?: string[]; damage?: number; tool?: string; conditions?: SpecialCondition[] };
 interface Side { active: MonSpec; bench?: MonSpec[]; hand?: string[]; deck?: string[]; discard?: string[]; /** Prize cards left (in the first slots); default 6 Energy. */ prizes?: string[] }
 
-export const SCENARIOS: Record<string, { label: string; decks: [DeckId, DeckId]; sides: [Side, Side]; mulligan?: boolean }> = {
+export const SCENARIOS: Record<string, { label: string; decks: [DeckId, DeckId]; sides: [Side, Side]; mulligan?: boolean; /** Both players still have to put their Pokémon down, from these hands. */ setup?: boolean }> = {
+  dive: {
+    label: "Excited Dive: Talonflame ex's Ability is announced, and only then does it make its entrance onto the Bench",
+    decks: ["gardevoir", "dragonite"],
+    sides: [
+      { active: "mega-kangaskhan-ex", bench: ["ralts"], hand: ["talonflame-ex-5ff50c", "psychic-energy"] },
+      { active: "dratini" },
+    ],
+  },
+  setup: {
+    label: "Getting ready: each ex makes its entrance as its owner puts it down, then (view=0 or 1) for the opponent once both are ready",
+    decks: ["gardevoir", "dragonite"],
+    setup: true,
+    sides: [
+      { active: "ralts", hand: ["mega-kangaskhan-ex", "latias-ex", "ralts", "psychic-energy"] },
+      { active: "dratini", hand: ["oricorio-ex", "dratini", "water-energy"] },
+    ],
+  },
   stadium: {
     label: "Stadiums: play Levincia (stays on the middle line, usable once a turn), then Paradise Resort replaces it",
     decks: ["dragonite", "sharpedo"],
@@ -523,6 +540,10 @@ export function buildScenario(name: string, seed: number): GameState {
     return s;
   }
   s = act(s, s.pending[0].player, { type: "resolvePrompt", promptId: s.pending[0].id, choice: { kind: "chooseFirst", goFirst: s.pending[0].player === 0 } });
+  if (sc.setup) {
+    for (const p of [0, 1] as PlayerId[]) s.players[p].hand = sc.sides[p].hand!.map((k) => mk(s, p, k));
+    return s;
+  }
   for (const p of [0, 1] as PlayerId[]) {
     const basic = s.players[p].hand.find((u) => isBasicPokemon(cardOf(s, u)))!;
     s = act(s, p, { type: "setup", active: basic, bench: [] });

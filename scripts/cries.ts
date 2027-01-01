@@ -61,13 +61,13 @@ const CRY_URL = (n: number) => `https://raw.githubusercontent.com/PokeAPI/cries/
 /** "Team Rocket's Mewtwo ex" → "mewtwo"; "Mega Charizard X ex" → "charizard"; "Alolan Exeggutor" → "exeggutor". */
 export function species(name: string): string {
   let n = name.normalize("NFD").replace(/[̀-ͯ]/g, "");
-  n = n.replace(/^(Mega|Radiant|Shining|Dark|Light|Origin Forme|Origin|Ancient|Bloodmoon)\s+/i, "");
+  n = n.replace(/^(Mega|Radiant|Shining|Dark|Light|Origin Forme|Origin|Ancient|Bloodmoon|Single Strike|Rapid Strike)\s+/i, "");
   n = n.replace(/^[A-Z][\w.-]*(\s[A-Z][\w.-]*)?['’]s\s+/, ""); // Team Rocket's, Iono's, N's, Cynthia's, Hop's …
   n = n.replace(/^(Alolan|Galarian|Hisuian|Paldean)\s+/i, "");
   n = n.replace(/^(Cornerstone|Wellspring|Hearthflame|Teal) Mask\s+/i, "");
   n = n.replace(/^(Heat|Wash|Frost|Fan|Mow)\s+(?=Rotom)/i, "");
   n = n.replace(/\s+(ex|EX|GX|V|VSTAR|VMAX|V-UNION|δ|◇|☆)$/u, "");
-  n = n.replace(/\s+[XY]$/, ""); // Mega Charizard X
+  n = n.replace(/\s+[XYZ]$/, ""); // Mega Charizard X, Mega Lucario Z
   return n.toLowerCase().replace(/♀/g, "-f").replace(/♂/g, "-m").replace(/['’.:]/g, "").replace(/\s+/g, "-");
 }
 

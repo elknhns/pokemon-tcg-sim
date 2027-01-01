@@ -42,6 +42,7 @@ describe("attackBatch", () => {
     const b = attackBatch(log, after.version)!;
     const [jellicent, carvanha] = [s.players[0].active!.id, s.players[1].active!.id];
     expect(b.targets).toEqual([carvanha]);
+    expect(b.mega).toBe(false); // no rainbow, however hard it hits
     expect(b.counters).toEqual([{ target: jellicent, from: carvanha, card: "punk-helmet" }]);
   });
 
@@ -51,6 +52,7 @@ describe("attackBatch", () => {
     const b = attackBatch(log, after.version)!;
     expect(b.from).toBe(s.players[0].active!.id);
     expect(b.type).toBe("Dragon");
+    expect(b.mega).toBe(true);
     expect(b.targets).toEqual([s.players[1].active!.id]);
     expect(b.delay).toBe(0); // counted from the end of its call (no coin flips)
   });

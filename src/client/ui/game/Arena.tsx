@@ -25,8 +25,9 @@ function activeAura(v: PlayerView, p: 0 | 1): Aura | null {
   return top ? auraOf(v.cards[top] ?? null) : null;
 }
 
-export function ArenaCentre({ v }: { v: PlayerView }) {
-  const opp = activeAura(v, v.you === 0 ? 1 : 0), me = activeAura(v, v.you);
+/** `veiled`: their Active is still face down on screen, so its colours don't give it away. */
+export function ArenaCentre({ v, veiled }: { v: PlayerView; veiled?: boolean }) {
+  const opp = veiled ? null : activeAura(v, v.you === 0 ? 1 : 0), me = activeAura(v, v.you);
   const [a, b] = opp && me ? [opp, me] : [opp ?? me, opp ?? me];
   return (
     <div aria-hidden className="pointer-events-none absolute top-1/2 left-1/2 -z-10 size-[370px] -translate-1/2 md:size-[520px] lg:size-[600px]">

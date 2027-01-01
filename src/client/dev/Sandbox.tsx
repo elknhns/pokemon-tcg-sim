@@ -73,7 +73,7 @@ export function Sandbox({ name, seed, view: fixed }: { name: string; seed: numbe
   return (
     <>
       {/* Setup placement is local board state: start it fresh for each seat. */}
-      <GameScreen key={s.phase === "setup" ? `setup-${seat}` : "game"} snap={snap} client={client} code="DEV" />
+      <GameScreen key={s.phase === "setup" && fixed === undefined ? `setup-${seat}` : "game"} snap={snap} client={client} code="DEV" />
       <nav className="fixed top-10 left-2 z-[80] flex gap-1 text-[11px]">
         {Object.keys(SCENARIOS).map((k) => (
           <Link key={k} href={`/dev/sandbox?s=${k}&seed=${seed + 1}`} className="rounded bg-black/70 px-2 py-1 text-white">{k}</Link>

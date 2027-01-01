@@ -7,10 +7,12 @@
  */
 import Image from "next/image";
 import { useState } from "react";
+import { markDown } from "../preload";
+import { artOf } from "./card-art";
 import { nameOf, RulesText, textOf } from "../card-text";
 import type { Action, InPlay, PlayerId, PlayerView } from "@/engine";
 import { card } from "@/engine/catalog";
-import { cardArt, costPips, flipNote, damagePreview, energyIcon, hpLeft, maxHpOf, monAttacks, monData, monUnits, retreatEnergy, TYPE_COLOR, TYPE_ID } from "./model";
+import { costPips, flipNote, damagePreview, energyIcon, hpLeft, maxHpOf, monAttacks, monData, monUnits, retreatEnergy, TYPE_COLOR, TYPE_ID } from "./model";
 import { useUi } from "./ui-store";
 
 const STAGE: Record<string, string> = { Basic: "Dasar", Stage1: "Tahap 1", Stage2: "Tahap 2" };
@@ -127,13 +129,13 @@ export function DetailPanel({ v, m, legal, act, art }: { v: PlayerView; m: InPla
 /** The Pokémon itself: its picture, name and what's left of its HP. */
 function Head({ v, m }: { v: PlayerView; m: InPlay }) {
   const d = monData(v, m), hp = hpLeft(v, m), max = maxHpOf(v, m), key = v.cards[m.stack[m.stack.length - 1]];
-  const [bad, setBad] = useState<string | null>(null);
-  const src = key ? cardArt(key, true) : null;
+  const [, setFailed] = useState("");
+  const src = key ? artOf(key, true) : null;
   const share = max ? hp / max : 0;
   return (
     <div className="relative -mx-4 -mt-4 mb-1 flex h-[124px] flex-col justify-end overflow-hidden rounded-t-2xl" style={{ background: TYPE_COLOR[d.types[0]] }}>
       {/* A card's picture is its upper half, under the name line. */}
-      {src && src !== bad && <Image key={src} src={src} alt="" fill sizes="360px" draggable={false} onError={() => setBad(src)} className="object-cover object-[50%_24%] select-none" />}
+      {src && <Image key={src} src={src} alt="" fill sizes="360px" draggable={false} onError={() => { markDown(src); setFailed(src); }} className="object-cover object-[50%_24%] select-none" />}
       <span aria-hidden className="absolute inset-0 bg-linear-to-t from-[#151B2E] via-[#151B2E]/45 via-45% to-transparent" />
       <div className="relative flex items-end justify-between gap-3 px-4 [text-shadow:0_1px_4px_#0B1020,0_0_10px_#0B1020]">
         <span className="flex min-w-0 flex-col">

@@ -2,8 +2,9 @@
 /** One card: official Indonesian art, a coloured tile with its name when there's no art, or the card back. */
 import Image from "next/image";
 import { useState, type CSSProperties } from "react";
-import { card, isPokemon } from "@/engine/catalog";
-import { cardArt, TYPE_COLOR } from "./model";
+import { card } from "@/engine/catalog";
+import { isLoaded, markDown } from "../preload";
+import { artOf, BIG_SIZES, SMALL_SIZES, tileColor, tileIcon, tileName } from "./card-art";
 
 export function CardFace({ cardKey, width, big, sizes, className = "", style }: {
   /** null = face down. */
@@ -22,29 +23,36 @@ export function CardFace({ cardKey, width, big, sizes, className = "", style }: 
 }
 
 function Face({ cardKey, box, big, sizes, className }: { cardKey: string; box: CSSProperties; big?: boolean; sizes?: string; className: string }) {
-  // Images that didn't load (their site is down): without them there's the tile. Another card tries its own.
-  const [bad, setBad] = useState<string[]>([]);
-  const fail = (src: string) => setBad((b) => (b.includes(src) ? b : [...b, src]));
-  const ok = (src: string | null) => (src && !bad.includes(src) ? src : null);
+  // Images that didn't load (their site is down): `artOf` then gives the English one, or there's the tile.
+  const [, setFailed] = useState("");
+  const fail = (src: string) => { markDown(src); setFailed(src); };
+  // Until its art is there a card is its tile, never an empty hole. (Gone after: art with clear corners would show it.)
+  const [drawn, setDrawn] = useState<string[]>([]);
   const d = card(cardKey);
-  const small = ok(cardArt(cardKey)), full = ok(cardArt(cardKey, big));
+  const small = artOf(cardKey), full = artOf(cardKey, big);
   const large = full !== small ? full : null;
-  if (small || large) {
-    // The small art is always drawn first and the big one (Active, zoom) on top of it. A Pokémon moving
-    // between Bench and Active then never shows an empty card while the other size loads: the size it had
-    // is already cached and stays visible underneath.
-    return (
-      <div className={`relative shrink-0 overflow-hidden rounded-[5%] ${className}`} style={box}>
-        {small && <Image src={small} alt={large ? "" : d.nameId} fill sizes="140px" loading="eager" draggable={false} onError={() => fail(small)} className="pointer-events-none object-cover select-none" />}
-        {large && <Image src={large} alt={d.nameId} fill sizes={sizes ?? "320px"} loading="eager" draggable={false} onError={() => fail(large)} className="pointer-events-none object-cover select-none" />}
-      </div>
-    );
-  }
-  const color = isPokemon(d) ? TYPE_COLOR[d.types[0]] : d.category === "Energy" ? TYPE_COLOR[d.provides ?? "Colorless"] : "#DCE3F2";
-  return (
-    <div className={`@container shrink-0 overflow-hidden rounded-[6%] shadow-[inset_0_0_0_1px_rgba(0,0,0,.35)] ${className}`} style={{ ...box, background: color }}>
+  const bigSizes = sizes ?? BIG_SIZES;
+  const warm = { small: !!small && isLoaded(small, SMALL_SIZES), large: !!large && isLoaded(large, bigSizes) };
+  const draw = (src: string) => setDrawn((x) => (x.includes(src) ? x : [...x, src]));
+  const there = warm.small || warm.large || drawn.some((x) => x === small || x === large);
+  const tile = (
+    <div className={`@container overflow-hidden rounded-[6%] shadow-[inset_0_0_0_1px_rgba(0,0,0,.35)] ${small || large ? "absolute inset-0" : `relative shrink-0 ${className}`}`} aria-hidden={small || large ? true : undefined}
+      style={{ ...(small || large ? {} : box), background: tileColor(cardKey) }}>
       {/* Sized by the card, so the name fits from a log thumbnail to the full view. */}
-      <span className="block p-[7cqw] text-[13cqw] leading-[1.15] font-bold break-words text-slate-950">{d.nameId}</span>
+      <span className="block p-[7cqw] text-[13cqw] leading-[1.15] font-bold break-words text-slate-950">{tileName(cardKey)}</span>
+      {tileIcon(cardKey) && <Image src={tileIcon(cardKey)!} alt="" width={64} height={64} draggable={false} className="absolute top-[58%] left-1/2 w-[46cqw] -translate-1/2" />}
+    </div>
+  );
+  if (!small && !large) return tile;
+  // The small art is always drawn first and the big one (Active, zoom) on top of it. A Pokémon moving
+  // between Bench and Active then never shows an empty card while the other size loads: the size it had
+  // is already cached and stays visible underneath. What's already loaded is decoded with the frame it appears
+  // in ("sync"), or a card changing places would blink.
+  return (
+    <div className={`relative shrink-0 overflow-hidden rounded-[5%] ${className}`} style={box}>
+      {!there && tile}
+      {small && <Image src={small} alt={large ? "" : d.nameId} fill sizes={SMALL_SIZES} loading="eager" decoding={warm.small ? "sync" : "async"} draggable={false} onLoad={() => draw(small)} onError={() => fail(small)} className="pointer-events-none object-cover select-none" />}
+      {large && <Image src={large} alt={d.nameId} fill sizes={bigSizes} loading="eager" decoding={warm.large ? "sync" : "async"} draggable={false} onLoad={() => draw(large)} onError={() => fail(large)} className="pointer-events-none object-cover select-none" />}
     </div>
   );
 }
