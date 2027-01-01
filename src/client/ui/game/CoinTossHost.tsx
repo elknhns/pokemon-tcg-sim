@@ -110,7 +110,7 @@ export function CoinTossHost({ v, toss, names, coins, wait = -1, ready = false, 
 
   return (
     <motion.div key={toss.at} initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-      className="pointer-events-none fixed inset-0 z-[64] flex bg-[#060914]/45 p-4 pr-board" role="status" aria-live="polite" aria-label="Lempar koin">
+      className="over-arena pointer-events-none fixed inset-0 z-[64] flex bg-[#060914]/45 p-4 pr-board" role="status" aria-live="polite" aria-label="Lempar koin">
       <div className="m-auto flex w-full max-w-md flex-col items-center gap-4 rounded-3xl panel px-5 py-5 text-center text-[#EEF1F8]">
         <p className="m-0 text-sm font-semibold text-[#A7B0C6]">
           {who} lempar koin{toss.what ? <> · <span className="text-[#F5C443]">{toss.what}</span></> : ""}

@@ -754,7 +754,7 @@ Dihitung dari tabel `matches` yang sudah ada, tanpa migrasi. `AccountStore.resul
 
 - Permintaan pemilik: efek serangan satu gaya dengan arena, dan makin dahsyat (gambar dan suara) menurut ambang damage.
 - **Tingkat** (`hitTier` di `events.ts`): di bawah 60, 60+, 130+, 220+; 0 untuk serangan yang tidak berdampak. Menurut damage yang tercetak di 2.238 serangan pool: 57%, 27%, 12%, 3%, jadi yang terbesar tetap langka. Damage yang dipakai adalah yang benar-benar diterima, per target (`took`).
-- **Gambar** (`attack-canvas.ts`): satu kanvas, bentuk energi datar bergerigi dua warna dengan tepi pucat, 12 pose per detik seperti aura Mega. Tingkat 2 menambah gelombang kejut; 3 pita spiral, papan meredup, lantai retak; 4 berkas cahaya, ledakan susulan, dan gelombang berwarna pita Mega. Ledakan habis dari tengah, jadi kartu dan angka damage cepat terlihat lagi.
+- **Gambar** (`attack-canvas.ts`): satu kanvas, bentuk energi datar bergerigi dua warna dengan tepi pucat, seluruhnya 12 pose per detik termasuk ring, sama dengan api Mega (permintaan pemilik). Animasi masuknya ex (sinar, ring, percikan) dan benda khas tipe (daun, kepalan, batu, tebasan, cakar) ikut 12 lewat `twos.ts`. Yang tetap mulus: kartu, cahaya, redup dan kilat papan. Tingkat 2 menambah gelombang kejut; 3 pita spiral, papan meredup, lantai retak; 4 berkas cahaya, ledakan susulan, dan gelombang ketiga: warna pita Mega kalau penyerangnya Mega (permintaan pemilik), selain itu warna tipenya. Ledakan habis dari tengah, jadi kartu dan angka damage cepat terlihat lagi.
 - Tepinya beda per tipe (`Look.edge`): lidah api, gelombang air, duri listrik, pecahan logam. Daun, bunga, kepalan, batu, cakar, dan tebasan tetap ada di atasnya (`AttackFx.tsx`).
 - Waktu benturan (`IMPACT_MS`) tetap. Hanya tingkat 3 dan 4 yang menahan prompt dan giliran berikutnya sedikit lebih lama (0,06 dan 0,4 detik).
 - **Suara** (`boom` di `sfx.ts`): tiap tingkat menambah lapisan: dentuman, puing, lalu ledakan kedua dengan gema. Tanpa nada, dengan lapisan 200-900 Hz supaya terdengar di speaker HP.
@@ -770,3 +770,59 @@ Dihitung dari tabel `matches` yang sudah ada, tanpa migrasi. `AccountStore.resul
 - **Kondisi khusus** (permintaan pemilik): Bingung = burung berkicau berputar dari telinga ke telinga, Tidur = ngorok, Lumpuh = kesetrum.
 - **Akhir game** (`gameOver`, permintaan pemilik): begitu layar hasil muncul, lagu pertandingan meredup 0,35 detik, lalu jingle menang atau kalah main sendirian, lalu masuk "Sekali Lagi" (pelan, haru lalu terangkat; satu lagu untuk menang dan kalah) sampai main lagi atau keluar. Jingle dan animasinya mundur 0,3 detik supaya tidak bertumpuk. Kalau halaman dibuka saat game sudah selesai, lagunya langsung masuk tanpa jingle.
 - Nada lagu berikutnya disiapkan sedikit-sedikit (paling lama sekitar 6 md per 50 md) selama lagu lama meredup. Kerasnya disamakan dengan versi lama.
+
+### 13.47 Kartu yang ditunjukkan lawan
+
+Strip kecil di bawah tangan lawan (`RevealHost`), tanpa menggelapkan layar dan tanpa menutupi Pokémon di Arena; kartu yang banyak saling menumpuk supaya tetap satu baris. Tampil ±1,3 detik (`revealMs`), lalu hilang sendiri. Hitungannya hanya bergantung pada kejadian itu: sebelumnya setiap kejadian baru memulai hitungan dari nol, sehingga popup bertahan selama lawan terus bermain. Kartunya tetap bisa dibaca di log.
+
+### 13.48 Pita dan efek tetap di dalam arena
+
+Apa pun yang tampil di atas papan (pita serangan, Kemampuan, dan giliran, lempar koin, evolusi, ledakan, tangan awal, Hadiah terakhir, api Mega) dipotong di tepi arena, termasuk gelapnya layar: log, panel Pokémon, dan bar atas tetap terbaca. Caranya `over-arena` (globals.css), sebuah `clip-path` pada lapisan `fixed inset-0`, jadi posisi di dalamnya tetap posisi layar. Di HP dan tablet tidak ada yang dipotong. Jendela yang menunggu jawaban pemain (memilih kartu, isi Trash, baca kartu) tetap menggelapkan seluruh layar.
+
+### 13.49 Keras suara Pokémon
+
+Suara Pokémon dulu 10–12 dB lebih keras dari bunyi kartu mendarat dan Kemampuan, dan antar-Pokémon selisihnya sampai 21 dB. Sekarang tiap rekaman diputar dengan gain sendiri (`cryGain`, dari 100 md terkerasnya) supaya semuanya kira-kira sekeras bunyi Kemampuan. Tetap ikut penggeser "Efek suara".
+
+### 13.50 HP setelah kena, panel samping, dan papan terkunci saat deck dikocok
+
+- **HP dan log menunggu serangan kena.** Angka di kartu Pokémon sudah menunggu, panel kanan, kartu yang dibaca, dan log belum. Sekarang semuanya memakai `inFlight` (GameScreen): kerusakan yang belum mendarat dikembalikan dulu ke HP yang tampil.
+- **Panel samping bisa disembunyikan** lewat tombol di ujung kanan bar atas (`side-panel.ts`, diingat di browser ini). Arena melebar, log dibuka dari tombol log seperti di HP, serangan dipakai dengan mengetuk Pokémon. `data-side-panel="off"` membuat `--side` 0, jadi semua yang berpusat di arena ikut pindah.
+- **Kocok deck mengunci papan** untuk kedua pemain sampai kocokan selesai dan kartu yang dibagikan sesudahnya mendarat (`shuffleMs`). Kuncinya ada di tiap layar, bukan di server: kedua layar memutar kejadian yang sama. Komputer juga menunggu (`onSettled`). Dengan "kurangi gerakan" kocokan tidak diputar, jadi tidak ada yang dikunci.
+
+### 13.51 Animasi ex sejak persiapan
+
+Pokémon ex dan Mega yang ditaruh saat persiapan juga masuk lewat tengah arena (`debut.ts`, EvoFx yang sama):
+
+- **Punyamu** saat ditaruh, hanya di layarmu. Bagi lawan kartu itu tetap tertutup. Memindahkannya dari Bangku ke Arena tidak mengulang animasi.
+- **Punya lawan** setelah kedua pemain siap: kartu lain dibalik dulu (1,5 detik), lalu tiap ex terbang dari tempatnya, satu per satu (2,4 detik), baru pita giliran pertama. Sampai gilirannya kartu itu tertutup, tanpa HP, tanpa warna di arena, tanpa log.
+- Kedua layar menunggu pertunjukan yang lebih panjang, supaya tidak ada yang mulai duluan; yang selesai lebih dulu melihat "… sedang melihat Pokémon ex-mu". Melawan komputer tidak perlu menunggu.
+- Penonton dan replay melihat ex kedua sisi. Dengan "kurangi gerakan" semuanya hanya dibalik.
+
+### 13.52 Gambar kartu dimuat lebih awal (2027-01-01)
+
+- **Sebab kartu transparan:** kartu yang terbang (`flights.ts`) memakai alamat gambar asli dari situsnya, sedangkan tangan dan papan memakai berkas yang dikecilkan next/image. Jadi gambarnya diunduh lagi di tengah animasi, dan kalau situsnya lambat atau menolak, kartunya kosong.
+- **Satu berkas** untuk semua salinan kecil (`SMALL_SIZES`) dan satu untuk yang besar (`BIG_SIZES`), lewat `card-art.ts`. Yang sudah dimuat digambar `decoding="sync"`, supaya kartu yang pindah tempat tidak berkedip.
+- **Dimuat di awal game,** empat sekaligus: kartu yang terlihat dulu, lalu deck resmi yang diketahui (deck lawan baru diketahui setelah kedua papan siap), dan deck buatan sendiri saat kartunya dikirim server. Versi besar untuk Pokémon di tangan dan papan, serta semua ex.
+- **Belum ada gambarnya:** kartu tampil sebagai kotak warna bernama, termasuk saat terbang.
+- **Ex yang dibawa Kemampuan atau serangan** (Excited Dive) baru masuk setelah pengumumannya selesai atau diketuk. Kartunya menunggu (`waits`), bukan dihitung dari lama pengumuman.
+
+### 13.53 Suara untuk semua Pokémon (2027-01-01)
+
+- Daftar nama → nomor Pokédex (`dex.json`) dibuat sebelum kumpulan kartunya bertambah, jadi 263 dari 1.190 nama tidak punya suara (termasuk Mega Rayquaza ex dan Talonflame ex). `npm run cries` dijalankan lagi: 133 rekaman baru, semua nama terisi.
+- Skripnya kini mengenali Mega "Z" dan Urshifu (Single/Rapid Strike).
+- `cry-files.test.ts` gagal kalau ada kartu Pokémon tanpa suara, supaya tidak terulang saat kartu baru masuk.
+
+### 13.54 Kartu Hadiah terakhir tidak membocorkan akhir game (2027-01-01)
+
+- Server mengirim keadaan akhir sekaligus, jadi kartu Hadiah terakhir langsung terbang ke tangan sebelum koin dilempar. `beforePrizes` menahannya di tempatnya, dan di luar tangan, sampai koin, serangan, KO, dan pemeriksaan Pokémon selesai.
+- Lalu kartunya terbang tertutup dari tempatnya ke tengah, terbuka, dan hasil game muncul. Di tangan baru ada setelah itu.
+- Baris log "mengambil kartu Hadiah" dan hasil game, serta tulisan "Selesai" di atas, juga menunggu. Ini berlaku untuk semua cara game berakhir.
+- Tetap ditahan kalau lawan sekaligus kehabisan Pokémon. Kalau kedua pemain mengambil Hadiah terakhir bersamaan, yang ditampilkan milik pemenang.
+
+### 13.55 Gambar cadangan saat situs kartu resmi mati (2027-01-01)
+
+- Situs kartu resmi Indonesia (asia.pokemon-card.com) sedang pemeliharaan dan menjawab 503, jadi semua gambar yang tidak ada di cache kita ikut gagal.
+- **Cadangan:** gambar Inggris kartu yang sama dari TCGdex (`altArt`, dari nomor `tcgdexId`), untuk 1354 dari 1503 kartu. Hanya dipakai kalau gambar aslinya gagal, dan gambar aslinya dicoba lagi setelah 5 menit.
+- **Tanpa cadangan** (Energi Dasar, beberapa promo, set terbaru): kotak warna bernama; Energi memakai lambang tipenya.
+- **Cache gambar sebulan** (`minimumCacheTTL`), sebelumnya 4 jam, supaya gambar yang pernah dimuat bertahan saat situsnya mati.
+- Berlaku di dalam game dan penyusun deck. Sampul deck di lobi, riwayat, dan statistik belum memakai cadangan.

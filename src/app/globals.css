@@ -184,9 +184,23 @@ body:has(> [data-site-footer]) main { min-height: calc(100dvh - 3.5rem); }
  * still covers everything), `left-board` in place of left-1/2, boardWidth() (board-area.ts) in scripts.
  * 356px: the panel (340) + the gap (16) + the padding right of it (16) - the same padding left of the board.
  */
-:root { --side: 0px; }
+:root { --side: 0px; --arena-x: 0px; --arena-clip: none; }
 @media (min-width: 64rem) {
-  :root:has([data-side-panel]) { --side: 356px; }
+  :root:has([data-side-panel]) {
+    --side: 356px;
+    --arena-x: 1rem;
+    --arena-clip: inset(44px calc(var(--side) + var(--arena-x)) 0 var(--arena-x) round 18px 18px 0 0);
+  }
+  /* Hidden by the player (side-panel.ts): the board takes its place. */
+  :root:has([data-side-panel="off"]) { --side: 0px; }
+}
+/*
+ * What plays over the board (names called out, coins, blasts, their dimming) stays on the board: the log and the top
+ * bar beside it stay readable. For a layer that fills the window (`fixed inset-0`): it is only cut, so places
+ * inside it are still places in the window. On a phone or tablet, without the side panel, nothing is cut.
+ */
+@utility over-arena {
+  clip-path: var(--arena-clip);
 }
 @utility pr-board {
   padding-right: calc(var(--side) + 1rem);

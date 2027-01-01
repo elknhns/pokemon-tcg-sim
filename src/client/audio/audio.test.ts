@@ -1,3 +1,4 @@
+import { cryGain } from "./cries";
 import { describe, expect, it } from "vitest";
 import { AUDIO_DEFAULTS, AUDIO_KEY, audioSettings, clampVolume, parseSettings, volumeGain } from "./settings";
 import { eventSfx, hitStrength, hitTier, updateSfx } from "./events";
@@ -154,5 +155,22 @@ describe("instruments", async () => {
         expect(Math.abs(d[d.length - 1]), inst).toBeLessThan(0.001);
       }
     }
+  });
+});
+
+describe("cries", () => {
+  const tone = (amp: number, seconds = 0.5) => Float32Array.from({ length: 32000 * seconds }, (_, i) => amp * Math.sin(i / 8));
+  const played = (d: Float32Array) => cryGain(d, 32000) * Math.max(...d);
+
+  it("plays a loud and a quiet recording equally loud", () => {
+    expect(played(tone(0.9))).toBeCloseTo(played(tone(0.2)), 3);
+    // Silence around a cry doesn't make it louder.
+    const padded = new Float32Array(32000);
+    padded.set(tone(0.5, 0.3), 8000);
+    expect(cryGain(padded, 32000)).toBeCloseTo(cryGain(tone(0.5), 32000), 2);
+  });
+  it("doesn't raise what is nearly silent without end", () => {
+    expect(cryGain(tone(0.0001), 32000)).toBeLessThanOrEqual(0.6);
+    expect(cryGain(new Float32Array(100), 32000)).toBe(0);
   });
 });

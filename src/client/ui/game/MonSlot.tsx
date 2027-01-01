@@ -6,17 +6,20 @@
  * dragged (or picked) can go here. Your Active Pokémon can itself be dragged
  * onto a Benched one to retreat (`drag`).
  */
+import Image from "next/image";
 import { useDraggable, useDroppable } from "@dnd-kit/core";
 import { AnimatePresence, animate, motion, useMotionValue, useTransform } from "motion/react";
-import { useEffect } from "react";
+import { useState, useEffect } from "react";
 import type { InPlay, PlayerView, SpecialCondition } from "@/engine";
 import type { EnergyType } from "@/data/card-data";
 import { card } from "@/engine/catalog";
 import { toolsOf } from "@/engine/core";
+import { markDown } from "../preload";
+import { artOf, SMALL_SIZES } from "./card-art";
 import { CardFace } from "./CardFace";
 import { OffBadge } from "./OffBadge";
 import { rectOf, type Rect } from "./ui-store";
-import { cardArt, energyIcon, energyPips, gaugeColor, hpLeft, maxHpOf, monData, topUid } from "./model";
+import { energyIcon, energyPips, gaugeColor, hpLeft, maxHpOf, monData, topUid } from "./model";
 
 export const COND: Record<SpecialCondition, { label: string; color: string; ink: string }> = {
   Asleep: { label: "Tidur", color: "#3B82F6", ink: "#fff" },
@@ -42,7 +45,7 @@ function CondGlyph({ c, ink }: { c: SpecialCondition; ink: string }) {
 
 const PULSE_S = 1.8;
 
-export function MonSlot({ v, m, size, lit, picked, chosen, tally = 0, dim, ability, ko, hits = [], pending = 0, onClick, label, reveal, drag, promote }: {
+export function MonSlot({ v, m, size, lit, picked, chosen, tally = 0, dim, ability, ko, hits = [], pending = 0, onClick, label, reveal, faceDown, drag, promote }: {
   /** Picked for an effect being chosen on the board. */
   chosen?: boolean;
   /** Damage counters being handed out to it (not placed yet): shows as −10 per counter. */
@@ -55,6 +58,8 @@ export function MonSlot({ v, m, size, lit, picked, chosen, tally = 0, dim, abili
   promote?: boolean;
   /** Setup just ended: it mounts face down and flips over. */
   reveal?: boolean;
+  /** Still face down: an ex waiting for its entrance (debut.ts). */
+  faceDown?: boolean;
   v: PlayerView;
   m: InPlay;
   size: "active" | "bench";
@@ -97,8 +102,8 @@ export function MonSlot({ v, m, size, lit, picked, chosen, tally = 0, dim, abili
       {...(drag || promote ? { ...dnd.attributes, ...dnd.listeners } : {})}
       layoutId={m.id}
       type="button"
-      onClick={(e) => { e.stopPropagation(); onClick?.(rectOf(e.currentTarget)); }}
-      aria-label={label ?? `${d.nameId}, HP ${hp} dari ${max}${m.conditions.length ? `, ${m.conditions.map((c) => COND[c].label).join(", ")}` : ""}`}
+      onClick={(e) => { e.stopPropagation(); if (!faceDown) onClick?.(rectOf(e.currentTarget)); }}
+      aria-label={faceDown ? "Kartu tertutup" : label ?? `${d.nameId}, HP ${hp} dari ${max}${m.conditions.length ? `, ${m.conditions.map((c) => COND[c].label).join(", ")}` : ""}`}
       className={`relative shrink-0 rounded-[6%] ${drag || promote ? "cursor-grab touch-none" : "cursor-pointer"} outline-none focus-visible:ring-2 focus-visible:ring-sky-300`}
       style={{ width: w, boxShadow: ring }}
       data-mon={m.id}
@@ -117,20 +122,20 @@ export function MonSlot({ v, m, size, lit, picked, chosen, tally = 0, dim, abili
       )}
       <motion.div animate={{ filter: ko ? "grayscale(1) brightness(.5)" : "grayscale(0) brightness(1)" }} transition={{ duration: 0.4 }}>
         <motion.div className="relative" style={{ transformStyle: "preserve-3d", transformPerspective: 700 }}
-          initial={reveal ? { rotateY: 180 } : false} animate={{ rotateY: 0 }}
+          initial={reveal || faceDown ? { rotateY: 180 } : false} animate={{ rotateY: faceDown ? 180 : 0 }}
           transition={{ delay: big ? 0.25 : 0.45, duration: 0.6, ease: "easeInOut" }}>
           <div style={{ backfaceVisibility: "hidden" }}><CardFace cardKey={v.cards[topUid(m)]} width="100%" big={big} /></div>
-          {reveal && <div className={`card-back back-p${1 - v.you} absolute inset-0 rounded-[6%]`} style={{ backfaceVisibility: "hidden", transform: "rotateY(180deg)" }} />}
+          {(reveal || faceDown) && <div className={`card-back back-p${1 - v.you} absolute inset-0 rounded-[6%]`} style={{ backfaceVisibility: "hidden", transform: "rotateY(180deg)" }} />}
         </motion.div>
       </motion.div>
 
       {/* Fixed width (three digits) so the gauge doesn't jump as HP changes. */}
-      <span className={`absolute z-10 flex flex-col items-stretch gap-0.5 ${big ? "-top-3 -right-2.5" : "-top-2.5 -right-2"}`}>
+      {!faceDown && <span className={`absolute z-10 flex flex-col items-stretch gap-0.5 ${big ? "-top-3 -right-2.5" : "-top-2.5 -right-2"}`}>
         <span className={`num-outline inline-block w-[3ch] text-right font-normal tracking-tight tabular-nums ${big ? "text-[22px] md:text-[26px]" : "text-[15px] md:text-[17px]"}`}><TweenNum value={hp} delay={hpDelay} /></span>
         <span className={`rounded-full bg-[#0b1020]/85 shadow-[0_0_0_1px_#0b1020] ${big ? "h-[5px]" : "h-1"}`}>
           <span className="block h-full rounded-full transition-[width,background-color] duration-700 ease-out" style={{ width: `${pct}%`, background: gaugeColor(pct), transitionDelay: `${hpDelay}s` }} />
         </span>
-      </span>
+      </span>}
 
       <EnergyRow types={energyPips(v, m)} uids={m.energy} units={v.energyUnits} big={big} />
       {off ? <OffBadge by={off} className={big ? "-top-2.5 -left-2.5 size-7" : "-top-2 -left-2 size-[22px]"} /> : ability && (
@@ -241,12 +246,14 @@ export function EnergyPlus({ big }: { big: boolean }) {
  * (under any Special Conditions); the bottom edge is the Energy's. The full card is in the zoom / detail panel.
  */
 function ToolThumb({ uid, cardKey, big, w }: { uid: string; cardKey: string; big: boolean; w: string }) {
-  const art = cardArt(cardKey);
+  const [, setFailed] = useState("");
+  const art = artOf(cardKey);
   const name = card(cardKey).nameId;
   return (
     <span title={name} aria-label={`Alat: ${name}`} data-tool={uid}
-      className={`block overflow-hidden rounded-[4px] bg-sky-900 shadow-[0_2px_6px_rgba(0,0,0,.65)] ring-[1.5px] ring-white/85 ${big ? "h-[22px] md:h-[26px]" : "h-[15px] md:h-[17px]"}`}
-      style={{ width: `calc(${w} * ${big ? 0.46 : 0.5})`, ...(art ? { backgroundImage: `url("${art}")`, backgroundSize: "100% auto", backgroundPosition: "center 30%" } : {}) }}>
+      className={`relative block overflow-hidden rounded-[4px] bg-sky-900 shadow-[0_2px_6px_rgba(0,0,0,.65)] ring-[1.5px] ring-white/85 ${big ? "h-[22px] md:h-[26px]" : "h-[15px] md:h-[17px]"}`}
+      style={{ width: `calc(${w} * ${big ? 0.46 : 0.5})` }}>
+      {art && <Image src={art} alt="" fill sizes={SMALL_SIZES} loading="eager" onError={() => { markDown(art); setFailed(art); }} draggable={false} className="object-cover object-[center_30%]" />}
       {!art && <span className="block truncate px-0.5 text-[8px] leading-[15px] font-semibold text-sky-100">{name}</span>}
     </span>
   );

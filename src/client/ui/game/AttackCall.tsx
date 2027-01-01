@@ -97,7 +97,7 @@ export function AttackCall({ b, mine, who, onEnd }: { b: CallBatch; mine: boolea
   const { slot } = geo;
 
   return (
-    <div aria-live="polite" className="pointer-events-none fixed inset-0 z-[58] overflow-hidden">
+    <div aria-live="polite" className="over-arena pointer-events-none fixed inset-0 z-[58] overflow-hidden">
       <motion.div className="absolute inset-0 bg-black" initial={{ opacity: 0 }}
         animate={{ opacity: [0, 0.5, 0.5, 0.5, 0, 0, 0, 0] }} transition={{ duration: total, times }} />
       {slot && b.key && (() => {

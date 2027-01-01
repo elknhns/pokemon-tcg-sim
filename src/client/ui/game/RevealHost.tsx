@@ -3,7 +3,8 @@
  * When the opponent searches their deck with a card that says "reveal them",
  * the found cards are shown here for a second before they disappear into
  * their hand (engine `move` events with `reveal`); so are cards they show
- * from their hand (`reveal` events). It never blocks the board.
+ * from their hand (`reveal` events). A small strip under the opponent's hand:
+ * it never blocks or dims the board, and the log keeps the cards for later.
  */
 import { idName } from "../card-text";
 import { AnimatePresence, motion } from "motion/react";
@@ -26,7 +27,7 @@ export function RevealHost({ v, log, name }: { v: PlayerView; log: LogEntry[]; n
     const at = log[last].v.version;
     const prize = log[last].e;
     // A Prize card turned face up (for both), or one only you may look at.
-    if (isPrize(prize)) return { at, keys: shown(prize, v.you), via: null, fromHand: false, prize: prize.t === "prizeLook" ? "Kartu Hadiah ini hanya kamu yang lihat" : "Kartu Hadiah ini sekarang terbuka" };
+    if (isPrize(prize)) return { at, keys: shown(prize, v.you), via: null, fromHand: false, prize: prize.t === "prizeLook" ? "Hanya kamu yang melihatnya" : "Sekarang terbuka" };
     const keys = log.flatMap(({ e, v: after }) => (after.version === at && !isPrize(e) ? shown(e, v.you) : []));
     const fromHand = log[last].e.t === "reveal";
     // What caused it: often played an update earlier, before the "choose cards" prompt was answered.
@@ -41,32 +42,34 @@ export function RevealHost({ v, log, name }: { v: PlayerView; log: LogEntry[]; n
   }, [log, v.you]);
   const [seen, setSeen] = useState(-1);
   const showing = !!latest && latest.at > seen;
-  // Shown for a beat, then gone by itself: no button, and the board stays playable underneath.
+  const at = latest?.at ?? -1, count = latest?.keys.length ?? 0;
+  // Shown for a beat, then gone by itself. Its clock depends on nothing but the reveal itself: whatever the
+  // opponent does next makes a new `latest`, which mustn't start the clock again.
   useEffect(() => {
-    if (!showing || !latest) return;
-    const t = setTimeout(() => setSeen(latest.at), revealMs(latest.keys.length));
+    if (!showing) return;
+    const t = setTimeout(() => setSeen(at), revealMs(count));
     return () => clearTimeout(t);
-  }, [showing, latest]);
+  }, [showing, at, count]);
 
   return (
     <AnimatePresence>
       {showing && latest && (
-        <motion.div key={latest.at} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }}
-          className="pointer-events-none fixed inset-0 z-[65] flex bg-[#060914]/55 p-4 pr-board" role="status" aria-live="polite" aria-label="Kartu yang ditunjukkan lawan">
-          <motion.div initial={{ scale: 0.94 }} animate={{ scale: 1 }} exit={{ scale: 0.97 }}
-            className="m-auto flex w-full max-w-xl flex-col items-center gap-3 rounded-3xl panel p-5 text-center text-[#EEF1F8]">
-            <span className="text-xs font-semibold tracking-[.08em] text-[#A7B0C6] uppercase">{latest.prize ? "Kartu Hadiah" : "Ditunjukkan lawan"}</span>
-            <p className="m-0 text-base font-bold">
-              {latest.prize ?? <>{name}{latest.via ? <> memakai <span className="text-[#F5C443]">{latest.via}</span> dan</> : ""} {latest.fromHand ? "menunjukkan" : "mengambil"} {latest.keys.length} kartu dari {latest.fromHand ? "tangan" : "deck"}</>}
+        <motion.div key={latest.at} initial={{ opacity: 0, y: -16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -16 }} transition={{ duration: 0.18 }}
+          className="pr-board pointer-events-none fixed inset-x-0 top-11 z-[65] flex justify-center pl-4 md:top-14" role="status" aria-live="polite" aria-label="Kartu yang ditunjukkan lawan">
+          <div className="panel flex max-w-full items-center gap-3 rounded-2xl py-1.5 pr-1.5 pl-3.5 text-[#EEF1F8] shadow-[0_10px_24px_rgba(0,0,0,.45)] [--reveal-w:48px] md:[--reveal-w:68px]">
+            <p className="m-0 max-w-36 text-xs leading-snug md:max-w-52 md:text-sm">
+              <span className="block font-bold text-[#F5C443]">{latest.prize ? "Kartu Hadiah" : latest.via ?? name}</span>
+              {latest.prize ?? `${latest.fromHand ? "Menunjukkan" : "Mengambil"} ${count === 1 ? card(latest.keys[0]).nameId : `${count} kartu`}`}
             </p>
-            <div className="flex flex-wrap justify-center gap-2.5">
+            {/* Many cards overlap instead of wrapping: the strip stays one card high. */}
+            <div className="flex min-w-0 pr-[var(--reveal-w)]">
               {latest.keys.map((k, i) => (
-                <motion.div key={i} className="pointer-events-auto" initial={{ opacity: 0, y: 14, rotateY: 90 }} animate={{ opacity: 1, y: 0, rotateY: 0 }} transition={{ delay: STAGGER * i, duration: ENTER }}>
-                  <ReadCard cardKey={k} big sizes="180px" width={latest.keys.length > 4 ? "clamp(64px, 20vw, 104px)" : "clamp(96px, 28vw, 168px)"} className="shadow-[0_10px_24px_rgba(0,0,0,.5)]" />
+                <motion.div key={i} className={i === count - 1 ? "w-0 shrink-0" : "w-[calc(var(--reveal-w)+4px)] min-w-0 shrink"} initial={{ opacity: 0, rotateY: 90 }} animate={{ opacity: 1, rotateY: 0 }} transition={{ delay: STAGGER * i, duration: ENTER }}>
+                  <div className="pointer-events-auto w-[var(--reveal-w)]"><ReadCard cardKey={k} sizes="68px" /></div>
                 </motion.div>
               ))}
             </div>
-          </motion.div>
+          </div>
         </motion.div>
       )}
     </AnimatePresence>

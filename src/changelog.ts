@@ -18,6 +18,28 @@ export interface Release {
 
 export const RELEASES: readonly [Release, ...Release[]] = [
   {
+    version: "1.4.1", date: "2027-01-01", title: "Animasi lebih rapi, kartu tidak hilang lagi",
+    added: [
+      "Pokémon ex yang ditaruh saat persiapan punya animasi masuk. Milik lawan muncul setelah kedua pemain siap.",
+      "Panel samping bisa disembunyikan, supaya arenanya lebih lega.",
+    ],
+    better: [
+      "Pita serangan, Kemampuan, dan giliran hanya menutupi arena, jadi log tetap terbaca.",
+      "Kartu yang ditunjukkan lawan tampil lebih kecil dan lebih sebentar.",
+      "Suara Pokémon lebih pelan dan sama kerasnya satu sama lain.",
+      "Cincin pelangi pada serangan besar kini khusus untuk Pokémon Mega.",
+      "Selama deck dikocok, kedua pemain menunggu sampai kocokannya selesai.",
+    ],
+    fixed: [
+      "Kartu tidak lagi transparan saat bergerak atau saat Pokémon masuk ke arena.",
+      "Kalau situs gambar kartu sedang mati, kartunya memakai gambar versi Inggris atau kotak bernama, tidak kosong.",
+      "Kartu Hadiah terakhir baru diambil setelah Pokémon lawan KO, jadi hasil koin dan akhir game tidak ketahuan duluan.",
+      "263 Pokémon yang tadinya bisu kini bersuara, termasuk Mega Rayquaza ex dan Talonflame ex.",
+      "HP di panel samping dan log menunggu sampai serangannya kena.",
+      "Pokémon ex yang masuk lewat Kemampuan, seperti Talonflame ex, baru muncul setelah Kemampuannya diumumkan.",
+    ],
+  },
+  {
     version: "1.4.0", date: "2027-01-01", title: "Musik dan suara baru",
     added: [
       "Semua musik diganti: kini dimainkan piano, gitar, senar, dan horn. Ada satu lagu di lobby dan empat lagu pertandingan.",

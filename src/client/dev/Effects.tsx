@@ -26,6 +26,7 @@ const FPS = [8, 12, 15, 60];
 
 export function Effects() {
   const [mega, setMega] = useState("mega-gardevoir-ex");
+  const [fromMega, setFromMega] = useState(true);
   const [damage, setDamage] = useState(90);
   const [fps, setFps] = useState(FIRE_FPS);
   const [hit, setHit] = useState<AttackBatch | null>(null);
@@ -38,10 +39,10 @@ export function Effects() {
     const beat = { mon: "b", player: 0 as const, cond, at: 0, ms: 0, cured: cure, ...(coin ? { heads: cure } : {}) };
     setCheck({ at: ++n.current, beats: [{ ...beat, ms: cureAt(beat) + 550 }], hits: [], before: {}, ms: 0 });
   };
-  // The attacker is a Mega of that type.
+  // The card shown is a Mega of that type; "Bukan Mega" plays the attack as any other Pokémon's.
   const attack = (type: EnergyType) => {
     setMega(MEGAS.find((c) => c.types[0] === type)!.key);
-    setHit({ at: ++n.current, from: "a", type, targets: ["b"], blocked: damage ? [] : ["b"], delay: 0, counters: [], took: { b: damage }, amount: damage, weak: false });
+    setHit({ at: ++n.current, from: "a", type, targets: ["b"], blocked: damage ? [] : ["b"], delay: 0, counters: [], took: { b: damage }, amount: damage, weak: false, mega: fromMega });
   };
   const pulse = (key: string, size: "small" | "big") => {
     const r = document.querySelector('[data-mon="a"]')!.getBoundingClientRect();
@@ -63,6 +64,7 @@ export function Effects() {
       <div className="mt-16 flex flex-wrap justify-center gap-1">
         {TYPES.map((t) => <button key={t} className={btn} onClick={() => attack(t)}>{TYPE_ID[t]}</button>)}
         {DAMAGE.map((d) => <button key={d} className={`${btn} ${d === damage ? "outline" : ""}`} onClick={() => setDamage(d)}>{d}</button>)}
+        <button className={`${btn} ${fromMega ? "" : "outline"}`} onClick={() => setFromMega(!fromMega)}>Bukan Mega</button>
         {FPS.map((f) => <button key={f} className={`${btn} ${f === fps ? "outline" : ""}`} onClick={() => setFps(f)}>{f} fps</button>)}
         {(Object.keys(COND) as SpecialCondition[]).map((c) => <button key={c} className={btn} onClick={() => condition(c)}>{COND[c].label}</button>)}
         <button className={`${btn} ${cure ? "outline" : ""}`} onClick={() => setCure(!cure)}>Pulih</button>

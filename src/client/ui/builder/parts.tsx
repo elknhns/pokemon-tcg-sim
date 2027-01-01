@@ -1,5 +1,6 @@
 "use client";
 /** Pieces the deck pages share: card art, a deck's state, a card's details. */
+import { useState } from "react";
 import Image from "next/image";
 import type { CardData } from "@/data/card-data";
 import { COPY_LIMIT, coverOf, type DeckList } from "@/engine/deck";
@@ -8,6 +9,8 @@ import { nameOf, RulesText, textOf } from "../card-text";
 import { energyIcon, TYPE_COLOR, TYPE_ID } from "../game/model";
 import { Dialog } from "../kit";
 import type { Pack } from "./pack";
+import { altArt } from "../game/card-art";
+import { isDown, markDown } from "../preload";
 import { deckCount } from "./saved-decks";
 
 
@@ -25,9 +28,13 @@ export function deckStatus(d: DeckList, { pack, index }: Pack): { ok: boolean; t
 
 /** `big`: the details; `tile`: a deck's main card; `pick`: a choice in the panel; `thumb`: a row in the list. The last three sit next to their name. */
 export function Art({ c, big, tile, pick, thumb }: { c: PackCard; big?: boolean; tile?: boolean; pick?: boolean; thumb?: boolean }) {
-  const d = c.data;
-  if (c.art) {
-    return <Image src={big || tile ? c.art.image : c.art.small} alt={thumb || pick || tile ? "" : d.nameId} width={big ? 367 : 245} height={big ? 512 : 342}
+  const d = c.data, large = !!(big || tile);
+  const [, setFailed] = useState("");
+  // Its own picture, or where that didn't load (its site is down) the English one.
+  const own = c.art && (large ? c.art.image : c.art.small);
+  const src = [own, own && altArt(d.tcgdexId, large)].find((x) => x && !isDown(x));
+  if (src) {
+    return <Image src={src} onError={() => { markDown(src); setFailed(src); }} alt={thumb || pick || tile ? "" : d.nameId} width={big ? 367 : 245} height={big ? 512 : 342}
       sizes={big ? "(min-width: 768px) 300px, 70vw" : thumb ? "28px" : pick ? "60px" : tile ? "(min-width: 1024px) 190px, 40vw" : "(min-width: 1024px) 150px, 30vw"} className="h-auto w-full rounded-[4.5%] bg-[#1B2440]" />;
   }
   const color = d.category === "Pokemon" ? TYPE_COLOR[d.types[0]] : d.category === "Energy" ? TYPE_COLOR[d.provides ?? "Colorless"] : "#DCE3F2";

@@ -13,10 +13,11 @@ import {
   type CollisionDetection, type DragEndEvent, type DragStartEvent,
 } from "@dnd-kit/core";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Children, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { Children, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { RoomClient, RoomSnapshot } from "@/client/net/room-client";
+import { DECK_IDS } from "@/engine";
 import type { Action, InPlay, PlayerId, PlayerView, Prompt } from "@/engine";
-import { card, isBasicPokemon } from "@/engine/catalog";
+import { card, deck, isBasicPokemon, isPokemon } from "@/engine/catalog";
 import { abilitiesOffText, nothingText } from "../describe";
 import { idName } from "../card-text";
 import { useInGame } from "@/client/site";
@@ -25,6 +26,7 @@ import { Buffs } from "./Buffs";
 import { ReportBack } from "./ReportBack";
 import { Result, type Exit } from "./Result";
 import { CardFace } from "./CardFace";
+import { warmCards } from "./card-art";
 import { CardZoom, findMon, type ZoomPlay } from "./CardZoom";
 import { DetailPanel } from "./DetailPanel";
 import { AceBadge } from "./seat-deck";
@@ -37,7 +39,8 @@ import { RevealHost, revealMs } from "./RevealHost";
 import { BoardShuffle } from "./Shuffle";
 import { useBoardBacks } from "../card-backs";
 import { AbilitySpot, spotMs } from "./AbilitySpot";
-import { EVO_ARRIVE, EVO_BOOM, EVO_LEAVE, EVO_MS, EvoFx, evoBatch, evoGlow, evoMs } from "./EvoFx";
+import { debutOf, revealPlan, stageOf } from "./debut";
+import { EVO_MS, EvoFx, evoBatch, evoMs, type EvoBatch } from "./EvoFx";
 import { CoinTossHost, lastToss } from "./CoinTossHost";
 import { seatCoin } from "../lobby/coins";
 import { KO_STEPS, KoFlights, cardsOf, ghostViews, koBatches, koKey, koMs, measureFlights, type Flight } from "./knockout";
@@ -51,13 +54,14 @@ import { AUTO_MS } from "./FlickCoin";
 import { laterHeld, makeGate } from "./flick";
 import { ArenaCentre, ArenaFloor } from "./Arena";
 import { AttackCall, CALL_MS, callBatch } from "./AttackCall";
-import { LastPrize, lastPrizeBatch, lastPrizeMs } from "./LastPrize";
+import { LastPrize, beforePrizes, lastPrizeBatch, lastPrizeMs } from "./LastPrize";
 import { TurnBanner, BANNER_DRAW_MS, BANNER_MS, TURN_READY_MS } from "./TurnBanner";
-import { timeline, useCardFlights, type Stage } from "./flights";
+import { enterStage, shuffleMs, timeline, useCardFlights } from "./flights";
 import { HandCount } from "./HandCount";
 import { useHandCount } from "./hand-count";
+import { toggleSide, useSideHidden } from "./side-panel";
 import { tossMs } from "./CoinTossHost";
-import { dragRect, isTap } from "./read-card";
+import { dragRect, dropRect, isTap } from "./read-card";
 import { rectOf, useUi, type Rect } from "./ui-store";
 import { gameOver, setMood } from "@/client/audio/music";
 import { sfx, sfxLater } from "@/client/audio/sfx";
@@ -65,8 +69,6 @@ import { updateSfx } from "@/client/audio/events";
 import { SoundButton } from "@/client/audio/SoundSettings";
 import { cry, preloadCries } from "@/client/audio/cries";
 
-/** How long the setup reveal (opponent's cards flipping face up) holds prompts back. */
-const REVEAL_MS = 1500;
 /** A Trainer that needed no choice stays on the field this long after it lands (ms), so it can be read. */
 const PLAYED_LINGER_MS = 2200;
 const NOT_STARTED: CheckTime = [-1, -1];
@@ -95,6 +97,12 @@ export function GameScreen({ snap, client, code, onSettled, ending, exit }: {
   const { view: live, legal: liveLegal, version } = snap.game!;
   const ui = useUi();
   const chat = useChat(snap.chat, live.you);
+  const sideHidden = useSideHidden();
+  // The board changes width: whoever measured where its cards are measures again once they've moved there.
+  useEffect(() => {
+    const t = setTimeout(() => window.dispatchEvent(new Event("resize")), 450);
+    return () => clearTimeout(t);
+  }, [sideHidden]);
 
   // ── Cinematics: a Knock Out or the opening mulligans play out before anything else can happen ──
   const [mountAt] = useState(version);
@@ -167,7 +175,7 @@ export function GameScreen({ snap, client, code, onSettled, ending, exit }: {
   const fainting = useMemo(() => new Set(koLive ? kb.mons.map((x) => x.m.id) : []), [koLive, kb]);
   // Those whose damage only shows as they faint (at a checkup it has landed by then).
   const ghosts = useMemo(() => (kb?.late ? new Set<string>() : fainting), [fainting, kb]);
-  const v = useMemo(() => {
+  const staged = useMemo(() => {
     if (tossHeld && tossPrev) return { ...tossPrev, cards: { ...tossPrev.cards, ...live.cards }, pending: [] };
     // The next turn's draw is in the same update: it's made once the checkup is through.
     const now = ckWaits ? beforeDraw(live, nowEvents) : live;
@@ -176,14 +184,37 @@ export function GameScreen({ snap, client, code, onSettled, ending, exit }: {
   }, [koLive, live, kbs, kb, koStep, ckLive, ck, ckT, tossHeld, tossPrev, ckWaits, nowEvents]);
 
   // Both sides ready: the opponent's face-down Pokémon flip over before the game goes on.
-  const revealAt = useMemo(() => fresh.find((x) => x.e.t === "prizesSet")?.v.version ?? -1, [fresh]);
+  // Each ex among them then makes its entrance, one by one (debut.ts); until its turn it stays face down.
+  const reduce = !!useReducedMotion();
+  const readyView = useMemo(() => fresh.find((x) => x.e.t === "prizesSet")?.v ?? null, [fresh]);
+  const revealAt = readyView?.version ?? -1;
+  const reveal = useMemo(() => readyView && revealPlan(readyView, { all: !byHand, alone: client.solo, still: reduce }), [readyView, byHand, client.solo, reduce]);
+  const [debut, setDebut] = useState({ at: -1, i: -1, over: true });
+  const debutAt = debut.at === revealAt ? debut.i : -1;
   const [revealDone, setRevealDone] = useState(-1);
   const revealLive = revealAt > mountAt && revealAt > revealDone;
   useEffect(() => {
-    if (!revealLive) return;
-    const t = setTimeout(() => setRevealDone(revealAt), REVEAL_MS);
-    return () => clearTimeout(t);
-  }, [revealLive, revealAt]);
+    if (!revealLive || !reveal) return;
+    const { at, list } = reveal;
+    const t = [
+      ...list.map((b, i) => setTimeout(() => {
+        enterStage(document.querySelector<HTMLElement>(`[data-mon="${b.card}"]`), b.key, b.player, stageOf(b), { faceDown: b.player !== readyView!.you });
+        setDebut({ at, i, over: false });
+      }, reveal.from + i * EVO_MS)),
+      setTimeout(() => setDebut({ at, i: list.length, over: true }), reveal.mine),
+      setTimeout(() => setRevealDone(at), reveal.total),
+    ];
+    return () => t.forEach(clearTimeout);
+  }, [revealLive, reveal, readyView]);
+  const debutNow = revealLive && !debut.over ? reveal?.list[debutAt] : undefined;
+  const unseen = (id: string) => revealLive && (reveal?.list.findIndex((b) => b.card === id) ?? -1) > debutAt;
+  // Your own ex makes its entrance as you put it down, on your screen only.
+  const [placedEx, setPlacedEx] = useState<{ b: EvoBatch; from?: Rect; over: boolean } | null>(null);
+  const placedB = placedEx?.b, placedFrom = placedEx?.from;
+  useLayoutEffect(() => {
+    if (placedB) enterStage(document.querySelector<HTMLElement>(`[data-placed="${placedB.card}"]`), placedB.key, placedB.player, stageOf(placedB), { from: placedFrom });
+  }, [placedB, placedFrom]);
+  const placedOver = () => setPlacedEx((x) => x && { ...x, over: true });
 
   // Opening hands: mulligans, shuffle and deal on each screen at its own pace (any later update keeps it going).
   const ob = useMemo(() => openingBatch(fresh), [fresh]);
@@ -241,18 +272,6 @@ export function GameScreen({ snap, client, code, onSettled, ending, exit }: {
   }, [turnGate, turnAt, turnWait, callWait]);
   const bannerOn = turnGate && turnStage.at === turnAt?.at && turnStage.show;
 
-  // The Knock Out that took the last Prize cards: they're shown once the KO has played, then the result.
-  const lp = useMemo(() => lastPrizeBatch(fresh, version), [fresh, version]);
-  const [lpDone, setLpDone] = useState(-1);
-  const lpLive = !!lp && lp.at > mountAt && lp.at > lpDone;
-  const lpShow = lpLive && !koLive && !fxLive && !ckLive && lp.at !== callWait;
-  useEffect(() => {
-    if (!lpShow || !lp) return;
-    const at = lp.at;
-    const t = setTimeout(() => setLpDone(at), lastPrizeMs(lp.keys.length));
-    return () => clearTimeout(t);
-  }, [lpShow, lp]);
-
   // An Ability's spotlight plays first: its prompt and its cards' flights wait behind it.
   const spotNow = useMemo(() => {
     for (let i = fresh.length - 1; i >= 0; i--) {
@@ -290,6 +309,22 @@ export function GameScreen({ snap, client, code, onSettled, ending, exit }: {
     return () => clearTimeout(t);
   }, [spotLive, spotNow, spotFor]);
 
+  // The Knock Out that took the last Prize cards: they stay in their places, and out of the hand, until the
+  // coins, the hit and the KO have played; then they're shown, then the result.
+  const lp = useMemo(() => lastPrizeBatch(fresh, version), [fresh, version]);
+  const [lpDone, setLpDone] = useState(-1);
+  const lpLive = !!lp && lp.at > mountAt && lp.at > lpDone;
+  const lpShow = lpLive && !koLive && !fxLive && !ckLive && !tossLive && !spotLive && lp.at !== callWait;
+  useEffect(() => {
+    if (!lpShow || !lp) return;
+    const at = lp.at;
+    const t = setTimeout(() => setLpDone(at), lastPrizeMs(lp.keys.length));
+    return () => clearTimeout(t);
+  }, [lpShow, lp]);
+
+  const v = useMemo(() => (lpLive ? beforePrizes(staged, lp.taken, !lpShow) : staged), [staged, lp, lpLive, lpShow]);
+  useEffect(() => { if (lp) warmCards(lp.keys, { big: true, soon: true }); }, [lp]);
+
   // The checkup's turn: the attack has hit (or its coins have been seen), and who it Knocked Out is gone.
   const ckGo = ckLive && ck.at !== callWait && !fxLive && !spotLive && (!koLive || kb.late);
   const ckDelay = ck && !ab && !kbs.some((x) => !x.late) ? tossWait : 0;
@@ -321,19 +356,55 @@ export function GameScreen({ snap, client, code, onSettled, ending, exit }: {
   const evo = useMemo(() => evoBatch(fresh), [fresh]);
   const [evoDone, setEvoDone] = useState(-1);
   const evoLive = !!evo && evo.at > mountAt && evoDone !== evo.at;
+  // One that an Ability or an attack brings (Talonflame ex's Excited Dive) comes after that has been announced.
+  const evoWaits = evoLive && ((spotLive && spotNow?.at === evo.at) || (callLive && call?.at === evo.at));
   // It ends with its own animation (EvoFx onEnd). This is only a backstop, for a tab hidden
   // while it plays (no animation events there) — generous, so a stalled page still shows it all.
   useEffect(() => {
-    if (!evoLive || !evo) return;
+    if (!evoLive || evoWaits || !evo) return;
     const at = evo.at;
     const t = setTimeout(() => setEvoDone(at), evoMs(evo) + 6000);
     return () => clearTimeout(t);
-  }, [evoLive, evo]);
+  }, [evoLive, evoWaits, evo]);
 
   const [nothingDone, setNothingDone] = useState(-1);
   const nothingLive = !!nothing && nothing.at > mountAt && nothingDone !== nothing.at && !spotNote;
 
-  const busy = koLive || openLive || revealLive || turnGate || fxLive || ckLive || lpLive || spotLive || evoLive || callLive || tossLive;
+  const evoHere = evoLive && evo?.at === version ? evo : null;
+  const holdMs = Math.max(spotLive && spotNow?.at === version ? spotFor : 0, callLive && call?.at === version ? CALL_MS : 0) + evoMs(evoHere);
+
+  // Last deck shuffle per player (version), and how long it should wait: for the cards going into the deck, which
+  // themselves wait for `holdMs`, and for an opponent's reveal in the same update.
+  const shuffles = useMemo(() => {
+    const out: [DeckRiffle, DeckRiffle] = [{ at: -1, delay: 0, sound: true }, { at: -1, delay: 0, sound: true }];
+    for (const at of new Set(fresh.filter((x) => x.e.t === "shuffle").map((x) => x.v.version))) {
+      const here = fresh.filter((x) => x.v.version === at).map((x) => x.e);
+      const shown = here.reduce((n, e) => n + (e.t === "move" && e.reveal && e.player !== v.you ? e.keys.length : 0), 0);
+      const starts = timeline(here).at;
+      const first = ([0, 1] as const).map((p) => here.findIndex((e) => e.t === "shuffle" && e.player === p));
+      first.forEach((i, p) => {
+        // Both decks at once (Judge): one riffle is enough to hear.
+        if (i >= 0) out[p] = { at, delay: Math.max(shown ? revealMs(shown) : 0, starts[i] + (at === version ? holdMs : 0)), sound: p === v.you || first[v.you] < 0 };
+      });
+    }
+    return out;
+  }, [fresh, v.you, version, holdMs]);
+  // While a deck is shuffled, and dealt from after it, neither player can act: each screen plays the same shuffle.
+  // Its length is fixed as it starts, like the riffle's own; a later update doesn't cut it short.
+  const shuffledAt = Math.max(shuffles[0].at, shuffles[1].at);
+  const [riffle, setRiffle] = useState({ at: shuffledAt, ms: 0, done: true });
+  if (riffle.at !== shuffledAt) {
+    const here = fresh.filter((x) => x.v.version === shuffledAt).map((x) => x.e);
+    const starts = shuffles.map((x) => (x.at === shuffledAt ? x.delay : null)) as [number | null, number | null];
+    setRiffle({ at: shuffledAt, ms: shuffleMs(here, starts), done: reduce });
+  }
+  useEffect(() => {
+    if (riffle.done) return;
+    const t = setTimeout(() => setRiffle((x) => (x.at === riffle.at ? { ...x, done: true } : x)), riffle.ms);
+    return () => clearTimeout(t);
+  }, [riffle]);
+
+  const busy = !riffle.done || koLive || openLive || revealLive || turnGate || fxLive || ckLive || lpLive || spotLive || evoLive || callLive || tossLive;
   const legal = useMemo(() => (busy ? [] : liveLegal), [busy, liveLegal]);
   useEffect(() => { if (!busy) onSettled?.(version); }, [busy, version, onSettled]);
 
@@ -341,7 +412,7 @@ export function GameScreen({ snap, client, code, onSettled, ending, exit }: {
   const koCards = useMemo(() => new Set(kbs.flatMap((k) => k.mons.flatMap((x) => cardsOf(x.m)))), [kbs]);
   // Card flights are planned when the update lands, so they count the call by its planned length.
   const callAhead = call && callLive && turnAt && call.at === turnAt.at ? CALL_MS : 0;
-  const turnDrawAt = (revealLive ? REVEAL_MS : 0) + callAhead + (koLive && kb ? koMs(kb) : 0) + (ckLive && ck ? (ckHeld ? ck.ms - ckHeld.from : (ab ? attackFxMs(ab) : tossWait) + ck.ms) : turnWait) + BANNER_DRAW_MS;
+  const turnDrawAt = (revealLive && reveal ? reveal.total : 0) + callAhead + (koLive && kb ? koMs(kb) : 0) + (ckLive && ck ? (ckHeld ? ck.ms - ckHeld.from : (ab ? attackFxMs(ab) : tossWait) + ck.ms) : turnWait) + BANNER_DRAW_MS;
   // A played Trainer stays on the field while its effect resolves, so both players can open it and read what it does.
   // One that needs no choice resolves at once: it stays a moment anyway. Then it flies to the discard pile.
   const playedNow = useMemo(() => {
@@ -373,16 +444,16 @@ export function GameScreen({ snap, client, code, onSettled, ending, exit }: {
   const ability = abilityNow && abilityAt > mountAt && abilityDone !== abilityAt && !played && !spotLive ? abilityNow : null;
   const openMon = (id: string, from?: Rect) => ui.set({ zoom: { kind: "mon", id, from } });
   // The ex card flies hand → centre → board around EvoFx's burst; everything else in that update waits for it.
-  const evoHere = evoLive && evo?.at === version ? evo : null;
-  const stage = useMemo((): Stage | null => (evoHere ? { uid: evoHere.card, glow: evoGlow(evoHere), arrive: EVO_ARRIVE, boom: EVO_BOOM, leave: EVO_LEAVE, ms: EVO_MS } : null), [evoHere]);
-  const holdMs = Math.max(spotLive && spotNow?.at === version ? spotFor : 0, evoMs(evoHere), callLive && call?.at === version ? CALL_MS : 0);
+  const stage = useMemo(() => (evoHere ? { ...stageOf(evoHere), waits: evoWaits } : null), [evoHere, evoWaits]);
   // While a coin of yours is waiting, only what came before it moves; the rest flies once it's thrown.
   const flightEvents = useMemo(() => {
     if (tossHeld) return [];
-    const i = ckHeld ? nowEvents.findIndex((e) => e.t === "turnStart") : -1;
-    return i < 0 ? nowEvents : ckWaits ? nowEvents.slice(0, i) : nowEvents.slice(i);
-  }, [nowEvents, tossHeld, ckHeld, ckWaits]);
-  useCardFlights(v, flightEvents, koCards, { quiet: ob?.at === version, turnDrawAt, played, holdMs, stage });
+    // The last Prize cards have their own flight (LastPrize).
+    const here = lp ? nowEvents.filter((e) => e.t !== "prizeTaken") : nowEvents;
+    const i = ckHeld ? here.findIndex((e) => e.t === "turnStart") : -1;
+    return i < 0 ? here : ckWaits ? here.slice(0, i) : here.slice(i);
+  }, [nowEvents, tossHeld, ckHeld, ckWaits, lp]);
+  useCardFlights(v, flightEvents, koCards, { quiet: ob?.at === version || (!!lp && !lpLive), turnDrawAt, played, holdMs, stage });
 
   // Sound: the game's own music while the board is up, and the update's smaller moments (heal, retreat,
   // a Special Condition…) after whatever plays first. Marked played when it sounds, so a re-render or a
@@ -403,6 +474,23 @@ export function GameScreen({ snap, client, code, onSettled, ending, exit }: {
     for (const u of live.players[live.you]?.hand ?? []) keys.push(live.cards[u]);
     preloadCries(keys);
   }, [live]);
+  // Card art ahead of need: what's in sight first (large for what may come to the front), then the rest of the decks we know.
+  useEffect(() => {
+    const front = [...(live.players[live.you]?.hand ?? []).map((u) => live.cards[u]), ...live.players.flatMap((pl) => [pl.active, ...pl.bench].flatMap((m) => (m ? [live.cards[m.stack.at(-1)!]] : [])))];
+    // Each call goes ahead of the one before.
+    warmCards(front.filter((k) => k && isPokemon(card(k))), { big: true, soon: true });
+    warmCards(Object.values(live.cards), { soon: true });
+    warmCards(front, { soon: true });
+  }, [live.cards, live.players, live.you]);
+  const deckIds = (snap.room?.seats ?? []).map((s) => (s?.custom ? "" : s?.deck ?? "")).join();
+  useEffect(() => {
+    for (const id of DECK_IDS) if (deckIds.split(",").includes(id)) {
+      const keys = deck(id).entries.map((e) => e.cardKey);
+      warmCards(keys);
+      // An ex or Mega comes in through the centre of the screen.
+      warmCards(keys.filter((k) => { const c = card(k); return isPokemon(c) && (c.suffix === "ex" || c.mega); }), { big: true });
+    }
+  }, [deckIds]);
   const sounded = useRef(new Set<string>());
   const updSounds = useMemo(() => (version > mountAt && !tossHeld ? updateSfx(nowEvents) : []), [nowEvents, version, mountAt, tossHeld]);
   useEffect(() => {
@@ -468,11 +556,18 @@ export function GameScreen({ snap, client, code, onSettled, ending, exit }: {
 
   const closeZoom = useCallback(() => setUi({ zoom: null }), [setUi]);
   // Setup has no `legal` plays: the board places Basics locally until "Siap".
+  // `from`: where it leaves from, if it's an ex (its entrance). One already on the board only changes places.
+  const place = (uid: string, next: typeof setup, from?: Rect) => {
+    const b = isPlaced(uid) || reduce ? null : debutOf(uid, v.cards[uid], v.you, (placedB?.at ?? 0) + 1);
+    setSetup(next);
+    if (b) setPlacedEx({ b, from, over: false });
+  };
+  const fromHand = (uid: string) => { const el = document.querySelector(`[data-card="${uid}"]`); return el ? rectOf(el) : undefined; };
   const setupPlays = (uid: string): ZoomPlay[] => {
     if (!playable.has(uid)) return [];
     const close = { zoom: null };
-    if (!setup.active) return [{ label: "Taruh di Arena", primary: true, run: () => { setSetup({ ...setup, active: uid }); ui.set(close); } }];
-    if (setup.bench.length < 5) return [{ label: "Taruh di Bangku", primary: true, run: () => { setSetup({ ...setup, bench: [...setup.bench, uid] }); ui.set(close); } }];
+    if (!setup.active) return [{ label: "Taruh di Arena", primary: true, run: () => { place(uid, { ...setup, active: uid }, fromHand(uid)); ui.set(close); } }];
+    if (setup.bench.length < 5) return [{ label: "Taruh di Bangku", primary: true, run: () => { place(uid, { ...setup, bench: [...setup.bench, uid] }, fromHand(uid)); ui.set(close); } }];
     return [];
   };
 
@@ -481,11 +576,11 @@ export function GameScreen({ snap, client, code, onSettled, ending, exit }: {
   const openPlaced = (uid: string, from?: Rect) => ui.set({ zoom: { kind: "card", uid, from, pick: { label: "Kembalikan ke tangan", run: () => unplace(uid) } } });
   const openHand = (uid: string, from?: Rect) => ui.set({ zoom: { kind: "hand", uid, from } });
 
-  const drop = (uid: string, t: DropTarget | "active") => {
+  const drop = (uid: string, t: DropTarget | "active", from?: Rect) => {
     if (settingUp) {
       if (t === "active" && setup.active) setSetup({ active: uid, bench: setup.bench.map((x) => (x === uid ? setup.active! : x)) });
-      else if (t === "active" && !setup.active) setSetup({ ...setup, active: uid });
-      else if (t !== "active" && t.kind === "bench" && setup.active && setup.bench.length < 5 && basicsInHand.has(uid)) setSetup({ ...setup, bench: [...setup.bench, uid] });
+      else if (t === "active" && !setup.active) place(uid, { ...setup, active: uid }, from);
+      else if (t !== "active" && t.kind === "bench" && setup.active && setup.bench.length < 5 && basicsInHand.has(uid)) place(uid, { ...setup, bench: [...setup.bench, uid] }, from);
       return;
     }
     if (t === "active") return;
@@ -538,7 +633,7 @@ export function GameScreen({ snap, client, code, onSettled, ending, exit }: {
     ui.set({ dragging: null });
     if (uid && tap) return isPlaced(uid) ? openPlaced(uid, dragRect(e)) : openHand(uid, dragRect(e));
     if (t === "hand") { if (uid && isPlaced(uid)) unplace(uid); return; }
-    if (uid && t && lit.has(t === "active" ? "active" : targetId(t))) drop(uid, t);
+    if (uid && t && lit.has(t === "active" ? "active" : targetId(t))) drop(uid, t, dropRect(e));
   };
   const onDragCancel = () => {
     setPromoting(null);
@@ -637,10 +732,6 @@ export function GameScreen({ snap, client, code, onSettled, ending, exit }: {
     return <button type="button" className={CHOICE} onClick={() => { closeZoom(); pickMon(id); }}>Pilih Pokémon ini</button>;
   };
 
-  // The log tells what an update did once its coins and checkup have been seen, not before.
-  const logHeld = tossLive || ckLive;
-  const shownLog = useMemo(() => (logHeld ? snap.log.filter((x) => x.v.version !== version || x.replayed) : snap.log), [logHeld, snap.log, version]);
-
   // Damage numbers from the latest update, shown for a moment.
   // An attack's numbers land with its hit (AttackFx).
   const hitDelay = ab ? ab.delay + IMPACT_MS : 0;
@@ -666,35 +757,38 @@ export function GameScreen({ snap, client, code, onSettled, ending, exit }: {
     const t = setTimeout(() => setHitsDone(version), 1400 + (ab?.counters.length ? counterHitMs(ab) : hitDelay));
     return () => clearTimeout(t);
   }, [version, hitDelay, ab, hitsWait]);
+  // How far this update's hits are (ms since the call ended): moves on as each one lands.
+  const [landed, setLanded] = useState({ at: -1, ms: 0 });
+  useEffect(() => {
+    if (hitsWait) return;
+    const marks = new Set([...hits.values()].flat().map((h) => (h.delay ?? 0) * 1000).filter((ms) => ms > 0));
+    const t = [...marks].map((ms) => setTimeout(() => setLanded({ at: version, ms }), ms));
+    return () => t.forEach(clearTimeout);
+  }, [hits, hitsWait, version]);
+  const inFlight = (h: { delay?: number }) => hitsWait || (h.delay ?? 0) * 1000 > (landed.at === version ? landed.ms : 0);
+  // The log tells what an update did once its hits, coins and checkup have been seen, not before.
+  const logHeld = revealLive || tossLive || ckLive || hitsWait || [...hits.values()].flat().some(inFlight);
+  // How the game ended is told once everything before it has played.
+  const endHeld = finished && busy;
+  const shownLog = useMemo(() => (logHeld || endHeld ? snap.log.filter((x) => x.v.version !== version || x.replayed || (!logHeld && x.e.t !== "prizeTaken" && x.e.t !== "gameOver")) : snap.log), [logHeld, endHeld, snap.log, version]);
   // While the call plays, the damage hasn't landed yet: the HP shown stays where it was.
   const ckHits = (id: string, landed: boolean) => (ckLive ? ck.hits.filter((h) => h.target === id && h.at <= ckT[h.player] === landed) : []);
   const pendingFor = (id: string) => (tossHeld ? 0 : (hitsWait && !ghosts.has(id) ? (hits.get(id) ?? []).reduce((n, h) => n + h.amount, 0) : 0) + ckHits(id, false).reduce((n, h) => n + h.amount, 0));
   // Once the checkup runs, only its own numbers show, each for its beat.
   const hitsFor = (id: string) => (ckT[0] >= 0 ? ckHits(id, true).filter((h) => ckT[h.player] < h.at + HIT_SHOW).map((h) => ({ id: h.id, amount: h.amount })) : ghosts.has(id) ? (koStep === 1 ? (hits.get(id) ?? []).map((h) => ({ ...h, delay: 0 })) : []) : hitsDone === version || hitsWait ? [] : hits.get(id) ?? []);
 
-  // Last deck shuffle per player (version), and how long it should wait: for the cards going into the deck, which
-  // themselves wait for `holdMs`, and for an opponent's reveal in the same update.
-  const shuffles = useMemo(() => {
-    const out: [DeckRiffle, DeckRiffle] = [{ at: -1, delay: 0, sound: true }, { at: -1, delay: 0, sound: true }];
-    for (const at of new Set(fresh.filter((x) => x.e.t === "shuffle").map((x) => x.v.version))) {
-      const here = fresh.filter((x) => x.v.version === at).map((x) => x.e);
-      const shown = here.reduce((n, e) => n + (e.t === "move" && e.reveal && e.player !== v.you ? e.keys.length : 0), 0);
-      const starts = timeline(here).at;
-      const first = ([0, 1] as const).map((p) => here.findIndex((e) => e.t === "shuffle" && e.player === p));
-      first.forEach((i, p) => {
-        // Both decks at once (Judge): one riffle is enough to hear.
-        if (i >= 0) out[p] = { at, delay: Math.max(shown ? revealMs(shown) : 0, starts[i] + (at === version ? holdMs : 0)), sound: p === v.you || first[v.you] < 0 };
-      });
-    }
-    return out;
-  }, [fresh, v.you, version, holdMs]);
-
-  const detailMon = zoom?.kind === "mon" ? findMon(v, zoom.id) : null;
-  const panelMon = detailMon ?? (v.phase === "playing" ? me.active : null);
+  // The panel and a card being read have no hit of their own to wait for, as the slots do: they get the HP as it is on screen.
+  const asSeen = (m: InPlay): InPlay => {
+    const off = tossHeld ? 0 : (ghosts.has(m.id) ? 0 : (hits.get(m.id) ?? []).filter(inFlight).reduce((n, h) => n + h.amount, 0)) + ckHits(m.id, false).reduce((n, h) => n + h.amount, 0);
+    return off ? { ...m, damage: Math.max(0, m.damage - off) } : m;
+  };
+  const seen: PlayerView = { ...v, players: v.players.map((p) => ({ ...p, active: p.active && asSeen(p.active), bench: p.bench.map(asSeen) })) as PlayerView["players"] };
+  const detailMon = zoom?.kind === "mon" ? findMon(seen, zoom.id) : null;
+  const panelMon = detailMon ?? (v.phase === "playing" ? seen.players[v.you].active : null);
   const endTurn = legal.find((a) => a.type === "endTurn");
   const oppSeat = snap.room?.seats[opp];
   const chatNames = [0, 1].map((p) => (p === v.you && !snap.spectator ? "Kamu" : snap.room?.seats[p]?.name || (snap.spectator ? `Pemain ${p + 1}` : "Lawan"))) as [string, string];
-  const myTurn = v.phase === "playing" && v.current === v.you && !v.pending.length;
+  const myTurn = (v.phase === "playing" || endHeld) && v.current === v.you && !v.pending.length;
 
   // Abilities on your turn: usable now (from `legal`) vs already used this turn (from the turn flags).
   const abilityState = (m: InPlay, mine: boolean) => {
@@ -703,7 +797,7 @@ export function GameScreen({ snap, client, code, onSettled, ending, exit }: {
     return v.flags.abilitiesUsed.some((k) => k.startsWith(`${m.id}:`)) ? ("used" as const) : null;
   };
   const slot = (m: InPlay, mine: boolean, size: "active" | "bench") => (
-    <MonSlot key={m.id} v={v} m={m} size={size} reveal={revealLive && !mine} ko={fainting.has(m.id) ? (koStep >= 3 ? "gone" : koStep === 2 ? "ko" : undefined) : undefined}
+    <MonSlot key={m.id} v={v} m={m} size={size} reveal={revealLive && !mine && !unseen(m.id)} faceDown={!mine && unseen(m.id)} ko={fainting.has(m.id) ? (koStep >= 3 ? "gone" : koStep === 2 ? "ko" : undefined) : undefined}
       lit={lit.has(`mon:${m.id}`) || (retreatPicking && mine && (size === "bench" || (retreatReady && !!promoting))) || pickable.has(m.id)} ability={abilityState(m, mine)}
       chosen={picks.includes(m.id)} tally={tally(m.id)} dim={!!boardPick && !pickable.has(m.id)}
       drag={mine && size === "active" && canRetreat && !busy} promote={mine && size === "bench" && canMoveUp}
@@ -712,12 +806,12 @@ export function GameScreen({ snap, client, code, onSettled, ending, exit }: {
 
   return (
     <DndContext sensors={sensors} collisionDetection={collide} onDragStart={onDragStart} onDragEnd={onDragEnd} onDragCancel={onDragCancel}>
-      <div data-shake className="flex h-[calc(100dvh-var(--bar,0px))] w-full gap-4 overflow-clip bg-[#0B1020] text-[#EEF1F8] [--active-w:clamp(72px,calc((100dvh_-_var(--bar,0px)_-_443px)*0.357),132px)] [--bench-w:52px] [--hand-w:74px] [--pile-w:40px] [--prize-w:22px]
+      <div data-shake data-side-panel={sideHidden ? "off" : "on"} className="flex h-[calc(100dvh-var(--bar,0px))] w-full gap-4 overflow-clip bg-[#0B1020] text-[#EEF1F8] [--active-w:clamp(72px,calc((100dvh_-_var(--bar,0px)_-_443px)*0.357),132px)] [--bench-w:52px] [--hand-w:74px] [--pile-w:40px] [--prize-w:22px]
         md:[--active-w:clamp(84px,calc((100dvh_-_var(--bar,0px)_-_482px)*0.357),150px)] md:[--bench-w:66px] md:[--hand-w:90px] md:[--pile-w:50px] md:[--prize-w:24px]
         board-size [--bench-cap:var(--bench-w)] lg:px-4 lg:pt-3">
 
         <div className="relative flex min-w-0 flex-[999_1_0] flex-col">
-          <TopBar code={code} snap={snap} v={v} opp={opp} name={oppSeat?.name ?? "Lawan"} myTurn={myTurn} />
+          <TopBar held={endHeld} code={code} snap={snap} v={v} opp={opp} name={oppSeat?.name ?? "Lawan"} myTurn={myTurn} />
 
           {/* overflow-clip, not hidden: a focused hand card must not scroll the board. */}
           {/* @container: the wide layout (Prizes in a row, Deck/Trash side by side) follows the board's own width, not
@@ -732,6 +826,12 @@ export function GameScreen({ snap, client, code, onSettled, ending, exit }: {
                 <OppWaiting key={`wait-${oppPrompt.id}`} text={`${oppSeat?.name || "Lawan"} ${waitingText(oppPrompt)}`} />
               )}
             </AnimatePresence>
+            {/* Their screen still shows them your ex: both start together. */}
+            <AnimatePresence>
+              {revealLive && !!reveal && reveal.total > reveal.mine && debutAt >= reveal.list.length && (
+                <OppWaiting key="debut" text={`${oppSeat?.name || "Lawan"} sedang melihat Pokémon ex-mu`} />
+              )}
+            </AnimatePresence>
             {/* Opponent's hand: card backs peeking from the top edge. */}
             <div className="relative flex h-6 shrink-0 justify-center overflow-hidden md:h-7" data-hand-anchor={opp}>
               <div className="flex -translate-y-1/2">
@@ -740,7 +840,7 @@ export function GameScreen({ snap, client, code, onSettled, ending, exit }: {
               <span className="num-outline absolute top-0.5 left-1/2 -translate-x-1/2 text-lg font-medium"><HandCount p={opp} n={v.players[opp].handCount} /></span>
             </div>
 
-            <Mat v={v}>
+            <Mat v={v} veiled={!!v.players[opp].active && unseen(v.players[opp].active.id)}>
               {/* Opponent */}
               <Prizes v={v} who={opp} onOpen={(uid, from) => ui.set({ zoom: { kind: "card", uid, from } })} />
               <BenchRow>
@@ -847,9 +947,9 @@ export function GameScreen({ snap, client, code, onSettled, ending, exit }: {
         </div>
 
         {/* Desktop side panel: detail + log. */}
-        <aside data-side-panel className="hidden w-[340px] shrink-0 flex-col gap-3 pb-3 lg:flex">
+        {!sideHidden && <aside className="hidden w-[340px] shrink-0 flex-col gap-3 pb-3 lg:flex">
           <div className="panel rounded-2xl p-4">
-            {panelMon ? <DetailPanel art v={v} m={panelMon} legal={legal} act={act} />
+            {panelMon ? <DetailPanel art v={seen} m={panelMon} legal={legal} act={act} />
               : <p className="text-sm text-slate-400">Ketuk Pokémon untuk melihat serangan dan kemampuannya.</p>}
           </div>
           <div className="flex min-h-0 flex-1 flex-col gap-2 panel rounded-2xl p-4">
@@ -859,14 +959,14 @@ export function GameScreen({ snap, client, code, onSettled, ending, exit }: {
             {exit && <Link href={exit.href} className="flex h-10 shrink-0 items-center justify-center rounded-xl btn-line text-[13px] font-semibold">{exit.label}</Link>}
             {!snap.spectator && !ending && <Concede act={act} />}
           </div>
-        </aside>
+        </aside>}
       </div>
 
-      {/* Phone / tablet: log as a drawer. */}
+      {/* Phone / tablet, or with the side panel hidden: log as a drawer. */}
       <AnimatePresence>
         {ui.logOpen && (
           <motion.div key="log" initial={{ x: "100%" }} animate={{ x: 0 }} exit={{ x: "100%" }}
-            className="fixed inset-y-0 right-0 z-[49] flex w-[85vw] max-w-sm flex-col gap-2 panel p-4 text-[#EEF1F8] lg:hidden">
+            className={`fixed inset-y-0 right-0 z-[49] flex w-[85vw] max-w-sm flex-col gap-2 panel p-4 text-[#EEF1F8] ${sideHidden ? "" : "lg:hidden"}`}>
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-bold">Log</h3>
               <span className="flex items-center gap-3">
@@ -884,7 +984,7 @@ export function GameScreen({ snap, client, code, onSettled, ending, exit }: {
 
       {pile !== null && <PileViewer v={v} p={pile} onClose={() => setPile(null)} onOpen={(uid, from) => ui.set({ zoom: { kind: "card", uid, from } })} />}
       {zoom && !zoomGone && (
-        <CardZoom key={`zoom-${zoom.kind === "mon" ? zoom.id : zoom.kind === "key" ? zoom.key : zoom.uid}`} z={zoom} v={v} legal={legal} act={act}
+        <CardZoom key={`zoom-${zoom.kind === "mon" ? zoom.id : zoom.kind === "key" ? zoom.key : zoom.uid}`} z={zoom} v={seen} legal={legal} act={act}
           setupPlays={settingUp && zoom.kind === "hand" ? setupPlays(zoom.uid) : undefined}
           choice={zoom.kind === "mon" ? monChoice(zoom.id) : undefined}
           onClose={closeZoom} />
@@ -907,7 +1007,12 @@ export function GameScreen({ snap, client, code, onSettled, ending, exit }: {
       {lpShow && lp && <LastPrize key={`prize-${lp.at}`} b={lp} mine={lp.player === v.you} name={snap.room?.seats[lp.player]?.name || "Lawan"} />}
       {bannerOn && turnAt && <TurnBanner key={`turn-${turnAt.at}`} mine={turnAt.player === v.you && !snap.spectator} name={snap.room?.seats[turnAt.player]?.name || "Lawan"} turn={turnAt.turn} />}
       {snap.stale && <StaleBanner />}
-      {evoLive && evo && (
+      {debutNow && (
+        <EvoFx key={`debut-${debutNow.card}`} b={debutNow} mine={!snap.spectator && debutNow.player === v.you} who={snap.room?.seats[debutNow.player]?.name || "Lawan"}
+          onSkip={() => setDebut((x) => ({ ...x, over: true }))} onEnd={() => setDebut((x) => (x.i === debutAt ? { ...x, over: true } : x))} />
+      )}
+      {settingUp && placedEx && !placedEx.over && <EvoFx key={`placed-${placedEx.b.at}`} b={placedEx.b} mine who="" onSkip={placedOver} onEnd={placedOver} />}
+      {evoLive && !evoWaits && evo && (
         <EvoFx key={`evo-${evo.at}`} b={evo} mine={evo.player === v.you} who={oppSeat?.name || "Lawan"} onSkip={() => setEvoDone(evo.at)} onEnd={() => setEvoDone(evo.at)} />
       )}
       <AnimatePresence>
@@ -1043,12 +1148,12 @@ function PlacedBack({ p, i, width }: { p: PlayerId; i: number; width: string }) 
 }
 
 /** The playmat grid with the arena's centre behind it; your half is the "play" drop zone for Trainers. */
-function Mat({ v, children }: { v: PlayerView; children: ReactNode }) {
+function Mat({ v, veiled, children }: { v: PlayerView; veiled?: boolean; children: ReactNode }) {
   const lit = useUi((s) => !!s.dragging);
   const { setNodeRef, isOver } = useDroppable({ id: "play" });
   return (
     <div ref={setNodeRef} className={`relative isolate my-auto grid grid-cols-[52px_minmax(0,1fr)_52px] items-center gap-x-1.5 [--side:58px] md:[--side:78px] gap-y-1.5 px-2 pt-1 transition md:grid-cols-[72px_minmax(0,1fr)_72px] lg:@min-[800px]:grid-cols-[180px_minmax(0,1fr)_180px] lg:@min-[800px]:gap-x-3 lg:@min-[800px]:px-4 ${isOver && lit ? "bg-white/5" : ""}`}>
-      <ArenaCentre v={v} />
+      <ArenaCentre v={v} veiled={veiled} />
       {children}
     </div>
   );
@@ -1291,12 +1396,13 @@ function DeckPile({ count, shuffle, who, mine }: { count: number; shuffle: DeckR
   );
 }
 
-function TopBar({ code, snap, v, opp, name, myTurn }: { code: string; snap: RoomSnapshot; v: PlayerView; opp: PlayerId; name: string; myTurn: boolean }) {
+function TopBar({ code, snap, v, opp, name, myTurn, held }: { /** The game is over, but not on screen yet. */ held: boolean; code: string; snap: RoomSnapshot; v: PlayerView; opp: PlayerId; name: string; myTurn: boolean }) {
   const set = useUi((s) => s.set);
   const now = useNow();
+  const sideHidden = useSideHidden();
   const forfeit = snap.room?.forfeitAt[opp];
   const oppDeciding = v.pending.some((p) => p.player !== v.you);
-  const status = v.phase === "finished" ? "Selesai" : snap.spectator ? (v.phase === "setup" ? "Persiapan" : v.pending.length && !snap.replay ? "Menunggu pilihan…" : `Giliran ${snap.room?.seats[v.current]?.name ?? "pemain"}`) : oppDeciding ? "Menunggu lawan…" : v.pending.length ? "Pilihanmu"
+  const status = v.phase === "finished" && !held ? "Selesai" : snap.spectator ? (v.phase === "setup" ? "Persiapan" : v.pending.length && !snap.replay ? "Menunggu pilihan…" : `Giliran ${snap.room?.seats[v.current]?.name ?? "pemain"}`) : oppDeciding ? "Menunggu lawan…" : v.pending.length ? "Pilihanmu"
     : v.phase === "setup" ? (v.players[v.you].setupDone ? "Menunggu lawan siap…" : "Persiapan") : myTurn ? "Giliranmu" : "Giliran lawan";
   return (
     <div className="relative z-[48] flex h-9 shrink-0 items-center gap-2 bg-[#0B1020] px-2.5 sm:gap-2.5 lg:h-8 lg:px-0 lg:pb-1.5">
@@ -1319,8 +1425,12 @@ function TopBar({ code, snap, v, opp, name, myTurn }: { code: string; snap: Room
       <SoundButton className="hidden size-[30px] rounded-lg bg-[#151B2E] sm:flex lg:size-7" />
       <span className={`size-2 shrink-0 rounded-full ${snap.status === "open" ? "bg-green-400" : "animate-pulse bg-amber-400"}`} title={snap.status === "open" ? "Tersambung" : "Menyambung ulang…"} />
       <button type="button" aria-label="Log pertandingan" onClick={() => set({ logOpen: true })}
-        className="flex size-[30px] shrink-0 items-center justify-center rounded-lg bg-[#151B2E] lg:hidden">
+        className={`flex size-[30px] shrink-0 items-center justify-center rounded-lg bg-[#151B2E] lg:size-7 ${sideHidden ? "" : "lg:hidden"}`}>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d="M4 6h16M4 12h16M4 18h10" /></svg>
+      </button>
+      <button type="button" onClick={toggleSide} aria-pressed={!sideHidden} aria-label="Panel samping" title={sideHidden ? "Tampilkan panel samping" : "Sembunyikan panel samping"}
+        className={`hidden size-7 shrink-0 items-center justify-center rounded-lg bg-[#151B2E] hover:text-white lg:flex ${sideHidden ? "text-slate-400" : ""}`}>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden><rect x="3" y="4" width="18" height="16" rx="2.5" /><path d="M15 4v16" />{!sideHidden && <path d="M15 4h3.5A2.5 2.5 0 0 1 21 6.5v11a2.5 2.5 0 0 1-2.5 2.5H15z" fill="currentColor" />}</svg>
       </button>
     </div>
   );

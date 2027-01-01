@@ -21,6 +21,7 @@ import { monData } from "./model";
 import { StrikeSpot, TOOL_SPOT_MS } from "./AbilitySpot";
 import { ownerOf } from "./flights";
 import { softLight } from "./mega-aura";
+import { twos } from "./twos";
 import { shake } from "./shake";
 import { sfxLater } from "@/client/audio/sfx";
 import { hitStrength, hitTier, type HitTier } from "@/client/audio/events";
@@ -51,6 +52,8 @@ export interface AttackBatch {
   /** The attack's biggest hit, and whether any hit a Weakness (the hit's sound). */
   amount: number;
   weak: boolean;
+  /** From a Mega: its biggest hits send out a rainbow. */
+  mega: boolean;
 }
 
 /** After the attack's hit, before the card striking back lights up. */
@@ -102,7 +105,7 @@ export function attackBatch(log: LogEntry[], version: number): AttackBatch | nul
   }
   if (!targets.length) return null;
   const flips = here.filter((x) => isToss(x.e) && x.e.player === a.player).length;
-  return { at: version, from: a.pokemon, type: monData(view, mon).types[0] ?? "Colorless", targets, blocked: targets.filter((t) => !took[t]), delay: flips ? tossMs(flips) : 0, counters, took, amount, weak };
+  return { at: version, from: a.pokemon, type: monData(view, mon).types[0] ?? "Colorless", targets, blocked: targets.filter((t) => !took[t]), delay: flips ? tossMs(flips) : 0, counters, took, amount, weak, mega: !!monData(view, mon).mega };
 }
 
 /** The things of its own a type leaves on the target, over the blast. */
@@ -169,7 +172,7 @@ export function AttackFx({ b, you }: { b: AttackBatch; you?: PlayerId }) {
   }, [b]);
   useEffect(() => {
     if (!geo || reduce || !canvas.current) return;
-    const shots: Shot[] = geo.to.map((t, k) => ({ from: geo.from, to: t, look: STYLE[b.type].look, tier: t.tier, at: b.delay + k * 80, travel: IMPACT_MS }));
+    const shots: Shot[] = geo.to.map((t, k) => ({ from: geo.from, to: t, look: STYLE[b.type].look, tier: t.tier, mega: b.mega, at: b.delay + k * 80, travel: IMPACT_MS }));
     // What strikes back, after the card doing it has shown itself.
     for (const c of geo.counters) shots.push({ from: { x: c.spot.x + c.spot.w / 2, y: c.spot.y + c.spot.h / 2, w: c.to.w }, to: c.to, look: COUNTER.look, tier: 1, at: counterHitMs(b) - IMPACT_MS, travel: IMPACT_MS });
     return playShots(canvas.current, shots);
@@ -179,7 +182,7 @@ export function AttackFx({ b, you }: { b: AttackBatch; you?: PlayerId }) {
   const d = b.delay / 1000;
   return (
     <>
-    <div aria-hidden className="pointer-events-none fixed inset-0 z-[44]">
+    <div aria-hidden className="over-arena pointer-events-none fixed inset-0 z-[44]">
       <canvas ref={canvas} className="absolute top-0 left-0 max-w-none" />
       {geo.to.map((t, k) => {
         const delay = d + k * 0.08, mark = { ...t, w: t.w * MARKS[t.tier] };
@@ -255,8 +258,8 @@ function Bloom({ from, at, color, dark, power, delay }: { from: Pt | null; at: P
     <>
       {from && (
         <motion.div aria-hidden className={`${cls} z-[43]`} style={{ ...abs(from.x, from.y, s * 4.4), background: softLight(color), opacity: 0 }}
-          animate={{ x: [0, (at.x - from.x) / 2, at.x - from.x], y: [0, (at.y - from.y) / 2, at.y - from.y], opacity: [0, 0.75, 0.75, 0] }}
-          transition={{ duration: travel, delay, ease: "easeIn", times: [0, 0.5, 1], opacity: { duration: travel + 0.08, delay, times: [0, 0.2, 0.85, 1] } }} />
+          animate={{ x: [0, at.x - from.x], y: [0, at.y - from.y], opacity: [0, 0.75, 0.75, 0] }}
+          transition={{ ...twos({ duration: travel, delay, ease: "easeIn" }), opacity: { duration: travel + 0.08, delay, times: [0, 0.2, 0.85, 1] } }} />
       )}
       <motion.div aria-hidden className={`${cls} z-[43]`} style={{ ...abs(at.x, at.y, wide), background: dark ? `radial-gradient(closest-side, ${color}00 22%, ${color}b3 40%, ${color}4d 60%, ${color}00)` : softLight(color), opacity: 0 }}
         animate={{ scale: [0.45, 1, 1.1], opacity: [0, peak * 0.85, 0] }}
@@ -296,7 +299,7 @@ function Fist({ from, to, tier, delay }: { from: Pt; to: Pt; tier: HitTier; dela
   return (
     <motion.div className="absolute" style={{ ...abs(from.x, from.y, s), rotate: (Math.atan2(dy, dx) * 180) / Math.PI + 90, opacity: 0, filter: "drop-shadow(0 4px 6px rgba(0,0,0,.5))" }}
       animate={{ x: [0, -dx * 0.09, dx, dx], y: [0, -dy * 0.09, dy, dy], scale: [0.6, 0.85, 1.3, 1.15], opacity: [0, 1, 1, 0] }}
-      transition={{ duration: total, delay, times, ease: ["easeOut", "easeIn", "easeOut"], opacity: { duration: total, delay, times: [0, 0.12, hit + (1 - hit) * 0.45, 1] } }}>
+      transition={{ ...twos({ duration: total, delay, times, ease: ["easeOut", "easeIn", "easeOut"] }), opacity: { duration: total, delay, times: [0, 0.12, hit + (1 - hit) * 0.45, 1] } }}>
       <FistShape />
     </motion.div>
   );
@@ -343,8 +346,8 @@ function Leaves({ from, to, tier, delay }: { from: Pt; to: Pt; tier: HitTier; de
         const side = (k % 2 ? 1 : -1) * (14 + (k % 8) * 5) * (0.7 + tier * 0.2);
         return (
           <motion.div key={k} className="absolute" style={{ ...abs(from.x, from.y, s * (1 - (k % 3) * 0.14)), opacity: 0, filter: "drop-shadow(0 0 5px #22C55E)" }}
-            animate={{ x: [0, dx / 2 + nx * side, dx], y: [0, dy / 2 + ny * side, dy], rotate: [k * 50, k * 50 + 540], opacity: [0, 1, 1, 0] }}
-            transition={{ duration: IMPACT_MS / 1000 - 0.05, delay: delay + k * 0.018, ease: "easeIn", opacity: { duration: IMPACT_MS / 1000, delay: delay + k * 0.018, times: [0, 0.15, 0.88, 1] } }}>
+            animate={{ x: [0, dx / 2 + nx * side, dx], y: [0, dy / 2 + ny * side, dy], rotate: [k * 50, k * 50 + 270, k * 50 + 540], opacity: [0, 1, 1, 0] }}
+            transition={{ ...twos({ duration: IMPACT_MS / 1000 - 0.05, delay: delay + k * 0.018, ease: "easeIn" }, 2), opacity: { duration: IMPACT_MS / 1000, delay: delay + k * 0.018, times: [0, 0.15, 0.88, 1] } }}>
             <Leaf color={k % 2 ? "#4ADE80" : "#16A34A"} />
           </motion.div>
         );
@@ -357,7 +360,7 @@ function Leaves({ from, to, tier, delay }: { from: Pt; to: Pt; tier: HitTier; de
 function Guard({ at, delay }: { at: Pt; delay: number }) {
   return (
     <motion.svg className="absolute" viewBox="0 0 100 100" style={{ ...abs(at.x, at.y, at.w * 1.35), opacity: 0, filter: "drop-shadow(0 0 8px #7DD3FC)" }}
-      animate={{ scale: [0.7, 1.05, 1], opacity: [0, 0.95, 0.8, 0] }} transition={{ duration: 0.75, delay: delay - 0.06, times: [0, 0.2, 0.6, 1] }}>
+      animate={{ scale: [0.7, 1.05, 1], opacity: [0, 0.95, 0.8, 0] }} transition={{ scale: twos({ duration: 0.75, delay: delay - 0.06 }, 2), opacity: { duration: 0.75, delay: delay - 0.06, times: [0, 0.2, 0.6, 1] } }}>
       <path d="M50 4 90 27v46L50 96 10 73V27z" fill="#BAE6FD33" stroke="#E0F2FE" strokeWidth="3.5" strokeLinejoin="round" />
       <path d="M50 18 77 34v32L50 82 23 66V34z" fill="none" stroke="#7DD3FC" strokeWidth="1.5" strokeLinejoin="round" />
     </motion.svg>
@@ -386,7 +389,7 @@ function Hit({ at, marks, look, tier, delay }: { at: Pt; marks: Marks; look: Loo
             return (
               <motion.div key={k} className="absolute" style={{ ...abs(at.x, at.y, s * (flower ? 0.33 : 0.26)), opacity: 0, filter: "drop-shadow(0 1px 2px rgba(0,0,0,.4))" }}
                 animate={{ x: [0, x, x * 1.15], y: [0, y, y * 1.15], rotate: [k * 40, k * 40 + (k % 3 ? 220 : -220)], scale: [0.2, 1, 0.1], opacity: [0, 1, 0] }}
-                transition={{ ...t, duration: HIT_S * 1.35, times: [0, 0.45, 1], rotate: { ...t, duration: HIT_S * 1.35 }, opacity: { ...t, duration: HIT_S * 1.35, times: [0, 0.08, 1], ease: "easeIn" } }}>
+                transition={{ ...twos({ ...t, duration: HIT_S * 1.35, times: [0, 0.45, 1] }), rotate: twos({ ...t, duration: HIT_S * 1.35 }), opacity: { ...t, duration: HIT_S * 1.35, times: [0, 0.08, 1], ease: "easeIn" } }}>
                 {flower ? <Flower color={COLORS[(k / 2) % COLORS.length]} /> : <Leaf color={k % 4 === 1 ? "#22C55E" : "#65A30D"} />}
               </motion.div>
             );
@@ -404,7 +407,7 @@ function Hit({ at, marks, look, tier, delay }: { at: Pt; marks: Marks; look: Loo
             <motion.div key={c.rot} className="absolute"
               style={{ left: at.x - W / 2, top: at.y - H / 2, width: W, height: H, rotate: c.rot, scaleX: c.flip, opacity: 0, filter: "drop-shadow(0 0 7px #CBD5E1)" }}
               animate={{ clipPath: ["inset(-50% 100% -50% 0%)", "inset(-50% 0% -50% 0%)", "inset(-50% 0% -50% 0%)", "inset(-50% 0% -50% 100%)"], opacity: [0, 1, 1, 0] }}
-              transition={{ duration: 0.46, delay: delay + c.at, times: [0, 0.22, 0.6, 1], ease: "easeOut", opacity: { duration: 0.46, delay: delay + c.at, times: [0, 0.03, 0.7, 1] } }}>
+              transition={{ ...twos({ duration: 0.46, delay: delay + c.at, times: [0, 0.22, 0.6, 1], ease: "easeOut" }), opacity: { duration: 0.46, delay: delay + c.at, times: [0, 0.03, 0.7, 1] } }}>
               <svg viewBox="0 0 100 16" preserveAspectRatio="none" className="block size-full">
                 <path d={BLADE} fill="#94A3B8" />
                 <path d={BLADE_EDGE} fill="#FFFFFF" />
@@ -412,14 +415,14 @@ function Hit({ at, marks, look, tier, delay }: { at: Pt; marks: Marks; look: Loo
             </motion.div>
           ))}
           <motion.div className="absolute rounded-full" style={{ ...abs(at.x, at.y, s * 0.5), background: "radial-gradient(circle, #fff, #E2E8F0aa 35%, #94A3B800 70%)", opacity: 0 }}
-            animate={{ scale: [0.2, 1.5, 0.4], opacity: [0, 1, 0] }} transition={{ duration: 0.3, delay: delay + 0.13 }} />
+            animate={{ scale: [0.2, 1.5, 0.4], opacity: [0, 1, 0] }} transition={twos({ duration: 0.3, delay: delay + 0.13 }, 2)} />
           {Array.from({ length: 14 }, (_, k) => {
             const a = ((k % 2 ? 34 : -38) + (k % 4 < 2 ? 0 : 180) + ((k * 13) % 34) - 17) * (Math.PI / 180);
             const r = s * (0.55 + ((k * 5) % 7) * 0.09);
             return (
               <motion.div key={k} className="absolute rounded-full" style={{ left: at.x - 6, top: at.y - 1, width: 12, height: 2, rotate: (a * 180) / Math.PI, background: k % 3 ? "#F8FAFC" : "#FDE68A", boxShadow: "0 0 6px #FDE68A", opacity: 0 }}
                 animate={{ x: [0, Math.cos(a) * r * 0.2, Math.cos(a) * r], y: [0, Math.sin(a) * r * 0.2, Math.sin(a) * r], opacity: [0, 1, 0], scaleX: [1.4, 0.8, 0.3] }}
-                transition={{ duration: 0.4 + (k % 3) * 0.08, delay: delay + 0.05 + (k % 2) * 0.13, times: [0, 0.12, 1], ease: "easeOut" }} />
+                transition={twos({ duration: 0.4 + (k % 3) * 0.08, delay: delay + 0.05 + (k % 2) * 0.13, times: [0, 0.12, 1], ease: "easeOut" })} />
             );
           })}
         </>
@@ -432,7 +435,7 @@ function Hit({ at, marks, look, tier, delay }: { at: Pt; marks: Marks; look: Loo
         <>
           <motion.div className="absolute" style={{ left: at.x - W / 2, top: at.y - H / 2, width: W, height: H, rotate: 32, opacity: 0, filter: `drop-shadow(0 0 6px ${look.front}) drop-shadow(0 0 2px ${look.core})` }}
             animate={{ clipPath: ["inset(0 100% 0 0)", "inset(0 0% 0 0)", "inset(0 0% 0 0)"], x: [-s * 0.18, s * 0.04, s * 0.06], opacity: [1, 1, 0] }}
-            transition={{ duration: 0.62, delay, times: [0, 0.24, 1], ease: ["easeOut", "easeIn"] }}>
+            transition={twos({ duration: 0.62, delay, times: [0, 0.24, 1], ease: ["easeOut", "easeIn"] })}>
             {CLAWS.map((c, k) => (
               <svg key={k} viewBox="0 0 100 20" preserveAspectRatio="none" className="absolute"
                 style={{ left: W * c.x, width: W * c.len, top: H / 2 + (k - 1) * s * 0.26 - th / 2, height: th }}>
@@ -453,11 +456,11 @@ function Hit({ at, marks, look, tier, delay }: { at: Pt; marks: Marks; look: Loo
             return (
               <motion.div key={`d${k}`} className="absolute rounded-full blur-[3px]" style={{ ...abs(at.x, at.y, s * 0.5), background: "radial-gradient(circle, #D6B48Acc, #A9825A66 50%, #A9825A00 72%)", opacity: 0 }}
                 animate={{ x: [0, Math.cos(a) * s * 0.5], y: [0, Math.sin(a) * s * 0.45], scale: [0.4, 1.5], opacity: [0, 0.8, 0] }}
-                transition={{ ...t, duration: HIT_S * 1.1, opacity: { ...t, duration: HIT_S * 1.1, times: [0, 0.15, 1] } }} />
+                transition={{ ...twos({ ...t, duration: HIT_S * 1.1 }), opacity: { ...t, duration: HIT_S * 1.1, times: [0, 0.15, 1] } }} />
             );
           })}
           <motion.svg viewBox="-50 -50 100 100" className="absolute" style={{ ...abs(at.x, at.y, s * 1.25), opacity: 0 }}
-            animate={{ scale: [0.5, 1, 1], opacity: [0, 1, 0] }} transition={{ ...t, times: [0, 0.1, 1] }}>
+            animate={{ scale: [0.5, 1, 1], opacity: [0, 1, 0] }} transition={twos({ ...t, times: [0, 0.1, 1] })}>
             {CRACKS.map((d) => <path key={d} d={d} fill="none" stroke="#2A1206" strokeWidth="2.6" strokeLinejoin="miter" />)}
           </motion.svg>
           {Array.from({ length: 5 + tier * 5 }, (_, k) => {
@@ -467,7 +470,7 @@ function Hit({ at, marks, look, tier, delay }: { at: Pt; marks: Marks; look: Loo
             return (
               <motion.svg key={k} viewBox="0 0 24 24" className="absolute" style={{ ...abs(at.x, at.y, c * (1.15 - ((k * 3) % 5) * 0.15)), opacity: 0, filter: "drop-shadow(0 2px 2px rgba(0,0,0,.45))" }}
                 animate={{ x: [x * 0.4, x, x * 1.15], y: [y * 0.4, y, y * 1.15], rotate: [k * 47, k * 47 + (k % 2 ? 260 : -260)], scale: [0.7, 1.05, 0], opacity: [0, 1, 1, 0] }}
-                transition={{ duration: HIT_S * 1.1, delay, times: [0, 0.5, 1], ease: ["easeOut", "easeIn"], rotate: { duration: HIT_S * 1.1, delay, ease: "linear" }, opacity: { duration: HIT_S * 1.1, delay, times: [0, 0.03, 0.7, 1] } }}>
+                transition={{ ...twos({ duration: HIT_S * 1.1, delay, times: [0, 0.5, 1], ease: ["easeOut", "easeIn"] }), rotate: twos({ duration: HIT_S * 1.1, delay, ease: "linear" }), opacity: { duration: HIT_S * 1.1, delay, times: [0, 0.03, 0.7, 1] } }}>
                 <Rock k={k} />
               </motion.svg>
             );

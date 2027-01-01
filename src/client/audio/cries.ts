@@ -2,7 +2,8 @@
  * Pokémon cries (public/cries/<dex>.m4a, built by `npm run cries`): a Pokémon
  * calls as its card lands in play or evolves, and calls slowed and pitched down
  * — a tape running out — when it is Knocked Out. They go through the sound
- * effects bus, so the "Efek suara" slider and mute apply.
+ * effects bus, so the "Efek suara" slider and mute apply. The recordings differ by up to 21 dB, so each is
+ * played at its own gain (`cryGain`): all about as loud as a card landing or an Ability, never over them.
  *
  * Files load on demand and stay decoded: `preloadCries` warms the ones on the
  * board and in your hand each update, so a cry is usually ready when needed. One
@@ -14,7 +15,12 @@ import { card } from "@/engine/catalog";
 import { isHidden, running } from "./engine";
 
 const DEX = dex as Record<string, number>;
-const buffers = new Map<number, Promise<AudioBuffer | null>>();
+interface Cry { buf: AudioBuffer; gain: number }
+const buffers = new Map<number, Promise<Cry | null>>();
+/** How loud a cry's loudest moment is played (RMS over 100 ms, before the slider). */
+const LEVEL = 0.05;
+/** A very quiet recording isn't raised past this: its noise would come up with it. */
+const MAX_GAIN = 0.6;
 /** Cries overlapping more than this stop being voices and turn into noise (a whole Bench revealed at once). */
 const MAX_AT_ONCE = 2;
 const LATE_MS = 450;
@@ -29,7 +35,21 @@ export function dexOf(cardKey: string | null | undefined): number | null {
   } catch { return null; }
 }
 
-function load(n: number): Promise<AudioBuffer | null> | null {
+/** The gain that plays these samples at `LEVEL`, by their loudest 100 ms. */
+export function cryGain(d: Float32Array, rate: number): number {
+  const step = Math.max(1, Math.round(rate / 20));
+  let prev = 0, most = 0;
+  for (let i = 0; i < d.length; i += step) {
+    let sum = 0;
+    for (let j = i; j < Math.min(i + step, d.length); j++) sum += d[j] * d[j];
+    most = Math.max(most, prev + sum);
+    prev = sum;
+  }
+  const rms = Math.sqrt(most / (2 * step));
+  return rms > 0 ? Math.min(MAX_GAIN, LEVEL / rms) : 0;
+}
+
+function load(n: number): Promise<Cry | null> | null {
   const m = running();
   if (!m) return null; // decoding needs the unlocked context; tried again on the next update
   let p = buffers.get(n);
@@ -37,6 +57,7 @@ function load(n: number): Promise<AudioBuffer | null> | null {
     p = fetch(`/cries/${n}.m4a`)
       .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
       .then((b) => m.ctx.decodeAudioData(b))
+      .then((buf) => ({ buf, gain: cryGain(buf.getChannelData(0), buf.sampleRate) }))
       .catch(() => { buffers.delete(n); return null; });
     buffers.set(n, p);
   }
@@ -65,13 +86,14 @@ export function cry(cardKey: string | null | undefined, opts: CryOpts = {}) {
   const p = load(n);
   if (!p) return;
   const want = performance.now() + Math.max(0, opts.delay ?? 0);
-  p.then((buf) => {
+  p.then((c) => {
     const m = running();
-    if (!buf || !m || isHidden()) return;
+    if (!c || !m || isHidden()) return;
     const late = performance.now() - want;
     if (late > LATE_MS || playing >= MAX_AT_ONCE) return;
     const t = m.ctx.currentTime + Math.max(0, -late) / 1000 + 0.005;
     const src = m.ctx.createBufferSource();
+    const { buf, gain } = c;
     src.buffer = buf;
     const out = m.ctx.createGain();
     let tail: AudioNode = src;
@@ -84,11 +106,12 @@ export function cry(cardKey: string | null | undefined, opts: CryOpts = {}) {
       src.connect(lp);
       tail = lp;
       const len = buf.duration / 0.72;
-      out.gain.setValueAtTime(0.5, t);
-      out.gain.setValueAtTime(0.5, t + len * 0.45);
+      // A little more: the muffling takes some of it away.
+      out.gain.setValueAtTime(gain * 1.2, t);
+      out.gain.setValueAtTime(gain * 1.2, t + len * 0.45);
       out.gain.linearRampToValueAtTime(0.0001, t + len);
     } else {
-      out.gain.value = 0.42;
+      out.gain.value = gain;
     }
     tail.connect(out);
     out.connect(m.sfx);

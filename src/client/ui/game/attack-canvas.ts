@@ -1,9 +1,10 @@
 /**
  * An attack's shot and blast, drawn on one canvas in the hand of the arena and the Mega aura: flat, ragged shapes of
- * energy in two colours with a pale rim, held "on twos" (`FIRE_FPS`) while they fly and spread smoothly.
+ * energy in two colours with a pale rim, all of it "on twos" (`FIRE_FPS`): the shot, the blast, its rings and bits move
+ * from pose to pose together. Only the board's darkening and flash are smooth.
  * How big, how fast and how much of it there is goes by the hit's tier (`hitTier`), in clear steps:
  *  1 a flick; 2 a proper shot and a shockwave; 3 ribbons round the shot, the board darkens, the floor cracks;
- *  4 the lot: beams of light, aftershocks, and a shockwave in the Mega band's colours.
+ *  4 the lot: beams of light, aftershocks, and a third shockwave (a Mega's: in the Mega band's colours).
  * Tier 0 is a hit that did nothing. The type's own things (leaves, rocks, claws…) are drawn over it by AttackFx.
  */
 import type { HitTier } from "@/client/audio/events";
@@ -23,6 +24,8 @@ export interface Shot {
   to: Pt;
   look: Look;
   tier: HitTier;
+  /** From a Mega: its biggest hits send out a rainbow. */
+  mega?: boolean;
   /** Ms from now until it sets off, and how long it flies. */
   at: number;
   travel: number;
@@ -37,7 +40,7 @@ const GIRTH = [0.12, 0.14, 0.2, 0.28, 0.4] as const;
 const TRAIL = [0.3, 0.38, 0.55, 0.75, 0.95] as const;
 const LINES = [0, 7, 14, 22, 34] as const;
 const BITS = [2, 5, 10, 16, 26] as const;
-/** The Mega band's colours (MegaText), for the biggest hits' shockwave. */
+/** The Mega band's colours (MegaText), for the shockwave of a Mega's biggest hits. */
 const MEGA = ["#D6127C", "#7A4FB0", "#0A8FD6", "#0FA67A", "#8CBF26"];
 
 export const blastMs = (tier: HitTier) => BLAST_MS[tier];
@@ -183,7 +186,7 @@ function drawShot(g: G, { from, to, look, tier }: Shot & { from: Pt }, p: number
 }
 
 /** The blast, `ms` after it lands, around the target: it bursts at once, then burns out from the middle, so the card shows again first. */
-function drawBlast(g: G, { to, look, tier }: Shot, ms: number, t: number, pose: number, reach: number) {
+function drawBlast(g: G, { to, look, tier, mega }: Shot, ms: number, t: number, pose: number, reach: number) {
   const p = ms / BLAST_MS[tier], R = reach;
   if (p >= 1) return;
   g.save(); g.translate(to.x, to.y); g.lineJoin = "round"; g.lineCap = "round";
@@ -203,20 +206,20 @@ function drawBlast(g: G, { to, look, tier }: Shot, ms: number, t: number, pose: 
     g.globalAlpha = 1;
   }
 
-  // Shockwaves: thin rings running out ahead of everything. The biggest hit's is the Mega band's rainbow.
-  const wave = (delay: number, far: number, thick: number, mega: boolean) => {
+  // Shockwaves: thin rings running out ahead of everything. A Mega's biggest hit adds the Mega band's rainbow.
+  const wave = (delay: number, far: number, thick: number, rainbow = false) => {
     const q = clamp((ms - delay) / (BLAST_MS[tier] * 0.7));
     if (q <= 0 || q >= 1) return;
     const r = R * (0.3 + far * out3(q)), w = R * thick * (1 - q);
     let ink: string | CanvasGradient = look.body;
-    if (mega) { const m = g.createLinearGradient(-r, 0, r, 0); MEGA.forEach((c, i) => m.addColorStop(i / (MEGA.length - 1), c)); ink = m; }
+    if (rainbow) { const m = g.createLinearGradient(-r, 0, r, 0); MEGA.forEach((c, i) => m.addColorStop(i / (MEGA.length - 1), c)); ink = m; }
     g.beginPath(); g.arc(0, 0, r, 0, TAU);
     g.strokeStyle = look.rim; g.lineWidth = w + Math.max(2, w * 0.35); g.stroke();
     g.strokeStyle = ink; g.lineWidth = w; g.stroke();
   };
-  if (tier >= 2) wave(0, 1.15, 0.13, false);
-  if (tier >= 3) wave(110, 1.35, 0.1, false);
-  if (tier === 4) wave(200, 1.6, 0.2, true);
+  if (tier >= 2) wave(0, 1.15, 0.13);
+  if (tier >= 3) wave(110, 1.35, 0.1);
+  if (tier === 4) wave(200, 1.6, 0.2, mega);
 
   // Beams of light turning slowly through the biggest.
   if (tier === 4 && p < 0.6) {
@@ -266,12 +269,12 @@ function drawBlast(g: G, { to, look, tier }: Shot, ms: number, t: number, pose: 
     g.save(); g.rotate(a); g.translate(d, 0); bit(g, look.bits, R * (0.13 + noise(34, k) * 0.12) * (1 - q) ** 0.7 * Math.min(1, q * 5) * (look.bits === "bolt" ? 0.7 : 1), look, k, pose); g.restore();
   }
 
-  // The moment it lands: one hard white star, held for two frames of animation.
-  if (tier && ms < 110) {
-    const n = 5 + tier, k = ms < 45 ? 0.8 : 1;
+  // The moment it lands: one hard white star, for the first pose.
+  if (tier && ms < 1000 / FIRE_FPS) {
+    const n = 5 + tier;
     for (const [c, s] of [[look.rim, 1], ["#fff", 0.72]] as const) {
       g.fillStyle = c; g.beginPath();
-      for (let i = 0; i < n * 2; i++) { const r = R * k * s * (i % 2 ? 0.2 : 0.62 + noise(51, i) * 0.38), a = (i / (n * 2)) * TAU + 0.2; g[i ? "lineTo" : "moveTo"](Math.cos(a) * r, Math.sin(a) * r); }
+      for (let i = 0; i < n * 2; i++) { const r = R * s * (i % 2 ? 0.2 : 0.62 + noise(51, i) * 0.38), a = (i / (n * 2)) * TAU + 0.2; g[i ? "lineTo" : "moveTo"](Math.cos(a) * r, Math.sin(a) * r); }
       g.closePath(); g.fill();
     }
   }
@@ -309,10 +312,12 @@ export function playShots(el: HTMLCanvasElement, shots: Shot[]): () => void {
     for (const s of shots) {
       const t = ms - s.at;
       if (t < 0) continue;
-      const pose = Math.floor((t * FIRE_FPS) / 1000), held = (pose + 0.5) / FIRE_FPS;
+      // The blast counts its poses from the moment it lands, so it's there at once.
+      const landed = t >= s.travel, since = landed ? t - s.travel : t;
+      const pose = Math.floor((since * FIRE_FPS) / 1000), at = ((pose + 0.5) * 1000) / FIRE_FPS, sec = at / 1000;
       blank = false;
-      if (t < s.travel) { if (s.from) drawShot(g, s as Shot & { from: Pt }, t / s.travel, held, pose); }
-      else drawBlast(g, s, t - s.travel, held, pose, Math.min(s.to.w * REACH[s.tier], widest));
+      if (!landed) { if (s.from) drawShot(g, s as Shot & { from: Pt }, Math.min(1, at / s.travel), sec, pose); }
+      else drawBlast(g, s, at, sec, pose, Math.min(s.to.w * REACH[s.tier], widest));
     }
     id = requestAnimationFrame(frame);
   };

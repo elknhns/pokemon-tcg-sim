@@ -51,7 +51,7 @@ export function MegaText({ text, tone = "mega", size, max = "92vw" }: { text: st
 const TAB = { attack: "bg-[#0B1020]", ability: "bg-[#0B1020]", tool: "bg-[#6D3FC0]" };
 
 /**
- * What a card does, called out: the name on its band across the screen, and who does what on a tab over it.
+ * What a card does, called out: the name on its band across the board, and who does what on a tab over it.
  * Yours in the Mega's colours, theirs in blue, as the turn banner; an Ability is red whoever uses it, as its label on the cards. It takes the width it's given; the band runs past it.
  */
 export function MegaCall({ text, tab, kind, mine }: { text: string; tab: string; kind: keyof typeof TAB; mine: boolean }) {
@@ -62,7 +62,7 @@ export function MegaCall({ text, tab, kind, mine }: { text: string; tab: string;
       <span className={`absolute bottom-[calc(100%-9px)] z-[1] -skew-x-12 rounded-[5px] px-3 py-1 text-[13px] font-bold whitespace-nowrap text-white shadow-[0_3px_10px_rgba(0,0,0,.5)] ${TAB[kind]}`}>
         <span className="block skew-x-12">{tab}</span>
       </span>
-      <span className="relative px-3 py-1.5"><MegaText text={text} tone={tone} size="clamp(46px, 6vw, 68px)" max="86vw" /></span>
+      <span className="relative px-3 py-1.5"><MegaText text={text} tone={tone} size="clamp(46px, 6vw, 68px)" max="min(86vw, calc(100vw - var(--side) - 3.5rem))" /></span>
     </div>
   );
 }
